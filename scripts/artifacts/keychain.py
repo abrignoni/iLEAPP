@@ -135,7 +135,15 @@ __artifacts_v2__ = {
         "last_update_date": "2026-11-28",
         "requirements": "none",
         "category": "Accounts & Credentials",
-        "notes": "The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line.",
+        "notes": "The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line. "
+                 "Account is read from the record's acct attribute and Label from its labl attribute; a record with no labl attribute gives an empty Label. "
+                 "For a BluetoothLE record whose acct holds a space, Account is the second space-separated part and the first part is not reported. "
+                 "Name comes from a PairedDevices row whose ResolvedAddress ends with the Account value, ignoring ASCII case (BluetoothLE); if several rows match, the first one SQLite returns is used, with no ordering. "
+                 "For a MobileBluetooth record, Name is the UserNameKey, or Name when there is no UserNameKey, of the com.apple.MobileBluetooth.devices.plist entry whose key equals the Account value, and is empty when the record's value is not a plist dictionary. "
+                 "On the seven corpus images that gave rows (40 rows: 15 BluetoothLE, 25 MobileBluetooth), every Account value has the form of six colon-separated hexadecimal octets, "
+                 "the space split applied to all 15 BluetoothLE rows, no Account matched more than one PairedDevices row, and Name is filled on 36 rows. "
+                 "Label is filled on the 15 BluetoothLE rows and empty on the 25 MobileBluetooth rows, whose records have no labl attribute. "
+                 "What Bluetooth stores in each attribute is not established here.",
         "paths": (
             '*/keychain-backup.plist',
             '*/extra/KeychainDump/backup_keychain_v2.plist',
@@ -853,7 +861,7 @@ def keychain_bluetooth_info(context):
 
 @artifact_processor
 def keychain_bluetooth_paired(context):
-    data_headers = (('Created', 'datetime'), ('Modified', 'datetime'), 'Name', 'MAC', 'IRK', 'UUID', 'Tombstoned')
+    data_headers = (('Created', 'datetime'), ('Modified', 'datetime'), 'Name', 'Account', 'IRK', 'Label', 'Tombstoned')
     data_list = []
 
     _, genp_records, _, source_path = parse_keychain(context)
