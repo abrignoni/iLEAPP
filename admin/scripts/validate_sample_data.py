@@ -32,7 +32,10 @@ This script closes that gap in four escalating steps:
    one of those describes the tool rather than the evidence. The produced count is
    read from the run's LAVA manifest, so an artifact whose ``output_types`` exclude
    LAVA is reported as uncheckable rather than as zero, and the run log is kept so
-   a genuine zero can be explained.
+   a genuine zero can be explained. A value that says "run with --keychain" was
+   measured with a keychain file supplied to the tool; ``--keychain PATH`` passes
+   one, and the run then compares only those values. Without it only the others
+   are compared, and the ones skipped are named.
 
 4. Emit. With ``--emit IMAGE``, parses that image (a zip, tar, gz, an
    extraction directory, or a disk image or evidence container whose extension
@@ -80,6 +83,9 @@ from admin.scripts import corpus_privacy  # noqa: E402  pylint: disable=wrong-im
 
 ARTIFACTS_DIR = REPO_ROOT / "scripts" / "artifacts"
 ROW_COUNT_RE = re.compile(r"(\d[\d,]*)\s+rows?\b", re.I)
+# A value measured with a keychain supplied to the tool says so ("run with --keychain"). It is
+# compared only when --run is given that keychain too, and a value without it only when not.
+KEYCHAIN_RUN_RE = re.compile(r"\brun with --keychain\b")
 HASH_CHUNK = 1 << 22
 
 # The three names that differ between the LEAPP cores. Everything below reads
@@ -387,7 +393,7 @@ def stage_itunes_backup(source, into):
     return found[0]
 
 
-def execute_tool(source, label, log_name, report, keep=False, declared_type=None):
+def execute_tool(source, label, log_name, report, keep=False, declared_type=None, keychain=None):
     """Parse one evidence source, unpacking a zipped iTunes backup first when its type is itunes.
 
     The unpacked copy is always deleted after the run, whatever keep says, because it is a
@@ -401,13 +407,15 @@ def execute_tool(source, label, log_name, report, keep=False, declared_type=None
             except (ValueError, OSError, zipfile.BadZipFile) as ex:
                 report.error(f"{label}: could not unpack the iTunes backup {source.name}: {ex}")
                 return None, None, None
-            return _execute_tool(backup, label, log_name, report, keep=keep, declared_type="itunes")
+            return _execute_tool(backup, label, log_name, report, keep=keep, declared_type="itunes",
+                                 keychain=keychain)
         finally:
             shutil.rmtree(staged, ignore_errors=True)
-    return _execute_tool(source, label, log_name, report, keep=keep, declared_type=declared_type)
+    return _execute_tool(source, label, log_name, report, keep=keep, declared_type=declared_type,
+                         keychain=keychain)
 
 
-def _execute_tool(source, label, log_name, report, keep=False, declared_type=None):
+def _execute_tool(source, label, log_name, report, keep=False, declared_type=None, keychain=None):
     """Parse one evidence source and return its per-artifact LAVA row counts.
 
     Returns (produced, output_root, log_path); produced is None when the run
@@ -431,6 +439,9 @@ def _execute_tool(source, label, log_name, report, keep=False, declared_type=Non
     folder = "validate_run"
     command = [sys.executable, str(REPO_ROOT / TOOL), "-t", input_type,
                "-i", str(source), "-o", output_root, "--custom_output_folder", folder]
+    if keychain:
+        # The tool runs in REPO_ROOT, so a relative path must be resolved in the caller's folder.
+        command += ["--keychain", str(Path(keychain).resolve())]
     print(f"  running {source.name} ...")
     completed = subprocess.run(command, cwd=str(REPO_ROOT),
                                capture_output=True, text=True, check=False)
@@ -500,7 +511,7 @@ def _execute_tool(source, label, log_name, report, keep=False, declared_type=Non
     return produced, output_root, log_path
 
 
-def run_corpus(registry, registry_path, corpus, report, keep=False):
+def run_corpus(registry, registry_path, corpus, report, keep=False, keychain=None):
     """Step 3: parse a corpus and compare produced rows against declared rows."""
     entry = registry["samples"].get(corpus)
     if entry is None:
@@ -516,7 +527,7 @@ def run_corpus(registry, registry_path, corpus, report, keep=False):
         return
 
     produced, _, _ = execute_tool(source, f"--run '{corpus}'", corpus, report, keep=keep,
-                                  declared_type=entry.get("input_type"))
+                                  declared_type=entry.get("input_type"), keychain=keychain)
     if produced is None:
         return
 
@@ -524,6 +535,7 @@ def run_corpus(registry, registry_path, corpus, report, keep=False):
     errors_before = len(report.errors)
     checked = skipped = 0
     no_lava = []
+    other_mode = []
     for key, (module, info) in sorted(read_artifacts().items()):
         value = (info.get("sample_data") or {}).get(corpus)
         if value is None:
@@ -531,6 +543,11 @@ def run_corpus(registry, registry_path, corpus, report, keep=False):
         expected = declared_rows(value)
         if expected is None:
             skipped += 1
+            continue
+        if bool(KEYCHAIN_RUN_RE.search(value)) != bool(keychain):
+            # Measured with a keychain and run without one, or the reverse: the two runs read
+            # different stores, so the declared count says nothing about this run.
+            other_mode.append(f"{module}:{key}")
             continue
         output_types = info.get("output_types", DEFAULT_OUTPUT_TYPES)
         if writes_to_lava is not None and not writes_to_lava("lava", output_types):
@@ -546,6 +563,13 @@ def run_corpus(registry, registry_path, corpus, report, keep=False):
                          f"but the run's LAVA output holds {actual}")
     report.note(f"--run '{corpus}': compared {checked} artifact(s) against the LAVA "
                 f"manifest, skipped {skipped} without a row count")
+    if other_mode:
+        if keychain:
+            why = "do not say they were run with --keychain"
+        else:
+            why = "say they were run with --keychain, which this run was not given"
+        report.note(f"--run '{corpus}': {len(other_mode)} artifact(s) were not compared because "
+                    f"their values {why}: {', '.join(other_mode)}")
     if no_lava:
         report.note(f"--run '{corpus}': {len(no_lava)} artifact(s) declare a row count but "
                     f"do not write to LAVA, so --run cannot check them: {', '.join(no_lava)}")
@@ -712,12 +736,19 @@ def main():
     parser.add_argument("--modules", metavar="NAMES",
                         help="comma-separated artifact module file names to emit for; "
                              "defaults to the modules changed on the current branch")
+    parser.add_argument("--keychain", metavar="PATH",
+                        help="with --run: pass this keychain file to the tool, and compare only "
+                             "the values that say \"run with --keychain\"")
     parser.add_argument("--keep", action="store_true",
                         help="keep the run output folder instead of deleting it")
     args = parser.parse_args()
 
     if args.input_type and not args.emit:
         parser.error("--input-type only means something with --emit")
+    if args.keychain and not args.run:
+        parser.error("--keychain only means something with --run")
+    if args.keychain and not os.path.isfile(args.keychain):
+        parser.error(f"--keychain {args.keychain} is not a file")
 
     report = Report()
     artifacts = read_artifacts()
@@ -744,7 +775,8 @@ def main():
             check_registry(artifacts, registry, args.registry, args.verify_hashes, report)
             if args.run:
                 print("Row counts")
-                run_corpus(registry, args.registry, args.run, report, keep=args.keep)
+                run_corpus(registry, args.registry, args.run, report, keep=args.keep,
+                           keychain=args.keychain)
     elif not args.emit:
         if args.run or args.verify_hashes:
             report.error(f"--run and --verify-hashes need --registry (or {SAMPLES_ENV})")
