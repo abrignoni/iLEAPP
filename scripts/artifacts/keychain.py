@@ -136,10 +136,14 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Accounts & Credentials",
         "notes": "The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line. "
-                 "Account is the record's acct attribute and Label its labl attribute, as stored, except that for a BluetoothLE record whose acct holds a space, Account is the second space-separated part. "
-                 "Name comes from the first PairedDevices row whose ResolvedAddress ends with the Account value, ignoring ASCII case (BluetoothLE), or from the UserNameKey, else Name, of the com.apple.MobileBluetooth.devices.plist entry keyed by the Account value (MobileBluetooth). "
-                 "On the seven images with rows (40 rows), every Account value has the form of six colon-separated hexadecimal octets, "
-                 "36 rows found a Name by it, and Label is empty on 25 rows. What Bluetooth stores in each attribute is not established here.",
+                 "Account is read from the record's acct attribute and Label from its labl attribute; a record with no labl attribute gives an empty Label. "
+                 "For a BluetoothLE record whose acct holds a space, Account is the second space-separated part and the first part is not reported. "
+                 "Name comes from a PairedDevices row whose ResolvedAddress ends with the Account value, ignoring ASCII case (BluetoothLE); if several rows match, the first one SQLite returns is used, with no ordering. "
+                 "For a MobileBluetooth record, Name is the UserNameKey, or Name when there is no UserNameKey, of the com.apple.MobileBluetooth.devices.plist entry whose key equals the Account value, and is empty when the record's value is not a plist dictionary. "
+                 "On the seven corpus images that gave rows (40 rows: 15 BluetoothLE, 25 MobileBluetooth), every Account value has the form of six colon-separated hexadecimal octets, "
+                 "the space split applied to all 15 BluetoothLE rows, no Account matched more than one PairedDevices row, and Name is filled on 36 rows. "
+                 "Label is filled on the 15 BluetoothLE rows and empty on the 25 MobileBluetooth rows, whose records have no labl attribute. "
+                 "What Bluetooth stores in each attribute is not established here.",
         "paths": (
             '*/keychain-backup.plist',
             '*/extra/KeychainDump/backup_keychain_v2.plist',
