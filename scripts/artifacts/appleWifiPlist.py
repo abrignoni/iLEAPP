@@ -4,11 +4,12 @@ __artifacts_v2__ = {
         "description": "Parses WiFi connection data for known networks",
         "author": "@AlexisBrignoni, @Hexordia",
         "creation_date": "2024-10-21",
-        "last_update_date": "2026-10-30",
+        "last_update_date": "2026-11-28",
         "requirements": "none",
         "category": "Network & Connectivity",
         "notes": "Parses multiple plist files with varying structures. Some fields may be blank. "
                  "Security Type is the SupportedSecurityTypes value of a com.apple.wifi.known-networks.plist entry, written as text; on every tested image the stored value is a string. "
+                 "A plist in the extraction and a same-named plist inside a sysdiagnose archive each give their own rows, and the two can differ. On hickman_ios13 and hickman_ios14 one row comes from the extraction and one from the archive. On felix23_ios16 3 rows come from the extraction and 3 from two sysdiagnose archives (1 and 2). On jess_ios15 3 rows come from the extraction plist and 3 from a same-named plist in an unpacked sysdiagnose folder, identical apart from Source File. "
                  "Also reads these plists inside a sysdiagnose archive (sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz), matched by file name anywhere in the archive; Source File then names the archive and the member. BSSID is shown with every octet as two hexadecimal digits (an octet can be stored without its leading zero), in the case stored.",
         "paths": ('*/com.apple.wifi.plist', 
                   '*/com.apple.wifi-networks.plist.backup', 
@@ -31,11 +32,13 @@ __artifacts_v2__ = {
             "iphone14plus_ios18": "iOS 18.0 | 3 rows",
             "otto_ios17": "iOS 17.5.1 | 33 rows",
             "abe_ios16": "iOS 16.5 | 55 rows",
-            "felix23_ios16": "iOS 16.5 | 3 rows",
-            "hickman_ios13": "iOS 13.3.1 | 1 row",
-            "hickman_ios14": "iOS 14.3 | 1 row",
+            "felix23_ios16": "iOS 16.5 | 6 rows",
+            "hickman_ios13": "iOS 13.3.1 | 2 rows",
+            "hickman_ios14": "iOS 14.3 | 2 rows",
             "jess_ios15": "iOS 15.0.2 | 6 rows",
             "magnet_ios16": "iOS 16.1.1 | 5 rows",
+            "hickman_ios13_itunes_backup_decrypted": "iOS 13.3.1 | 1 row",
+            "hickman_ios14_itunes_backup_decrypted": "iOS 14.3 | 1 row",
         }
     },
     "appleWifiKnownNetworksTimes": {
@@ -43,12 +46,13 @@ __artifacts_v2__ = {
         "description": "Parses time-related data for known WiFi networks",
         "author": "@AlexisBrignoni, @Hexordia",
         "creation_date": "2024-10-21",
-        "last_update_date": "2026-10-30",
+        "last_update_date": "2026-11-28",
         "requirements": "none",
         "category": "Network & Connectivity",
         "notes": "Parses multiple plist files with varying structures. Some fields may be blank. "
                  "System Joined and User Joined are the stored JoinedBySystemAt and JoinedByUserAt "
                  "values; what sets each is not established here. "
+                 "A plist in the extraction and a same-named plist inside a sysdiagnose archive each give their own rows, and the two can differ. On hickman_ios13 and hickman_ios14 one row comes from the extraction and one from the archive. On felix23_ios16 3 rows come from the extraction and 3 from two sysdiagnose archives (1 and 2). On jess_ios15 3 rows come from the extraction plist and 3 from a same-named plist in an unpacked sysdiagnose folder, identical apart from Source File. "
                  "Also reads these plists inside a sysdiagnose archive (sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz), matched by file name anywhere in the archive; Source File then names the archive and the member. BSSID is shown with every octet as two hexadecimal digits (an octet can be stored without its leading zero), in the case stored.",
         "paths": ('*/com.apple.wifi.plist', 
                   '*/com.apple.wifi-networks.plist.backup', 
@@ -71,11 +75,13 @@ __artifacts_v2__ = {
             "iphone14plus_ios18": "iOS 18.0 | 3 rows",
             "otto_ios17": "iOS 17.5.1 | 33 rows",
             "abe_ios16": "iOS 16.5 | 55 rows",
-            "felix23_ios16": "iOS 16.5 | 3 rows",
-            "hickman_ios13": "iOS 13.3.1 | 1 row",
-            "hickman_ios14": "iOS 14.3 | 1 row",
+            "felix23_ios16": "iOS 16.5 | 6 rows",
+            "hickman_ios13": "iOS 13.3.1 | 2 rows",
+            "hickman_ios14": "iOS 14.3 | 2 rows",
             "jess_ios15": "iOS 15.0.2 | 6 rows",
             "magnet_ios16": "iOS 16.1.1 | 5 rows",
+            "hickman_ios13_itunes_backup_decrypted": "iOS 13.3.1 | 1 row",
+            "hickman_ios14_itunes_backup_decrypted": "iOS 14.3 | 1 row",
         }
     },
     "appleWifiScannedPrivate": {
@@ -85,13 +91,14 @@ __artifacts_v2__ = {
                        "private MAC address values",
         "author": "@AlexisBrignoni, @Hexordia",
         "creation_date": "2023-05-24",
-        "last_update_date": "2026-10-30",
+        "last_update_date": "2026-11-28",
         "requirements": "none",
         "category": "Network & Connectivity",
         "notes": "The MAC Used For Network column holds the PRIVATE_MAC_ADDRESS_IN_USE value and "
                  "the Private MAC Computed For Network column holds the PRIVATE_MAC_ADDRESS_VALUE "
                  "value, both stored under PRIVATE_MAC_ADDRESS. The two header names are this "
                  "module's and are not sourced here. "
+                 "A com.apple.wifi-private-mac-networks.plist in the extraction and one inside a sysdiagnose archive each give their own rows, and the two can differ. On hickman_ios14 one row comes from the extraction and one from the archive. On felix23_ios16 3 rows come from the extraction and 3 from two sysdiagnose archives (1 and 2). "
                  "Also reads these plists inside a sysdiagnose archive (sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz), matched by file name anywhere in the archive; Source File then names the archive and the member. BSSID is shown with every octet as two hexadecimal digits (an octet can be stored without its leading zero), in the case stored.",
         "paths": ('*/com.apple.wifi-private-mac-networks.plist',
                   '*/sysdiagnose_*.tar.gz', '*/*_sysdiagnose.tar.gz'),
@@ -111,9 +118,11 @@ __artifacts_v2__ = {
             "iphone14plus_ios18": "iOS 18.0 | 2 rows",
             "otto_ios17": "iOS 17.5.1 | 35 rows",
             "abe_ios16": "iOS 16.5 | 47 rows",
-            "felix23_ios16": "iOS 16.5 | 3 rows",
-            "hickman_ios14": "iOS 14.3 | 1 row",
+            "felix23_ios16": "iOS 16.5 | 6 rows",
+            "hickman_ios14": "iOS 14.3 | 2 rows",
             "magnet_ios16": "iOS 16.1.1 | 5 rows",
+            "hickman_ios13_itunes_backup_decrypted": "iOS 13.3.1 | 0 rows",
+            "hickman_ios14_itunes_backup_decrypted": "iOS 14.3 | 1 row",
         }
     },
     "appleWifiBSSList": {
@@ -159,6 +168,8 @@ __artifacts_v2__ = {
             "magnet_ios16": "iOS 16.1.1 | 37 rows",
             "ctf2020_ios12": "iOS 12.4 | 52 rows",
             "hickman_ios13": "iOS 13.3.1 | 14 rows",
+            "hickman_ios13_itunes_backup_decrypted": "iOS 13.3.1 | 7 rows",
+            "hickman_ios14_itunes_backup_decrypted": "iOS 14.3 | 0 rows",
         }
     }
 }
@@ -384,8 +395,8 @@ def appleWifiBSSList(context):
                     location_longitude = bss.get('LocationLongitude', '')
 
                     data_list.append([
-                        ssid, bssid, channel_flags, channel, last_associated_at,
-                        location_accuracy, location_timestamp, location_latitude, location_longitude,
+                        last_associated_at, location_timestamp, ssid, bssid, channel_flags, channel,
+                        location_accuracy, location_latitude, location_longitude,
                         rel
                     ])
 
@@ -400,14 +411,15 @@ def appleWifiBSSList(context):
                     channel_flags = bss.get('CHANNEL_FLAGS', '')
 
                     data_list.append([
-                        ssid, bssid, channel_flags, channel, last_roamed,
-                        '', '', '', '',
+                        last_roamed, '', ssid, bssid, channel_flags, channel,
+                        '', '', '',
                         rel
                     ])
 
     data_headers = (
-        'SSID', 'BSSID', 'Channel Flags', 'Channel', ('Last Associated/Roamed At', 'datetime'),
-        'Location Accuracy', ('Location Timestamp', 'datetime'), 'Latitude', 'Longitude',
+        ('Last Associated/Roamed At', 'datetime'), ('Location Timestamp', 'datetime'),
+        'SSID', 'BSSID', 'Channel Flags', 'Channel',
+        'Location Accuracy', 'Latitude', 'Longitude',
         'Source File'
     )
 
