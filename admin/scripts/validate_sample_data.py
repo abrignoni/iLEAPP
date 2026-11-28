@@ -440,7 +440,8 @@ def _execute_tool(source, label, log_name, report, keep=False, declared_type=Non
     command = [sys.executable, str(REPO_ROOT / TOOL), "-t", input_type,
                "-i", str(source), "-o", output_root, "--custom_output_folder", folder]
     if keychain:
-        command += ["--keychain", str(keychain)]
+        # The tool runs in REPO_ROOT, so a relative path must be resolved in the caller's folder.
+        command += ["--keychain", str(Path(keychain).resolve())]
     print(f"  running {source.name} ...")
     completed = subprocess.run(command, cwd=str(REPO_ROOT),
                                capture_output=True, text=True, check=False)

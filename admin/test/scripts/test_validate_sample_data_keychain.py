@@ -3,6 +3,7 @@ passes to the tool, and compares the other values only when it is not. All entri
 # pylint: disable=protected-access
 import importlib.util
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -60,7 +61,7 @@ class KeychainRunTest(unittest.TestCase):
             registry_path.write_text(json.dumps(registry))
             calls = []
 
-            def fake(*args, **kwargs):
+            def fake(*_args, **kwargs):
                 calls.append(kwargs.get('keychain'))
                 return produced, None, None
             with patch.object(self.vsd, 'execute_tool', fake), \
@@ -97,7 +98,7 @@ class KeychainRunTest(unittest.TestCase):
             stdout = ''
             stderr = ''
 
-        def fake_run(command, **kwargs):
+        def fake_run(command, **_kwargs):
             seen.append(command)
             return _Done()
         with tempfile.TemporaryDirectory() as folder:
@@ -108,6 +109,31 @@ class KeychainRunTest(unittest.TestCase):
                 self.vsd.execute_tool(source, 'label', 'k1', _Report())
         self.assertEqual(seen[0][-2:], ['--keychain', '/k/keychain.plist'])
         self.assertNotIn('--keychain', seen[1])
+
+    def test_a_relative_keychain_is_resolved_in_the_callers_folder(self):
+        seen = []
+
+        class _Done:
+            returncode = 1
+            stdout = ''
+            stderr = ''
+
+        def fake_run(command, **_kwargs):
+            seen.append(command)
+            return _Done()
+        here = os.getcwd()
+        with tempfile.TemporaryDirectory() as folder:
+            caller = pathlib.Path(folder).resolve()
+            (caller / 'kc.plist').write_bytes(b'x')
+            source = caller / 'k1.zip'
+            source.write_bytes(b'x')
+            os.chdir(caller)
+            try:
+                with patch.object(self.vsd.subprocess, 'run', fake_run):
+                    self.vsd.execute_tool(source, 'label', 'k1', _Report(), keychain='kc.plist')
+            finally:
+                os.chdir(here)
+        self.assertEqual(seen[0][-2:], ['--keychain', str(caller / 'kc.plist')])
 
 
 if __name__ == '__main__':
