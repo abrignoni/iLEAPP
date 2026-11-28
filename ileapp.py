@@ -563,7 +563,8 @@ def crunch_artifacts(
     logfunc(f'{leapp.name} v{leapp.version}: {leapp.description}')
     logfunc(f'Objective: {leapp.objective}')
     logfunc('By: Alexis Brignoni | @AlexisBrignoni | abrignoni.com')
-    logfunc('By: Yogesh Khatri   | @SwiftForensics | swiftforensics.com\n')
+    logfunc('By: Yogesh Khatri   | @SwiftForensics | swiftforensics.com')
+    logfunc('--------------------------------------------------------------------------------------')
     report_supplied_keychain()
     seeker = None
     password = itunes_backup_password
@@ -630,12 +631,14 @@ def crunch_artifacts(
         plugins[:] = add_crash_report_version(plugins, loader[CRASH_REPORT_VERSION])
 
         # excluding last_build, iTunesBackupInfo and the diagnostic report version fallback
-        logfunc(f'Info: {len(loader) - 3} modules loaded.')
+        logfunc('--------------------------------------------------------------------------------------')
+        logfunc('Run')
+        logfunc(f'  Modules loaded: {len(loader) - 3:,}')
         if profile_filename:
-            logfunc(f'Loaded profile: {profile_filename}')
-        logfunc(f'Artifact to parse: {selected_count}')
+            logfunc(f'  Profile: {profile_filename}')
+        logfunc(f'  Artifacts to parse: {selected_count:,}')
         input_path = input_text(input_path, found_members)
-        logfunc(f'File/Directory selected: {input_path}')
+        logfunc(f'  Input: {input_path}')
         hashes = None
         if hash_files:
             # opt in (--hash): each staged file is hashed once, after it is staged and
