@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "Network & Connectivity",
         "notes": "Parses multiple plist files with varying structures. Some fields may be blank. "
                  "Security Type is the SupportedSecurityTypes value of a com.apple.wifi.known-networks.plist entry, written as text; on every tested image the stored value is a string. "
-                 "When an extraction holds one of these plists and also a sysdiagnose archive with a copy of it, each copy gives its own rows: on felix23_ios16, hickman_ios13 and hickman_ios14 half of the rows come from each. "
+                 "A plist in the extraction and a same-named plist inside a sysdiagnose archive each give their own rows, and the two can differ. On hickman_ios13 and hickman_ios14 one row comes from the extraction and one from the archive. On felix23_ios16 3 rows come from the extraction and 3 from two sysdiagnose archives (1 and 2). On jess_ios15 3 rows come from the extraction plist and 3 from a same-named plist in an unpacked sysdiagnose folder, identical apart from Source File. "
                  "Also reads these plists inside a sysdiagnose archive (sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz), matched by file name anywhere in the archive; Source File then names the archive and the member. BSSID is shown with every octet as two hexadecimal digits (an octet can be stored without its leading zero), in the case stored.",
         "paths": ('*/com.apple.wifi.plist', 
                   '*/com.apple.wifi-networks.plist.backup', 
@@ -52,7 +52,7 @@ __artifacts_v2__ = {
         "notes": "Parses multiple plist files with varying structures. Some fields may be blank. "
                  "System Joined and User Joined are the stored JoinedBySystemAt and JoinedByUserAt "
                  "values; what sets each is not established here. "
-                 "When an extraction holds one of these plists and also a sysdiagnose archive with a copy of it, each copy gives its own rows: on felix23_ios16, hickman_ios13 and hickman_ios14 half of the rows come from each. "
+                 "A plist in the extraction and a same-named plist inside a sysdiagnose archive each give their own rows, and the two can differ. On hickman_ios13 and hickman_ios14 one row comes from the extraction and one from the archive. On felix23_ios16 3 rows come from the extraction and 3 from two sysdiagnose archives (1 and 2). On jess_ios15 3 rows come from the extraction plist and 3 from a same-named plist in an unpacked sysdiagnose folder, identical apart from Source File. "
                  "Also reads these plists inside a sysdiagnose archive (sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz), matched by file name anywhere in the archive; Source File then names the archive and the member. BSSID is shown with every octet as two hexadecimal digits (an octet can be stored without its leading zero), in the case stored.",
         "paths": ('*/com.apple.wifi.plist', 
                   '*/com.apple.wifi-networks.plist.backup', 
@@ -98,7 +98,7 @@ __artifacts_v2__ = {
                  "the Private MAC Computed For Network column holds the PRIVATE_MAC_ADDRESS_VALUE "
                  "value, both stored under PRIVATE_MAC_ADDRESS. The two header names are this "
                  "module's and are not sourced here. "
-                 "When an extraction holds one of these plists and also a sysdiagnose archive with a copy of it, each copy gives its own rows: on felix23_ios16 and hickman_ios14 half of the rows come from each. "
+                 "A com.apple.wifi-private-mac-networks.plist in the extraction and one inside a sysdiagnose archive each give their own rows, and the two can differ. On hickman_ios14 one row comes from the extraction and one from the archive. On felix23_ios16 3 rows come from the extraction and 3 from two sysdiagnose archives (1 and 2). "
                  "Also reads these plists inside a sysdiagnose archive (sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz), matched by file name anywhere in the archive; Source File then names the archive and the member. BSSID is shown with every octet as two hexadecimal digits (an octet can be stored without its leading zero), in the case stored.",
         "paths": ('*/com.apple.wifi-private-mac-networks.plist',
                   '*/sysdiagnose_*.tar.gz', '*/*_sysdiagnose.tar.gz'),
