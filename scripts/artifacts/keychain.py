@@ -135,7 +135,11 @@ __artifacts_v2__ = {
         "last_update_date": "2026-11-28",
         "requirements": "none",
         "category": "Accounts & Credentials",
-        "notes": "The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line.",
+        "notes": "The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line. "
+                 "Account is the record's acct attribute and Label its labl attribute, as stored, except that for a BluetoothLE record whose acct holds a space, Account is the second space-separated part. "
+                 "Name comes from the first PairedDevices row whose ResolvedAddress ends with the Account value, ignoring ASCII case (BluetoothLE), or from the UserNameKey, else Name, of the com.apple.MobileBluetooth.devices.plist entry keyed by the Account value (MobileBluetooth). "
+                 "On the seven images with rows (40 rows), every Account value has the form of six colon-separated hexadecimal octets, "
+                 "36 rows found a Name by it, and Label is empty on 25 rows. What Bluetooth stores in each attribute is not established here.",
         "paths": (
             '*/keychain-backup.plist',
             '*/extra/KeychainDump/backup_keychain_v2.plist',
@@ -853,7 +857,7 @@ def keychain_bluetooth_info(context):
 
 @artifact_processor
 def keychain_bluetooth_paired(context):
-    data_headers = (('Created', 'datetime'), ('Modified', 'datetime'), 'Name', 'MAC', 'IRK', 'UUID', 'Tombstoned')
+    data_headers = (('Created', 'datetime'), ('Modified', 'datetime'), 'Name', 'Account', 'IRK', 'Label', 'Tombstoned')
     data_list = []
 
     _, genp_records, _, source_path = parse_keychain(context)
