@@ -107,7 +107,7 @@ class KeychainRunTest(unittest.TestCase):
             with patch.object(self.vsd.subprocess, 'run', fake_run):
                 self.vsd.execute_tool(source, 'label', 'k1', _Report(), keychain='/k/keychain.plist')
                 self.vsd.execute_tool(source, 'label', 'k1', _Report())
-        self.assertEqual(seen[0][-2:], ['--keychain', '/k/keychain.plist'])
+        self.assertEqual(seen[0][-2:], ['--keychain', str(pathlib.Path('/k/keychain.plist').resolve())])
         self.assertNotIn('--keychain', seen[1])
 
     def test_a_relative_keychain_is_resolved_in_the_callers_folder(self):

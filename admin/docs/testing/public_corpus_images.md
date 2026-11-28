@@ -43,7 +43,7 @@ the rows marked MD5 where the two are known to agree.
 | `hickman_ios14` | iPhone SE, iOS 14.3 | Josh Hickman, public images | `iOS 14-3 - Apple iPhone SE.tar` | `7E7CB4D7E6204089758BF41D5D2C5EFC` | **MD5** |
 | `hickman_ios15` | iPhone 8, iOS 15.3.1 | Josh Hickman, public images | `iOS_15_Public_Image.tar.gz` | `B1EC40D5CD835621326B821D6FA12FF5` | **MD5** |
 | `magnet_ios16` | iOS 16.1.1 | Magnet Forensics, Magnet Virtual Summit CTF 2023 | `00008101-0010541A1130001E_files_full-001.zip` | `067606649297D7ADCF6082E5ED0ACBB9` | **MD5** |
-| `belkactf6` | iOS 16.3 | Belkasoft, BelkaCTF 6 | `BelkaCTF_6_CASE240405_D201AP.zip` | `874C9A9D0D274B9BA5245116AA6F2A67` | **MD5** |
+| `belkactf6_tar` | iOS 16.3 | Belkasoft, BelkaCTF 6 | `BelkaCTF_6_CASE240405_D201AP.zip` | `874C9A9D0D274B9BA5245116AA6F2A67` | **MD5** |
 | `abe_ios16` | iPhone X, iOS 16.5 | Cellebrite CTF 2023 ("Abe") | `CellebriteCTF23_Abe_.zip` | `E6AACE42D05F400889BC9B9BE31CEB46` | Extraction metadata |
 | `felix23_ios16` | iPhone 8 Plus, iOS 16.5 | Cellebrite CTF 2023 ("Felix") | `CellebriteCTF23_Felix.zip` | `996A913B1301AB011CA7DD8CA93A9400` | Extraction metadata |
 | `hexordia_ios1651` | iOS 16.5.1 | Hexordia, Magnet Virtual Summit CTF 2024 | `00008110-000925383620A01E_files_full.zip` | `56EBD62968D37B67E656AD58EEE7A985` | **MD5** |
@@ -63,9 +63,9 @@ the `00008110-0008196A2299401E_files_full.zip` inside it. Note that Hexordia pub
 filename but with MD5 `A8E9DF3FC94C5C66F8CA8824773C0332`. The two are not interchangeable, so
 check the hash rather than the filename.
 
-**`belkactf6`.** The Belkasoft download is an AES-encrypted zip. Python's `zipfile` cannot read
+**`belkactf6_tar`.** The Belkasoft download is an AES-encrypted zip. Python's `zipfile` cannot read
 AES, so `ileapp.py -t zip` against it matches nothing and exits without error, scoring every
-artifact as zero rows. Decrypt it first and run the tar inside with `-t tar`.
+artifact as zero rows. Decrypt it first and run the tar inside with `-t tar`. The key names that tar.
 
 ## Android images
 
@@ -128,7 +128,7 @@ four oldest entries keep their original `image_name` vocabulary and their commit
 | `josh_ios15_ffs` | `hickman_ios15` |
 | `josh_ios17_ffs` | `iphone11_ios17` |
 | `mvs_ios_2023` | `magnet_ios16` |
-| `belkasoft_ctf6_ios_device1` | `belkactf6` |
+| `belkasoft_ctf6_ios_device1` | `belkactf6_tar` |
 
 The manifest's MD5 for `belkasoft_ctf6_ios_device1` is not the same as the one in the table above.
 That is expected rather than wrong: the manifest points at the NIST CFReDS redistribution and the

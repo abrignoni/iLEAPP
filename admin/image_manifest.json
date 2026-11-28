@@ -89,7 +89,7 @@
     },
     {
       "image_name": "belkasoft_ctf6_ios_device1",
-      "sample_data_key": "belkactf6",
+      "sample_data_key": "belkactf6_tar",
       "description": "BelkaSoft CTF 6 iOS 16 Device 1 image for forensic analysis and competition",
       "local_image_paths": [
         "~/Documents/phone-images/belkasoft/BelkaCTF_6_CASE240405_D201AP.tar"
