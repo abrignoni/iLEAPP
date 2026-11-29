@@ -195,8 +195,9 @@ def decrypt_itunes_backup(directory, passcode):
     Returns:
         tuple: ((protection classes with their "Unwrapped" key, Manifest.db key),
             "Decryption successful"), or (None, "No password provided"), (None, "Incorrect
-            password"), (None, "Could not find protection class for Manifest.db"), or (None,
-            "Manifest.plist holds no key for Manifest.db or no keybag").
+            password"), (None, "Could not find protection class for Manifest.db"), (None,
+            "Manifest.plist holds no key for Manifest.db or no keybag"), or (None,
+            "Manifest.plist holds a keybag that cannot be read").
     """
     with open(os.path.join(directory, "Manifest.plist"), "rb") as manifest_file:
         manifest = plistlib.load(manifest_file)
@@ -205,7 +206,12 @@ def decrypt_itunes_backup(directory, passcode):
     if not isinstance(manifest_key, bytes) or len(manifest_key) < 4 or not isinstance(keybag, bytes):
         return None, "Manifest.plist holds no key for Manifest.db or no keybag"
     manifest_key_class = int.from_bytes(manifest_key[0:4], byteorder="little")
-    classes, password = keybag_classes(keybag)
+    try:
+        classes, password = keybag_classes(keybag)
+    except KeyError:
+        classes = {}
+    if not classes or any("WPKY" not in protection_class for protection_class in classes.values()):
+        return None, "Manifest.plist holds a keybag that cannot be read"
 
     try:
         initial_key = hashlib.pbkdf2_hmac("sha256", str.encode(passcode),
