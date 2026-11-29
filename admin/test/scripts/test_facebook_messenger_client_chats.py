@@ -26,13 +26,16 @@ OTHER = "/case/AppGroup/CCC/Library/Application Support/lightspeed-userDatabases
 ACCOUNTS = {LIGHT: "123", CASK: "123", OTHER: "456"}
 
 
-def row(text, image="", persisted="", source=LIGHT):
-    return ("t", "Sent", "me", text, image, "1, 2", "1", "", "", "", persisted, source)
+def row(text, image="", persisted="", source=LIGHT, mime=""):
+    return ("t", "", "Sent", "me", text, image, "1, 2", "1", "", "", mime, "", persisted, source)
+
+
+VOLATILE = ((1,), (5, 12), (10,))
 
 
 class MergeAcrossCopies(unittest.TestCase):
     def merge(self, rows):
-        return fm._merge_across_copies(rows, ACCOUNTS, volatile=((4, 10),))
+        return fm._merge_across_copies(rows, ACCOUNTS, volatile=VOLATILE)
 
     def test_rows_from_both_copies_of_one_account_merge(self):
         merged = self.merge([row("hi"), row("hi", source=CASK)])
@@ -54,8 +57,17 @@ class MergeAcrossCopies(unittest.TestCase):
     def test_media_and_path_come_from_one_copy(self):
         merged = self.merge([row("hi", source=CASK), row("hi", "media-1", "media_bank/a.jpg")])
         self.assertEqual(len(merged), 1)
-        self.assertEqual(merged[0][4], "media-1")
-        self.assertEqual(merged[0][10], "media_bank/a.jpg")
+        self.assertEqual(merged[0][5], "media-1")
+        self.assertEqual(merged[0][12], "media_bank/a.jpg")
+
+    def test_a_blank_mime_type_does_not_split_a_record(self):
+        merged = self.merge([row("hi", mime="image/webp"), row("hi", source=CASK)])
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0][10], "image/webp")
+
+    def test_two_different_mime_types_keep_rows_apart(self):
+        merged = self.merge([row("hi", mime="image/webp"), row("hi", source=CASK, mime="image/jpeg")])
+        self.assertEqual(len(merged), 2)
 
 
 class MediaBankIndex(unittest.TestCase):

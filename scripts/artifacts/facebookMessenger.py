@@ -172,7 +172,9 @@ __artifacts_v2__ = {
         "two identical rows read from one file are both kept; no such pair occurs on these corpora. The "
         "Image and Attachment Persisted Path columns do not decide a merge, because the store key that "
         "records the path can be held in one copy and not the other, and both are taken together from "
-        "the copy that has them. Records differing in any other value are reported separately. On the "
+        "the copy that has them. Local Send Timestamp and Attachment MIME Type do not decide a merge "
+        "either when one copy leaves them blank, but two different values keep rows apart. Records "
+        "differing in any other value are reported separately. On the "
         "three corpora that carry both copies with rows, every lightspeed row found a partner in the "
         "cask copy: 21 rows merged, 5 on dexter_ios18, 7 on hc_ios18_7 and 9 on otto_ios17. 13 of the 21 "
         "carry a Timestamp; the other 8 are rows with no recorded time described above, which merge "
@@ -234,10 +236,18 @@ __artifacts_v2__ = {
         "is a file name. 11 of the 20 attachment records carry a mime type and every one of those "
         "is an image type, the other 9 record none, so whether an attachment of another kind fills "
         "the column is not established here and the column is kept rather than dropped. "
-        "Attachment-Image reads Yes when message_content_type is 2; that reading has no cited "
-        "source, so check it against the mime type where one is recorded. On dexter_ios18, hc_ios26 "
+        "Attachment MIME Type is client_attachments.mime_type as stored. Attachment-Image reads Yes "
+        "when message_content_type is 2; that reading has no cited source. On these corpora 9 rows "
+        "carry a mime type, all 9 read Yes, and every row that reads Yes carries one. "
+        "Local Send Timestamp is client_messages.local_send_ts_ms read as milliseconds since the Unix "
+        "epoch in UTC where it is positive. The column is absent from the hickman_ios15 store "
+        "(Messenger 405.0) and from one otto_ios17 cask store with no rows. It is set on 13 of the 93 "
+        "rows, all read from the lightspeed copy and all Sent, and on all 13 it equals Timestamp, so "
+        "whether it ever differs from Timestamp is not established here. On dexter_ios18, hc_ios26 "
         "and otto_ios17 no reported row carries an attachment, so Image, Attachment-Image, Attachment "
-        "Size and Attachment Persisted Path have no value on any of their rows, and on dexter_ios18 "
+        "MIME Type, Attachment Size and Attachment Persisted Path have no value on any of their rows; "
+        "Local Send Timestamp has no value on any row of dexter_ios18, hc_ios26 and hickman_ios15; and "
+        "on dexter_ios18 "
         "Timestamp is filled on 4 of 12 rows because the other 8 carry a sentinel. On hc_ios18_7 and "
         "hickman_ios15 each store holds one conversation, so Thread Participant IDs holds one value "
         "on every row.",
@@ -469,6 +479,7 @@ from scripts.ilapfuncs import (
     artifact_processor,
     check_in_media,
     convert_unix_ts_to_utc,
+    does_column_exist_in_db,
     does_table_exist_in_db,
     does_view_exist_in_db,
     get_sqlite_db_records,
@@ -537,6 +548,7 @@ def _merge_duplicate_records(data_list):
 _CLIENT_MESSAGES_QUERY = """
     SELECT
         client_messages.display_ts_ms,
+        {local_send_ts},
         client_messages.thread_pk,
         CASE
             WHEN {sender_id} = _user_info.facebook_user_id
@@ -554,6 +566,7 @@ _CLIENT_MESSAGES_QUERY = """
             ELSE ''
         END AS "Attachment-Image",
         client_attachments.filename,
+        client_attachments.mime_type,
         client_attachments.filesize,
         client_attachments.pk,
         client_attachments.content_token,
@@ -604,14 +617,17 @@ _SENDER_ID_VIA_TRANSPORT = (
 _SENDER_ID_DIRECT = "client_messages.sender_contact_pk"
 
 
-def _client_messages_query(has_transport_contacts):
+def _client_messages_query(has_transport_contacts, has_local_send_ts):
+    # local_send_ts_ms is absent from the older stores (hickman_ios15, Messenger 405.0).
+    local_send_ts = "client_messages.local_send_ts_ms" if has_local_send_ts else "NULL"
     if has_transport_contacts:
         return _CLIENT_MESSAGES_QUERY.format(
             sender_id=_SENDER_ID_VIA_TRANSPORT, transport_join=_TRANSPORT_JOIN,
-            transport_order=', fb_transport_contacts.rowid'
+            transport_order=', fb_transport_contacts.rowid', local_send_ts=local_send_ts
         )
     return _CLIENT_MESSAGES_QUERY.format(
-        sender_id=_SENDER_ID_DIRECT, transport_join="", transport_order=""
+        sender_id=_SENDER_ID_DIRECT, transport_join="", transport_order="",
+        local_send_ts=local_send_ts
     )
 
 
@@ -716,15 +732,24 @@ def _merge_across_copies(data_list, accounts, volatile=()):
     A row merges only into a row read from a different file of the same account, and each
     kept row takes at most one row from each other file, so two identical rows read from
     one file are both kept. volatile holds groups of column indexes left out of the
-    comparison. A group is filled as a whole from the merged row when that row has more of
-    the group's values, so values that belong together (a media file and its path) always
-    come from one copy. Source File, last, lists every file.
+    comparison, except that two different non-blank values still keep rows apart. A group
+    is filled as a whole from the merged row when that row has more of the group's values,
+    so values that belong together (a media file and its path) always come from one copy.
+    Source File, last, lists every file.
     """
     groups = [tuple(group) for group in volatile]
     skip = {index for group in groups for index in group}
 
     def filled(row, group):
         return sum(row[index] not in ("", None) for index in group)
+
+    def compatible(row, other):
+        # A value held in one copy and blank in the other does not split a record; two
+        # different values do.
+        return all(
+            row[index] in ("", None) or other[index] in ("", None) or row[index] == other[index]
+            for index in skip
+        )
 
     kept = []
     by_key = {}
@@ -734,7 +759,7 @@ def _merge_across_copies(data_list, accounts, volatile=()):
                tuple(v for i, v in enumerate(row[:-1]) if i not in skip))
         target = None
         for candidate in by_key.get(key, []):
-            if source not in candidate["sources"]:
+            if source not in candidate["sources"] and compatible(row, candidate["row"]):
                 target = candidate
                 break
         if target is None:
@@ -956,6 +981,7 @@ def facebook_messenger_client_chats(context):
 
     data_headers = (
         ("Timestamp", "datetime"),
+        ("Local Send Timestamp", "datetime"),
         "Message Direction",
         "Sender Name",
         "Message",
@@ -964,6 +990,7 @@ def facebook_messenger_client_chats(context):
         "Sender ID",
         "Attachment-Image",
         "Attachment Name",
+        "Attachment MIME Type",
         "Attachment Size",
         "Attachment Persisted Path",
         "Source File",
@@ -971,6 +998,9 @@ def facebook_messenger_client_chats(context):
 
     for file_found in database_files_found:
         has_transport_contacts = does_table_exist_in_db(file_found, FB_TRANSPORT_CONTACTS)
+        has_local_send_ts = does_column_exist_in_db(
+            file_found, CLIENT_MESSAGES, "local_send_ts_ms"
+        )
         participants = _thread_participants(file_found, has_transport_contacts)
         store_keys = _store_keys(file_found)
         container = _media_container(file_found)
@@ -978,7 +1008,7 @@ def facebook_messenger_client_chats(context):
         accounts[relative_source] = _account_of(file_found)
 
         db_records = get_sqlite_db_records(
-            file_found, _client_messages_query(has_transport_contacts)
+            file_found, _client_messages_query(has_transport_contacts, has_local_send_ts)
         )
         for record in db_records:
             # display_ts_ms is declared NOT NULL, so a row the app holds no time for
@@ -987,10 +1017,15 @@ def facebook_messenger_client_chats(context):
             # itself in a datetime column would assert an instant the store does not
             # record, so no time is reported for those rows. See this artifact's notes.
             timestamp = convert_unix_ts_to_utc(record[0]) if record[0] > 0 else ""
+            local_send_ts = record[1]
+            local_send_ts = (
+                convert_unix_ts_to_utc(local_send_ts)
+                if isinstance(local_send_ts, int) and local_send_ts > 0 else ""
+            )
 
-            attachment_pk = record[9]
+            attachment_pk = record[11]
             candidates = store_keys.get(attachment_pk, []) if attachment_pk is not None else []
-            attachment_persisted_path = _persisted_path(candidates, record[10], record[11])
+            attachment_persisted_path = _persisted_path(candidates, record[12], record[13])
 
             media_file_found = ""
             if attachment_persisted_path and container is not None:
@@ -1001,24 +1036,28 @@ def facebook_messenger_client_chats(context):
             data_list.append(
                 (
                     timestamp,
-                    record[4],
-                    record[2],
+                    local_send_ts,
                     record[5],
-                    media_file_found or "",
-                    participants.get(record[1], ""),
                     record[3],
                     record[6],
+                    media_file_found or "",
+                    participants.get(record[2], ""),
+                    record[4],
                     record[7],
                     record[8],
+                    record[9] or "",
+                    record[10],
                     attachment_persisted_path,
                     relative_source,
                 )
             )
 
-    # The image and its persisted path are recorded in the copy that holds the store key
-    # and can be missing from the other copy, so they do not decide a merge and are taken
-    # together from one copy.
-    return data_headers, _merge_across_copies(data_list, accounts, volatile=((4, 10),)), source_path
+    # Local Send Timestamp (1), Attachment MIME Type (10), and the image and its persisted
+    # path (5, 12) can be recorded in one copy and blank in the other, so a blank does not
+    # split a record; the image and its path are taken together from one copy.
+    return data_headers, _merge_across_copies(
+        data_list, accounts, volatile=((1,), (5, 12), (10,))
+    ), source_path
 
 
 @artifact_processor
