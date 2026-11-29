@@ -11,6 +11,7 @@ The backups are made with the keybag of test_input_type_backup_decrypt, which de
 and a Manifest.db that is not a SQLite file, which is how an encrypted one looks.
 """
 
+import copy
 import os
 import pathlib
 import plistlib
@@ -34,7 +35,11 @@ def keep_run_state(test, module):
     params = module.OutputParameters
     prefix = 'screen_output_file_path'
     saved = {name: getattr(params, name) for name in dir(params) if name.startswith(prefix)}
-    saved_context = module.Context._output_params  # pylint: disable=protected-access
+    # Every class attribute, copied, since main() sets several and some are dicts and lists
+    context = module.Context
+    saved_context = {name: copy.copy(value) for name, value in vars(context).items()
+                     if not name.startswith('__') and not callable(value)
+                     and not isinstance(value, (staticmethod, classmethod))}
 
     def restore():
         for name in [name for name in dir(params) if name.startswith(prefix)]:
@@ -42,7 +47,8 @@ def keep_run_state(test, module):
                 setattr(params, name, saved[name])
             else:
                 delattr(params, name)
-        module.Context._output_params = saved_context  # pylint: disable=protected-access
+        for name, value in saved_context.items():
+            setattr(context, name, value)
 
     test.addCleanup(restore)
 CLASS_KEYS = {1: bytes(range(32)), 3: bytes(range(32, 64))}
@@ -129,6 +135,25 @@ class TestCliBackupKeys(unittest.TestCase):
         self.assertIn('no key for Manifest.db', message)
         with self.assertRaisesRegex(ValueError, 'does not open the backup'):
             input_type.cli_backup_keys(self.folder, PASSWORD, at_terminal=False)
+
+
+    def test_a_damaged_keybag_is_refused_not_a_crash(self):
+        """ An empty keybag, and one cut short before a class key, used to raise KeyError. """
+        for name in ('empty', 'cut before a class key'):
+            with self.subTest(name):
+                encrypted_backup(self.folder)
+                path = os.path.join(self.folder, 'Manifest.plist')
+                with open(path, 'rb') as handle:
+                    manifest = plistlib.load(handle)
+                keybag = manifest['BackupKeyBag']
+                manifest['BackupKeyBag'] = b'' if name == 'empty' else keybag[:keybag.rfind(b'WPKY')]
+                with open(path, 'wb') as handle:
+                    plistlib.dump(manifest, handle)
+                keys, message = input_type.decrypt_itunes_backup(self.folder, PASSWORD)
+                self.assertIsNone(keys)
+                self.assertIn('keybag that cannot be read', message)
+                with self.assertRaisesRegex(ValueError, 'does not open the backup'):
+                    input_type.cli_backup_keys(self.folder, PASSWORD, at_terminal=False)
 
 
 class TestCommandLineRefusals(unittest.TestCase):
