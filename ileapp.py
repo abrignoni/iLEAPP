@@ -17,12 +17,11 @@ import scripts.plugin_loader as plugin_loader
 import leapp_functions.app.history as history
 
 from shutil import copy2
-from getpass import getpass
 from scripts.search_files import *  # pylint: disable=wildcard-import,unused-wildcard-import
 from scripts.raw_image import FileSeekerRaw, cli_raw_input, input_text, logical_among, logical_refusal
 from scripts.ilapfuncs import *  # pylint: disable=wildcard-import,unused-wildcard-import
 from scripts.html_safe import esc
-from leapp_functions.app.input_type import decrypt_itunes_backup, log_backup_password
+from leapp_functions.app.input_type import cli_backup_keys, decrypt_itunes_backup, log_backup_password
 from leapp_functions.app.output import validate_output_folder_available
 from scripts.version_info import check_runtime_dependencies
 from leapp_functions import leapp
@@ -373,7 +372,7 @@ def main():
                     create_choice = ''
         else:
             print(f'OUTPUT folder for storing {leapp.name} Profile file does not exist!\nRun the program again.')
-            return
+            sys.exit(1)
 
     if args.load_case_data:
         case_data_filename = args.load_case_data
@@ -384,21 +383,21 @@ def main():
             except (ValueError, TypeError):
                 case_data_load_error = "File was not a valid case data file: invalid format"
                 print(case_data_load_error)
-                return
+                sys.exit(1)
 
         if not case_data_load_error:
             if isinstance(case_data, dict):
                 if case_data.get("leapp") != "case_data":
                     case_data_load_error = "File was not a valid case data file"
                     print(case_data_load_error)
-                    return
+                    sys.exit(1)
                 else:
                     print(f'Case Data loaded: {case_data_filename}')
                     casedata = case_data.get('case_data_values', {})
             else:
                 case_data_load_error = "File was not a valid case data file: invalid format"
                 print(case_data_load_error)
-                return
+                sys.exit(1)
 
     if args.load_profile:
         profile_filename = args.load_profile
@@ -409,14 +408,14 @@ def main():
             except (ValueError, TypeError):
                 profile_load_error = "File was not a valid case data file: invalid format"
                 print(profile_load_error)
-                return
+                sys.exit(1)
 
         if not profile_load_error:
             if isinstance(profile, dict):
                 if profile.get("leapp") != leapp.name.lower() or profile.get("format_version") != 1:
                     profile_load_error = "File was not a valid profile file: incorrect LEAPP or version"
                     print(profile_load_error)
-                    return
+                    sys.exit(1)
                 else:
                     profile_plugins = set(profile.get("plugins", []))
                     selected_plugins = [selected_plugin for selected_plugin in available_plugins
@@ -428,7 +427,7 @@ def main():
             else:
                 profile_load_error = "File was not a valid profile file: invalid format"
                 print(profile_load_error)
-                return
+                sys.exit(1)
 
     input_path = args.input_path
     wrap_text = args.wrap_text
@@ -458,11 +457,24 @@ def main():
                                       args.bitlocker_key, look_beside=not args.no_find_members)
         except ValueError as exc:
             print(exc)
-            return
+            sys.exit(1)
         image_password = raw_input.keys
         input_path = raw_input.input_path
         # what was found beside the image given, and any image given twice
         found_members = raw_input
+
+    # An encrypted iTunes backup is opened here, as the window opens it before its run: with
+    # --itunes_password, or a password asked for at a terminal. Refused before anything is written.
+    decryption_keys = None
+    if extracttype == 'itunes':
+        try:
+            opened = cli_backup_keys(input_path, itunes_backup_password,
+                                     at_terminal=sys.stdin is not None and sys.stdin.isatty())
+        except ValueError as exc:
+            print(exc)
+            sys.exit(1)
+        if opened:
+            decryption_keys, itunes_backup_password = opened
 
     out_params = OutputParameters(output_path, custom_output_folder)
     Context.set_output_params(out_params)
@@ -478,13 +490,16 @@ def main():
     history.record_output_path(output_path)
 
     crunch_successful = crunch_artifacts(selected_plugins, extracttype, input_path, out_params, wrap_text, loader, casedata, time_offset,
-        profile_filename, itunes_backup_password, image_password=image_password, found_members=found_members, hash_files=args.hash)
+        profile_filename, itunes_backup_password, decryption_keys=decryption_keys, image_password=image_password,
+        found_members=found_members, hash_files=args.hash)
 
     lava_finalize_output(out_params.output_folder_base)
     if crunch_successful:
         # _lava_data.lava exists only after finalize; recording earlier is a no-op.
         lava_project_path = os.path.join(out_params.output_folder_base, lava_json_name)
         history.record_recent_run(leapp.name.lower(), leapp.version, lava_project_path)
+    else:
+        sys.exit(1)
 
 # Artifacts that read the iOS version from the input, in the order they run. last_build and
 # the iTunes backup Info.plist are handled in crunch_artifacts.
@@ -596,14 +611,14 @@ def crunch_artifacts(
                 else:
                     if encrypted:
                         if decryption_keys and password:
-                            # Opened before the run, by the window: its log records it as here
+                            # Opened before the run, by the window or main(): its log records it as here
                             log_backup_password(password)
-                        while not decryption_keys:
-                            if not password:
-                                password = getpass("iTunes Backup password: ")
+                        elif password:
                             decryption_keys, _ = decrypt_itunes_backup(input_path, password)
-                            if not decryption_keys:
-                                return False
+                        if not decryption_keys:
+                            if not password:
+                                logfunc('The iTunes backup is encrypted and no password was given.')
+                            return False
             else:
                 logfunc('Input folder is not a valid iTunes backup!')
                 return False

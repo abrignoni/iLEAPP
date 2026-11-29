@@ -3,9 +3,11 @@ What the source is, named as the -t option of the command line names it, and the
 encrypted iTunes backup.
 """
 
+import getpass
 import hashlib
 import os
 import plistlib
+import sys
 from collections import namedtuple
 from xml.parsers.expat import ExpatError
 
@@ -193,13 +195,17 @@ def decrypt_itunes_backup(directory, passcode):
     Returns:
         tuple: ((protection classes with their "Unwrapped" key, Manifest.db key),
             "Decryption successful"), or (None, "No password provided"), (None, "Incorrect
-            password"), (None, "Could not find protection class for Manifest.db").
+            password"), (None, "Could not find protection class for Manifest.db"), or (None,
+            "Manifest.plist holds no key for Manifest.db or no keybag").
     """
     with open(os.path.join(directory, "Manifest.plist"), "rb") as manifest_file:
         manifest = plistlib.load(manifest_file)
     manifest_key = manifest.get("ManifestKey")
+    keybag = manifest.get("BackupKeyBag")
+    if not isinstance(manifest_key, bytes) or len(manifest_key) < 4 or not isinstance(keybag, bytes):
+        return None, "Manifest.plist holds no key for Manifest.db or no keybag"
     manifest_key_class = int.from_bytes(manifest_key[0:4], byteorder="little")
-    classes, password = keybag_classes(manifest.get("BackupKeyBag"))
+    classes, password = keybag_classes(keybag)
 
     try:
         initial_key = hashlib.pbkdf2_hmac("sha256", str.encode(passcode),
@@ -224,6 +230,55 @@ def decrypt_itunes_backup(directory, passcode):
     manifest_db_key = unwrap(classes[manifest_key_class]["Unwrapped"], manifest_key[4:])
     log_backup_password(passcode)
     return (classes, manifest_db_key), "Decryption successful"
+
+
+def cli_backup_keys(directory, password=None, at_terminal=False, ask=getpass.getpass):
+    """
+    Open an iTunes backup for a command line run, before the run creates its output folder.
+    An encrypted backup is opened with the password given, or one typed at a terminal (three
+    tries). With neither, or when the backup cannot be read as one, this refuses.
+    Args:
+        directory (str): the backup folder.
+        password (str): the value of --itunes_password, or None.
+        at_terminal (bool): whether a password may be asked for.
+        ask: reads a password without showing it.
+    Returns:
+        tuple: (the keys as decrypt_itunes_backup returns them, the password) for an encrypted
+        backup, None for one that is not encrypted.
+    Raises:
+        ValueError: with the message to show when the backup cannot be opened.
+    """
+    kind = backup_type(directory)
+    if not kind:
+        raise ValueError('Input folder is not a valid iTunes backup!')
+    detected = detect_backup(directory, kind, ("itunes",))
+    if detected.problem:
+        raise ValueError(detected.problem)
+    if not detected.encrypted:
+        return None
+    if password:
+        keys, message = _open_backup(directory, password)
+        if keys:
+            return keys, password
+        raise ValueError(f'The password given with --itunes_password does not open the backup ({message}).')
+    if not at_terminal:
+        raise ValueError('The iTunes backup is encrypted and opens only with its password; give it '
+                         'with --itunes_password, or run at a terminal to be asked for it.')
+    for _ in range(3):
+        typed = ask('iTunes Backup password: ')
+        keys, message = _open_backup(directory, typed)
+        if keys:
+            return keys, typed
+        print(f'{message}.', file=sys.stderr)
+    raise ValueError('None of the passwords typed opens the iTunes backup.')
+
+
+def _open_backup(directory, password):
+    """ decrypt_itunes_backup, with a Manifest.plist that cannot be read as a refusal. """
+    try:
+        return decrypt_itunes_backup(directory, password)
+    except (OSError, ValueError, ExpatError) as error:
+        raise ValueError(f'The iTunes backup could not be opened: {error}') from None
 
 
 def detect_export(path, supported):
