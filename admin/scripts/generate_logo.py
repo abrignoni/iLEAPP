@@ -83,8 +83,7 @@ TOOLS = {
     "DLEAPP": {
         "marker": "dleappGUI.py",
         "svg": "assets/DLEAPP_logo.svg",
-        "square": {"assets/DLEAPP_square.png": 1024, "assets/icon.png": 256,
-                   "scripts/_elements/logo.png": 512},
+        "square": {"assets/icon.png": 256, "scripts/_elements/logo.png": 512},
         "banner": {"assets/DLEAPP_logo.png": 51,
                    "scripts/_elements/DLEAPP_banner.png": REPORT_BANNER_H},
         "icns": ["assets/icon.icns"],
