@@ -200,7 +200,7 @@ class ExtractorOnFixtureStores(unittest.TestCase):
         cask = make_store(self.root / "BBB/cask/+123/FBMessagingMailboxCaskStore/2/fb-msys-123.db",
                           False, 42, 900, [(1, 1748291945001, "ok", 1, None), (2, 1748291945902, "ok", 0, None)])
         headers, rows, source = self.run_artifact([light, cask])
-        self.assertEqual(source.split("\n"), [light, cask])
+        self.assertEqual(source.split("\n"), [p.replace(chr(92), "/") for p in (light, cask)])
         names = [h[0] if isinstance(h, tuple) else h for h in headers]
         participants = names.index("Thread Participant IDs")
         self.assertEqual({row[participants] for row in rows}, {"100, 200"})
