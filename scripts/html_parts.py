@@ -71,7 +71,7 @@ body_main_header = \
 body_main_data_title = \
 """
                 <div class="justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-                    <img src="_elements/iLEAPP_banner.png" alt="iLEAPP banner">
+                    <img src="_elements/iLEAPP_banner.png" alt="iLEAPP banner" style="height:80px;">
                     <h3 class="display-5">{0}</h1>
                     <h6 class="animated fadeIn mb-3">{1}</h6>
                 </div>
