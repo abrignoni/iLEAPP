@@ -7,8 +7,10 @@ TOOLS below) and rewrites every raster the app, its reports and its README use:
     square   the tile at a fixed size (README, app window, report, web UI)
     banner   the tile extended into a rounded plate with the tool name beside
              it (GUI header and HTML report header), rendered once at 640 px
-             tall and scaled to each height
-    icns     the macOS app icon, every size rendered from the vector
+             tall and scaled to each height. The HTML report's banner is
+             REPORT_BANNER_H tall, twice the 80 px the report shows it at,
+             so it stays sharp on a high-density (Retina) screen
+    icns    the macOS app icon, every size rendered from the vector
     ico      the Windows icon, every size rendered from the vector
 
 The plate color is the tile's own fill and its corner radius is the tile's, so
@@ -39,12 +41,15 @@ import tempfile
 
 from PIL import Image, ImageDraw, ImageFont
 
+REPORT_BANNER_H = 160   # each html_parts.py shows it at height:80px
+
 TOOLS = {
     "iLEAPP": {
         "marker": "ileappGUI.py",
         "svg": "assets/iLEAPP_logo.svg",
         "square": {"assets/icon.png": 256, "scripts/_elements/logo.png": 512},
-        "banner": {"assets/iLEAPP_logo.png": 51, "scripts/_elements/iLEAPP_banner.png": 80},
+        "banner": {"assets/iLEAPP_logo.png": 51,
+                   "scripts/_elements/iLEAPP_banner.png": REPORT_BANNER_H},
         "icns": ["assets/icon.icns"],
         "ico": [],
     },
@@ -52,7 +57,8 @@ TOOLS = {
         "marker": "aleappGUI.py",
         "svg": "assets/ALEAPP_logo.svg",
         "square": {"assets/icon.png": 256, "scripts/_elements/logo.png": 512},
-        "banner": {"assets/ALEAPP_logo.png": 51, "scripts/_elements/ALEAPP_banner.png": 80},
+        "banner": {"assets/ALEAPP_logo.png": 51,
+                   "scripts/_elements/ALEAPP_banner.png": REPORT_BANNER_H},
         "icns": ["assets/icon.icns"],
         "ico": [],
     },
@@ -60,7 +66,8 @@ TOOLS = {
         "marker": "rleappGUI.py",
         "svg": "assets/RLEAPP_logo.svg",
         "square": {"assets/icon.png": 256, "scripts/_elements/logo.png": 512},
-        "banner": {"assets/RLEAPP_logo.png": 51, "scripts/_elements/RLEAPP_banner.png": 70},
+        "banner": {"assets/RLEAPP_logo.png": 51,
+                   "scripts/_elements/RLEAPP_banner.png": REPORT_BANNER_H},
         "icns": ["assets/icon.icns"],
         "ico": [],
     },
@@ -68,7 +75,8 @@ TOOLS = {
         "marker": "vleappGUI.py",
         "svg": "assets/VLEAPP_logo.svg",
         "square": {"assets/icon.png": 256, "scripts/_elements/logo.png": 512},
-        "banner": {"assets/VLEAPP_logo.png": 51, "scripts/_elements/VLEAPP_banner.png": 80},
+        "banner": {"assets/VLEAPP_logo.png": 51,
+                   "scripts/_elements/VLEAPP_banner.png": REPORT_BANNER_H},
         "icns": ["assets/icon.icns"],
         "ico": [],
     },
@@ -77,8 +85,8 @@ TOOLS = {
         "svg": "assets/DLEAPP_logo.svg",
         "square": {"assets/DLEAPP_square.png": 1024, "assets/icon.png": 256,
                    "scripts/_elements/logo.png": 512},
-        "banner": {"assets/DLEAPP_logo.png": 51, "assets/DLEAPP_banner.png": 640,
-                   "scripts/_elements/DLEAPP_banner.png": 640},
+        "banner": {"assets/DLEAPP_logo.png": 51,
+                   "scripts/_elements/DLEAPP_banner.png": REPORT_BANNER_H},
         "icns": ["assets/icon.icns"],
         "ico": [],
     },

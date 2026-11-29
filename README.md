@@ -1,4 +1,4 @@
-![iLEAPP](scripts/_elements/iLEAPP_banner.png)
+<img src="scripts/_elements/iLEAPP_banner.png" alt="iLEAPP" height="80">
 
 # iOS Logs, Events, And Plists Parser
 
