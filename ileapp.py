@@ -485,6 +485,8 @@ def main():
         # _lava_data.lava exists only after finalize; recording earlier is a no-op.
         lava_project_path = os.path.join(out_params.output_folder_base, lava_json_name)
         history.record_recent_run(leapp.name.lower(), leapp.version, lava_project_path)
+    else:
+        sys.exit(1)
 
 # Artifacts that read the iOS version from the input, in the order they run. last_build and
 # the iTunes backup Info.plist are handled in crunch_artifacts.
@@ -600,7 +602,13 @@ def crunch_artifacts(
                             log_backup_password(password)
                         while not decryption_keys:
                             if not password:
-                                password = getpass("iTunes Backup password: ")
+                                try:
+                                    password = getpass("iTunes Backup password: ")
+                                except EOFError:
+                                    logfunc('\nThe iTunes backup is encrypted and its password cannot be read, '
+                                            'because there is no terminal to type it in. '
+                                            'Pass it with --itunes_password.')
+                                    return False
                             decryption_keys, _ = decrypt_itunes_backup(input_path, password)
                             if not decryption_keys:
                                 return False
