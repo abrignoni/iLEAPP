@@ -10,9 +10,6 @@
   Vendored with the framework-specific imports replaced by local shims and a `parse_realm_file()`
   entry point added; the upstream copyright and SPDX header are preserved in the file.
 
-- Preferences options setting ui Icon by Yaicon on <a href="https://icon-icons.com/authors/1220-yaicon">Icon-Icons.com</a>.
-  Licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
-
 - cpbitmap conversion logic adapted from `cpbitmap-to-png` by Harold Thetiot.
   Licensed under [MIT](https://github.com/hthetiot/cpbitmap-to-png/blob/main/LICENSE.md).
 
