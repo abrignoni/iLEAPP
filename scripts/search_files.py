@@ -131,7 +131,10 @@ def get_itunes_backup_encryption(directory):
     """
     manifest_plist_path = os.path.join(directory, "Manifest.plist")
     manifest_db_path = os.path.join(directory, "Manifest.db")
-    manifest_is_encrypted_key = get_plist_file_content(manifest_plist_path).get("IsEncrypted")
+    manifest = get_plist_file_content(manifest_plist_path)
+    if not isinstance(manifest, dict):  # unreadable, or a plist that is not the backup's dictionary
+        return False
+    manifest_is_encrypted_key = manifest.get("IsEncrypted")
     if manifest_is_encrypted_key and guess_mime(manifest_db_path) != "application/x-sqlite3":
         return True
     return False
