@@ -43,7 +43,7 @@ __artifacts_v2__ = {
 ' post and asset, with the contributor and the asset media found in the extraction.',
 'author': '@AlexisBrignoni, Claude',
 'creation_date': '2026-11-24',
-'last_update_date': '2026-11-24',
+'last_update_date': '2026-11-29',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': 'Built on the Photos.sqlite research of Scott Koenig,'
@@ -94,7 +94,7 @@ __artifacts_v2__ = {
 ' media.',
 'author': '@AlexisBrignoni, Claude',
 'creation_date': '2026-11-24',
-'last_update_date': '2026-11-24',
+'last_update_date': '2026-11-29',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': 'Built on the Photos.sqlite research of Scott Koenig,'
@@ -117,10 +117,32 @@ __artifacts_v2__ = {
 ' empty. Linked By was ZREACTEDASSET or ZCOMMENTEDASSET on every row; ZCOMMENTEDPOST, ZREACTEDPOST and'
 ' ZCOMMENTTYPE (ZCOMMENTTYPE Raw Value) were empty, and so were Comment Client Date and Last Edited Date.'
 ' zSharePost-zPK comes from the asset when the row names no post. Comments and reactions by another'
-' participant, likes and post-level comments are unexercised.',
+' participant, likes and post-level comments are unexercised.'
+' Conversation view: in LAVA the rows are grouped by zShare-zPK, so each CollectionShare record of one'
+' Photos.sqlite is one conversation, labelled by Album Title. When a run reads more than one Photos.sqlite,'
+' records with the same zShare-zPK are shown together; that case is unexercised. A row whose Is My Comment'
+' is 1 is shown as sent; any other value, or an empty one, is shown as received, and what a value other'
+' than 1 means is not established. In the private extraction every comment and reaction was made by the'
+' device account and Is My Comment held 1 on each; a row by another participant is unexercised. In the'
+' private extraction the reaction rows had no Comment Text, so their bubble shows the photo and, by'
+' default, the Kind and Reaction columns; the examiner can turn those off in the conversation view'
+' options.',
 'paths': ('*/PhotoData/Photos.sqlite*', '*/PhotoData/UBF/scopes/collectionshare/resources/derivatives/*'),
 'output_types': 'standard',
 'artifact_icon': 'message-square',
+'data_views': {
+    'conversation': {
+        'conversationDiscriminatorColumn': 'zShare-zPK',
+        'conversationLabelColumn': 'Album Title',
+        'textColumn': 'Comment Text',
+        'senderColumn': 'Participant Email',
+        'directionColumn': 'Is My Comment',
+        'directionSentValue': 1,
+        'timeColumn': 'Comment Date',
+        'mediaColumn': 'Media',
+        'extraColumns': ['Kind', 'Reaction'],
+    },
+},
 'sample_data': {
 'abe_ios16': 'iOS 16.5 | 0 rows',
 'ctf2020_ios12': 'iOS 12.4 | 0 rows',
@@ -223,7 +245,8 @@ def _resolve_media(index, directory, filename):
             size = os.path.getsize(path)
         except OSError:
             size = ''
-        described.append(f"{os.path.join(subfolder, name) if subfolder else name} ({kind}, {size} bytes)")
+        # Shown as an evidence-relative name, so '/' on every platform rather than os.sep.
+        described.append(f"{subfolder + '/' + name if subfolder else name} ({kind}, {size} bytes)")
         if not media and kind in ('JPEG', 'HEIF', 'PNG'):
             media = check_in_media(path, name) or ''
     return media, '; '.join(described)
@@ -395,14 +418,14 @@ def Ph036_3iCloudCollectionShareCommentsReactionsPhDaPsql(context):
         index = _media_index(files_found, db_path)
         for row in get_sqlite_db_records(db_path, null_absent_columns(db_path, _comment_query(db_path, entity))):
             media, _ = _resolve_media(index, _text(row[7]), _text(row[8]))
-            data_list.append((_ts(row[0]), _ts(row[1]), _ts(row[2]), row[3], _text(row[4]), _text(row[5]),
-                              _text(row[6]), media, _text(row[8]), row[9], _text(row[10]), _text(row[11]),
+            data_list.append((_ts(row[0]), _ts(row[1]), _ts(row[2]), row[9], _text(row[10]), _text(row[6]),
+                              _text(row[5]), media, row[3], _text(row[4]), _text(row[8]), _text(row[11]),
                               row[12], _text(row[13]), _text(row[14]), row[15], row[16], _text(row[17]),
                               row[18], row[19], row[20], row[21]))
 
     data_headers = (('Comment Date', 'datetime'), ('Comment Client Date', 'datetime'),
-                    ('Last Edited Date', 'datetime'), 'Kind', 'Reaction', 'Comment Text', 'Album Title',
-                    ('Media', 'media'), 'Asset Filename', 'Is My Comment', 'Participant Email',
+                    ('Last Edited Date', 'datetime'), 'Is My Comment', 'Participant Email', 'Album Title',
+                    'Comment Text', ('Media', 'media'), 'Kind', 'Reaction', 'Asset Filename',
                     'Participant Phone', 'Participant Is Current User', 'Contributor User ID',
                     'Commenter Hashed Person ID', 'ZCOMMENTTYPE Raw Value', 'Linked By', 'Cloud GUID',
                     'zSharePost-zPK', 'zAsset-zPK', 'zShare-zPK', 'zCloudSharedComment-zPK')

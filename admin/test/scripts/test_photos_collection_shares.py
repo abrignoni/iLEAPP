@@ -121,6 +121,36 @@ class TestPhotosCollectionShares(unittest.TestCase):
             self.assertEqual(comments[0]['Reaction'], 'r')
             self.assertEqual(comments[0]['Media'], 'media:E/STEM_1_102_o.jpeg')
 
+    def test_resource_files_use_a_forward_slash_on_windows_too(self):
+        import ntpath  # pylint: disable=import-outside-toplevel
+        with tempfile.TemporaryDirectory() as directory:
+            path, files = build(directory)
+            index = module._media_index(files, str(path))  # pylint: disable=protected-access
+            with patch.object(module, 'check_in_media', return_value='m'), \
+                    patch.object(module.os.path, 'join', side_effect=ntpath.join):
+                _, described = module._resolve_media(index, 'E', 'STEM.HEIC')  # pylint: disable=protected-access
+            self.assertIn('masters/STEM_4_5005_c.jpeg', described)
+            self.assertNotIn('\\', described)
+
+    def test_conversation_view_names_real_columns_and_rows_line_up(self):
+        view = module.__artifacts_v2__['Ph036_3iCloudCollectionShareCommentsReactionsPhDaPsql']['data_views']
+        conversation = view['conversation']
+        with tempfile.TemporaryDirectory() as directory:
+            _, files = build(directory)
+            with patch.object(module, 'check_in_media', return_value=''):
+                headers, _, _ = module.Ph036_3iCloudCollectionShareCommentsReactionsPhDaPsql.__wrapped__(
+                    Context(files))
+            names = [h[0] if isinstance(h, tuple) else h for h in headers]
+            for key, value in conversation.items():
+                for column in (value if isinstance(value, list) else [value]):
+                    if key.endswith('Column') or key == 'extraColumns':
+                        self.assertIn(column, names, key)
+            comments, _ = run('Ph036_3iCloudCollectionShareCommentsReactionsPhDaPsql', files)
+            comment = comments[1]
+            self.assertEqual((comment['Kind'], comment['Comment Text'], comment['Album Title'],
+                              comment['Participant Email'], comment['Asset Filename'], comment['zShare-zPK']),
+                             ('Comment', 'text', 'album', 'owner@example.invalid', 'OTHER.HEIC', 1))
+
     def test_ios26_shape_without_posts_or_reaction_columns(self):
         with tempfile.TemporaryDirectory() as directory:
             _, files = build(directory, ios27=False)
