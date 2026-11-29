@@ -33,8 +33,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 41 | class `iOS` | | (no docstring) |
 | | `iOS.get_version` | `get_version()` | Return the value of the class property. |
 | | `iOS.set_version` | `set_version(os_version)` | Assign a value to the class property once. |
+| 40 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 40 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
-| 39 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 38 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
 | 32 | `device_info` | `device_info(category, label, value, source_file='')` | Stores device information in the identifiers dictionary |
 | 27 | `get_sysdiagnose_files` | `get_sysdiagnose_files(files_found, target, text_mode=True, encoding='utf-8')` | Yields (file_object, source_path) for target (string or compiled regex) |
