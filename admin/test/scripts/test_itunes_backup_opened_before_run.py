@@ -24,6 +24,7 @@ from unittest import mock
 
 import ileapp
 from leapp_functions.app import input_type
+from scripts import search_files
 from admin.test.scripts.test_input_type_backup_decrypt import PASSWORD, make_backup
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -117,6 +118,14 @@ class TestCliBackupKeys(unittest.TestCase):
             input_type.cli_backup_keys(self.folder, None, at_terminal=True, ask=ask)
         self.assertEqual(ask.call_count, 3)
 
+    def test_an_end_of_input_at_the_prompt_is_refused_not_a_crash(self):
+        """ Ctrl-D at the prompt makes getpass raise EOFError, which used to escape as a traceback. """
+        encrypted_backup(self.folder)
+        ask = mock.Mock(side_effect=EOFError)
+        with self.assertRaisesRegex(ValueError, 'No password was typed'):
+            input_type.cli_backup_keys(self.folder, None, at_terminal=True, ask=ask)
+        self.assertEqual(ask.call_count, 1)
+
     def test_a_backup_that_is_not_encrypted_needs_nothing(self):
         with open(os.path.join(self.folder, 'Manifest.plist'), 'wb') as handle:
             plistlib.dump({'IsEncrypted': False}, handle)
@@ -154,6 +163,22 @@ class TestCliBackupKeys(unittest.TestCase):
                 self.assertIn('keybag that cannot be read', message)
                 with self.assertRaisesRegex(ValueError, 'does not open the backup'):
                     input_type.cli_backup_keys(self.folder, PASSWORD, at_terminal=False)
+
+    def test_a_manifest_that_is_not_a_dictionary_is_not_a_crash(self):
+        """ A Manifest.plist whose root is a list used to raise AttributeError when read, in the
+        window's detection, on the command line, and again during the run. It is read as one
+        that says nothing, the way a Manifest.plist that is not a plist is. """
+        encrypted_backup(self.folder)
+        with open(os.path.join(self.folder, 'Manifest.plist'), 'wb') as handle:
+            plistlib.dump(['IsEncrypted', True], handle)
+        self.assertFalse(input_type.is_encrypted(self.folder, 'db'))
+        self.assertFalse(input_type.detect([self.folder]).encrypted)
+        self.assertIsNone(input_type.cli_backup_keys(self.folder, PASSWORD, at_terminal=False))
+        keys, message = input_type.decrypt_itunes_backup(self.folder, PASSWORD)
+        self.assertIsNone(keys)
+        self.assertIn('no key for Manifest.db', message)
+        with mock.patch.object(search_files, 'logfunc'):
+            self.assertFalse(search_files.get_itunes_backup_encryption(self.folder))
 
 
 class TestCommandLineRefusals(unittest.TestCase):
