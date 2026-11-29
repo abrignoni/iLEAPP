@@ -4,7 +4,8 @@
     "22W173": "HomeView Software 18.2",
     "23W714": "HomeView Software 26.5",
     "24V514": "HomeView Software 27.2",
-    "24V526": "HomeView Software 27.2"
+    "24V526": "HomeView Software 27.2",
+    "24V553": "HomeView Software 27.2.1"
   },
   "iOS": {
     "1A282j": "iPhone Software 1.0",
@@ -1255,7 +1256,8 @@
     "24B91020": "iOS 27.2",
     "24B91034": "iOS 27.2.1",
     "24C5037i": "iOS 27.3 beta",
-    "24C5049d": "iOS 27.3 beta 2"
+    "24C5049d": "iOS 27.3 beta 2",
+    "24C5049f": "iOS 27.3 beta 2"
   },
   "iPadOS": {
     "17A844": "iPadOS 13.1",
@@ -1775,7 +1777,8 @@
     "24B8120": "iPadOS 27.2",
     "24B8156": "iPadOS 27.2.1",
     "24C5037i": "iPadOS 27.3 beta",
-    "24C5049d": "iPadOS 27.3 beta 2"
+    "24C5049d": "iPadOS 27.3 beta 2",
+    "24C5049f": "iPadOS 27.3 beta 2"
   },
   "macOS": {
     "1H39": "Mac OS X 10.0 beta",
