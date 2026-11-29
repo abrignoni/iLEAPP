@@ -147,6 +147,12 @@ __artifacts_v2__ = {
         "unit. On all 9 stores with rows, authoritative_ts_ms equals display_ts_ms on every "
         "row where display_ts_ms is positive (84 of 114), and no row holds a positive authoritative_ts_ms "
         "with a non-positive display_ts_ms, so either column gives the same Timestamp on these corpora. "
+        "Between the two copies the time can differ in precision: on hc_ios18_7, 3 of the 5 timed cask "
+        "rows hold a whole second where the lightspeed copy holds a time in the same second with "
+        "milliseconds, and authoritative_ts_ms differs the same way. For merging, a whole-second time "
+        "matches a time within that second and the merged row keeps the millisecond value; two "
+        "different millisecond values never match. The other 10 timed rows that merge on these "
+        "corpora hold equal times in both copies. "
         "Two sentinel values occur, the signed 64-bit minimum and that value plus one, and on all 30 rows "
         "carrying either the value equals that row's own primary_sort_key. No time for those rows is "
         "recorded elsewhere in the table: authoritative_ts_ms is null on 26 of the 30 and holds the same "
@@ -166,7 +172,10 @@ __artifacts_v2__ = {
         "copy assigns its own and one conversation carries a different pk in each. On the 9 stores with "
         "rows every thread that holds a message has client_participants rows, every participant has a "
         "mapping row, and no two threads in one store share a participant list. Two threads with the same "
-        "participants would share a value; none occur on these corpora. "
+        "participants would share a value; none occur on these corpora. A thread with no "
+        "client_participants rows would read 'no participants recorded, client thread pk' and its "
+        "local pk, and its rows are never merged with another file's; no such thread occurs on these "
+        "corpora. "
         "A record held in both copies of one account (the account id read from the file name, <id>.db or "
         "fb-msys-<id>.db) is reported once, with every file it was found in listed in its Source File "
         "cell. A row merges only with a row from a different file, one row from each file at most, so "
@@ -221,7 +230,10 @@ __artifacts_v2__ = {
         "asset name, or the persisted path described next. "
         "Attachment Persisted Path is client_attachment_store_keys.persisted_path for the attachment, "
         "matched by its attachment_pk: the key whose content_token is the attachment's own content_token, "
-        "else the one matching its preview_content_token, else its first key. On iphone11_ios17 two "
+        "else the one matching its preview_content_token, else its first key. Where the preferred "
+        "path's file is not present, the next recorded path whose file is present is shown with its "
+        "image; this fallback is not exercised by these corpora, where every recorded path's file is "
+        "present. On iphone11_ios17 two "
         "attachments hold only a preview key, so their row shows the preview, and a third "
         "attachment's own content key records a path named prev., so 3 of the 6 rows there show a "
         "prev. file. The path starts at "
@@ -684,14 +696,37 @@ def _store_keys(file_found):
     return keys
 
 
-def _persisted_path(candidates, content_token, preview_token):
+def _persisted_paths(candidates, content_token, preview_token):
+    """The attachment's recorded paths in preference order, without repeats."""
+    ordered = []
     for wanted in (content_token, preview_token):
-        if not wanted:
-            continue
-        for token, persisted_path in candidates:
-            if token == wanted:
-                return persisted_path
-    return candidates[0][1] if candidates else ""
+        if wanted:
+            ordered.extend(path for token, path in candidates if token == wanted)
+    ordered.extend(path for _token, path in candidates)
+    return list(dict.fromkeys(ordered))
+
+
+def _persisted_path(candidates, content_token, preview_token):
+    paths = _persisted_paths(candidates, content_token, preview_token)
+    return paths[0] if paths else ""
+
+
+def _media_for(paths, container, media_index):
+    """(path, staged file) for the first recorded path whose file is present in the
+    container, else (the preferred path, None)."""
+    if container is not None:
+        for path in paths:
+            media_file = media_index.get((container, path))
+            if media_file:
+                return path, media_file
+    return (paths[0] if paths else ""), None
+
+
+_NO_PARTICIPANTS = "no participants recorded, client thread pk "
+
+
+def _ms_to_utc(value):
+    return convert_unix_ts_to_utc(value) if value != "" else ""
 
 
 _LIGHTSPEED_DATABASES = "/lightspeed-userDatabases/"
@@ -734,7 +769,20 @@ def _account_of(file_found):
     return match.group(1) if match else str(file_found)
 
 
-def _merge_across_copies(data_list, accounts, volatile=()):
+def _same_time(left, right):
+    """Two millisecond times are one record's time when equal, or when one is a whole
+    second and the other falls within that second, because one copy can hold a time
+    only to the second (hc_ios18_7, see the notes)."""
+    if left == right:
+        return True
+    if not isinstance(left, int) or not isinstance(right, int):
+        return False
+    if left // 1000 != right // 1000:
+        return False
+    return left % 1000 == 0 or right % 1000 == 0
+
+
+def _merge_across_copies(data_list, accounts, volatile=(), keep_apart=None, times=()):
     """Report a record held in both mailbox copies once.
 
     A row merges only into a row read from a different file of the same account, and each
@@ -743,10 +791,18 @@ def _merge_across_copies(data_list, accounts, volatile=()):
     comparison, except that two different non-blank values still keep rows apart. A group
     is filled as a whole from the merged row when that row has more of the group's values,
     so values that belong together (a media file and its path) always come from one copy.
-    Source File, last, lists every file.
+    Source File, last, lists every file. A row for which keep_apart returns true never
+    merges with a row from another file. times holds indexes of millisecond times
+    compared by _same_time; the merged row keeps the value that is not a whole second.
     """
     groups = [tuple(group) for group in volatile]
     skip = {index for group in groups for index in group}
+    time_indexes = tuple(times)
+
+    def key_value(index, value):
+        if index in time_indexes and isinstance(value, int):
+            return value // 1000
+        return value
 
     def filled(row, group):
         return sum(row[index] not in ("", None) for index in group)
@@ -757,14 +813,16 @@ def _merge_across_copies(data_list, accounts, volatile=()):
         return all(
             row[index] in ("", None) or other[index] in ("", None) or row[index] == other[index]
             for index in skip
-        )
+        ) and all(_same_time(row[index], other[index]) for index in time_indexes)
 
     kept = []
     by_key = {}
     for row in data_list:
         source = row[-1]
         key = (accounts.get(source, source),
-               tuple(v for i, v in enumerate(row[:-1]) if i not in skip))
+               tuple(key_value(i, v) for i, v in enumerate(row[:-1]) if i not in skip))
+        if keep_apart is not None and keep_apart(row):
+            key = (source,) + key
         target = None
         for candidate in by_key.get(key, []):
             if source not in candidate["sources"] and compatible(row, candidate["row"]):
@@ -776,6 +834,9 @@ def _merge_across_copies(data_list, accounts, volatile=()):
             by_key.setdefault(key, []).append(entry)
             continue
         target["sources"].append(source)
+        for index in time_indexes:
+            if isinstance(row[index], int) and row[index] % 1000:
+                target["row"][index] = row[index]
         for group in groups:
             if filled(row, group) > filled(target["row"], group):
                 for index in group:
@@ -1024,22 +1085,23 @@ def facebook_messenger_client_chats(context):
             # the test below already separates them from real times; reporting the value
             # itself in a datetime column would assert an instant the store does not
             # record, so no time is reported for those rows. See this artifact's notes.
-            timestamp = convert_unix_ts_to_utc(record[0]) if record[0] > 0 else ""
-            local_send_ts = record[1]
-            local_send_ts = (
-                convert_unix_ts_to_utc(local_send_ts)
-                if isinstance(local_send_ts, int) and local_send_ts > 0 else ""
-            )
+            # Times stay in milliseconds until the copies are merged, so two messages in
+            # the same second never compare equal.
+            timestamp = record[0] if record[0] > 0 else ""
+            local_send_ts = record[1] if isinstance(record[1], int) and record[1] > 0 else ""
 
             attachment_pk = record[11]
             candidates = store_keys.get(attachment_pk, []) if attachment_pk is not None else []
-            attachment_persisted_path = _persisted_path(candidates, record[12], record[13])
-
+            attachment_persisted_path, media_file = _media_for(
+                _persisted_paths(candidates, record[12], record[13]), container, media_index
+            )
             media_file_found = ""
-            if attachment_persisted_path and container is not None:
-                media_file = media_index.get((container, attachment_persisted_path))
-                if media_file:
-                    media_file_found = check_in_media(media_file, Path(media_file).name)
+            if media_file:
+                media_file_found = check_in_media(media_file, Path(media_file).name)
+
+            thread = participants.get(record[2])
+            if not thread:
+                thread = f"{_NO_PARTICIPANTS}{record[2]}"
 
             data_list.append(
                 (
@@ -1049,7 +1111,7 @@ def facebook_messenger_client_chats(context):
                     record[3],
                     record[6],
                     media_file_found or "",
-                    participants.get(record[2], ""),
+                    thread,
                     record[4],
                     record[7],
                     record[8],
@@ -1063,9 +1125,16 @@ def facebook_messenger_client_chats(context):
     # Local Send Timestamp (1), Attachment MIME Type (10), and the image and its persisted
     # path (5, 12) can be recorded in one copy and blank in the other, so a blank does not
     # split a record; the image and its path are taken together from one copy.
-    return data_headers, _merge_across_copies(
-        data_list, accounts, volatile=((1,), (5, 12), (10,))
-    ), source_path
+    # A thread with no participant rows has only its local pk, which means nothing in the
+    # other copy, so its rows are never merged across files.
+    merged = _merge_across_copies(
+        data_list, accounts, volatile=((1,), (5, 12), (10,)),
+        keep_apart=lambda row: row[6].startswith(_NO_PARTICIPANTS), times=(0,),
+    )
+    merged = [
+        (_ms_to_utc(row[0]), _ms_to_utc(row[1])) + row[2:] for row in merged
+    ]
+    return data_headers, merged, source_path
 
 
 @artifact_processor
