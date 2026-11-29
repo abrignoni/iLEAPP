@@ -111,6 +111,10 @@ def detect_backup(path, kind, supported):
     if "itunes" not in supported:
         return Detected("", label, problem=f"iLEAPP reads iPhone and iPad backups, {leapp.name} does not.")
     if not is_encrypted(path, kind):
+        if kind == "db" and not manifest_db_is_sqlite(path):
+            # Encrypted, with a Manifest.plist that does not say so, or damaged: neither is read
+            return Detected("", label, problem="Manifest.db is not a SQLite database and Manifest.plist "
+                            "does not say the backup is encrypted, so it cannot be read.")
         return Detected("itunes", label)
     if kind == "mbdb":
         return Detected("", f"{label}, encrypted", problem="iTunes Legacy Encrypted Backup not supported",
@@ -137,8 +141,17 @@ def is_encrypted(path, kind):
         return False
     encrypted = bool(content.get("IsEncrypted"))
     if encrypted and kind == "db":
-        return guess_mime(os.path.join(path, "Manifest.db")) != "application/x-sqlite3"
+        return not manifest_db_is_sqlite(path)
     return encrypted
+
+
+def manifest_db_is_sqlite(path):
+    """ Whether the Manifest.db of a backup folder is a SQLite database, as it is unless the
+    backup is encrypted. One that cannot be read is not. """
+    try:
+        return guess_mime(os.path.join(path, "Manifest.db")) == "application/x-sqlite3"
+    except OSError:
+        return False
 
 
 def keybag_classes(keybag):

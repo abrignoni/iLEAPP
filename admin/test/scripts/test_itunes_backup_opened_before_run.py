@@ -16,10 +16,12 @@ import os
 import pathlib
 import plistlib
 import site
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from unittest import mock
 
 import ileapp
@@ -66,6 +68,14 @@ def encrypted_backup(folder, manifest_key=True):
             plistlib.dump(manifest, handle)
     with open(os.path.join(folder, 'Manifest.db'), 'wb') as handle:
         handle.write(b'encrypted, not a SQLite file' * 8)
+
+
+def sqlite_manifest_db(folder):
+    """ The Manifest.db of a backup that is not encrypted: a SQLite database with its Files table. """
+    with closing(sqlite3.connect(os.path.join(folder, 'Manifest.db'))) as database:
+        database.execute('CREATE TABLE Files (fileID TEXT, domain TEXT, relativePath TEXT, '
+                         'flags INTEGER, file BLOB)')
+        database.commit()
 
 
 class TestCliBackupKeys(unittest.TestCase):
@@ -129,8 +139,18 @@ class TestCliBackupKeys(unittest.TestCase):
     def test_a_backup_that_is_not_encrypted_needs_nothing(self):
         with open(os.path.join(self.folder, 'Manifest.plist'), 'wb') as handle:
             plistlib.dump({'IsEncrypted': False}, handle)
-        open(os.path.join(self.folder, 'Manifest.db'), 'wb').close()
+        sqlite_manifest_db(self.folder)
         self.assertIsNone(input_type.cli_backup_keys(self.folder, None, at_terminal=False))
+
+    def test_a_manifest_db_that_is_not_sqlite_is_refused(self):
+        """ Not encrypted by its Manifest.plist, yet a Manifest.db no SQLite reader opens: the run
+        used to stop in the file search, after writing its case folder. """
+        encrypted_backup(self.folder)
+        with open(os.path.join(self.folder, 'Manifest.plist'), 'wb') as handle:
+            plistlib.dump({'IsEncrypted': False}, handle)
+        self.assertIn('not a SQLite database', input_type.detect([self.folder]).problem)
+        with self.assertRaisesRegex(ValueError, 'not a SQLite database'):
+            input_type.cli_backup_keys(self.folder, None, at_terminal=False)
 
     def test_a_folder_that_is_not_a_backup_is_refused(self):
         with self.assertRaisesRegex(ValueError, 'not a valid iTunes backup'):
@@ -167,13 +187,15 @@ class TestCliBackupKeys(unittest.TestCase):
     def test_a_manifest_that_is_not_a_dictionary_is_not_a_crash(self):
         """ A Manifest.plist whose root is a list used to raise AttributeError when read, in the
         window's detection, on the command line, and again during the run. It is read as one
-        that says nothing, the way a Manifest.plist that is not a plist is. """
+        that says nothing, the way a Manifest.plist that is not a plist is; with a Manifest.db
+        that is not SQLite, the backup is then refused before the run. """
         encrypted_backup(self.folder)
         with open(os.path.join(self.folder, 'Manifest.plist'), 'wb') as handle:
             plistlib.dump(['IsEncrypted', True], handle)
         self.assertFalse(input_type.is_encrypted(self.folder, 'db'))
-        self.assertFalse(input_type.detect([self.folder]).encrypted)
-        self.assertIsNone(input_type.cli_backup_keys(self.folder, PASSWORD, at_terminal=False))
+        self.assertIn('not a SQLite database', input_type.detect([self.folder]).problem)
+        with self.assertRaisesRegex(ValueError, 'not a SQLite database'):
+            input_type.cli_backup_keys(self.folder, PASSWORD, at_terminal=False)
         keys, message = input_type.decrypt_itunes_backup(self.folder, PASSWORD)
         self.assertIsNone(keys)
         self.assertIn('no key for Manifest.db', message)
@@ -219,6 +241,12 @@ class TestCommandLineRefusals(unittest.TestCase):
 
     def test_a_wrong_password(self):
         self.assert_refused(self.run_tool('--itunes_password', 'wrong'), 'does not open the backup')
+
+    def test_a_manifest_db_that_is_not_sqlite_and_not_encrypted(self):
+        """ It used to stop in the file search with a traceback in the log and a case folder. """
+        with open(self.backup / 'Manifest.plist', 'wb') as handle:
+            plistlib.dump({'IsEncrypted': False}, handle)
+        self.assert_refused(self.run_tool(), 'not a SQLite database')
 
     def test_a_profile_that_is_not_one(self):
         profile = self.home / 'not.ilprofile'
