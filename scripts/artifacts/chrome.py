@@ -163,19 +163,25 @@ __artifacts_v2__ = {
         "description": "Parses downloads from Chromium Based Browsers",
         "author": "@stark4n6",
         "creation_date": "2024-11-10",
-        "last_update_date": "2026-10-26",
+        "last_update_date": "2026-11-30",
         "requirements": "none",
         "category": "Browsers",
         "notes": "State, Danger Type and Interrupt Reason are labels this module assigns to the stored "
-                 "integers, following Chromium's download_danger_type.h and "
+                 "integers, following Chromium's download_constants.h, download_danger_type.h and "
                  "download_interrupt_reason_values.h. A stored value the module has no label for is shown "
-                 "blank, so a blank is not evidence that no danger type or interrupt reason was stored. "
-                 "Interrupt reason 13 is shown as 'Resume Error'; Chromium names it FILE_TOO_SHORT. No image "
+                 "as 'Unknown' followed by the stored number in brackets. State 3 is shown as "
+                 "'Interrupted'; Chromium names it BUG_140687. Interrupt reason 13 is shown as 'Resume "
+                 "Error'; Chromium names it FILE_TOO_SHORT. Chromium's comments describe danger types 24 "
+                 "and 25 as deep scanning finding sensitive content and forcing the download to Google "
+                 "Drive or OneDrive, and interrupt reason 51 as a local download blocked for enterprise "
+                 "use and redirected to cloud storage. No image "
                  "in sample_data returned a download row, so this decode is not exercised on tested data. "
-                 "Reference: Chromium, 'download_danger_type.h', "
-                 "https://github.com/chromium/chromium/blob/23246e7a66e250e1221b9488c0ff3a44d83af097/components/download/public/common/download_danger_type.h "
+                 "Reference: Chromium, 'download_constants.h', "
+                 "https://github.com/chromium/chromium/blob/5ce781396c48ee3f8cde48dcb51d16c0fd4546f1/components/history/core/browser/download_constants.h#L15-L21, "
+                 "'download_danger_type.h', "
+                 "https://github.com/chromium/chromium/blob/5ce781396c48ee3f8cde48dcb51d16c0fd4546f1/components/download/public/common/download_danger_type.h#L19-L118 "
                  "and 'download_interrupt_reason_values.h', "
-                 "https://github.com/chromium/chromium/blob/23246e7a66e250e1221b9488c0ff3a44d83af097/components/download/public/common/download_interrupt_reason_values.h"
+                 "https://github.com/chromium/chromium/blob/5ce781396c48ee3f8cde48dcb51d16c0fd4546f1/components/download/public/common/download_interrupt_reason_values.h#L16-L148."
                  " A database that cannot be read is logged and skipped, so the other browsers on the device "
                  "are still reported. The case this covers is a file left beside a hot rollback journal, "
                  "which a read-only connection cannot roll back (Reference: SQLite, 'Result and Error "
@@ -1310,6 +1316,7 @@ def chromeDownloads(context):
             WHEN "2" THEN "Canceled"
             WHEN "3" THEN "Interrupted"
             WHEN "4" THEN "Interrupted"
+            ELSE 'Unknown (' || state || ')'
         END,
         CASE danger_type
             WHEN "0" THEN ""
@@ -1331,6 +1338,14 @@ def chromeDownloads(context):
             WHEN "16" THEN "Dangerous, But User Opened"
             WHEN "17" THEN "Prompt For Scanning"
             WHEN "18" THEN "Blocked - Unsupported Type"
+            WHEN "19" THEN "Dangerous Account Compromise"
+            WHEN "20" THEN "Deep Scan Failed"
+            WHEN "21" THEN "Prompt For Local Password Scanning"
+            WHEN "22" THEN "Pending Local Password Scan"
+            WHEN "23" THEN "Blocked - Scan Failed"
+            WHEN "24" THEN "Forced Save to Google Drive"
+            WHEN "25" THEN "Forced Save to OneDrive"
+            ELSE 'Unknown (' || danger_type || ')'
         END,
         CASE interrupt_reason
             WHEN "0" THEN ""
@@ -1344,10 +1359,13 @@ def chromeDownloads(context):
             WHEN "11" THEN "Blocked"
             WHEN "12" THEN "Security Check Failed"
             WHEN "13" THEN "Resume Error"
+            WHEN "14" THEN "File Hash Mismatch"
+            WHEN "15" THEN "File Same As Source"
             WHEN "20" THEN "Network Error"
             WHEN "21" THEN "Operation Timed Out"
             WHEN "22" THEN "Connection Lost"
             WHEN "23" THEN "Server Down"
+            WHEN "24" THEN "Invalid Network Request"
             WHEN "30" THEN "Server Error"
             WHEN "31" THEN "Range Request Error"
             WHEN "32" THEN "Server Precondition Error"
@@ -1361,6 +1379,8 @@ def chromeDownloads(context):
             WHEN "40" THEN "Canceled"
             WHEN "41" THEN "Browser Shutdown"
             WHEN "50" THEN "Browser Crashed"
+            WHEN "51" THEN "Local Download Blocked"
+            ELSE 'Unknown (' || interrupt_reason || ')'
         END,
         opened, 
         received_bytes, 
