@@ -2,7 +2,7 @@ __artifacts_v2__ = {
     "googleAuthenticatorAccounts": {
         "name": "Google Authenticator - Accounts",
         "description": "Two-step verification entries held by Google Authenticator: the service and account each "
-                       "code was set up for, the code type, and the Google account the entries are stored under. "
+                       "code was set up for, the code type, and the account ID the app files the entries under. "
                        "The secret itself is in Google Authenticator - OTP Secrets.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-30",
@@ -16,49 +16,59 @@ __artifacts_v2__ = {
                  "no keychain item carries it. The keychain item's gena attribute holds an otpauth:// "
                  "URL without the secret, the layout of the archived open-source iOS app "
                  "(google/google-authenticator 51781910, mobile/ios/Classes/OTPAuthURL.m lines 238 "
-                 "and 253), and its data holds the secret. Type is the URL host, Label its path, and "
-                 "Issuer, Unique ID, Deleted (as stored) and Entry Timestamp (as stored) its issuer, "
-                 "uniqueID, deleted and timestamp parameters. The uniqueID, deleted and timestamp "
-                 "parameters are named in the app binary but not in any published source, and what "
-                 "deleted and timestamp mark is not established. Read as Unix seconds, Entry "
-                 "Timestamp was 0.8 seconds after Keychain Created on wilkerson_iphone16_ios26 and 8 "
-                 "to 11 days before it on both dexter_ios18 rows. Digits, Period, Algorithm and "
-                 "Counter are the URL's digits, period, algorithm and counter parameters and show "
-                 "'not stored' when the URL has none; Counter is filled only for an hotp entry. "
-                 "Digits, Period and Algorithm held 'not stored' on all 3 keychain rows read, all "
-                 "totp. The archived app leaves a parameter out when it equals the default "
-                 "(OTPAuthURL.m lines 455 to 466) and the Key Uri Format (google/google-authenticator "
-                 "wiki 8ba6e793) gives 6 digits, 30 seconds and SHA1 as the defaults; whether the "
-                 "current app follows the same rule is not established. Issuer held no value on the "
-                 "wilkerson_iphone16_ios26 row, whose URL has no issuer parameter. The item's acct "
-                 "attribute is not used, because the archived app appends a random number to it when "
-                 "two entries share a name (OTPAuthURL.m line 267). Account ID is the item's labl "
-                 "attribute, or, for a row with no keychain item, the OTPKeychainEntriesDictionary "
-                 "key that lists the entry. On dexter_ios18 and wilkerson_iphone16_ios26 labl held "
-                 "the 21-digit value the app's own log calls accountID and its identitykit "
-                 "ActiveAccountIDsFile stores as a GIPGaiaAccountID. On belkactf6_tar the key was "
-                 "NO_ACCOUNT, and that image's identitykit files hold a GIPNoAccountID object instead "
-                 "of an account ID. Last Sync is the entry's date in OTPLastSyncDateDictionary of the "
-                 "preferences plist, in UTC; its meaning comes from the key's name only. Last Sync "
-                 "held no value on the belkactf6_tar row, whose preferences have no "
-                 "OTPLastSyncDateDictionary. Keychain Created and Keychain Modified are the item's "
-                 "cdat and mdat, in UTC; Keychain Modified equalled Keychain Created on both "
-                 "dexter_ios18 rows. Keychain Entry says whether a keychain item was found for the "
-                 "entry, and Secret Present whether the item holds data, with its length. Without a "
-                 "keychain, as on belkactf6_tar, an entry listed in the preferences is still reported "
-                 "with its Account ID and Unique ID, and Keychain Created, Keychain Modified, Entry "
-                 "Timestamp (as stored), Issuer, Label, Type, Digits, Period, Algorithm, Counter, "
-                 "Deleted (as stored) and Secret Present held no value. The artifact also runs from "
-                 "the keychain alone, so entries are reported when no app container is found; whether "
-                 "the app's keychain items remain after the app is deleted was not tested. The secret "
-                 "is in Google Authenticator - OTP Secrets. Not reported: the device check-in item "
-                 "(service com.google.otp.authentication.checkin, which holds a token), the "
-                 "GetAppIdentifierPrefix items (no data), the app's items in the shared "
-                 "com.google.common.SSO and com.google.common.folsom keychain groups, which other "
-                 "Google apps share, the app's own log (Library/Caches/com.google.Authenticator.log, "
-                 "which lists uniqueIDs only), its Phenotype and Clearcut configuration and logging "
-                 "files, and its SplashBoard screenshots, which App Snapshots reads. On the three "
-                 "images read, the app's Data container held no other account store.",
+                 "and 253), and the archived app writes the secret to its data (line 253). No code "
+                 "generated from that data was checked against a known code. Type is the URL host, "
+                 "Label its path, and Issuer, Unique ID, Deleted (as stored) and Entry Timestamp (as "
+                 "stored) its issuer, uniqueID, deleted and timestamp parameters. Values are "
+                 "URL-decoded. The uniqueID, deleted and timestamp parameters are named in the app "
+                 "binary (4.2.1 and 5.0.3) but not in the archived open-source app (51781910) or the "
+                 "Key Uri Format (8ba6e793), and what deleted and timestamp mark is not established. "
+                 "Read as Unix seconds, Entry Timestamp was 0.8 milliseconds before Keychain Created "
+                 "on wilkerson_iphone16_ios26 and 8 to 11 days before it on both dexter_ios18 rows. "
+                 "Digits, Period, Algorithm and Counter are the URL's digits, period, algorithm and "
+                 "counter parameters and show 'not stored' when the URL has none; Counter is filled "
+                 "only for an hotp entry. Digits, Period and Algorithm held 'not stored' on all 3 "
+                 "keychain rows read, all totp. The archived app leaves a parameter out when it "
+                 "equals the default (OTPAuthURL.m lines 455 to 466) and the Key Uri Format "
+                 "(google/google-authenticator wiki 8ba6e793) gives 6 digits, 30 seconds and SHA1 as "
+                 "the defaults; whether the current app follows the same rule is not established. "
+                 "Issuer held no value on the wilkerson_iphone16_ios26 row, whose URL has no issuer "
+                 "parameter. The item's acct attribute is not used, because the archived app appends "
+                 "a random number to it when two entries share a name (OTPAuthURL.m line 267). "
+                 "Account ID is the item's labl attribute, or, when labl is empty or there is no "
+                 "keychain item, the OTPKeychainEntriesDictionary key that lists the entry. On "
+                 "dexter_ios18 and wilkerson_iphone16_ios26 labl held the 21-digit value the app's "
+                 "own log calls accountID and its identitykit ActiveAccountIDsFile stores as a "
+                 "GIPGaiaAccountID. On belkactf6_tar the key was NO_ACCOUNT, and that image's "
+                 "identitykit files hold a GIPNoAccountID object instead of an account ID. Last Sync "
+                 "is the entry's date in OTPLastSyncDateDictionary of the preferences plist, in UTC; "
+                 "its meaning comes from the key's name only. Last Sync held no value on the "
+                 "belkactf6_tar row, whose preferences have no OTPLastSyncDateDictionary. Keychain "
+                 "Created and Keychain Modified are the item's cdat and mdat, in UTC; Keychain "
+                 "Modified equalled Keychain Created on both dexter_ios18 rows. Keychain Entry says "
+                 "whether a keychain item was found for the entry, and Secret Present whether the "
+                 "item holds data, with its length. Without a keychain dump iLEAPP can read, as on "
+                 "belkactf6_tar, an entry listed in the preferences is still reported with its "
+                 "Account ID and Unique ID, and Keychain Created, Keychain Modified, Entry Timestamp "
+                 "(as stored), Issuer, Label, Type, Digits, Period, Algorithm, Counter, Deleted (as "
+                 "stored) and Secret Present held no value. When the extraction carries a keychain "
+                 "dump and no app container, entries are still reported (unit test with synthetic "
+                 "data, not seen on an image). A keychain supplied with --keychain is read only when "
+                 "the preferences plist or a carried keychain dump is found, and the source line then "
+                 "names those files, since the supplied file lies outside the extraction. Whether the "
+                 "app's keychain items remain after the app is deleted was not tested. The secret is "
+                 "in Google Authenticator - OTP Secrets. Not reported: the device check-in item "
+                 "(service com.google.otp.authentication.checkin, 39 bytes of data on both keychains "
+                 "read, content not decoded), the GetAppIdentifierPrefix items (no data), items in "
+                 "the com.google.common.SSO and com.google.common.folsom keychain groups, which the "
+                 "app's entitlements list (folsom on 5.0.3 only) and which cannot be tied to one app, "
+                 "the app's own log (Library/Caches/com.google.Authenticator.log), which holds "
+                 "zone-less dated lines listing account IDs and uniqueIDs as entries are saved and "
+                 "loaded (on belkactf6_tar it named a uniqueID that the preferences do not list), its "
+                 "Phenotype and Clearcut configuration and logging files, and its SplashBoard "
+                 "screenshots, which App Snapshots reads. On the three images read, no other file in "
+                 "the app's Data container held an entry's uniqueID in plain text; the StoreKit "
+                 "receipt, saved application state and identitykit files are not reported.",
         "paths": (
             '*/Library/Preferences/com.google.Authenticator.plist',
             '*/extra/KeychainDump/backup_keychain_v2.plist',
@@ -69,15 +79,15 @@ __artifacts_v2__ = {
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2, Google Authenticator 4.2.1 | 2 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2, Google Authenticator 5.0.3 | 1 row",
-            "belkactf6_tar": "Google Authenticator 4.1.1 (preferences OTPVersionNumber), no keychain in the extraction | 1 row",
-            "hill_iphone15pro_ios26": "iOS 26.3.1, app not installed, keychain carried | 0 rows",
+            "belkactf6_tar": "Google Authenticator 4.1.1 (preferences OTPVersionNumber), no keychain dump in the extraction | 1 row",
+            "hill_iphone15pro_ios26": "iOS 26.3.1, no Authenticator app in the extraction, keychain carried | 0 rows",
         },
     },
     "googleAuthenticatorSecrets": {
         "name": "Google Authenticator - OTP Secrets",
-        "description": "The one-time-password secret of each Google Authenticator entry, in Base32. Anyone holding "
-                       "a secret can generate valid codes for that account for as long as the account keeps the "
-                       "key enrolled.",
+        "description": "The data of each Google Authenticator OTP keychain item, where the archived open-source "
+                       "app keeps the one-time-password secret, in Base32. This is credential material. Handle it "
+                       "like a password.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-30",
         "last_update_date": "2026-11-30",
@@ -89,14 +99,16 @@ __artifacts_v2__ = {
                  "mobile/ios/Classes/OTPAuthURL.m line 253); the item's data was 20 bytes on all 3 "
                  "items read. Secret (Base32) is that data Base32-encoded without padding, the form "
                  "an otpauth:// URL's secret parameter takes (Key Uri Format, "
-                 "google/google-authenticator wiki 8ba6e793). This is credential material: anyone "
-                 "holding it can generate codes for the account while the account keeps that key "
-                 "enrolled. The artifact is kept apart from Google Authenticator - Accounts so it can "
-                 "be left out of a report that is shared. Issuer, Label, Type and Unique ID are read "
+                 "google/google-authenticator wiki 8ba6e793). This is credential material; handle it "
+                 "like a password. No code generated from these values was checked against a known "
+                 "code. The artifact is kept apart from Google Authenticator - Accounts so it can be "
+                 "left out of a report that is shared. Issuer, Label, Type and Unique ID are read "
                  "from the item's otpauth:// URL as in Google Authenticator - Accounts, and Unique ID "
                  "matches a row there. Issuer held no value on the wilkerson_iphone16_ios26 row, "
                  "whose URL has no issuer parameter. Keychain Created is the item's cdat, in UTC. "
-                 "Nothing is reported without a keychain, as on belkactf6_tar.",
+                 "Nothing is reported without a keychain dump iLEAPP can read, as on belkactf6_tar. "
+                 "With a keychain supplied by --keychain, the source line names the files the "
+                 "artifact matched, since the supplied file lies outside the extraction.",
         "paths": (
             '*/Library/Preferences/com.google.Authenticator.plist',
             '*/extra/KeychainDump/backup_keychain_v2.plist',
@@ -107,8 +119,8 @@ __artifacts_v2__ = {
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2, Google Authenticator 4.2.1 | 2 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2, Google Authenticator 5.0.3 | 1 row",
-            "belkactf6_tar": "Google Authenticator 4.1.1 (preferences OTPVersionNumber), no keychain in the extraction | 0 rows",
-            "hill_iphone15pro_ios26": "iOS 26.3.1, app not installed, keychain carried | 0 rows",
+            "belkactf6_tar": "Google Authenticator 4.1.1 (preferences OTPVersionNumber), no keychain dump in the extraction | 0 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1, no Authenticator app in the extraction, keychain carried | 0 rows",
         },
     },
 }
@@ -134,7 +146,7 @@ def _text(value):
 
 
 def _keychain_time(value):
-    """cdat and mdat: a datetime from a plain dump, or text such as 20250524025424.475835Z."""
+    """cdat and mdat: a datetime from a plain dump, or text such as 20240101120000.123456Z."""
     if isinstance(value, datetime):
         return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
     text = _text(value)
@@ -208,8 +220,16 @@ def _preferences(files_found):
 
 
 def _keychain_source(keychain, files_found):
-    """The keychain path for the source line, only when it is a file the extraction carries."""
+    """The keychain path for the source line, only when it is a file the extraction carries.
+
+    A keychain supplied with --keychain lies outside the extraction, so its path would name
+    the examiner's own folders; the files the artifact matched are named instead.
+    """
     return keychain if keychain and keychain in {str(path) for path in files_found} else None
+
+
+def _matched_files(files_found):
+    return [str(path) for path in files_found]
 
 
 def _param(query, name):
@@ -229,6 +249,8 @@ def googleAuthenticatorAccounts(context):
     keychain_source = _keychain_source(keychain, files_found)
     if items and keychain_source:
         sources.append(keychain_source)
+    elif items and not sources:
+        sources = _matched_files(files_found)
 
     data_list = []
     seen = set()
@@ -265,5 +287,7 @@ def googleAuthenticatorSecrets(context):
     data_list = [(_keychain_time(item['entry'].get('cdat')), item['query'].get('issuer', ''), item['label'],
                   item['type'], base64.b32encode(item['secret']).decode('ascii').rstrip('='), item['unique_id'])
                  for item in items]
+    if not data_list:
+        return data_headers, data_list, ''
     keychain_source = _keychain_source(keychain, files_found)
-    return data_headers, data_list, keychain_source if data_list and keychain_source else ''
+    return data_headers, data_list, keychain_source or '\n'.join(_matched_files(files_found))

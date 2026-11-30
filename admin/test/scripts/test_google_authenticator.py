@@ -16,7 +16,7 @@ SECRET_B = bytes(range(20, 40))
 
 
 def item(gena, data, labl='100000000000000000001', group=GROUP, service=ga.OTP_SERVICE,
-         cdat='20250524025424.475835Z'):
+         cdat='20240101120000.123456Z'):
     entry = {'agrp': group, 'svce': service, 'acct': 'unused', 'labl': labl, 'gena': gena.encode(),
              'cdat': cdat, 'mdat': cdat}
     if data is not None:
@@ -59,7 +59,7 @@ class TestGoogleAuthenticator(unittest.TestCase):
             item('otpauth://totp/x?uniqueID=CCC', SECRET_A, service=ga.OTP_SERVICE + '.checkin'),
             item('otpauth://totp/x?uniqueID=DDD', SECRET_A, group='TEAMID1234.com.google.Other'),
         ])
-        synced = datetime(2025, 9, 15, 4, 26, 43)
+        synced = datetime(2024, 3, 3, 8, 9, 10)
         self.prefs({'100000000000000000001': ['AAA', 'BBB', 'EEE']}, {'AAA': synced})
         rows, source = self.rows(ga.googleAuthenticatorAccounts, keychain)
         by_id = {row['Unique ID']: row for row in rows}
@@ -67,7 +67,7 @@ class TestGoogleAuthenticator(unittest.TestCase):
         a = by_id['AAA']
         self.assertEqual((a['Issuer'], a['Label'], a['Type'], a['Digits'], a['Period'], a['Algorithm'], a['Counter']),
                          ('Example', 'alice one', 'totp', 'not stored', 'not stored', 'not stored', ''))
-        self.assertEqual(a['Keychain Created'], datetime(2025, 5, 24, 2, 54, 24, 475835, tzinfo=timezone.utc))
+        self.assertEqual(a['Keychain Created'], datetime(2024, 1, 1, 12, 0, 0, 123456, tzinfo=timezone.utc))
         self.assertEqual(a['Last Sync'], synced.replace(tzinfo=timezone.utc))
         self.assertEqual((a['Entry Timestamp (as stored)'], a['Deleted (as stored)'], a['Secret Present']),
                          ('1.5', 'NO', 'Yes (20 bytes)'))
@@ -104,11 +104,13 @@ class TestGoogleAuthenticator(unittest.TestCase):
         rows, source = self.rows(ga.googleAuthenticatorAccounts, supplied)
         self.assertEqual(len(rows), 1)
         self.assertEqual(source, self.files[0])
-        self.assertEqual(self.rows(ga.googleAuthenticatorSecrets, supplied)[1], '')
+        secrets, source = self.rows(ga.googleAuthenticatorSecrets, supplied)
+        self.assertEqual(len(secrets), 1)
+        self.assertEqual(source, self.files[0])
 
     def test_keychain_time_forms(self):
-        self.assertEqual(ga._keychain_time('20260405192117.9499071Z'),  # pylint: disable=protected-access
-                         datetime(2026, 4, 5, 19, 21, 17, 949907, tzinfo=timezone.utc))
+        self.assertEqual(ga._keychain_time('20240202030405.6543217Z'),  # pylint: disable=protected-access
+                         datetime(2024, 2, 2, 3, 4, 5, 654321, tzinfo=timezone.utc))
         self.assertEqual(ga._keychain_time('garbage'), 'garbage')  # pylint: disable=protected-access
         self.assertEqual(ga._keychain_time(''), '')  # pylint: disable=protected-access
 
