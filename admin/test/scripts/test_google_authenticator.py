@@ -1,0 +1,117 @@
+"""Synthetic Google Authenticator keychain and preferences."""
+from datetime import datetime, timezone
+from pathlib import Path
+import base64
+import plistlib
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from scripts.artifacts import googleAuthenticator as ga
+
+GROUP = 'TEAMID1234.com.google.Authenticator'
+SECRET_A = bytes(range(20))
+SECRET_B = bytes(range(20, 40))
+
+
+def item(gena, data, labl='100000000000000000001', group=GROUP, service=ga.OTP_SERVICE,
+         cdat='20250524025424.475835Z'):
+    entry = {'agrp': group, 'svce': service, 'acct': 'unused', 'labl': labl, 'gena': gena.encode(),
+             'cdat': cdat, 'mdat': cdat}
+    if data is not None:
+        entry['v_Data'] = data
+    return entry
+
+
+class TestGoogleAuthenticator(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.files = []
+        self.context = SimpleNamespace(get_files_found=lambda: self.files)
+
+    def keychain(self, entries, name='keychain-backup.plist'):
+        path = self.root / 'extraction' / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(plistlib.dumps({'genp': entries}))
+        self.files.append(str(path))
+        return str(path)
+
+    def prefs(self, entries, synced):
+        path = self.root / 'extraction/Data/Application/A/Library/Preferences' / ga.PREFS_NAME
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(plistlib.dumps({'OTPKeychainEntriesDictionary': entries,
+                                         'OTPLastSyncDateDictionary': synced}))
+        self.files.append(str(path))
+
+    def rows(self, artifact, keychain):
+        with patch.object(ga, 'active_keychain_path', return_value=keychain):
+            headers, rows, source = artifact.__wrapped__(self.context)
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        return [dict(zip(names, row, strict=True)) for row in rows], source
+
+    def test_keychain_and_preferences(self):
+        keychain = self.keychain([
+            item('otpauth://totp/alice%20one?deleted=NO&timestamp=1.5&uniqueID=AAA&issuer=Example', SECRET_A),
+            item('otpauth://hotp/bob?digits=8&counter=7&uniqueID=BBB&deleted=YES', SECRET_B, labl=''),
+            item('otpauth://totp/x?uniqueID=CCC', SECRET_A, service=ga.OTP_SERVICE + '.checkin'),
+            item('otpauth://totp/x?uniqueID=DDD', SECRET_A, group='TEAMID1234.com.google.Other'),
+        ])
+        synced = datetime(2025, 9, 15, 4, 26, 43)
+        self.prefs({'100000000000000000001': ['AAA', 'BBB', 'EEE']}, {'AAA': synced})
+        rows, source = self.rows(ga.googleAuthenticatorAccounts, keychain)
+        by_id = {row['Unique ID']: row for row in rows}
+        self.assertEqual(sorted(by_id), ['AAA', 'BBB', 'EEE'])
+        a = by_id['AAA']
+        self.assertEqual((a['Issuer'], a['Label'], a['Type'], a['Digits'], a['Period'], a['Algorithm'], a['Counter']),
+                         ('Example', 'alice one', 'totp', 'not stored', 'not stored', 'not stored', ''))
+        self.assertEqual(a['Keychain Created'], datetime(2025, 5, 24, 2, 54, 24, 475835, tzinfo=timezone.utc))
+        self.assertEqual(a['Last Sync'], synced.replace(tzinfo=timezone.utc))
+        self.assertEqual((a['Entry Timestamp (as stored)'], a['Deleted (as stored)'], a['Secret Present']),
+                         ('1.5', 'NO', 'Yes (20 bytes)'))
+        b = by_id['BBB']
+        self.assertEqual((b['Type'], b['Digits'], b['Counter'], b['Deleted (as stored)'], b['Account ID']),
+                         ('hotp', '8', '7', 'YES', '100000000000000000001'))
+        self.assertEqual(by_id['EEE']['Keychain Entry'], 'Not found in the keychain in use')
+        self.assertNotIn(base64.b32encode(SECRET_A).decode().rstrip('='), repr(rows))
+        self.assertEqual(source.split('\n'), [self.files[1], keychain])
+
+        secrets, source = self.rows(ga.googleAuthenticatorSecrets, keychain)
+        self.assertEqual([(r['Unique ID'], r['Secret (Base32)']) for r in secrets],
+                         [('AAA', base64.b32encode(SECRET_A).decode().rstrip('=')),
+                          ('BBB', base64.b32encode(SECRET_B).decode().rstrip('='))])
+        self.assertEqual(source, keychain)
+
+    def test_preferences_without_keychain(self):
+        self.prefs({'NO_ACCOUNT': ['AAA']}, {})
+        rows, source = self.rows(ga.googleAuthenticatorAccounts, None)
+        self.assertEqual([(r['Account ID'], r['Unique ID'], r['Keychain Entry']) for r in rows],
+                         [('NO_ACCOUNT', 'AAA', 'No keychain available')])
+        self.assertEqual(source, self.files[0])
+        self.assertEqual(self.rows(ga.googleAuthenticatorSecrets, None), ([], ''))
+
+    def test_keychain_without_app_container(self):
+        keychain = self.keychain([item('otpauth://totp/a?uniqueID=AAA', SECRET_A)], name='other.plist')
+        rows, _ = self.rows(ga.googleAuthenticatorAccounts, keychain)
+        self.assertEqual([(r['Unique ID'], r['Last Sync'], r['Keychain Entry']) for r in rows], [('AAA', '', 'Found')])
+
+    def test_supplied_keychain_is_not_a_source(self):
+        supplied = self.keychain([item('otpauth://totp/a?uniqueID=AAA', SECRET_A)], name='supplied.plist')
+        self.files.remove(supplied)
+        self.prefs({'100000000000000000001': ['AAA']}, {})
+        rows, source = self.rows(ga.googleAuthenticatorAccounts, supplied)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(source, self.files[0])
+        self.assertEqual(self.rows(ga.googleAuthenticatorSecrets, supplied)[1], '')
+
+    def test_keychain_time_forms(self):
+        self.assertEqual(ga._keychain_time('20260405192117.9499071Z'),  # pylint: disable=protected-access
+                         datetime(2026, 4, 5, 19, 21, 17, 949907, tzinfo=timezone.utc))
+        self.assertEqual(ga._keychain_time('garbage'), 'garbage')  # pylint: disable=protected-access
+        self.assertEqual(ga._keychain_time(''), '')  # pylint: disable=protected-access
+
+
+if __name__ == '__main__':
+    unittest.main()
