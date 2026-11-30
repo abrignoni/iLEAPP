@@ -361,47 +361,50 @@ __artifacts_v2__ = {
         "name": "Facebook Messenger - Deleted Messages (reverb_db)",
         "description": "Rows of the local_message_persistence_store_deleted_messages table in reverb_db, "
         "read from the Messenger and Facebook app groups: the message time and the deletion time each "
-        "row records, with the account id, the thread id and offline threading ids as stored.",
+        "row records, the account id from the file name, and the thread id and offline threading ids "
+        "as stored.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-29",
         "last_update_date": "2026-11-29",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Reads local_message_persistence_store_deleted_messages from reverb_db_<id>.db in "
-        "lightspeed-userDatabases, in the app group group.com.facebook.Messenger, and in "
-        "cask/+<id>/FBMessagingMailboxCaskStore, in the app group group.com.facebook.Facebook on every "
+        "lightspeed-userDatabases, in the app group group.com.facebook.Messenger, and in a subfolder of "
+        "cask/+<id>/FBMessagingMailboxCaskStore (named 2 on these images), in the app group "
+        "group.com.facebook.Facebook on every "
         "image listed in sample_data that holds one, as each app group's container metadata names it. "
         "The reverb_db in the messagingMailbox folder of group.com.burbn.instagram is not read. One row "
         "per record. The table name is the only source for calling these deleted messages, and what "
         "action writes a row is not established. On the images listed in sample_data the table has no "
         "column named for message text. deleted_message_payload and deletion_message_payload are not "
         "decoded. The SQLite length() of each is reported, which is a byte count for a BLOB value. "
-        "deleted_message_payload was NULL on all 5 records read and deletion_message_payload on 4; "
-        "on the iphone11_ios17 record it held 133 bytes, which the vendored blackboxprotobuf decodes "
+        "deleted_message_payload was NULL on all 3 records and deletion_message_payload on 2 of them, "
+        "the hc_ios18_7 records, in both copies; on the iphone11_ios17 record it held 133 bytes, which the vendored blackboxprotobuf decodes "
         "as protobuf without a schema. "
         "Among that payload's values are ones equal to the row's deletion_offline_threading_id, "
-        "deletion_timestamp_ms, offline_threading_id and is_local_only_message, to the Account ID, "
+        "deletion_timestamp_ms and offline_threading_id, to the Account ID, "
         "and to the thread_id followed by @msgr; no field meaning is sourced. That record is held only "
         "in the -wal file, so a read without the WAL finds none. Deletion Timestamp and Message "
         "Timestamp convert deletion_timestamp_ms and message_timestamp_ms as Unix milliseconds, shown "
         "to the second, and a NULL, zero or negative value is shown blank. message_timestamp_ms in "
         "reverb_db's live local_message_persistence_store table, a different table from the one read "
-        "here, equalled client_messages.authoritative_ts_ms in the mailbox database beside it on 26 of "
-        "29 rows joined through advanced_crypto_transport_messages, across 6 files on 5 images; on the "
+        "here, equalled client_messages.authoritative_ts_ms in the mailbox database beside it on 24 of "
+        "27 rows joined through advanced_crypto_transport_messages, across 5 files on 4 images; on the "
         "other 3, all in the hc_ios18_7 Facebook copy, authoritative_ts_ms was a whole second and the "
         "reverb_db time fell within that second. On all 3 records of the deleted messages table "
         "deletion_timestamp_ms was later than message_timestamp_ms, and on the iphone11_ios17 record "
         "the payload held a value equal to deletion_timestamp_ms. Account ID is the number in the "
         "reverb_db_<id>.db file name; it equalled _user_info.facebook_user_id of the mailbox database "
-        "beside it on 12 of 12 files on these images. Thread ID, the offline threading ids, Top-level "
+        "beside it on 10 of 10 files on these images. Thread ID, the offline threading ids, Top-level "
         "Offline Threading ID, Supplemental Key and Local Only (as stored) are reported as stored, and a "
         "NULL is shown blank; what each identifies is not established. Thread ID equalled the Account "
         "ID on both hc_ios18_7 records and differed from it on the iphone11_ios17 record. "
         "Top-level Offline Threading ID and Supplemental Key were blank on every record read, and "
         "iphone11_ios17 and otto_ios17 have no supplemental_key column. A record read from two files of "
-        "one account with every reported value equal, the two times compared to the second, is "
-        "reported once with both files in Source File, and two identical rows of one file are both "
-        "kept. On hc_ios18_7 each of the 2 records was in both the Messenger and the Facebook copy, "
+        "one account with every reported value equal is reported once with both files in Source "
+        "File. A time matches when it is equal, or when one copy holds a whole second and the other a "
+        "time within that second. No record on these images differed between copies in either time. "
+        "Two identical rows of one file are both kept. On hc_ios18_7 each of the 2 records was in both the Messenger and the Facebook copy, "
         "with equal values, and is reported once.",
         "paths": (
             "*/lightspeed-userDatabases/reverb_db_*.db*",
@@ -413,7 +416,6 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Messenger 526.0.0 | 0 rows",
             "hc_ios18_7": "iOS 18.7.8 | Messenger 557.0.0 | 2 rows",
             "hc_ios26": "iOS 26.5.2 | Messenger 570.0.0 | 0 rows",
-            "hc_ios27": "iOS 27.2 | Messenger 586.0.0 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Messenger 468.1.0 | 1 row",
             "iphone12_ios18": "iOS 18.7 | 0 rows",
             "otto_ios17": "iOS 17.5.1 | Messenger 471.0.0 | 0 rows",

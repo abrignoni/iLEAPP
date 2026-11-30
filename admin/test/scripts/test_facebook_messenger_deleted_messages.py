@@ -3,7 +3,7 @@
 They prove the module's own rules on synthetic values: one row per record of
 local_message_persistence_store_deleted_messages in a reverb_db_<id>.db file, a record
 held in two copies of one account reported once, records of different accounts kept
-apart, and a zero or negative time left blank. They say nothing about what the app
+apart, and a negative time left blank. They say nothing about what the app
 stores; that is measured in the artifact's notes.
 
 Run from an iLEAPP checkout:
@@ -97,7 +97,8 @@ class DeletedMessages(unittest.TestCase):
     def test_two_copies_of_one_account_merge(self):
         with tempfile.TemporaryDirectory() as directory:
             messenger = store(directory, MESSENGER, [ROW])
-            # the Facebook copy keeps both times only to the second
+            # a second copy that keeps both times only to the second (synthetic; not seen
+            # in this table on the corpus)
             whole = ROW[:5] + (1700000005000,) + ROW[6:7] + (1700000000000,) + ROW[8:]
             facebook = store(directory, FACEBOOK, [whole])
             col, rows, _source = run(directory, [facebook, messenger])
