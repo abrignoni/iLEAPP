@@ -1454,11 +1454,24 @@ def facebook_messenger_media_bank(context):
         if container is None:
             continue
         has_transport_contacts = does_table_exist_in_db(file_found, FB_TRANSPORT_CONTACTS)
+        attachments = _attachment_links(file_found, has_transport_contacts)
+        # Reverse maps, built once per store, so each file is a lookup rather than a scan.
+        by_path = {}
+        for attachment_pk, keys in _store_keys(file_found).items():
+            for _token, path in keys:
+                if attachment_pk not in by_path.setdefault(path, []):
+                    by_path[path].append(attachment_pk)
+        by_hash = {}
+        for attachment_pk, values in attachments.items():
+            for hash_value in values[5]:
+                if attachment_pk not in by_hash.setdefault(hash_value, []):
+                    by_hash[hash_value].append(attachment_pk)
         stores.setdefault(container, []).append({
             "file": file_found,
             "account": _account_of(file_found),
-            "attachments": _attachment_links(file_found, has_transport_contacts),
-            "store_keys": _store_keys(file_found),
+            "attachments": attachments,
+            "by_path": by_path,
+            "by_hash": by_hash,
             "participants": _thread_participants(file_found, has_transport_contacts),
         })
 
@@ -1481,16 +1494,12 @@ def facebook_messenger_media_bank(context):
         for store in stores.get(container, []):
             linked = {}
             # A store key records the whole path, account folder included.
-            for attachment_pk, keys in store["store_keys"].items():
-                if any(path == persisted_path for _token, path in keys):
-                    linked.setdefault(attachment_pk, []).append("store key persisted_path")
+            for attachment_pk in store["by_path"].get(persisted_path, []):
+                linked.setdefault(attachment_pk, []).append("store key persisted_path")
             # A hash names no folder, so it links only within the store's own account.
             if name_hash and store["account"] == account:
-                for attachment_pk, values in store["attachments"].items():
-                    if name_hash in values[5]:
-                        linked.setdefault(attachment_pk, []).append(
-                            "metadata_v2 plaintext_hash"
-                        )
+                for attachment_pk in store["by_hash"].get(name_hash, []):
+                    linked.setdefault(attachment_pk, []).append("metadata_v2 plaintext_hash")
             for attachment_pk, basis in linked.items():
                 links.append((store, attachment_pk, "; ".join(basis)))
 
