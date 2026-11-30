@@ -1264,6 +1264,87 @@ def chromeWebSearch(context):
     return all_data_headers, all_data, '\n'.join(report_files)
 
 
+# Labels for the stored downloads.state, danger_type and interrupt_reason integers. A value
+# with no label is shown as Unknown (n); a NULL stays blank.
+_DOWNLOAD_STATE_SQL = '''
+        CASE state
+            WHEN "0" THEN "In Progress"
+            WHEN "1" THEN "Complete"
+            WHEN "2" THEN "Canceled"
+            WHEN "3" THEN "Interrupted"
+            WHEN "4" THEN "Interrupted"
+            ELSE 'Unknown (' || state || ')'
+        END'''
+
+_DOWNLOAD_DANGER_TYPE_SQL = '''
+        CASE danger_type
+            WHEN "0" THEN ""
+            WHEN "1" THEN "Dangerous"
+            WHEN "2" THEN "Dangerous URL"
+            WHEN "3" THEN "Dangerous Content"
+            WHEN "4" THEN "Content May Be Malicious"
+            WHEN "5" THEN "Uncommon Content"
+            WHEN "6" THEN "Dangerous But User Validated"
+            WHEN "7" THEN "Dangerous Host"
+            WHEN "8" THEN "Potentially Unwanted"
+            WHEN "9" THEN "Allowlisted by Policy"
+            WHEN "10" THEN "Pending Scan"
+            WHEN "11" THEN "Blocked - Password Protected"
+            WHEN "12" THEN "Blocked - Too Large"
+            WHEN "13" THEN "Warning - Sensitive Content"
+            WHEN "14" THEN "Blocked - Sensitive Content"
+            WHEN "15" THEN "Safe - Deep Scanned"
+            WHEN "16" THEN "Dangerous, But User Opened"
+            WHEN "17" THEN "Prompt For Scanning"
+            WHEN "18" THEN "Blocked - Unsupported Type"
+            WHEN "19" THEN "Dangerous Account Compromise"
+            WHEN "20" THEN "Deep Scan Failed"
+            WHEN "21" THEN "Prompt For Local Password Scanning"
+            WHEN "22" THEN "Pending Local Password Scan"
+            WHEN "23" THEN "Blocked - Scan Failed"
+            WHEN "24" THEN "Forced Save to Google Drive"
+            WHEN "25" THEN "Forced Save to OneDrive"
+            ELSE 'Unknown (' || danger_type || ')'
+        END'''
+
+_DOWNLOAD_INTERRUPT_REASON_SQL = '''
+        CASE interrupt_reason
+            WHEN "0" THEN ""
+            WHEN "1" THEN "File Error"
+            WHEN "2" THEN "Access Denied"
+            WHEN "3" THEN "Disk Full"
+            WHEN "5" THEN "Path Too Long"
+            WHEN "6" THEN "File Too Large"
+            WHEN "7" THEN "Virus"
+            WHEN "10" THEN "Temporary Problem"
+            WHEN "11" THEN "Blocked"
+            WHEN "12" THEN "Security Check Failed"
+            WHEN "13" THEN "Resume Error"
+            WHEN "14" THEN "File Hash Mismatch"
+            WHEN "15" THEN "File Same As Source"
+            WHEN "20" THEN "Network Error"
+            WHEN "21" THEN "Operation Timed Out"
+            WHEN "22" THEN "Connection Lost"
+            WHEN "23" THEN "Server Down"
+            WHEN "24" THEN "Invalid Network Request"
+            WHEN "30" THEN "Server Error"
+            WHEN "31" THEN "Range Request Error"
+            WHEN "32" THEN "Server Precondition Error"
+            WHEN "33" THEN "Unable To Get File"
+            WHEN "34" THEN "Server Unauthorized"
+            WHEN "35" THEN "Server Certificate Problem"
+            WHEN "36" THEN "Server Access Forbidden"
+            WHEN "37" THEN "Server Unreachable"
+            WHEN "38" THEN "Content Length Mismatch"
+            WHEN "39" THEN "Cross Origin Redirect"
+            WHEN "40" THEN "Canceled"
+            WHEN "41" THEN "Browser Shutdown"
+            WHEN "50" THEN "Browser Crashed"
+            WHEN "51" THEN "Local Download Blocked"
+            ELSE 'Unknown (' || interrupt_reason || ')'
+        END'''
+
+
 @artifact_processor
 def chromeDownloads(context):
 
@@ -1315,78 +1396,9 @@ def chromeDownloads(context):
         {last_access_time_query},
         tab_url, 
         target_path, 
-        CASE state
-            WHEN "0" THEN "In Progress"
-            WHEN "1" THEN "Complete"
-            WHEN "2" THEN "Canceled"
-            WHEN "3" THEN "Interrupted"
-            WHEN "4" THEN "Interrupted"
-            ELSE 'Unknown (' || state || ')'
-        END,
-        CASE danger_type
-            WHEN "0" THEN ""
-            WHEN "1" THEN "Dangerous"
-            WHEN "2" THEN "Dangerous URL"
-            WHEN "3" THEN "Dangerous Content"
-            WHEN "4" THEN "Content May Be Malicious"
-            WHEN "5" THEN "Uncommon Content"
-            WHEN "6" THEN "Dangerous But User Validated"
-            WHEN "7" THEN "Dangerous Host"
-            WHEN "8" THEN "Potentially Unwanted"
-            WHEN "9" THEN "Allowlisted by Policy"
-            WHEN "10" THEN "Pending Scan"
-            WHEN "11" THEN "Blocked - Password Protected"
-            WHEN "12" THEN "Blocked - Too Large"
-            WHEN "13" THEN "Warning - Sensitive Content"
-            WHEN "14" THEN "Blocked - Sensitive Content"
-            WHEN "15" THEN "Safe - Deep Scanned"
-            WHEN "16" THEN "Dangerous, But User Opened"
-            WHEN "17" THEN "Prompt For Scanning"
-            WHEN "18" THEN "Blocked - Unsupported Type"
-            WHEN "19" THEN "Dangerous Account Compromise"
-            WHEN "20" THEN "Deep Scan Failed"
-            WHEN "21" THEN "Prompt For Local Password Scanning"
-            WHEN "22" THEN "Pending Local Password Scan"
-            WHEN "23" THEN "Blocked - Scan Failed"
-            WHEN "24" THEN "Forced Save to Google Drive"
-            WHEN "25" THEN "Forced Save to OneDrive"
-            ELSE 'Unknown (' || danger_type || ')'
-        END,
-        CASE interrupt_reason
-            WHEN "0" THEN ""
-            WHEN "1" THEN "File Error"
-            WHEN "2" THEN "Access Denied"
-            WHEN "3" THEN "Disk Full"
-            WHEN "5" THEN "Path Too Long"
-            WHEN "6" THEN "File Too Large"
-            WHEN "7" THEN "Virus"
-            WHEN "10" THEN "Temporary Problem"
-            WHEN "11" THEN "Blocked"
-            WHEN "12" THEN "Security Check Failed"
-            WHEN "13" THEN "Resume Error"
-            WHEN "14" THEN "File Hash Mismatch"
-            WHEN "15" THEN "File Same As Source"
-            WHEN "20" THEN "Network Error"
-            WHEN "21" THEN "Operation Timed Out"
-            WHEN "22" THEN "Connection Lost"
-            WHEN "23" THEN "Server Down"
-            WHEN "24" THEN "Invalid Network Request"
-            WHEN "30" THEN "Server Error"
-            WHEN "31" THEN "Range Request Error"
-            WHEN "32" THEN "Server Precondition Error"
-            WHEN "33" THEN "Unable To Get File"
-            WHEN "34" THEN "Server Unauthorized"
-            WHEN "35" THEN "Server Certificate Problem"
-            WHEN "36" THEN "Server Access Forbidden"
-            WHEN "37" THEN "Server Unreachable"
-            WHEN "38" THEN "Content Length Mismatch"
-            WHEN "39" THEN "Cross Origin Redirect"
-            WHEN "40" THEN "Canceled"
-            WHEN "41" THEN "Browser Shutdown"
-            WHEN "50" THEN "Browser Crashed"
-            WHEN "51" THEN "Local Download Blocked"
-            ELSE 'Unknown (' || interrupt_reason || ')'
-        END,
+        {_DOWNLOAD_STATE_SQL},
+        {_DOWNLOAD_DANGER_TYPE_SQL},
+        {_DOWNLOAD_INTERRUPT_REASON_SQL},
         opened, 
         received_bytes, 
         total_bytes
