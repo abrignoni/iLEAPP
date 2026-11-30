@@ -265,8 +265,8 @@ __artifacts_v2__ = {
         "without padding, and an extension, under the account folder of the store's own account in "
         "the same container, an att. file before a prev. one. Attachment Persisted Path is then "
         "left blank, because no store key records a path. Only a file named exactly that way is linked. "
-        "On the corpora listed in sample_data the link is exercised through the transport table only, "
-        "and the metadata_v2 form is not exercised. On hc_ios18_7 1 row shows the prev. file of a JPEG attachment that has no "
+        "On the corpora listed in sample_data the link is exercised through the transport table only. "
+        "The metadata_v2 form was mapped from a private sample and is not exercised on them. On hc_ios18_7 1 row shows the prev. file of a JPEG attachment that has no "
         "store key and a null metadata_v2, found through the transport table; no att. file for it is "
         "in the media bank. metadata_v2 is absent "
         "from the hickman_ios15 and iphone11_ios17 stores and null on every hc_ios18_7 attachment. "
@@ -277,9 +277,7 @@ __artifacts_v2__ = {
         "the plaintext hash and an extension, on all 14 recorded paths. On 13 of the 15 media bank files "
         "named that way across the three corpora listed with a media bank that value equals the base64url SHA-256 of the stored bytes, so the path names "
         "the stored copy rather than the file as it was sent, and it is not repeated here as a name. "
-        "Every media bank file, linked or not, is listed in Facebook Messenger - Media Bank. The per-attachment sidecars and message records the app "
-        "keeps in the same TAMStorage folder as the media bank were read as well, and none of their "
-        "fields is a file name. "
+        "Every media bank file, linked or not, is listed in Facebook Messenger - Media Bank. "
         "Attachment MIME Type is client_attachments.mime_type as stored. Attachment-Image reads Yes "
         "when message_content_type is 2; that reading has no cited source, so Yes does not establish "
         "that the attachment is an image. On these corpora 9 rows carry a mime type, all 9 an image "
@@ -441,7 +439,11 @@ __artifacts_v2__ = {
         "Facebook app's cask copy of the mailbox is in another container and is never read here. "
         "On these corpora 15 of the 16 files are linked: 14 by a store key and the transport hash "
         "(1 on hc_ios18_7, 4 on hickman_ios15, 9 on iphone11_ios17) and 1 by the transport hash "
-        "alone (on hc_ios18_7); the metadata_v2 basis is not exercised on them. The store that holds "
+        "alone (on hc_ios18_7); the metadata_v2 basis was mapped from a private sample and is not "
+        "exercised on them. A file named <attachment pk>#att.<hash>.<ext>, or that form starting "
+        "disk-block-file- and ending -<n>-<n>, has its hash read the same way and can be linked; those "
+        "forms were also mapped from a private sample, what such a file holds is not established, "
+        "and no file named that way is on the corpora listed. The store that holds "
         "each link is the lightspeed copy <account id>.db in the container shown by the Source File "
         "path, and it is listed with the media bank files in the artifact's source paths. On every "
         "linked row Account ID equals the account id in that store's file name. "
@@ -462,7 +464,7 @@ __artifacts_v2__ = {
         "from the bytes is not established. "
         "1 file is linked to no attachment, a WebP file of 155,058 bytes with a 32-character "
         "hexadecimal name on hc_ios18_7, and the name is not the MD5 of the file's bytes. Whether a "
-        "store value names it was not searched on the corpora listed. "
+        "store value names it was not searched. "
         "Each of the three corpora listed with a media bank holds one account, so Account ID holds one "
         "value on every row of each. On hickman_ios15 and iphone11_ios17 every row's Linked By holds "
         "the same value, 'store key persisted_path; advanced_crypto_transport_attachments "
@@ -947,10 +949,10 @@ def _media_container(file_found):
 
 
 # A media bank file named att.<hash>.<ext> or prev.<hash>.<ext>, where <hash> is a SHA-256
-# in URL-safe base64 without padding (43 characters). The other names seen are a piece of a
-# file being fetched, <attachment pk>#att.<hash>.<ext> and
-# disk-block-file-<attachment pk>#att.<hash>.<ext>-<n>-<n>, and a 32-character hexadecimal
-# name. Only the first form is ever linked to a message as its media.
+# in URL-safe base64 without padding (43 characters). Two more name forms,
+# <attachment pk>#att.<hash>.<ext> and disk-block-file-<attachment pk>#att.<hash>.<ext>-<n>-<n>,
+# were mapped from a private sample; what they hold is not established. A 32-character
+# hexadecimal name also occurs. Only the first form is ever linked to a message as its media.
 _HASH_NAMED_FILE = re.compile(r"^(att|prev)\.([A-Za-z0-9_-]{43})\.[A-Za-z0-9]+$")
 _PIECE_NAMED_FILE = re.compile(
     r"^(?:disk-block-file-)?\d+#(?:att|prev)\.([A-Za-z0-9_-]{43})\.[A-Za-z0-9]+(?:-\d+-\d+)?$"
