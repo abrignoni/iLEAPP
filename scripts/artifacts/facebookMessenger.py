@@ -138,14 +138,14 @@ __artifacts_v2__ = {
         "last_update_date": "2026-11-29",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "All 114 client_messages rows across the 9 msys stores measured sit on a thread whose "
-        "client_threads.transport_key is AdvancedCrypto, and all 18 of those threads carry Messenger's "
+        "notes": "All 127 client_messages rows across the 11 msys stores measured sit on a thread whose "
+        "client_threads.transport_key is AdvancedCrypto, and all 20 of those threads carry Messenger's "
         "own end-to-end encryption notice as a message; where a row carries text, that text is held in "
-        "this table unencrypted. Timestamp is read from client_messages.display_ts_ms, which all 16 msys "
+        "this table unencrypted. Timestamp is read from client_messages.display_ts_ms, which all 22 msys "
         "stores carrying the table declare NOT NULL, so the column cannot hold a null. Timestamp is "
         "read as a Unix time in UTC; the epoch has no cited source, and the column name gives the "
-        "unit. On all 9 stores with rows, authoritative_ts_ms equals display_ts_ms on every "
-        "row where display_ts_ms is positive (84 of 114), and no row holds a positive authoritative_ts_ms "
+        "unit. On all 11 stores with rows, authoritative_ts_ms equals display_ts_ms on every "
+        "row where display_ts_ms is positive (93 of 127), and no row holds a positive authoritative_ts_ms "
         "with a non-positive display_ts_ms, so either column gives the same Timestamp on these corpora. "
         "Between the two copies the time can differ in precision: on hc_ios18_7, 3 of the 5 timed cask "
         "rows hold a whole second where the lightspeed copy holds a time in the same second with "
@@ -157,14 +157,14 @@ __artifacts_v2__ = {
         "carry milliseconds and differ never match. Timestamp is reported to the whole second, so the "
         "merged row shows the same Timestamp from either copy. The other 10 timed rows that merge on these "
         "corpora hold equal times in both copies. "
-        "Two sentinel values occur, the signed 64-bit minimum and that value plus one, and on all 30 rows "
+        "Two sentinel values occur, the signed 64-bit minimum and that value plus one, and on all 34 rows "
         "carrying either the value equals that row's own primary_sort_key. No time for those rows is "
-        "recorded elsewhere in the table: authoritative_ts_ms is null on 26 of the 30 and holds the same "
+        "recorded elsewhere in the table: authoritative_ts_ms is null on 30 of the 34 and holds the same "
         "sentinel on the other 4, and every other time-valued or ordering column on those rows is null, "
         "the same sentinel, or -1. Neither value is an instant and what each one marks is not "
         "established, so those rows are reported with no Timestamp; the query orders on display_ts_ms, so "
-        "they lead the rows read from each file. 18 of the 30 hold the minimum, carry no text and a "
-        "message_content_type of 4, and 12 hold the minimum plus one and carry Messenger's end-to-end "
+        "they lead the rows read from each file. 20 of the 34 hold the minimum, carry no text and a "
+        "message_content_type of 4, and 14 hold the minimum plus one and carry Messenger's end-to-end "
         "encryption notice as their text. Read from both containers that hold Messenger's msys mailbox: "
         "lightspeed-userDatabases in the shared app group group.com.facebook.Messenger, and cask/+<account "
         "id>/FBMessagingMailboxCaskStore/<n>/fb-msys-<account id>.db in the shared app group "
@@ -172,8 +172,8 @@ __artifacts_v2__ = {
         "metadata on the tested images. "
         "Thread Participant IDs is the Facebook user ids of the thread's client_participants rows, mapped "
         "through fb_transport_contacts the same way as the sender (described below) and sorted as text. "
-        "client_threads.pk is not used: all 16 stores declare it an AUTOINCREMENT primary key, so each "
-        "copy assigns its own and one conversation carries a different pk in each. On the 9 stores with "
+        "client_threads.pk is not used: all 22 stores declare it an AUTOINCREMENT primary key, so each "
+        "copy assigns its own and one conversation carries a different pk in each. On the 11 stores with "
         "rows every thread that holds a message has client_participants rows, every participant has a "
         "mapping row, and no two threads in one store share a participant list. Two threads with the same "
         "participants would share a value; none occur on these corpora. A thread with no "
@@ -191,54 +191,56 @@ __artifacts_v2__ = {
         "either when one copy leaves them blank, but two different values keep rows apart. Records "
         "differing in any other value are reported separately, except a Timestamp that differs only "
         "as described above. On the "
-        "three corpora that carry both copies with rows, 21 rows merged: 5 on dexter_ios18 and 9 on "
-        "otto_ios17, where every lightspeed row found a partner in the cask copy, and 7 on hc_ios18_7, "
-        "where every cask row found a partner among the 10 lightspeed rows. 13 of the 21 carry a "
-        "Timestamp; the other 8 are rows reported with no Timestamp as described above, which merge "
+        "four corpora that carry both copies with rows, 23 rows merged: 5 on dexter_ios18 and 9 on "
+        "otto_ios17, where every lightspeed row found a partner in the cask copy, 7 on hc_ios18_7, "
+        "where every cask row found a partner among the 10 lightspeed rows, and 2 on hc_ios27, where "
+        "both cask rows found a partner among the 11 lightspeed rows. 13 of the 23 carry a "
+        "Timestamp; the other 10 are rows reported with no Timestamp as described above, which merge "
         "when they match in every reported value. One of the hc_ios18_7 rows is a GIF attachment whose "
-        "store key is held only in the lightspeed copy. Of the 25 registered corpora run, 4 carry the "
+        "store key is held only in the lightspeed copy. Of the 28 registered corpora run, 4 carry the "
         "Facebook app's copy and no lightspeed copy, and 2 of those 4 (hexordia_ios1651, iphone12_ios18) "
         "have no Messenger app bundle on the image at all. "
         "Message Direction, Sender Name and Sender ID are resolved through fb_transport_contacts. "
         "Message Direction reads Sent when the resolved sender id equals "
-        "_user_info.facebook_user_id and Received otherwise. All 9 msys stores with "
+        "_user_info.facebook_user_id and Received otherwise. All 11 msys stores with "
         "client_messages rows declare sender_contact_pk a foreign key to client_contacts (pk), so "
         "it holds a client contact key, while contacts.id and _user_info.facebook_user_id hold "
         "Facebook user ids; fb_transport_contacts maps between the two. This is the store's own "
         "resolution path: its armadillo_participants view reaches a client participant's contact "
-        "row through fb_unified_contacts, which on 8 of the 9 stores is contacts INNER JOIN "
+        "row through fb_unified_contacts, which on 10 of the 11 stores is contacts INNER JOIN "
         "fb_transport_contacts ON contacts.id = fb_transport_contacts.server_contact_id, and on "
-        "the ninth (hickman_ios15, Messenger 405.0) joins that same table through an intermediate "
-        "fb_client_contacts view. All 9 carry a UNIQUE index on "
-        "fb_transport_contacts.client_contact_pk, so the join cannot multiply rows. On 5 of the 9 "
+        "the eleventh (hickman_ios15, Messenger 405.0) joins that same table through an intermediate "
+        "fb_client_contacts view. All 11 carry a UNIQUE index on "
+        "fb_transport_contacts.client_contact_pk, so the join cannot multiply rows. On 7 of the 11 "
         "the mapping is an identity map, every client contact key equal to the Facebook user id it "
         "maps to, so a client contact key on those stores reads like a Facebook user id; on the "
-        "other 4 no client contact key equals the Facebook user id it maps to. Measured on the 6 registered corpora that report rows "
-        "(dexter_ios18, hc_ios18_7, hc_ios26, hickman_ios15, iphone11_ios17, otto_ios17), 93 rows "
-        "in all: a sender name and a sender id are reported on 93 of 93 rows, and 61 of 93 are "
-        "Sent. Sender Name carries the suffix (Local User) on Sent rows; the suffix is added by this "
+        "other 4 no client contact key equals the Facebook user id it maps to. Measured on the 7 registered corpora that report rows "
+        "(dexter_ios18, hc_ios18_7, hc_ios26, hc_ios27, hickman_ios15, iphone11_ios17, otto_ios17), "
+        "104 rows in all: a sender name and a sender id are reported on 104 of 104 rows, and 67 of "
+        "104 are Sent. Sender Name carries the suffix (Local User) on Sent rows; the suffix is added by this "
         "artifact. The mapping was cross-checked against the store's own server-side records: for each "
-        "of the 13 mi_act_mapping_table rows across the 9 stores (9 conversations, 4 of them held in "
+        "of the 15 mi_act_mapping_table rows across the 11 stores (10 conversations, 5 of them held in "
         "two copies), the Facebook user ids fb_transport_contacts gives the mapped client thread's "
         "client_participants equal the contact ids the participants table holds for the mapped "
-        "server thread, 13 of 13 with no disagreement. "
+        "server thread, 15 of 15 with no disagreement. "
         "Where a store carries no fb_transport_contacts table, or no mapping row for a sender or "
         "participant, the raw client contact key is used as the Facebook user id, and Sender ID and "
         "Sender Name are then filled only if a contacts row has that id; neither branch is "
-        "exercised by these corpora, where all 9 stores carry the table and every sender and "
+        "exercised by these corpora, where all 11 stores carry the table and every sender and "
         "participant has a mapping row. Attachment Name is read from client_attachments.filename and is "
-        "blank on every row reported. The column is present in the schema of all 16 msys stores carrying "
-        "a client_messages table, the 9 with rows included, and it holds no value on any of their 20 "
-        "client_attachments records. No other name for these attachments is "
-        "recorded in the stores this artifact reads: across every table of all 16 stores, 67 "
-        "columns hold a value shaped like a file name, and each one holds a remote address, an app "
-        "asset name, or the persisted path described next. "
+        "blank on every row reported. The column is present in the schema of all 22 msys stores carrying "
+        "a client_messages table, the 11 with rows included, and it holds no value on any of their 25 "
+        "client_attachments records. On the 16 stores of the corpora other than hc_ios17_2, hc_ios27 and "
+        "wilkerson_iphone16_ios26 no other name for these attachments is recorded either: across every "
+        "table of those 16 stores, 67 columns hold a value shaped like a file name, and each one holds "
+        "a remote address, an app asset name, or the persisted path described next. The six stores "
+        "of those three corpora were not searched that way. "
         "Attachment Persisted Path is client_attachment_store_keys.persisted_path for the attachment, "
         "matched by its attachment_pk: the key whose content_token is the attachment's own content_token, "
         "else the one matching its preview_content_token, else its first key. Where the preferred "
         "path's file is not present, the next recorded path whose file is present is shown with its "
         "image. Where no recorded path's file is present, or the row is read from the cask copy, the "
-        "preferred path is shown with no image. The fallback is not exercised by the six corpora that "
+        "preferred path is shown with no image. The fallback is not exercised by the seven corpora that "
         "report rows, where every recorded path's file is present. On iphone11_ios17 two "
         "attachments hold only a preview key, so their row shows the preview, and a third "
         "attachment's own content key records a path named prev., so 3 of the 6 rows there show a "
@@ -246,36 +248,50 @@ __artifacts_v2__ = {
         "media_bank/ and is relative to the lightspeed-TAMStorage folder beside "
         "lightspeed-userDatabases, and Image is the file at that path under the folder that holds the "
         "lightspeed-userDatabases folder the row was read from; a file of the same name in another "
-        "container is never linked. None of the 5 cask stores on the six corpora that report rows "
-        "holds a client_attachment_store_keys row, and on those six corpora no file under "
+        "container is never linked. None of the 6 cask stores on the seven corpora that report rows "
+        "holds a client_attachment_store_keys row, and on those seven corpora no file under "
         "lightspeed-TAMStorage/media_bank was found in the Facebook app group, so an image is linked only for rows read from the lightspeed copy. Of "
-        "the 93 rows, 9 carry a persisted path and all 9 show the image (1 on hc_ios18_7, the GIF; "
-        "2 on hickman_ios15; 6 on iphone11_ios17). The last component of the path is the media bank's "
+        "the 104 rows, 9 carry a persisted path and all 9 show the image (1 on hc_ios18_7, the GIF; "
+        "2 on hickman_ios15; 6 on iphone11_ios17). "
+        "Where an attachment has no store key that records a path, the image is found instead through "
+        "client_attachments.metadata_v2, a JSON object whose entries each carry a plaintext_hash "
+        "in standard base64: a media bank file named att. or prev., that hash in URL-safe base64 "
+        "without padding, and an extension, under the account folder of the store's own account in "
+        "the same container, an att. file before a prev. one. Attachment Persisted Path is then "
+        "left blank, because no store key records a path. Only a file named exactly that way is linked. "
+        "On hc_ios27 three files add an attachment pk and # before att., two of them also starting "
+        "disk-block-file-; each holds 131,072 bytes and carries the hash recorded for a video attachment "
+        "of 40,640,840 bytes, and none is shown as a message's media. This link is "
+        "exercised only on hc_ios27, where client_attachment_store_keys is empty and 3 of the 5 "
+        "attachments carry a plaintext_hash: 3 of its 11 rows show an image found this way (a GIF, "
+        "the prev. file of a JPEG attachment and the prev. file of the video), and the WebP "
+        "attachment shows none because its metadata_v2 holds an empty object. metadata_v2 is absent "
+        "from the hickman_ios15 and iphone11_ios17 stores and null on every hc_ios18_7 attachment. The last component of the path is the media bank's "
         "own name for the stored copy, att. or prev. followed by the value the app's own sidecar labels "
-        "the plaintext hash and an extension, on all 14 recorded paths. On 13 of the 15 media bank files "
-        "named that way that value equals the base64url SHA-256 of the stored bytes, so the path names "
+        "the plaintext hash and an extension, on all 14 recorded paths. On 15 of the 18 media bank files "
+        "named that way across the four corpora with a media bank that value equals the base64url SHA-256 of the stored bytes, so the path names "
         "the stored copy rather than the file as it was sent, and it is not repeated here as a name. "
-        "Two other files in the hc_ios18_7 media bank are named by no store key and are not reported: "
-        "one with a 32-character hexadecimal name and one prev. file. The per-attachment sidecars and message records the app "
+        "Every media bank file, linked or not, is listed in Facebook Messenger - Media Bank. The per-attachment sidecars and message records the app "
         "keeps in the same TAMStorage folder as the media bank were read as well, 65 records "
         "across 5 corpora carrying 79 distinct field names between them, and none of those fields "
-        "is a file name. 11 of the 20 attachment records carry a mime type and every one of those "
-        "is an image type, the other 9 record none, so whether an attachment of another kind fills "
-        "the column is not established here and the column is kept rather than dropped. "
+        "is a file name. 15 of the 25 attachment records carry a mime type, 14 an image type and 1 video/mp4 (on "
+        "hc_ios27), and the other 10 record none. "
         "Attachment MIME Type is client_attachments.mime_type as stored. Attachment-Image reads Yes "
-        "when message_content_type is 2; that reading has no cited source. On these corpora 9 rows "
-        "carry a mime type, all 9 read Yes, and every row that reads Yes carries one. "
+        "when message_content_type is 2; that reading has no cited source. On these corpora 13 rows "
+        "carry a mime type, all 13 read Yes, and every row that reads Yes carries one. One of the 13 is the "
+        "video/mp4 attachment on hc_ios27, so Yes does not establish that the attachment is an image. "
         "Local Send Timestamp is client_messages.local_send_ts_ms where it is positive, read as a Unix "
         "time in UTC; the epoch has no cited source, and the column name gives the unit. The column is absent from the hickman_ios15 store "
-        "(Messenger 405.0) and from one otto_ios17 cask store with no rows. It is set on 13 of the 93 "
+        "(Messenger 405.0) and from one otto_ios17 cask store with no rows. It is set on 13 of the 104 "
         "rows, all read from the lightspeed copy and all Sent, and on all 13 it equals Timestamp, so "
         "whether it ever differs from Timestamp is not established here. On dexter_ios18, hc_ios26 "
         "and otto_ios17 no reported row carries an attachment, so Image, Attachment-Image, Attachment "
         "MIME Type, Attachment Size and Attachment Persisted Path have no value on any of their rows; "
-        "Local Send Timestamp has no value on any row of dexter_ios18, hc_ios26 and hickman_ios15; and "
+        "Local Send Timestamp has no value on any row of dexter_ios18, hc_ios26, hc_ios27 and "
+        "hickman_ios15; and "
         "on dexter_ios18 "
-        "Timestamp is filled on 4 of 12 rows because the other 8 carry a sentinel. On hc_ios18_7 and "
-        "hickman_ios15 each store holds one conversation, so Thread Participant IDs holds one value "
+        "Timestamp is filled on 4 of 12 rows because the other 8 carry a sentinel. On hc_ios18_7, hc_ios27 "
+        "and hickman_ios15 each store holds one conversation, so Thread Participant IDs holds one value "
         "on every row.",
         "paths": (
             "*/lightspeed-userDatabases/*.db*",
@@ -295,9 +311,11 @@ __artifacts_v2__ = {
             "felix23_ios16": "iOS 16.5 | 0 rows",
             "felix_ios17": "iOS 17.6.1 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | Messenger 408.1 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 0 rows",
             "hc_ios18_7": "iOS 18.7.8 | Messenger 557.0.0 | 10 rows",
             "hc_ios26": "iOS 26.5.2 | Messenger 570.0.0 | 2 rows",
             "hc_ios26_sysdiag": "iOS 26.6 | 0 rows",
+            "hc_ios27": "iOS 27.2 | Messenger 586.0.0 | 11 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
             "hickman_ios13": "iOS 13.3.1 | 0 rows",
             "hickman_ios14": "iOS 14.3 | 0 rows",
@@ -310,6 +328,7 @@ __artifacts_v2__ = {
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
             "otto_ios17": "iOS 17.5.1 | Messenger 471.0.0 | 13 rows",
             "rodeo_ios17_sysdiag": "iOS 17.3 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Messenger 582.0.0 | 0 rows",
         },
         "data_views": {
             "conversation": {
@@ -321,6 +340,99 @@ __artifacts_v2__ = {
                 "senderColumn": "Sender Name",
                 "mediaColumn": "Image",
             },
+        },
+    },
+    "facebook_messenger_media_bank": {
+        "name": "Facebook Messenger - Media Bank",
+        "description": "The files in Messenger's lightspeed-TAMStorage media bank, one row each, with the "
+        "attachment and message a recorded store value links it to, and whether the hash in its "
+        "file name is the SHA-256 of its bytes.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-11-29",
+        "last_update_date": "2026-11-29",
+        "requirements": "none",
+        "category": "Messaging",
+        "notes": "One row per file under lightspeed-TAMStorage/media_bank, the folder beside "
+        "lightspeed-userDatabases in the shared app group group.com.facebook.Messenger. A file "
+        "linked to more than one attachment would get one row for each; none is on these corpora, "
+        "where 23 files give 23 rows (3 on hc_ios18_7, 7 on hc_ios27, 4 on hickman_ios15 and 9 on "
+        "iphone11_ios17), every one under media_bank/AdvancedCrypto/<account id>/persistent/. "
+        "Account ID is that account folder. Media is the file as stored, File Name its name and "
+        "File Size its size in bytes. "
+        "A file is linked to a client_attachments record only by a value the lightspeed store in "
+        "the same container records, and Linked By names it: store key persisted_path when a "
+        "client_attachment_store_keys row records the file's path under lightspeed-TAMStorage, and "
+        "metadata_v2 plaintext_hash when the hash in the file name equals a plaintext_hash recorded "
+        "in that attachment's client_attachments.metadata_v2, after converting the recorded "
+        "standard base64 to URL-safe base64 without padding. A hash link is made only from the "
+        "store whose account id, read from its file name, equals the file's account folder. The "
+        "Facebook app's cask copy of the mailbox is in another container and is never read here. "
+        "On these corpora 20 of the 23 files are linked: 14 by a store key (1 on hc_ios18_7, 4 on "
+        "hickman_ios15, 9 on iphone11_ios17) and 6 by metadata_v2 (on hc_ios27, whose "
+        "client_attachment_store_keys is empty); no file is linked both ways. The store that holds "
+        "each link is the lightspeed copy <account id>.db in the container shown by the Source File "
+        "path, and it is listed with the media bank files in the artifact's source paths. On every "
+        "linked row Account ID equals the account id in that store's file name. "
+        "Message Timestamp is display_ts_ms of the attachment's client_messages row, read as in "
+        "Facebook Messenger - Client Messages, and it is filled on all 20 linked rows. Thread "
+        "Participant IDs is resolved as in that artifact. Sender ID is the sender's client contact "
+        "key mapped through fb_transport_contacts the same way, but it is not looked up in contacts, "
+        "so it is filled where that artifact would leave Sender ID blank; no such row occurs on these "
+        "corpora. Attachment MIME Type and "
+        "Attachment Size are client_attachments.mime_type and filesize as stored; on iphone11_ios17 "
+        "two linked attachments record neither. "
+        "Name Hash Matches Content reads Yes when the hash in the file name equals the URL-safe "
+        "base64 SHA-256 of the file's bytes, computed by this artifact, No when it does not, and is "
+        "blank when the name carries no hash. Of the 18 files named att. or prev., the hash and an "
+        "extension, 15 read Yes. The other 3 are prev. files: on hickman_ios15 one whose name "
+        "repeats the hash of the att. file of the same attachment, and on hc_ios18_7 and hc_ios27 "
+        "one file that is byte for byte the same on both, which hc_ios27 links to a JPEG attachment "
+        "recorded at 81,870 bytes while the file holds 68,382. Why those names differ from the "
+        "bytes is not established. "
+        "On hc_ios27 three files are named with an attachment pk and # before att., two of them "
+        "starting disk-block-file- and ending in -131072-1 or -131072-2; that suffix is reported as "
+        "stored in File Name and its meaning is not established. Each holds 131,072 bytes, all "
+        "three link by metadata_v2 to one video attachment recorded at 40,640,840 bytes, the number "
+        "before # equals that attachment's pk on all three, and all three read No, so none is the "
+        "whole recorded file. Whether each holds bytes of that video was not checked, because the "
+        "whole video is not on the image. Facebook Messenger - Client Messages never "
+        "shows such a file as a message's media. "
+        "3 files are linked to no attachment. Two are a WebP file of 155,058 bytes with a "
+        "32-character hexadecimal name, byte for byte the same on hc_ios18_7 and on hc_ios27; on hc_ios27 neither the name "
+        "nor its MD5, SHA-1 or SHA-256 matches any of 104,319 non-empty text and blob values read from the 10 "
+        "SQLite files the app keeps in lightspeed-userDatabases, lightspeed-TAMStorage and the cask "
+        "store, and the name is not the MD5 of the file's bytes. Four virtual tables in each of the "
+        "two mailbox copies could not be read and were not searched. The third is the prev. file on "
+        "hc_ios18_7 described above: no store key names it and metadata_v2 is null on every "
+        "hc_ios18_7 attachment. "
+        "Each of the four corpora with a media bank holds one account, so Account ID holds one "
+        "value on every row of each. On hickman_ios15 and iphone11_ios17 Linked By holds store key "
+        "persisted_path on every row; on iphone11_ios17 Name Hash Matches Content reads Yes on "
+        "every row; on hickman_ios15 Attachment MIME Type holds image/jpeg and Thread Participant "
+        "IDs one value on every row. On hc_ios18_7 Message Timestamp is filled on 1 of 3 rows, "
+        "because the other 2 files are linked to no attachment. "
+        "dexter_ios18, hc_ios26, otto_ios17 and wilkerson_iphone16_ios26 carry Messenger's mailbox "
+        "with no file under media_bank.",
+        "paths": (
+            "*/lightspeed-TAMStorage/media_bank/*",
+            "*/lightspeed-userDatabases/*.db*",
+        ),
+        "output_types": "standard",
+        "artifact_icon": "image",
+        "sample_data": {
+            "abe_ios16": "iOS 16.5 | Messenger 414.0 | 0 rows",
+            "dexter_ios18": "iOS 18.3.2 | Messenger 526.0.0 | 0 rows",
+            "fsfull002_ios17": "iOS 17.1 | Messenger 408.1 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Messenger 557.0.0 | 3 rows",
+            "hc_ios26": "iOS 26.5.2 | Messenger 570.0.0 | 0 rows",
+            "hc_ios27": "iOS 27.2 | Messenger 586.0.0 | 7 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
+            "hickman_ios15": "iOS 15.3.1 | Messenger 405.0 | 4 rows",
+            "iphone11_ios17": "iOS 17.3 | Messenger 468.1.0 | 9 rows",
+            "iphone12_ios18": "iOS 18.7 | 0 rows",
+            "otto_ios17": "iOS 17.5.1 | Messenger 471.0.0 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Messenger 582.0.0 | 0 rows",
         },
     },
     "facebookMessengerSecretConversations": {
@@ -498,6 +610,9 @@ __artifacts_v2__ = {
 }
 
 
+import base64
+import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -515,6 +630,7 @@ CLIENT_MESSAGES = "client_messages"
 FB_TRANSPORT_CONTACTS = "fb_transport_contacts"
 CLIENT_PARTICIPANTS = "client_participants"
 CLIENT_ATTACHMENT_STORE_KEYS = "client_attachment_store_keys"
+CLIENT_ATTACHMENTS = "client_attachments"
 CONTACTS = "contacts"
 THREAD_MESSAGES = "thread_messages"
 THREAD_PARTICIPANT_DETAIL = "thread_participant_detail"
@@ -544,10 +660,12 @@ def _database_files_with_table(context, table):
 
 
 def _media_files(context):
+    # The media bank glob also matches its folders, so only files are kept.
     return [
         str(file_found)
         for file_found in context.get_files_found()
         if "/lightspeed-TAMStorage/" in str(file_found).replace("\\", "/")
+        and Path(file_found).is_file()
     ]
 
 
@@ -596,7 +714,8 @@ _CLIENT_MESSAGES_QUERY = """
         client_attachments.filesize,
         client_attachments.pk,
         client_attachments.content_token,
-        client_attachments.preview_content_token
+        client_attachments.preview_content_token,
+        {metadata_v2}
     FROM client_messages
     {transport_join}
     LEFT JOIN contacts
@@ -643,17 +762,20 @@ _SENDER_ID_VIA_TRANSPORT = (
 _SENDER_ID_DIRECT = "client_messages.sender_contact_pk"
 
 
-def _client_messages_query(has_transport_contacts, has_local_send_ts):
-    # local_send_ts_ms is absent from the older stores (hickman_ios15, Messenger 405.0).
+def _client_messages_query(has_transport_contacts, has_local_send_ts, has_metadata_v2=False):
+    # local_send_ts_ms is absent from the older stores (hickman_ios15, Messenger 405.0), and
+    # client_attachments.metadata_v2 from hickman_ios15 and iphone11_ios17.
     local_send_ts = "client_messages.local_send_ts_ms" if has_local_send_ts else "NULL"
+    metadata_v2 = "client_attachments.metadata_v2" if has_metadata_v2 else "NULL"
     if has_transport_contacts:
         return _CLIENT_MESSAGES_QUERY.format(
             sender_id=_SENDER_ID_VIA_TRANSPORT, transport_join=_TRANSPORT_JOIN,
-            transport_order=', fb_transport_contacts.rowid', local_send_ts=local_send_ts
+            transport_order=', fb_transport_contacts.rowid', local_send_ts=local_send_ts,
+            metadata_v2=metadata_v2,
         )
     return _CLIENT_MESSAGES_QUERY.format(
         sender_id=_SENDER_ID_DIRECT, transport_join="", transport_order="",
-        local_send_ts=local_send_ts
+        local_send_ts=local_send_ts, metadata_v2=metadata_v2,
     )
 
 
@@ -763,6 +885,90 @@ def _media_container(file_found):
     if _LIGHTSPEED_DATABASES not in normalized:
         return None
     return normalized.rsplit(_LIGHTSPEED_DATABASES, 1)[0]
+
+
+# A media bank file named att.<hash>.<ext> or prev.<hash>.<ext>, where <hash> is a SHA-256
+# in URL-safe base64 without padding (43 characters). The other names seen are a piece of a
+# file being fetched, <attachment pk>#att.<hash>.<ext> and
+# disk-block-file-<attachment pk>#att.<hash>.<ext>-<n>-<n>, and a 32-character hexadecimal
+# name. Only the first form is ever linked to a message as its media.
+_HASH_NAMED_FILE = re.compile(r"^(att|prev)\.([A-Za-z0-9_-]{43})\.[A-Za-z0-9]+$")
+_PIECE_NAMED_FILE = re.compile(
+    r"^(?:disk-block-file-)?\d+#(?:att|prev)\.([A-Za-z0-9_-]{43})\.[A-Za-z0-9]+(?:-\d+-\d+)?$"
+)
+
+
+def _name_hash(file_name):
+    """The hash a media bank file name carries, whole file or piece, else None."""
+    match = _HASH_NAMED_FILE.match(file_name)
+    if match:
+        return match.group(2)
+    match = _PIECE_NAMED_FILE.match(file_name)
+    return match.group(1) if match else None
+
+
+def _url_safe(hash_value):
+    """A standard base64 hash as the media bank writes it in a file name."""
+    if not isinstance(hash_value, str) or not hash_value:
+        return None
+    return hash_value.replace("+", "-").replace("/", "_").rstrip("=")
+
+
+def _metadata_hashes(metadata_v2):
+    """The plaintext_hash values of a client_attachments.metadata_v2 value, in URL-safe
+    form. A value that is not JSON, or not shaped as seen, gives none."""
+    if not isinstance(metadata_v2, str) or not metadata_v2:
+        return []
+    try:
+        parsed = json.loads(metadata_v2)
+    except ValueError:
+        return []
+    if not isinstance(parsed, dict):
+        return []
+    hashes = []
+    for _slot, entry in sorted(parsed.items()):
+        if isinstance(entry, dict):
+            value = _url_safe(entry.get("plaintext_hash"))
+            if value and value not in hashes:
+                hashes.append(value)
+    return hashes
+
+
+def _media_bank_account(persisted_path):
+    """The account folder of a media bank path, media_bank/<transport>/<account>/..."""
+    parts = persisted_path.split("/")
+    if len(parts) >= 4 and parts[0] == "media_bank":
+        return parts[2]
+    return None
+
+
+def _hash_named_index(media_index):
+    """{(container, account, hash): [(path, staged file), ...]} for att. and prev. files,
+    att. first, so a lookup by a recorded hash stays inside one container and account."""
+    index = {}
+    for (container, persisted_path), media_file in media_index.items():
+        match = _HASH_NAMED_FILE.match(persisted_path.rsplit("/", 1)[-1])
+        account = _media_bank_account(persisted_path)
+        if not match or account is None:
+            continue
+        index.setdefault((container, account, match.group(2)), []).append(
+            (match.group(1) != "att", persisted_path, media_file)
+        )
+    return {
+        key: [(path, media_file) for _order, path, media_file in sorted(files)]
+        for key, files in index.items()
+    }
+
+
+def _media_by_hash(hashes, container, account, hash_index):
+    """(path, staged file) for the first att., else prev., file named by a recorded hash."""
+    if container is None:
+        return "", None
+    found = []
+    for hash_value in hashes:
+        found.extend(hash_index.get((container, account, hash_value), []))
+    found.sort(key=lambda item: not item[0].rsplit("/", 1)[-1].startswith("att."))
+    return found[0] if found else ("", None)
 
 
 _ACCOUNT_DB_NAME = re.compile(r"^(?:fb-msys-)?(\d+)\.db$")
@@ -1052,6 +1258,7 @@ def facebook_messenger_client_chats(context):
     source_path = _source_path(context, database_files_found)
 
     media_index = _media_bank_index(_media_files(context))
+    hash_index = _hash_named_index(media_index)
     accounts = {}
 
     data_headers = (
@@ -1076,6 +1283,9 @@ def facebook_messenger_client_chats(context):
         has_local_send_ts = does_column_exist_in_db(
             file_found, CLIENT_MESSAGES, "local_send_ts_ms"
         )
+        has_metadata_v2 = does_column_exist_in_db(
+            file_found, CLIENT_ATTACHMENTS, "metadata_v2"
+        )
         participants = _thread_participants(file_found, has_transport_contacts)
         store_keys = _store_keys(file_found)
         container = _media_container(file_found)
@@ -1083,7 +1293,8 @@ def facebook_messenger_client_chats(context):
         accounts[relative_source] = _account_of(file_found)
 
         db_records = get_sqlite_db_records(
-            file_found, _client_messages_query(has_transport_contacts, has_local_send_ts)
+            file_found,
+            _client_messages_query(has_transport_contacts, has_local_send_ts, has_metadata_v2),
         )
         for record in db_records:
             # display_ts_ms is declared NOT NULL, so a row the app holds no time for
@@ -1101,6 +1312,14 @@ def facebook_messenger_client_chats(context):
             attachment_persisted_path, media_file = _media_for(
                 _persisted_paths(candidates, record[12], record[13]), container, media_index
             )
+            if media_file is None and not candidates:
+                # No store key: the media bank names a whole file after the plaintext_hash
+                # metadata_v2 records (hc_ios27). Attachment Persisted Path stays the store
+                # key's, so it is left blank. See the notes.
+                _path, media_file = _media_by_hash(
+                    _metadata_hashes(record[14]), container, accounts[relative_source],
+                    hash_index,
+                )
             media_file_found = ""
             if media_file:
                 media_file_found = check_in_media(media_file, Path(media_file).name)
@@ -1141,6 +1360,173 @@ def facebook_messenger_client_chats(context):
         (_ms_to_utc(row[0]), _ms_to_utc(row[1])) + row[2:] for row in merged
     ]
     return data_headers, merged, source_path
+
+
+# One row per client_attachments record, with the message it belongs to. The sender is
+# resolved the same way as in client_messages.
+_ATTACHMENT_MESSAGES_QUERY = """
+    SELECT client_attachments.pk,
+        client_attachments.mime_type,
+        client_attachments.filesize,
+        client_messages.display_ts_ms,
+        client_messages.thread_pk,
+        {sender_id},
+        {metadata_v2}
+    FROM client_attachments
+    LEFT JOIN client_messages
+        ON client_messages.pk = client_attachments.message_pk
+    {transport_join}
+    ORDER BY client_attachments.rowid{transport_order}
+    """
+
+
+def _attachment_messages_query(has_transport_contacts, has_metadata_v2):
+    metadata_v2 = "client_attachments.metadata_v2" if has_metadata_v2 else "NULL"
+    if has_transport_contacts:
+        return _ATTACHMENT_MESSAGES_QUERY.format(
+            sender_id=_SENDER_ID_VIA_TRANSPORT, transport_join=_TRANSPORT_JOIN,
+            transport_order=", fb_transport_contacts.rowid", metadata_v2=metadata_v2,
+        )
+    return _ATTACHMENT_MESSAGES_QUERY.format(
+        sender_id=_SENDER_ID_DIRECT, transport_join="", transport_order="",
+        metadata_v2=metadata_v2,
+    )
+
+
+def _sha256_and_size(file_path):
+    """(URL-safe base64 SHA-256 without padding, size in bytes) of a file's bytes."""
+    digest = hashlib.sha256()
+    size = 0
+    with open(file_path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+            size += len(chunk)
+    return base64.urlsafe_b64encode(digest.digest()).decode("ascii").rstrip("="), size
+
+
+def _attachment_links(file_found, has_transport_contacts):
+    """Per attachment pk: (mime type, size, message time, thread pk, sender id, hashes).
+
+    The first row read for an attachment is kept, so a second fb_transport_contacts row
+    for one sender cannot repeat it (the stores carry a UNIQUE index on
+    client_contact_pk, see the client messages notes)."""
+    has_metadata_v2 = does_column_exist_in_db(file_found, CLIENT_ATTACHMENTS, "metadata_v2")
+    attachments = {}
+    for record in get_sqlite_db_records(
+        file_found, _attachment_messages_query(has_transport_contacts, has_metadata_v2)
+    ):
+        if record[0] in attachments:
+            continue
+        attachments[record[0]] = record[1:6] + (_metadata_hashes(record[6]),)
+    return attachments
+
+
+@artifact_processor
+def facebook_messenger_media_bank(context):
+    data_headers = (
+        ("Message Timestamp", "datetime"),
+        ("Media", "media"),
+        "File Name",
+        "File Size",
+        "Name Hash Matches Content",
+        "Linked By",
+        "Attachment PK",
+        "Attachment MIME Type",
+        "Attachment Size",
+        "Thread Participant IDs",
+        "Sender ID",
+        "Account ID",
+        "Source File",
+    )
+
+    media_files = sorted(
+        media_file for media_file in _media_files(context)
+        if "/lightspeed-TAMStorage/media_bank/" in media_file.replace("\\", "/")
+    )
+    if not media_files:
+        return data_headers, [], ""
+
+    # The stores a media bank file can be linked from: the lightspeed copy in the same
+    # container. The Facebook app's cask copy is in another container and is never read here.
+    stores = {}
+    for file_found in _database_files_with_table(context, CLIENT_ATTACHMENTS):
+        container = _media_container(file_found)
+        if container is None:
+            continue
+        has_transport_contacts = does_table_exist_in_db(file_found, FB_TRANSPORT_CONTACTS)
+        attachments = _attachment_links(file_found, has_transport_contacts)
+        # Reverse maps, built once per store, so each file is a lookup rather than a scan.
+        by_path = {}
+        for attachment_pk, keys in _store_keys(file_found).items():
+            for _token, path in keys:
+                if attachment_pk not in by_path.setdefault(path, []):
+                    by_path[path].append(attachment_pk)
+        by_hash = {}
+        for attachment_pk, values in attachments.items():
+            for hash_value in values[5]:
+                if attachment_pk not in by_hash.setdefault(hash_value, []):
+                    by_hash[hash_value].append(attachment_pk)
+        stores.setdefault(container, []).append({
+            "file": file_found,
+            "account": _account_of(file_found),
+            "attachments": attachments,
+            "by_path": by_path,
+            "by_hash": by_hash,
+            "participants": _thread_participants(file_found, has_transport_contacts),
+        })
+
+    data_list = []
+    used_stores = []
+    for media_file in media_files:
+        normalized = media_file.replace("\\", "/")
+        container, persisted_path = normalized.rsplit(_TAM_STORAGE, 1)
+        file_name = persisted_path.rsplit("/", 1)[-1]
+        account = _media_bank_account(persisted_path) or ""
+        name_hash = _name_hash(file_name)
+        content_hash, file_size = _sha256_and_size(media_file)
+        matches = ""
+        if name_hash:
+            matches = "Yes" if content_hash == name_hash else "No"
+        media_item = check_in_media(media_file, file_name) or ""
+        source = context.get_relative_path(media_file)
+
+        links = []
+        for store in stores.get(container, []):
+            linked = {}
+            # A store key records the whole path, account folder included.
+            for attachment_pk in store["by_path"].get(persisted_path, []):
+                linked.setdefault(attachment_pk, []).append("store key persisted_path")
+            # A hash names no folder, so it links only within the store's own account.
+            if name_hash and store["account"] == account:
+                for attachment_pk in store["by_hash"].get(name_hash, []):
+                    linked.setdefault(attachment_pk, []).append("metadata_v2 plaintext_hash")
+            for attachment_pk, basis in linked.items():
+                links.append((store, attachment_pk, "; ".join(basis)))
+
+        if not links:
+            data_list.append((
+                "", media_item, file_name, file_size, matches, "", "", "", "", "", "",
+                account, source,
+            ))
+            continue
+        for store, attachment_pk, basis in links:
+            if store["file"] not in used_stores:
+                used_stores.append(store["file"])
+            values = store["attachments"].get(attachment_pk)
+            mime_type, size, message_ts, thread_pk, sender_id = (
+                values[:5] if values else ("", "", "", None, "")
+            )
+            timestamp = ""
+            if isinstance(message_ts, int) and message_ts > 0:
+                timestamp = convert_unix_ts_to_utc(message_ts)
+            data_list.append((
+                timestamp, media_item, file_name, file_size, matches, basis, attachment_pk,
+                mime_type or "", size if size is not None else "",
+                store["participants"].get(thread_pk, "") if thread_pk is not None else "",
+                sender_id if sender_id is not None else "", account, source,
+            ))
+
+    return data_headers, data_list, _source_path(context, media_files + used_stores)
 
 
 @artifact_processor
