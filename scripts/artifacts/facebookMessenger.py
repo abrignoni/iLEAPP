@@ -6,7 +6,7 @@ __artifacts_v2__ = {
         "stored.",
         "author": "@stark4n6",
         "creation_date": "2021-03-03",
-        "last_update_date": "2026-09-17",
+        "last_update_date": "2026-11-30",
         "requirements": "none",
         "category": "Messaging",
         "notes": "A row is a thread_messages record whose attachment title_text contains the text "
@@ -18,10 +18,16 @@ __artifacts_v2__ = {
         "shared app group group.com.facebook.Messenger, and cask/<account "
         "id>/FBMessagingMailboxCaskStore/<n>/fb-msys-<account id>.db in the shared app group "
         "group.com.facebook.Facebook. Both group identifiers were read from those groups' own container "
-        "metadata on the tested images. Records identical in every reported value are merged into one row "
-        "whose Source File cell lists each file they were found in; records differing in any value are "
-        "reported separately, so one held in both copies can still appear twice when a value differs "
-        "between them. Of the corpora run, the 2 that report call rows (hickman_ios15 and iphone11_ios17) "
+        "metadata on the tested images. A row read from more than one mailbox file of one account, the "
+        "account taken from the number in the file name (<id>.db or fb-msys-<id>.db), is reported once "
+        "with each file in its Source File cell when the rows hold the same message_id and the same "
+        "stored value in every reported column. Timestamp is compared in milliseconds as stored and "
+        "reported to the whole second; a time held only to the whole second in one copy still matches "
+        "the same second in the other. "
+        "No corpus run reports rows of this artifact from both copies, so this merge was exercised "
+        "on synthetic test data only. Two equal rows of one file are both reported. Rows differing "
+        "in any value are reported separately, so one message held in both copies can still appear twice "
+        "when a value differs between them. Of the corpora run, the 2 that report call rows (hickman_ios15 and iphone11_ios17) "
         "hold the lightspeed copy only, so which value differs between the copies is not established for "
         "this artifact. Of the 25 registered corpora run, 4 carry the Facebook app's copy and no "
         "lightspeed copy, and 2 of those 4 (hexordia_ios1651, iphone12_ios18) have no Messenger app "
@@ -68,7 +74,7 @@ __artifacts_v2__ = {
         "otherwise.",
         "author": "@stark4n6",
         "creation_date": "2021-03-03",
-        "last_update_date": "2026-09-17",
+        "last_update_date": "2026-11-30",
         "requirements": "none",
         "category": "Messaging",
         "notes": "A message with more than one attachment or attachment item gives one row per "
@@ -77,11 +83,18 @@ __artifacts_v2__ = {
         "shared app group group.com.facebook.Messenger, and cask/<account "
         "id>/FBMessagingMailboxCaskStore/<n>/fb-msys-<account id>.db in the shared app group "
         "group.com.facebook.Facebook. Both group identifiers were read from those groups' own container "
-        "metadata on the tested images. Records identical in every reported value are merged into one row "
-        "whose Source File cell lists each file they were found in; records differing in any value are "
-        "reported separately, so one held in both copies can still appear twice when a value differs "
-        "between them. Of the 5 corpora that report rows, 1 carries both copies (abe_ios16): 23 of its 25 "
-        "rows were merged and the one pair reported separately holds a different Message in each copy. Of "
+        "metadata on the tested images. A row read from more than one mailbox file of one account, the "
+        "account taken from the number in the file name (<id>.db or fb-msys-<id>.db), is reported once "
+        "with each file in its Source File cell when the rows hold the same message_id and the same "
+        "stored value in every reported column. Timestamp is compared in milliseconds as stored and "
+        "reported to the whole second; a time held only to the whole second in one copy still matches "
+        "the same second in the other. "
+        "This case was not seen on abe_ios16, the one corpus run that reports rows from both copies. "
+        "Two equal rows of one file are both reported. Rows differing "
+        "in any value are reported separately, so one message held in both copies can still appear twice "
+        "when a value differs between them. Of the 5 corpora that report rows, 1 carries both copies (abe_ios16): 23 of its 25 "
+        "rows were merged and the one pair reported separately holds the same message_id and a "
+        "different Message in each copy. Of "
         "the 25 registered corpora run, 4 carry the Facebook app's copy and no lightspeed copy, and 2 of "
         "those 4 (hexordia_ios1651, iphone12_ios18) have no Messenger app bundle on the image at all.",
         "paths": (
@@ -503,17 +516,23 @@ __artifacts_v2__ = {
         "named secure_message_attachments_encrypted.",
         "author": "@stark4n6",
         "creation_date": "2021-03-03",
-        "last_update_date": "2026-09-17",
+        "last_update_date": "2026-11-30",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Read from both containers that hold Messenger's msys mailbox: lightspeed-userDatabases in the "
         "shared app group group.com.facebook.Messenger, and cask/<account "
         "id>/FBMessagingMailboxCaskStore/<n>/fb-msys-<account id>.db in the shared app group "
         "group.com.facebook.Facebook. Both group identifiers were read from those groups' own container "
-        "metadata on the tested images. Records identical in every reported value are merged into one row "
-        "whose Source File cell lists each file they were found in; records differing in any value are "
-        "reported separately, so one held in both copies can still appear twice when a value differs "
-        "between them. The secure_messages table holds no rows on any of the msys stores measured, "
+        "metadata on the tested images. A row read from more than one mailbox file of one account, the "
+        "account taken from the number in the file name (<id>.db or fb-msys-<id>.db), is reported once "
+        "with each file in its Source File cell when the rows hold the same message_id and the same "
+        "stored value in every reported column. Timestamp is compared in milliseconds as stored and "
+        "reported to the whole second; a time held only to the whole second in one copy still matches "
+        "the same second in the other. "
+        "No corpus run reports rows of this artifact from both copies, so this merge was exercised "
+        "on synthetic test data only. Two equal rows of one file are both reported. Rows differing "
+        "in any value are reported separately, so one message held in both copies can still appear twice "
+        "when a value differs between them. The secure_messages table holds no rows on any of the msys stores measured, "
         "so this artifact reports nothing on the corpora run and which "
         "value differs between the copies is not established for it. Of the 25 registered corpora run, 4 "
         "carry the Facebook app's copy and no lightspeed copy, and 2 of those 4 (hexordia_ios1651, "
@@ -1145,6 +1164,36 @@ def _merge_across_copies(data_list, accounts, volatile=(), keep_apart=None, time
     return [tuple(entry["row"]) for entry in kept]
 
 
+def _read_message_rows(context, database_files_found, query):
+    """Rows of query from each file, each ending in the message id and then the Source
+    File, with the account each Source File belongs to."""
+    data_list = []
+    accounts = {}
+    for file_found in database_files_found:
+        relative_source = context.get_relative_path(file_found)
+        accounts[relative_source] = _account_of(file_found)
+        for record in get_sqlite_db_records(file_found, query):
+            data_list.append(tuple(record) + (relative_source,))
+    return data_list, accounts
+
+
+def _merge_message_rows(data_list, accounts):
+    """Report a message row held in both mailbox copies once.
+
+    Each row carries its raw millisecond time first and its message_id just before the
+    Source File. Rows merge only across files of one account, one to one, and only when
+    every value including the message_id is equal, so two equal rows of one file stay two
+    rows. The message_id is then dropped and the time converted; a time not above 0 is
+    reported as the stored number.
+    """
+    merged = _merge_across_copies(data_list, accounts, times=(0,))
+    return [
+        (convert_unix_ts_to_utc(row[0]) if isinstance(row[0], (int, float)) and row[0] > 0
+         else row[0],) + row[1:-2] + (row[-1],)
+        for row in merged
+    ]
+
+
 def _source_path(context, files_found):
     if not files_found:
         return ""
@@ -1155,10 +1204,7 @@ def _source_path(context, files_found):
 
 @artifact_processor
 def facebookMessengerCalls(context):
-    data_list = []
-
     database_files_found = _database_files_with_view(context, THREAD_MESSAGES)
-    source_path = _source_path(context, database_files_found)
 
     data_headers = (
         ("Timestamp", "datetime"),
@@ -1175,7 +1221,8 @@ def facebookMessengerCalls(context):
         contacts.name,
         thread_messages.sender_id,
         attachments.title_text,
-        attachments.subtitle_text
+        attachments.subtitle_text,
+        thread_messages.message_id
     FROM thread_messages
     LEFT JOIN contacts
         ON thread_messages.sender_id = contacts.id
@@ -1184,51 +1231,14 @@ def facebookMessengerCalls(context):
     WHERE attachments.title_text like '%call%'
     """
 
-    if database_files_found:
-        for file_found in database_files_found:
-            db_records = get_sqlite_db_records(file_found, query)
-            for record in db_records:
-                timestamp = ""
-                sender_name = ""
-                sender_id = ""
-                call_type = ""
-                call_duration = ""
-
-                if record[0] > 0:
-                    timestamp = convert_unix_ts_to_utc(record[0])
-                else:
-                    timestamp = record[0]
-
-                sender_name = record[1]
-                sender_id = record[2]
-                call_type = record[3]
-                call_duration = record[4]
-                # NOTE: this pattern is repeated on this file and it can be
-                #   replaced by unpacking the record over the variables
-                #   we don't even need to initialize the varibles beforehand
-
-                data_list.append(
-                    (
-                        timestamp,
-                        sender_name,
-                        sender_id,
-                        call_type,
-                        call_duration,
-                        context.get_relative_path(file_found),
-                    )
-                )
-
-        return data_headers, _merge_duplicate_records(data_list), source_path
-    else:
-        return data_headers, _merge_duplicate_records(data_list), source_path
+    data_list, accounts = _read_message_rows(context, database_files_found, query)
+    return (data_headers, _merge_message_rows(data_list, accounts),
+            _source_path(context, database_files_found))
 
 
 @artifact_processor
 def facebookMessengerChats(context):
-    data_list = []
-
     database_files_found = _database_files_with_view(context, THREAD_MESSAGES)
-    source_path = _source_path(context, database_files_found)
 
     data_headers = (
         ("Timestamp", "datetime"),
@@ -1269,7 +1279,8 @@ def facebookMessengerChats(context):
 	attachments.filesize,
 	attachment_items.title_text,
     attachment_items.subtitle_text,
-    thread_messages.thread_key
+    thread_messages.thread_key,
+    thread_messages.message_id
     FROM thread_messages
     LEFT JOIN contacts
         ON thread_messages.sender_id = contacts.id
@@ -1283,58 +1294,13 @@ def facebookMessengerChats(context):
     ORDER BY thread_messages.timestamp_ms ASC
     """
 
-    if database_files_found:
-        for file_found in database_files_found:
-            db_records = get_sqlite_db_records(file_found, query)
-            for record in db_records:
-                timestamp = ""
-                sender_name = ""
-                sender_id = ""
-                message_direction = ""
-                message = ""
-                attachment = ""
-                attachment_name = ""
-                attachment_size = ""
-                title_text = ""
-                subtitle_text = ""
-                thread_id = ""
-
-                if record[0] > 0:
-                    timestamp = convert_unix_ts_to_utc(record[0])
-                else:
-                    timestamp = record[0]
-
-                sender_name = record[1]
-                sender_id = record[2]
-                message_direction = record[3]
-                message = record[4]
-                attachment = record[5]
-                attachment_name = record[6]
-                attachment_size = record[7]
-                title_text = record[8]
-                subtitle_text = record[9]
-                thread_id = record[10]
-
-                data_list.append(
-                    (
-                        timestamp,
-                        message_direction,
-                        sender_name,
-                        message,
-                        sender_id,
-                        attachment,
-                        attachment_name,
-                        attachment_size,
-                        title_text,
-                        subtitle_text,
-                        thread_id,
-                        context.get_relative_path(file_found),
-                    )
-                )
-
-        return data_headers, _merge_duplicate_records(data_list), source_path
-    else:
-        return data_headers, _merge_duplicate_records(data_list), source_path
+    data_list, accounts = _read_message_rows(context, database_files_found, query)
+    # The query selects the direction after the sender, the header order puts it first.
+    data_list = [
+        (row[0], row[3], row[1], row[4], row[2]) + row[5:] for row in data_list
+    ]
+    return (data_headers, _merge_message_rows(data_list, accounts),
+            _source_path(context, database_files_found))
 
 
 @artifact_processor
@@ -1697,10 +1663,7 @@ def facebook_messenger_deleted_messages(context):
 
 @artifact_processor
 def facebookMessengerSecretConversations(context):
-    data_list = []
-
     database_files_found = _database_files_with_table(context, SECURE_MESSAGES)
-    source_path = _source_path(context, database_files_found)
 
     data_headers = (
         ("Timestamp", "datetime"),
@@ -1717,46 +1680,16 @@ def facebookMessengerSecretConversations(context):
         secure_messages.thread_key,
         contacts.name,
         secure_messages.text,
-        secure_messages.secure_message_attachments_encrypted
+        secure_messages.secure_message_attachments_encrypted,
+        secure_messages.message_id
     FROM secure_messages
     LEFT JOIN contacts
         ON secure_messages.sender_id = contacts.id
     """
 
-    if database_files_found:
-        for file_found in database_files_found:
-            db_records = get_sqlite_db_records(file_found, query)
-            for record in db_records:
-                timestamp = ""
-                thread_key = ""
-                sender_name = ""
-                message = ""
-                attachment = ""
-
-                if record[0] > 0:
-                    timestamp = convert_unix_ts_to_utc(record[0])
-                else:
-                    timestamp = record[0]
-
-                thread_key = record[1]
-                sender_name = record[2]
-                message = record[3]
-                attachment = record[4]
-
-                data_list.append(
-                    (
-                        timestamp,
-                        thread_key,
-                        sender_name,
-                        message,
-                        attachment,
-                        context.get_relative_path(file_found),
-                    )
-                )
-
-        return data_headers, _merge_duplicate_records(data_list), source_path
-    else:
-        return data_headers, _merge_duplicate_records(data_list), source_path
+    data_list, accounts = _read_message_rows(context, database_files_found, query)
+    return (data_headers, _merge_message_rows(data_list, accounts),
+            _source_path(context, database_files_found))
 
 
 @artifact_processor
