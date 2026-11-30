@@ -86,6 +86,20 @@ class SparseLead(unittest.TestCase):
         findings = coa.check_table(['When', 'X'], rows, notes='')
         self.assertIn('sparse-lead', _kinds(findings))
 
+    def test_notes_that_say_the_lead_is_sparse_silence_it(self):
+        rows = [{'When': '2024-01-01 00:00:00', 'X': 'a'}] + [{'When': '', 'X': 'a'}
+                                                              for _ in range(4)]
+        for notes in ('When is filled only on rows that carry a time.', 'When is set on 1 of 5 rows.'):
+            with self.subTest(notes=notes):
+                self.assertNotIn('sparse-lead', _kinds(coa.check_table(['When', 'X'], rows, notes=notes)))
+
+    def test_notes_that_only_name_the_lead_keep_the_finding(self):
+        rows = [{'When': '2024-01-01 00:00:00', 'X': 'a'}] + [{'When': '', 'X': 'a'}
+                                                              for _ in range(4)]
+        findings = coa.check_table(['When', 'X'], rows, notes='When is the device clock when the row was stamped.')
+        self.assertIn(('sparse-lead', "'When' leads the table and is filled on 1 of 5 rows "
+                                      "(the notes name it, but not as this finding)"), findings)
+
     def test_a_full_timestamp_lead_is_fine(self):
         rows = [{'When': '2024-01-0%d 00:00:00' % (i + 1), 'X': 'a'} for i in range(4)]
         findings = coa.check_table(['When', 'X'], rows, notes='')

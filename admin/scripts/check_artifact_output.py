@@ -93,6 +93,14 @@ SHAPES = {
         r'second (?:copy|user|profile|account|database|file|store)|'
         r'per (?:user|profile|account|copy|file|database|store)|separat|distinguish|apart|'
         r'not unique|coinciden', re.I),
+    # A lead time that only some rows carry, said in so many words: "filled only on rows that
+    # carry a time", "set on 4 of 13 rows". A bare "when" is left out: notes use it to say what
+    # a time means, not how often it is there.
+    'sparse-lead': re.compile(
+        r'filled only|only (?:filled|set|present|recorded|written|on (?:rows|some|the rows))|'
+        r'(?:filled|set|present|recorded|written) only|'
+        r'(?:empty|blank|missing|unset|no value|not filled|not set) on (?:most|some|many|other|the other) rows|'
+        r'not (?:on )?every row|not all rows|some rows|most rows|[\d,]+ of [\d,]+ rows', re.I),
 }
 
 # Split on sentence enders and on a newline, so one bullet cannot borrow its neighbour's
@@ -299,8 +307,7 @@ def check_table(columns, rows, notes):
         values = series[lead]
         filled = sum(1 for v in values if v != '')
         if looks_like_a_time(values) and 0 < filled < total * SPARSE_LEAD_FRACTION:
-            findings.append(('sparse-lead',
-                             f'{lead!r} leads the table and is filled on {filled} of {total} rows'))
+            record('sparse-lead', f'{lead!r} leads the table and is filled on {filled} of {total} rows', lead)
     return findings
 
 
