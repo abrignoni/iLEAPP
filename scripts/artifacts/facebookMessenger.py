@@ -186,7 +186,8 @@ __artifacts_v2__ = {
         "two identical rows read from one file are both kept. A blank Image or Attachment Persisted "
         "Path in one copy does not keep rows apart, because the store key that records the path can be "
         "held in one copy and not the other, and both values are taken together from the copy that has "
-        "them; two different values keep rows apart. No corpus here has a store key in both copies. "
+        "them; two different values keep rows apart. A hash link is made only for the lightspeed copy, "
+        "so an image found that way is also blank in the cask copy. No corpus here has a store key in both copies. "
         "Local Send Timestamp and Attachment MIME Type do not decide a merge "
         "either when one copy leaves them blank, but two different values keep rows apart. Records "
         "differing in any other value are reported separately, except a Timestamp that differs only "
@@ -254,19 +255,33 @@ __artifacts_v2__ = {
         "the 104 rows, 9 carry a persisted path and all 9 show the image (1 on hc_ios18_7, the GIF; "
         "2 on hickman_ios15; 6 on iphone11_ios17). "
         "Where an attachment has no store key that records a path, the image is found instead through "
-        "client_attachments.metadata_v2, a JSON object whose entries each carry a plaintext_hash "
-        "in standard base64: a media bank file named att. or prev., that hash in URL-safe base64 "
+        "a plaintext_hash the store records for it: in client_attachments.metadata_v2, a JSON object "
+        "whose entries each carry a plaintext_hash in standard base64, or in "
+        "advanced_crypto_transport_attachments.plaintext_hash, on rows that name the attachment in "
+        "client_attachment_pk, which all four stores with a media bank declare a foreign key to "
+        "client_attachments (pk). An attachment can have more than one such row (one per "
+        "content_type, up to 2 seen), and every row's hash is used. plaintext_hash is a BLOB that "
+        "holds 32 bytes on all 20 rows of those four stores; a value of another type or size is "
+        "not used. The "
+        "file used is a media bank file named att. or prev., that hash in URL-safe base64 "
         "without padding, and an extension, under the account folder of the store's own account in "
         "the same container, an att. file before a prev. one. Attachment Persisted Path is then "
         "left blank, because no store key records a path. Only a file named exactly that way is linked. "
         "On hc_ios27 three files add an attachment pk and # before att., two of them also starting "
         "disk-block-file-; each holds 131,072 bytes and carries the hash recorded for a video attachment "
         "of 40,640,840 bytes, and none is shown as a message's media. This link is "
-        "exercised only on hc_ios27, where client_attachment_store_keys is empty and 3 of the 5 "
-        "attachments carry a plaintext_hash: 3 of its 11 rows show an image found this way (a GIF, "
+        "exercised on two corpora. On hc_ios27 client_attachment_store_keys is empty and 3 of the 5 "
+        "attachments carry a plaintext_hash, the same values in metadata_v2 and in the transport "
+        "table: 3 of its 11 rows show an image found this way (a GIF, "
         "the prev. file of a JPEG attachment and the prev. file of the video), and the WebP "
-        "attachment shows none because its metadata_v2 holds an empty object. metadata_v2 is absent "
-        "from the hickman_ios15 and iphone11_ios17 stores and null on every hc_ios18_7 attachment. The last component of the path is the media bank's "
+        "attachment shows none because its metadata_v2 holds an empty object and it has no "
+        "transport row. On hc_ios18_7 1 row shows the prev. file of a JPEG attachment that has no "
+        "store key and a null metadata_v2, found through the transport table; no att. file for it is "
+        "in the media bank. metadata_v2 is absent "
+        "from the hickman_ios15 and iphone11_ios17 stores and null on every hc_ios18_7 attachment. "
+        "On the 9 attachments that have both a store key and a transport hash naming a media bank "
+        "file (1 on hc_ios18_7, 2 on hickman_ios15, 6 on iphone11_ios17), the files the hash names "
+        "are the files the store keys name. The last component of the path is the media bank's "
         "own name for the stored copy, att. or prev. followed by the value the app's own sidecar labels "
         "the plaintext hash and an extension, on all 14 recorded paths. On 15 of the 18 media bank files "
         "named that way across the four corpora with a media bank that value equals the base64url SHA-256 of the stored bytes, so the path names "
@@ -364,17 +379,22 @@ __artifacts_v2__ = {
         "client_attachment_store_keys row records the file's path under lightspeed-TAMStorage, and "
         "metadata_v2 plaintext_hash when the hash in the file name equals a plaintext_hash recorded "
         "in that attachment's client_attachments.metadata_v2, after converting the recorded "
-        "standard base64 to URL-safe base64 without padding. A hash link is made only from the "
+        "standard base64 to URL-safe base64 without padding, and "
+        "advanced_crypto_transport_attachments plaintext_hash when it equals the 32-byte "
+        "plaintext_hash BLOB of an advanced_crypto_transport_attachments row whose "
+        "client_attachment_pk is that attachment, encoded as URL-safe base64 without padding. Several bases are joined "
+        "with '; '. A hash link is made only from the "
         "store whose account id, read from its file name, equals the file's account folder. The "
         "Facebook app's cask copy of the mailbox is in another container and is never read here. "
-        "On these corpora 20 of the 23 files are linked: 14 by a store key (1 on hc_ios18_7, 4 on "
-        "hickman_ios15, 9 on iphone11_ios17) and 6 by metadata_v2 (on hc_ios27, whose "
-        "client_attachment_store_keys is empty); no file is linked both ways. The store that holds "
+        "On these corpora 21 of the 23 files are linked: 14 by a store key and the transport hash "
+        "(1 on hc_ios18_7, 4 on hickman_ios15, 9 on iphone11_ios17), 6 by metadata_v2 and the "
+        "transport hash (on hc_ios27, whose client_attachment_store_keys is empty) and 1 by the "
+        "transport hash alone (on hc_ios18_7). The store that holds "
         "each link is the lightspeed copy <account id>.db in the container shown by the Source File "
         "path, and it is listed with the media bank files in the artifact's source paths. On every "
         "linked row Account ID equals the account id in that store's file name. "
         "Message Timestamp is display_ts_ms of the attachment's client_messages row, read as in "
-        "Facebook Messenger - Client Messages, and it is filled on all 20 linked rows. Thread "
+        "Facebook Messenger - Client Messages, and it is filled on all 21 linked rows. Thread "
         "Participant IDs is resolved as in that artifact. Sender ID is the sender's client contact "
         "key mapped through fb_transport_contacts the same way, but it is not looked up in contacts, "
         "so it is filled where that artifact would leave Sender ID blank; no such row occurs on these "
@@ -386,31 +406,30 @@ __artifacts_v2__ = {
         "blank when the name carries no hash. Of the 18 files named att. or prev., the hash and an "
         "extension, 15 read Yes. The other 3 are prev. files: on hickman_ios15 one whose name "
         "repeats the hash of the att. file of the same attachment, and on hc_ios18_7 and hc_ios27 "
-        "one file that is byte for byte the same on both, which hc_ios27 links to a JPEG attachment "
+        "one file that is byte for byte the same on both, and each corpus links it to a JPEG attachment "
         "recorded at 81,870 bytes while the file holds 68,382. Why those names differ from the "
         "bytes is not established. "
         "On hc_ios27 three files are named with an attachment pk and # before att., two of them "
         "starting disk-block-file- and ending in -131072-1 or -131072-2; that suffix is reported as "
         "stored in File Name and its meaning is not established. Each holds 131,072 bytes, all "
-        "three link by metadata_v2 to one video attachment recorded at 40,640,840 bytes, the number "
+        "three link by metadata_v2 and the transport hash to one video attachment recorded at 40,640,840 bytes, the number "
         "before # equals that attachment's pk on all three, and all three read No, so none is the "
         "whole recorded file. Whether each holds bytes of that video was not checked, because the "
         "whole video is not on the image. Facebook Messenger - Client Messages never "
         "shows such a file as a message's media. "
-        "3 files are linked to no attachment. Two are a WebP file of 155,058 bytes with a "
+        "2 files are linked to no attachment, a WebP file of 155,058 bytes with a "
         "32-character hexadecimal name, byte for byte the same on hc_ios18_7 and on hc_ios27; on hc_ios27 neither the name "
         "nor its MD5, SHA-1 or SHA-256 matches any of 104,319 non-empty text and blob values read from the 10 "
         "SQLite files the app keeps in lightspeed-userDatabases, lightspeed-TAMStorage and the cask "
         "store, and the name is not the MD5 of the file's bytes. Four virtual tables in each of the "
-        "two mailbox copies could not be read and were not searched. The third is the prev. file on "
-        "hc_ios18_7 described above: no store key names it and metadata_v2 is null on every "
-        "hc_ios18_7 attachment. "
+        "two mailbox copies could not be read and were not searched. "
         "Each of the four corpora with a media bank holds one account, so Account ID holds one "
-        "value on every row of each. On hickman_ios15 and iphone11_ios17 Linked By holds store key "
-        "persisted_path on every row; on iphone11_ios17 Name Hash Matches Content reads Yes on "
+        "value on every row of each. On hickman_ios15 and iphone11_ios17 every row's Linked By holds "
+        "the same value, 'store key persisted_path; advanced_crypto_transport_attachments "
+        "plaintext_hash'. Also, on iphone11_ios17 Name Hash Matches Content reads Yes on "
         "every row; on hickman_ios15 Attachment MIME Type holds image/jpeg and Thread Participant "
-        "IDs one value on every row. On hc_ios18_7 Message Timestamp is filled on 1 of 3 rows, "
-        "because the other 2 files are linked to no attachment. "
+        "IDs one value on every row. On hc_ios18_7 Message Timestamp is filled on 2 of 3 rows, "
+        "because the other file is linked to no attachment. "
         "dexter_ios18, hc_ios26, otto_ios17 and wilkerson_iphone16_ios26 carry Messenger's mailbox "
         "with no file under media_bank.",
         "paths": (
@@ -631,6 +650,7 @@ FB_TRANSPORT_CONTACTS = "fb_transport_contacts"
 CLIENT_PARTICIPANTS = "client_participants"
 CLIENT_ATTACHMENT_STORE_KEYS = "client_attachment_store_keys"
 CLIENT_ATTACHMENTS = "client_attachments"
+ADVANCED_CRYPTO_TRANSPORT_ATTACHMENTS = "advanced_crypto_transport_attachments"
 CONTACTS = "contacts"
 THREAD_MESSAGES = "thread_messages"
 THREAD_PARTICIPANT_DETAIL = "thread_participant_detail"
@@ -931,6 +951,32 @@ def _metadata_hashes(metadata_v2):
             value = _url_safe(entry.get("plaintext_hash"))
             if value and value not in hashes:
                 hashes.append(value)
+    return hashes
+
+
+_TRANSPORT_HASHES_QUERY = """
+    SELECT client_attachment_pk, plaintext_hash
+    FROM advanced_crypto_transport_attachments
+    ORDER BY pk
+    """
+
+_METADATA_HASH_BASIS = "metadata_v2 plaintext_hash"
+_TRANSPORT_HASH_BASIS = "advanced_crypto_transport_attachments plaintext_hash"
+
+
+def _transport_hashes(file_found):
+    """{attachment pk: [hash, ...]} from advanced_crypto_transport_attachments, whose
+    client_attachment_pk the schema declares a foreign key to client_attachments. Each
+    plaintext_hash is a 32-byte BLOB, written here in URL-safe base64 without padding,
+    the form a media bank file name carries. A value of another type or size gives none."""
+    if not does_table_exist_in_db(file_found, ADVANCED_CRYPTO_TRANSPORT_ATTACHMENTS):
+        return {}
+    hashes = {}
+    for attachment_pk, value in get_sqlite_db_records(file_found, _TRANSPORT_HASHES_QUERY):
+        if isinstance(value, bytes) and len(value) == 32:
+            encoded = base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
+            if encoded not in hashes.setdefault(attachment_pk, []):
+                hashes[attachment_pk].append(encoded)
     return hashes
 
 
@@ -1288,6 +1334,7 @@ def facebook_messenger_client_chats(context):
         )
         participants = _thread_participants(file_found, has_transport_contacts)
         store_keys = _store_keys(file_found)
+        transport_hashes = _transport_hashes(file_found)
         container = _media_container(file_found)
         relative_source = context.get_relative_path(file_found)
         accounts[relative_source] = _account_of(file_found)
@@ -1313,12 +1360,15 @@ def facebook_messenger_client_chats(context):
                 _persisted_paths(candidates, record[12], record[13]), container, media_index
             )
             if media_file is None and not candidates:
-                # No store key: the media bank names a whole file after the plaintext_hash
-                # metadata_v2 records (hc_ios27). Attachment Persisted Path stays the store
-                # key's, so it is left blank. See the notes.
+                # No store key: the media bank names a whole file after a plaintext_hash
+                # the store records, in metadata_v2 (hc_ios27) or in
+                # advanced_crypto_transport_attachments (hc_ios18_7). Attachment Persisted
+                # Path stays the store key's, so it is left blank. See the notes.
+                hashes = list(dict.fromkeys(
+                    _metadata_hashes(record[14]) + transport_hashes.get(attachment_pk, [])
+                ))
                 _path, media_file = _media_by_hash(
-                    _metadata_hashes(record[14]), container, accounts[relative_source],
-                    hash_index,
+                    hashes, container, accounts[relative_source], hash_index,
                 )
             media_file_found = ""
             if media_file:
@@ -1405,19 +1455,24 @@ def _sha256_and_size(file_path):
 
 
 def _attachment_links(file_found, has_transport_contacts):
-    """Per attachment pk: (mime type, size, message time, thread pk, sender id, hashes).
+    """Per attachment pk: (mime type, size, message time, thread pk, sender id,
+    [(hash, basis), ...]).
 
     The first row read for an attachment is kept, so a second fb_transport_contacts row
     for one sender cannot repeat it (the stores carry a UNIQUE index on
     client_contact_pk, see the client messages notes)."""
     has_metadata_v2 = does_column_exist_in_db(file_found, CLIENT_ATTACHMENTS, "metadata_v2")
+    transport_hashes = _transport_hashes(file_found)
     attachments = {}
     for record in get_sqlite_db_records(
         file_found, _attachment_messages_query(has_transport_contacts, has_metadata_v2)
     ):
         if record[0] in attachments:
             continue
-        attachments[record[0]] = record[1:6] + (_metadata_hashes(record[6]),)
+        hashes = [(value, _METADATA_HASH_BASIS) for value in _metadata_hashes(record[6])]
+        hashes += [(value, _TRANSPORT_HASH_BASIS)
+                   for value in transport_hashes.get(record[0], [])]
+        attachments[record[0]] = record[1:6] + (hashes,)
     return attachments
 
 
@@ -1463,9 +1518,9 @@ def facebook_messenger_media_bank(context):
                     by_path[path].append(attachment_pk)
         by_hash = {}
         for attachment_pk, values in attachments.items():
-            for hash_value in values[5]:
-                if attachment_pk not in by_hash.setdefault(hash_value, []):
-                    by_hash[hash_value].append(attachment_pk)
+            for hash_value, basis in values[5]:
+                if (attachment_pk, basis) not in by_hash.setdefault(hash_value, []):
+                    by_hash[hash_value].append((attachment_pk, basis))
         stores.setdefault(container, []).append({
             "file": file_found,
             "account": _account_of(file_found),
@@ -1498,8 +1553,9 @@ def facebook_messenger_media_bank(context):
                 linked.setdefault(attachment_pk, []).append("store key persisted_path")
             # A hash names no folder, so it links only within the store's own account.
             if name_hash and store["account"] == account:
-                for attachment_pk in store["by_hash"].get(name_hash, []):
-                    linked.setdefault(attachment_pk, []).append("metadata_v2 plaintext_hash")
+                for attachment_pk, basis in store["by_hash"].get(name_hash, []):
+                    if basis not in linked.setdefault(attachment_pk, []):
+                        linked[attachment_pk].append(basis)
             for attachment_pk, basis in linked.items():
                 links.append((store, attachment_pk, "; ".join(basis)))
 
