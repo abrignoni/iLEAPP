@@ -93,14 +93,6 @@ SHAPES = {
         r'second (?:copy|user|profile|account|database|file|store)|'
         r'per (?:user|profile|account|copy|file|database|store)|separat|distinguish|apart|'
         r'not unique|coinciden', re.I),
-    # A lead time that only some rows carry, said in so many words: "filled only on rows that
-    # carry a time", "set on 4 of 13 rows". A bare "when" is left out: notes use it to say what
-    # a time means, not how often it is there.
-    'sparse-lead': re.compile(
-        r'filled only|only (?:filled|set|present|recorded|written|on (?:rows|some|the rows))|'
-        r'(?:filled|set|present|recorded|written) only|'
-        r'(?:empty|blank|missing|unset|no value|not filled|not set) on (?:most|some|many|other|the other) rows|'
-        r'not (?:on )?every row|not all rows|some rows|most rows|[\d,]+ of [\d,]+ rows', re.I),
 }
 
 # Split on sentence enders and on a newline, so one bullet cannot borrow its neighbour's
@@ -152,6 +144,38 @@ def documented(notes, kind, *columns):
         return False
     for sentence in SENTENCE.split(notes):
         if all(p.search(sentence) for p in patterns) and shape.search(sentence):
+            return True
+    return False
+
+
+# A sparse lead is answered only by a sentence whose subject is the lead column and which says
+# it is filled on part of the rows: "Time is filled only on rows that carry a time", "When was
+# set on 4 of 13 rows", "When is empty on most rows". Prose that names the lead for another
+# reason (what the time means, its zone, how it compares with another column) does not count,
+# and neither does a count that covers every row.
+_SPARSE_VERB = r'(?:filled|set|present|recorded|written|populated)'
+_SPARSE_TAIL = r'(?:on\s+(?:the\s+|those\s+)?(?:rows|entries|records)|when|where|if|for\s+(?:rows|entries|records))\b'
+_SPARSE_SAYS = re.compile(
+    r'\s+(?:is|was|are|were)\s+(?:'
+    r'(?:only\s+' + _SPARSE_VERB + r'|' + _SPARSE_VERB + r'\s+only)\s+' + _SPARSE_TAIL + r'|'
+    r'(?:empty|blank|missing|unset)\s+on\s+(?:most|many|some|the\s+other|other)\s+rows\b|'
+    r'' + _SPARSE_VERB + r'\s+on\s+(?:only\s+)?(?P<part>[\d,]+)\s+of\s+(?P<whole>[\d,]+)\s+rows\b)', re.I)
+
+
+def sparse_lead_documented(notes, lead):
+    """Whether a sentence says the lead column itself is filled on only part of the rows."""
+    pattern = column_pattern(lead)
+    if pattern is None:
+        return False
+    for sentence in SENTENCE.split(notes):
+        for named in pattern.finditer(sentence):
+            says = _SPARSE_SAYS.match(sentence, named.end())
+            if not says:
+                continue
+            if says.group('part') is not None:
+                part, whole = (int(says.group(g).replace(',', '')) for g in ('part', 'whole'))
+                if not part < whole:
+                    continue
             return True
     return False
 
@@ -269,6 +293,8 @@ def check_table(columns, rows, notes):
     def record(kind, message, *involved):
         """Keep a finding unless the notes address it; say so when only the name is there."""
         if documented(notes, kind, *involved):
+            return
+        if kind == 'sparse-lead' and sparse_lead_documented(notes, *involved):
             return
         if named_in(notes, *involved):
             message += ' (the notes name it, but not as this finding)'
