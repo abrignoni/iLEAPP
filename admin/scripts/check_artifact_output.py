@@ -148,6 +148,38 @@ def documented(notes, kind, *columns):
     return False
 
 
+# A sparse lead is answered only by a sentence whose subject is the lead column and which says
+# it is filled on part of the rows: "Time is filled only on rows that carry a time", "When was
+# set on 4 of 13 rows", "When is empty on most rows". Prose that names the lead for another
+# reason (what the time means, its zone, how it compares with another column) does not count,
+# and neither does a count that covers every row.
+_SPARSE_VERB = r'(?:filled|set|present|recorded|written|populated)'
+_SPARSE_TAIL = r'(?:on\s+(?:the\s+|those\s+)?(?:rows|entries|records)|when|where|if|for\s+(?:rows|entries|records))\b'
+_SPARSE_SAYS = re.compile(
+    r'\s+(?:is|was|are|were)\s+(?:'
+    r'(?:only\s+' + _SPARSE_VERB + r'|' + _SPARSE_VERB + r'\s+only)\s+' + _SPARSE_TAIL + r'|'
+    r'(?:empty|blank|missing|unset)\s+on\s+(?:most|many|some|the\s+other|other)\s+rows\b|'
+    r'' + _SPARSE_VERB + r'\s+on\s+(?:only\s+)?(?P<part>[\d,]+)\s+of\s+(?P<whole>[\d,]+)\s+rows\b)', re.I)
+
+
+def sparse_lead_documented(notes, lead):
+    """Whether a sentence says the lead column itself is filled on only part of the rows."""
+    pattern = column_pattern(lead)
+    if pattern is None:
+        return False
+    for sentence in SENTENCE.split(notes):
+        for named in pattern.finditer(sentence):
+            says = _SPARSE_SAYS.match(sentence, named.end())
+            if not says:
+                continue
+            if says.group('part') is not None:
+                part, whole = (int(says.group(g).replace(',', '')) for g in ('part', 'whole'))
+                if not part < whole:
+                    continue
+            return True
+    return False
+
+
 def artifact_notes(repo_root):
     """{artifact name: notes} for every statically readable artifact in the repo."""
     notes = {}
@@ -262,6 +294,8 @@ def check_table(columns, rows, notes):
         """Keep a finding unless the notes address it; say so when only the name is there."""
         if documented(notes, kind, *involved):
             return
+        if kind == 'sparse-lead' and sparse_lead_documented(notes, *involved):
+            return
         if named_in(notes, *involved):
             message += ' (the notes name it, but not as this finding)'
         findings.append((kind, message))
@@ -299,8 +333,7 @@ def check_table(columns, rows, notes):
         values = series[lead]
         filled = sum(1 for v in values if v != '')
         if looks_like_a_time(values) and 0 < filled < total * SPARSE_LEAD_FRACTION:
-            findings.append(('sparse-lead',
-                             f'{lead!r} leads the table and is filled on {filled} of {total} rows'))
+            record('sparse-lead', f'{lead!r} leads the table and is filled on {filled} of {total} rows', lead)
     return findings
 
 

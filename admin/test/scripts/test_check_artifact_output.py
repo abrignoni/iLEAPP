@@ -86,6 +86,30 @@ class SparseLead(unittest.TestCase):
         findings = coa.check_table(['When', 'X'], rows, notes='')
         self.assertIn('sparse-lead', _kinds(findings))
 
+    SPARSE_ROWS = [{'When': '2024-01-01 00:00:00', 'X': 'a'}] + [{'When': '', 'X': 'a'} for _ in range(4)]
+
+    def test_notes_that_say_the_lead_is_sparse_silence_it(self):
+        for notes in ('When is filled only on rows that carry a time (session_start, apps): 4 of 13 rows.',
+                      'When was set on 1 of 5 rows.', 'When is empty on most rows.',
+                      'When is only set when the user saved the item.'):
+            with self.subTest(notes=notes):
+                self.assertNotIn('sparse-lead', _kinds(coa.check_table(['When', 'X'], self.SPARSE_ROWS, notes=notes)))
+
+    def test_notes_about_something_else_keep_the_finding(self):
+        for notes in ('When is the device clock, while X is filled on some rows.',
+                      'When is the device clock, while X is missing on some rows.',
+                      'When was set on 5 of 5 rows in the reference image.',
+                      'When is recorded only in UTC.',
+                      'It equalled Sender When on most rows.',
+                      'When is the device clock when the row was stamped.'):
+            with self.subTest(notes=notes):
+                self.assertIn('sparse-lead', _kinds(coa.check_table(['When', 'X'], self.SPARSE_ROWS, notes=notes)))
+
+    def test_notes_that_only_name_the_lead_say_so(self):
+        findings = coa.check_table(['When', 'X'], self.SPARSE_ROWS, notes='When is the device clock when the row was stamped.')
+        self.assertIn(('sparse-lead', "'When' leads the table and is filled on 1 of 5 rows "
+                                      "(the notes name it, but not as this finding)"), findings)
+
     def test_a_full_timestamp_lead_is_fine(self):
         rows = [{'When': '2024-01-0%d 00:00:00' % (i + 1), 'X': 'a'} for i in range(4)]
         findings = coa.check_table(['When', 'X'], rows, notes='')
