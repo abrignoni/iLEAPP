@@ -10,6 +10,8 @@ Run from an iLEAPP checkout:
     python -m unittest discover -s admin/test/scripts -p "test_facebook_messenger*.py"
 """
 
+import fnmatch
+import shutil
 import sqlite3
 import sys
 import tempfile
@@ -86,6 +88,41 @@ class DeletedMessages(unittest.TestCase):
             self.assertEqual(second[col["Deleted Message Payload Size"]], "")
             self.assertEqual(second[col["Local Only (as stored)"]], 1)
             self.assertEqual(source, f"{MESSENGER}/reverb_db_42.db")
+
+    def test_a_record_held_only_in_the_wal_is_read_through_the_declared_paths(self):
+        paths = fm.__artifacts_v2__["facebook_messenger_deleted_messages"]["paths"]
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory) / "work"
+            work.mkdir()
+            live = sqlite3.connect(work / "reverb_db_42.db")
+            live.execute("PRAGMA journal_mode=WAL")
+            live.execute("PRAGMA wal_autocheckpoint=0")
+            live.executescript(FULL)
+            live.commit()
+            # the table goes into the main file; the row below stays in the -wal
+            live.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            live.execute("INSERT INTO local_message_persistence_store_deleted_messages "
+                         "VALUES(1,NULL,'43','o1','d1',1700000005000,0,1700000000000,NULL,NULL,NULL)")
+            live.commit()
+            for folder in (MESSENGER, FACEBOOK):
+                # copy while the writer is open, so the row stays in the -wal only
+                staged = []
+                for name in ("reverb_db_42.db", "reverb_db_42.db-wal"):
+                    target = Path(directory) / "extraction" / folder / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(work / name, target)
+                    staged.append(target)
+                main_only = sqlite3.connect(f"file:{staged[0]}?immutable=1", uri=True)
+                self.assertEqual(main_only.execute(
+                    "SELECT count(*) FROM local_message_persistence_store_deleted_messages"
+                ).fetchone()[0], 0)
+                main_only.close()
+                for target in staged:
+                    self.assertTrue(any(fnmatch.fnmatch("/" + str(target.relative_to(directory)), pattern)
+                                        for pattern in paths), target.name)
+                _col, rows, _source = run(Path(directory) / "extraction", staged)
+                self.assertEqual(len(rows), 1, folder)
+            live.close()
 
     def test_table_without_supplemental_key(self):
         with tempfile.TemporaryDirectory() as directory:
