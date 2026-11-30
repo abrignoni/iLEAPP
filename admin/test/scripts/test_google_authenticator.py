@@ -108,6 +108,25 @@ class TestGoogleAuthenticator(unittest.TestCase):
         self.assertEqual(len(secrets), 1)
         self.assertEqual(source, self.files[0])
 
+    def test_damaged_input_keeps_healthy_entries(self):
+        keychain = self.keychain([
+            item('otpauth://[totp/broken?uniqueID=XXX&issuer=Bad', SECRET_B),
+            item('https://totp/other?uniqueID=YYY&issuer=Bad', SECRET_B),
+            item('otpauth://totp/a?uniqueID=AAA', SECRET_A),
+        ], name='damaged.plist')
+        path = self.root / 'extraction/Data/Application/A/Library/Preferences' / ga.PREFS_NAME
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'<?xml version="1.0"?><plist><dict><key>OTP')
+        self.files.append(str(path))
+        rows, _ = self.rows(ga.googleAuthenticatorAccounts, keychain)
+        self.assertEqual(sorted(r['Unique ID'] for r in rows), ['', '', 'AAA'])
+        for row in rows:
+            if not row['Unique ID']:
+                self.assertEqual((row['Issuer'], row['Label'], row['Type'], row['Secret Present']),
+                                 ('', '', '', 'Yes (20 bytes)'))
+        secrets, _ = self.rows(ga.googleAuthenticatorSecrets, keychain)
+        self.assertEqual(len(secrets), 3)
+
     def test_keychain_time_forms(self):
         self.assertEqual(ga._keychain_time('20240202030405.6543217Z'),  # pylint: disable=protected-access
                          datetime(2024, 2, 2, 3, 4, 5, 654321, tzinfo=timezone.utc))

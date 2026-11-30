@@ -129,6 +129,7 @@ import base64
 import plistlib
 from datetime import datetime, timezone
 from urllib.parse import parse_qsl, unquote, urlsplit
+from xml.parsers.expat import ExpatError
 
 from scripts.ilapfuncs import artifact_processor, logfunc
 from scripts.ios_keychain import active_keychain_path, load_keychain_entries
@@ -172,16 +173,23 @@ def _otp_items(keychain):
             continue
         if _text(entry.get('svce')) != OTP_SERVICE:
             continue
-        url = urlsplit(_text(entry.get('gena')))
-        query = dict(parse_qsl(url.query, keep_blank_values=True))
-        if url.scheme != 'otpauth':
-            logfunc('Google Authenticator: a keychain item holds no otpauth URL; reported with the '
-                    'URL fields empty')
+        entry_type, label, query = '', '', {}
+        try:
+            url = urlsplit(_text(entry.get('gena')))
+        except ValueError:
+            url = None
+        if url is None or url.scheme != 'otpauth':
+            logfunc('Google Authenticator: a keychain item holds no otpauth URL that can be read; '
+                    'reported with the URL fields empty')
+        else:
+            entry_type = url.netloc
+            label = unquote(url.path[1:]) if url.path.startswith('/') else unquote(url.path)
+            query = dict(parse_qsl(url.query, keep_blank_values=True))
         data = entry.get('v_Data')
         items.append({
             'entry': entry,
-            'type': url.netloc,
-            'label': unquote(url.path[1:]) if url.path.startswith('/') else unquote(url.path),
+            'type': entry_type,
+            'label': label,
             'query': query,
             'unique_id': query.get('uniqueID', ''),
             'account_id': _text(entry.get('labl')),
@@ -201,7 +209,7 @@ def _preferences(files_found):
         try:
             with open(file_found, 'rb') as handle:
                 prefs = plistlib.load(handle)
-        except (OSError, plistlib.InvalidFileException, ValueError) as error:
+        except (OSError, plistlib.InvalidFileException, ValueError, ExpatError) as error:
             logfunc(f'Google Authenticator: could not read {file_found}: {error}')
             continue
         if not isinstance(prefs, dict):
