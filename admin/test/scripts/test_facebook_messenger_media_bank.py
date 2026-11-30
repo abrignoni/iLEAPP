@@ -2,7 +2,8 @@
 
 They prove the module's own rules on synthetic values: a media bank file is linked to an
 attachment only by a value a store records (a store key's persisted path, or a
-metadata_v2 plaintext_hash equal to the hash in the file name), only from the lightspeed
+metadata_v2 or advanced_crypto_transport_attachments plaintext_hash equal to the hash in
+the file name), only from the lightspeed
 store of the same container and account, and only a whole att. or prev. file is shown as
 a message's media. They say nothing about what the app stores; that is measured in the
 artifacts' notes.
@@ -239,6 +240,43 @@ class MediaBankArtifact(FixtureTree):
         store, cask, _files = self.build()
         rows, source = self.run_artifact("facebook_messenger_media_bank", [store, cask])
         self.assertEqual((rows, source), ([], ""))
+
+
+def add_transport(store, rows):
+    """advanced_crypto_transport_attachments rows: (client_attachment_pk, plaintext_hash BLOB)."""
+    with closing(sqlite3.connect(store)) as db:
+        db.execute("CREATE TABLE advanced_crypto_transport_attachments (pk INTEGER PRIMARY KEY "
+                   "AUTOINCREMENT, client_attachment_pk INTEGER NOT NULL, plaintext_hash BLOB NOT NULL)")
+        db.executemany("INSERT INTO advanced_crypto_transport_attachments "
+                       "(client_attachment_pk, plaintext_hash) VALUES (?, ?)", rows)
+        db.commit()
+
+
+class TransportHashLink(FixtureTree):
+    def test_transport_hash_links_when_metadata_v2_is_null(self):
+        own = self.container()
+        store = make_store(own / "lightspeed-userDatabases/123.db", [(1, 1, "image/jpeg", None)])
+        add_transport(store, [(1, base64.b64decode(PREVIEW_HASH)), (1, b"short")])
+        preview = self.media(own, "123", f"prev.{url_safe(PREVIEW_HASH)}.jpg", PREVIEW)
+        other = self.media(own, "456", f"prev.{url_safe(PREVIEW_HASH)}.jpg", PREVIEW)
+        rows, _source = self.run_artifact("facebook_messenger_client_chats", [store, other, preview])
+        self.assertEqual(rows[0]["Image"], "media:" + preview)
+        self.assertEqual(rows[0]["Attachment Persisted Path"], "")
+        rows, _source = self.run_artifact("facebook_messenger_media_bank", [store, other, preview])
+        by_account = {row["Account ID"]: row for row in rows}
+        self.assertEqual(by_account["123"]["Linked By"],
+                         "advanced_crypto_transport_attachments plaintext_hash")
+        self.assertEqual(by_account["456"]["Linked By"], "")
+
+    def test_both_hashes_are_named_once_each(self):
+        own = self.container()
+        store = make_store(own / "lightspeed-userDatabases/123.db",
+                           [(1, 1, "image/gif", metadata(GIF_HASH))])
+        add_transport(store, [(1, base64.b64decode(GIF_HASH)), (1, base64.b64decode(GIF_HASH))])
+        gif = self.media(own, "123", f"att.{url_safe(GIF_HASH)}.gif", GIF)
+        rows, _source = self.run_artifact("facebook_messenger_media_bank", [store, gif])
+        self.assertEqual(rows[0]["Linked By"],
+                         "metadata_v2 plaintext_hash; advanced_crypto_transport_attachments plaintext_hash")
 
 
 if __name__ == "__main__":
