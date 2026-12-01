@@ -17,6 +17,7 @@ on:
       - 'leapp_functions/**'
       - 'admin/test/scripts/**'
       - 'requirements.txt'
+      - 'admin/scripts/install_requirements.py'
       - '.github/workflows/windows_test_cases.yml'
   schedule:
     - cron: '17 6 * * 1'
@@ -49,7 +50,7 @@ jobs:
           Write-Output "LongPathsEnabled=$value"
 
       - name: Install dependencies
-        run: python -m pip install --prefer-binary -r requirements.txt
+        run: python admin/scripts/install_requirements.py --prefer-binary
 
       - name: Run test cases against recorded baselines
         run: python admin/test/scripts/run_test_cases.py

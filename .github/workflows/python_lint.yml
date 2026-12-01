@@ -46,7 +46,7 @@ jobs:
 
       - name: Install dependencies
         if: steps.changed-files-py.outputs.any_changed == 'true'
-        run: python -m pip install -r requirements.txt
+        run: python admin/scripts/install_requirements.py
 
       - name: Guard against PyPI blackboxprotobuf imports
         if: steps.changed-files-py.outputs.any_changed == 'true'

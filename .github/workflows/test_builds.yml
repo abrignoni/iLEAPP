@@ -26,6 +26,7 @@ on:
     paths:
       - 'packaging/**'
       - 'requirements.txt'
+      - 'admin/scripts/install_requirements.py'
       - 'LICENSES/**'
       # data/ ships in the bundle and gives the build its version
       - 'data/**'

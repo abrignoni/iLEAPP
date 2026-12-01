@@ -90,7 +90,10 @@ class RequirementsTests(unittest.TestCase):
             matching = [line for line in lines
                         if f'sys_platform == "{system}"' in line and f'platform_machine == "{machine}"' in line]
             self.assertEqual(len(matching), 1, (system, machine))
-            url = matching[0].split('@', 1)[1].split(';', 1)[0].strip()
+            url, _hash_mark, fragment = matching[0].split('@', 1)[1].split(';', 1)[0].strip().partition('#')
+            # The sha256 lets admin/scripts/install_requirements.py and pip reject a download
+            # that is not the wheel.
+            self.assertRegex(fragment, r'^sha256=[0-9a-f]{64}$', url)
             self.assertTrue(url.startswith(
                 f'https://github.com/abrignoni/heicreader/releases/download/v{version}/'
                 f'heicreader-{version}-py3-none-{tag}'), url)
