@@ -62,13 +62,13 @@ __artifacts_v2__ = {
                  "read, content not decoded), the GetAppIdentifierPrefix items (no data), items in "
                  "the com.google.common.SSO and com.google.common.folsom keychain groups, which the "
                  "app's entitlements list (folsom on 5.0.3 only) and which cannot be tied to one app, "
-                 "the app's own log (Library/Caches/com.google.Authenticator.log), which holds "
-                 "zone-less dated lines listing account IDs and uniqueIDs as entries are saved and "
-                 "loaded (on belkactf6_tar it named a uniqueID that the preferences do not list), its "
+                 "the app's "
                  "Phenotype and Clearcut configuration and logging files, and its SplashBoard "
-                 "screenshots, which App Snapshots reads. On the three images read, no other file in "
-                 "the app's Data container held an entry's uniqueID in plain text; the StoreKit "
-                 "receipt, saved application state and identitykit files are not reported.",
+                 "screenshots, which App Snapshots reads. On the three images read, apart from the "
+                 "preferences plist and the app's own log, no file in the app's Data container held "
+                 "an entry's uniqueID in plain text; the StoreKit "
+                 "receipt, saved application state and identitykit files are not reported. The app's "
+                 "own log is reported in Google Authenticator - Log.",
         "paths": (
             '*/Library/Preferences/com.google.Authenticator.plist',
             '*/extra/KeychainDump/backup_keychain_v2.plist',
@@ -78,7 +78,7 @@ __artifacts_v2__ = {
         "artifact_icon": "shield-lock",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2, Google Authenticator 4.2.1 | 2 rows",
-            "wilkerson_iphone16_ios26": "iOS 26.5.2, Google Authenticator 5.0.3 | 1 row",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2, Google Authenticator 5.0.3 (app bundle) | 1 row",
             "belkactf6_tar": "Google Authenticator 4.1.1 (preferences OTPVersionNumber), no keychain dump in the extraction | 1 row",
             "hill_iphone15pro_ios26": "iOS 26.3.1, no Authenticator app in the extraction, keychain carried | 0 rows",
         },
@@ -118,15 +118,67 @@ __artifacts_v2__ = {
         "artifact_icon": "key",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2, Google Authenticator 4.2.1 | 2 rows",
-            "wilkerson_iphone16_ios26": "iOS 26.5.2, Google Authenticator 5.0.3 | 1 row",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2, Google Authenticator 5.0.3 (app bundle) | 1 row",
             "belkactf6_tar": "Google Authenticator 4.1.1 (preferences OTPVersionNumber), no keychain dump in the extraction | 0 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1, no Authenticator app in the extraction, keychain carried | 0 rows",
+        },
+    },
+    "googleAuthenticatorLog": {
+        "name": "Google Authenticator - Log",
+        "description": "The app's own log. Its lines say entries were saved in the keychain, uniqueIDs were "
+                       "saved in NSUserDefaults and entries were loaded into the store, each with an account ID "
+                       "and a list of uniqueIDs, which can be empty.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-11-30",
+        "last_update_date": "2026-11-30",
+        "requirements": "none",
+        "category": "Accounts & Credentials",
+        "notes": "Reads Library/Caches/com.google.Authenticator.log in the app's Data container. On "
+                 "the three images read, each event starts with a line of the form <date time> "
+                 "Authenticator[...] [lvl=N] (unknown) <message>, followed by a list in parentheses. "
+                 "One row per uniqueID the event lists, in file order; an event whose list is empty "
+                 "keeps one row with Unique ID empty and Entries Listed 0. A dated line whose message "
+                 "opens no list has Entries Listed empty, and a line that is not a dated line, list "
+                 "punctuation, a uniqueID line or a single value inside a list still open (one ends "
+                 "at a line holding only a closing parenthesis) is kept as a row "
+                 "with the line in Event and Logged empty; blank lines are skipped (unit test with "
+                 "synthetic data, neither seen on an image). Logged (as stored) is the date and time "
+                 "at the start of the event's line, as text: the line carries no time zone. On "
+                 "dexter_ios18 and wilkerson_iphone16_ios26 it was 7 hours and under half a second "
+                 "before the entries' Last Sync in the preferences plist (UTC). That is what a clock 7 "
+                 "hours behind UTC would show if both values mark the same moment, which is not "
+                 "established, so which zone it is in is not established. Event is the message with "
+                 "its first 'for accountID <id>' phrase and any trailing colon, space or opening "
+                 "parenthesis taken out, and Account ID is that id. On dexter_ios18 and "
+                 "wilkerson_iphone16_ios26 it was the 21-digit value Google Authenticator - Accounts "
+                 "shows as Account ID. On belkactf6_tar it was the text NO_ACCOUNT; what NO_ACCOUNT "
+                 "marks is taken from its wording only. Three Event values were seen: 'OTPAuthURLs "
+                 "saved in the keychain', 'UniqueIDs saved in NSUserDefaults' and 'OTPAuthURLs loaded "
+                 "into the store'. Their meaning comes from their wording only. Line is the line "
+                 "number of the event's first line. On dexter_ios18 and wilkerson_iphone16_ios26 the "
+                 "log held one moment, 3 events within the same millisecond, listing the same "
+                 "uniqueIDs the preferences list. On belkactf6_tar it held 9 events in 3 bursts, the "
+                 "last about 15.7 days after the first; every event that lists an entry names the same "
+                 "uniqueID, which the preferences do not list, and the uniqueID the preferences list "
+                 "does not appear in the log. So the log as found does not name every entry the "
+                 "preferences list, and why an entry it names is missing from the preferences is not "
+                 "established; do not read it as a deleted entry without other support. Whether the "
+                 "app appends to, trims or rewrites this file is not established.",
+        "paths": ('*/Library/Caches/com.google.Authenticator.log',),
+        "output_types": "standard",
+        "artifact_icon": "file-text",
+        "sample_data": {
+            "dexter_ios18": "iOS 18.3.2, Google Authenticator 4.2.1 | 6 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2, Google Authenticator 5.0.3 (app bundle) | 3 rows",
+            "belkactf6_tar": "Google Authenticator 4.1.1 (preferences OTPVersionNumber) | 9 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1, no Authenticator log matched | 0 rows",
         },
     },
 }
 
 import base64
 import plistlib
+import re
 from datetime import datetime, timezone
 from urllib.parse import parse_qsl, unquote, urlsplit
 from xml.parsers.expat import ExpatError
@@ -299,3 +351,79 @@ def googleAuthenticatorSecrets(context):
         return data_headers, data_list, ''
     keychain_source = _keychain_source(keychain, files_found)
     return data_headers, data_list, keychain_source or '\n'.join(_matched_files(files_found))
+
+
+LOG_HEADER = re.compile(r'^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?:\.\d+)?) \S+\[[^\]]*\] \[lvl=\d+\] \([^)]*\) (.*)$')
+LOG_ACCOUNT = re.compile(r'\s*\bfor accountID (\S+?)(?=\s|:|$)')
+LOG_UNIQUE_ID = re.compile(r'^uniqueID = ([^;\s]+);?$')
+LOG_BARE_VALUE = re.compile(r'^([^\s=(){},;]+),?$')
+LOG_LIST_PUNCTUATION = {'(', ')', '{', '}', '},', '),'}
+
+
+def _log_events(text):
+    """(line number, time, message, [listed values]) per event.
+
+    After a header whose message ends with '(', and until a line that is only ')', a line is part
+    of that event's list when it is list punctuation, a 'uniqueID = <id>;' line or a single value.
+    Any other non-blank line becomes an event of its own with no time, so nothing in the file is
+    dropped.
+    """
+    events = []
+    list_open = False
+    for number, line in enumerate(text.split('\n'), 1):
+        line = line.rstrip('\r')
+        header = LOG_HEADER.match(line)
+        if header:
+            events.append((number, header.group(1), header.group(2), []))
+            list_open = header.group(2).rstrip().endswith('(')
+            continue
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if list_open and stripped == ')':
+            list_open = False
+            continue
+        if list_open and stripped in LOG_LIST_PUNCTUATION:
+            continue
+        value = LOG_UNIQUE_ID.match(stripped) or LOG_BARE_VALUE.match(stripped)
+        if list_open and value:
+            events[-1][3].append(value.group(1))
+            continue
+        list_open = False
+        events.append((number, '', line, []))
+    return events
+
+
+def _log_message(message):
+    """Event text without its 'for accountID <id>' phrase, and the id."""
+    account = LOG_ACCOUNT.search(message)
+    if not account:
+        return message.rstrip(' :('), ''
+    event = (message[:account.start()] + message[account.end():]).rstrip()
+    return event.rstrip(' :('), account.group(1)
+
+
+@artifact_processor
+def googleAuthenticatorLog(context):
+    data_headers = ('Logged (as stored)', 'Event', 'Account ID', 'Unique ID', 'Entries Listed', 'Line')
+    data_list, sources = [], []
+    for file_found in context.get_files_found():
+        file_found = str(file_found)
+        if not file_found.endswith('com.google.Authenticator.log'):
+            continue
+        try:
+            with open(file_found, 'rb') as handle:
+                text = handle.read().decode('utf-8', 'replace')
+        except OSError as error:
+            logfunc(f'Google Authenticator: could not read {file_found}: {error}')
+            continue
+        sources.append(file_found)
+        for number, logged, message, listed in _log_events(text):
+            if not logged:
+                data_list.append(('', message, '', '', '', number))
+                continue
+            event, account = _log_message(message)
+            count = len(listed) if listed or message.rstrip().endswith('(') else ''
+            for unique_id in listed or ['']:
+                data_list.append((logged, event, account, unique_id, count, number))
+    return data_headers, data_list, '\n'.join(sources)
