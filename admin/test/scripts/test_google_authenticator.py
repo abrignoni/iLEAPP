@@ -134,5 +134,37 @@ class TestGoogleAuthenticator(unittest.TestCase):
         self.assertEqual(ga._keychain_time(''), '')  # pylint: disable=protected-access
 
 
+    def log(self, text):
+        path = self.root / 'extraction/Data/Application/A/Library/Caches/com.google.Authenticator.log'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode())
+        self.files.append(str(path))
+
+    def test_log_events(self):
+        head = '2020-01-02 03:04:05.678 Authenticator[11:aa] [lvl=1] (unknown) '
+        self.log(head + 'OTPAuthURLs saved in the keychain for accountID 100000000000000000001: (\n'
+                 '        {\n        uniqueID = AAA;\n    },\n        {\n        uniqueID = BBB;\n    }\n)\n'
+                 + head + 'UniqueIDs for accountID NO_ACCOUNT saved in NSUserDefaults: (\n    AAA,\n    BBB\n)\n'
+                 + head + 'OTPAuthURLs loaded into the store for accountID NO_ACCOUNT: (\n)\n'
+                 + head + 'Something new happened\n'
+                 + 'a stray line, not in any expected form\n')
+        rows, source = self.rows(ga.googleAuthenticatorLog, None)
+        self.assertEqual(source, self.files[0])
+        self.assertEqual([(r['Event'], r['Account ID'], r['Unique ID'], r['Entries Listed'], r['Line']) for r in rows], [
+            ('OTPAuthURLs saved in the keychain', '100000000000000000001', 'AAA', 2, 1),
+            ('OTPAuthURLs saved in the keychain', '100000000000000000001', 'BBB', 2, 1),
+            ('UniqueIDs saved in NSUserDefaults', 'NO_ACCOUNT', 'AAA', 2, 9),
+            ('UniqueIDs saved in NSUserDefaults', 'NO_ACCOUNT', 'BBB', 2, 9),
+            ('OTPAuthURLs loaded into the store', 'NO_ACCOUNT', '', 0, 13),
+            ('Something new happened', '', '', '', 15),
+            ('a stray line, not in any expected form', '', '', '', 16),
+        ])
+        self.assertEqual({r['Logged (as stored)'] for r in rows[:6]}, {'2020-01-02 03:04:05.678'})
+        self.assertEqual(rows[6]['Logged (as stored)'], '')
+
+    def test_log_absent(self):
+        rows, source = self.rows(ga.googleAuthenticatorLog, None)
+        self.assertEqual((rows, source), ([], ''))
+
 if __name__ == '__main__':
     unittest.main()
