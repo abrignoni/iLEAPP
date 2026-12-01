@@ -56,6 +56,7 @@ __artifacts_v2__ = {
             '*/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
         ),
         "output_types": "standard",
+        "multiline_columns": ('Location Activity (Seconds by Accuracy)', 'Foreground Exits', 'Background Exits'),
         "artifact_icon": "activity",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | 71 rows",
