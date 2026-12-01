@@ -328,4 +328,5 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | whatsAppMessageReceipts |
 | widgetEngagements |
 | wifiNetworkStoreModel |
+| wirelessInsightsFederatedMobility |
 <!-- READONLY_END -->
