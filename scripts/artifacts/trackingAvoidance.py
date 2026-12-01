@@ -91,7 +91,8 @@ __artifacts_v2__ = {
             "wilkerson_iphone16_ios26. Latest Advertisement and Latest RSSI come from LatestAdvertisement and lead the "
             "row because every row has them. First Location Time, Latitude, Longitude and Horizontal Accuracy come from "
             "the segment's firstLoc entry for the address, and the Last columns from its lastLoc entry; 67 of 487 rows "
-            "had neither, and those rows are not in the KML. Segment Start and Segment Last Update are the segment's "
+            "had neither. This artifact writes no KML, because a map point would carry the advertisement's time, not the "
+            "location's. Segment Start and Segment Last Update are the segment's "
             "InitTime and LastUpdateTime. Duration and Distance are accumMetrics Duration and Distance as stored, and "
             "their units are not established: Duration was negative on 61 rows, was never more than the segment's span in "
             "seconds (to within a second), and matched the sum of the stored DurationPerMotionState values to within "
@@ -99,14 +100,16 @@ __artifacts_v2__ = {
             "is reported as stored and held 127 on 1 row. 484 distinct addresses appeared in the 487 rows. Not reported, "
             "among others: SampledObservedLocations, DurationPerMotionState, the accumulation settings, the segment's "
             "LastAdv and IsClosed, the other firstLoc and lastLoc fields (altitude, speed, course and others), and the "
-            "advertisement Data, UUID, Status, Reserved, DetailsBitmask and ProtocolIDString fields. Also not reported "
+            "advertisement Data, UUID, Status, Reserved, DetailsBitmask and ProtocolIDString fields. SampledObservedLocations "
+            "holds several locations per address and would need a row each; the rest have no established meaning and "
+            "no value an examiner could act on without one. Also not reported "
             "from the same store, among others: VisitState LOIs, ScanReq, the Settings dictionaries, LastPurgeDate, "
             "LastScanAttemptDate and UUIDToAddress. separationalerts.bin in the same folder is not read. It is present on "
             "6 of the images; 2 of them hold 5 session records, each with an identifier and two integers, and their "
             "geofence and start-date keys were empty."
         ),
         "paths": ('*/Library/Caches/locationd/TrackingAvoidance/trackingavoidance.bin',),
-        "output_types": "all",
+        "output_types": "standard",
         "artifact_icon": "route",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | 19 rows",
@@ -153,7 +156,8 @@ __artifacts_v2__ = {
             "is not established. One row per entry of DeviceRecord; only wilkerson_iphone16_ios26 holds any (3). First "
             "Observed is firstObsDate, Created CreationDate, Staged stagedDate and First Surfaced firstSurfaceDate. First "
             "Surfaced held the distant-future date, shown blank, on all 3, and Staged on 2. Surfaced is the stored "
-            "Surfaced flag and held False on all 3 rows. Times Staged is nStaged and Times Surfaced is nSurfaced, which "
+            "Surfaced flag and held False on all 3 rows; it is kept because it is the store's own flag for that step and "
+            "can differ on another device. Times Staged is nStaged and Times Surfaced is nSurfaced, which "
             "held 0 on all 3 rows. The names staged and surfaced suggest steps toward an alert, which is not established. "
             "Type and State are reported as stored integers; their codes are not established. Latest Advertisement and "
             "Latest RSSI come from LatestAdvert. Manufacturer, Model, Serial Number, Identifier and Battery Level come "
@@ -161,7 +165,9 @@ __artifacts_v2__ = {
             "Serial Number was stored empty. The other 2 records have no AISInfo, so these columns are blank for them. "
             "Not reported, among others: the integers nBOM, nPSF, nPSS, nPotentialSurfaced, AISCount, AISState and fsat, "
             "the beepOnMove and fBOM dates, KeepAliveInterval, the lsad, lpsad and laisad values, the record UUID, the "
-            "Background and StagedResults values, and the other AISInfo and advertisement fields. Also not reported from "
+            "Background and StagedResults values, and the other AISInfo and advertisement fields; none has an established "
+            "meaning, and the reported columns already give each record's dates, counts and accessory identity. Also not "
+            "reported from "
             "the same store, among others: VisitState LOIs, ScanReq, the Settings dictionaries, LastPurgeDate, "
             "LastScanAttemptDate and UUIDToAddress. separationalerts.bin in the same folder is not read. It is present on "
             "6 of the images; 2 of them hold 5 session records, each with an identifier and two integers, and their "
