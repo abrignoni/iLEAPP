@@ -8,37 +8,40 @@ sha256 after the '#'. On GitHub's runners that download sometimes comes back as 
 or a 500, 502, 503, 520 or 527 status (pip/_internal/network/session.py), so it never tries
 again, and the job fails.
 
-So this downloads the wheel for this platform itself, compares it with the sha256 in its URL,
-and on a mismatch prints what came back and tries again after a pause. It then installs
+So this has pip download the wheel for this platform on its own (``pip download``, which keeps
+pip's proxy, certificate and configuration settings), checks the file against the sha256, and
+tries again after a pause when the download fails or the file differs. It then installs
 requirements.txt without its heicreader lines, and after that the checked wheel from the local
 file. pip would download a URL requirement again even with the same wheel installed, which is
 why the lines are left out rather than installed over.
 
 Any arguments are passed to both pip installs, for example
-``--only-binary=:all: --no-binary=biplist,pgpy,nska-deserialize``.
+``--only-binary=:all: --no-binary=biplist,pgpy,nska-deserialize`` or ``-r other.txt``, which is
+then resolved together with requirements.txt. Of them, only the network and output options
+(``--proxy``, ``--cert``, ``-q`` and the like) are passed to ``pip download``.
 A plain ``pip install -r requirements.txt`` still works and checks the same sha256.
 
 Usage: python admin/scripts/install_requirements.py [pip options]
 """
 import hashlib
-import http.client
 import os
 import re
-import ssl
 import subprocess
 import sys
 import tempfile
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REQUIREMENTS = os.path.join(ROOT, 'requirements.txt')
 HEICREADER_LINE = re.compile(r'^\s*heicreader\s*@\s*(?P<url>[^\s;]+)\s*(?:;\s*(?P<marker>.*\S))?\s*$', re.I)
 SHA256_FRAGMENT = re.compile(r'^sha256=([0-9a-f]{64})$')
 PAUSES = (10, 30, 60, 120)
-SHOWN_BYTES = 200
+# pip options that take a value and apply to `pip download` as they do to `pip install`.
+NETWORK_OPTIONS = frozenset({'--proxy', '--cert', '--client-cert', '--trusted-host', '--timeout',
+                             '--retries', '--keyring-provider'})
+OUTPUT_FLAGS = frozenset({'--quiet', '--verbose', '--disable-pip-version-check', '--isolated',
+                          '--no-input', '--no-color'})
 
 
 def heicreader_lines(text):
@@ -59,15 +62,15 @@ def without_heicreader(text):
     return '\n'.join(line for line in text.splitlines() if line not in lines) + '\n'
 
 
-def marker_matches(marker):
-    """Whether a requirement marker holds here, evaluated by the packaging copy pip itself uses."""
+def marker_matches(marker, environment=None):
+    """Whether a marker holds here (or in environment), evaluated by pip's own copy of packaging."""
     if not marker:
         return True
     try:
         from pip._vendor.packaging.markers import Marker  # pylint: disable=import-outside-toplevel
     except ImportError:
         from packaging.markers import Marker  # pylint: disable=import-outside-toplevel
-    return Marker(marker).evaluate()
+    return Marker(marker).evaluate(environment)
 
 
 def wheel_for_this_platform(text, matches=None):
@@ -88,53 +91,51 @@ def split_sha256(url):
     return base, found.group(1)
 
 
-def describe(status, content_type, body):
-    """One line saying what a download returned, with the start of the body."""
-    return (f'status {status}, {len(body)} bytes, Content-Type {content_type!r}, '
-            f'first bytes {body[:SHOWN_BYTES]!r}')
+def download_options(pip_options):
+    """The pip options that also apply to `pip download`: network settings and output level."""
+    kept = []
+    options = iter(pip_options)
+    for option in options:
+        name = option.split('=', 1)[0]
+        if name in NETWORK_OPTIONS:
+            kept.append(option)
+            if '=' not in option:
+                kept.append(next(options))
+        elif name in OUTPUT_FLAGS or re.fullmatch(r'-[qv]+', option):
+            kept.append(option)
+    return kept
 
 
-def ssl_context():
-    """A verifying SSL context that also works on a python.org install with no CA store.
-
-    Those ship without one until 'Install Certificates.command' is run, and requirements are not
-    installed yet, so certifi may be missing; pip always carries its own copy of certifi's bundle.
-    """
-    try:
-        import certifi  # pylint: disable=import-outside-toplevel
-    except ImportError:
-        try:
-            from pip._vendor import certifi  # pylint: disable=import-outside-toplevel
-        except ImportError:
-            return ssl.create_default_context()
-    return ssl.create_default_context(cafile=certifi.where())
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as handle:
+        for block in iter(lambda: handle.read(1 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
 
 
-def fetch(url, timeout=120):
-    """(status, content type, body) of one GET."""
-    request = urllib.request.Request(url, headers={'User-Agent': 'leapp-install-requirements'})
-    with urllib.request.urlopen(request, timeout=timeout, context=ssl_context()) as response:  # nosec B310: https URL from requirements.txt
-        return response.status, response.headers.get('Content-Type'), response.read()
-
-
-def download_checked(url, sha256, destination, get=fetch, sleep=time.sleep, pauses=PAUSES):
-    """Write the body of url to destination once its sha256 matches; try again after each pause."""
+def download_checked(url, sha256, folder, pip_options=(), run=subprocess.run, sleep=time.sleep, pauses=PAUSES):
+    """Have pip download url into folder until the file's sha256 matches; try again after each pause."""
+    destination = os.path.join(folder, os.path.basename(urllib.parse.urlparse(url).path))
+    command = ([sys.executable, '-m', 'pip', 'download', '--no-deps', '--no-cache-dir', '--dest', folder]
+               + download_options(list(pip_options)) + [f'heicreader @ {url}#sha256={sha256}'])
     for attempt in range(len(pauses) + 1):
-        try:
-            status, content_type, body = get(url)
-        except (urllib.error.URLError, http.client.HTTPException, OSError) as error:
-            print(f'heicreader download {attempt + 1}: {error}', flush=True)
-        else:
-            if hashlib.sha256(body).hexdigest() == sha256:
-                with open(destination, 'wb') as handle:
-                    handle.write(body)
-                print(f'heicreader download {attempt + 1}: sha256 matches ({len(body)} bytes)', flush=True)
+        if os.path.exists(destination):
+            os.remove(destination)
+        returncode = run(command, cwd=ROOT, check=False).returncode
+        if returncode == 0 and os.path.exists(destination):
+            found = file_sha256(destination)
+            if found == sha256:
+                print(f'heicreader download {attempt + 1}: sha256 matches', flush=True)
                 return destination
-            print(f'heicreader download {attempt + 1}: sha256 differs; {describe(status, content_type, body)}',
-                  flush=True)
+            print(f'heicreader download {attempt + 1}: the file has sha256 {found}, not {sha256}', flush=True)
+        else:
+            print(f'heicreader download {attempt + 1}: pip download exited {returncode}', flush=True)
         if attempt < len(pauses):
             print(f'trying again in {pauses[attempt]} s', flush=True)
             sleep(pauses[attempt])
+    if os.path.exists(destination):
+        os.remove(destination)
     raise SystemExit(f'heicreader: no download of {url} matched sha256 {sha256} in {len(pauses) + 1} tries')
 
 
@@ -150,8 +151,7 @@ def main(pip_options):
             print('requirements.txt has no heicreader wheel for this platform; installing without it')
         else:
             base, sha256 = split_sha256(url)
-            name = os.path.basename(urllib.parse.urlparse(base).path)
-            wheel = download_checked(base, sha256, os.path.join(folder, name))
+            wheel = download_checked(base, sha256, folder, pip_options)
         # The file stays in the repository root so the relative whl_files/ paths in it resolve.
         with tempfile.NamedTemporaryFile('w', suffix='.txt', dir=ROOT, delete=False, encoding='utf-8') as handle:
             handle.write(trimmed_text)
