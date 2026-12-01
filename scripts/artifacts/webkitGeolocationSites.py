@@ -1,14 +1,5 @@
 """WebKit per-site geolocation prompt history (GeolocationSites.plist and GeolocationSitesV2.plist)."""
 
-import plistlib
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-from xml.parsers.expat import ExpatError
-
-from scripts.ilapfuncs import artifact_processor, logfunc
-from scripts.webkit_helpers import WebKitOwnerResolver, evidence_path
-
-
 __artifacts_v2__ = {
     'webkit_geolocation_sites': {
         'name': 'WebKit - Geolocation Sites',
@@ -18,21 +9,21 @@ __artifacts_v2__ = {
         'author': '@AlexisBrignoni, Claude', 'creation_date': '2026-11-30',
         'last_update_date': '2026-11-30', 'requirements': 'none', 'category': 'Browsers',
         'notes': 'GeolocationSitesV2.plist is written by open-source WebKit '
-                 '(Source/WebKit/UIProcess/ios/WKWebGeolocationPolicyDeciderIOS.mm at '
-                 'ce5f083afc40ba2454b6fca5baa4ba3e1fbc6ccb). At that commit each key is the host of '
-                 'the top-level origin, or the path when the requesting URL is a file URL; before '
+                 '(WKWebGeolocationPolicyDeciderIOS.mm at commit ce5f083a). At that commit each key '
+                 'is the host of the top-level origin, or the path when the requesting URL is a '
+                 'file URL (https://github.com/WebKit/WebKit/blob/ce5f083afc40ba2454b6fca5baa4ba3e1fbc6ccb/Source/WebKit/UIProcess/ios/WKWebGeolocationPolicyDeciderIOS.mm#L86-L91, https://github.com/WebKit/WebKit/blob/ce5f083afc40ba2454b6fca5baa4ba3e1fbc6ccb/Source/WebKit/UIProcess/ios/WKGeolocationProviderIOS.mm#L214); before '
                  'WebKit commit 3b4fe5b10cbb62c8be81aaf67b0c86a40dfbaccf the host was taken from the '
                  'web view\'s current URL. Which WebKit build wrote a given file is not established. '
                  'The path form was not seen in the 11 sample_data images. ChallengeCount moves by '
-                 '+1 for each allow and -1 for each deny; since WebKit commit '
+                 '+1 for each allow and -1 for each deny (https://github.com/WebKit/WebKit/blob/ce5f083afc40ba2454b6fca5baa4ba3e1fbc6ccb/Source/WebKit/UIProcess/ios/WKWebGeolocationPolicyDeciderIOS.mm#L217, https://github.com/WebKit/WebKit/blob/ce5f083afc40ba2454b6fca5baa4ba3e1fbc6ccb/Source/WebKit/UIProcess/ios/WKWebGeolocationPolicyDeciderIOS.mm#L310-L320); since WebKit commit '
                  '4429746eddd45f836344ec39a914d40d25b6c728 this includes decisions made without a '
                  'prompt, and in the first version only a prompt answer changed the count. While the '
                  'count is less than 24 hours old, 2 or more is allowed and -2 or less is denied '
-                 'without a prompt. ChallengeDate is set each time the count is written. A count '
-                 'older than 24 hours is read as 0, so a stored count alone does not show a '
+                 'without a prompt (https://github.com/WebKit/WebKit/blob/ce5f083afc40ba2454b6fca5baa4ba3e1fbc6ccb/Source/WebKit/UIProcess/ios/WKWebGeolocationPolicyDeciderIOS.mm#L53-L54, https://github.com/WebKit/WebKit/blob/ce5f083afc40ba2454b6fca5baa4ba3e1fbc6ccb/Source/WebKit/UIProcess/ios/WKWebGeolocationPolicyDeciderIOS.mm#L168-L176). ChallengeDate is set each time the count is written. A count '
+                 'older than 24 hours is read as 0 (https://github.com/WebKit/WebKit/blob/ce5f083afc40ba2454b6fca5baa4ba3e1fbc6ccb/Source/WebKit/UIProcess/ios/WKWebGeolocationPolicyDeciderIOS.mm#L298-L308), so a stored count alone does not show a '
                  'permission in force at acquisition, and a count of 1 does not show a single '
                  'answer. The cited file has no code that removes a single entry; it deletes the '
-                 'whole file when locationd posts its app reset notification. The code that writes '
+                 'whole file when locationd posts its app reset notification (https://github.com/WebKit/WebKit/blob/ce5f083afc40ba2454b6fca5baa4ba3e1fbc6ccb/Source/WebKit/UIProcess/ios/WKWebGeolocationPolicyDeciderIOS.mm#L57, https://github.com/WebKit/WebKit/blob/ce5f083afc40ba2454b6fca5baa4ba3e1fbc6ccb/Source/WebKit/UIProcess/ios/WKWebGeolocationPolicyDeciderIOS.mm#L226-L233). The code that writes '
                  'GeolocationSites.plist was not found in the cited WebKit sources. The message of '
                  'WebKit commit bbb71e0a35315e1d6b3df324925377bf7b55a789 (2023-02-01) says the new '
                  'logic was identical to the one WebKitLegacy used, except that the key is the host '
@@ -75,6 +66,14 @@ __artifacts_v2__ = {
     },
 }
 
+import plistlib
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from xml.parsers.expat import ExpatError
+
+from scripts.ilapfuncs import artifact_processor, logfunc
+from scripts.webkit_helpers import WebKitOwnerResolver, evidence_path
+
 _COCOA_EPOCH = datetime(2001, 1, 1, tzinfo=timezone.utc)
 _STORES = ('GeolocationSites.plist', 'GeolocationSitesV2.plist')
 
@@ -106,7 +105,8 @@ def webkit_geolocation_sites(context):
     for path in stores:
         try:
             sites = _load(path)
-        except (OSError, plistlib.InvalidFileException, ValueError, TypeError, OverflowError, ExpatError) as ex:
+        except (OSError, plistlib.InvalidFileException, ValueError, TypeError, OverflowError, ExpatError,
+                AttributeError) as ex:
             logfunc(f'Geolocation sites: could not read {evidence_path(context, path)}: {type(ex).__name__}')
             continue
         if not isinstance(sites, dict):

@@ -28,7 +28,7 @@ class TestWebKitGeolocationSites(unittest.TestCase):
         path = os.path.join(self.tmp, *relative.split('/'))
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'wb') as handle:
-            handle.write(raw if raw is not None else plistlib.dumps(value, fmt=plistlib.FMT_BINARY))
+            handle.write(raw if raw is not None else plistlib.dumps(value, fmt=plistlib.PlistFormat.FMT_BINARY))
         return path
 
     def container(self, guid, bundle_id=None):
@@ -70,13 +70,26 @@ class TestWebKitGeolocationSites(unittest.TestCase):
         self.assertEqual(len(source.split('\n')), 2)
 
     def test_unreadable_store_is_logged_and_others_still_read(self):
-        root, files = self.container(SAFARI)
+        root, _ = self.container(SAFARI)
         bad = self.write(f'{root}/Library/WebKit/GeolocationSites.plist', None, raw=b'not a plist')
         other, _ = self.container(OTHER)
         good = self.write(f'{other}/Library/WebKit/GeolocationSites.plist',
                           {'https://a.test': {'ChallengeCount': 1, 'ChallengeDate': JAN_2024}})
         (_, rows, source), log = self.run_module([bad, good])
         self.assertEqual(len(rows), 1)
+        self.assertEqual(source, good)
+        self.assertIn('could not read', log.call_args_list[0].args[0])
+
+    def test_malformed_xml_date_is_logged_and_others_still_read(self):
+        root, _ = self.container(SAFARI)
+        bad = self.write(f'{root}/Library/WebKit/GeolocationSites.plist', None, raw=(
+            b'<?xml version="1.0"?><plist version="1.0"><dict><key>https://a.test</key><dict>'
+            b'<key>ChallengeDate</key><date>not-a-date</date></dict></dict></plist>'))
+        other, _ = self.container(OTHER)
+        good = self.write(f'{other}/Library/WebKit/GeolocationSitesV2.plist',
+                          {'b.test': {'ChallengeCount': 1, 'ChallengeDate': JAN_2024}})
+        (_, rows, source), log = self.run_module([bad, good])
+        self.assertEqual([r[1] for r in rows], ['b.test'])
         self.assertEqual(source, good)
         self.assertIn('could not read', log.call_args_list[0].args[0])
 
