@@ -357,8 +357,11 @@ def build_exe(onefile: bool, clean_first: bool) -> Path:
     if clean_first:
         clean()
     refuse_collision(onefile)
-    run([sys.executable, "-m", "pip", "install", "-q", "--disable-pip-version-check",
-         "-r", str(ROOT / "requirements.txt"), "-r", str(BUILD_REQUIREMENTS)])
+    # The installer downloads the heicreader wheel on its own and checks its sha256, trying
+    # again when the download is not the wheel; pip alone would stop at the first bad download.
+    # It resolves the build requirements together with requirements.txt.
+    run([sys.executable, str(ROOT / "admin" / "scripts" / "install_requirements.py"),
+         "-q", "--disable-pip-version-check", "-r", str(BUILD_REQUIREMENTS)])
     # heicreader is pinned by requirements.txt and LICENSES/ carries its licence texts.
     licenses.check()
     env = dict(os.environ, ILEAPP_ONEFILE="1" if onefile else "0")

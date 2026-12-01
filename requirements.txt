@@ -59,12 +59,12 @@ PGPy>=0.6.0  # the newest PGPy wheel is 0.5.4, which breaks on cryptography>=38;
 standard-imghdr; python_version >= "3.13"  # PGPy imports stdlib imghdr, removed in Python 3.13 (PEP 594)
 pillow
 # heicreader reads HEIC images; one wheel per platform from its GitHub release.
-heicreader @ https://github.com/abrignoni/heicreader/releases/download/v0.1.0/heicreader-0.1.0-py3-none-macosx_12_0_arm64.whl ; sys_platform == "darwin" and platform_machine == "arm64"
-heicreader @ https://github.com/abrignoni/heicreader/releases/download/v0.1.0/heicreader-0.1.0-py3-none-macosx_12_0_x86_64.whl ; sys_platform == "darwin" and platform_machine == "x86_64"
-heicreader @ https://github.com/abrignoni/heicreader/releases/download/v0.1.0/heicreader-0.1.0-py3-none-win_amd64.whl ; sys_platform == "win32" and platform_machine == "AMD64"
-heicreader @ https://github.com/abrignoni/heicreader/releases/download/v0.1.0/heicreader-0.1.0-py3-none-win_arm64.whl ; sys_platform == "win32" and platform_machine == "ARM64"
-heicreader @ https://github.com/abrignoni/heicreader/releases/download/v0.1.0/heicreader-0.1.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.musllinux_1_1_x86_64.whl ; sys_platform == "linux" and platform_machine == "x86_64"
-heicreader @ https://github.com/abrignoni/heicreader/releases/download/v0.1.0/heicreader-0.1.0-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.musllinux_1_1_aarch64.whl ; sys_platform == "linux" and platform_machine == "aarch64"
+heicreader @ https://github.com/abrignoni/heicreader/releases/download/v0.1.0/heicreader-0.1.0-py3-none-macosx_12_0_arm64.whl#sha256=148144accdb2914fd664dab8d38e29a63c50777a2a775e815b1b92087f17389f ; sys_platform == "darwin" and platform_machine == "arm64"
+heicreader @ https://github.com/abrignoni/heicreader/releases/download/v0.1.0/heicreader-0.1.0-py3-none-macosx_12_0_x86_64.whl#sha256=e3333beb7b60724880c66c5bfce28c4b95bf444464e22b4c0b7f60b672bcc93c ; sys_platform == "darwin" and platform_machine == "x86_64"
+heicreader @ https://github.com/abrignoni/heicreader/releases/download/v0.1.0/heicreader-0.1.0-py3-none-win_amd64.whl#sha256=d0925882bd82127303323c1c5295d296b84629e93c7a18ee6ef10d190c4a1c1d ; sys_platform == "win32" and platform_machine == "AMD64"
+heicreader @ https://github.com/abrignoni/heicreader/releases/download/v0.1.0/heicreader-0.1.0-py3-none-win_arm64.whl#sha256=ee3fc5d90f8fa2a16be7c9949059b77dca74fbd72296c7cc25ec694c06cced60 ; sys_platform == "win32" and platform_machine == "ARM64"
+heicreader @ https://github.com/abrignoni/heicreader/releases/download/v0.1.0/heicreader-0.1.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.musllinux_1_1_x86_64.whl#sha256=5afc1fe5e148771463f4a402f78e0c9f3fcbe937171342c30ef95ea711554e65 ; sys_platform == "linux" and platform_machine == "x86_64"
+heicreader @ https://github.com/abrignoni/heicreader/releases/download/v0.1.0/heicreader-0.1.0-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.musllinux_1_1_aarch64.whl#sha256=34ebdbf3fe8e7cd6b7e41201277776122191073a40e17246ec286c581bb11350 ; sys_platform == "linux" and platform_machine == "aarch64"
 # protobuf is required by the vendored scripts/blackboxprotobuf. Do NOT add the
 # PyPI 'blackboxprotobuf' back: it pins protobuf==3.10.0, reintroducing patched
 # CVEs. 5.29.6 is the minimum that clears CVE-2022-1941/2025-4565/2026-0994.
