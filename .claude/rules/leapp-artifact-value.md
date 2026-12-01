@@ -19,8 +19,9 @@ This question decides whether anything is built, not only which columns survive:
 artifact, a new table or column in an existing one, and whether an existing artifact stays.
 Tests, the notes audit and the review gate check that rows are accurate, not that they are
 useful, so nothing downstream asks it for you. Ask it before building, and again before the
-PR: read the rows the corpus run produced and write, for each artifact, the question one of
-those rows answers. If the rows are there and none answers one, the artifact does not ship.
+PR: read the rows the corpus run produced and write, for each artifact and for each table or
+column a change adds to one, the question it helps answer. If the rows are there and none
+answers one, it does not ship; a new column is not carried by the columns already there.
 Its reader can stay a research script. When no image has rows, name the question from the
 schema or the app's source and record the checked absence in `sample_data`: an empty sample
 is never the reason to drop an artifact. A collector that returns no rows by design (device

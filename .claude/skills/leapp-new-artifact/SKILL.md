@@ -49,8 +49,9 @@ section is only the order of operations for clearing that bar with the extractio
    omission and a reasoned exclusion are indistinguishable without it.
 5. Turn every zero-row table you kept into a checked absence in `sample_data`.
 6. **After the corpus run, before the PR, read the rows and name the question.** For each
-   artifact, write the examiner question one produced row answers. If rows were produced and
-   none answers one, drop the artifact; accuracy checks will not catch it. With no rows on
+   artifact, and for each table or column added to an existing one, write the examiner
+   question it helps answer. If rows were produced and none answers one, drop it; accuracy
+   checks will not catch it. With no rows on
    any image, name the question from the schema or source and keep the checked absence from
    step 5; a collector that returns no rows by design is judged by what its consumers show.
 
