@@ -20,6 +20,7 @@ on:
       - 'admin/test/scripts/**'
       - 'requirements.txt'
       - 'admin/scripts/install_requirements.py'
+      - 'admin/scripts/fetch_unifiedlog_iterator.py'
       - '.github/workflows/test_cases.yml'
   push:
     branches:
