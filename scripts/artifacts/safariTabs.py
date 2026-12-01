@@ -75,17 +75,90 @@ __artifacts_v2__ = {
             "iphone14plus_ios18": "iOS 18.0 | 11 rows",
             "hc_ios18_7": "iOS 18.7.8 | 4 rows",
         },
+    },
+    "safariTabThumbnails": {
+        "name": "Safari Browser - Tab Thumbnails",
+        "description": "Thumbnail images Safari keeps in Library/Safari/Thumbnails, one row per image file, "
+                       "with the title and URL of the record in Safari's tab databases whose UUID matches "
+                       "the one in the file name, when there is one",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-11-30",
+        "last_update_date": "2026-11-30",
+        "requirements": "none",
+        "category": "Browsers",
+        "notes": ("One row per .ktx file in a Safari/Thumbnails folder. Thumbnail is the file decoded with "
+                  "iLEAPP's KTX reader (scripts/ktx/ios_ktx2png.py) and shown as a PNG; on the 22 tested images"
+                  " (iOS 12.4 to 26.5.2) all 190 files decoded; none was an AAPL or tiled file, so that path is"
+                  " unexercised in this artifact. A file the reader rejects is still a row, with Thumbnail and "
+                  "Image Size blank, and the run log names it. This did not occur on the tested images. Image "
+                  "Size is the decoded width x height in pixels. Image Size held one value on all rows of 18 of"
+                  " the 22 images. Tab UUID is the UUID at the start of the file name. Three name forms were "
+                  "seen: <UUID>.ktx (ctf2020_ios12), <UUID>-v<n>.ktx (iOS 13.3.1 to 18.3.2) and "
+                  "<UUID>_<number>.ktx (iphone12_ios18, hc_ios18_7 and the iOS 26 images). Name Suffix is the "
+                  "rest of the name after the UUID, as stored; its meaning is not established. A name that does"
+                  " not start with a UUID is shown whole in Name Suffix with Tab UUID blank (this did not occur"
+                  " on the tested images). Name Suffix held -v2 on all 120 rows with the -v<n> form, and is "
+                  "blank for the <UUID>.ktx form. Title, URL and Tab Record come from looking the Tab UUID up, "
+                  "ignoring case, in external_uuid of the bookmarks table of SafariTabs.db and in uuid of the "
+                  "tabs table of BrowserState.db. Tab Record names the database that holds it, reads Not found "
+                  "when neither does, and is blank when no tab database was read (the blank case did not occur "
+                  "on the tested images). When both hold it, only the first in path order is named; this did "
+                  "not occur on the tested images. Tab Record held one value on all rows of 13 of the 22 "
+                  "images. Not found was the value on 15 of the 190 rows; whether those thumbnails belong to "
+                  "closed tabs is not established. Snapshot Created, In Snapshots Table and Window UUID come "
+                  "from the snapshots table of metadata.sqlite in the Thumbnails/metadata folder, which was "
+                  "present on iphone12_ios18, hc_ios18_7, hc_ios26, hill_iphone15pro_ios26 and "
+                  "wilkerson_iphone16_ios26 and absent on the other tested images. A row of that table names "
+                  "one file (file_name); its primary key is tab_uuid and window_uuid. In Snapshots Table is Yes"
+                  " when a row of the table names the file, No when the table was read and no row names it, and"
+                  " blank when the table was not read. A tab had up to 3 files on the tested images, at most "
+                  "one of them named by a row. Snapshot Created is created_timestamp read as seconds since "
+                  "2001-01-01 UTC. No source for that unit was found; on the 43 rows where the same tab's Date "
+                  "Last Viewed in Safari Browser - Tabs (SafariTabs) is also set, 30 are within 120 seconds of "
+                  "it. It is blank when no row names the file or the row holds no created_timestamp."),
+        "paths": ('*/Safari/Thumbnails/*', '*/Safari/SafariTabs.db*', '*/Safari/BrowserState.db*'),
+        "output_types": "standard",
+        "artifact_icon": "image",
+        "sample_data": {
+            "ctf2020_ios12": "iOS 12.4 | 4 rows",
+            "hickman_ios13": "iOS 13.3.1 | 6 rows",
+            "hickman_ios14": "iOS 14.3 | 3 rows",
+            "hickman_ios15": "iOS 15.3.1 | 4 rows",
+            "jess_ios15": "iOS 15.0.2 | 1 row",
+            "belkactf6_tar": "iOS 16.3 | 1 row",
+            "abe_ios16": "iOS 16.5 | 41 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 10 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 7 rows",
+            "iphone11_ios17": "iOS 17.3 | 2 rows",
+            "fsfull002_ios17": "iOS 17.1 | 1 row",
+            "otto_ios17": "iOS 17.5.1 | 28 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 3 rows",
+            "felix_ios17": "iOS 17.6.1 | 1 row",
+            "iphone14plus_ios18": "iOS 18.0 | 1 row",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 8 rows",
+            "dexter_ios18": "iOS 18.3.2 | 3 rows",
+            "iphone12_ios18": "iOS 18.7 | 4 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 6 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 38 rows",
+            "hc_ios26": "iOS 26.5.2 | 1 row",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 17 rows",
+        },
     }
 }
 
 import io
+import os
 import plistlib
-from datetime import datetime, timezone
+import re
+import struct
+from datetime import datetime, timedelta, timezone
+
+from scripts.ktx.ios_ktx2png import KTX_reader
 
 import nska_deserialize as nd
 
 from scripts.ilapfuncs import (
-    artifact_processor, does_column_exist_in_db, does_table_exist_in_db,
+    artifact_processor, check_in_embedded_media, does_column_exist_in_db, does_table_exist_in_db,
     get_sqlite_db_records, logfunc,
 )
 
@@ -285,3 +358,124 @@ def safariTabsDatabase(context):
         ))
 
     return data_headers, data_list, context.get_relative_path(source_path)
+
+
+_THUMB_NAME = re.compile(
+    r'^([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})(.*)$')
+_COCOA_EPOCH = datetime(2001, 1, 1, tzinfo=timezone.utc)
+
+
+def _cocoa_to_utc(value):
+    '''Seconds since 2001-01-01 UTC as a datetime, blank when absent or out of range.'''
+    if value in (None, ''):
+        return ''
+    try:
+        return _COCOA_EPOCH + timedelta(seconds=float(value))
+    except (OverflowError, ValueError, TypeError):
+        return ''
+
+
+def _tab_records(path, table, uuid_col):
+    '''{UPPERCASE tab UUID: (title, url)} from one tab database, or None when it cannot be read.'''
+    if not does_table_exist_in_db(path, table) or not does_column_exist_in_db(path, table, uuid_col):
+        return None
+    records = {}
+    for uuid, title, url in get_sqlite_db_records(
+            path, f'SELECT {uuid_col}, title, url FROM {table} WHERE {uuid_col} IS NOT NULL'):
+        records.setdefault(str(uuid).upper(), (title or '', url or ''))
+    return records
+
+
+def _snapshot_rows(path):
+    '''{file_name: (created_timestamp, tab_uuid, window_uuid)} from Thumbnails/metadata/metadata.sqlite.'''
+    if not does_table_exist_in_db(path, 'snapshots'):
+        return None
+    rows = {}
+    for file_name, created, tab_uuid, window_uuid in get_sqlite_db_records(
+            path, 'SELECT file_name, created_timestamp, tab_uuid, window_uuid FROM snapshots'):
+        rows[str(file_name)] = (created, tab_uuid or '', window_uuid or '')
+    return rows
+
+
+def _ktx_to_png(path):
+    '''(PNG bytes, "W x H") for a KTX thumbnail, or (None, error text).'''
+    reader = KTX_reader()
+    try:
+        with open(path, 'rb') as handle:
+            if not reader.validate_header(handle):
+                return None, 'not a KTX image this reader accepts'
+            image = reader.to_image(reader.get_uncompressed_texture_data(handle))
+    except (OSError, ValueError, struct.error) as ex:
+        return None, str(ex)
+    out = io.BytesIO()
+    image.save(out, 'PNG')
+    return out.getvalue(), f'{image.size[0]} x {image.size[1]}'
+
+
+@artifact_processor
+def safariTabThumbnails(context):
+    data_headers = (('Snapshot Created', 'datetime'), ('Thumbnail', 'media'), 'Title', 'URL',
+                    'Tab Record', 'In Snapshots Table', 'Name Suffix (as stored)', 'Tab UUID',
+                    'Window UUID', 'Image Size')
+    data_list = []
+    sources = []
+    files = sorted(str(f) for f in context.get_files_found())
+
+    tabs = {}
+    tab_dbs_read = []
+    for file_found in files:
+        name = os.path.basename(file_found)
+        if name == 'SafariTabs.db':
+            records = _tab_records(file_found, 'bookmarks', 'external_uuid')
+        elif name == 'BrowserState.db':
+            records = _tab_records(file_found, 'tabs', 'uuid')
+        else:
+            continue
+        if records is None:
+            continue
+        tab_dbs_read.append(name)
+        sources.append(file_found)
+        for uuid, value in records.items():
+            tabs.setdefault(uuid, value + (name,))
+
+    snapshots = {}
+    for file_found in files:
+        if os.path.basename(file_found) == 'metadata.sqlite' and '/Safari/Thumbnails/' in file_found.replace('\\', '/'):
+            rows = _snapshot_rows(file_found)
+            if rows is not None:
+                thumbs_dir = os.path.dirname(os.path.dirname(file_found))
+                snapshots[thumbs_dir] = rows
+                sources.append(file_found)
+
+    for file_found in files:
+        if not file_found.lower().endswith('.ktx'):
+            continue
+        name = os.path.basename(file_found)
+        match = _THUMB_NAME.match(name[:-4])
+        tab_uuid = match.group(1).upper() if match else ''
+        suffix = match.group(2) if match else name[:-4]
+        meta = snapshots.get(os.path.dirname(file_found))
+        created = window_uuid = ''
+        current = ''
+        if meta is not None:
+            row = meta.get(name)
+            if row:
+                created, window_uuid, current = _cocoa_to_utc(row[0]), row[2], 'Yes'
+            else:
+                current = 'No'
+        title, url, record = '', '', ''
+        if tab_dbs_read:
+            title, url, record = tabs.get(tab_uuid, ('', '', 'Not found'))
+        png, size = _ktx_to_png(file_found)
+        media = ''
+        if png:
+            media = check_in_embedded_media(file_found, png, name, force_type='image/png',
+                                            force_extension='png') or ''
+        else:
+            logfunc(f'Safari Tab Thumbnails: {context.get_relative_path(file_found)} was not decoded: {size}')
+            size = ''
+        sources.append(file_found)
+        data_list.append((created, media, title, url, record, current, suffix,
+                          match.group(1) if match else '', window_uuid, size))
+
+    return data_headers, data_list, '\n'.join(sources)
