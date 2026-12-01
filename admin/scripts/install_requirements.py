@@ -21,8 +21,10 @@ A plain ``pip install -r requirements.txt`` still works and checks the same sha2
 Usage: python admin/scripts/install_requirements.py [pip options]
 """
 import hashlib
+import http.client
 import os
 import re
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -68,8 +70,9 @@ def marker_matches(marker):
     return Marker(marker).evaluate()
 
 
-def wheel_for_this_platform(text, matches=marker_matches):
+def wheel_for_this_platform(text, matches=None):
     """The URL of the heicreader wheel whose marker holds here, or None. Fails if several hold."""
+    matches = matches or marker_matches
     urls = [url for _line, url, marker in heicreader_lines(text) if matches(marker)]
     if len(urls) > 1:
         raise SystemExit(f'requirements.txt names {len(urls)} heicreader wheels for this platform: {urls}')
@@ -91,10 +94,26 @@ def describe(status, content_type, body):
             f'first bytes {body[:SHOWN_BYTES]!r}')
 
 
+def ssl_context():
+    """A verifying SSL context that also works on a python.org install with no CA store.
+
+    Those ship without one until 'Install Certificates.command' is run, and requirements are not
+    installed yet, so certifi may be missing; pip always carries its own copy of certifi's bundle.
+    """
+    try:
+        import certifi  # pylint: disable=import-outside-toplevel
+    except ImportError:
+        try:
+            from pip._vendor import certifi  # pylint: disable=import-outside-toplevel
+        except ImportError:
+            return ssl.create_default_context()
+    return ssl.create_default_context(cafile=certifi.where())
+
+
 def fetch(url, timeout=120):
     """(status, content type, body) of one GET."""
     request = urllib.request.Request(url, headers={'User-Agent': 'leapp-install-requirements'})
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310: https URL from requirements.txt
+    with urllib.request.urlopen(request, timeout=timeout, context=ssl_context()) as response:  # nosec B310: https URL from requirements.txt
         return response.status, response.headers.get('Content-Type'), response.read()
 
 
@@ -103,7 +122,7 @@ def download_checked(url, sha256, destination, get=fetch, sleep=time.sleep, paus
     for attempt in range(len(pauses) + 1):
         try:
             status, content_type, body = get(url)
-        except (urllib.error.URLError, OSError) as error:
+        except (urllib.error.URLError, http.client.HTTPException, OSError) as error:
             print(f'heicreader download {attempt + 1}: {error}', flush=True)
         else:
             if hashlib.sha256(body).hexdigest() == sha256:
