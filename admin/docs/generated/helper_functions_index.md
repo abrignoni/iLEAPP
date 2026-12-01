@@ -27,7 +27,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 94 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
 | 91 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 85 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
-| 80 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
+| 81 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 77 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
 | 76 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
 | 41 | class `iOS` | | (no docstring) |
@@ -35,7 +35,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | | `iOS.set_version` | `set_version(os_version)` | Assign a value to the class property once. |
 | 40 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 40 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
-| 38 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
+| 39 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
 | 32 | `device_info` | `device_info(category, label, value, source_file='')` | Stores device information in the identifiers dictionary |
 | 27 | `get_sysdiagnose_files` | `get_sysdiagnose_files(files_found, target, text_mode=True, encoding='utf-8')` | Yields (file_object, source_path) for target (string or compiled regex) |
 | 21 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
@@ -262,6 +262,22 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 0 | `signature` | `signature(array)` | Returns the first 8192 bytes of the given bytearray |
 | 0 | `video_match` | `video_match(obj)` | Matches the given input against the available |
 
+## `scripts.ktx.ios_ktx2png`
+
+`scripts/ktx/ios_ktx2png.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 4 | class `KTX_reader` | `KTX_reader(image_scale=None)` | (no docstring) |
+| | `KTX_reader.validate_header` | `validate_header(self, f)` | Reads header and validates version |
+| | `KTX_reader.parse_aapl_file` | `parse_aapl_file(self, f)` | Returns True if HEAD was found and header items could be read |
+| | `KTX_reader.get_uncompressed_texture_data` | `get_uncompressed_texture_data(self, f)` | Just read the texture data which is lzfse compressed, uncompress and return it. |
+| | `KTX_reader.to_image` | `to_image(self, data)` | Decode ASTC 4x4 data to an RGBA image of the texture's size. |
+| | `KTX_reader.untile_astc_4x4` | `untile_astc_4x4(self, data)` | Return ASTC 4x4 blocks in the raster order the decoder expects. |
+| | `KTX_reader.convert_to_png` | `convert_to_png(self, f, save_to_path)` | Exports KTX as a PNG file |
+| | `KTX_reader.save_uncompressed_texture` | `save_uncompressed_texture(self, f, save_to_path)` | (no docstring) |
+| 0 | `main` | `main()` | (no docstring) |
+
 ## `scripts.life360_common`
 
 `scripts/life360_common.py`
@@ -299,22 +315,6 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | | `WebKitOwnerResolver.resolve` | `resolve(self, path)` | (no docstring) |
 | 2 | `unix_timestamp` | `unix_timestamp(value)` | Return UTC for positive, finite Unix seconds; retain sentinels separately. |
 | 0 | `web_data_store` | `web_data_store(path)` | (no docstring) |
-
-## `scripts.ktx.ios_ktx2png`
-
-`scripts/ktx/ios_ktx2png.py`
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 3 | class `KTX_reader` | `KTX_reader(image_scale=None)` | (no docstring) |
-| | `KTX_reader.validate_header` | `validate_header(self, f)` | Reads header and validates version |
-| | `KTX_reader.parse_aapl_file` | `parse_aapl_file(self, f)` | Returns True if HEAD was found and header items could be read |
-| | `KTX_reader.get_uncompressed_texture_data` | `get_uncompressed_texture_data(self, f)` | Just read the texture data which is lzfse compressed, uncompress and return it. |
-| | `KTX_reader.to_image` | `to_image(self, data)` | Decode ASTC 4x4 data to an RGBA image of the texture's size. |
-| | `KTX_reader.untile_astc_4x4` | `untile_astc_4x4(self, data)` | Return ASTC 4x4 blocks in the raster order the decoder expects. |
-| | `KTX_reader.convert_to_png` | `convert_to_png(self, f, save_to_path)` | Exports KTX as a PNG file |
-| | `KTX_reader.save_uncompressed_texture` | `save_uncompressed_texture(self, f, save_to_path)` | (no docstring) |
-| 0 | `main` | `main()` | (no docstring) |
 
 ## `scripts.artifact_report`
 

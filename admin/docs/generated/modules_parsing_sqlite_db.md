@@ -306,6 +306,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | netflix |
 | odnoklassniki |
 | photosGraphMoments |
+| safariTabs |
 | serialNumber |
 | shortcutsDatabase |
 | smsAppPayloads |
