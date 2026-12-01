@@ -48,6 +48,9 @@ section is only the order of operations for clearing that bar with the extractio
    and in the PR body. Nothing else in the diff records that a table was considered, so an
    omission and a reasoned exclusion are indistinguishable without it.
 5. Turn every zero-row table you kept into a checked absence in `sample_data`.
+6. **After the corpus run, before the PR, read the rows and name the question.** For each
+   artifact, write the examiner question one produced row answers. If no row answers one,
+   drop the artifact; accuracy checks will not catch it.
 
 ## 3. Check the siblings first
 

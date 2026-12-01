@@ -15,7 +15,15 @@ ship. Having decoded something is not a reason to report it.
 The failure this prevents is not a wrong row. It is a correct row that buries the useful
 ones, in a report an examiner has to read under time pressure.
 
-## Four things that look like user activity and are not
+This question decides whether anything is built, not only which columns survive: a new
+artifact, a new table or column in an existing one, and whether an existing artifact stays.
+Tests, the notes audit and the review gate check that rows are accurate, not that they are
+useful, so nothing downstream asks it for you. Ask it before building, and again before the
+PR: read the rows the corpus run produced and write, for each artifact, the question one of
+those rows answers. If none does, the artifact does not ship. Its reader can stay a research
+script.
+
+## Five things that look like user activity and are not
 
 - **A server-supplied catalogue.** Suggestion dictionaries, trending feeds, rate tables,
   help articles, device lists, effect libraries. Ask "could this row exist if the user had
@@ -27,6 +35,12 @@ ones, in a report an examiner has to read under time pressure.
   use, or paths belonging to apps that need not be installed, are the tell.
 - **Prefetched content.** A feed row whose own column says it arrived by background
   prefetch records that the app fetched it, not that anyone saw it.
+- **Data about the store, not about the user.** Key names without their values, menu
+  labels, the bookkeeping an app or browser keeps for every install. It shows the store
+  exists, which a file listing already shows. DLEAPP shipped two Chromium extension
+  artifacts of this kind and removed them (abrignoni/DLEAPP#1020): on known data, one listed
+  an extension's key names and the other its menu titles, and no row named anything the
+  tester did.
 - **A constant column.** Uniformly null or uniformly identical across every row is noise,
   and it is also a bug tell: a derivation that never ran looks exactly like this. Drop it,
   or keep it and say in the notes that it was uniform and why it still earns its place.
