@@ -22,7 +22,9 @@ __artifacts_v2__ = {
             "reader state, not proof of a user deletion. Files under a tombstone folder and dot files are skipped. On "
             "wilkerson_iphone16_ios26 all 851 records were deleted: SEGB State held Deleted on all 851 rows, and Hostname "
             "and TLS Version (as stored) had no value on any of them. Filename held one value on every row of each of the "
-            "two images, because each held one stream file."
+            "two images, because each held one stream file. "
+            "A file the SEGB reader cannot finish is logged with its name, the rows read from it before the failure are "
+            "kept, and the other files are still read."
         ),
         "paths": ('*/streams/*/Device.Networking.TLS/local/*',),
         "output_types": "standard",
@@ -45,6 +47,7 @@ from scripts.ccl_segb.ccl_segb_common import EntryState
 from scripts.ilapfuncs import artifact_processor, logfunc
 
 _DECODE_ERRORS = (DecodeError, struct.error, KeyError, ValueError, TypeError, IndexError)
+_READ_ERRORS = (struct.error, ValueError, IndexError, EOFError, OSError)
 
 # BMDeviceTLS in BiomeLibrary.framework (macOS 27.2.1, 26B131): field 1 hostname, field 2 tlsVersion.
 TYPEDEF = {
@@ -71,19 +74,23 @@ def get_biomeDeviceTLS(context):
         if 'tombstone' in context.get_relative_path(file_found):
             continue
         source_dirs.add(os.path.dirname(file_found))
-        for record in read_segb_file(file_found):
-            ts = record.timestamp1.replace(tzinfo=timezone.utc)
-            if record.state == EntryState.Written:
-                try:
-                    fields, _ = blackboxprotobuf.decode_message(record.data, TYPEDEF)
-                except _DECODE_ERRORS as ex:
-                    logfunc(f'Device TLS: could not decode record at offset {record.data_start_offset} '
-                            f'in {filename}: {ex}')
-                    continue
-                data_list.append((ts, record.state.name, _text(fields.get('1')), fields.get('2'), filename,
-                                  record.data_start_offset))
-            elif record.state == EntryState.Deleted:
-                data_list.append((ts, record.state.name, None, None, filename, record.data_start_offset))
+        try:
+            for record in read_segb_file(file_found):
+                ts = record.timestamp1.replace(tzinfo=timezone.utc)
+                if record.state == EntryState.Written:
+                    try:
+                        fields, _ = blackboxprotobuf.decode_message(record.data, TYPEDEF)
+                    except _DECODE_ERRORS as ex:
+                        logfunc(f'Device TLS: could not decode record at offset {record.data_start_offset} '
+                                f'in {filename}: {ex}')
+                        continue
+                    data_list.append((ts, record.state.name, _text(fields.get('1')), fields.get('2'), filename,
+                                      record.data_start_offset))
+                elif record.state == EntryState.Deleted:
+                    data_list.append((ts, record.state.name, None, None, filename, record.data_start_offset))
+        except _READ_ERRORS as ex:
+            logfunc(f'Device TLS: stopped reading {filename} after a read error; rows read before it are '
+                    f'kept: {ex}')
 
     data_headers = (('SEGB Timestamp', 'datetime'), 'SEGB State', 'Hostname', ('TLS Version (as stored)', 'number'),
                     'Filename', ('Offset', 'number'))

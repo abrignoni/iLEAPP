@@ -35,7 +35,9 @@ __artifacts_v2__ = {
             "module does not decode deleted records, so those rows carry only SEGB Timestamp, SEGB State, Filename and "
             "Offset. On the corpora every deleted record held only zero bytes. Deleted is a reader state, not proof of a "
             "user deletion. Files under a tombstone folder and dot files are skipped. hc_ios18_7 held only deleted "
-            "records."
+            "records. "
+            "A file the SEGB reader cannot finish is logged with its name, the rows read from it before the failure are "
+            "kept, and the other files are still read."
         ),
         "paths": ('*/streams/*/_DKEvent.Inferred.MicroLocationVisit/local/*',),
         "output_types": "standard",
@@ -66,6 +68,7 @@ from scripts.ccl_segb.ccl_segb_common import EntryState
 from scripts.ilapfuncs import artifact_processor, get_plist_content, logfunc, webkit_timestampsconv
 
 _DECODE_ERRORS = (DecodeError, struct.error, KeyError, ValueError, TypeError, IndexError)
+_READ_ERRORS = (struct.error, ValueError, IndexError, EOFError, OSError)
 
 # The _DKPREvent wrapper, as read by biomeDKEventStreams.py, with the archived value (7.N.2.6) added.
 TYPEDEF = {
@@ -148,33 +151,41 @@ def get_biomeDKMicroLocationVisit(context):
         if 'tombstone' in context.get_relative_path(file_found):
             continue
         source_dirs.add(os.path.dirname(file_found))
-        for record in read_segb_file(file_found):
-            ts = record.timestamp1.replace(tzinfo=timezone.utc)
-            if record.state == EntryState.Deleted:
-                data_list.append((ts, None, record.state.name) + (None,) * 8
-                                 + (filename, record.data_start_offset))
-                continue
-            if record.state != EntryState.Written:
-                continue
-            try:
-                fields, _ = blackboxprotobuf.decode_message(record.data, TYPEDEF)
-            except _DECODE_ERRORS as ex:
-                logfunc(f'Micro Location Visit DKEvent: could not decode record at offset '
-                        f'{record.data_start_offset} in {filename}: {ex}')
-                continue
-            value = fields.get('4') if isinstance(fields.get('4'), dict) else {}
-            identifier = _text(value.get('3'))
-            meta = _metadata(fields)
-            vector = meta.get(PROBABILITY_VECTOR)
-            vector = vector if isinstance(vector, dict) else {}
-            devices = meta.get(NUMBER_OF_DEVICES)
-            devices = devices if isinstance(devices, dict) else {}
-            data_list.append((
-                ts, _cocoa(fields.get('2')), record.state.name, identifier,
-                vector.get(identifier), '\n'.join(f'{k}: {v}' for k, v in vector.items()),
-                meta.get(IS_STABLE), devices.get('numberOfWifiDevices'),
-                devices.get('numberOfBleDevices'), devices.get('numberOfUwbDevices'),
-                _utc_offset(fields.get('10')), filename, record.data_start_offset))
+        try:
+            for record in read_segb_file(file_found):
+                ts = record.timestamp1.replace(tzinfo=timezone.utc)
+                if record.state == EntryState.Deleted:
+                    data_list.append((ts, None, record.state.name) + (None,) * 8
+                                     + (filename, record.data_start_offset))
+                    continue
+                if record.state != EntryState.Written:
+                    continue
+                try:
+                    fields, _ = blackboxprotobuf.decode_message(record.data, TYPEDEF)
+                except _DECODE_ERRORS as ex:
+                    logfunc(f'Micro Location Visit DKEvent: could not decode record at offset '
+                            f'{record.data_start_offset} in {filename}: {ex}')
+                    continue
+                value = fields.get('4') if isinstance(fields.get('4'), dict) else {}
+                identifier = _text(value.get('3'))
+                meta = _metadata(fields)
+                vector = meta.get(PROBABILITY_VECTOR)
+                vector = vector if isinstance(vector, dict) else {}
+                devices = meta.get(NUMBER_OF_DEVICES)
+                devices = devices if isinstance(devices, dict) else {}
+                start = _cocoa(fields.get('2'))
+                if start is None and fields.get('2'):
+                    logfunc(f'Micro Location Visit DKEvent: start time {fields.get("2")!r} at offset '
+                            f'{record.data_start_offset} in {filename} could not be converted')
+                data_list.append((
+                    ts, start, record.state.name, identifier,
+                    vector.get(identifier), '\n'.join(f'{k}: {v}' for k, v in vector.items()),
+                    meta.get(IS_STABLE), devices.get('numberOfWifiDevices'),
+                    devices.get('numberOfBleDevices'), devices.get('numberOfUwbDevices'),
+                    _utc_offset(fields.get('10')), filename, record.data_start_offset))
+        except _READ_ERRORS as ex:
+            logfunc(f'Micro Location Visit DKEvent: stopped reading {filename} after a read error; rows read before it are '
+                    f'kept: {ex}')
 
     data_headers = (
         ('SEGB Timestamp', 'datetime'), ('Start Timestamp', 'datetime'),
