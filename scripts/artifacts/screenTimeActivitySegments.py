@@ -31,9 +31,11 @@ __artifacts_v2__ = {
             "segments (hill_iphone15pro_ios26 3, wilkerson_iphone16_ios26 50) and the stored content differed in "
             "all of them. In 21 the difference is only inside the category, app or web domain entries, so the two "
             "rows here match except for Storage. Storage held Local on every row of felix_ios17 and Cloud on every "
-            "row of cookbook_ios1751. Device Name comes from the Metadata.plist in the same interval folder, and "
-            "Screen Time - Activity Devices maps it to the device identifier and Apple ID. Device Name held one "
-            "value on every row of each image with rows in sample_data, because each holds one device's segments; "
+            "row of cookbook_ios1751. Device Name and Device Identifier come from the Metadata.plist in the same "
+            "interval folder, and Screen Time - Activity Devices gives the Apple ID and person for that identifier. "
+            "Device names need not be unique, so match rows to a device by Device Identifier. Device Name and "
+            "Device Identifier each held one value on every row of each image with rows in sample_data, because "
+            "each holds one device's segments; "
             "segments of another device were not exercised there. Web Domains held 0 on every row of felix_ios17. "
             "On felix_ios17, otto_ios17, hill_iphone15pro_ios26 and wilkerson_iphone16_ios26 every Local Daily and "
             "Weekly segment started at midnight in the time zone named by LocalTimeZone.plist at the store root. "
@@ -93,9 +95,9 @@ __artifacts_v2__ = {
             "stored; its mapping to the category names Screen Time shows is not established. A category with no "
             "app or web domain entry gives one row of Type \"Category only\"; that case was not exercised on the "
             "corpora in sample_data. Segments with no category appear only in the segments artifact. Storage held "
-            "Local on every row of felix_ios17 and Cloud on every row of cookbook_ios1751. Device Name held one "
-            "value on every row of each image with rows in sample_data. On felix_ios17, Category Identifier held "
-            "one value, Type held App and Notifications held 0 on every row."
+            "Local on every row of felix_ios17 and Cloud on every row of cookbook_ios1751. Device Name and Device "
+            "Identifier each held one value on every row of each image with rows in sample_data. On felix_ios17, "
+            "Category Identifier held one value, Type held App and Notifications held 0 on every row."
         ),
         "paths": (
             '*/Library/com.apple.DeviceActivity/*/ActivitySegments/*.plist',
@@ -258,10 +260,10 @@ def _read_store(files_found):
     return meta, local_ids, segments
 
 
-def _device_name(meta, folder):
+def _device(meta, folder):
     entry = meta.get(folder)
     dev = entry[0].get('device', {}) if entry else {}
-    return dev.get('name', '') or ''
+    return dev.get('name', '') or '', dev.get('identifier', '') or ''
 
 
 def _interval_name(folder):
@@ -281,11 +283,11 @@ def screenTimeActivitySegments(context):
         cats = v.get('categoryActivities') or []
         apps = sum(len(c.get('applicationActivities') or []) for c in cats)
         webs = sum(len(c.get('webDomainActivities') or []) for c in cats)
-        dev_name = _device_name(meta, folder)
+        dev_name, dev_id = _device(meta, folder)
         data_list.append((
             _utc(di.get('start')), _end(di), _utc(v.get('firstPickup')),
             _utc(longest.get('start')), _end(longest) if longest else '',
-            _interval_name(folder), _storage(f), dev_name,
+            _interval_name(folder), _storage(f), dev_name, dev_id,
             v.get('totalActivityDuration'), v.get('totalPickupsWithoutApplicationActivity'),
             len(cats), apps, webs,
         ))
@@ -293,7 +295,7 @@ def screenTimeActivitySegments(context):
     data_headers = (
         ('Segment Start', 'datetime'), ('Segment End', 'datetime'), ('First Pickup', 'datetime'),
         ('Longest Activity Start', 'datetime'), ('Longest Activity End', 'datetime'),
-        'Interval', 'Storage', 'Device Name',
+        'Interval', 'Storage', 'Device Name', 'Device Identifier',
         ('Total Activity (Seconds)', 'number'), ('Pickups Without App Activity', 'number'),
         ('Categories', 'number'), ('Apps', 'number'), ('Web Domains', 'number'),
     )
@@ -308,7 +310,7 @@ def screenTimeAppWebActivity(context):
         di = v['dateInterval']
         start, end = _utc(di.get('start')), _end(di)
         interval, storage = _interval_name(folder), _storage(f)
-        dev_name = _device_name(meta, folder)
+        dev_name, dev_id = _device(meta, folder)
         added = False
         for c in v.get('categoryActivities') or []:
             cat_id, cat_total = c.get('identifier', ''), c.get('totalActivityDuration')
@@ -320,14 +322,14 @@ def screenTimeAppWebActivity(context):
             if not items:
                 items = [('Category only', '', '', '', '')]
             for kind, item, secs, pickups, notifications in items:
-                data_list.append((start, end, interval, storage, dev_name, cat_id, cat_total,
+                data_list.append((start, end, interval, storage, dev_name, dev_id, cat_id, cat_total,
                                   kind, item, secs, pickups, notifications))
                 added = True
         if added:
             sources.append(f)
     data_headers = (
         ('Segment Start', 'datetime'), ('Segment End', 'datetime'), 'Interval', 'Storage', 'Device Name',
-        'Category Identifier', ('Category Activity (Seconds)', 'number'), 'Type', 'Bundle ID or Domain',
+        'Device Identifier', 'Category Identifier', ('Category Activity (Seconds)', 'number'), 'Type', 'Bundle ID or Domain',
         ('Activity (Seconds)', 'number'), ('Pickups', 'number'), ('Notifications', 'number'),
     )
     return data_headers, data_list, '\n'.join(sources)
