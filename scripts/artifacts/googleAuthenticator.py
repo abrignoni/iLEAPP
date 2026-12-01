@@ -139,7 +139,8 @@ __artifacts_v2__ = {
                  "One row per uniqueID the event lists, in file order; an event whose list is empty "
                  "keeps one row with Unique ID empty and Entries Listed 0. A dated line whose message "
                  "opens no list has Entries Listed empty, and a line that is not a dated line, list "
-                 "punctuation, a uniqueID line or a single value inside an open list is kept as a row "
+                 "punctuation, a uniqueID line or a single value inside a list still open (one ends "
+                 "at a line holding only a closing parenthesis) is kept as a row "
                  "with the line in Event and Logged empty; blank lines are skipped (unit test with "
                  "synthetic data, neither seen on an image). Logged (as stored) is the date and time "
                  "at the start of the event's line, as text: the line carries no time zone. On "
@@ -362,27 +363,33 @@ LOG_LIST_PUNCTUATION = {'(', ')', '{', '}', '},', '),'}
 def _log_events(text):
     """(line number, time, message, [listed values]) per event.
 
-    After a header whose message ends with '(', a line is part of that event's list when it is
-    list punctuation, a 'uniqueID = <id>;' line or a single value. Any other non-blank line becomes
-    an event of its own with no time, so nothing in the file is dropped.
+    After a header whose message ends with '(', and until a line that is only ')', a line is part
+    of that event's list when it is list punctuation, a 'uniqueID = <id>;' line or a single value.
+    Any other non-blank line becomes an event of its own with no time, so nothing in the file is
+    dropped.
     """
     events = []
+    list_open = False
     for number, line in enumerate(text.split('\n'), 1):
         line = line.rstrip('\r')
         header = LOG_HEADER.match(line)
         if header:
             events.append((number, header.group(1), header.group(2), []))
+            list_open = header.group(2).rstrip().endswith('(')
             continue
         stripped = line.strip()
         if not stripped:
             continue
-        in_list = bool(events) and bool(events[-1][1]) and events[-1][2].rstrip().endswith('(')
-        if in_list and stripped in LOG_LIST_PUNCTUATION:
+        if list_open and stripped == ')':
+            list_open = False
+            continue
+        if list_open and stripped in LOG_LIST_PUNCTUATION:
             continue
         value = LOG_UNIQUE_ID.match(stripped) or LOG_BARE_VALUE.match(stripped)
-        if in_list and value:
+        if list_open and value:
             events[-1][3].append(value.group(1))
             continue
+        list_open = False
         events.append((number, '', line, []))
     return events
 

@@ -146,6 +146,7 @@ class TestGoogleAuthenticator(unittest.TestCase):
                  '        {\n        uniqueID = AAA;\n    },\n        {\n        uniqueID = BBB;\n    }\n)\n'
                  + head + 'UniqueIDs for accountID NO_ACCOUNT saved in NSUserDefaults: (\n    AAA,\n    BBB\n)\n'
                  + head + 'OTPAuthURLs loaded into the store for accountID NO_ACCOUNT: (\n)\n'
+                 + 'afterclose\n'
                  + head + 'Something new happened\n'
                  + 'a stray line, not in any expected form\n'
                  + head + 'Another message\n'
@@ -158,13 +159,14 @@ class TestGoogleAuthenticator(unittest.TestCase):
             ('UniqueIDs saved in NSUserDefaults', 'NO_ACCOUNT', 'AAA', 2, 9),
             ('UniqueIDs saved in NSUserDefaults', 'NO_ACCOUNT', 'BBB', 2, 9),
             ('OTPAuthURLs loaded into the store', 'NO_ACCOUNT', '', 0, 13),
-            ('Something new happened', '', '', '', 15),
-            ('a stray line, not in any expected form', '', '', '', 16),
-            ('Another message', '', '', '', 17),
-            ('loneword', '', '', '', 18),
+            ('afterclose', '', '', '', 15),
+            ('Something new happened', '', '', '', 16),
+            ('a stray line, not in any expected form', '', '', '', 17),
+            ('Another message', '', '', '', 18),
+            ('loneword', '', '', '', 19),
         ])
-        self.assertEqual({r['Logged (as stored)'] for r in rows[:6]}, {'2020-01-02 03:04:05.678'})
-        self.assertEqual(rows[6]['Logged (as stored)'], '')
+        self.assertEqual({r['Logged (as stored)'] for r in rows[:5]}, {'2020-01-02 03:04:05.678'})
+        self.assertEqual(rows[5]['Logged (as stored)'], '')
 
     def test_log_absent(self):
         rows, source = self.rows(ga.googleAuthenticatorLog, None)
