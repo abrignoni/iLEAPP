@@ -55,6 +55,7 @@ __artifacts_v2__ = {
                  'established and they are not reported. Identifiers, $group values, SynchronizedWithServer '
                  '(True in all 10 sample_data files) and the presentation flags are not reported.',
         'paths': ('*/Library/Assistant/PreviousConversation',),
+        'multiline_columns': ('Other Utterances',),
         'output_types': ['html', 'tsv', 'lava'], 'artifact_icon': 'message-circle',
         'sample_data': {
             'abe_ios16': 'iOS 16.5 | 2 rows',
