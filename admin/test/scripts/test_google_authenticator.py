@@ -147,7 +147,9 @@ class TestGoogleAuthenticator(unittest.TestCase):
                  + head + 'UniqueIDs for accountID NO_ACCOUNT saved in NSUserDefaults: (\n    AAA,\n    BBB\n)\n'
                  + head + 'OTPAuthURLs loaded into the store for accountID NO_ACCOUNT: (\n)\n'
                  + head + 'Something new happened\n'
-                 + 'a stray line, not in any expected form\n')
+                 + 'a stray line, not in any expected form\n'
+                 + head + 'Another message\n'
+                 + 'loneword\n\n')
         rows, source = self.rows(ga.googleAuthenticatorLog, None)
         self.assertEqual(source, self.files[0])
         self.assertEqual([(r['Event'], r['Account ID'], r['Unique ID'], r['Entries Listed'], r['Line']) for r in rows], [
@@ -158,6 +160,8 @@ class TestGoogleAuthenticator(unittest.TestCase):
             ('OTPAuthURLs loaded into the store', 'NO_ACCOUNT', '', 0, 13),
             ('Something new happened', '', '', '', 15),
             ('a stray line, not in any expected form', '', '', '', 16),
+            ('Another message', '', '', '', 17),
+            ('loneword', '', '', '', 18),
         ])
         self.assertEqual({r['Logged (as stored)'] for r in rows[:6]}, {'2020-01-02 03:04:05.678'})
         self.assertEqual(rows[6]['Logged (as stored)'], '')
