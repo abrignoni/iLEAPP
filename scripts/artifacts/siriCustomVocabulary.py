@@ -11,11 +11,13 @@ __artifacts_v2__ = {
         'last_update_date': '2026-11-30', 'requirements': 'none', 'category': 'Device Activity',
         'notes': 'The SiriKit INVocabulary API lets an app give Siri terms under a set of public '
                  'vocabulary types, defined in INVocabulary.h of the iOS 27.2 SDK '
-                 '(Intents.framework): for example ContactName is "The name of a contact as a '
-                 'person will say it" and ContactGroupName "The name of a group of contacts". The '
+                 '(Intents.framework/Headers/INVocabulary.h lines 14-64; the SDK has no public commit '
+                 'to pin): for example ContactName is "The name of a contact as a person will say '
+                 'it" (line 15) and ContactGroupName "The name of a group of contacts" (line 18). The '
                  'type names in these files match those types by name. setVocabularyStrings:ofType: '
-                 'replaces all strings already set for a type, and removeAllVocabularyStrings '
-                 'removes the strings of every type the app registered. The header describes '
+                 'replaces all strings already set for a type (lines 71-75), and '
+                 'removeAllVocabularyStrings removes the strings of every type the app registered '
+                 '(lines 79-80). The header describes '
                  'replacement, not accumulation; whether the files keep earlier sets is not '
                  'established. The SDK headers do not describe these files or what writes them. '
                  'The app chooses the strings for each type, so a term is not always what the type '
@@ -25,7 +27,7 @@ __artifacts_v2__ = {
                  'established. VoiceCommandNameType is reported as stored. AutoShortcutNameType '
                  'appears in a row only when an item does not have the skipped identifier form '
                  'below, which did not occur in the sample_data images. Vocabulary Identifier is '
-                 'the item\'s vocabularyIdentifier, a property name from INSpeakable.h; the header '
+                 'the item\'s vocabularyIdentifier, a property name from INSpeakable.h line 15; the header '
                  'does not define its format. It is reported as stored, and a missing value is '
                  'shown empty. What separates SentVocabulary.plist from LatestVocabulary.plist is '
                  'not established, so the two Yes/No columns only say which file held the term. '
@@ -49,7 +51,7 @@ __artifacts_v2__ = {
                  'can be empty on all rows: it was empty on all 141 PhotoAlbumNameType rows in the '
                  'sample_data images.',
         'paths': ('*/Library/Assistant/CustomVocabulary/*Vocabulary.plist',),
-        'output_types': 'standard', 'artifact_icon': 'message-circle',
+        'output_types': ['html', 'tsv', 'lava'], 'artifact_icon': 'message-circle',
         'sample_data': {
             'abe_ios16': 'iOS 16.5 | 2 rows',
             'belkactf6_tar': 'iOS 16.3 | 1 row',
