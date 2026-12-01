@@ -3,7 +3,7 @@ __artifacts_v2__ = {
         "name": "Biome - Micro Location Visit DKEvent",
         "description": "Records from the _DKEvent.Inferred.MicroLocationVisit Biome stream: the micro-location "
                        "identifier recorded at each time, its probability, whether it was marked stable, and the "
-                       "counts of nearby Wi-Fi, Bluetooth and UWB devices",
+                       "stored Wi-Fi, BLE and UWB device counts",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-01",
         "last_update_date": "2026-12-01",
@@ -15,23 +15,27 @@ __artifacts_v2__ = {
             "as biomeDKEventStreams.py decodes that wrapper. Micro-Location Identifier is the event value (field 4.3) and "
             "Start Timestamp is field 2, a Cocoa time; field 3, the end time, equalled it on every written row and is not "
             "reported. The metadata keys were named by converting records from this stream with CoreDuet's _DKEvent "
-            "fromPBCodable: on macOS 27.2.1 (26B131): index 3001 is _DKMicroLocationMetadataKey-probabilityVector, 3004 "
-            "_DKMicroLocationMetadataKey-microLocationIsStable and 3000 _DKMicroLocationMetadataKey-domain, and the named "
-            "entry _DKMicroLocationNumberOfDevices holds numberOfWifiDevices, numberOfBleDevices and numberOfUwbDevices. "
-            "Probability Vector lists each identifier in the stored vector with its probability, one per line; "
-            "Probability is the vector's value for the row's identifier and was present on every written row. What a "
-            "micro-location is and what makes one stable are not established. The identifiers name no place, so a row "
-            "shows only that the device recorded that identifier at that time. The all-zero identifier "
-            "00000000-0000-0000-0000-000000000000 was the value on 250 written rows across the corpora, and its meaning "
-            "is not established. Is Stable held 1 on every written row of abe_ios16, dexter_ios18 and iphone11_ios17, and "
-            "0 on every written row of the other images. Bluetooth Devices and UWB Devices held 0 on every written row "
-            "except on iphone11_ios17 (up to 9 and 1). Wi-Fi Devices ranged from 0 to 54, and was 0 on the one written row of hc_ios26. On "
-            "wilkerson_iphone16_ios26 Is Stable, Wi-Fi Devices, Bluetooth Devices and UWB Devices were identical on all "
-            "1302 rows: 0 on every written row and blank on every deleted row. Device UTC Offset is field 10, stored in "
-            "seconds. Not reported: the domain (com.apple.magicalmoments on every written row). Deleted rows are SEGB "
-            "records the reader marks deleted; on the corpora every deleted record held only zero bytes, so those rows "
-            "carry only SEGB Timestamp, SEGB State, Filename and Offset. Deleted is a reader state, not proof of a user "
-            "deletion. Files under a tombstone folder and dot files are skipped. hc_ios18_7 held only deleted records."
+            "fromPBCodable: on macOS 27.2.1 (26B131); no iOS copy of CoreDuet was read. Index 3001 is "
+            "_DKMicroLocationMetadataKey-probabilityVector, 3004 _DKMicroLocationMetadataKey-microLocationIsStable and "
+            "3000 _DKMicroLocationMetadataKey-domain, and the named entry _DKMicroLocationNumberOfDevices holds "
+            "numberOfWifiDevices, numberOfBleDevices and numberOfUwbDevices, reported as Wi-Fi Devices, BLE Devices and "
+            "UWB Devices. Probability Vector lists each identifier in the stored vector with its probability, one per "
+            "line; Probability is the vector's value for the row's identifier and was present on every written row. What "
+            "a micro-location is and what makes one stable are not established. The identifiers are UUID-shaped and this "
+            "artifact does not resolve them to a place; a row shows only that the device recorded that identifier at that "
+            "time. The all-zero identifier 00000000-0000-0000-0000-000000000000 was the value on 250 written rows across "
+            "the corpora, and its meaning is not established. Is Stable held 1 on every written row of abe_ios16, "
+            "dexter_ios18 and iphone11_ios17, and 0 on every written row of hc_ios26, iphone14plus_ios18, "
+            "iphone14plus_ios18_mvs2025, otto_ios17 and wilkerson_iphone16_ios26. BLE Devices and UWB Devices held 0 on "
+            "every written row except on iphone11_ios17 (up to 9 and 1). Wi-Fi Devices ranged from 0 to 54, and was 0 on "
+            "the one written row of hc_ios26. On wilkerson_iphone16_ios26 Is Stable, Wi-Fi Devices, BLE Devices and UWB "
+            "Devices held 0 on all 750 written rows and were blank on all 552 deleted rows. Device UTC Offset is field "
+            "10, stored in seconds; CoreDuet reads it as the event's time zone offset from GMT. Not reported: the domain "
+            "(com.apple.magicalmoments on every written row). Deleted rows are SEGB records the reader marks deleted. The "
+            "module does not decode deleted records, so those rows carry only SEGB Timestamp, SEGB State, Filename and "
+            "Offset. On the corpora every deleted record held only zero bytes. Deleted is a reader state, not proof of a "
+            "user deletion. Files under a tombstone folder and dot files are skipped. hc_ios18_7 held only deleted "
+            "records."
         ),
         "paths": ('*/streams/*/_DKEvent.Inferred.MicroLocationVisit/local/*',),
         "output_types": "standard",
@@ -175,6 +179,6 @@ def get_biomeDKMicroLocationVisit(context):
     data_headers = (
         ('SEGB Timestamp', 'datetime'), ('Start Timestamp', 'datetime'),
         'SEGB State', 'Micro-Location Identifier', ('Probability', 'number'), 'Probability Vector',
-        ('Is Stable', 'number'), ('Wi-Fi Devices', 'number'), ('Bluetooth Devices', 'number'),
+        ('Is Stable', 'number'), ('Wi-Fi Devices', 'number'), ('BLE Devices', 'number'),
         ('UWB Devices', 'number'), 'Device UTC Offset', 'Filename', ('Offset', 'number'))
     return data_headers, data_list, '\n'.join(sorted(source_dirs))

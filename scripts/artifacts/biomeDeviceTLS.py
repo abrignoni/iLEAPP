@@ -1,8 +1,8 @@
 __artifacts_v2__ = {
     "get_biomeDeviceTLS": {
         "name": "Biome - Device TLS",
-        "description": "Host names recorded in the Device.Networking.TLS Biome stream, each with the SEGB record time "
-                       "and the stored TLS version value",
+        "description": "Records from the Device.Networking.TLS Biome stream. Written records give the host name and "
+                       "the stored TLS version value with the SEGB record time; deleted records give the time only",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-01",
         "last_update_date": "2026-12-01",
@@ -16,12 +16,13 @@ __artifacts_v2__ = {
             "written rows of hill_iphone15pro_ios26; which TLS version each code stands for is not established. What "
             "causes a record to be written is not established, so a row shows that the host name was stored at that time, "
             "not that a connection completed. SEGB Timestamp is the record time the SEGB reader gives. "
-            "hill_iphone15pro_ios26 held 49 distinct host names. Deleted rows are SEGB records the reader marks deleted; "
-            "on the corpora every deleted record held only zero bytes, so those rows carry only SEGB Timestamp, SEGB "
-            "State, Filename and Offset. Deleted is a reader state, not proof of a user deletion. Files under a tombstone "
-            "folder and dot files are skipped. On wilkerson_iphone16_ios26 all 851 records were deleted: SEGB State held "
-            "Deleted on all 851 rows, and Hostname and TLS Version (as stored) had no value on any of them. Filename held "
-            "one value on every row of each image, because each image held one stream file."
+            "hill_iphone15pro_ios26 held 49 distinct host names. Deleted rows are SEGB records the reader marks deleted. "
+            "The module does not decode deleted records, so those rows carry only SEGB Timestamp, SEGB State, Filename "
+            "and Offset. On the two images that held the stream, every deleted record held only zero bytes. Deleted is a "
+            "reader state, not proof of a user deletion. Files under a tombstone folder and dot files are skipped. On "
+            "wilkerson_iphone16_ios26 all 851 records were deleted: SEGB State held Deleted on all 851 rows, and Hostname "
+            "and TLS Version (as stored) had no value on any of them. Filename held one value on every row of each of the "
+            "two images, because each held one stream file."
         ),
         "paths": ('*/streams/*/Device.Networking.TLS/local/*',),
         "output_types": "standard",
