@@ -20,8 +20,11 @@ artifact, a new table or column in an existing one, and whether an existing arti
 Tests, the notes audit and the review gate check that rows are accurate, not that they are
 useful, so nothing downstream asks it for you. Ask it before building, and again before the
 PR: read the rows the corpus run produced and write, for each artifact, the question one of
-those rows answers. If none does, the artifact does not ship. Its reader can stay a research
-script.
+those rows answers. If the rows are there and none answers one, the artifact does not ship.
+Its reader can stay a research script. When no image has rows, name the question from the
+schema or the app's source and record the checked absence in `sample_data`: an empty sample
+is never the reason to drop an artifact. A collector that returns no rows by design (device
+information, a `lava_only` producer) is judged by what the artifacts that use it show.
 
 ## Five things that look like user activity and are not
 
