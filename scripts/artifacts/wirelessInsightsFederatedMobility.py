@@ -25,7 +25,7 @@ __artifacts_v2__ = {
             "with a leading zero has lost it. Radio Access Technology is stored as text of the form "
             "kCTCellMonitorRadioAccessTechnologyLTE, and held that value on every row of hill_iphone15pro_ios26. Band "
             "Info, Bandwidth and Deployment Type are reported as stored; their units and codes are not established. Seen "
-            "Count held 0, 1 or 2. Subscription ID held 0 on every row of the three images. Not reported: pci (empty on "
+            "Count held 0, 1 or 2. Subscription ID held 0 on every row of the three images. It is kept because it is how a device with two SIMs would separate their rows. Not reported: pci (empty on "
             "every row of the three images). Not reported from the same store: TSPrediction (the daemon's own "
             "predictions), TSAnomalyTag (integer tags derived from events), Configuration (the daemon's settings, quoted "
             "in these notes where they bear on a field), CongestionOccurrence, CongestionPrevCell, and CellMapNode and "
@@ -106,7 +106,7 @@ __artifacts_v2__ = {
             "is lastSeen. Each area links to OutOfServiceDuration records, each holding a timestamp and a value named "
             "seconds. Occurrences lists them all, newest first, and Duration at Last Seen is the one whose timestamp "
             "equals Last Seen. On the three images every area had one duration record, its timestamp equal to Last Seen, "
-            "and Seen Count held 1 on every row. Whether a timestamp marks the start or the end of the outage is not "
+            "and Seen Count held 1 on every row; it is kept because an area can hold several occurrences, where the count can differ. Whether a timestamp marks the start or the end of the outage is not "
             "established. The store's settings include FMOOSMinOOSAreaDurationSeconds = 10 on all three, and the shortest "
             "duration was 10 (wilkerson_iphone16_ios26), 11 (dexter_ios18) and 62 (hill_iphone15pro_ios26), which fits "
             "seconds. An area with several duration records stores its coordinates, cells, visits and Time of Day once, "
@@ -126,10 +126,11 @@ __artifacts_v2__ = {
             "on 3 of 4 rows of hill_iphone15pro_ios26, and as Previous Visit Location on 5 of 24 and Current Visit "
             "Location on 1 of 24 rows of wilkerson_iphone16_ios26. Time of Day is timeOfDay as stored; on "
             "every row of the three images it equalled the minute of the day of Last Seen in UTC. Subscription ID held 0 "
-            "on every row of the three images."
+            "on every row of the three images. It is kept because it is how a device with two SIMs would separate their rows."
         ),
         "paths": ('*/wireless/wirelessinsightsd/FederatedMobility.sqlite*',),
         "output_types": "standard",
+        "multiline_columns": ('Previous Cells', 'Next Cells', 'Occurrences (UTC Timestamp | Seconds)'),
         "artifact_icon": "wifi-off",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | 36 rows",
@@ -179,7 +180,7 @@ __artifacts_v2__ = {
             "are on Visit Started and Visit Ended rows (stored in the latitude1, longitude1 and accuracy1 columns for "
             "Visit Started). A visit row holding 0, 0 is left blank with its accuracy: 57 of 94 visit rows on "
             "hill_iphone15pro_ios26 and 19 of 69 on wilkerson_iphone16_ios26. Home PLMN held 310.260 on every row of both "
-            "images. dexter_ios18 has no anomalies, and its event table lacks the cell, bars and coordinate columns. Not "
+            "images; it is kept because it names the home network of each anomaly, which would separate anomalies recorded under another SIM. dexter_ios18 has no anomalies, and its event table lacks the cell, bars and coordinate columns. Not "
             "reported: the event's type (one value per entity on both images) and details (empty on every row of both)."
         ),
         "paths": ('*/wireless/wirelessinsightsd/FederatedMobility.sqlite*',),
@@ -223,7 +224,7 @@ __artifacts_v2__ = {
             "area's lastSeen, dayOfWeek and timeOfDay as stored. The daemon's strings include predicates selecting "
             "dayOfWeek 2 to 6 with timeOfDay 420 to 540 or 1020 to 1140, but the numbering is not established, and Area "
             "Time of Day equalled the minute of the day of Area Last Seen in UTC on no row. Subscription ID held 0 on "
-            "every row of both images. Not reported: isSubway (0 on every row), psPref, mcc, mnc, the cell's and the "
+            "every row of both images. It is kept because it is how a device with two SIMs would separate their rows. Not reported: isSubway (0 on every row), psPref, mcc, mnc, the cell's and the "
             "area's seenCount, the area's subscriptionID, the data stall indicators and the bottleneck score counters. "
             "dexter_ios18 has no congestion rows."
         ),
