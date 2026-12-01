@@ -7,6 +7,7 @@ on:
       - 'README.md'
       - 'requirements.txt'
       - 'admin/scripts/install_requirements.py'
+      - 'admin/scripts/fetch_unifiedlog_iterator.py'
       # The job runs the whole admin/test/scripts suite, so trigger on all of it
       - 'admin/test/scripts/**'
       # The suite imports every artifact module, which is the only check that a

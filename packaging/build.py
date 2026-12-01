@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import http.client
 import json
 import os
 import platform
@@ -54,6 +55,8 @@ import ssl
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 import importlib.util
@@ -506,20 +509,56 @@ def _ssl_context() -> ssl.SSLContext:
     return ssl.create_default_context(cafile=certifi.where())
 
 
+# Pauses before each new try of a download, 3 minutes 40 seconds in all. GitHub's release
+# downloads have failed in CI with HTTP 618 "jwt:expired" from the signed link they redirect
+# to, and a new request a little later gets a new link.
+DOWNLOAD_PAUSES = (10, 30, 60, 120)
+DOWNLOAD_TIMEOUT = 120
+
+
+def download_worth_retrying(error: BaseException) -> bool:
+    """Whether a failed download might work on another try.
+
+    A server error, a rate limit, a timeout or a connection that dropped or was cut short
+    might. A client error such as 404, or a certificate the context refuses, will not.
+    """
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code >= 500 or error.code in (408, 429)
+    if isinstance(error, ssl.SSLCertVerificationError) or isinstance(
+            getattr(error, "reason", None), ssl.SSLCertVerificationError):
+        return False
+    return True
+
+
 def fetch_verified(url: str, dest: Path, sha256: str) -> Path:
     """Download url to dest unless a copy with the pinned digest is already there.
 
-    The digest is checked either way, so a cached file that changed is never run.
+    The digest is checked either way, so a cached file that changed is never run. A download
+    that fails, or whose digest does not match, is tried again after each of DOWNLOAD_PAUSES;
+    nothing is written until one matches.
     """
     if not (dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest() == sha256):
         print(f"==> fetching {url}", flush=True)
-        with urllib.request.urlopen(url, context=_ssl_context()) as response:  # nosec B310 - pinned https URL
-            data = response.read()
-        actual = hashlib.sha256(data).hexdigest()
-        if actual != sha256:
-            sys.exit(f"build: {url} has sha256 {actual}, expected {sha256}; refusing to use it")
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(data)
+        for pause in (*DOWNLOAD_PAUSES, None):
+            try:
+                with urllib.request.urlopen(url, context=_ssl_context(),  # nosec B310 - pinned https URL
+                                            timeout=DOWNLOAD_TIMEOUT) as response:
+                    data = response.read()
+            except (OSError, http.client.HTTPException) as error:
+                if pause is None or not download_worth_retrying(error):
+                    sys.exit(f"build: could not download {url}: {error}")
+                print(f"    download failed ({error}); trying again in {pause} s", flush=True)
+            else:
+                actual = hashlib.sha256(data).hexdigest()
+                if actual == sha256:
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(data)
+                    break
+                if pause is None:
+                    sys.exit(f"build: {url} has sha256 {actual}, expected {sha256}; refusing to use it")
+                print(f"    got {len(data):,} bytes with sha256 {actual}, expected {sha256}; "
+                      f"trying again in {pause} s", flush=True)
+            time.sleep(pause)
     dest.chmod(0o755)
     return dest
 

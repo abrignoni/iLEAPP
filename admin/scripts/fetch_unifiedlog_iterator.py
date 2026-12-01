@@ -19,6 +19,7 @@ what changed; a release should be reproducible from the version in bin/PROVENANC
 """
 import argparse
 import hashlib
+import http.client
 import io
 import os
 import pathlib
@@ -26,6 +27,8 @@ import platform
 import ssl
 import sys
 import tarfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -34,6 +37,12 @@ REPO = 'mandiant/macos-UnifiedLogs'
 BASE_URL = f'https://github.com/{REPO}/releases/download/{PINNED_VERSION}'
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+# Pauses before each new try of a download, 3 minutes 40 seconds in all. GitHub's release
+# downloads have failed in CI with HTTP 618 "jwt:expired" from the signed link they redirect
+# to, and a new request a little later gets a new link.
+DOWNLOAD_PAUSES = (10, 30, 60, 120)
+DOWNLOAD_TIMEOUT = 120
 BIN_DIR = REPO_ROOT / 'bin'
 
 # sha256 of each release archive. Every digest below was verified by downloading the
@@ -104,11 +113,48 @@ def _ssl_context():
     return ssl.create_default_context(cafile=certifi.where())
 
 
-def _download(url):
+def _worth_retrying(error):
+    """Whether a failed download might work on another try.
+
+    A server error, a rate limit, a timeout or a connection that dropped or was cut short
+    might. A client error such as 404, or a certificate the context refuses, will not.
+    """
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code >= 500 or error.code in (408, 429)
+    if isinstance(error, ssl.SSLCertVerificationError) or isinstance(
+            getattr(error, 'reason', None), ssl.SSLCertVerificationError):
+        return False
+    return True
+
+
+def _download(url, expected=None):
+    """The body at url, checked against the expected sha256 when one is given.
+
+    A download that fails, or whose digest does not match, is tried again after each of
+    DOWNLOAD_PAUSES. After the last try the run stops, and nothing has been written.
+    """
     print(f'  fetching {url}')
-    with urllib.request.urlopen(  # nosec B310 - fixed https GitHub URL
-            url, context=_ssl_context()) as response:
-        return response.read()
+    for pause in (*DOWNLOAD_PAUSES, None):
+        try:
+            with urllib.request.urlopen(  # nosec B310 - fixed https GitHub URL
+                    url, context=_ssl_context(), timeout=DOWNLOAD_TIMEOUT) as response:
+                data = response.read()
+        except (OSError, http.client.HTTPException) as error:
+            if pause is None or not _worth_retrying(error):
+                raise SystemExit(f'  could not download {url}: {error}') from error
+            print(f'  download failed ({error}); trying again in {pause} s')
+        else:
+            actual = hashlib.sha256(data).hexdigest()
+            if expected is None or _normalize_digest(actual) == expected:
+                return data
+            if pause is None:
+                raise SystemExit(f'  DIGEST MISMATCH for {url}\n'
+                                 f'    expected {expected}\n    got      {actual}\n'
+                                 f'  Nothing was written.')
+            print(f'  got {len(data):,} bytes with sha256 {actual}, expected {expected}; '
+                  f'trying again in {pause} s')
+        time.sleep(pause)
+    raise AssertionError('unreachable')
 
 
 def _expected_digest(asset, pinned):
@@ -160,12 +206,8 @@ def fetch(key):
     asset, pinned = ASSETS[key]
     print(f'{key}:')
     expected = _expected_digest(asset, pinned)
-    archive_bytes = _download(f'{BASE_URL}/{asset}')
+    archive_bytes = _download(f'{BASE_URL}/{asset}', expected)
     actual = hashlib.sha256(archive_bytes).hexdigest()
-    if _normalize_digest(actual) != expected:
-        raise SystemExit(f'  DIGEST MISMATCH for {asset}\n'
-                         f'    expected {expected}\n    got      {actual}\n'
-                         f'  Nothing was written.')
     print(f'  sha256 verified: {actual}')
     name = 'unifiedlog_iterator.exe' if key.startswith('windows') else 'unifiedlog_iterator'
     _extract(archive_bytes, asset, name)
