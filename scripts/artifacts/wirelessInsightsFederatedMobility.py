@@ -25,7 +25,7 @@ __artifacts_v2__ = {
             "with a leading zero has lost it. Radio Access Technology is stored as text of the form "
             "kCTCellMonitorRadioAccessTechnologyLTE, and held that value on every row of hill_iphone15pro_ios26. Band "
             "Info, Bandwidth and Deployment Type are reported as stored; their units and codes are not established. Seen "
-            "Count held 0, 1 or 2. Subscription ID held 0 on every row of the three images. It is kept because it is how a device with two SIMs would separate their rows. Not reported: pci (empty on "
+            "Count held 0, 1 or 2. Subscription ID held 0 on every row of the three images. It is kept because on a device with two SIMs it may separate their rows; that case was not exercised. Not reported: pci (empty on "
             "every row of the three images). Not reported from the same store: TSPrediction (the daemon's own "
             "predictions), TSAnomalyTag (integer tags derived from events), Configuration (the daemon's settings, quoted "
             "in these notes where they bear on a field), CongestionOccurrence, CongestionPrevCell, and CellMapNode and "
@@ -126,7 +126,7 @@ __artifacts_v2__ = {
             "on 3 of 4 rows of hill_iphone15pro_ios26, and as Previous Visit Location on 5 of 24 and Current Visit "
             "Location on 1 of 24 rows of wilkerson_iphone16_ios26. Time of Day is timeOfDay as stored; on "
             "every row of the three images it equalled the minute of the day of Last Seen in UTC. Subscription ID held 0 "
-            "on every row of the three images. It is kept because it is how a device with two SIMs would separate their rows."
+            "on every row of the three images. It is kept because on a device with two SIMs it may separate their rows; that case was not exercised."
         ),
         "paths": ('*/wireless/wirelessinsightsd/FederatedMobility.sqlite*',),
         "output_types": "standard",
@@ -180,7 +180,7 @@ __artifacts_v2__ = {
             "are on Visit Started and Visit Ended rows (stored in the latitude1, longitude1 and accuracy1 columns for "
             "Visit Started). A visit row holding 0, 0 is left blank with its accuracy: 57 of 94 visit rows on "
             "hill_iphone15pro_ios26 and 19 of 69 on wilkerson_iphone16_ios26. Home PLMN held 310.260 on every row of both "
-            "images; it is kept because it names the home network of each anomaly, which would separate anomalies recorded under another SIM. dexter_ios18 has no anomalies, and its event table lacks the cell, bars and coordinate columns. Not "
+            "images; it is kept to compare the home networks recorded for anomalies, and whether it distinguishes SIMs is not established. dexter_ios18 has no anomalies, and its event table lacks the cell, bars and coordinate columns. Not "
             "reported: the event's type (one value per entity on both images) and details (empty on every row of both)."
         ),
         "paths": ('*/wireless/wirelessinsightsd/FederatedMobility.sqlite*',),
@@ -224,7 +224,7 @@ __artifacts_v2__ = {
             "area's lastSeen, dayOfWeek and timeOfDay as stored. The daemon's strings include predicates selecting "
             "dayOfWeek 2 to 6 with timeOfDay 420 to 540 or 1020 to 1140, but the numbering is not established, and Area "
             "Time of Day equalled the minute of the day of Area Last Seen in UTC on no row. Subscription ID held 0 on "
-            "every row of both images. It is kept because it is how a device with two SIMs would separate their rows. Not reported: isSubway (0 on every row), psPref, mcc, mnc, the cell's and the "
+            "every row of both images. It is kept because on a device with two SIMs it may separate their rows; that case was not exercised. Not reported: isSubway (0 on every row), psPref, mcc, mnc, the cell's and the "
             "area's seenCount, the area's subscriptionID, the data stall indicators and the bottleneck score counters. "
             "dexter_ios18 has no congestion rows."
         ),
