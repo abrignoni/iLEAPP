@@ -19,8 +19,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 562 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 395 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 563 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 396 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 233 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 126 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
 | 95 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
@@ -240,6 +240,18 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | ---: | --- | --- | --- |
 | 5 | `decrypt_sqlcipher_db` | `decrypt_sqlcipher_db(encrypted_path, passphrase, output_path, page_size=DEFAULT_PAGE_SIZE, kdf_iterations=1, hmac_algorithm='sha1', kdf_algorithm='sha1', raw_key=False, apply_wal=True, plaintext_header_size=0, external_salt=None)` | Decrypt a SQLCipher database to a plaintext SQLite file. |
 
+## `scripts.webkit_helpers`
+
+`scripts/webkit_helpers.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 5 | `evidence_path` | `evidence_path(context, path)` | (no docstring) |
+| 5 | class `WebKitOwnerResolver` | `WebKitOwnerResolver(context, files)` | Resolve owners from acquired metadata without guessing a host application. |
+| | `WebKitOwnerResolver.resolve` | `resolve(self, path)` | (no docstring) |
+| 2 | `unix_timestamp` | `unix_timestamp(value)` | Return UTC for positive, finite Unix seconds; retain sentinels separately. |
+| 0 | `web_data_store` | `web_data_store(path)` | (no docstring) |
+
 ## `scripts.filetype`
 
 `scripts/filetype.py`
@@ -303,18 +315,6 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 3 | `read_dict` | `read_dict(path, key=None, aes256=False, recover=False)` | Return {key: decoded value} using the last occurrence of each key. |
 | 3 | `read_entries` | `read_entries(path, key=None, aes256=False, recover=False)` | Return every (key, raw_value_container) entry in file order. |
 | 1 | `carve_slack` | `carve_slack(path)` | Return records carved from the space past the recorded data region. |
-
-## `scripts.webkit_helpers`
-
-`scripts/webkit_helpers.py`
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 4 | `evidence_path` | `evidence_path(context, path)` | (no docstring) |
-| 4 | class `WebKitOwnerResolver` | `WebKitOwnerResolver(context, files)` | Resolve owners from acquired metadata without guessing a host application. |
-| | `WebKitOwnerResolver.resolve` | `resolve(self, path)` | (no docstring) |
-| 2 | `unix_timestamp` | `unix_timestamp(value)` | Return UTC for positive, finite Unix seconds; retain sentinels separately. |
-| 0 | `web_data_store` | `web_data_store(path)` | (no docstring) |
 
 ## `scripts.artifact_report`
 
