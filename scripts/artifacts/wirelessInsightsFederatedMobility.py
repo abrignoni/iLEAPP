@@ -10,23 +10,27 @@ __artifacts_v2__ = {
         "category": "Network & Connectivity",
         "notes": (
             "Read from FederatedMobility.sqlite under /private/var/wireless/wirelessinsightsd, a Core Data store written "
-            "by the wirelessinsightsd daemon. Apple does not document it. Entity and attribute names come from the "
-            "store's own model, WISFederatedMobility.momd/FederatedMobility.mom in WirelessInsights.framework (read from "
-            "the wilkerson_iphone16_ios26 image), and fields are reported as stored; a field's meaning beyond its name is "
-            "not established unless stated here. Times are Core Data (Cocoa) timestamps shown in UTC; read that way, none "
+            "by the wirelessinsightsd daemon. No Apple documentation of it was found. Entity and attribute names come "
+            "from the store's own model, WISFederatedMobility.momd/FederatedMobility.mom in WirelessInsights.framework "
+            "(read from the wilkerson_iphone16_ios26 image); its entity hashes equal those recorded in the "
+            "hill_iphone15pro_ios26 and wilkerson_iphone16_ios26 stores. The dexter_ios18 store was written by an older "
+            "version of the model; the entities reported from it are unchanged. Fields are reported as stored, except "
+            "that a coordinate pair of 0, 0 is left blank with its accuracy; a field's meaning beyond its name is not "
+            "established unless stated here. Times are Core Data (Cocoa) timestamps shown in UTC; read that way, none "
             "fell after the acquisition date of hill_iphone15pro_ios26 (2026-10-20) or wilkerson_iphone16_ios26 "
             "(2026-10-16). The write-ahead log changes the rows and is read: on dexter_ios18, 28 serving cells, 5 "
-            "locations of interest and 11 out-of-service areas exist only with it applied. Rows the log replaced, still "
-            "in the main file there (49, 7 and 15), are not reported. One row per ServingCell record. Last Seen is "
-            "lastSeen. MCC, MNC, TAC or LAC (tacOrLac) and Cell ID (cellID) are stored as integers, so an MNC with a "
-            "leading zero has lost it. Radio Access Technology is stored as a CoreTelephony constant name and held "
-            "kCTCellMonitorRadioAccessTechnologyLTE on every row of hill_iphone15pro_ios26. Band Info, Bandwidth and "
-            "Deployment Type are reported as stored; their units and codes are not established. Seen Count held 0, 1 or "
-            "2. Subscription ID held 0 on every row of the three images. Not reported: pci (empty on every row of the "
-            "three images). Not reported from the same store: TSPrediction (the daemon's own predictions), TSAnomalyTag "
-            "(integer tags derived from events), Configuration (the daemon's settings, quoted in these notes where they "
-            "bear on a field), CongestionOccurrence, CongestionPrevCell, and CellMapNode and CellMapEdge (no rows on the "
-            "three images). persistent.db and the metric logs in the same folder are not read."
+            "locations of interest and 11 out-of-service areas exist only with it applied. Rows present only in the main "
+            "file there (49, 7 and 15), which the log removes, are not reported. One row per ServingCell record. Last "
+            "Seen is lastSeen. MCC, MNC, TAC or LAC (tacOrLac) and Cell ID (cellID) are stored as integers, so an MNC "
+            "with a leading zero has lost it. Radio Access Technology is stored as text of the form "
+            "kCTCellMonitorRadioAccessTechnologyLTE, and held that value on every row of hill_iphone15pro_ios26. Band "
+            "Info, Bandwidth and Deployment Type are reported as stored; their units and codes are not established. Seen "
+            "Count held 0, 1 or 2. Subscription ID held 0 on every row of the three images. Not reported: pci (empty on "
+            "every row of the three images). Not reported from the same store: TSPrediction (the daemon's own "
+            "predictions), TSAnomalyTag (integer tags derived from events), Configuration (the daemon's settings, quoted "
+            "in these notes where they bear on a field), CongestionOccurrence, CongestionPrevCell, and CellMapNode and "
+            "CellMapEdge (empty on hill_iphone15pro_ios26 and wilkerson_iphone16_ios26, absent from dexter_ios18). "
+            "persistent.db and the metric logs in the same folder are not read."
         ),
         "paths": ('*/wireless/wirelessinsightsd/FederatedMobility.sqlite*',),
         "output_types": "standard",
@@ -48,17 +52,20 @@ __artifacts_v2__ = {
         "category": "Network & Connectivity",
         "notes": (
             "Read from FederatedMobility.sqlite under /private/var/wireless/wirelessinsightsd, a Core Data store written "
-            "by the wirelessinsightsd daemon. Apple does not document it. Entity and attribute names come from the "
-            "store's own model, WISFederatedMobility.momd/FederatedMobility.mom in WirelessInsights.framework (read from "
-            "the wilkerson_iphone16_ios26 image), and fields are reported as stored; a field's meaning beyond its name is "
-            "not established unless stated here. Times are Core Data (Cocoa) timestamps shown in UTC; read that way, none "
+            "by the wirelessinsightsd daemon. No Apple documentation of it was found. Entity and attribute names come "
+            "from the store's own model, WISFederatedMobility.momd/FederatedMobility.mom in WirelessInsights.framework "
+            "(read from the wilkerson_iphone16_ios26 image); its entity hashes equal those recorded in the "
+            "hill_iphone15pro_ios26 and wilkerson_iphone16_ios26 stores. The dexter_ios18 store was written by an older "
+            "version of the model; the entities reported from it are unchanged. Fields are reported as stored, except "
+            "that a coordinate pair of 0, 0 is left blank with its accuracy; a field's meaning beyond its name is not "
+            "established unless stated here. Times are Core Data (Cocoa) timestamps shown in UTC; read that way, none "
             "fell after the acquisition date of hill_iphone15pro_ios26 (2026-10-20) or wilkerson_iphone16_ios26 "
             "(2026-10-16). The write-ahead log changes the rows and is read: on dexter_ios18, 28 serving cells, 5 "
-            "locations of interest and 11 out-of-service areas exist only with it applied. Rows the log replaced, still "
-            "in the main file there (49, 7 and 15), are not reported. One row per LocationOfInterest record: lastSeen, "
-            "latitude, longitude and accuracy as stored. The unit of Accuracy is not established, nor is what makes a "
-            "location one of interest. The daemon's strings include a log line saying it resets this database when "
-            "CoreRoutine reports that significant locations were deleted. One row each on hill_iphone15pro_ios26 and "
+            "locations of interest and 11 out-of-service areas exist only with it applied. Rows present only in the main "
+            "file there (49, 7 and 15), which the log removes, are not reported. One row per LocationOfInterest record: "
+            "lastSeen, latitude, longitude and accuracy as stored. The unit of Accuracy is not established, nor is what "
+            "makes a location one of interest. The daemon's strings include a log line saying it resets this database "
+            "when CoreRoutine reports that significant locations were deleted. One row each on hill_iphone15pro_ios26 and "
             "wilkerson_iphone16_ios26 held latitude 0, longitude 0 and accuracy 0; Latitude, Longitude and Accuracy are "
             "left blank on those rows. On wilkerson_iphone16_ios26 these rows reach back to 2026-07-08, while its other "
             "tables start on 2026-09-23. Cellular Insights - Out of Service Areas shows the locations linked to each "
@@ -76,8 +83,8 @@ __artifacts_v2__ = {
     "wisOutOfServiceAreas": {
         "name": "Cellular Insights - Out of Service Areas",
         "description": "Out-of-service areas recorded by wirelessinsightsd in FederatedMobility.sqlite: each area's "
-                       "last seen time, its stored durations, entry and exit coordinates, the cells linked before "
-                       "and after it, and the locations of interest linked to it",
+                       "last seen time, its stored durations, entry and exit coordinates, the cells linked as "
+                       "previous and next, and the locations of interest linked to it",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-01",
         "last_update_date": "2026-12-01",
@@ -85,15 +92,18 @@ __artifacts_v2__ = {
         "category": "Network & Connectivity",
         "notes": (
             "Read from FederatedMobility.sqlite under /private/var/wireless/wirelessinsightsd, a Core Data store written "
-            "by the wirelessinsightsd daemon. Apple does not document it. Entity and attribute names come from the "
-            "store's own model, WISFederatedMobility.momd/FederatedMobility.mom in WirelessInsights.framework (read from "
-            "the wilkerson_iphone16_ios26 image), and fields are reported as stored; a field's meaning beyond its name is "
-            "not established unless stated here. Times are Core Data (Cocoa) timestamps shown in UTC; read that way, none "
+            "by the wirelessinsightsd daemon. No Apple documentation of it was found. Entity and attribute names come "
+            "from the store's own model, WISFederatedMobility.momd/FederatedMobility.mom in WirelessInsights.framework "
+            "(read from the wilkerson_iphone16_ios26 image); its entity hashes equal those recorded in the "
+            "hill_iphone15pro_ios26 and wilkerson_iphone16_ios26 stores. The dexter_ios18 store was written by an older "
+            "version of the model; the entities reported from it are unchanged. Fields are reported as stored, except "
+            "that a coordinate pair of 0, 0 is left blank with its accuracy; a field's meaning beyond its name is not "
+            "established unless stated here. Times are Core Data (Cocoa) timestamps shown in UTC; read that way, none "
             "fell after the acquisition date of hill_iphone15pro_ios26 (2026-10-20) or wilkerson_iphone16_ios26 "
             "(2026-10-16). The write-ahead log changes the rows and is read: on dexter_ios18, 28 serving cells, 5 "
-            "locations of interest and 11 out-of-service areas exist only with it applied. Rows the log replaced, still "
-            "in the main file there (49, 7 and 15), are not reported. One row per OutOfServiceArea. Last Seen is "
-            "lastSeen. Each area links to OutOfServiceDuration records, each holding a timestamp and a value named "
+            "locations of interest and 11 out-of-service areas exist only with it applied. Rows present only in the main "
+            "file there (49, 7 and 15), which the log removes, are not reported. One row per OutOfServiceArea. Last Seen "
+            "is lastSeen. Each area links to OutOfServiceDuration records, each holding a timestamp and a value named "
             "seconds. Occurrences lists them all, newest first, and Duration at Last Seen is the one whose timestamp "
             "equals Last Seen. On the three images every area had one duration record, its timestamp equal to Last Seen, "
             "and Seen Count held 1 on every row. Whether a timestamp marks the start or the end of the outage is not "
@@ -101,19 +111,22 @@ __artifacts_v2__ = {
             "duration was 10 (wilkerson_iphone16_ios26), 11 (dexter_ios18) and 62 (hill_iphone15pro_ios26), which fits "
             "seconds. An area with several duration records stores its coordinates, cells, visits and Time of Day once, "
             "and which occurrence they describe is not established; that case was not exercised on the corpora in "
-            "sample_data. Entry and exit coordinates and accuracies are reported as stored. Entry Latitude, Entry "
-            "Longitude and Entry Accuracy were identical to Exit Latitude, Exit Longitude and Exit Accuracy on 23 of 36 "
-            "rows (dexter_ios18), on all 4 rows of hill_iphone15pro_ios26 and on 21 of 24 (wilkerson_iphone16_ios26). "
-            "Previous Cells "
-            "and Next Cells are the ServingCell records linked through the prevCells and nextCells relationships, written "
-            "here as MCC.MNC.TAC or LAC.Cell ID, one per line; no area had more than 3 previous cells, and the settings "
-            "include FMOOSPrevCellsInDatabase = 3. Previous, Current and Next Visit Location are the latitude and "
-            "longitude of the LocationOfInterest records linked through prevVisit, curVisit and nextVisit. A location is "
-            "blank when no record is linked or the linked record holds 0, 0: Current Visit Location had no link on 21 of "
-            "36 rows of dexter_ios18 and 9 of 24 of wilkerson_iphone16_ios26, and Previous Visit Location was linked to a "
-            "0, 0 record on all 4 rows of hill_iphone15pro_ios26. Time of Day is timeOfDay as stored; on every row of the "
-            "three images it equalled the minute of the day of Last Seen in UTC. Subscription ID held 0 on every row of "
-            "the three images."
+            "sample_data. Entry and exit coordinates and accuracies are reported as stored, except that a pair of 0, 0 is "
+            "left blank with its accuracy; no row on the three images held one. Entry Latitude, Entry Longitude and Entry "
+            "Accuracy were identical to Exit Latitude, Exit Longitude and Exit Accuracy on 23 of 36 rows (dexter_ios18), "
+            "on all 4 rows of hill_iphone15pro_ios26 and on 21 of 24 (wilkerson_iphone16_ios26). Previous Cells and Next "
+            "Cells are the ServingCell records linked through the prevCells and nextCells relationships, written here as "
+            "MCC.MNC.TAC or LAC.Cell ID, one per line. The model marks prevCells as ordered, and Previous Cells follows "
+            "the stored order. No area had more than 3 previous cells, and the settings include FMOOSPrevCellsInDatabase "
+            "= 3. Previous, Current and Next Visit Location are the latitude and longitude of the LocationOfInterest "
+            "records linked through prevVisit, curVisit and nextVisit. A location is blank when no record is linked or "
+            "the linked record holds 0, 0. Current Visit Location had no link on 21 of 36 rows of dexter_ios18 and 9 of "
+            "24 of wilkerson_iphone16_ios26. Previous Visit Location had no value on any of the 4 rows of "
+            "hill_iphone15pro_ios26, each linked to a 0, 0 record. A 0, 0 record was also linked as Next Visit Location "
+            "on 3 of 4 rows of hill_iphone15pro_ios26, and as Previous Visit Location on 5 of 24 and Current Visit "
+            "Location on 1 of 24 rows of wilkerson_iphone16_ios26. Time of Day is timeOfDay as stored; on "
+            "every row of the three images it equalled the minute of the day of Last Seen in UTC. Subscription ID held 0 "
+            "on every row of the three images."
         ),
         "paths": ('*/wireless/wirelessinsightsd/FederatedMobility.sqlite*',),
         "output_types": "standard",
@@ -126,9 +139,9 @@ __artifacts_v2__ = {
     },
     "wisAnomalyEvents": {
         "name": "Cellular Insights - Anomaly Events",
-        "description": "Cellular anomalies recorded by wirelessinsightsd in FederatedMobility.sqlite and the events "
-                       "kept before each: cell changes, signal bar changes, and visit starts and ends with "
-                       "coordinates",
+        "description": "Events linked to the cellular anomalies recorded by wirelessinsightsd in "
+                       "FederatedMobility.sqlite, with each event's anomaly: cell changes, signal bar changes, and "
+                       "visit starts and ends with coordinates",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-01",
         "last_update_date": "2026-12-01",
@@ -136,36 +149,45 @@ __artifacts_v2__ = {
         "category": "Network & Connectivity",
         "notes": (
             "Read from FederatedMobility.sqlite under /private/var/wireless/wirelessinsightsd, a Core Data store written "
-            "by the wirelessinsightsd daemon. Apple does not document it. Entity and attribute names come from the "
-            "store's own model, WISFederatedMobility.momd/FederatedMobility.mom in WirelessInsights.framework (read from "
-            "the wilkerson_iphone16_ios26 image), and fields are reported as stored; a field's meaning beyond its name is "
-            "not established unless stated here. Times are Core Data (Cocoa) timestamps shown in UTC; read that way, none "
+            "by the wirelessinsightsd daemon. No Apple documentation of it was found. Entity and attribute names come "
+            "from the store's own model, WISFederatedMobility.momd/FederatedMobility.mom in WirelessInsights.framework "
+            "(read from the wilkerson_iphone16_ios26 image); its entity hashes equal those recorded in the "
+            "hill_iphone15pro_ios26 and wilkerson_iphone16_ios26 stores. The dexter_ios18 store was written by an older "
+            "version of the model; the entities reported from it are unchanged. Fields are reported as stored, except "
+            "that a coordinate pair of 0, 0 is left blank with its accuracy; a field's meaning beyond its name is not "
+            "established unless stated here. Times are Core Data (Cocoa) timestamps shown in UTC; read that way, none "
             "fell after the acquisition date of hill_iphone15pro_ios26 (2026-10-20) or wilkerson_iphone16_ios26 "
             "(2026-10-16). The write-ahead log changes the rows and is read: on dexter_ios18, 28 serving cells, 5 "
-            "locations of interest and 11 out-of-service areas exist only with it applied. Rows the log replaced, still "
-            "in the main file there (49, 7 and 15), are not reported. One row per TSEvent, with the TSAnomaly it belongs "
-            "to (eventOf). Event is the row's entity, read from the store's entity table: TSEventCellChanged, "
-            "TSEventSignalStrengthChanged, TSEventVisitStarted or TSEventVisitEnded. An event has no stored time of its "
-            "own, so each row carries Anomaly Start (startTime) and Seconds Before Anomaly (timeUntilAnomaly as stored). "
-            "Those values ran from 0 to 1799 and the store's settings include FMTSWindowSizeInDatabaseSeconds = 1800; no "
-            "event time is computed here. Anomaly Duration is duration: the shortest was 5 on both images and the "
-            "settings include FMTSAnomalyStoringMinDurationSeconds = 5, which fits seconds. Anomaly Type is stored as 1, "
-            "2 or 3. The daemon has classes named FMTSAnomalyOutOfService, FMTSAnomalyLowSignalStrength and "
-            "FMTSAnomalyCongestion, but which number is which is not established. From Cell and To Cell (fromCellGCI and "
-            "toCellGCI) are stored as four numbers joined with dots. Of these values, 1,082 of 9,906 on "
-            "wilkerson_iphone16_ios26 and 70 of 5,346 on hill_iphone15pro_ios26 equal a ServingCell record's MCC, MNC, "
-            "TAC or LAC and Cell ID joined in that order; the others name cells with no ServingCell record. From Bars and "
+            "locations of interest and 11 out-of-service areas exist only with it applied. Rows present only in the main "
+            "file there (49, 7 and 15), which the log removes, are not reported. One row per TSEvent, with the TSAnomaly "
+            "it belongs to (eventOf); an anomaly with no events gets one row with the event columns blank (1 of 195 "
+            "anomalies on hill_iphone15pro_ios26, none on wilkerson_iphone16_ios26). Event is the row's entity, read from "
+            "the store's entity table (TSEventCellChanged, TSEventSignalStrengthChanged, TSEventVisitStarted or "
+            "TSEventVisitEnded) and shown without the TSEvent prefix: Cell Changed, Signal Strength Changed, Visit "
+            "Started or Visit Ended. An event has no stored time of its own, so each row carries Anomaly Start "
+            "(startTime) and Seconds Before Anomaly (timeUntilAnomaly as stored). Those values ran from 0 to 1799 and the "
+            "store's settings include FMTSWindowSizeInDatabaseSeconds = 1800, which fits seconds; no event time is "
+            "computed here, and the artifact writes no KML, because a point there would carry the anomaly's start time. "
+            "Anomaly Duration is duration: the shortest was 5 on both images and the settings include "
+            "FMTSAnomalyStoringMinDurationSeconds = 5, which fits seconds. Anomaly Type is stored as 1, 2 or 3. The "
+            "daemon has classes named FMTSAnomalyOutOfService, FMTSAnomalyLowSignalStrength and FMTSAnomalyCongestion, "
+            "but which number is which is not established. From Cell and To Cell (fromCellGCI and toCellGCI) are stored "
+            "as four numbers joined with dots. Of these values, 1,082 of 9,906 on wilkerson_iphone16_ios26 and 70 of "
+            "5,346 on hill_iphone15pro_ios26 (75 of 938 and 10 of 361 distinct identifiers) equal a ServingCell record's "
+            "MCC, MNC, TAC or LAC and Cell ID joined in that order; the others match no ServingCell record. From Bars and "
             "To Bars are fromBars and toBars, 0 to 5, on Signal Strength Changed rows. Latitude, Longitude and Accuracy "
             "are on Visit Started and Visit Ended rows (stored in the latitude1, longitude1 and accuracy1 columns for "
-            "Visit Started). Home PLMN held 310.260 on every row of both images. dexter_ios18 has no anomalies, and its "
-            "event table lacks the cell, bars and coordinate columns."
+            "Visit Started). A visit row holding 0, 0 is left blank with its accuracy: 57 of 94 visit rows on "
+            "hill_iphone15pro_ios26 and 19 of 69 on wilkerson_iphone16_ios26. Home PLMN held 310.260 on every row of both "
+            "images. dexter_ios18 has no anomalies, and its event table lacks the cell, bars and coordinate columns. Not "
+            "reported: the event's type (one value per entity on both images) and details (empty on every row of both)."
         ),
         "paths": ('*/wireless/wirelessinsightsd/FederatedMobility.sqlite*',),
-        "output_types": "all",
+        "output_types": "standard",
         "artifact_icon": "activity",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | 0 rows",
-            "hill_iphone15pro_ios26": "iOS 26.3.1 | 8251 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 8252 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 8324 rows",
         },
     },
@@ -181,25 +203,29 @@ __artifacts_v2__ = {
         "category": "Network & Connectivity",
         "notes": (
             "Read from FederatedMobility.sqlite under /private/var/wireless/wirelessinsightsd, a Core Data store written "
-            "by the wirelessinsightsd daemon. Apple does not document it. Entity and attribute names come from the "
-            "store's own model, WISFederatedMobility.momd/FederatedMobility.mom in WirelessInsights.framework (read from "
-            "the wilkerson_iphone16_ios26 image), and fields are reported as stored; a field's meaning beyond its name is "
-            "not established unless stated here. Times are Core Data (Cocoa) timestamps shown in UTC; read that way, none "
+            "by the wirelessinsightsd daemon. No Apple documentation of it was found. Entity and attribute names come "
+            "from the store's own model, WISFederatedMobility.momd/FederatedMobility.mom in WirelessInsights.framework "
+            "(read from the wilkerson_iphone16_ios26 image); its entity hashes equal those recorded in the "
+            "hill_iphone15pro_ios26 and wilkerson_iphone16_ios26 stores. The dexter_ios18 store was written by an older "
+            "version of the model; the entities reported from it are unchanged. Fields are reported as stored, except "
+            "that a coordinate pair of 0, 0 is left blank with its accuracy; a field's meaning beyond its name is not "
+            "established unless stated here. Times are Core Data (Cocoa) timestamps shown in UTC; read that way, none "
             "fell after the acquisition date of hill_iphone15pro_ios26 (2026-10-20) or wilkerson_iphone16_ios26 "
             "(2026-10-16). The write-ahead log changes the rows and is read: on dexter_ios18, 28 serving cells, 5 "
-            "locations of interest and 11 out-of-service areas exist only with it applied. Rows the log replaced, still "
-            "in the main file there (49, 7 and 15), are not reported. One row per CongestionCell, with the CongestionArea "
-            "it belongs to. Role in Area is Bad Cell when the cell is linked through badCellOf and Good Cell when linked "
-            "through goodCellOf, named after those relationships; what makes a cell good or bad is not established. Cell "
-            "is gci as stored, four numbers joined with dots; 9 of 153 on wilkerson_iphone16_ios26 and 0 of 50 on "
-            "hill_iphone15pro_ios26 equal a ServingCell record read as in Cellular Insights - Anomaly Events. Radio "
-            "Access Technology and RAT Type are as stored. RSRP, RSRQ, SINR, QoE Score and QoE Duration are as stored; "
-            "their units are not established. Area Last Seen, Area Day of Week and Area Time of Day are the area's "
-            "lastSeen, dayOfWeek and timeOfDay as stored. The daemon's strings include predicates selecting dayOfWeek 2 "
-            "to 6 with timeOfDay 420 to 540 or 1020 to 1140, but the numbering is not established, and Area Time of Day "
-            "equalled the minute of the day of Area Last Seen in UTC on no row. Subscription ID held 0 on every row of "
-            "both images. Not reported: isSubway (0 on every row), psPref, the data stall indicators and the bottleneck "
-            "score counters. dexter_ios18 has no congestion rows."
+            "locations of interest and 11 out-of-service areas exist only with it applied. Rows present only in the main "
+            "file there (49, 7 and 15), which the log removes, are not reported. One row per CongestionCell, with the "
+            "CongestionArea it belongs to. Role in Area is Bad Cell when the cell is linked through badCellOf and Good "
+            "Cell when linked through goodCellOf, named after those relationships; what makes a cell good or bad is not "
+            "established. Cell is gci as stored, four numbers joined with dots; 9 of 153 on wilkerson_iphone16_ios26 and "
+            "0 of 50 on hill_iphone15pro_ios26 equal a ServingCell record read as in Cellular Insights - Anomaly Events. "
+            "Radio Access Technology and RAT Type are as stored. RSRP, RSRQ, SINR, QoE Score and QoE Duration are as "
+            "stored; their units are not established. Area Last Seen, Area Day of Week and Area Time of Day are the "
+            "area's lastSeen, dayOfWeek and timeOfDay as stored. The daemon's strings include predicates selecting "
+            "dayOfWeek 2 to 6 with timeOfDay 420 to 540 or 1020 to 1140, but the numbering is not established, and Area "
+            "Time of Day equalled the minute of the day of Area Last Seen in UTC on no row. Subscription ID held 0 on "
+            "every row of both images. Not reported: isSubway (0 on every row), psPref, mcc, mnc, the cell's and the "
+            "area's seenCount, the area's subscriptionID, the data stall indicators and the bottleneck score counters. "
+            "dexter_ios18 has no congestion rows."
         ),
         "paths": ('*/wireless/wirelessinsightsd/FederatedMobility.sqlite*',),
         "output_types": "standard",
@@ -368,10 +394,13 @@ def wisOutOfServiceAreas(context):
             if area_ent is not None and cell_ent is not None:
                 for rel, of in (('PREVCELLS', 'PREVCELLOF'), ('NEXTCELLS', 'NEXTCELLOF')):
                     table = f'Z_{area_ent}{rel}'
-                    if not _columns(db, table):
+                    table_cols = _columns(db, table)
+                    if not table_cols:
                         continue
+                    order_key = f'Z_FOK_{cell_ent}{rel}'
+                    order = f'1, {order_key}, 2' if order_key in table_cols else '1, 2'
                     for area_pk, cell_pk in _rows(
-                            db, f'SELECT Z_{area_ent}{of}, Z_{cell_ent}{rel} FROM {table} ORDER BY 1, 2', path):
+                            db, f'SELECT Z_{area_ent}{of}, Z_{cell_ent}{rel} FROM {table} ORDER BY {order}', path):
                         linked[rel].setdefault(area_pk, []).append(cells.get(cell_pk, ''))
             durations = {}
             if {'ZDURATIONOF', 'ZSECONDS', 'ZTIMESTAMP'} <= _columns(db, 'ZOUTOFSERVICEDURATION'):
@@ -433,11 +462,11 @@ def wisAnomalyEvents(context):
                            COALESCE({_col(ev, 'ZLATITUDE')}, {_col(ev, 'ZLATITUDE1')}),
                            COALESCE({_col(ev, 'ZLONGITUDE')}, {_col(ev, 'ZLONGITUDE1')}),
                            COALESCE({_col(ev, 'ZACCURACY')}, {_col(ev, 'ZACCURACY1')})
-                    FROM ZTSEVENT e JOIN ZTSANOMALY a ON a.Z_PK = e.ZEVENTOF
+                    FROM ZTSANOMALY a LEFT JOIN ZTSEVENT e ON e.ZEVENTOF = a.Z_PK
                     ORDER BY a.ZSTARTTIME, a.Z_PK, e.ZTIMEUNTILANOMALY DESC, e.Z_PK''', path):
                 (start, a_type, duration, plmn, ent, until, from_gci, to_gci, from_bars, to_bars,
                  lat, lon, acc) = row
-                ent_name = names.get(ent, '')
+                ent_name = names.get(ent, '') if ent is not None else ''
                 lat, lon = _location(lat, lon)
                 data_list.append((
                     _utc(start), a_type, duration, plmn, EVENT_NAMES.get(ent_name, ent_name), until,
