@@ -334,6 +334,21 @@ user or the person installing or operating it.
 The same policy covers the other LEAPPs:
 [leapps.org/releases#code-signing-policy](https://leapps.org/releases#code-signing-policy).
 
+## Citing iLEAPP
+
+iLEAPP is free to use under the MIT licence, and that stays the same. If iLEAPP helped your
+research, a training course, a published paper or a product, please mention it. This is a
+request. The licence does not require it. Many people in the DFIR community wrote its
+artifacts, and a mention is how they see their work being used.
+
+The "Cite this repository" button on the right of the GitHub page gives the citation in APA
+and BibTeX, built from `CITATION.cff`. A plain line works too:
+
+> Brignoni, A. and the iLEAPP contributors. iLEAPP: iOS Logs, Events, And Plists Parser. https://github.com/abrignoni/iLEAPP
+
+Nothing here asks for more in a case report than your lab already records about the tools it
+used: the name and the version.
+
 ## Licence
 
 iLEAPP's code is under the MIT licence (`LICENSE`). To show HEIC images the packaged programs on
