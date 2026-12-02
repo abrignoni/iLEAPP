@@ -46,9 +46,11 @@ from scripts.ilapfuncs import artifact_processor, get_plist_file_content, logfun
 def _preferences(context):
     for file_found in context.get_files_found():
         path = Path(file_found)
-        if path.parts[-8:-4] != ('mobile', 'Containers', 'Data', 'Application'):
-            continue
         source = context.get_relative_path(str(path))
+        # Single-file input keeps only the matched plist's basename. When a
+        # container path is available, exclude nested copies of the preferences.
+        if source != path.name and path.parts[-8:-4] != ('mobile', 'Containers', 'Data', 'Application'):
+            continue
         prefs = get_plist_file_content(str(path))
         if not isinstance(prefs, dict):
             logfunc(f"Expected a Jami preferences dictionary in {source}")
