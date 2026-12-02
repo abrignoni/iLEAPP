@@ -1214,32 +1214,27 @@ __artifacts_v2__ = {
     },
     "logarchive_carplay_session": {
         "name": "logarchive CarPlay session",
-        "description": "Unified log entries recording the CarPlay connection sequence: "
-                       "the airplayd USB DirectLink notice that marks a wired session, "
-                       "CarKit session authentication and activation states, CarPlayApp "
-                       "vehicle identifier entries, and the wifid CarPlay session vehicle "
-                       "record carrying the reported model and manufacturer",
-        "author": "@AlexisBrignoni",
+        "description": "CarPlay session entries from the unified log, including wired USB DirectLink notices, "
+                       "CarKit authentication and activation states, vehicle identifiers, wifid vehicle "
+                       "model and manufacturer records, and accessory disconnect messages with their connection ID",
+        "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-08-02",
-        "last_update_date": "2026-08-02",
+        "last_update_date": "2026-12-02",
         "requirements": "logarchive module must be executed first",
         "category": "Unified Logs",
-        "notes": "NOT YET VALIDATED IN-HOUSE. 'CarPlay Connection Event' is a term this module's "
-                 "general filter already carried; it is not in the cited research, no source for it "
-                 "is cited here and what an entry holding it records is not established. Every "
-                 "other pattern here comes from Tim Korver's "
+        "sample_data": {"dexter_ios18": "iOS 18.3.2 | 275 rows; 3 with a connection ID"},
+        "notes": "On iOS 18.3.2, three ExternalAccessory disconnect messages from CarPlay held the "
+                 "same decimal connectionID in the second recorded by CARAnalyticsPreviousSessionEnd. "
+                 "Connection ID identifies the accessory connection. A blank means the message did "
+                 "not supply a readable ID in that format. 'CarPlay Connection Event' is a legacy "
+                 "filter whose meaning is unconfirmed. The other session markers come from Tim Korver's "
                  "CarPlay handshake research "
                  "(https://thesisfriday.com/thesis-friday-20-project-stark-forensic-reconstruction-of-the-carplay-handshake/), "
-                 "which documents the sequence on iOS 26.6 (build 23G71, iPhone 14) after "
-                 "an earlier iOS 18 revision. None of it has been observed in our own test "
-                 "images, because none of them contain a CarPlay session. Sweeping the full "
-                 "marker set across complete iOS 17.1 and 18.7 extractions on 2026-08-02 "
-                 "returned zero for every pattern here, as did an earlier DirectLink and "
-                 "vehicle identifier sweep of an iOS 16.5 extraction; matches on "
-                 "'com.apple.carkit' and 'CarPlayApp' in those images are subsystem and "
-                 "process mentions in unrelated entries, not session markers. Treat output "
-                 "as unconfirmed until seen on a device known to have used CarPlay. Caveats "
-                 "from the source: the vehicle identifier is "
+                 "which documents the sequence on iOS 26.6 (build 23G71, iPhone 14) after an earlier "
+                 "iOS 18 revision. The iOS 18.3.2 logs also contained USB DirectLink, session authentication, "
+                 "wifid session vehicle and CarPlay Connection Event entries. A sweep of full iOS 17.1 and "
+                 "18.7 extractions returned zero for those markers. An earlier iOS 16.5 sweep returned zero for DirectLink and vehicle "
+                 "identifier entries. The vehicle identifier is "
                  "assigned by the device rather than read from the car, so it needs the "
                  "surrounding session to attribute it to a vehicle; the CarKit session "
                  "entries appear roughly a thousand times per session and carry their "
@@ -3160,9 +3155,9 @@ def logarchive_artifacts(context):
         -- CarPlay research calls the most consistent connect marker, and whose
         -- 'VBUS) Present: 0' form is the reliable detach signal
         OR event_message LIKE '%USB Power (VBUS) Present%'
-        -- logarchive_carplay_session. Documented-only, from the cited CarPlay
-        -- handshake research; not observed in any of our validation images, none
-        -- of which contain a CarPlay session. See the artifact notes.
+        -- logarchive_carplay_session: accessory messages and handshake markers
+        OR ((process_image_path = 'CarPlay' OR process_image_path LIKE '%/CarPlay')
+            AND event_message LIKE '[#ExternalAccessory] % connectionID %')
         OR event_message LIKE '%Found USB DirectLink%'
         OR event_message LIKE '%session isAuthenticated%'
         OR event_message LIKE '%vehicle ID%'
@@ -4277,10 +4272,16 @@ def logarchive_power_events(context):
 def logarchive_airdrop(context):
     return _artifacts_table_records(context, _AIRDROP_WHERE)
 
+
+_CARPLAY_DISCONNECT_ID = re.compile(
+    r'\[#ExternalAccessory\] (?:removing accessory .* with'
+    r'|-\[EAAccessoryManager _externalAccessoryDisconnected:\]:'
+    r'|On: \S+ Accessory Disconnected\. UUID \S+) connectionID ([0-9]+)(?=\s|$)')
+
+
 @artifact_processor
 def logarchive_carplay_session(context):
-    # Documented-only patterns; see the artifact notes for sourcing and caveats.
-    return _artifacts_table_records(context, '''
+    headers, records, source_path = _artifacts_table_records(context, '''
         event_message LIKE '%Found USB DirectLink%'
         OR event_message LIKE '%session isAuthenticated%'
         OR event_message LIKE '%vehicle ID%'
@@ -4288,7 +4289,21 @@ def logarchive_carplay_session(context):
         OR event_message LIKE '%WiFiDeviceManagerSetCarPlaySessionState%'
         OR event_message LIKE '%CarPlay session vehicle inform%'
         OR event_message LIKE '%CarPlay Connection Event%'
+        OR ((process_image_path = 'CarPlay' OR process_image_path GLOB '*/CarPlay')
+            AND (event_message LIKE '[#ExternalAccessory] removing accessory % with connectionID %'
+                 OR event_message LIKE '[#ExternalAccessory] -[EAAccessoryManager _externalAccessoryDisconnected:]: connectionID %'
+                 OR event_message LIKE '[#ExternalAccessory] On: % Accessory Disconnected.% connectionID %'))
     ''')
+    data_list = []
+    for row in records:
+        message = row[6] or ''
+        connection_id = ''
+        if (row[2] or '').rsplit('/', 1)[-1] == 'CarPlay':
+            match = _CARPLAY_DISCONNECT_ID.match(message)
+            if match:
+                connection_id = match.group(1)
+        data_list.append((row[0], connection_id, *row[1:]))
+    return (headers[0], 'Connection ID', *headers[1:]), data_list, source_path
 
 
 @artifact_processor
