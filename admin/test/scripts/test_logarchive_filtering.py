@@ -4,7 +4,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
@@ -153,6 +153,35 @@ class FilteringTests(unittest.TestCase):
         self.assertTrue(self.readers[-1].closed)
         artifact = lavafuncs.lava_data['artifacts']['Unified Logs'][0]
         self.assertEqual(artifact['record_count'], 25037)
+
+    def test_carplay_disconnect_ids_and_existing_session_markers(self):
+        prefix = '[#ExternalAccessory] '
+        removed = prefix + 'removing accessory device with connectionID '
+        event = prefix + '-[EAAccessoryManager _externalAccessoryDisconnected:]: connectionID '
+        detail = prefix + 'On: 1 Accessory Disconnected. UUID example connectionID '
+        lines = [
+            ('CarPlay', removed + '0012'),
+            ('/Applications/CarPlay.app/CarPlay', event + '0012'),
+            ('CarPlay', detail + '0012 createdByCoreAccessories 1.'),
+            ('CarPlay', removed + '<private>'),
+            ('CarPlay', removed + '12AB'),
+            ('CarPlay', prefix + 'removing accessory connectionID 99 with connectionID 0012'),
+            ('carkitd', 'session isAuthenticated 1'),
+            ('AnotherApp', event + '123'),
+            ('CarPlay', prefix + 'unrelated callback connectionID 123'),
+        ]
+        for i, (process, message) in enumerate(lines, 1):
+            self.db.execute('INSERT INTO logarchive VALUES(?,?,?,?,?,?,?,?)',
+                            (1700000000, i, process, 12, '', '', message, ''))
+        self.db.commit()
+        lavafuncs.initialize_lava(self.tmp.name, self.tmp.name, 'fs')
+        self.run_artifact()
+        context = Mock()
+        context.get_files_found.return_value = [self.path]
+        headers, rows, _ = logarchive.logarchive_carplay_session.__wrapped__(context)
+        self.assertEqual(headers[1], 'Connection ID')
+        self.assertCountEqual([(r[2], r[1]) for r in rows], [
+            (1, '0012'), (2, '0012'), (3, '0012'), (4, ''), (5, ''), (6, '0012'), (7, '')])
 
     def test_failure_discards_already_written_collection_rows(self):
         for index in range(10001):
