@@ -7,6 +7,9 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-01",
         "category": "Messaging",
         "notes": "Each entry in REGISTERED_NAMES_KEY links a local account ID to a name. "
+                 "NameService.swift saves the name under the response's account ID on success "
+                 "(https://github.com/savoirfairelinux/jami-client-ios/blob/405bb370baf24a07f6e571cfe2542046ccc8851b/"
+                 "Ring/Ring/Services/NameService.swift#L240-L246). "
                  "The mapping alone gives no time of registration or account selection. "
                  "Source identified in the Cellebrite CTF 2026 walkthrough, Wilkerson question 16.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Preferences/com.savoirfairelinux.ring.plist',),
@@ -27,9 +30,14 @@ __artifacts_v2__ = {
         "notes": "A plist with one of the two preferences produces a row with the other field blank. "
                  "A plist with neither preference produces no row. Both sample images held values "
                  "matching the defaults in jami-client-ios commit 405bb370. When there are no accounts, "
-                 "AppDelegate.swift sets each missing preference to its default. A stored value alone "
+                 "AppDelegate.swift sets each missing preference to its default "
+                 "(https://github.com/savoirfairelinux/jami-client-ios/blob/405bb370baf24a07f6e571cfe2542046ccc8851b/"
+                 "Ring/Ring/AppDelegate.swift#L272-L287). A stored value alone "
                  "cannot establish that a user chose it. ConversationViewController.swift multiplies "
-                 "the saved minutes by 60 when starting a duration-limited share. Evidence of an actual "
+                 "the saved minutes by 60 when starting a duration-limited share "
+                 "(https://github.com/savoirfairelinux/jami-client-ios/blob/405bb370baf24a07f6e571cfe2542046ccc8851b/"
+                 "Ring/Ring/Features/Conversations/Conversation/ConversationViewController.swift#L516-L523). "
+                 "Evidence of an actual "
                  "sharing session must come from another source. See also the Cellebrite CTF 2026 "
                  "walkthrough, Wilkerson question 16.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Preferences/com.savoirfairelinux.ring.plist',),
