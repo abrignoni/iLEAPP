@@ -81,7 +81,7 @@ class TestPhotosSharedRawValues(unittest.TestCase):
                          {'$classname': 'NSPersonNameComponents', '$classes': ['NSPersonNameComponents', 'NSObject']},
                          {'$classname': 'NSPersonNameComponentsPrivate',
                           '$classes': ['NSPersonNameComponentsPrivate', 'NSObject']}],
-        }, fmt=plistlib.FMT_BINARY)
+        }, fmt=plistlib.PlistFormat.FMT_BINARY)
         rows = self.run_fixture(library, 'Ph031iCloudSPLwithParticipantswithNADPhDaPsql', [
             ('ZSHARE', {'Z_PK': 1, 'ZSCOPETYPE': 4}),
             ('ZSHAREPARTICIPANT', {'ZSHARE': 1, 'Z_PK': 11, 'ZNAMECOMPONENTS': blob}),
