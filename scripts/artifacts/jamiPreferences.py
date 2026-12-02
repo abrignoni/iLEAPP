@@ -19,15 +19,19 @@ __artifacts_v2__ = {
     },
     "jamiLocationSharingPreferences": {
         "name": "Jami - Location Sharing Preferences",
-        "description": "The saved duration limit and duration in minutes for Jami location sharing.",
+        "description": "The saved location-sharing limit flag and duration in minutes.",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-12-01",
         "last_update_date": "2026-12-01",
         "category": "Messaging",
-        "notes": "The app stores these preferences for its container. A missing key is blank. "
-                 "Both tested plists recorded Limit Enabled as Yes and Duration (Minutes) as 15. "
-                 "An actual sharing session requires separate evidence. The units were confirmed "
-                 "with the image creator in the Cellebrite CTF 2026 walkthrough, Wilkerson question 16.",
+        "notes": "A plist with one of the two preferences produces a row with the other field blank. "
+                 "A plist with neither preference produces no row. Both sample images held values "
+                 "matching the defaults in jami-client-ios commit 405bb370. When there are no accounts, "
+                 "AppDelegate.swift sets each missing preference to its default. A stored value alone "
+                 "cannot establish that a user chose it. ConversationViewController.swift multiplies "
+                 "the saved minutes by 60 when starting a duration-limited share. Evidence of an actual "
+                 "sharing session must come from another source. See also the Cellebrite CTF 2026 "
+                 "walkthrough, Wilkerson question 16.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Preferences/com.savoirfairelinux.ring.plist',),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "map-pin",
