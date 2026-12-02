@@ -8,13 +8,14 @@ __artifacts_v2__ = {
 "the two registered iOS 26 images hold no ZSHARE record, so that path has returned "
 "no rows on real data, and the entity labels (55, 56, 63, 64) were written for "
 "earlier versions, so an iOS 26 value is shown as stored after 'Unknown-New-Value!'. "
+"Reads participant given and family names from ZSHAREPARTICIPANT.ZNAMECOMPONENTS. "
 "Parses iCloud SPL and Participant "
 "information records only no asset data being parsed. "
 "https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/",
-'author': 'Scott Koenig, @AlexisBrignoni, Claude',
+'author': 'Scott Koenig, Claude, @AlexisBrignoni, Codex',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-11-20',
-'version': '6.0',
+'last_update_date': '2026-12-02',
+'version': '6.1',
 'date': '2026-05-27',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
@@ -44,8 +45,18 @@ __artifacts_v2__ = {
 
 import os
 from packaging import version
-from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS
+from scripts.ilapfuncs import artifact_processor, get_file_path, get_plist_content, get_sqlite_db_records, null_absent_columns, logfunc, iOS
 from scripts.artifacts.Ph126iOS26REFforAssetAnalysis import renumber_photos_entities
+
+def _participant_names(blob):
+    decoded = get_plist_content(blob) if isinstance(blob, bytes) else None
+    components = decoded.get('NS.nameComponentsPrivate') if isinstance(decoded, dict) else None
+    if not isinstance(components, dict):
+        return '', ''
+    given = components.get('NS.givenName')
+    family = components.get('NS.familyName')
+    return given if isinstance(given, str) else '', family if isinstance(family, str) else ''
+
 
 @artifact_processor
 def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
@@ -151,7 +162,8 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
             WHEN 63 THEN '63-SPL-Active-Participant-63'
             WHEN 64 THEN '64-CMM-iCloud-Link-64'
             ELSE 'Unknown-New-Value!: ' || zShare.Z_ENT || ''
-        END AS 'zShare-zENT'
+        END AS 'zShare-zENT',
+        zSharePartic.ZNAMECOMPONENTS
         FROM ZSHARE zShare
             LEFT JOIN ZSHAREPARTICIPANT zSharePartic ON zSharePartic.ZSHARE = zShare.Z_PK
         WHERE zShare.ZSCOPETYPE IN (4, 5)
@@ -160,9 +172,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
 
         db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
         for row in db_records:
-            data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
-            row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
-            row[19], row[20], row[21], row[22], row[23], row[24], row[25]))
+            data_list.append((*row[:-1], *_participant_names(row[-1])))
 
         data_headers = (('zShare-Creation Date-0', 'datetime'),
         ('zShare-Start Date-1', 'datetime'),
@@ -192,7 +202,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
         'zShare-zENT-25')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
-        return data_headers, data_list, source_path
+        return data_headers + ('Participant Given Name', 'Participant Family Name'), data_list, source_path
 
     elif (version.parse(iosversion) >= version.parse("16")) & (version.parse(iosversion) < version.parse("17.6")):
         source_path = get_file_path(files_found,"Photos.sqlite")
@@ -331,7 +341,8 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
             WHEN 63 THEN '63-SPL-Active-Participant-63'
             WHEN 64 THEN '64-CMM-iCloud-Link-64'
             ELSE 'Unknown-New-Value!: ' || zShare.Z_ENT || ''
-        END AS 'zShare-zENT'
+        END AS 'zShare-zENT',
+        zSharePartic.ZNAMECOMPONENTS
         FROM ZSHARE zShare
             LEFT JOIN ZSHAREPARTICIPANT zSharePartic ON zSharePartic.ZSHARE = zShare.Z_PK
         WHERE zShare.ZSCOPETYPE IN (4, 5)
@@ -340,11 +351,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
 
         db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
         for row in db_records:
-            data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
-            row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
-            row[19], row[20], row[21], row[22], row[23], row[24], row[25], row[26], row[27],
-            row[28], row[29], row[30], row[31], row[32], row[33], row[34], row[35], row[36],
-            row[37], row[38], row[39], row[40], row[41], row[42], row[43]))
+            data_list.append((*row[:-1], *_participant_names(row[-1])))
 
         data_headers = (('zShare-Creation Date-0', 'datetime'),
         ('zShare-Start Date-1', 'datetime'),
@@ -392,7 +399,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
         'zShare-zENT-43')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
-        return data_headers, data_list, source_path
+        return data_headers + ('Participant Given Name', 'Participant Family Name'), data_list, source_path
 
     elif (version.parse(iosversion) >= version.parse("17.6")) & (version.parse(iosversion) < version.parse("18")):
         source_path = get_file_path(files_found,"Photos.sqlite")
@@ -531,7 +538,8 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
             WHEN 63 THEN '63-SPL-Active-Participant-63'
             WHEN 64 THEN '64-CMM-iCloud-Link-64'
             ELSE 'Unknown-New-Value!: ' || zShare.Z_ENT || ''
-        END AS 'zShare-zENT'
+        END AS 'zShare-zENT',
+        zSharePartic.ZNAMECOMPONENTS
         FROM ZSHARE zShare
             LEFT JOIN ZSHAREPARTICIPANT zSharePartic ON zSharePartic.ZSHARE = zShare.Z_PK
         WHERE zShare.ZSCOPETYPE IN (4, 5)
@@ -540,11 +548,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
 
         db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
         for row in db_records:
-            data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
-            row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
-            row[19], row[20], row[21], row[22], row[23], row[24], row[25], row[26], row[27],
-            row[28], row[29], row[30], row[31], row[32], row[33], row[34], row[35], row[36],
-            row[37], row[38], row[39], row[40], row[41], row[42], row[43]))
+            data_list.append((*row[:-1], *_participant_names(row[-1])))
 
         data_headers = (('zShare-Creation Date-0', 'datetime'),
         ('zShare-Start Date-1', 'datetime'),
@@ -592,7 +596,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
         'zShare-zENT-43')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
-        return data_headers, data_list, source_path
+        return data_headers + ('Participant Given Name', 'Participant Family Name'), data_list, source_path
 
     elif (version.parse(iosversion) >= version.parse("18")) & (version.parse(iosversion) < version.parse("28")):
         source_path = get_file_path(files_found,"Photos.sqlite")
@@ -731,7 +735,8 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
             WHEN 63 THEN '63-SPL-Active-Participant-63'
             WHEN 64 THEN '64-CMM-iCloud-Link-64'
             ELSE 'Unknown-New-Value!: ' || zShare.Z_ENT || ''
-        END AS 'zShare-zENT'
+        END AS 'zShare-zENT',
+        zSharePartic.ZNAMECOMPONENTS
         FROM ZSHARE zShare
             LEFT JOIN ZSHAREPARTICIPANT zSharePartic ON zSharePartic.ZSHARE = zShare.Z_PK
         WHERE zShare.ZSCOPETYPE IN (4, 5)
@@ -744,11 +749,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
 
         db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, renumber_photos_entities(source_path, query, iosversion)))
         for row in db_records:
-            data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
-            row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
-            row[19], row[20], row[21], row[22], row[23], row[24], row[25], row[26], row[27],
-            row[28], row[29], row[30], row[31], row[32], row[33], row[34], row[35], row[36],
-            row[37], row[38], row[39], row[40], row[41], row[42], row[43]))
+            data_list.append((*row[:-1], *_participant_names(row[-1])))
 
         data_headers = (('zShare-Creation Date-0', 'datetime'),
         ('zShare-Start Date-1', 'datetime'),
@@ -799,5 +800,5 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
                                  else header for header in data_headers)
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
-        return data_headers, data_list, source_path
+        return data_headers + ('Participant Given Name', 'Participant Family Name'), data_list, source_path
 
