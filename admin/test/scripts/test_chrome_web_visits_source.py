@@ -67,7 +67,8 @@ class WebVisitsSourceTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
             path, db = make_history(root, False)
-            transitions = [6 | CHAIN_END, 42 | CHAIN_END, 1 | UNNAMED_BIT]
+            server_redirect_6 = (6 | 0x80000000) - (1 << 32)  # stored signed, as Chromium binds it
+            transitions = [6 | CHAIN_END, 42 | CHAIN_END, 1 | UNNAMED_BIT, server_redirect_6]
             for visit_id, transition in enumerate(transitions, 1):
                 db.execute('insert into visits values(?, 1, ?, 0, ?, 0)',
                            (visit_id, 13344473600000000 + visit_id * 1000000, transition))
@@ -78,8 +79,10 @@ class WebVisitsSourceTest(unittest.TestCase):
                                             'Qualifier(s)', 'Visit Source'])
             rows = sorted(rows, key=lambda r: r[0])
             self.assertEqual([r[4] for r in rows], transitions)
-            self.assertEqual([r[5] for r in rows], ['AUTO_TOPLEVEL', None, 'TYPED'])
-            self.assertEqual([r[6] for r in rows], ['CHAIN_END', 'CHAIN_END', ''])
+            self.assertLess(rows[3][4], 0)
+            self.assertEqual([r[5] for r in rows], ['AUTO_TOPLEVEL', None, 'TYPED', 'AUTO_TOPLEVEL'])
+            self.assertEqual([r[6] for r in rows], ['CHAIN_END', 'CHAIN_END', '',
+                                                    'SERVER_REDIRECT, IS_REDIRECT_MASK'])
             self.assertTrue(all(r[7] == '' for r in rows))
 
 
