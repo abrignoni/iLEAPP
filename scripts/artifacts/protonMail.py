@@ -1,14 +1,17 @@
 __artifacts_v2__ = {
     "protonMail": {
         "name": "Proton Mail - Decrypted Emails",
-        "description": "Proton Mail emails and attachments, decrypted when the device keychain is "
-                       "supplied in scripts/keychain/",
-        "author": "@abrignoni",
+        "description": "Proton Mail emails and attachments, decrypted with the device keychain "
+                       "(passed with --keychain, found in the extraction, or placed in scripts/keychain/)",
+        "author": "@abrignoni, @G33KF, Claude",
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-08-21",
-        "requirements": "pgpy, pycryptodome, ccl_bplist; a keychain plist placed in scripts/keychain/",
+        "last_update_date": "2026-11-30",
+        "requirements": "pgpy, pycryptodome, ccl_bplist; a decrypted keychain",
         "category": "Email",
-        "notes": "Decryption requires the device keychain plist in scripts/keychain/; without one the "
+        "notes": "Decryption requires a decrypted device keychain: the one passed with --keychain or "
+                 "found in the extraction (scripts/ios_keychain.py), else a plist placed in "
+                 "scripts/keychain/; its Proton Mail entries are the NoneProtection main key and "
+                 "authKeychainStoreKeyProtectedWithMainKey. Without a keychain holding them the "
                  "artifact reports no rows regardless of the data present. No registered test "
                  "image came with a decrypted keychain, so the decryption path is code present and "
                  "was not exercised on them. Columns absent from a store's schema generation "
@@ -50,6 +53,7 @@ import ccl_bplist
 import pgpy
 from Crypto.Cipher import AES
 
+from scripts.ios_keychain import active_keychain_path, find_keychain_secrets
 from scripts.ilapfuncs import (artifact_processor, get_sqlite_db_records,
                                check_in_embedded_media, convert_cocoa_core_data_ts_to_utc, logfunc,
                                null_absent_columns)
@@ -76,24 +80,32 @@ def _build_keychain_values(plist):
     return values
 
 
+def _keychain_values():
+    """account -> secret of the Proton Mail keychain entries: from the keychain passed with --keychain or found in
+    the extraction, else from a plist placed in scripts/keychain/; empty when neither has them."""
+    path = active_keychain_path()
+    if path:
+        values = {}
+        for account in (b'NoneProtection', b'authKeychainStoreKeyProtectedWithMainKey'):
+            found = find_keychain_secrets(path, account=account.decode(), service='protonmail')
+            if found:
+                values[account] = found[0]
+        if values:
+            return values
+    keychain_dir = Path(__file__).parents[1].joinpath('keychain')
+    for name in sorted(os.listdir(keychain_dir)) if keychain_dir.is_dir() else []:
+        if name.endswith('plist'):
+            with open(keychain_dir.joinpath(name), 'rb') as f:
+                return _build_keychain_values(plistlib.load(f))
+    return {}
+
+
 @artifact_processor
 def protonMail(context):
     data_headers = (('Timestamp', 'datetime'), 'Sender', 'To Recipients', 'Reply To', 'Title',
                     'Body', 'Mime', 'Is encrypted?', 'File Size', ('Attachment', 'media'),
                     'Decrypted Attachment Filename', 'Type')
     data_list = []
-
-    keychain_dir = Path(__file__).parents[1].joinpath('keychain')
-    if not keychain_dir.exists() or len(os.listdir(keychain_dir)) <= 1:
-        logfunc("No keychain provided")
-        return data_headers, data_list, ''
-    keychain_plist_path = ''
-    for name in os.listdir(keychain_dir):
-        if name.endswith('plist'):
-            keychain_plist_path = keychain_dir.joinpath(name)
-    if not keychain_plist_path:
-        logfunc("No keychain plist found in scripts/keychain/")
-        return data_headers, data_list, ''
 
     plist_name = db_name = ''
     files = []
@@ -109,12 +121,12 @@ def protonMail(context):
         return data_headers, data_list, '\n'.join(
             context.get_relative_path(p) for p in (plist_name, db_name) if p)
 
-    with open(keychain_plist_path, 'rb') as f:
-        keychain_values = _build_keychain_values(plistlib.load(f))
+    keychain_values = _keychain_values()
     try:
         main_key = keychain_values[b'NoneProtection']
     except KeyError:
-        logfunc("No Protonmail data in the key chain")
+        logfunc("No Proton Mail entries in a keychain (none passed with --keychain, found in the extraction "
+                "or placed in scripts/keychain/)")
         return data_headers, data_list, context.get_relative_path(db_name)
 
     def decrypt_with_main_key(encrypted):
