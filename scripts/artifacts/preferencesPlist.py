@@ -2,14 +2,19 @@ __artifacts_v2__ = {
     "preferencesPlist": {
         "name": "Preferences PList",
         "description": "Extract Device information",
-        "author": "@AlexisBrignoni",
+        "author": "@AlexisBrignoni, @G33KF, Claude",
         "creation_date": "2023-09-29",
-        "last_update_date": "2026-07-13",
-        "version": "0.2",
+        "last_update_date": "2026-11-27",
+        "version": "0.3",
         "date": "2023-09-30",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "",
+        "notes": "Model is the top-level key of that name; Local Host Name, Device/Computer Name and Host "
+                 "Name are System/Network/HostNames/LocalHostName, System/System/ComputerName and "
+                 "System/System/HostName. A key the plist does not hold gives no row (the run log names it) "
+                 "instead of failing the artifact; a missing key is not evidence that the device had no such "
+                 "name. Seen on a private sample, where the plist held "
+                 "neither Model nor System/Network.",
         "paths": ('*preferences/SystemConfiguration/preferences.plist', ),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "settings",
@@ -35,7 +40,22 @@ __artifacts_v2__ = {
 
 
 import plistlib
-from scripts.ilapfuncs import artifact_processor, device_info
+from scripts.ilapfuncs import artifact_processor, device_info, logfunc
+
+# Where each row of the System dictionary is read from
+_SYSTEM_ROWS = (('Local Host Name', ('Network', 'HostNames', 'LocalHostName')),
+                ('Device/Computer Name', ('System', 'ComputerName')),
+                ('Host Name', ('System', 'HostName')))
+
+
+def _at(value, keys):
+    """The value under the nested keys, or None when a level is missing or is not a dictionary."""
+    for key in keys:
+        if not isinstance(value, dict) or key not in value:
+            return None
+        value = value[key]
+    return value
+
 
 @artifact_processor
 def preferencesPlist(context):
@@ -47,19 +67,16 @@ def preferencesPlist(context):
             if key == ("Model"):
                 data_list.append((key, val))
                 device_info("Device Information", "Model", val, source_path)
-            
+
             if key == "System":
-                localhostname = val['Network']['HostNames']['LocalHostName']
-                data_list.append(('Local Host Name', localhostname ))
-                device_info("Device Information", "Local Host Name", localhostname, source_path)
-                
-                computername = val['System']['ComputerName']
-                data_list.append(('Device/Computer Name', computername))
-                device_info("Device Information", "Device/Computer Name", computername, source_path)
-                
-                hostname = val['System']['HostName']
-                data_list.append(('Host Name', hostname ))
-                device_info("Device Information", "Host Name", hostname, source_path)
+                # A key the plist lacks gives no row, instead of a KeyError that loses the other rows
+                for label, keys in _SYSTEM_ROWS:
+                    value = _at(val, keys)
+                    if value is None:
+                        logfunc(f'preferences.plist holds no System/{"/".join(keys)}: no {label} row')
+                        continue
+                    data_list.append((label, value))
+                    device_info("Device Information", label, value, source_path)
 
     data_headers = ('Property','Property Value' )
     return data_headers, data_list, source_path
