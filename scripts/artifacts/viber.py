@@ -58,12 +58,17 @@ __artifacts_v2__ = {
         'description': "Parses contacts db and reports ZRECENT call rows whose ZCALLLOGMESSAGE "
                        "and ZRECENTSLINE are both NULL; why those values are NULL is not "
                        "established. No registered corpus in sample_data produced a row.",
-        'author': 'Evangelos Dragonas (@theAtropos4n6)',
+        'author': 'Evangelos Dragonas (@theAtropos4n6), @G33KF, Claude',
         'creation_date': '2022-03-09',
-        'last_update_date': '2026-07-31',
+        'last_update_date': '2026-11-27',
         'requirements': '',
         'category': 'Messaging',
-        'notes': '',
+        'notes': 'Caller of a row whose Call Type contains Outgoing is the _myUserName and '
+                 '_myPhoneNumber values of the Data table of the same file, joined with a comma, '
+                 'and blank on each side where the table or the key is absent; on another row it is '
+                 'ZRECENTSLINE as stored, which the query selects as NULL. A ZCALLTYPE that is NULL '
+                 'or not text is reported as stored and is not read as Outgoing. Checked on '
+                 'synthetic databases only, since no registered corpus produced a row.',
         'paths': ('**/com.viber/database/Contacts.data*',),
         'output_types': "standard",
         'artifact_icon': 'phone-call',
@@ -314,9 +319,11 @@ def viber_call_remnants(context):
 
     for record in db_records:
         timestamp = convert_cocoa_core_data_ts_to_utc(record[0])
-        if 'Outgoing' in record[2]:
-            record[1] = f"{my_user_name}, {my_phone_number}"
-        data_list.append((timestamp, record[1], record[2], record[3]))
+        # record is a sqlite3.Row, which cannot be assigned to, and ZCALLTYPE can be NULL
+        caller = record[1]
+        if isinstance(record[2], str) and 'Outgoing' in record[2]:
+            caller = f"{my_user_name}, {my_phone_number}"
+        data_list.append((timestamp, caller, record[2], record[3]))
 
     return data_headers, data_list, data_source
 
