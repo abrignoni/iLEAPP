@@ -1,16 +1,17 @@
 __artifacts_v2__ = {
     "appGrouplisting": {
-        "name": "Bundle ID by AppGroup & PluginKit IDs",
+        "name": "Bundle ID by Container",
         "description": "Identifier (MCMMetadataIdentifier) recorded in each container's metadata "
-                       "plist under Shared/AppGroup and Data/PluginKitPlugin, with the container "
+                       "plist under Shared/AppGroup, Data/PluginKitPlugin, Data/Application and "
+                       "Bundle/Application, with the container "
                        "directory name and the folder that holds it. Each file is named "
                        ".com.apple.mobile_container_manager.metadata.plist. When an AppGroup "
                        "container has no readable metadata plist but holds "
                        "Library/Preferences/group.<id>.plist, the identifier is that file name "
                        "without the .plist extension.",
-        "author": "@AlexisBrignoni, Claude",
+        "author": "@AlexisBrignoni, @G33KF, Claude",
         "creation_date": "2020-09-22",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-03",
         "requirements": "none",
         "category": "Installed Apps",
         "notes": "For rows whose Identifier Source is Container metadata plist, the Bundle ID column "
@@ -27,12 +28,22 @@ __artifacts_v2__ = {
                  "plist: on a copy of one of those extractions with all 166 AppGroup metadata plists "
                  "removed, 49 of the 166 were listed. An AppGroup container with neither file is not "
                  "listed, and neither is a PluginKitPlugin container without its metadata plist "
-                 "(source-read, not seen missing in either extraction). This artifact does not "
-                 "report which app owns a container.",
+                 "(source-read, not seen missing in either extraction). For AppGroup and "
+                 "PluginKitPlugin rows this artifact does not report which app owns a container. "
+                 "Data/Application rows are app data containers and Bundle/Application rows app "
+                 "bundle containers: Bundle ID is the identifier of the app the container was "
+                 "made for, Type is Application for both and Path tells them apart "
+                 "(mobile/Containers/Data/Application or containers/Bundle/Application). A row maps a "
+                 "container folder to the identifier recorded for it; it does not say when the app was "
+                 "installed or used, and a container without the plist is not listed. On "
+                 "iphone11_ios17 all 263 Data/Application and 90 Bundle/Application metadata plists "
+                 "were read, each with an identifier.",
         "paths": (
             '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist', 
             '*/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist',
-            '*/Containers/Shared/AppGroup/*/Library/Preferences/group.*.plist'),
+            '*/Containers/Shared/AppGroup/*/Library/Preferences/group.*.plist',
+            '*/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
+            '*/containers/Bundle/Application/*/.com.apple.mobile_container_manager.metadata.plist'),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "package",
         "sample_data": {
@@ -41,7 +52,7 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | 829 rows",
             "fsfull002_ios17": "iOS 17.1 | 780 rows",
             "hc_ios18_7": "iOS 18.7.8 | 1085 rows",
-            "iphone11_ios17": "iOS 17.3 | 950 rows",
+            "iphone11_ios17": "iOS 17.3 | 1303 rows",
             "iphone12_ios18": "iOS 18.7 | 1066 rows",
             "iphone14plus_ios18": "iOS 18.0 | 901 rows",
             "otto_ios17": "iOS 17.5.1 | 892 rows",
