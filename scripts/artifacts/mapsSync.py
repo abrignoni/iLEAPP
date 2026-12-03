@@ -4,9 +4,9 @@ __artifacts_v2__ = {
         "description": "Apple Maps MapsSync history rows, with each row's entity named from the store's own "
                        "Z_PRIMARYKEY table, the stored Z_ENT value, and the query text embedded in the row's "
                        "stored placeRequest payloads.",
-        "author": '@AlexisBrignoni, @nwish, Codex, Claude',
+        "author": '@AlexisBrignoni, @nwish, Codex, Claude, @G33KF',
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-11-16",
+        "last_update_date": "2026-12-03",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "Journey/Map Item addresses are decoded from protobuf BLOBs. Query courtesy of "
@@ -43,7 +43,22 @@ __artifacts_v2__ = {
                  "schema has the column, so the iOS 14 to 17 "
                  "stores tested, which have no ZLATITUDE1, still have their BLOBs decoded. "
                  "MapsSync_0.0.1_deviceLocalCache.db is not read here. On the 22 stores tested its "
-                 "ZHISTORYITEM table has the same columns as the main store and held no rows.",
+                 "ZHISTORYITEM table has the same columns as the main store and held no rows. "
+                 "Journey Waypoints is the number of waypoints the route request (ZROUTEREQUESTSTORAGE) "
+                 "holds, the repeated field 1 of the request, in stored order; it is empty when the row has no "
+                 "request or its bytes are not a protobuf message, and such rows are counted in the log. "
+                 "Journey From is the position the first waypoint stores in its field 3 (1 = latitude, "
+                 "2 = longitude, doubles, as stored and not range-checked) and Journey To the last "
+                 "waypoint's, filled only when the request holds two waypoints or more; a waypoint storing no "
+                 "position there leaves its columns empty, and waypoints between the first and the last get no "
+                 "columns. Journey Destination "
+                 "Address is read from the second waypoint, as before. The layout is not published by Apple "
+                 "and was read from the data: on iphone11_ios17, 26 of the 48 rows held a route request, each "
+                 "with 2 waypoints, every waypoint stored a position at field 3, and the 8 waypoints that also "
+                 "stored one at field 9.1 held the same position there; the journey columns were not checked on "
+                 "the other sample_data images. A route request is not evidence that the route "
+                 "was travelled, which of its positions the device was at is not established, and a line drawn "
+                 "between them is not the way travelled.",
         "paths": ('*/MapsSync_0.0.1*',),
         "output_types": "all",
         "artifact_icon": "map-pin",
@@ -353,6 +368,34 @@ def _build_query(file_found):
     '''
 
 
+# The route request's waypoints (1) and a waypoint's position (3: latitude 1 and longitude 2, doubles)
+_ROUTE_REQUEST_TYPEDEF = {
+    '1': {'type': 'message', 'name': '', 'message_typedef': {
+        '3': {'type': 'message', 'name': '', 'message_typedef': {
+            '1': {'type': 'double', 'name': ''},
+            '2': {'type': 'double', 'name': ''}}}}}}
+
+
+def _journey_columns(blob):
+    """Journey Waypoints, From latitude and longitude, To latitude and longitude for one row, as stored; all
+    None when the row has no route request or it does not decode."""
+    if not blob:
+        return (None,) * 5
+    try:
+        message, _ = blackboxprotobuf.decode_message(bytes(blob), _ROUTE_REQUEST_TYPEDEF)
+    except _DECODE_ERRORS:
+        return (None,) * 5
+    waypoints = message.get('1', [])
+    waypoints = [w for w in (waypoints if isinstance(waypoints, list) else [waypoints]) if isinstance(w, dict)]
+
+    def position(waypoint):
+        place = waypoint.get('3')
+        return (place.get('1'), place.get('2')) if isinstance(place, dict) else (None, None)
+
+    ends = (*position(waypoints[0]), *position(waypoints[-1])) if len(waypoints) >= 2 else (None,) * 4
+    return (len(waypoints), *ends)
+
+
 def _entity_names(cursor):
     """{Z_ENT: Z_NAME} from this store's own Z_PRIMARYKEY table; {} when it has none.
 
@@ -371,7 +414,8 @@ def mapsSync(context):
         'Z_ENT (As Stored)',
         'Location Search', 'Location Display', 'Query (Sent)', 'Query (Raw)',
         'Latitude', 'Longitude', 'Latitude1', 'Longitude1',
-        'Journey Destination Address', 'Map Item Storage BLOB Address')
+        'Journey Waypoints', 'Journey From Latitude', 'Journey From Longitude', 'Journey To Latitude',
+        'Journey To Longitude', 'Journey Destination Address', 'Map Item Storage BLOB Address')
     data_list = []
     sources = []
 
@@ -393,11 +437,16 @@ def mapsSync(context):
             continue
         db.close()
 
+        unreadable = 0
         for row in all_rows:
+            journey = _journey_columns(row[10])
+            unreadable += bool(row[10]) and journey[0] is None
             query_sent, query_raw = _place_request_queries(row[10], row[11])
             data_list.append((row[0], row[1], row[2], entities.get(row[12], ''), row[12], row[4], row[5],
                               query_sent, query_raw, row[6], row[7], row[8], row[9],
-                              _parse_journey_blob(row[10]), _parse_mapitem_blob(row[11])))
+                              *journey, _parse_journey_blob(row[10]), _parse_mapitem_blob(row[11])))
+        if unreadable:
+            logfunc(f'MapsSync: {unreadable} route request(s) not read as protobuf; their journey columns are empty')
 
         if all_rows:
             sources.append(context.get_relative_path(file_found))
