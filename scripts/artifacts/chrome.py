@@ -53,16 +53,53 @@ __artifacts_v2__ = {
     "chromeWebVisits": {
         "name": "Chromium - Web Visits",
         "description": "Parses web visits from Chromium Based Browsers",
-        "author": "@stark4n6",
+        "author": "@stark4n6, @AlexisBrignoni, Claude",
         "creation_date": "2024-11-10",
-        "last_update_date": "2026-10-26",
+        "last_update_date": "2026-12-03",
         "requirements": "none",
         "category": "Browsers",
-        "notes": "Transition Type and Qualifier(s) are decoded from visits.transition with the names in "
-                 "Chromium's page_transition_types.h. Value 6 is shown as START_PAGE; the header names it "
-                 "PAGE_TRANSITION_AUTO_TOPLEVEL. IS_REDIRECT_MASK is shown when either redirect bit is set. "
-                 "Reference: Chromium, 'ui/base/page_transition_types.h', "
-                 "https://github.com/chromium/chromium/blob/23246e7a66e250e1221b9488c0ff3a44d83af097/ui/base/page_transition_types.h"
+        "notes": "Transition (As Stored) is visits.transition as stored, the signed 32-bit number, so it is "
+                 "negative when the 0x80000000 bit is set. Transition Type names its low "
+                 "byte, 0 through 10, and Qualifier(s) its qualifier bits, with the names in Chromium's "
+                 "page_transition_types.h without the PAGE_TRANSITION_ prefix "
+                 "(https://github.com/chromium/chromium/blob/23246e7a66e250e1221b9488c0ff3a44d83af097/ui/base/page_transition_types.h#L30-L162). "
+                 "A low byte above 10 leaves Transition Type blank, and a set bit the list does not name "
+                 "is left out of Qualifier(s); both can be read from Transition (As Stored). Value 6 is "
+                 "shown as AUTO_TOPLEVEL, the header's name for it (line 76); releases before this change "
+                 "showed it as START_PAGE. No iOS History file in the survey described below held a visit "
+                 "with core type 6, so that name was checked only by the unit test in "
+                 "test_chrome_web_visits_source.py. IS_REDIRECT_MASK is shown when either redirect bit is set."
+                 " "
+                 "Visit Source is read from the visit_source table. At Chromium commit c1fafc37, Chromium "
+                 "writes a row there only for a visit whose source is not browsed "
+                 "(https://github.com/chromium/chromium/blob/c1fafc37342668bcbc5c3aa4bd4a1d8a3ad61cc8/components/history/core/browser/visit_database.cc#L427-L439) "
+                 "and reads a visit with no row as browsed, source 1 (https://github.com/chromium/chromium/blob/c1fafc37342668bcbc5c3aa4bd4a1d8a3ad61cc8/components/history/core/browser/visit_database.cc#L616-L617), "
+                 "so a visit with no row is shown as BROWSED (no visit_source row). A stored integer is "
+                 "shown as its name in Chromium's history_types.h without the SOURCE_ prefix, followed by "
+                 "the number (https://github.com/chromium/chromium/blob/c1fafc37342668bcbc5c3aa4bd4a1d8a3ad61cc8/components/history/core/browser/history_types.h#L50-L59); an integer not named there is shown as "
+                 "unknown (n), and any other stored value is shown in Python's text form of it, blank for a NULL; only a text value is covered by the unit test. Chromium 139.0.7258.154 named 0 to 5 "
+                 "(https://github.com/chromium/chromium/blob/9e0d6b2b47ffb17007b713429c9a302f9e43847f/components/history/core/browser/history_types.h#L49-L56) "
+                 "and 140.0.7339.0 names 6, ACTOR, and 7, OS_MIGRATION_IMPORTED, as well "
+                 "(https://github.com/chromium/chromium/blob/6f88d301153935f5ea3ad43fbbb4096ddfe25685/components/history/core/browser/history_types.h#L49-L58); "
+                 "the build that first named them was not identified. A 6 or 7 written by a build from "
+                 "before those names existed has no Chromium name. The artifact does not check which build "
+                 "wrote a row and shows ACTOR (6) or OS_MIGRATION_IMPORTED (7) either way. The names and "
+                 "the reading of a missing row as browsed are Chromium's; the sources of Edge, Brave and "
+                 "the other Chromium-based browsers were not examined. Visit Source is "
+                 "blank when a History file has no visit_source table. A direct SQLite survey found History "
+                 "files by path in 11 iOS corpus images (18 files), and every one had the table, so that "
+                 "case was exercised only by the unit test. The four iTunes backup images store files "
+                 "under hashed names and were not searched. In that survey only two images had visit_source rows, "
+                 "all SYNCED (0), which the header describes as synchronized from somewhere else: 22 of the "
+                 "52 visits on magnet_ios16 and 15 of the 326 on wilkerson_iphone16_ios26. Chromium's header "
+                 "says visits.originator_cache_guid is set only for synced visits originating from a "
+                 "different machine "
+                 "(https://github.com/chromium/chromium/blob/c1fafc37342668bcbc5c3aa4bd4a1d8a3ad61cc8/components/history/core/browser/history_types.h#L161-L164); "
+                 "on wilkerson_iphone16_ios26 it held a value on the 15 SYNCED visits and on none of the "
+                 "other 311. On magnet_ios16 it was empty on every visit, so its 22 were not checked that "
+                 "way. In the artifact runs on magnet_ios16, wilkerson_iphone16_ios26 and dexter_ios18, "
+                 "every other row showed BROWSED (no visit_source row), and Visit Source held that one "
+                 "value on all 470 rows of dexter_ios18."
                  " A database that cannot be read is logged and skipped, so the other browsers on the device "
                  "are still reported. The case this covers is a file left beside a hot rollback journal, "
                  "which a read-only connection cannot roll back (Reference: SQLite, 'Result and Error "
@@ -103,6 +140,7 @@ __artifacts_v2__ = {
             "abe_ios16": "iOS 16.5 | Google Chrome 114.5735.124 | 200 rows",
             "magnet_ios16": "iOS 16.1.1 | Google Chrome 108.5359.112 | 52 rows",
             "dexter_ios18": "iOS 18.3.2 | Google Chrome 140.7339.122 | 470 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Google Chrome 155.8059.37 | 326 rows",
             "hickman_ios15": "iOS 15.3.1 | Brave 1.50, Google Chrome 113.5672.69, Microsoft Edge 112.1722.64 | 30 rows",
         },
     },
@@ -981,6 +1019,37 @@ def get_valid_date(d1, d2):
         return d2
 
 
+# Chromium components/history/core/browser/history_types.h, enum VisitSource.
+_VISIT_SOURCES = {
+    0: 'SYNCED', 1: 'BROWSED', 2: 'EXTENSION', 3: 'FIREFOX_IMPORTED', 4: 'IE_IMPORTED',
+    5: 'SAFARI_IMPORTED', 6: 'ACTOR', 7: 'OS_MIGRATION_IMPORTED',
+}
+
+
+def _visit_source(has_table, source_row, source):
+    """Visit Source as shown: '' without the table, BROWSED for a visit with no row."""
+    if not has_table:
+        return ''
+    if source_row is None:
+        return 'BROWSED (no visit_source row)'
+    if isinstance(source, int) and not isinstance(source, bool):
+        return f"{_VISIT_SOURCES.get(source, 'unknown')} ({source})"
+    return '' if source is None else str(source)
+
+
+def _has_table(file_found, table):
+    db = open_sqlite_db_readonly(file_found)
+    if db is None:
+        return False
+    try:
+        return db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                          (table,)).fetchone() is not None
+    except sqlite3.Error:
+        return False
+    finally:
+        db.close()
+
+
 def _read_rows(file_found, browser_name, label, query):
     '''Run one query against a Chromium database and return its rows.
 
@@ -1091,7 +1160,8 @@ def chromeWebVisits(context):
 
     # all_data will be a consolidated list of all browsers with an extra column to discriminate the browser
     all_data = []
-    data_headers = ['Visit Timestamp', 'URL', 'Title', 'Duration', 'Transition Type', 'Qualifier(s)', 'From Visit URL']
+    data_headers = ['Visit Timestamp', 'URL', 'Title', 'Duration', 'Transition (As Stored)', 'Transition Type',
+                    'Qualifier(s)', 'Visit Source', 'From Visit URL']
 
     lava_data_headers = data_headers.copy()
     lava_data_headers[0] = (lava_data_headers[0], 'datetime')
@@ -1105,9 +1175,12 @@ def chromeWebVisits(context):
         if not os.path.basename(file_found) == 'History':  # skip -journal and other files
             continue
         browser_name = get_browser_name(file_found)
+        has_source = _has_table(file_found, 'visit_source')
+        source_columns = 'visit_source.id, visit_source.source' if has_source else 'NULL, NULL'
+        source_join = 'LEFT JOIN visit_source ON visit_source.id = visits.id' if has_source else ''
 
         #Web Visits
-        all_rows = _read_rows(file_found, browser_name, 'Web Visits', '''
+        all_rows = _read_rows(file_found, browser_name, 'Web Visits', f'''
         SELECT
         datetime(visits.visit_time/1000000 + (strftime('%s','1601-01-01')),'unixepoch'),
         urls.url,
@@ -1123,7 +1196,7 @@ def chromeWebVisits(context):
             WHEN 3 THEN 'AUTO_SUBFRAME'
             WHEN 4 THEN 'MANUAL_SUBFRAME'
             WHEN 5 THEN 'GENERATED'
-            WHEN 6 THEN 'START_PAGE'
+            WHEN 6 THEN 'AUTO_TOPLEVEL'
             WHEN 7 THEN 'FORM_SUBMIT'
             WHEN 8 THEN 'RELOAD'
             WHEN 9 THEN 'KEYWORD'
@@ -1141,10 +1214,13 @@ def chromeWebVisits(context):
         CASE WHEN visits.transition & 0x80000000 THEN 'SERVER_REDIRECT, ' ELSE '' END ||
         CASE WHEN visits.transition & 0xC0000000 THEN 'IS_REDIRECT_MASK, ' ELSE '' END),', ')
         AS Qualifiers,
-        Query2.url AS FromURL
+        Query2.url AS FromURL,
+        visits.transition AS RawTransition,
+        {source_columns}
         FROM visits
         LEFT JOIN urls ON visits.url = urls.id
         LEFT JOIN (SELECT urls.url,urls.title,visits.visit_time,visits.id FROM visits LEFT JOIN urls ON visits.url = urls.id) Query2 ON visits.from_visit = Query2.id
+        {source_join}
         ''')
         if all_rows is None:
             continue
@@ -1163,7 +1239,8 @@ def chromeWebVisits(context):
             data_list = []
             for row in all_rows:
                 dt = convert_ts_human_to_utc(row[0])
-                data_list.append((dt,row[1],row[2],row[3],row[4],row[5],row[6]))
+                data_list.append((dt, row[1], row[2], row[3], row[7], row[4], row[5],
+                                  _visit_source(has_source, row[8], row[9]), row[6]))
             report.write_artifact_data_table(data_headers, data_list, Context.get_relative_path(file_found))
             report.end_artifact_report()
 
