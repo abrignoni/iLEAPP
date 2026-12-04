@@ -886,6 +886,31 @@ __artifacts_v2__ = {
         "output_types": ['lava', 'tsv', 'html'],
         "artifact_icon": "trending-up",
     },
+    "chromeVisitAnnotations": {
+        "name": "Chromium - Visit Annotations",
+        "description": "One row per visit named in the content_annotations, context_annotations or clusters_and_visits tables of Chromium History databases, with the search terms, tab and window, HTTP response code, and the time Chromium kept in the visit's task ID.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-04",
+        "last_update_date": "2026-12-04",
+        "requirements": "none",
+        "category": "Browsers",
+        "notes": ("Reads three tables of each History database that carry a visit ID, content_annotations, context_annotations and clusters_and_visits (CREATE TABLE statements in visit_annotations_database.cc lines 227 to 258, https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/components/history/core/browser/visit_annotations_database.cc#L227-L258, and 1559 to 1569), and gives one row per visit ID found in any of them. Visit Time is added when the visits table still holds a row with that ID, and the URL comes from the urls table when that row's URL is still there; Visits Row Present says whether the visits row exists, and is blank when the database has no visits table. Visit Time is visits.visit_time, microseconds since 1601-01-01 UTC (visit_database.cc line 401 and sql/statement.cc lines 69 to 71, https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/sql/statement.cc#L69-L71); Chrome on iOS gives it the timestamp of the navigation entry the tab committed (history_tab_helper.mm lines 165 and 166, https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/ios/chrome/browser/history/model/history_tab_helper.mm#L165-L166). Visits Row Present held Yes on all 986 rows of the images in sample_data, so URL Source was urls on every row. A visit ID with no visits row, and the two fallbacks for its URL (clusters_and_visits.normalized_url, then content_annotations.search_normalized_url), are exercised only by the unit test in test_chrome_visit_annotations.py. No image with cleaned history was tested; an iOS History database in which history was cleared, in Chrome or by another tool, while annotation rows survived would test these branches. Task ID Time is context_annotations.task_id read as microseconds since 1601-01-01 UTC. When a navigation finishes, Chrome on iOS gives the committed entry a task ID equal to that entry's timestamp since the time origin in microseconds (ios_task_tab_helper.mm lines 62 to 64, https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/ios/chrome/browser/complex_tasks/model/ios_task_tab_helper.mm#L62-L64), and copies it into the visit's annotations only when it holds one for that entry (history_tab_helper.mm lines 145 to 157, https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/ios/chrome/browser/history/model/history_tab_helper.mm#L145-L157); otherwise the column keeps its default of -1, which is shown blank. base::Time counts microseconds from 1601 (https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/base/time/time.h#L539). Of the 863 context_annotations rows on the images in sample_data, 587 held -1. Of the 276 rows with both times, Task ID Time was never later than Visit Time, was within one second of it on 269, and was up to about 100 seconds earlier (100.03 at most) on wilkerson_iphone16_ios26. Task ID Time is also blank for a visit with no context_annotations row, as on 76 of the 468 rows of dexter_ios18. Search Terms, Alternative Title and Password State are content_annotations columns, blank for a visit with no row there; Password State is named from url_row.h (https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/components/history/core/browser/url_row.h#L240-L244). Only dexter_ios18 and wilkerson_iphone16_ios26 held content_annotations rows. Search Terms held a value on 180 of the 468 rows of dexter_ios18 and 195 of the 324 rows of wilkerson_iphone16_ios26, Alternative Title had no value on any row, and Password State held kUnknown (0) on every row that has one. Both are kept for when a store fills them: url_row.h describes alternative_title as an alternative page title for the visit and password_state as whether a password form was found on the page (lines 269 to 276), which can show that a page in the history held a password form. Foreground Duration (seconds) is total_foreground_duration and Seconds Since Last Visit to URL is duration_since_last_visit, both written in microseconds (visit_annotations_database.cc lines 361 to 365 and sql/statement.cc, https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/sql/statement.cc#L344-L360) and divided by one million here. history_types.h records -1 second for the foreground duration when it was not recorded, and -1 second for the time since the last visit when the URL had no earlier visit or the history service did not answer in time, and caps that time at 30 days (https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/components/history/core/browser/history_types.h#L1008-L1028); a negative value is shown blank. Foreground Duration (seconds) and Seconds Since Last Visit to URL had no value on any row of the images in sample_data; on wilkerson_iphone16_ios26, read directly with SQLite, all 277 context_annotations rows held -1 second in both. Page End Reason is named from page_end_reason.h (https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/components/page_load_metrics/common/page_end_reason.h#L17-L62). Page End Reason held END_NONE (0) on every row that has one; 0 is also the value history_types.h gives the field before it is set, so it does not show how a page ended. Response Code (as stored) is the HTTP status from the navigation's response headers, or 0 when it had none (history_tab_helper.mm lines 115 to 118 and 159, https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/ios/chrome/browser/history/model/history_tab_helper.mm#L115-L118); 0 is also the column's default. It held 0, 200 and 401 on the images in sample_data. Tab ID and Window ID are Chromium session IDs (history_tab_helper.mm lines 138 to 143), shown as stored, and blank when -1. Cluster ID and Cluster Interaction State come from clusters_and_visits, the state named from history_types.h lines 1086 to 1093; that table's key is the cluster and visit pair, so a visit in several clusters lists each, separated by commas, with one state per cluster in the same order. Only wilkerson_iphone16_ios26 held clusters_and_visits rows: 3 visits in one cluster, all kDefault (0); Cluster ID and Cluster Interaction State had no value on any row of the other images. Not shown: browser_type, root_task_id, parent_task_id, the context and content flags, visibility_score, floc_protected_score, the cluster score and engagement_score, categories, entities, related_searches, page_topics_model_version, has_url_keyed_image, url_for_deduping, url_for_display and page_language; normalized_url and search_normalized_url are shown only when they supply the URL. The visited_links table is not read: Chrome on iOS passes no top-level or frame URL when it adds a visit (history_tab_helper.mm lines 175 to 179, https://github.com/chromium/chromium/blob/4481a926e7a0232eef1826357fedf6ea61f945f2/ios/chrome/browser/history/model/history_tab_helper.mm#L175-L179), and the table held no rows on six of the images in sample_data and did not exist on abe_ios16, hickman_ios15 and magnet_ios16. The source cited is Chromium's, at commit 4481a926e7a0232eef1826357fedf6ea61f945f2; the sources of Brave and Edge were not examined. Microsoft Edge's History databases held rows on hickman_ios15 and iphone11_ios17. Brave's History databases (Chromium/Default) on hc_ios18_7, hickman_ios15 and iphone11_ios17 had the three tables with no rows. Browser Name is named as in Chromium - Web History, and held Chrome on every row except the Edge rows of hickman_ios15 and iphone11_ios17. Source is the History database's path in the extraction. A History database that cannot be read is logged and skipped."),
+        "paths": ('*/Chrome/*/History*', '*/Edge/*/History*', '*/app_sbrowser/Default/History*', '*/app_opera/History*',
+                  '*/Chromium/Default/History*'),
+        "output_types": "standard",
+        "artifact_icon": "globe",
+        "sample_data": {
+            "abe_ios16": "iOS 16.5 | Google Chrome 114.5735.124 | 129 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | Google Chrome 128.6613.92 | 12 rows",
+            "dexter_ios18": "iOS 18.3.2 | Google Chrome 140.7339.122 | 468 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Brave Browser & Search Engine 1.88 | 0 rows",
+            "hickman_ios15": "iOS 15.3.1 | Brave 1.50, Google Chrome 113.5672.69, Microsoft Edge 112.1722.64 | 14 rows",
+            "iphone11_ios17": "iOS 17.3 | Brave Private Web Browser, VPN 1.61.1, Google Chrome 120.6099.119, Microsoft Edge 120.2210.126 | 9 rows",
+            "magnet_ios16": "iOS 16.1.1 | Google Chrome 108.5359.112 | 25 rows",
+            "otto_ios17": "iOS 17.5.1 | Google Chrome 127.6533.107 | 5 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Google Chrome 155.8059.37 | 324 rows",
+        },
+    },
 }
 
 import os
@@ -2745,3 +2770,200 @@ def chromeNetworkActionPredictor(context):
             logfunc(f'No {browser_name} - Network Action Predictor data available')
 
     return all_data_headers, all_data, '\n'.join(report_files)
+
+
+_WINDOWS_EPOCH = datetime.datetime(1601, 1, 1, tzinfo=datetime.timezone.utc)
+
+# components/history/core/browser/url_row.h, lines 240 to 244.
+_PASSWORD_STATES = {0: 'kUnknown', 1: 'kNoPasswordField', 2: 'kHasPasswordField'}
+# components/page_load_metrics/common/page_end_reason.h, lines 17 to 62.
+_PAGE_END_REASONS = {
+    0: 'END_NONE', 1: 'END_RELOAD', 2: 'END_FORWARD_BACK', 3: 'END_CLIENT_REDIRECT',
+    4: 'END_NEW_NAVIGATION', 5: 'END_STOP', 6: 'END_CLOSE', 7: 'END_PROVISIONAL_LOAD_FAILED',
+    8: 'END_RENDER_PROCESS_GONE', 9: 'END_OTHER', 10: 'END_HIDDEN',
+    11: 'END_APP_ENTER_BACKGROUND',
+}
+# components/history/core/browser/history_types.h, lines 1086 to 1093.
+_INTERACTION_STATES = {0: 'kDefault', 1: 'kHidden', 2: 'kDone'}
+
+_CONTENT_COLUMNS = ('visit_id', 'search_terms', 'search_normalized_url', 'alternative_title',
+                    'password_state')
+_CONTEXT_COLUMNS = ('visit_id', 'task_id', 'total_foreground_duration',
+                    'duration_since_last_visit', 'page_end_reason', 'response_code', 'tab_id',
+                    'window_id')
+_CLUSTER_VISIT_COLUMNS = ('visit_id', 'cluster_id', 'normalized_url', 'interaction_state')
+
+
+def _table_columns(db, table):
+    """The column names of `table`, or an empty set when it does not exist."""
+    return {row[1] for row in db.execute(f'PRAGMA table_info("{table}")')}
+
+
+def _select_list(present, wanted):
+    """A SELECT list naming each wanted column, with NULL for any the table lacks."""
+    return ', '.join(column if column in present else f'NULL AS {column}' for column in wanted)
+
+
+def _enum_label(names, value):
+    """'NAME (n)' for a stored enum value, 'unknown (n)' when the value is not in `names`."""
+    if value is None or value == '':
+        return ''
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return str(value)
+    return f"{names.get(number, 'unknown')} ({number})"
+
+
+def _chromium_time(value):
+    """Microseconds since 1601-01-01 UTC as a datetime, '' for a missing, zero, negative or out of range value."""
+    try:
+        microseconds = int(value)
+    except (TypeError, ValueError):
+        return ''
+    if microseconds <= 0:
+        return ''
+    try:
+        return _WINDOWS_EPOCH + datetime.timedelta(microseconds=microseconds)
+    except OverflowError:
+        return ''
+
+
+def _recorded_seconds(microseconds):
+    """A TimeDelta column in seconds, blank for Chromium's -1 second 'not recorded' value.
+
+    A value that is not an integer is returned as stored.
+    """
+    if microseconds is None or microseconds == '':
+        return ''
+    try:
+        number = int(microseconds)
+    except (TypeError, ValueError):
+        return str(microseconds)
+    return '' if number < 0 else number / 1_000_000
+
+
+def _session_id(value):
+    """A SessionID as stored, blank for the -1 the table defaults to."""
+    if value is None or value == '':
+        return ''
+    try:
+        return '' if int(value) == -1 else value
+    except (TypeError, ValueError):
+        return str(value)
+
+
+def _rows_by_visit(db, table, wanted):
+    present = _table_columns(db, table)
+    if 'visit_id' not in present:
+        return {}
+    return {row[0]: row[1:] for row in
+            db.execute(f'SELECT {_select_list(present, wanted)} FROM "{table}"')}
+
+
+def _clusters_by_visit(db):
+    """Visit ID to (cluster IDs, normalized URL, interaction states); a visit can be in several."""
+    present = _table_columns(db, 'clusters_and_visits')
+    if 'visit_id' not in present:
+        return {}
+    clusters = {}
+    for visit_id, cluster_id, normalized_url, interaction in db.execute(
+            f'SELECT {_select_list(present, _CLUSTER_VISIT_COLUMNS)} FROM clusters_and_visits '
+            f'ORDER BY visit_id, cluster_id'):
+        ids, url, states = clusters.setdefault(visit_id, ([], normalized_url, []))
+        ids.append('' if cluster_id is None else str(cluster_id))
+        states.append(_enum_label(_INTERACTION_STATES, interaction))
+        if not url and normalized_url:
+            clusters[visit_id] = (ids, normalized_url, states)
+    return {visit_id: (', '.join(ids), url, ', '.join(states))
+            for visit_id, (ids, url, states) in clusters.items()}
+
+
+def read_visit_annotations(db):
+    """One row per visit ID in the three annotation tables, or None when none of them exists."""
+    if not (_table_columns(db, 'content_annotations') or _table_columns(db, 'context_annotations')
+            or _table_columns(db, 'clusters_and_visits')):
+        return None
+    content = _rows_by_visit(db, 'content_annotations', _CONTENT_COLUMNS)
+    context_rows = _rows_by_visit(db, 'context_annotations', _CONTEXT_COLUMNS)
+    clustered = _clusters_by_visit(db)
+    visit_ids = sorted(set(content) | set(context_rows) | set(clustered))
+    if not visit_ids:
+        return []
+    has_visits = bool(_table_columns(db, 'visits'))
+    visits = {}
+    if has_visits:
+        url_join = 'LEFT JOIN urls ON urls.id = visits.url' if _table_columns(db, 'urls') else ''
+        url_column = 'urls.url' if url_join else 'NULL'
+        visits = {row[0]: row[1:] for row in db.execute(
+            f'SELECT visits.id, visits.visit_time, {url_column} FROM visits {url_join}')}
+    rows = []
+    for visit_id in visit_ids:
+        search_terms, search_url, alternative_title, password_state = content.get(
+            visit_id, (None,) * 4)
+        (task_id, foreground, since_last, end_reason, response_code, tab_id,
+         window_id) = context_rows.get(visit_id, (None,) * 7)
+        cluster_ids, normalized_url, interaction = clustered.get(visit_id, (None,) * 3)
+        visit_row = visits.get(visit_id)
+        visit_time, url = visit_row if visit_row else (None, None)
+        if url:
+            url_source = 'urls'
+        elif normalized_url:
+            url, url_source = normalized_url, 'clusters_and_visits.normalized_url'
+        elif search_url:
+            url, url_source = search_url, 'content_annotations.search_normalized_url'
+        else:
+            url, url_source = '', ''
+        if has_visits:
+            present = 'Yes' if visit_row else 'No'
+        else:
+            present = ''
+        rows.append((_chromium_time(visit_time), _chromium_time(task_id), url, url_source,
+                     search_terms or '', alternative_title or '',
+                     _enum_label(_PASSWORD_STATES, password_state),
+                     _recorded_seconds(foreground), _recorded_seconds(since_last),
+                     _enum_label(_PAGE_END_REASONS, end_reason),
+                     '' if response_code is None else response_code,
+                     _session_id(tab_id), _session_id(window_id), cluster_ids or '',
+                     interaction or '', present, visit_id))
+    return rows
+
+
+def _history_store_rows(context, label, reader):
+    """Rows from every History database the paths matched, with its browser and source."""
+    data_list = []
+    sources = []
+    for file_found in context.get_files_found():
+        file_found = str(file_found)
+        if os.path.basename(file_found) != 'History':  # skip -journal and other files
+            continue
+        browser_name = get_browser_name(file_found)
+        db = open_sqlite_db_readonly(file_found)
+        if db is None:
+            continue
+        try:
+            rows = reader(db)
+        except sqlite3.Error as ex:
+            logfunc(f'{label}: could not read {context.get_relative_path(file_found)}: {ex}')
+            continue
+        finally:
+            db.close()
+        if rows is None:
+            continue
+        sources.append(file_found)
+        source = context.get_relative_path(file_found)
+        data_list.extend(row + (browser_name, source) for row in rows)
+    return data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def chromeVisitAnnotations(context):
+    data_list, sources = _history_store_rows(context, 'Chromium - Visit Annotations',
+                                             read_visit_annotations)
+    data_headers = (('Visit Time', 'datetime'), ('Task ID Time', 'datetime'), 'URL',
+                    'URL Source', 'Search Terms', 'Alternative Title', 'Password State',
+                    'Foreground Duration (seconds)', 'Seconds Since Last Visit to URL',
+                    'Page End Reason', 'Response Code (as stored)', 'Tab ID', 'Window ID',
+                    'Cluster ID', 'Cluster Interaction State', 'Visits Row Present',
+                    'Visit ID', 'Browser Name', 'Source')
+    return data_headers, data_list, sources

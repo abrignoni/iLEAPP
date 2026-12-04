@@ -118,7 +118,8 @@ from fnmatch import _compile_pattern
 
 from scripts.ilapfuncs import logfunc, sanitize_file_path
 from scripts.search_files import (FileInfo, FileSeekerBase, PEEK_SIZE, PeekedFile, TIME_SOURCE_EXFAT,
-                                  TIME_SOURCE_FAT, TIME_SOURCE_FILE_SYSTEM, normcase, staged_times)
+                                  TIME_SOURCE_FAT, TIME_SOURCE_FILE_SYSTEM, _required_literal, normcase,
+                                  staged_times)
 
 # qnxprobe reaches its acquisition reader with a bare ``import ewfprobe``,
 # falling back to a sys.path insert of its own directory when that fails.
@@ -1750,6 +1751,8 @@ class FileSeekerRaw(FileSeekerBase):
         self._member_source = {}
         # the "<volume>/" prefixes of the volumes whose names are matched whatever their case
         self._folding_prefixes = ()
+        # member: its match target lowercased, built on first search and reused by the next
+        self._folded_targets = {}
         self._too_deep = 0
         self._renamed = 0
         # staged path: zero bytes read in place of acquisition data that ran out
@@ -2422,9 +2425,22 @@ class FileSeekerRaw(FileSeekerBase):
 
     def _matching_members(self, filepattern):
         """The members ``filepattern`` matches, in listing order. search() and peek()
-        both match through here, so the two can never disagree on what a pattern names."""
+        both match through here, so the two can never disagree on what a pattern names.
+
+        Every member is tried against every pattern, and a volume holds hundreds of
+        thousands of names, so a name that cannot match is set aside before the pattern
+        runs: the longest literal piece of the pattern (``_required_literal``, the test
+        the zip seeker makes) has to occur in the name, both lowercased. That is a
+        necessary condition for either match below. The case-folded match runs on the
+        lowercased name itself, and an ASCII piece found case for case in a name is found
+        again once both are lowercased. A piece holding any other character is not used,
+        since Unicode lowercasing can depend on the letters around it."""
         pat = _compile_pattern(normcase(filepattern))
         folded = _compile_pattern(normcase(filepattern).lower())
+        required = _required_literal(normcase(filepattern).lower())
+        if not required.isascii():
+            required = ''
+        folded_targets = self._folded_targets
         root = normcase("root/")
         members = self.name_list
         if self.stream_list and names_a_stream(filepattern):
@@ -2439,11 +2455,16 @@ class FileSeekerRaw(FileSeekerBase):
             members = members + self.deleted_list
         for member in members:
             # matched by its path in the evidence, which a renamed member keeps
-            target = root + normcase(self._member_source.get(member, member))
+            lowered = folded_targets.get(member)
+            if lowered is None:
+                lowered = folded_targets[member] = (
+                    root + normcase(self._member_source.get(member, member))).lower()
+            if required and required not in lowered:
+                continue
             if self._folding_prefixes and member.startswith(self._folding_prefixes):
-                if folded(target.lower()) is None:
+                if folded(lowered) is None:
                     continue
-            elif pat(target) is None:
+            elif pat(root + normcase(self._member_source.get(member, member))) is None:
                 continue
             yield member
 
