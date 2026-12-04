@@ -1,0 +1,126 @@
+"""findMySafeLocations reads the SafeLocations records of searchpartyd.
+
+Each record is built with the keys and value types of the decrypted SafeLocations records of the public
+iphone11_ios17 image (also seen on a private sample): name, latitude, longitude, radius (real), type,
+referenceFrame and approvalState (integers), associatedBeacons (a list of identifiers), identifier and
+cloudKitMetadata (bytes). Every value is invented. The cases are the path patterns, one row per record
+with the stored values, beacon names from a BeaconNamingRecord or else from BeaconAttributes, names
+joined only within one searchpartyd folder, names aligned with the identifiers (one entry each), and a
+record that does not verify (logged, no row).
+"""
+# pylint: disable=no-member,protected-access
+import fnmatch
+import os
+import plistlib
+import tempfile
+import unittest
+from unittest import mock
+
+from Crypto.Cipher import AES
+
+from scripts.artifacts import findMySearchpartyd as spd
+
+KEY = bytes(range(32))
+NONCE = bytes(range(16))
+PLACE = 'AAAAAAAA-0000-4000-8000-000000000001'
+TAG_A = '11111111-2222-3333-4444-555555555555'
+TAG_B = '66666666-7777-8888-9999-AAAAAAAAAAAA'
+TAG_C = 'BBBBBBBB-CCCC-DDDD-EEEE-FFFFFFFFFFFF'
+
+
+def record_bytes(document, key=KEY):
+    cipher = AES.new(key, AES.MODE_GCM, nonce=NONCE)
+    ciphertext, tag = cipher.encrypt_and_digest(plistlib.dumps(document, fmt=plistlib.FMT_BINARY))
+    return plistlib.dumps([NONCE, tag, ciphertext], fmt=plistlib.FMT_BINARY)
+
+
+def place(identifier=PLACE, name='Example place', beacons=(TAG_A, TAG_B, TAG_C), kind=2):
+    return {'name': name, 'latitude': 45.5, 'longitude': 9.25, 'radius': 80.0, 'type': kind,
+            'referenceFrame': 0, 'approvalState': 1, 'associatedBeacons': list(beacons),
+            'identifier': identifier, 'cloudKitMetadata': b'\x00' * 16}
+
+
+class Context:
+    def __init__(self, files):
+        self.files = files
+
+    def get_files_found(self):
+        return self.files
+
+
+class SafeLocations(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = tmp.name
+        spd._key_cache.clear()
+        for name, value in (('logfunc', mock.Mock()), ('active_keychain_path', mock.Mock(return_value='k')),
+                            ('load_keychain_entries', mock.Mock(return_value=[
+                                {'agrp': 'com.apple.icloud.searchpartyd', 'svce': b'BeaconStore',
+                                 'acct': b'BeaconStoreKey', 'v_Data': KEY}]))):
+            patcher = mock.patch.object(spd, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def write(self, store, relative, raw):
+        path = os.path.join(self.tmp, store, 'mobile', 'Library', spd.STORE_DIR, relative)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'wb') as record_file:
+            record_file.write(raw)
+        return path
+
+    def run_artifact(self, files, attributes=None):
+        with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=(attributes or {}, []))):
+            return spd.findMySafeLocations.__wrapped__(Context(files))
+
+    def test_paths_match_the_records_and_not_their_neighbours(self):
+        patterns = spd.__artifacts_v2__['findMySafeLocations']['paths']
+        for path, expected in (
+                ('/x/private/var/mobile/Library/com.apple.icloud.searchpartyd/SafeLocations/A.record', True),
+                ('/x/private/var/mobile/Library/com.apple.icloud.searchpartyd/BeaconNamingRecord/B/C.record', True),
+                ('/x/private/var/mobile/Library/com.apple.icloud.searchpartyd/ItemSharingKeys.db-wal', True),
+                ('/x/private/var/mobile/Library/Caches/com.apple.findmy.fmipcore/SafeLocations.data', False),
+                ('/x/private/var/mobile/Library/com.apple.icloud.searchpartyd/SafeLocations/A.record.bak', False)):
+            self.assertEqual(any(fnmatch.fnmatch(path, p) for p in patterns), expected, path)
+
+    def test_one_row_per_record_with_the_names_of_its_items(self):
+        files = [self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place())),
+                 self.write('a', 'BeaconNamingRecord/n1/n1.record',
+                            record_bytes({'associatedBeacon': TAG_A.lower(), 'name': 'Example keys'}))]
+        attributes = {spd._store_root(files[0]): {TAG_B.upper(): ('Example bag', '')}}
+        headers, rows, source = self.run_artifact(files, attributes)
+        self.assertEqual(headers[:3], ('Name', ('Latitude', 'latitude'), ('Longitude', 'longitude')))
+        self.assertEqual(rows, [('Example place', 45.5, 9.25, 80.0, 2, 1, 'Example keys; Example bag; (no name)',
+                                 f'{TAG_A}, {TAG_B}, {TAG_C}', PLACE)])
+        self.assertEqual(source.split('\n'), files)
+
+    def test_names_stay_aligned_with_the_identifiers(self):
+        files = [self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_C, TAG_A, TAG_B)))),
+                 self.write('a', 'BeaconNamingRecord/n1/n1.record',
+                            record_bytes({'associatedBeacon': TAG_A, 'name': 'Same name'})),
+                 self.write('a', 'BeaconNamingRecord/n2/n2.record',
+                            record_bytes({'associatedBeacon': TAG_B, 'name': 'Same name'})),
+                 self.write('a', 'BeaconNamingRecord/n3/n3.record',
+                            record_bytes({'associatedBeacon': PLACE, 'name': 'Not a member'}))]
+        _, rows, source = self.run_artifact(files)
+        self.assertEqual(rows[0][6:8], ('(no name); Same name; Same name', f'{TAG_C}, {TAG_A}, {TAG_B}'))
+        self.assertEqual(source.split('\n'), files[:3])
+
+    def test_names_join_only_within_one_searchpartyd_folder(self):
+        files = [self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_A,)))),
+                 self.write('b', 'BeaconNamingRecord/n1/n1.record',
+                            record_bytes({'associatedBeacon': TAG_A, 'name': 'Other store'}))]
+        _, rows, _ = self.run_artifact(files)
+        self.assertEqual(rows[0][6:8], ('', TAG_A))
+
+    def test_a_record_that_does_not_verify_gives_no_row(self):
+        good = self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(name='', kind=1)))
+        bad = self.write('a', 'SafeLocations/other.record', record_bytes(place(identifier='other'), key=bytes(32)))
+        _, rows, source = self.run_artifact([good, bad])
+        self.assertEqual([(row[0], row[4], row[8]) for row in rows], [('', 1, PLACE)])
+        self.assertNotIn(bad, source.split('\n'))
+        self.assertIn('did not verify', ' '.join(str(c.args[0]) for c in spd.logfunc.call_args_list))
+
+
+if __name__ == '__main__':
+    unittest.main()
