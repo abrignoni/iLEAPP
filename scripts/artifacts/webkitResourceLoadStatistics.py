@@ -2,8 +2,10 @@
 
 import json
 import math
+import plistlib
 import sqlite3
 from datetime import date
+from xml.parsers.expat import ExpatError
 
 from scripts.ilapfuncs import artifact_processor, logfunc, open_sqlite_db_readonly
 from scripts.webkit_helpers import (
@@ -14,8 +16,10 @@ from scripts.webkit_helpers import (
 __artifacts_v2__ = {
     'webkit_observed_domains': {
         'name': 'WebKit - Observed Domains',
-        'description': 'Observed domain statistics from each acquired observations.db.',
-        'author': '@ForensikITGmbH', 'creation_date': '2026-10-11', 'last_update_date': '2026-10-11',
+        'description': 'Observed domain statistics from each acquired observations.db, and from '
+                       'full_browsing_session_resourceLog.plist where older WebKit kept them.',
+        'author': '@ForensikITGmbH, @G33KF, Claude', 'creation_date': '2026-10-11',
+        'last_update_date': '2026-11-27',
         'requirements': 'none', 'category': 'Browsers',
         'notes': 'These are WebKit tracking-prevention statistics, not a complete browsing history. '
                  'A domain may be observed as a subresource. Interaction flags do not establish a '
@@ -26,14 +30,25 @@ __artifacts_v2__ = {
                  'Most Recent Web Push Interaction held no value on any of the 1,753 rows in '
                  'the four tested images with data; the stored value was 0 on every row. '
                  'The iOS 12.4 image held no observations.db. One ResourceLoadStatistics '
-                 'folder in that image held full_browsing_session_resourceLog.plist, which '
-                 'is not read. '
+                 'folder in that image held full_browsing_session_resourceLog.plist; its 0 '
+                 'rows were counted before that file was read. '
+                 'Older WebKit kept the same statistics in '
+                 'full_browsing_session_resourceLog.plist, read here too: each browsingStatistics '
+                 'entry gives a row, Domain from PrevalentResourceOrigin, Last Seen and Most '
+                 'Recent User Interaction from lastSeen and mostRecentUserInteraction (Unix '
+                 'seconds), the flags and counts from the keys of the same name, Domain ID, Most '
+                 'Recent Web Push Interaction and Scheduled For All-But-Cookie Data Removal blank, '
+                 'and each key of the entry kept in Stored Values (Source: WebKit tag Safari-606.1.36, '
+                 'Source/WebCore/loader/ResourceLoadStatistics.cpp, '
+                 'ResourceLoadStatistics::encode). The plist rows are checked against that source and '
+                 'tested on a synthetic file only. '
                  'Source: https://github.com/WebKit/WebKit/blob/'
                  '47b1bf884eb5adb28e9f3316c4930f5367bac470/Source/WebKit/'
                  'NetworkProcess/Classifier/ResourceLoadStatisticsStore.cpp',
         'paths': (
             '*/ResourceLoadStatistics/observations.db*',
             '*/WebKit/*observations.db*',
+            '*/ResourceLoadStatistics/full_browsing_session_resourceLog.plist',
             '*/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
             '*/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist',
             '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist',
@@ -52,7 +67,8 @@ __artifacts_v2__ = {
     'webkit_operating_dates': {
         'name': 'WebKit - Operating Dates',
         'description': 'Calendar dates retained by the WebKit statistics store.',
-        'author': '@ForensikITGmbH', 'creation_date': '2026-10-11', 'last_update_date': '2026-10-11',
+        'author': '@ForensikITGmbH, @G33KF, Claude', 'creation_date': '2026-10-11',
+        'last_update_date': '2026-11-27',
         'requirements': 'none', 'category': 'Browsers',
         'notes': 'These are WebKit tracking-prevention statistics, not a complete browsing history. '
                  'A domain may be observed as a subresource. Interaction flags do not establish a '
@@ -89,8 +105,10 @@ __artifacts_v2__ = {
     'webkit_domain_relationships': {
         'name': 'WebKit - Domain Relationships',
         'description': 'Domain references in statistics tables, resolved using declared '
-                       'foreign keys to ObservedDomains while retaining original fields.',
-        'author': '@ForensikITGmbH', 'creation_date': '2026-10-11', 'last_update_date': '2026-10-11',
+                       'foreign keys to ObservedDomains while retaining original fields, and the '
+                       'origin lists of full_browsing_session_resourceLog.plist.',
+        'author': '@ForensikITGmbH, @G33KF, Claude', 'creation_date': '2026-10-11',
+        'last_update_date': '2026-11-27',
         'requirements': 'none', 'category': 'Browsers',
         'notes': 'These are WebKit tracking-prevention statistics, not a complete browsing history. '
                  'A domain may be observed as a subresource. Interaction flags do not establish a '
@@ -99,10 +117,18 @@ __artifacts_v2__ = {
                  'Shared-group identifiers and plugin identifiers are reported as stored; no host app '
                  'is inferred. Source: https://github.com/WebKit/WebKit/blob/'
                  '47b1bf884eb5adb28e9f3316c4930f5367bac470/Source/WebKit/'
-                 'NetworkProcess/Classifier/ResourceLoadStatisticsStore.cpp',
+                 'NetworkProcess/Classifier/ResourceLoadStatisticsStore.cpp'
+                 ' In an older WebKit\'s full_browsing_session_resourceLog.plist each origin '
+                 'list of an entry (topFrameUniqueRedirectsTo and From, storageAccess, subframe '
+                 'and subresource lists) gives one row per origin: Relationship Table is the '
+                 'list\'s key, Domain 1 the entry\'s PrevalentResourceOrigin, Domain 2 the '
+                 'listed origin, with no Last Updated and no Resolved Domain Fields (Source: WebKit '
+                 'tag Safari-606.1.36, Source/WebCore/loader/ResourceLoadStatistics.cpp). Checked '
+                 'against that source and tested on a synthetic file only.',
         'paths': (
             '*/ResourceLoadStatistics/observations.db*',
             '*/WebKit/*observations.db*',
+            '*/ResourceLoadStatistics/full_browsing_session_resourceLog.plist',
             '*/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
             '*/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist',
             '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist',
@@ -138,8 +164,18 @@ def _stored_values(row):
                       ensure_ascii=False, sort_keys=True, allow_nan=False)
 
 
+def _found(context):
+    """The files found, as strings, each once."""
+    files = []
+    for file_found in context.get_files_found():
+        file_found = str(file_found)
+        if file_found not in files:
+            files.append(file_found)
+    return tuple(files)
+
+
 def _databases(context):
-    files = tuple(dict.fromkeys(map(str, context.get_files_found())))
+    files = _found(context)
     resolver = WebKitOwnerResolver(context, files)
     for path in sorted(files):
         if path.replace('\\', '/').rsplit('/', 1)[-1] != 'observations.db':
@@ -153,9 +189,31 @@ def _databases(context):
                 "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
             yield path, db, tables, resolver.resolve(path)
         except sqlite3.DatabaseError as error:
-            logfunc(f'Could not read WebKit statistics {evidence_path(context, path)}: {error}')
+            # The SQLite result code (SQLITE_NOTADB, SQLITE_CORRUPT...) tells the causes apart without the
+            # message text.
+            code = getattr(error, 'sqlite_errorname', None)
+            logfunc(f'Could not read WebKit statistics {evidence_path(context, path)}: {type(error).__name__}'
+                    + (f' ({code})' if code else ''))
         finally:
             db.close()
+
+
+def _resource_logs(context):
+    """Entries of each older WebKit's full_browsing_session_resourceLog.plist, with the file's owner."""
+    files = _found(context)
+    resolver = WebKitOwnerResolver(context, files)
+    for path in sorted(files):
+        if path.replace('\\', '/').rsplit('/', 1)[-1] != 'full_browsing_session_resourceLog.plist':
+            continue
+        try:
+            with open(path, 'rb') as handle:
+                value = plistlib.load(handle)
+        except (OSError, plistlib.InvalidFileException, ValueError, ExpatError) as error:
+            logfunc(f'Could not read WebKit statistics {evidence_path(context, path)}: {type(error).__name__}')
+            continue
+        entries = value.get('browsingStatistics') if isinstance(value, dict) else None
+        yield path, [e for e in entries if isinstance(e, dict)] if isinstance(entries, list) else [], \
+            resolver.resolve(path)
 
 
 def _get(row, field):
@@ -194,6 +252,18 @@ def webkit_observed_domains(context):
                 _get(row, 'timesAccessedAsFirstPartyDueToStorageAccessAPI'),
                 _get(row, 'isScheduledForAllButCookieDataRemoval'),
             ) + owner + (_stored_values(row), relative))
+    for path, entries, owner in _resource_logs(context):
+        relative = evidence_path(context, path)
+        sources.add(relative)
+        for entry in entries:
+            result.add_row((
+                unix_timestamp(entry.get('lastSeen')), unix_timestamp(entry.get('mostRecentUserInteraction')),
+                None, entry.get('PrevalentResourceOrigin'), None,
+                entry.get('hadUserInteraction'), entry.get('isPrevalentResource'),
+                entry.get('isVeryPrevalentResource'), entry.get('grandfathered'),
+                entry.get('dataRecordsRemoved'), entry.get('timesAccessedAsFirstPartyDueToUserInteraction'),
+                entry.get('timesAccessedAsFirstPartyDueToStorageAccessAPI'), None,
+            ) + owner + (_stored_values(entry), relative))
     result.set_source_path('\n'.join(sorted(sources)))
     return result
 
@@ -259,5 +329,14 @@ def webkit_domain_relationships(context):
                 result.add_row((unix_timestamp(_get(row, 'lastUpdated')), table)
                                + pairs + (json.dumps(resolved, ensure_ascii=False, sort_keys=True),)
                                + owner + (_stored_values(row), relative))
+    for path, entries, owner in _resource_logs(context):
+        relative = evidence_path(context, path)
+        for entry in entries:
+            for key in sorted(k for k, v in entry.items() if isinstance(v, list)):
+                for item in (i for i in entry[key]
+                             if isinstance(i, dict) and isinstance(i.get('origin'), str) and i['origin']):
+                    sources.add(relative)
+                    result.add_row((None, key, 'PrevalentResourceOrigin', entry.get('PrevalentResourceOrigin'),
+                                    'origin', item.get('origin'), '') + owner + (_stored_values(item), relative))
     result.set_source_path('\n'.join(sorted(sources)))
     return result
