@@ -10,20 +10,20 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/voicemail/testdata.voicemail.voicemail.mvs_ios_2023.zip",
-    "start_time": "2026-10-04T20:45:42.323629+00:00",
-    "end_time": "2026-10-04T20:45:42.357383+00:00",
-    "run_time_seconds": 0.000982046127319336,
+    "start_time": "2026-12-04T15:18:05.999119+00:00",
+    "end_time": "2026-12-04T15:18:06.015217+00:00",
+    "run_time_seconds": 0.0005970001220703125,
     "last_commit": {
-      "hash": "da155d0e0155a7321ae3e278bf6b0dea3e9c2bd4",
+      "hash": "6e22bcaf98ae671b9268f6949417ac5f9b83a8d2",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-10-04T02:02:01-04:00",
-      "message": "Correct artifact descriptions and notes against the code and sources"
+      "date": "2026-12-04T10:12:20-05:00",
+      "message": "Voicemail: show date and trashed_date as times again"
     }
   },
   "headers": [
-    "date (as stored)",
-    "trashed_date (as stored)",
+    "Date",
+    "Trashed Date",
     "flags (as stored)",
     "Sender",
     "Receiver",
