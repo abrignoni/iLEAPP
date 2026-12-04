@@ -1,0 +1,38 @@
+{
+  "metadata": {
+    "module_name": "weChat",
+    "artifact_name": "WeChat - Contacts",
+    "function_name": "weChatContacts",
+    "case_number": "case_ios_sanitized",
+    "number_of_columns": 4,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 374,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/weChat/testdata.weChat.weChatContacts.case_ios_sanitized.zip",
+    "start_time": "2026-12-04T08:32:04.514147+00:00",
+    "end_time": "2026-12-04T08:32:04.550353+00:00",
+    "run_time_seconds": 0.0012536048889160156,
+    "last_commit": null
+  },
+  "headers": [
+    "WeChat ID",
+    "Nickname",
+    "Type (as stored)",
+    "Source File"
+  ],
+  "data": [
+    [
+      "10000000001@chatroom",
+      "Group 1",
+      2,
+      "filesystem1/private/var/mobile/Containers/Data/Application/A1B2C3D4-0000-4000-8000-000000000001/Documents/070d0622387c70099907abfd656cef79/DB/WCDB_Contact.sqlite"
+    ],
+    [
+      "wxid_example01",
+      "Contact 1",
+      3,
+      "filesystem1/private/var/mobile/Containers/Data/Application/A1B2C3D4-0000-4000-8000-000000000001/Documents/070d0622387c70099907abfd656cef79/DB/WCDB_Contact.sqlite"
+    ]
+  ]
+}

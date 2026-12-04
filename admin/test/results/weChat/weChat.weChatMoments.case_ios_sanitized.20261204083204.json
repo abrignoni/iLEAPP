@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "module_name": "weChat",
+    "artifact_name": "WeChat - Moments",
+    "function_name": "weChatMoments",
+    "case_number": "case_ios_sanitized",
+    "number_of_columns": 15,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 501,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/weChat/testdata.weChat.weChatMoments.case_ios_sanitized.zip",
+    "start_time": "2026-12-04T08:32:04.551042+00:00",
+    "end_time": "2026-12-04T08:32:04.579829+00:00",
+    "run_time_seconds": 0.0024831295013427734,
+    "last_commit": null
+  },
+  "headers": [
+    "Created",
+    "Author",
+    "Author Name",
+    "Text",
+    "Content Type (as stored)",
+    "Title",
+    "Description",
+    "Link",
+    "Media Count",
+    "Media URLs",
+    "Latitude",
+    "Longitude",
+    "Place (as stored)",
+    "Post ID",
+    "Source File"
+  ],
+  "data": [
+    [
+      1704852455,
+      "wxid_example116",
+      "Invented text 13",
+      "Invented text 15",
+      1,
+      "",
+      "",
+      "",
+      1,
+      "https://example.invalid/invented/5",
+      "",
+      "",
+      "",
+      "11111111119000039595",
+      "filesystem1/private/var/mobile/Containers/Data/Application/A1B2C3D4-0000-4000-8000-000000000001/Documents/070d0622387c70099907abfd656cef79/wc/wc005_008.db"
+    ],
+    [
+      1704855517,
+      "wxid_example117",
+      "Invented text 16",
+      "Invented text 21",
+      28,
+      "",
+      "",
+      "",
+      0,
+      "",
+      "",
+      "",
+      "",
+      "11111111119000055433",
+      "filesystem1/private/var/mobile/Containers/Data/Application/A1B2C3D4-0000-4000-8000-000000000001/Documents/070d0622387c70099907abfd656cef79/wc/wc005_008.db"
+    ]
+  ]
+}
