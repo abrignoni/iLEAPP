@@ -1,0 +1,170 @@
+{
+  "metadata": {
+    "module_name": "deviceName",
+    "artifact_name": "Device Name and Lockdown Data Ark",
+    "function_name": "deviceName",
+    "case_number": "belkasoft_ctf6_ios_device1",
+    "number_of_columns": 4,
+    "number_of_rows": 24,
+    "total_data_size_bytes": 2156,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/deviceName/testdata.deviceName.deviceName.belkasoft_ctf6_ios_device1.zip",
+    "start_time": "2026-12-04T08:32:34.136547+00:00",
+    "end_time": "2026-12-04T08:32:34.162430+00:00",
+    "run_time_seconds": 0.0012004375457763672,
+    "last_commit": null
+  },
+  "headers": [
+    "Time",
+    "Key",
+    "Value",
+    "Source File"
+  ],
+  "data": [
+    [
+      "",
+      "-ActivationStateAcknowledged",
+      "True",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-BootSessionID",
+      "DF1FFB65-B5AC-4FB1-9CCA-F52B6215C2DD",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-DarkProductVersion",
+      "16.3",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-DeviceName",
+      "iPhone",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-HasSiDP",
+      "True",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-PairRecordProtectionClass",
+      "4",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-ProtocolVersion",
+      "2",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      1710787955,
+      "-TimeIntervalSince1970",
+      "1710787955",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-TimeZone",
+      "America/Chicago",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-UseRaptorCerts",
+      "True",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-iTunesHasConnected",
+      "True",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.iTunes.backup-LastBackupComputerName",
+      "DESKTOP-0CBP2ID",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.iTunes.backup-LastBackupComputerType",
+      "PC",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.international-Language",
+      "en-US",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.international-Locale",
+      "en_US",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.data_sync-Bookmarks",
+      "{\"AccountNames\": [], \"Sources\": []}",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.data_sync-Calendars",
+      "{\"AccountNames\": [], \"Sources\": []}",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.data_sync-Contacts",
+      "{\"AccountNames\": [], \"Sources\": []}",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.data_sync-Notes",
+      "{\"AccountNames\": [], \"Sources\": []}",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.iTunes-iTunesSetupComplete",
+      "True",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.restriction-ProhibitAppDelete",
+      "False",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.restriction-ProhibitAppInstall",
+      "False",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.wireless_lockdown-EnableWifiConnections",
+      "True",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.purplebuddy-SetupState",
+      "SetupUsingiTunes",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ]
+  ]
+}
