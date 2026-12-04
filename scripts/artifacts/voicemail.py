@@ -4,24 +4,31 @@ __artifacts_v2__ = {
         'description': 'Extract voicemail',
         'author': '@JohannPLW - @AlexisBrignoni, Codex',
         'creation_date': '2023-09-30',
-        'last_update_date': '2026-10-30',
+        'last_update_date': '2026-12-04',
         'requirements': "none",
         'category': 'Calls & Contacts',
-        'notes': "date and trashed_date are reported as raw text in separate columns because "
-                 "their epochs are not sourced here. flags is reported as stored without a "
+        'notes': "Date is voicemail.date read as Unix seconds. On hc_ios17_2 (3 rows) and "
+                 "felix23_ios16 (2 rows) each value fell 6 to 21 seconds before the modification "
+                 "time in the zip's extended timestamp field for that row's <ROWID>.amr. "
+                 "Trashed Date is voicemail.trashed_date read as seconds since 2001-01-01 (Cocoa). "
+                 "The epoch is not sourced. It rests on one row, the only non-zero trashed_date on "
+                 "hc_ios17_2, felix23_ios16 and ctf2020_ios12: it reads about 11 minutes after its "
+                 "own Date that way and in 1992 as Unix seconds. A trashed_date of 0 or NULL is "
+                 "left blank. ICCID receiver is map.account; its meaning is not sourced here. "
+                 "flags is reported as stored without a "
                  "derived Deleted label. A. Hoog & K. Strzempka, 'iPhone and iOS Forensics' "
                  "(Syngress, 2011), lists 67 = old, 75 = deleted, 3 = recent; applicability to "
                  "the tested iOS versions is not established. With voicemail.db, a row's Audio File "
                  "and Transcript are the files named <ROWID>.amr and <ROWID>.transcript in the "
-                 "folder that holds that voicemail.db. Only Library/Voicemail/voicemail.db is read: "
-                 "the per-account folders Library/Voicemail/A-<UUID>/ hold their own voicemail.db "
+                 "folder that holds that voicemail.db. Only Library/Voicemail/voicemail.db is read. "
+                 "On hc_ios17_2 and felix23_ios16 the per-account folders Library/Voicemail/A-<UUID>/ hold their own voicemail.db "
                  "and audio, whose file names matched that store's own ROWIDs on the tested images, "
                  "and are not reported when voicemail.db is present; on the 7 tested images "
                  "with voicemail rows, each of their 11 rows had a row in the top-level store with the "
                  "same remote_uid, date and sender. Without voicemail.db, audio files "
                  "are matched to transcripts by stem and metadata comes from the seeker's "
-                 "FileInfo rather than database timestamps. That path was previously exercised "
-                 "on a constructed tree because no registered sample carried audio without the database.",
+                 "FileInfo rather than database timestamps. That path has been run only "
+                 "on a constructed tree, not on a registered sample.",
         'paths': (
             '*/mobile/Library/Voicemail/voicemail.db*',
             '*/mobile/Library/Voicemail/*.amr',
@@ -53,7 +60,8 @@ __artifacts_v2__ = {
 from pathlib import Path
 from scripts.ilapfuncs import artifact_processor, \
     get_file_path, does_table_exist_in_db, get_sqlite_db_records, \
-    get_plist_file_content, check_in_media, convert_unix_ts_to_utc
+    get_plist_file_content, check_in_media, convert_unix_ts_to_utc, \
+    convert_cocoa_core_data_ts_to_utc
 
 
 def _file_beside(paths, db_file, name):
@@ -101,7 +109,7 @@ def voicemail(context):
             LEFT OUTER JOIN map ON voicemail.label = map.label
             '''
             data_headers = (
-                'date (as stored)', 'trashed_date (as stored)', 'flags (as stored)', ('Sender', 'phonenumber'),
+                ('Date', 'datetime'), ('Trashed Date', 'datetime'), 'flags (as stored)', ('Sender', 'phonenumber'),
                 ('Receiver', 'phonenumber'), 'ICCID receiver', 'Duration',
                 ('Audio File', 'media'), 'Transcript',
                 'Transcript confidence')
@@ -117,15 +125,15 @@ def voicemail(context):
             FROM voicemail
             '''
             data_headers = (
-                'date (as stored)', 'trashed_date (as stored)', 'flags (as stored)', ('Sender', 'phonenumber'),
+                ('Date', 'datetime'), ('Trashed Date', 'datetime'), 'flags (as stored)', ('Sender', 'phonenumber'),
                 ('Callback Number', 'phonenumber'), 'Duration',
                 ('Audio File', 'media'), 'Transcript', 'Transcript confidence',)
 
         db_records = get_sqlite_db_records(db_file, query)
 
         for record in db_records:
-            timestamp = str(record[0]) if record[0] is not None else ''
-            trashed = str(record[-3]) if record[-3] is not None else ''
+            timestamp = convert_unix_ts_to_utc(record[0]) if record[0] else ''
+            trashed = convert_cocoa_core_data_ts_to_utc(record[-3]) if record[-3] else ''
             flags = record[-2]
             row_id = record[-1]
             audio_name_target = f'{row_id}.amr'
