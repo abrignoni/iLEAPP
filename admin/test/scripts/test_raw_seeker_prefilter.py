@@ -8,8 +8,10 @@ staged under another name than its path in the evidence, wildcards, bracket clas
 and a non-ASCII literal whose lowercase depends on the letters around it.
 """
 import pathlib
+import posixpath
 import sys
 import unittest
+from unittest import mock
 from fnmatch import _compile_pattern
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -98,8 +100,12 @@ class PrefilterMatchesLikeTheReference(unittest.TestCase):
         # non-ASCII piece cannot be used as the filter on a case-sensitive volume.
         # Before the wildcard the pattern's 'ABΣ' lowercases to 'abς'; inside the
         # name 'ABΣX' it lowercases to 'abσ', so the lowercased piece is not found.
-        seeker = make_seeker(['ext4/media/ABΣX'])
-        self.assertEqual(list(seeker._matching_members('*/media/ABΣ*')), ['ext4/media/ABΣX'])  # pylint: disable=protected-access
+        # normcase is pinned to the case-preserving POSIX form: on Windows it
+        # lowercases the pattern and the name first, and neither matcher matches.
+        with mock.patch.object(raw_image, 'normcase', posixpath.normcase):
+            seeker = make_seeker(['ext4/media/ABΣX'])
+            self.assertEqual(list(seeker._matching_members('*/media/ABΣ*')),  # pylint: disable=protected-access
+                             ['ext4/media/ABΣX'])
 
     def test_a_renamed_member_is_matched_by_its_path_in_the_evidence(self):
         seeker = make_seeker(NAMES, FOLDING, SOURCES)
@@ -113,6 +119,9 @@ class PrefilterMatchesLikeTheReference(unittest.TestCase):
         self.assertEqual(len(cached), len(NAMES))
         list(seeker._matching_members('*Report.docx'))  # pylint: disable=protected-access
         self.assertEqual(seeker._folded_targets, cached)  # pylint: disable=protected-access
+        for member, lowered in cached.items():
+            # the same string objects, not rebuilt copies with the same text
+            self.assertIs(seeker._folded_targets[member], lowered)  # pylint: disable=protected-access
 
 
 if __name__ == '__main__':
