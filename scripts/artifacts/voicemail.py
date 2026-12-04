@@ -73,6 +73,12 @@ def _file_beside(paths, db_file, name):
     return next((f for f in paths if Path(f).parent == db_dir and Path(f).name == name), None)
 
 
+def _row_times(date, trashed_date):
+    """date as Unix seconds and trashed_date as Cocoa seconds; 0 or NULL gives ''."""
+    return (convert_unix_ts_to_utc(date) if date else '',
+            convert_cocoa_core_data_ts_to_utc(trashed_date) if trashed_date else '')
+
+
 @artifact_processor
 def voicemail(context):
     files_found = context.get_files_found()
@@ -132,8 +138,7 @@ def voicemail(context):
         db_records = get_sqlite_db_records(db_file, query)
 
         for record in db_records:
-            timestamp = convert_unix_ts_to_utc(record[0]) if record[0] else ''
-            trashed = convert_cocoa_core_data_ts_to_utc(record[-3]) if record[-3] else ''
+            timestamp, trashed = _row_times(record[0], record[-3])
             flags = record[-2]
             row_id = record[-1]
             audio_name_target = f'{row_id}.amr'
