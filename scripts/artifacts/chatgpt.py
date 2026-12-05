@@ -7,7 +7,7 @@ __artifacts_v2__ = {
                        "conversation files; other versions were not tested.",
         "author": "Evangelos Dragonas (@theAtropos4n6)",
         "creation_date": "2024-07-14",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "AI Assistants",
         "notes": "Conversation files are read from four folders under Library/Application "
@@ -65,9 +65,9 @@ __artifacts_v2__ = {
                        "1.2023.159, 1.2023.347, 1.2024.219, 1.2024.233, 1.2026.013 and 1.2026.267 on the "
                        "tested images. 1.2025.261 (dexter_ios18) was run and held no "
                        "conversation files; other versions were not tested.",
-        "author": "Evangelos Dragonas (@theAtropos4n6)",
+        "author": "Evangelos Dragonas (@theAtropos4n6), @G33KF, Claude",
         "creation_date": "2024-07-14",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "AI Assistants",
         "notes": "One row per node of the conversation's message tree, read from the same "
@@ -145,7 +145,10 @@ __artifacts_v2__ = {
                  "empty strings, 7 model_editable_context rows whose model_set_context is an empty "
                  "string, 1 developer_content row that stores only its content_type, and 2 thoughts "
                  "and 2 reasoning_recap rows, which keep their text under thoughts and content keys "
-                 "that are not read. Metadata is blank on 3 rows.",
+                 "that are not read. Metadata is blank on 3 rows. "
+                 "The conversation view groups rows by Conversation ID and treats Author user as "
+                 "the sent side; Author is the role the file stores (user, assistant, system, tool), "
+                 "and which device or account wrote a user entry is not recorded here.",
         "paths": ('**/Containers/Data/Application/*/Library/Application Support/conversations-*/*.json',
                   '**/Containers/Data/Application/*/Library/Application Support/workspace-data/*/conversations-*/*.json',
                   '**/Containers/Data/Application/*/Library/Application Support/conversations/*.json',
@@ -163,7 +166,19 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | ChatGPT 1.2024.233 | 150 rows",
             "hexordia_ios1651": "iOS 16.5.1 | ChatGPT 1.2023.347 | 17 rows",
             "otto_ios17": "iOS 17.5.1 | ChatGPT 1.2024.219 | 172 rows",
-        }
+        },
+        "data_views": {
+            "conversation": {
+                "conversationDiscriminatorColumn": "Conversation ID",
+                "conversationLabelColumn": "Conversation Title",
+                "textColumn": "Content",
+                "mediaColumn": "Attachment",
+                "directionColumn": "Author",
+                "directionSentValue": "user",
+                "timeColumn": "Creation Time",
+                "senderColumn": "Author",
+            }
+        },
     },
     "chatgptDraftConversations": {
         "name": "ChatGPT - Draft Conversations",
@@ -171,7 +186,7 @@ __artifacts_v2__ = {
                        "stored beside it. No tested image is recorded as returning rows.",
         "author": "Evangelos Dragonas (@theAtropos4n6)",
         "creation_date": "2024-07-14",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "AI Assistants",
         "notes": "",
@@ -184,7 +199,7 @@ __artifacts_v2__ = {
         "description": "ChatGPT preferences (account information).",
         "author": "Evangelos Dragonas (@theAtropos4n6)",
         "creation_date": "2024-07-14",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "AI Assistants",
         "notes": "",
@@ -206,7 +221,7 @@ __artifacts_v2__ = {
                        "identifies that container",
         "author": "Evangelos Dragonas (@theAtropos4n6)",
         "creation_date": "2024-07-14",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "AI Assistants",
         "notes": "The tmp patterns match every app container. A container is taken as ChatGPT's "
@@ -244,7 +259,7 @@ __artifacts_v2__ = {
                        "identifies that container",
         "author": "Evangelos Dragonas (@theAtropos4n6)",
         "creation_date": "2024-07-14",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "AI Assistants",
         "notes": "The tmp patterns match every app container. A container is taken as ChatGPT's "
@@ -477,9 +492,11 @@ def _attachment(images, container, body):
 
 @artifact_processor
 def chatgptConversations(context):
+    # Ordered for the conversation view: time columns, then author (direction and sender),
+    # conversation title, text and attachment, then the rest in their earlier order.
     data_headers = (
-        ('Creation Time', 'datetime'), ('Node Created At', 'datetime'), 'Message ID',
-        'Conversation Title', 'Conversation ID', 'Author', 'Content', ('Attachment', 'media'),
+        ('Creation Time', 'datetime'), ('Node Created At', 'datetime'), 'Author',
+        'Conversation Title', 'Content', ('Attachment', 'media'), 'Message ID', 'Conversation ID',
         'Content Type', 'Finish Details', 'Voice Mode Message', 'Metadata', 'File Path')
     data_list = []
     sources = []
@@ -513,8 +530,8 @@ def chatgptConversations(context):
             finish_details = metadata.get('finish_details')
             data_list.append((
                 _unix(content.get('create_time')), _webkit(message_details.get('created_at')),
-                message_id, title, conv_id, author, _message_text(body),
-                _attachment(images, container, body),
+                author, title, _message_text(body), _attachment(images, container, body),
+                message_id, conv_id,
                 body.get('content_type', '') if isinstance(body, dict) else '',
                 finish_details.get('type', '') if isinstance(finish_details, dict) else '',
                 metadata.get('voice_mode_message', ''), _as_json(stored_metadata), rel))
