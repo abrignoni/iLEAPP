@@ -30,7 +30,9 @@ class TestGoogleAuthenticator(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.files = []
-        self.context = SimpleNamespace(get_files_found=lambda: self.files)
+        self.context = SimpleNamespace(
+            get_files_found=lambda: self.files,
+            get_relative_path=lambda path: str(Path(path).relative_to(self.root / 'extraction')))
 
     def keychain(self, entries, name='keychain-backup.plist'):
         path = self.root / 'extraction' / name
@@ -134,8 +136,9 @@ class TestGoogleAuthenticator(unittest.TestCase):
         self.assertEqual(ga._keychain_time(''), '')  # pylint: disable=protected-access
 
 
-    def log(self, text):
-        path = self.root / 'extraction/Data/Application/A/Library/Caches/com.google.Authenticator.log'
+    def log(self, text, container='A'):
+        path = (self.root / 'extraction/Data/Application' / container
+                / 'Library/Caches/com.google.Authenticator.log')
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(text.encode())
         self.files.append(str(path))
@@ -167,6 +170,17 @@ class TestGoogleAuthenticator(unittest.TestCase):
         ])
         self.assertEqual({r['Logged (as stored)'] for r in rows[:5]}, {'2020-01-02 03:04:05.678'})
         self.assertEqual(rows[5]['Logged (as stored)'], '')
+
+    def test_log_rows_name_their_file(self):
+        head = '2020-01-02 03:04:05.678 Authenticator[11:aa] [lvl=1] (unknown) '
+        self.log(head + 'OTPAuthURLs loaded into the store for accountID NO_ACCOUNT: (\n    AAA\n)\n', 'A')
+        self.log(head + 'OTPAuthURLs loaded into the store for accountID NO_ACCOUNT: (\n    BBB\n)\n', 'B')
+        rows, source = self.rows(ga.googleAuthenticatorLog, None)
+        self.assertEqual([(r['Unique ID'], r['Line'], r['Source File']) for r in rows], [
+            ('AAA', 1, 'Data/Application/A/Library/Caches/com.google.Authenticator.log'),
+            ('BBB', 1, 'Data/Application/B/Library/Caches/com.google.Authenticator.log'),
+        ])
+        self.assertEqual(source.split('\n'), self.files)
 
     def test_log_absent(self):
         rows, source = self.rows(ga.googleAuthenticatorLog, None)
