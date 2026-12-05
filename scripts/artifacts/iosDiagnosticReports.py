@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "the OS build.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-09-05",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "Logs & Diagnostics",
         "notes": "Read from the .ips files under Library/Logs/CrashReporter and its Retired "
@@ -73,7 +73,7 @@ __artifacts_v2__ = {
                        "time, the process and bundle, its role, the exception and the termination reason.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-09-05",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "Logs & Diagnostics",
         "notes": "Read from the .ips reports whose metadata bug_type is 309 (JSON body) or 109 "
@@ -141,7 +141,7 @@ __artifacts_v2__ = {
                        "stored, from the xp_amp_app_usage_dnu diagnostic reports.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-09-05",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "Logs & Diagnostics",
         "notes": "Read from the .ips reports whose metadata bug_type is 225, named "
@@ -196,7 +196,7 @@ __artifacts_v2__ = {
                        "process was observed in, the process, the event and the action the system took.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-09-05",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "Logs & Diagnostics",
         "notes": "Read from the .ips reports named <process>.cpu_resource, .wakeups_resource, "
@@ -246,7 +246,7 @@ __artifacts_v2__ = {
                        "system jettisoned, the largest process and the processes that were frontmost.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-09-05",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "Logs & Diagnostics",
         "notes": "Read from the .ips reports whose metadata bug_type is 298 (JetsamEvent) or 288 "
@@ -309,7 +309,7 @@ __artifacts_v2__ = {
                        "the process, its states and its memory pages.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-09-05",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "Logs & Diagnostics",
         "notes": "Read from the processes array of each bug_type 298 JetsamEvent report. "
@@ -358,6 +358,31 @@ __artifacts_v2__ = {
             "otto_ios17": "iOS 17.5.1 | 0 rows",
         },
     },
+    "ips_os_versions": {
+        "name": "iOS Diagnostic Reports - OS Versions",
+        "description": "Each OS version named in the metadata of the diagnostic and analytics reports, with the "
+                       "earliest and latest report time that names it and the number of reports.",
+        "author": "@AlexisBrignoni, Claude, @G33KF",
+        "creation_date": "2026-10-09",
+        "last_update_date": "2026-11-27",
+        "requirements": "none",
+        "category": "Logs & Diagnostics",
+        "notes": "Read from the first line of JSON metadata of the .ips files under "
+                 "Library/Logs/CrashReporter, including the Analytics-Journal and Analytics reports "
+                 "and the .ips.ca.synced copies the index leaves out, and under "
+                 "/private/var/db/analyticsd. OS Version is the metadata os_version as stored; First "
+                 "and Last Report Time are the earliest and latest metadata timestamp naming it, "
+                 "rendered in UTC, and Reports is the number of files naming it. The times bound the "
+                 "reports that survived, not when the version was installed or replaced: reports are "
+                 "rotated, so an earlier version can be missing or start later than it ran. A file "
+                 "whose metadata names no os_version is left out. Idea from MVT's version_history "
+                 "module, which reads the Analytics-Journal reports; no MVT code is used. Written "
+                 "from the report layout the sibling artifacts read and tested on synthetic reports "
+                 "only; no row count from a tested image is recorded.",
+        "paths": ('*/Library/Logs/CrashReporter/*.ips*', '*/db/analyticsd/*.ips*'),
+        "output_types": "standard",
+        "artifact_icon": "smartphone",
+    },
 }
 
 import json
@@ -376,6 +401,8 @@ _RESOURCE_KINDS = ('cpu_resource', 'wakeups_resource', 'diskwrites_resource', 'c
 _EXCEPTION_NOTES = (('isCorpse', 'EXC_CORPSE_NOTIFY'),
                     ('isNonFatal', "NON-FATAL CONDITION (this isn't a crash)"),
                     ('isSimulated', "SIMULATED (this isn't a crash)"))
+# An .ips report, or the .ips.ca.synced copy kept beside an Analytics-Journal report
+_IPS_OR_SYNCED = re.compile(r'\.ips(\.ca\.synced)?$')
 
 
 def _offset_ts(text):
@@ -841,4 +868,28 @@ def ips_snapshot_processes(context):
         sources.append(path)
     if daemons:
         logfunc(f'iOS Diagnostic Reports: {daemons} jetsam process entries in the daemon state were left out')
+    return data_headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def ips_os_versions(context):
+    versions, sources = {}, []
+    for path in sorted({str(f) for f in context.get_files_found()}):
+        base = os.path.basename(path)
+        if os.path.isdir(path) or base.startswith('._') or not _IPS_OR_SYNCED.search(base):
+            continue
+        meta, _ = _split(path, log=False)
+        version = _as_str(meta.get('os_version')).strip()
+        if not version:
+            continue
+        sources.append(path)
+        when = _offset_ts(meta.get('timestamp'))
+        first, last, count = versions.get(version, (None, None, 0))
+        if when:
+            first, last = min(first or when, when), max(last or when, when)
+        versions[version] = (first, last, count + 1)
+    # Versions with a report time first, oldest first; a version no report dates goes last.
+    data_list = sorted(((v[0] or '', v[1] or '', k, v[2]) for k, v in versions.items()),
+                       key=lambda r: (r[0] == '', str(r[0]), r[2]))
+    data_headers = (('First Report Time', 'datetime'), ('Last Report Time', 'datetime'), 'OS Version', 'Reports')
     return data_headers, data_list, '\n'.join(sources)
