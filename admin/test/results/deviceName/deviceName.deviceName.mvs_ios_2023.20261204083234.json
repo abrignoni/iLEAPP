@@ -1,0 +1,116 @@
+{
+  "metadata": {
+    "module_name": "deviceName",
+    "artifact_name": "Device Name and Lockdown Data Ark",
+    "function_name": "deviceName",
+    "case_number": "mvs_ios_2023",
+    "number_of_columns": 4,
+    "number_of_rows": 15,
+    "total_data_size_bytes": 1436,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/deviceName/testdata.deviceName.deviceName.mvs_ios_2023.zip",
+    "start_time": "2026-12-04T08:32:34.069952+00:00",
+    "end_time": "2026-12-04T08:32:34.135642+00:00",
+    "run_time_seconds": 0.03819680213928223,
+    "last_commit": null
+  },
+  "headers": [
+    "Time",
+    "Key",
+    "Value",
+    "Source File"
+  ],
+  "data": [
+    [
+      "",
+      "-ActivationStateAcknowledged",
+      "True",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-BootSessionID",
+      "51CF7B21-6DAE-4259-874C-2D4BA87C9CC3",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-DarkProductVersion",
+      "16.1.1",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-DeviceName",
+      "Michael\u2019s iPhone",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-HasSiDP",
+      "True",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-PairRecordProtectionClass",
+      "4",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-ProtocolVersion",
+      "2",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "-UseRaptorCerts",
+      "True",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.data_sync-Bookmarks",
+      "{\"AccountNames\": [\"iCloud\"], \"Sources\": [\"iCloud\"]}",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.data_sync-Calendars",
+      "{\"AccountNames\": [\"iCloud\"], \"Sources\": [\"iCloud\"]}",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.data_sync-Contacts",
+      "{\"AccountNames\": [\"iCloud\"], \"Sources\": [\"iCloud\"]}",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.data_sync-Notes",
+      "{\"AccountNames\": [\"iCloud\"], \"Sources\": [\"iCloud\"]}",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.restriction-ProhibitAppDelete",
+      "False",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.restriction-ProhibitAppInstall",
+      "False",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ],
+    [
+      "",
+      "com.apple.mobile.wireless_lockdown-EnableWifiDebugging",
+      "False",
+      "private/var/root/Library/Lockdown/data_ark.plist"
+    ]
+  ]
+}
