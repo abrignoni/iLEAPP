@@ -14,13 +14,13 @@ One line per trap, each followed by the check that catches it. Each came up in L
 ## Stores and readers
 
 - A read-only SQLite open with a `-wal` beside it still rewrites the `-shm`. Check: stage from the archive, never from a copy something has already opened.
-- A SQLite URI built with an f-string truncates at a `#` or `?` in the path and opens a different, empty file. Check: build URIs with `Path.as_uri()`.
+- A SQLite URI built with an f-string truncates at a `#` or `?` in the path, so it opens the wrong path: a new empty file, another database, or a failed open under `mode=ro`. Check: build URIs with `Path.as_uri()`.
 - A second `execute` on the same cursor silently ends the loop you are inside. Check: use a second cursor.
 - A decoder call wrapped in a `try/except` that returns empty hides a strict reader rejecting a whole container for one value. Check: count how often the `except` fires on real data.
 - A schema-less protobuf decoder guesses each field's type per file, so one field can be a message in one file and bytes in the next. Check: read the field the same way on every input.
 - A field can hold text on one app version and a reference into another file on an older one. Check: grep every reported value for reference shapes.
 - An odd value recurring across unrelated columns is usually the reader returning NULL as bytes, not a vendor sentinel. Check: ask the format's reference reader what the read returns.
-- A NOT NULL column records "no value" as a sentinel, and emitting it publishes a fabricated value. Check: read the `CREATE TABLE` before trusting a value.
+- A NOT NULL column may record "no value" as a sentinel, and emitting it publishes a fabricated value. Check: read the `CREATE TABLE` and the field's writer or documented sentinel before treating a stored value as missing, since zero or an empty string can be real.
 - A store deduplicated by content, read with the path as the key, collapses several records onto one row. Check: compare the record count to the row count.
 - Two captures of one live store in an extraction are a union, not a duplicate and a spare. Check: compare their records in both directions.
 - Two columns with the same name in one file can use different epochs. Check: read each column's writer.
@@ -34,7 +34,7 @@ One line per trap, each followed by the check that catches it. Each came up in L
 
 ## Time
 
-- A timestamp on local midnight is a date, and rendering it as UTC moves it to the day before or after. Check: report it as a date.
+- A calendar date stored as a local-midnight timestamp moves to the day before or after when rendered as UTC, but a real event can also happen at midnight. Check: confirm date-only meaning from the writer or format before reporting it as a date.
 - `.timestamp()` on a naive datetime reads it as local time. Check: never call it on a naive datetime.
 - A record's time is when the writer stamped it, not always when its event happened. Check: when the payload carries its own event time, compare the two.
 - A stored wall-clock time carries the offset in force when it was written, not at the moment it describes. Check: never call it "local time" without saying local to when.
@@ -71,4 +71,4 @@ One line per trap, each followed by the check that catches it. Each came up in L
 
 - A unit test elsewhere can pin an artifact's row tuple. Check: run the CI test discovery before pushing a header change.
 - A static caller check cannot follow a value through a generator `yield`. Check: pass the guarded expression inline and run the full discovery.
-- A quote inside an f-string's expression parses only from Python 3.12. Check: parse changed files with the oldest supported Python.
+- Reusing an f-string's own quote character inside its expression parses only from Python 3.12; a different quote character works on older versions. Check: parse changed files with the oldest supported Python.

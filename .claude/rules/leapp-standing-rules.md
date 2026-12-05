@@ -43,8 +43,10 @@ rules give the detail behind several of them; this file states the ones they do 
 
 - **Validate on a real extraction** with a profile that runs only your artifacts. The
   `leapp-corpus-run` skill has the steps. A unit test proves the module loads, not that it parses.
-- **Confirm a produced row answers the question** the artifact exists for. If none does, it does
-  not ship (`leapp-artifact-value.md`).
+- **Confirm the produced rows answer the question** the artifact exists for. If rows were produced
+  and none does, it does not ship. When no image has rows, name the question from the schema or
+  source and record the checked absence in `sample_data`. Judge a collector that returns no rows by
+  design by what the artifacts that use it show (`leapp-artifact-value.md`).
 - **Audit the description, the notes and the column headers.** Re-derive each sentence from the
   run output and read it against the code. A testing word ("verified", "tested") needs its
   evidence in the same field. When in doubt, soften the sentence or remove it.
