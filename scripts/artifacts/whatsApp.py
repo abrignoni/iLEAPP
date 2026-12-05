@@ -69,9 +69,9 @@ __artifacts_v2__ = {
     'whatsAppMessages': {
         'name': 'WhatsApp - Messages',
         'description': 'Extract WhatsApp messages',
-        'author': '@AlexisBrignoni, Codex',
+        'author': '@AlexisBrignoni, Codex, @G33KF, Claude',
         'creation_date': '2021-03-26',
-        'last_update_date': '2026-11-16',
+        'last_update_date': '2026-11-27',
         'requirements': '',
         'category': 'Messaging',
         'notes': "Metadata Field 17 and Metadata Field 21 are read off the ZMETADATA protobuf wire "
@@ -117,10 +117,41 @@ __artifacts_v2__ = {
                  "a sender on the tested images. Apart from the Sender ID fallback to From ID and the "
                  "Local User literal described above, no name or ownership is inferred. Direction is "
                  "Outgoing where ZISFROMME is 1 and Incoming for every other value; on otto_ios17 and "
-                 "dexter_ios18 ZISFROMME held only 0 or 1.",
+                 "dexter_ios18 ZISFROMME held only 0 or 1. "
+                 "Message Type (as stored) is ZMESSAGETYPE; no source for its values is cited here. Local "
+                 "Path To Media is ZMEDIALOCALPATH as stored, written whether or not the file was found in "
+                 "the extraction, so a message whose attachment is missing still names it. Call ID is the "
+                 "message's ZSTANZAID where it equals the ZCALLIDSTRING of a call in WhatsApp's "
+                 "CallHistory.sqlite. Call Result reads that call as Outgoing or Incoming (the message's "
+                 "ZISFROMME), voice or video call (ZVIDEO of the call's ZWAAGGREGATECALLEVENT row, which "
+                 "may cover more than one call), its ZOUTCOME and its duration. ZOUTCOME 1 is labelled Not "
+                 "answered on an outgoing call and Missed on an incoming one, 0 Ended and 4 Rejected, "
+                 "beside the stored value; there is no vendor source for these labels. Seen on a "
+                 "private sample: the messages of ZMESSAGETYPE 59 "
+                 "each matched a call this way and no row of another "
+                 "type matched; ZISFROMME was the inverse of the aggregate row's "
+                 "ZINCOMING, and direction, ZVIDEO and the outcome agreed with another tool's reading of "
+                 "the same messages, matched by ZSTANZAID. Call ID is blank where CallHistory.sqlite is "
+                 "absent or has no ZCALLIDSTRING column (the iOS 17.1 and 14.3 images). System Event is "
+                 "filled on rows of ZMESSAGETYPE 10 and 28, which hold no ZTEXT: ZMESSAGETYPE 10 with "
+                 "ZGROUPEVENTTYPE 2 reads End-to-end encryption notice, because another tool showed "
+                 "WhatsApp's end-to-end encryption notice on such rows; other "
+                 "combinations are reported as stored. ZGROUPEVENTTYPE alone is not an event marker: on "
+                 "a private sample it held 2 on ordinary text messages of one-to-one chats. Quoted "
+                 "Message and Quoted Sender: the message whose ZSTANZAID is field 5 of the reply's "
+                 "ZWAMEDIAITEM.ZMETADATA (the reading of Whatsapp-Chat-Exporter), its ZTEXT or [message "
+                 "type N] when it has none, and Local User when it is from the device, else its Sender ID "
+                 "or ZFROMJID. A field 5 naming no message of the database is shown as not in "
+                 "ChatStorage.sqlite with its stanza id. Reactions: field 7 of the message's "
+                 "ZWAMESSAGEINFO.ZRECEIPTINFO, read as WhatsApp - Message Reactions reads it, in reaction "
+                 "time order, each as the reaction followed by the JID of entry 7.1 as stored (7.2 entries "
+                 "carry none); an empty reaction is not listed. These three columns are checked on "
+                 "synthetic databases only: on a private sample "
+                 "no ZMETADATA held field 5 and no ZRECEIPTINFO held field 7.",
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',
+            '*/mobile/Containers/Shared/AppGroup/*/CallHistory.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/Message/Media/*/*/*/*'),
         'output_types': 'all',
         'artifact_icon': 'message',
@@ -179,10 +210,34 @@ __artifacts_v2__ = {
             'hickman_ios14': 'iOS 14.3 | WhatsApp Messenger 2.21.20 | 5 rows',
             'magnet_ios16': 'iOS 16.1.1 | WhatsApp Messenger 22.23.77 | 0 rows',
         }
-    }
+    },
+    'whatsAppProfilePhotos': {
+        'name': 'WhatsApp - Profile Photos',
+        'description': 'The profile photos WhatsApp keeps of contacts, groups and the local account',
+        'author': '@G33KF, Claude',
+        'creation_date': '2026-11-27',
+        'last_update_date': '2026-11-27',
+        'requirements': 'none',
+        'category': 'Messaging',
+        'notes': "One row per picture in Media/Profile of an app group container that also holds "
+                 "ChatStorage.sqlite, the full photo (.jpg) when kept, else its thumbnail (.thumb). A file "
+                 "is named <JID user>-<picture id>; the JID is ZWAPROFILEPICTUREITEM.ZJID of the row whose "
+                 "ZPATH names the file, else the user part with @s.whatsapp.net, or @g.us when longer than "
+                 "the 15 digits of a phone number. Photo.jpg is the local account (JID Self). A JID with "
+                 "more than one picture lists the newest picture id first. Kind is read from the JID "
+                 "domain. On one public iOS 17 image, 4 of its 51 files were linked by ZPATH. Files are "
+                 "WhatsApp's cached copies: a photo changed or removed later may still be here.",
+        'paths': (
+            '*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
+            '*/mobile/Containers/Shared/AppGroup/*/Media/Profile/*'),
+        'output_types': 'standard',
+        'artifact_icon': 'image',
+    },
 }
 
 
+import os
+import re
 from pathlib import Path
 from scripts.ilapfuncs import (
     artifact_processor,
@@ -192,6 +247,8 @@ from scripts.ilapfuncs import (
     check_in_media,
     convert_cocoa_core_data_ts_to_utc
 )
+# the ZRECEIPTINFO reader of WhatsApp - Message Reactions, so both artifacts read the blob the same way
+from scripts.artifacts.whatsAppExtended import _entries, _iter_field7, _text as _receipt_text, _ts_ms
 
 
 def _varint(blob, pos):
@@ -260,6 +317,55 @@ def _read_forward_fields(blob):
     return count, forwarder
 
 
+def _quoted_id(blob):
+    """Field 5 of ZWAMEDIAITEM.ZMETADATA, the stanza id of the message replied to (as
+    Whatsapp-Chat-Exporter reads it), walked like _read_forward_fields; '' when absent or unreadable."""
+    if not isinstance(blob, (bytes, bytearray)):
+        return ''
+    pos, end = 0, len(blob)
+    try:
+        while pos < end:
+            tag, pos = _varint(blob, pos)
+            field, wire = tag >> 3, tag & 7
+            if wire == 0:
+                _, pos = _varint(blob, pos)
+            elif wire == 1:
+                pos += 8
+            elif wire == 5:
+                pos += 4
+            elif wire == 2:
+                length, pos = _varint(blob, pos)
+                if length < 0 or pos + length > end:
+                    return ''
+                if field == 5:
+                    return blob[pos:pos + length].decode('utf-8')
+                pos += length
+            else:
+                return ''
+    except (ValueError, UnicodeDecodeError):
+        pass
+    return ''
+
+
+def _reactions(chat_db):
+    """{ZWAMESSAGEINFO.Z_PK: 'reaction jid; reaction'} from field 7 of ZRECEIPTINFO, in reaction time
+    order. Field 7.1 entries carry a JID, written as stored; 7.2 entries carry none. An empty one is not
+    listed."""
+    found = {}
+    for sub, record in _iter_field7(chat_db):
+        for key, jid_key, reaction_key, time_key in (('1', '2', '3', '4'), ('2', None, '2', '3')):
+            for entry in _entries(sub.get(key)):
+                if not isinstance(entry, dict):
+                    continue
+                reaction = _receipt_text(entry.get(reaction_key))
+                if reaction:
+                    jid = _receipt_text(entry.get(jid_key)) if jid_key else ''
+                    found.setdefault(record['Z_PK'], []).append(
+                        (str(_ts_ms(entry.get(time_key))), f'{reaction} {jid}'.strip()))
+    return {pk: '; '.join(text for _, text in sorted(items, key=lambda item: item[0]))
+            for pk, items in found.items()}
+
+
 def _forwarder_contacts(contacts_db):
     """Map WhatsApp ID to (full name, phone number) from ContactsV2, read once."""
     contacts = {}
@@ -291,6 +397,52 @@ def _flag(value):
     if value is None:
         return ''
     return 'Yes' if value else 'No'
+
+
+# The labels whatsAppCallHistory gives ZOUTCOME; no vendor source for them.
+_CALL_OUTCOMES = {0: 'Ended', 1: 'Missed', 4: 'Rejected'}
+
+
+def _calls_by_id(call_db):
+    """CallHistory.sqlite calls by ZCALLIDSTRING: (ZOUTCOME, H:M:S, ZVIDEO of its aggregate row).
+    Empty where the column is absent."""
+    if not call_db or not does_column_exist_in_db(call_db, 'ZWACDCALLEVENT', 'ZCALLIDSTRING'):
+        return {}
+    video, join = 'NULL', ''
+    if does_column_exist_in_db(call_db, 'ZWAAGGREGATECALLEVENT', 'ZVIDEO'):
+        video, join = 'a.ZVIDEO', 'LEFT JOIN ZWAAGGREGATECALLEVENT a ON a.Z_PK = e.Z1CALLEVENTS'
+    query = f'''SELECT e.ZCALLIDSTRING, e.ZOUTCOME, time(e.ZDURATION, 'unixepoch'), {video}
+                FROM ZWACDCALLEVENT e {join}
+                WHERE e.ZCALLIDSTRING IS NOT NULL AND e.ZCALLIDSTRING <> '' '''
+    calls = {}
+    for call_id, outcome, duration, is_video in get_sqlite_db_records(call_db, query):
+        calls.setdefault(call_id, (outcome, duration, is_video))
+    return calls
+
+
+def _call_text(call, from_me):
+    """'Outgoing voice call · Not answered (outcome 1) · 00:00:00' for a call matched to a message."""
+    outcome, duration, is_video = call
+    kind = {0: 'voice call', 1: 'video call'}.get(is_video, 'call')
+    label = ('Not answered' if from_me else 'Missed') if outcome == 1 else _CALL_OUTCOMES.get(outcome)
+    stored = '' if outcome is None else f'outcome {outcome}'
+    parts = (f"{'Outgoing' if from_me else 'Incoming'} {kind}",
+             f'{label} ({stored})' if label else stored, duration or '')
+    return ' · '.join(p for p in parts if p)
+
+
+# Message rows of these ZMESSAGETYPE values carry no text of their own; the event named here is
+# the one another tool showed for the same rows (matched by ZSTANZAID) on a private sample.
+# No vendor source.
+_SYSTEM_TYPES = (10, 28)
+_SYSTEM_EVENTS = {(10, 2): 'End-to-end encryption notice'}
+
+
+def _system_event(message_type, event_type):
+    if message_type not in _SYSTEM_TYPES:
+        return ''
+    return _SYSTEM_EVENTS.get((message_type, event_type)) or \
+        f'message type {message_type}, event type {_stored(event_type)} (as stored)'
 
 @artifact_processor
 def whatsAppCallHistory(context):
@@ -459,6 +611,7 @@ def whatsAppMessages(context):
     files_found = context.get_files_found()
     source_path = get_file_path(files_found, 'ChatStorage.sqlite')
     contacts_db = get_file_path(files_found, 'ContactsV2.sqlite')
+    calls = _calls_by_id(get_file_path(files_found, 'CallHistory.sqlite'))
     data_list = []
     contacts = None
 
@@ -479,6 +632,9 @@ def whatsAppMessages(context):
         ZXMPPTHUMBPATH,
         ZMETADATA,
         ZWACHATSESSION.ZCONTACTJID,
+        ZWAMESSAGE.ZSTANZAID,
+        ZWAMESSAGE.ZGROUPEVENTTYPE,
+        ZWAMESSAGE.ZMESSAGEINFO,
         {member_jid} AS MEMBERJID
     FROM ZWAMESSAGE
     LEFT JOIN ZWAMEDIAITEM ON ZWAMESSAGE.Z_PK = ZWAMEDIAITEM.ZMESSAGE
@@ -492,6 +648,8 @@ def whatsAppMessages(context):
         member_join='LEFT JOIN ZWAGROUPMEMBER ON ZWAGROUPMEMBER.Z_PK = ZWAMESSAGE.ZGROUPMEMBER'
         if has_members else '')
     push_names = _push_names(source_path)
+    reactions = _reactions(source_path) if source_path and \
+        does_table_exist_in_db(source_path, 'ZWAMESSAGEINFO') else {}
 
     data_headers = (
         ('Timestamp', 'datetime'),
@@ -513,9 +671,19 @@ def whatsAppMessages(context):
         'Latitude',
         'Longitude',
         'Chat ID',
+        'Message Type (as stored)',
+        'Call ID',
+        'Call Result',
+        'System Event',
+        'Local Path To Media',
+        'Quoted Sender',
+        'Quoted Message',
+        'Reactions',
         )
 
-    db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+    # a list, read twice: a reply can quote a message that comes after it
+    db_records = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, query)))
+    by_stanza = {record['ZSTANZAID']: record for record in db_records if record['ZSTANZAID']}
 
     for record in db_records:
         message_date = convert_cocoa_core_data_ts_to_utc(
@@ -553,6 +721,7 @@ def whatsAppMessages(context):
         lat = record['ZLATITUDE'] if record['ZMESSAGETYPE'] == 5 else ''
 
         direction = 'Outgoing' if record['ZISFROMME'] == 1 else 'Incoming'
+        call_id = record['ZSTANZAID'] if record['ZSTANZAID'] in calls else ''
         member_jid = record['MEMBERJID']
         push_name = book_name = ''
         if member_jid:
@@ -560,6 +729,17 @@ def whatsAppMessages(context):
             if contacts is None:
                 contacts = _forwarder_contacts(contacts_db)
             book_name = (contacts.get(member_jid) or ('',))[0] or ''
+
+        stanza = _quoted_id(metadata)
+        quoted = by_stanza.get(stanza) if stanza else None
+        quoted_sender = quoted_text = ''
+        if quoted:
+            quoted_sender = 'Local User' if quoted['ZISFROMME'] == 1 else \
+                (quoted['MEMBERJID'] or quoted['ZFROMJID'] or '')
+            quoted_text = quoted['ZTEXT'] or f"[message type {quoted['ZMESSAGETYPE']}]"
+        elif stanza:
+            quoted_text = f'[not in ChatStorage.sqlite: stanza id {stanza}]'
+
         data_list.append((
             message_date,
             direction,
@@ -580,6 +760,77 @@ def whatsAppMessages(context):
             lat,
             lon,
             record['ZCONTACTJID'],
+            _stored(record['ZMESSAGETYPE']),
+            call_id,
+            _call_text(calls[call_id], record['ZISFROMME'] == 1) if call_id else '',
+            _system_event(record['ZMESSAGETYPE'], record['ZGROUPEVENTTYPE']),
+            media_local_path or '',
+            quoted_sender,
+            quoted_text,
+            reactions.get(record['ZMESSAGEINFO'], ''),
         ))
 
     return data_headers, data_list, source_path
+
+
+# The app group container a file sits in, and a profile picture: <JID user>-<picture id>.<jpg or thumb>
+_CONTAINER = re.compile(r'(.*/Containers/Shared/AppGroup/[^/]+)/')
+_PROFILE_PHOTO = re.compile(r'(\d+)-(\d+)\.(jpg|thumb)$')
+_JID_KINDS = {'s.whatsapp.net': 'Contact', 'lid': 'Contact (LID)', 'g.us': 'Group', 'newsletter': 'Channel',
+              'bot': 'Bot', 'broadcast': 'Broadcast list'}
+
+
+def _profile_jids(chat_db):
+    """{file name stem: ZJID} of the ZWAPROFILEPICTUREITEM rows whose ZPATH is under Media/Profile."""
+    if not does_table_exist_in_db(chat_db, 'ZWAPROFILEPICTUREITEM'):
+        return {}
+    query = ("SELECT ZJID, ZPATH FROM ZWAPROFILEPICTUREITEM "
+             "WHERE ZJID IS NOT NULL AND ZPATH LIKE 'Media/Profile/%'")
+    return {path.rsplit('/', 1)[-1]: jid for jid, path in get_sqlite_db_records(chat_db, query)}
+
+
+@artifact_processor
+def whatsAppProfilePhotos(context):
+    containers = {}
+    for file_found in context.get_files_found():
+        file_found = str(file_found)
+        match = _CONTAINER.match(file_found.replace('\\', '/'))
+        if match:
+            containers.setdefault(match.group(1), []).append(file_found)
+
+    data_list = []
+    source_paths = []
+    for _, files in sorted(containers.items()):
+        chat_db = next((f for f in files if os.path.basename(f) == 'ChatStorage.sqlite'), None)
+        if not chat_db:   # another app's container
+            continue
+        recorded, photos = _profile_jids(chat_db), {}
+        for path in files:
+            if '/Media/Profile/' not in path.replace('\\', '/'):
+                continue
+            name = os.path.basename(path)
+            match = _PROFILE_PHOTO.match(name)
+            if name == 'Photo.jpg':
+                jid, order = 'Self', (0, False)
+            elif match:
+                user, picture, ext = match.groups()
+                # a phone number has at most 15 digits (E.164): a longer user part is a group's
+                jid = recorded.get(f'{user}-{picture}') or \
+                    f"{user}@{'g.us' if len(user) > 15 else 's.whatsapp.net'}"
+                order = (-int(picture), ext != 'jpg')   # newest picture first, the photo before its thumbnail
+            else:
+                continue
+            photos.setdefault((jid, order[0]), []).append((order, path))
+        for (jid, _), found in sorted(photos.items()):
+            path = min(found)[1]
+            domain = jid.split('@')[-1]
+            data_list.append((
+                jid,
+                'Own' if jid == 'Self' else _JID_KINDS.get(domain, domain),
+                check_in_media(path, name=os.path.basename(path)) or '',
+                context.get_relative_path(path),
+            ))
+            source_paths.append(path)
+
+    data_headers = ('JID', 'Kind', ('Photo', 'media'), 'Source File')
+    return data_headers, data_list, '\n'.join(source_paths)
