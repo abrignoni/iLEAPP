@@ -1,0 +1,115 @@
+"""WebKit Cache Records finds the salt of a record's own Version folder and blanks numbers SQLite cannot store.
+
+The cache records are synthetic, written to a temporary folder in the layout the module reads.
+"""
+import hashlib
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from scripts.artifacts import webkit as module
+from scripts.context import Context
+
+
+def _string(value):
+    if value is None:
+        return struct.pack('<I', 0xffffffff)
+    data = value.encode('latin-1')
+    return struct.pack('<I', len(data)) + b'\x01' + data
+
+
+def _record(salt, meta_size=None, body_size=None, meta_short=None):
+    body = b'body'
+    response = b'\0' + _string('https://example.invalid/a.txt') + _string('text/plain')
+    response += struct.pack('<q', len(body)) + _string(None) + _string('') + _string('HTTP/1.1')
+    response += struct.pack('<Q', 0) + struct.pack('<H', 200) + b'\0' * 60
+    record = struct.pack('<I', 16) + _string('example.invalid') + _string('Resource')
+    record += _string('https://example.invalid/a.txt') + _string(None)
+    record += b'K' * 20 + b'P' * 20 + struct.pack('<d', 1700000000.0)
+    record += hashlib.sha1(salt + response).digest()
+    if meta_short is not None:
+        meta_size = len(response) - meta_short
+    record += struct.pack('<Q', len(response) if meta_size is None else meta_size)
+    record += hashlib.sha1(salt + body).digest()
+    record += struct.pack('<Q', len(body) if body_size is None else body_size)
+    return record + b'\x01' + b'C' * 20 + response + body
+
+
+class WebKitCacheRecordsTest(unittest.TestCase):
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        module.SALT_MAP.clear()
+        self.addCleanup(module.SALT_MAP.clear)
+
+    def cache(self, container, record_bytes, salt=b'12345678'):
+        version = (self.root / 'private/var/mobile/Containers' / container
+                   / 'Library/Caches/WebKit/NetworkCache/Version 16')
+        record = version / 'Records/PARTITION/Resource/RECORD'
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_bytes(record_bytes)
+        files = [record]
+        if salt is not None:
+            (version / 'salt').write_bytes(salt)
+            files.append(version / 'salt')
+        return files
+
+    def run_artifact(self, files):
+        Context.clear()
+        Context.set_data_folder(str(self.root))
+        Context.set_files_found([str(path) for path in files])
+        Context.set_artifact_info(module.__artifacts_v2__['webkit_cache_records'])
+        with mock.patch.object(module, 'logfunc') as log:
+            result = module.webkit_cache_records.__wrapped__(Context)
+        headers = [column[0] if isinstance(column, tuple) else column for column in result.headers]
+        rows = list(result) if result else []
+        return [dict(zip(headers, row)) for row in rows], log
+
+    def test_an_app_group_record_gets_the_salt_listed_after_it(self):
+        files = self.cache('Shared/AppGroup/GROUP', _record(b'12345678'))
+        (row,), log = self.run_artifact(files)
+        self.assertEqual(row['Salt'], '3132333435363738')
+        self.assertEqual(row['URI'], 'https://example.invalid/a.txt')
+        self.assertEqual(row['Response Code'], 200)
+        log.assert_not_called()
+
+    def test_each_version_folder_has_its_own_salt_and_a_missing_one_is_blank(self):
+        files = (self.cache('Data/Application/ONE', _record(b'11111111'), b'11111111')
+                 + self.cache('Data/Application/TWO', _record(b'22222222'), None))
+        rows, _ = self.run_artifact(files)
+        self.assertEqual({row['Application GUID']: row['Salt'] for row in rows},
+                         {'ONE': '3131313131313131', 'TWO': ''})
+
+    def test_sizes_outside_the_sqlite_integer_range_are_blank_and_counted(self):
+        files = self.cache('Data/Application/ONE', _record(b'12345678', meta_size=2**64 - 1, body_size=2**64 - 1))
+        (row,), log = self.run_artifact(files)
+        self.assertEqual(row['Body Size'], '')
+        self.assertEqual(row['URI'], 'https://example.invalid/a.txt')
+        log.assert_called_once_with("WebKit Cache Records: 1 record gave a number outside SQLite's signed 64-bit "
+                                    'integer range (the layout was not read as expected); those cells are left blank.')
+
+    def test_metadata_ending_before_the_read_position_reads_no_body_bytes_as_trailing_data(self):
+        # The declared metadata ends 19 bytes after the trailing read starts: 19 - 20 = -1 bytes to read
+        files = self.cache('Data/Application/ONE', _record(b'12345678', meta_short=62 - 19))
+        Context.clear()
+        Context.set_data_folder(str(self.root))
+        Context.set_files_found([str(path) for path in files])
+        Context.set_artifact_info(dict(module.__artifacts_v2__['webkit_cache_records'], research_mode=True))
+        with mock.patch.object(module, 'logfunc'):
+            result = module.webkit_cache_records.__wrapped__(Context)
+        headers = [column[0] if isinstance(column, tuple) else column for column in result.headers]
+        (row,) = [dict(zip(headers, values)) for values in result]
+        self.assertEqual(row['URI'], 'https://example.invalid/a.txt')
+        self.assertNotIn(b'body'.hex(), str(row['Other Trailing Data']))
+        self.assertEqual(row['Trailing Size'], '')
+
+    def test_author_keeps_the_original_credit(self):
+        self.assertEqual(module.__artifacts_v2__['webkit_cache_records']['author'], '@JamesHabben, @G33KF, Claude')
+
+
+if __name__ == '__main__':
+    unittest.main()
