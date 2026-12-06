@@ -130,7 +130,7 @@ __artifacts_v2__ = {
                        "and a list of uniqueIDs, which can be empty.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-30",
-        "last_update_date": "2026-11-30",
+        "last_update_date": "2026-12-01",
         "requirements": "none",
         "category": "Accounts & Credentials",
         "notes": "Reads Library/Caches/com.google.Authenticator.log in the app's Data container. On "
@@ -155,7 +155,10 @@ __artifacts_v2__ = {
                  "marks is taken from its wording only. Three Event values were seen: 'OTPAuthURLs "
                  "saved in the keychain', 'UniqueIDs saved in NSUserDefaults' and 'OTPAuthURLs loaded "
                  "into the store'. Their meaning comes from their wording only. Line is the line "
-                 "number of the event's first line. On dexter_ios18 and wilkerson_iphone16_ios26 the "
+                 "number of the event's first line in its file, and Source File is the path of the "
+                 "log file the row came from, since the line numbers restart in each file when an "
+                 "extraction holds more than one log (unit test with synthetic data, not seen on an "
+                 "image). On dexter_ios18 and wilkerson_iphone16_ios26 the "
                  "log held one moment, 3 events within the same millisecond, listing the same "
                  "uniqueIDs the preferences list. On belkactf6_tar it held 9 events in 3 bursts, the "
                  "last about 15.7 days after the first; every event that lists an entry names the same "
@@ -405,7 +408,8 @@ def _log_message(message):
 
 @artifact_processor
 def googleAuthenticatorLog(context):
-    data_headers = ('Logged (as stored)', 'Event', 'Account ID', 'Unique ID', 'Entries Listed', 'Line')
+    data_headers = ('Logged (as stored)', 'Event', 'Account ID', 'Unique ID', 'Entries Listed', 'Line',
+                    'Source File')
     data_list, sources = [], []
     for file_found in context.get_files_found():
         file_found = str(file_found)
@@ -418,12 +422,13 @@ def googleAuthenticatorLog(context):
             logfunc(f'Google Authenticator: could not read {file_found}: {error}')
             continue
         sources.append(file_found)
+        relative = context.get_relative_path(file_found)
         for number, logged, message, listed in _log_events(text):
             if not logged:
-                data_list.append(('', message, '', '', '', number))
+                data_list.append(('', message, '', '', '', number, relative))
                 continue
             event, account = _log_message(message)
             count = len(listed) if listed or message.rstrip().endswith('(') else ''
             for unique_id in listed or ['']:
-                data_list.append((logged, event, account, unique_id, count, number))
+                data_list.append((logged, event, account, unique_id, count, number, relative))
     return data_headers, data_list, '\n'.join(sources)
