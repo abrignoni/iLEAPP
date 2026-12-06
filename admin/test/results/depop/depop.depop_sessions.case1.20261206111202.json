@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "module_name": "depop",
+    "artifact_name": "Depop - Sessions",
+    "function_name": "depop_sessions",
+    "case_number": "case1",
+    "number_of_columns": 9,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 69,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin\\test\\cases\\data\\depop\\testdata.depop.depop_sessions.case1.zip",
+    "start_time": "2026-12-06T11:12:02.101329+00:00",
+    "end_time": "2026-12-06T11:12:02.250947+00:00",
+    "run_time_seconds": 0.0050258636474609375,
+    "last_commit": {
+      "hash": "af7f496f61f26ee4eef567786b4ca62f78920336",
+      "author_name": "jahhaza",
+      "author_email": "jahhazaassiqooyah123@gmail.com",
+      "date": "2026-12-06T16:30:15+07:00",
+      "message": "feature/depop-atevents"
+    }
+  },
+  "headers": [
+    "Session Start (UTC)",
+    "Session End (UTC)",
+    "Session Identifier",
+    "Persistent Identifier",
+    "Platform",
+    "Platform Modifier",
+    "App Version",
+    "Referrals (JSON)",
+    "Location"
+  ],
+  "data": [
+    [
+      1735689600,
+      "",
+      "synthetic-session-1",
+      "synthetic-install-1",
+      "iOS",
+      "SYNTHETIC",
+      "0.0",
+      "[]",
+      null
+    ]
+  ]
+}

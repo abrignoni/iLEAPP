@@ -1,0 +1,57 @@
+{
+  "case1": {
+    "description": "SYNTHETIC fixture, not a real device. A fabricated Depop (atevents.sqlite) store holding two events and one session, so the parser can be exercised without committing extraction data. The events cover the JSON shapes the parser reads: a properties BLOB that expands into two product impressions with prices, search id and page context, and a text properties value on an event with an ISO offset eventTime and no product impressions. The session has a null end. Built to match the iOS 18.0 schema seen in research; every value is invented and the row counts here are not the iphone14plus_ios18 sample_data counts.",
+    "maker": "@jahhaza",
+    "make_data": {
+      "input_data_path": "Depop_SYNTHETIC.zip",
+      "os": "Windows-11-10.0.26300-SP0",
+      "timestamp": "2026-12-06T17:48:13.492797",
+      "last_commit": {
+        "hash": "af7f496f61f26ee4eef567786b4ca62f78920336",
+        "author_name": "jahhaza",
+        "author_email": "jahhazaassiqooyah123@gmail.com",
+        "date": "2026-12-06T16:30:15+07:00",
+        "message": "feature/depop-atevents"
+      }
+    },
+    "artifacts": {
+      "depop_events": {
+        "search_patterns": [
+          "*/Containers/Data/Application/*/Documents/atevents.sqlite*"
+        ],
+        "file_count": 3,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "depop_product_impressions": {
+        "search_patterns": [
+          "*/Containers/Data/Application/*/Documents/atevents.sqlite*"
+        ],
+        "file_count": 3,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "depop_sessions": {
+        "search_patterns": [
+          "*/Containers/Data/Application/*/Documents/atevents.sqlite*"
+        ],
+        "file_count": 3,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      }
+    },
+    "image_info": {
+      "os_name": "iOS",
+      "os_version": "18.0",
+      "device_model": "SYNTHETIC",
+      "extraction_method": "Synthetic fixture",
+      "extraction_tool": "admin/test/scripts/make_test_data.py"
+    }
+  }
+}

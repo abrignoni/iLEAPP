@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "module_name": "depop",
+    "artifact_name": "Depop - Events",
+    "function_name": "depop_events",
+    "case_number": "case1",
+    "number_of_columns": 13,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 1136,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin\\test\\cases\\data\\depop\\testdata.depop.depop_events.case1.zip",
+    "start_time": "2026-12-06T11:12:01.755779+00:00",
+    "end_time": "2026-12-06T11:12:01.956914+00:00",
+    "run_time_seconds": 0.006142139434814453,
+    "last_commit": {
+      "hash": "af7f496f61f26ee4eef567786b4ca62f78920336",
+      "author_name": "jahhaza",
+      "author_email": "jahhazaassiqooyah123@gmail.com",
+      "date": "2026-12-06T16:30:15+07:00",
+      "message": "feature/depop-atevents"
+    }
+  },
+  "headers": [
+    "Event Time (UTC)",
+    "Event Type",
+    "Event Identifier",
+    "Database Record Identifier",
+    "User Identifier",
+    "Event Schema Version",
+    "Properties Schema Version",
+    "App Page",
+    "Transition From",
+    "Attribution Event",
+    "Session Identifier",
+    "Base Event (JSON)",
+    "Properties (JSON)"
+  ],
+  "data": [
+    [
+      1735689603,
+      "ProductImpressions",
+      "synthetic-event-1",
+      "synthetic-record-1",
+      "synthetic-user-1",
+      "2.0",
+      "4.0",
+      "searchResults.view",
+      "browseResults.view",
+      0,
+      "synthetic-session-1",
+      "{\"eventTime\": \"2025-01-01T00:00:03.250Z\", \"eventType\": \"ProductImpressions\", \"identifier\": \"synthetic-event-1\", \"schemaVersion\": \"2.0\", \"transitionFrom\": \"browseResults.view\", \"userId\": \"synthetic-user-1\"}",
+      "{\"depopSearchId\": \"synthetic-search-1\", \"page\": \"searchResults.view\", \"productImpressions\": [{\"component\": \"synthetic_search\", \"impressionTime\": \"2025-01-01T00:00:01Z\", \"isEnd\": false, \"page\": 1, \"position\": 0, \"prices\": {\"currency\": \"USD\", \"discountedPrice\": 0, \"originalPrice\": 12}, \"productId\": \"synthetic-product-1\", \"tileType\": \"Organic\"}, {\"component\": \"synthetic_search\", \"impressionTime\": \"2025-01-01T00:00:02Z\", \"isEnd\": true, \"page\": 1, \"position\": 1, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 20}, \"productId\": \"synthetic-product-2\", \"tileType\": \"Boosted\"}]}"
+    ],
+    [
+      1735689604,
+      "BagView",
+      "synthetic-event-2",
+      "synthetic-record-2",
+      "",
+      "2.0",
+      "2.0",
+      "bag.view",
+      "",
+      1,
+      null,
+      "{\"eventTime\": \"2025-01-01T01:00:04+01:00\", \"eventType\": \"BagView\", \"identifier\": \"synthetic-event-2\", \"schemaVersion\": \"2.0\"}",
+      "{\"page\": \"bag.view\"}"
+    ]
+  ]
+}

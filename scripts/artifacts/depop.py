@@ -12,13 +12,13 @@ __artifacts_v2__ = {
         "name": "Depop - Events",
         "description": (
             "Depop activity from the events table in Documents/atevents.sqlite, "
-            "including event metadata and the complete baseEvent and properties JSON."
+            "including event metadata and the baseEvent and properties JSON."
         ),
         "author": "@gungardaa",
         "creation_date": "2026-12-06",
         "last_update_date": "2026-12-06",
         "requirements": "none",
-        "category": "Depop",
+        "category": "Shopping & Marketplaces",
         "notes": (
             "Keep atevents.sqlite and atevents.sqlite-wal together: SQLite reads "
             "committed WAL transactions when the sidecar is present. Event Time, "
@@ -33,7 +33,7 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "activity",
         "sample_data": {
-            "hexordia_2026_mvsctf_ios": "iOS 18.0, Depop 2.375 | 1 event"
+            "iphone14plus_ios18": "iOS 18.0 | Depop 2.375 | 1 row"
         },
     },
     "depop_product_impressions": {
@@ -46,7 +46,7 @@ __artifacts_v2__ = {
         "creation_date": "2026-12-06",
         "last_update_date": "2026-12-06",
         "requirements": "none",
-        "category": "Depop",
+        "category": "Shopping & Marketplaces",
         "notes": (
             "Rows are expanded from events.properties.productImpressions. The "
             "Event Identifier and Database Record Identifier link each item to its "
@@ -58,7 +58,7 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "shopping-bag",
         "sample_data": {
-            "hexordia_2026_mvsctf_ios": "iOS 18.0, Depop 2.375 | 6 product impressions"
+            "iphone14plus_ios18": "iOS 18.0 | Depop 2.375 | 6 rows"
         },
     },
     "depop_sessions": {
@@ -68,7 +68,7 @@ __artifacts_v2__ = {
         "creation_date": "2026-12-06",
         "last_update_date": "2026-12-06",
         "requirements": "none",
-        "category": "Depop",
+        "category": "Shopping & Marketplaces",
         "notes": (
             "Session start and end are interpreted as Unix seconds and displayed "
             "in UTC. Session Identifier can be compared with the value in event "
@@ -79,7 +79,7 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "clock",
         "sample_data": {
-            "hexordia_2026_mvsctf_ios": "iOS 18.0, Depop 2.375 | 1 session"
+            "iphone14plus_ios18": "iOS 18.0 | Depop 2.375 | 1 row"
         },
     },
 }
