@@ -20,11 +20,11 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "package",
         "sample_data": {
-            "dexter_ios18": "iOS 18.3.2 | 95 rows",
+            "dexter_ios18": "iOS 18.3.2 | 96 rows",
             "hc_ios18_7": "iOS 18.7.8 | 76 rows",
             "iphone12_ios18": "iOS 18.7 | 91 rows",
             "iphone14plus_ios18": "iOS 18.0 | 60 rows",
-            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 58 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 59 rows",
         },
     },
     "biomeSetsContacts": {

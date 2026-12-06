@@ -16,7 +16,7 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | 7,480 rows",
             "hc_ios18_7": "iOS 18.7.8 | 371 rows",
             "hickman_ios14": "iOS 14.3 | 386 rows",
-            "iphone12_ios18": "iOS 18.7 | 1,974 rows",
+            "iphone12_ios18": "iOS 18.7 | 2,064 rows",
             "otto_ios17": "iOS 17.5.1 | 12,637 rows",
         },
     },
