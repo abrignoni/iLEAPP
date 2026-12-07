@@ -157,11 +157,11 @@ def _json_text(value):
         value = value.decode("utf-8", errors="replace")
     if isinstance(value, str):
         try:
-            return json.dumps(json.loads(value), ensure_ascii=False, sort_keys=True)
+            return json.dumps(json.loads(value), ensure_ascii=True, sort_keys=True)
         except (json.JSONDecodeError, TypeError, ValueError, RecursionError):
             return value
     try:
-        return json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
+        return json.dumps(value, ensure_ascii=True, sort_keys=True, default=str)
     except (TypeError, ValueError, RecursionError):
         return str(value)
 

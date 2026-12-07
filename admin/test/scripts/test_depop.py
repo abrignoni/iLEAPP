@@ -58,6 +58,16 @@ class DepopTimestampTest(unittest.TestCase):
         self.assertEqual(module._unix_seconds_timestamp(None), '')
 
 
+class DepopJsonTextTest(unittest.TestCase):
+    def test_lone_surrogate_stays_escaped(self):
+        text = module._json_text('{"note": "\\ud800"}')
+        self.assertIn('\\ud800', text)
+        text.encode('utf-8')  # strict export must not raise
+        text = module._json_text({'note': '\ud800'})
+        self.assertIn('\\ud800', text)
+        text.encode('utf-8')
+
+
 class DepopSyntheticFixtureTest(unittest.TestCase):
     def test_current_container_row_counts(self):
         files = SYNTH.build_files('current')
