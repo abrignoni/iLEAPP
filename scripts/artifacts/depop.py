@@ -142,7 +142,7 @@ def _decode_json(value):
         return {}
     try:
         decoded = json.loads(value)
-    except (json.JSONDecodeError, TypeError, ValueError):
+    except (json.JSONDecodeError, TypeError, ValueError, RecursionError):
         return {}
     return decoded if isinstance(decoded, dict) else {}
 
@@ -158,11 +158,11 @@ def _json_text(value):
     if isinstance(value, str):
         try:
             return json.dumps(json.loads(value), ensure_ascii=False, sort_keys=True)
-        except (json.JSONDecodeError, TypeError, ValueError):
+        except (json.JSONDecodeError, TypeError, ValueError, RecursionError):
             return value
     try:
         return json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):
         return str(value)
 
 
@@ -184,7 +184,10 @@ def _iso_timestamp(value):
             return ""
     if parsed.tzinfo is None:
         return ""
-    return parsed.astimezone(timezone.utc)
+    try:
+        return parsed.astimezone(timezone.utc)
+    except OverflowError:
+        return ""
 
 
 def _unix_seconds_timestamp(value):
