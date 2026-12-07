@@ -5,13 +5,13 @@
     "make_data": {
       "input_data_path": "Depop_SYNTHETIC_current.zip",
       "os": "Windows-11-10.0.26300-SP0",
-      "timestamp": "2026-12-07T07:59:05.382465",
+      "timestamp": "2026-12-07T10:23:12.898808",
       "last_commit": {
-        "hash": "ebb32c05062a502921e03ec4df159bb9355243f7",
+        "hash": "5f1821f143437b03d8e25e6c2a5bda25b9776dbd",
         "author_name": "Arda Nareswara",
         "author_email": "agungarda81@gmail.com",
-        "date": "2026-12-06T18:23:17+07:00",
-        "message": "Add Depop parser with regression test"
+        "date": "2026-12-07T08:05:10+07:00",
+        "message": "Depop: refine timestamp guards, add explicit columns query, and synthetic test suite"
       }
     },
     "artifacts": {
@@ -60,13 +60,13 @@
     "make_data": {
       "input_data_path": "Depop_SYNTHETIC_drift.zip",
       "os": "Windows-11-10.0.26300-SP0",
-      "timestamp": "2026-12-07T07:59:06.686544",
+      "timestamp": "2026-12-07T10:23:31.299861",
       "last_commit": {
-        "hash": "ebb32c05062a502921e03ec4df159bb9355243f7",
+        "hash": "5f1821f143437b03d8e25e6c2a5bda25b9776dbd",
         "author_name": "Arda Nareswara",
         "author_email": "agungarda81@gmail.com",
-        "date": "2026-12-06T18:23:17+07:00",
-        "message": "Add Depop parser with regression test"
+        "date": "2026-12-07T08:05:10+07:00",
+        "message": "Depop: refine timestamp guards, add explicit columns query, and synthetic test suite"
       }
     },
     "artifacts": {

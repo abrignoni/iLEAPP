@@ -46,10 +46,10 @@ def _container():
 def _event(event_index, event_type="ProductImpressions", has_zone=True):
     return {
         "schemaVersion": "4.0",
-        "identifier": f"DD41AB92-449D-4FD8-B5CE-B53BA82D98A{event_index}",
-        "userId": f"28829657{event_index}",
+        "identifier": f"event-{event_index:04d}",
+        "userId": "user-100",
         "eventType": event_type,
-        "eventTime": "2025-12-11T18:59:05.770Z" if has_zone else "2025-12-11T18:59:05",
+        "eventTime": "2024-06-01T12:00:05.000Z" if has_zone else "2024-06-01T12:00:05",
         "transitionFrom": "browseResults.view",
         "loadedComponents": [],
         "eventJourney": [],
@@ -59,10 +59,10 @@ def _event(event_index, event_type="ProductImpressions", has_zone=True):
 def _impressions():
     return [
         {
-            "productId": f"6500367{index:02d}",
+            "productId": f"product-{index:03d}",
             "isEnd": index == 5,
             "tileType": "Boosted" if index == 5 else "Organic",
-            "impressionTime": "2025-12-11T18:58:06Z",
+            "impressionTime": "2024-06-01T12:00:00Z",
             "page": 1,
             "component": "in_country_search",
             "prices": {"currency": "USD", "originalPrice": 15 - index},
@@ -75,14 +75,14 @@ def _impressions():
 def _event_rows(variant):
     properties = {
         "productImpressions": _impressions(),
-        "depopSearchId": "F3580F22-41D0-436E-B320-C605255CD452",
+        "depopSearchId": "search-001",
         "page": "searchResults.view",
     }
     rows = [
-        ("DD41AB92-449D-4FD8-B5CE-B53BA82D98A0", "4.0", json.dumps(properties),
+        ("record-0001", "4.0", json.dumps(properties),
          json.dumps(_event(0, has_zone=(variant == "current"))), 0,
-         "49544B4A-21AC-4BB5-A197-F88540D0CC0B"),
-        ("DD41AB92-449D-4FD8-B5CE-B53BA82D98A1", "2.0", json.dumps({"page": "bag.view"}),
+         "session-001"),
+        ("record-0002", "2.0", json.dumps({"page": "bag.view"}),
          json.dumps(_event(1, event_type="BagView")), 1, None),
     ]
     if variant == "drift":
@@ -139,14 +139,14 @@ def _database_bytes(base, variant):
                  "platformModifier", "appVersion", "end", "start", "referrals", "location")
             )
             session_values = {
-                "identifier": "49544B4A-21AC-4BB5-A197-F88540D0CC0B",
+                "identifier": "session-001",
                 "schemaVersion": "1.0",
-                "persistentIdentifier": "EA5B43DC-4049-4ED9-904D-82509D1481C9",
+                "persistentIdentifier": "install-001",
                 "platform": "iOS",
                 "platformModifier": "Apple | iPhone14,8 | iOS | 18.0",
                 "appVersion": "2.375",
                 "end": None,
-                "start": 1765477016.5703049,
+                "start": 1704067200.0,
                 "referrals": "[]",
                 "location": None,
             }

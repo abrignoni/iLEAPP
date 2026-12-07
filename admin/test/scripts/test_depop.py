@@ -44,16 +44,16 @@ class DepopTimestampTest(unittest.TestCase):
     def test_iso_timestamp_requires_a_zone(self):
         self.assertEqual(module._iso_timestamp(None), '')
         self.assertEqual(module._iso_timestamp(''), '')
-        self.assertEqual(module._iso_timestamp('2025-12-11T18:59:05'), '')
+        self.assertEqual(module._iso_timestamp('2024-01-02T03:04:05'), '')
         self.assertEqual(module._iso_timestamp('not a time'), '')
-        self.assertEqual(module._iso_timestamp('2025-12-11T18:59:05Z'),
-                         datetime(2025, 12, 11, 18, 59, 5, tzinfo=timezone.utc))
-        self.assertEqual(module._iso_timestamp('2025-12-11T18:59:05+01:00'),
-                         datetime(2025, 12, 11, 17, 59, 5, tzinfo=timezone.utc))
+        self.assertEqual(module._iso_timestamp('2024-01-02T03:04:05Z'),
+                         datetime(2024, 1, 2, 3, 4, 5, tzinfo=timezone.utc))
+        self.assertEqual(module._iso_timestamp('2024-01-02T03:04:05+01:00'),
+                         datetime(2024, 1, 2, 2, 4, 5, tzinfo=timezone.utc))
 
-    def test_unix_seconds_reads_the_epoch_documented_in_the_notes(self):
-        self.assertEqual(module._unix_seconds_timestamp(1765477016.5703049),
-                         datetime(2025, 12, 11, 18, 16, 56, 570305, tzinfo=timezone.utc))
+    def test_unix_seconds_timestamp(self):
+        self.assertEqual(module._unix_seconds_timestamp(0.5),
+                         datetime(1970, 1, 1, 0, 0, 0, 500000, tzinfo=timezone.utc))
         self.assertEqual(module._unix_seconds_timestamp('not a time'), '')
         self.assertEqual(module._unix_seconds_timestamp(None), '')
 
@@ -64,11 +64,11 @@ class DepopSyntheticFixtureTest(unittest.TestCase):
         headers, rows, _ = _run(module.depop_events, files)
         self.assertEqual(len(rows), 2)
         self.assertEqual(_column(headers, rows, 'Event Time (UTC)')[0],
-                         datetime(2025, 12, 11, 18, 59, 5, 770000, tzinfo=timezone.utc))
+                         datetime(2024, 6, 1, 12, 0, 5, tzinfo=timezone.utc))
         headers, rows, _ = _run(module.depop_product_impressions, files)
         self.assertEqual(len(rows), 6)
         self.assertEqual(set(_column(headers, rows, 'Product Identifier')),
-                         {f'6500367{index:02d}' for index in range(6)})
+                         {f'product-{index:03d}' for index in range(6)})
         headers, rows, _ = _run(module.depop_sessions, files)
         self.assertEqual(len(rows), 1)
         self.assertEqual(_column(headers, rows, 'App Version'), ['2.375'])

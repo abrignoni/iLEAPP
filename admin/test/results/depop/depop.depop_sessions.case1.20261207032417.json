@@ -3,22 +3,22 @@
     "module_name": "depop",
     "artifact_name": "Depop - Sessions",
     "function_name": "depop_sessions",
-    "case_number": "case2",
+    "case_number": "case1",
     "number_of_columns": 9,
     "number_of_rows": 1,
-    "total_data_size_bytes": 127,
+    "total_data_size_bytes": 77,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
-    "input_zip_path": "admin\\test\\cases\\data\\depop\\testdata.depop.depop_sessions.case2.zip",
-    "start_time": "2026-12-07T00:59:30.732327+00:00",
-    "end_time": "2026-12-07T00:59:30.897538+00:00",
-    "run_time_seconds": 0.009876489639282227,
+    "input_zip_path": "admin\\test\\cases\\data\\depop\\testdata.depop.depop_sessions.case1.zip",
+    "start_time": "2026-12-07T03:24:17.614859+00:00",
+    "end_time": "2026-12-07T03:24:17.753430+00:00",
+    "run_time_seconds": 0.005849599838256836,
     "last_commit": {
-      "hash": "ebb32c05062a502921e03ec4df159bb9355243f7",
+      "hash": "5f1821f143437b03d8e25e6c2a5bda25b9776dbd",
       "author_name": "Arda Nareswara",
       "author_email": "agungarda81@gmail.com",
-      "date": "2026-12-06T18:23:17+07:00",
-      "message": "Add Depop parser with regression test"
+      "date": "2026-12-07T08:05:10+07:00",
+      "message": "Depop: refine timestamp guards, add explicit columns query, and synthetic test suite"
     }
   },
   "headers": [
@@ -34,10 +34,10 @@
   ],
   "data": [
     [
-      1765477016,
+      1704067200,
       "",
-      "49544B4A-21AC-4BB5-A197-F88540D0CC0B",
-      "EA5B43DC-4049-4ED9-904D-82509D1481C9",
+      "session-001",
+      "install-001",
       "iOS",
       "Apple | iPhone14,8 | iOS | 18.0",
       "2.375",

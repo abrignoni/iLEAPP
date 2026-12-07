@@ -79,14 +79,11 @@ __artifacts_v2__ = {
         "category": "Shopping & Marketplaces",
         "notes": (
             "Session start and end are stored as REAL and interpreted as Unix "
-            "seconds since 1970. The unit is not established by the synthetic "
-            "fixture alone: it was cross-checked on the iphone14plus_ios18 image, "
-            "where the start value 1765477016.5703049 resolves to "
-            "2025-12-11T18:16:56Z, "
-            "inside the same session as the event at 2025-12-11T18:59:05Z. Session "
-            "Identifier can be compared with the value in event and "
-            "product-impression rows. A recorded session interval does not prove "
-            "continuous foreground use."
+            "seconds since 1970. It was cross-checked on the iphone14plus_ios18 "
+            "image, where the session start read as Unix seconds falls shortly "
+            "before the event recorded in the same session. Session Identifier "
+            "can be compared with the value in event and product-impression rows. "
+            "A recorded session interval does not prove continuous foreground use."
         ),
         "paths": ('*/Containers/Data/Application/*/Documents/atevents.sqlite*',),
         "output_types": "standard",
