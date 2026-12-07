@@ -89,6 +89,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | coinbaseWallet |
 | coverMe |
 | craigslist |
+| depop |
 | discordChats |
 | discordServers |
 | discord_a |
