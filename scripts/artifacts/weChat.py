@@ -224,7 +224,7 @@ def _friends_by_md5(contact_path):
         return by_md5
     for row in get_sqlite_db_records(contact_path, 'SELECT userName, dbContactRemark FROM Friend'):
         user = row[0]
-        if not user:
+        if not isinstance(user, str) or not user:
             continue
         by_md5[hashlib.md5(user.encode('utf-8')).hexdigest()] = (user, _nickname(row[1]))
     return by_md5
@@ -263,7 +263,7 @@ def _search_index(fts_path):
         for text, created, local_id, user_id in get_sqlite_db_records(
                 fts_path, f'SELECT c0, c1, c2, c5 FROM fts5_message_table_{n}_content'):
             user = users.get(user_id)
-            if user and local_id is not None:
+            if isinstance(user, str) and user and local_id is not None:
                 key = (hashlib.md5(user.encode('utf-8')).hexdigest(), local_id, created)
                 text = text or ''
                 docs[key] = text if docs.get(key, text) == text else None
@@ -296,7 +296,7 @@ def _chat_type(user):
 
 
 # One WeChat - Messages row: key (account directory, chat MD5, MesLocalID) and the stored values.
-_Row = collections.namedtuple('_Row', 'key created des type message source user nickname')
+_Row = collections.namedtuple('_Row', 'key created des type message source user nickname stores')
 
 
 def _message_rows(context):
@@ -337,7 +337,8 @@ def _message_rows(context):
                         convert_unix_ts_to_utc(row[0]) if row[0] else '',
                         row[1] if row[1] is not None else '',
                         row[2] if row[2] is not None else '',
-                        message, source, user, nickname))
+                        message, source, user, nickname,
+                        (db_path, entry['contact']) if user else (db_path,)))
                     count += 1
             if count:
                 source_paths.append(db_path)
@@ -396,7 +397,7 @@ def weChatMediaFiles(context):
     by_key = collections.defaultdict(list)
     for row in rows:
         by_key[row.key].append(row)
-    data_list = []
+    data_list, stores = [], []
     for (account, md5, local_id), found in sorted(files.items()):
         matches = by_key.get((account, md5, local_id), [])
         row = matches[0] if len(matches) == 1 else None
@@ -405,6 +406,7 @@ def weChatMediaFiles(context):
             state = 'More than one row with this MesLocalID'
         elif row:
             state = 'Row found'
+            stores.extend(store for store in row.stores if store not in stores)
         elif not compared:
             state = 'Not compared'
         elif f'Chat_{md5}' in tables:
@@ -420,7 +422,7 @@ def weChatMediaFiles(context):
                 row.user if row else '', row.nickname if row else '',
                 f'Chat_{md5}', local_id,
             ))
-    return data_headers, data_list, '\n'.join(path for found in files.values() for path, _, _ in found)
+    return data_headers, data_list, '\n'.join([path for found in files.values() for path, _, _ in found] + stores)
 
 
 @artifact_processor
@@ -506,7 +508,9 @@ def _attachments(buf):
             size, i = decode_uvarint(buf, i)
             if size > len(buf) - i:
                 break
-            out.append(_decoded(buf[i:i + size], _ATTACHMENT))
+            entry = _decoded(buf[i:i + size], _ATTACHMENT)
+            if entry:
+                out.append(entry)
             i += size
     except Exception:  # pylint: disable=broad-exception-caught
         pass

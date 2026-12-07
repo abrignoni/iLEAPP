@@ -207,6 +207,32 @@ class WeChatTests(unittest.TestCase):
                                  'Title', '', '', 1, 'https://example.invalid/a.jpg', 45.5, 9.2, 'Place', 'p1')])
         self.assertEqual(source, path)
 
+    def test_an_attachment_that_is_not_protobuf_is_not_counted(self):
+        whole = _ld(13, _ld(1, b'https://example.invalid/a.jpg'))
+        bad = b'\xff\xff\xff'
+        buf = _varint(len(whole)) + whole + _varint(len(bad)) + bad
+        self.assertEqual(len(module._attachments(buf)), 1)  # pylint: disable=protected-access
+
+    def test_a_username_stored_as_bytes_does_not_end_the_artifacts(self):
+        for path, statements in (
+                (self.fts, ("INSERT INTO fts_username_id VALUES (2, CAST('wxid_b' AS BLOB))",
+                            "INSERT INTO fts5_message_table_0_content VALUES (9, 'x', 1, 1, NULL, NULL, 2)")),
+                (self.contact, ("INSERT INTO Friend VALUES (CAST('wxid_b' AS BLOB), NULL, 3)",))):
+            db = sqlite3.connect(path)
+            for statement in statements:
+                db.execute(statement)
+            db.commit()
+            db.close()
+        _, rows, _ = self._run(module.weChatMessages)
+        self.assertEqual(len(rows), 5)
+        _, rows, _ = self._run(module.weChatMediaFiles)
+        self.assertEqual(len(rows), 4)
+
+    def test_media_files_list_the_stores_of_a_matched_row(self):
+        _, _, source = self._run(module.weChatMediaFiles)
+        self.assertIn(self.mm, source.split('\n'))
+        self.assertIn(self.contact, source.split('\n'))
+
     def test_a_truncated_attachment_is_not_counted(self):
         whole = _ld(13, _ld(1, b'https://example.invalid/a.jpg'))
         cut = _ld(13, _ld(1, b'https://example.invalid/b.jpg'))
