@@ -25,9 +25,14 @@ __artifacts_v2__ = {
             "Event Type, Event Identifier and User Identifier come from baseEvent; "
             "Database Record Identifier, Properties Schema Version, Attribution "
             "Event and Session Identifier come from events columns. App Page comes "
-            "from properties. Timestamps are shown in UTC. An event records app "
-            "telemetry; it does not by itself prove a purchase or completed user "
-            "action. Deleted or uncommitted WAL records are not recovered."
+            "from properties. Timestamps are shown in UTC and a time with no zone "
+            "is left empty rather than assumed to be UTC. On the "
+            "iphone14plus_ios18 image the table held one ProductImpressions event "
+            "(carrying six impressions) and one session; whether the table is a "
+            "long-lived history or an upload queue the app empties is not "
+            "established from the data. An event records app telemetry; it does "
+            "not by itself prove a purchase or completed user action. Deleted or "
+            "uncommitted WAL records are not recovered."
         ),
         "paths": ('*/Containers/Data/Application/*/Documents/atevents.sqlite*',),
         "output_types": "standard",
@@ -50,9 +55,12 @@ __artifacts_v2__ = {
         "notes": (
             "Rows are expanded from events.properties.productImpressions. The "
             "Event Identifier and Database Record Identifier link each item to its "
-            "source event. Position, prices and impression time are reported as "
-            "recorded; a product impression is telemetry about a displayed item, "
-            "not proof that the user opened, liked or bought it."
+            "source event, and the event-level columns (Event Time, Event Type, "
+            "User Identifier, App Page, Transition From, Session Identifier) repeat "
+            "on every impression row of that event. Position, prices and "
+            "impression time are reported as recorded; a product impression is "
+            "telemetry about a displayed item, not proof that the user opened, "
+            "liked or bought it."
         ),
         "paths": ('*/Containers/Data/Application/*/Documents/atevents.sqlite*',),
         "output_types": "standard",
@@ -70,10 +78,15 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Shopping & Marketplaces",
         "notes": (
-            "Session start and end are interpreted as Unix seconds and displayed "
-            "in UTC. Session Identifier can be compared with the value in event "
-            "and product-impression rows. A recorded session interval does not "
-            "prove continuous foreground use."
+            "Session start and end are stored as REAL and interpreted as Unix "
+            "seconds since 1970. The unit is not established by the synthetic "
+            "fixture alone: it was cross-checked on the iphone14plus_ios18 image, "
+            "where the start value 1765477016.5703049 resolves to "
+            "2025-12-11T18:16:56Z, "
+            "inside the same session as the event at 2025-12-11T18:59:05Z. Session "
+            "Identifier can be compared with the value in event and "
+            "product-impression rows. A recorded session interval does not prove "
+            "continuous foreground use."
         ),
         "paths": ('*/Containers/Data/Application/*/Documents/atevents.sqlite*',),
         "output_types": "standard",
@@ -93,6 +106,7 @@ from scripts.ilapfuncs import (
     does_table_exist_in_db,
     get_sqlite_db_records,
     logfunc,
+    null_absent_columns,
     sqlite_databases,
 )
 
@@ -156,7 +170,12 @@ def _json_text(value):
 
 
 def _iso_timestamp(value):
-    """Parse an ISO-8601 timestamp and return a UTC-aware datetime if possible."""
+    """Return a UTC instant only from an offset-bearing ISO-8601 string.
+
+    A value that does not parse, or that carries no zone, is reported as empty
+    rather than promoted to UTC, which would label an unknown offset as UTC
+    under a "(UTC)" column.
+    """
     if not value:
         return ""
     if isinstance(value, datetime):
@@ -165,25 +184,43 @@ def _iso_timestamp(value):
         try:
             parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
         except (TypeError, ValueError):
-            return value
+            return ""
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
+        return ""
     return parsed.astimezone(timezone.utc)
 
 
 def _unix_seconds_timestamp(value):
-    """Convert Unix seconds without relying on platform-specific fromtimestamp()."""
+    """Convert Unix seconds; return '' rather than place a non-numeric in a datetime column."""
     if value in (None, ""):
         return ""
     try:
         return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=float(value))
     except (TypeError, ValueError, OverflowError, OSError):
-        return value
+        return ""
 
 
 def _event_rows(database_path):
-    """Read events through iLEAPP's read-only SQLite helper, including a colocated WAL."""
-    return get_sqlite_db_records(database_path, "SELECT * FROM events ORDER BY rowid")
+    """Read events through iLEAPP's read-only SQLite helper, including a colocated WAL.
+
+    Columns are named explicitly and passed through ``null_absent_columns`` so an
+    older store missing one reports it empty instead of failing the whole query.
+    """
+    query = (
+        "SELECT identifier, schemaVersion, properties, baseEvent, "
+        "isAttributionEvent, sessionIdentifier FROM events ORDER BY rowid"
+    )
+    return get_sqlite_db_records(database_path, null_absent_columns(database_path, query))
+
+
+def _session_rows(database_path):
+    """Read sessions columns explicitly, replacing columns an older store lacks."""
+    query = (
+        'SELECT identifier, schemaVersion, persistentIdentifier, platform, '
+        'platformModifier, appVersion, "end", start, referrals, location '
+        'FROM sessions ORDER BY start'
+    )
+    return get_sqlite_db_records(database_path, null_absent_columns(database_path, query))
 
 
 @artifact_processor
@@ -331,7 +368,7 @@ def depop_sessions(context):
         if not does_table_exist_in_db(data_source, "sessions"):
             logfunc(f"Depop atevents.sqlite: sessions table not found in {data_source}")
             continue
-        for record in get_sqlite_db_records(data_source, "SELECT * FROM sessions ORDER BY start"):
+        for record in _session_rows(data_source):
             data_list.append((
                 _unix_seconds_timestamp(_row_value(record, "start")),
                 _unix_seconds_timestamp(_row_value(record, "end")),

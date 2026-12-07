@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "module_name": "depop",
+    "artifact_name": "Depop - Events",
+    "function_name": "depop_events",
+    "case_number": "case2",
+    "number_of_columns": 13,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 2249,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin\\test\\cases\\data\\depop\\testdata.depop.depop_events.case2.zip",
+    "start_time": "2026-12-07T00:59:30.399494+00:00",
+    "end_time": "2026-12-07T00:59:30.561464+00:00",
+    "run_time_seconds": 0.013237953186035156,
+    "last_commit": {
+      "hash": "ebb32c05062a502921e03ec4df159bb9355243f7",
+      "author_name": "Arda Nareswara",
+      "author_email": "agungarda81@gmail.com",
+      "date": "2026-12-06T18:23:17+07:00",
+      "message": "Add Depop parser with regression test"
+    }
+  },
+  "headers": [
+    "Event Time (UTC)",
+    "Event Type",
+    "Event Identifier",
+    "Database Record Identifier",
+    "User Identifier",
+    "Event Schema Version",
+    "Properties Schema Version",
+    "App Page",
+    "Transition From",
+    "Attribution Event",
+    "Session Identifier",
+    "Base Event (JSON)",
+    "Properties (JSON)"
+  ],
+  "data": [
+    [
+      "",
+      "ProductImpressions",
+      "DD41AB92-449D-4FD8-B5CE-B53BA82D98A0",
+      "DD41AB92-449D-4FD8-B5CE-B53BA82D98A0",
+      "288296570",
+      "4.0",
+      "4.0",
+      "searchResults.view",
+      "browseResults.view",
+      null,
+      null,
+      "{\"eventJourney\": [], \"eventTime\": \"2025-12-11T18:59:05\", \"eventType\": \"ProductImpressions\", \"identifier\": \"DD41AB92-449D-4FD8-B5CE-B53BA82D98A0\", \"loadedComponents\": [], \"schemaVersion\": \"4.0\", \"transitionFrom\": \"browseResults.view\", \"userId\": \"288296570\"}",
+      "{\"depopSearchId\": \"F3580F22-41D0-436E-B320-C605255CD452\", \"page\": \"searchResults.view\", \"productImpressions\": [{\"component\": \"in_country_search\", \"impressionTime\": \"2025-12-11T18:58:06Z\", \"isEnd\": false, \"page\": 1, \"position\": 0, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 15}, \"productId\": \"650036700\", \"tileType\": \"Organic\"}, {\"component\": \"in_country_search\", \"impressionTime\": \"2025-12-11T18:58:06Z\", \"isEnd\": false, \"page\": 1, \"position\": 1, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 14}, \"productId\": \"650036701\", \"tileType\": \"Organic\"}, {\"component\": \"in_country_search\", \"impressionTime\": \"2025-12-11T18:58:06Z\", \"isEnd\": false, \"page\": 1, \"position\": 2, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 13}, \"productId\": \"650036702\", \"tileType\": \"Organic\"}, {\"component\": \"in_country_search\", \"impressionTime\": \"2025-12-11T18:58:06Z\", \"isEnd\": false, \"page\": 1, \"position\": 3, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 12}, \"productId\": \"650036703\", \"tileType\": \"Organic\"}, {\"component\": \"in_country_search\", \"impressionTime\": \"2025-12-11T18:58:06Z\", \"isEnd\": false, \"page\": 1, \"position\": 4, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 11}, \"productId\": \"650036704\", \"tileType\": \"Organic\"}, {\"component\": \"in_country_search\", \"impressionTime\": \"2025-12-11T18:58:06Z\", \"isEnd\": true, \"page\": 1, \"position\": 5, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 10}, \"productId\": \"650036705\", \"tileType\": \"Boosted\"}]}"
+    ],
+    [
+      1765479545,
+      "BagView",
+      "DD41AB92-449D-4FD8-B5CE-B53BA82D98A1",
+      "DD41AB92-449D-4FD8-B5CE-B53BA82D98A1",
+      "288296571",
+      "4.0",
+      "2.0",
+      "bag.view",
+      "browseResults.view",
+      null,
+      null,
+      "{\"eventJourney\": [], \"eventTime\": \"2025-12-11T18:59:05.770Z\", \"eventType\": \"BagView\", \"identifier\": \"DD41AB92-449D-4FD8-B5CE-B53BA82D98A1\", \"loadedComponents\": [], \"schemaVersion\": \"4.0\", \"transitionFrom\": \"browseResults.view\", \"userId\": \"288296571\"}",
+      "{\"page\": \"bag.view\"}"
+    ]
+  ]
+}
