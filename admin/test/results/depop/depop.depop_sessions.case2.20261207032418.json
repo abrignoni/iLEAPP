@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "module_name": "depop",
+    "artifact_name": "Depop - Sessions",
+    "function_name": "depop_sessions",
+    "case_number": "case2",
+    "number_of_columns": 9,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 77,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin\\test\\cases\\data\\depop\\testdata.depop.depop_sessions.case2.zip",
+    "start_time": "2026-12-07T03:24:18.010443+00:00",
+    "end_time": "2026-12-07T03:24:18.136119+00:00",
+    "run_time_seconds": 0.013028860092163086,
+    "last_commit": {
+      "hash": "5f1821f143437b03d8e25e6c2a5bda25b9776dbd",
+      "author_name": "Arda Nareswara",
+      "author_email": "agungarda81@gmail.com",
+      "date": "2026-12-07T08:05:10+07:00",
+      "message": "Depop: refine timestamp guards, add explicit columns query, and synthetic test suite"
+    }
+  },
+  "headers": [
+    "Session Start (UTC)",
+    "Session End (UTC)",
+    "Session Identifier",
+    "Persistent Identifier",
+    "Platform",
+    "Platform Modifier",
+    "App Version",
+    "Referrals (JSON)",
+    "Location"
+  ],
+  "data": [
+    [
+      1704067200,
+      "",
+      "session-001",
+      "install-001",
+      "iOS",
+      "Apple | iPhone14,8 | iOS | 18.0",
+      "2.375",
+      "[]",
+      null
+    ]
+  ]
+}

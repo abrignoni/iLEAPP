@@ -1,0 +1,112 @@
+{
+  "case1": {
+    "description": "SYNTHETIC fixture, not a real device. Depop Documents/atevents.sqlite built by admin/test/scripts/synthetic_depop.py (variant 'current'): one ProductImpressions event carrying six impressions, one BagView event, and one session. The committed rows sit in the -wal sidecar, so the fixture also proves the parser reads a WAL. The structure follows the iOS 18.0 store seen on iphone14plus_ios18; every identifier, price and timestamp is invented and the row counts here are not the iphone14plus_ios18 sample_data counts.",
+    "maker": "@gungardaa, opencode",
+    "make_data": {
+      "input_data_path": "Depop_SYNTHETIC_current.zip",
+      "os": "Windows-11-10.0.26300-SP0",
+      "timestamp": "2026-12-07T10:23:12.898808",
+      "last_commit": {
+        "hash": "5f1821f143437b03d8e25e6c2a5bda25b9776dbd",
+        "author_name": "Arda Nareswara",
+        "author_email": "agungarda81@gmail.com",
+        "date": "2026-12-07T08:05:10+07:00",
+        "message": "Depop: refine timestamp guards, add explicit columns query, and synthetic test suite"
+      }
+    },
+    "artifacts": {
+      "depop_events": {
+        "search_patterns": [
+          "*/Containers/Data/Application/*/Documents/atevents.sqlite*"
+        ],
+        "file_count": 3,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "depop_product_impressions": {
+        "search_patterns": [
+          "*/Containers/Data/Application/*/Documents/atevents.sqlite*"
+        ],
+        "file_count": 3,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "depop_sessions": {
+        "search_patterns": [
+          "*/Containers/Data/Application/*/Documents/atevents.sqlite*"
+        ],
+        "file_count": 3,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      }
+    },
+    "image_info": {
+      "os_name": "iOS",
+      "os_version": "18.0",
+      "device_model": "SYNTHETIC",
+      "extraction_method": "Synthetic fixture",
+      "extraction_tool": "admin/test/scripts/synthetic_depop.py"
+    }
+  },
+  "case2": {
+    "description": "SYNTHETIC fixture, not a real device. admin/test/scripts/synthetic_depop.py variant 'drift': the events table lacks isAttributionEvent and sessionIdentifier and the sessions table lacks location, as an older build could write, and the first eventTime carries no zone. The run proves the parser reports those cells empty (explicit columns through null_absent_columns) and does not label a zone-less time as UTC. Every value is invented.",
+    "maker": "@gungardaa, opencode",
+    "make_data": {
+      "input_data_path": "Depop_SYNTHETIC_drift.zip",
+      "os": "Windows-11-10.0.26300-SP0",
+      "timestamp": "2026-12-07T10:23:31.299861",
+      "last_commit": {
+        "hash": "5f1821f143437b03d8e25e6c2a5bda25b9776dbd",
+        "author_name": "Arda Nareswara",
+        "author_email": "agungarda81@gmail.com",
+        "date": "2026-12-07T08:05:10+07:00",
+        "message": "Depop: refine timestamp guards, add explicit columns query, and synthetic test suite"
+      }
+    },
+    "artifacts": {
+      "depop_events": {
+        "search_patterns": [
+          "*/Containers/Data/Application/*/Documents/atevents.sqlite*"
+        ],
+        "file_count": 3,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "depop_product_impressions": {
+        "search_patterns": [
+          "*/Containers/Data/Application/*/Documents/atevents.sqlite*"
+        ],
+        "file_count": 3,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "depop_sessions": {
+        "search_patterns": [
+          "*/Containers/Data/Application/*/Documents/atevents.sqlite*"
+        ],
+        "file_count": 3,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      }
+    },
+    "image_info": {
+      "os_name": "iOS",
+      "os_version": "18.0",
+      "device_model": "SYNTHETIC",
+      "extraction_method": "Synthetic fixture",
+      "extraction_tool": "admin/test/scripts/synthetic_depop.py"
+    }
+  }
+}
