@@ -1,56 +1,44 @@
 __artifacts_v2__ = {
     "weChatMessages": {
         "name": "WeChat - Messages",
-        "description": "Chat messages from the WeChat (Weixin) iOS client, with the body as stored",
+        "description": "Chat messages from the WeChat (Weixin) iOS client",
         "author": "@AlexisBrignoni, Codex, @G33KF, Claude",
         "creation_date": "2026-09-22",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "On the two devices tested, messages were held in tables named Chat_ followed by "
-                 "32 hex characters, spread across MM.sqlite and message_N.sqlite in the "
-                 "account's DB folder. Every such table in those databases is read. On the two "
-                 "devices tested the message body was in the clear, so the Message column carries "
-                 "the text as stored; a row whose type is not text carries the client's own "
-                 "payload for that type instead, also as stored. CreateTime is the stored column "
-                 "read as Unix seconds in UTC; whether it marks sending, receipt or storage is "
-                 "not established. Direction is the Des column and is reported as stored, because "
-                 "no source for the mapping of its two values was established from the closed "
-                 "source client; it held 0 and 1 on both devices. Type is the client's message "
-                 "type integer, reported as stored: the text messages held type 1, and the other "
-                 "values are reported as stored, without a mapping. Chat Partner is the Friend "
-                 "table userName whose MD5 equals the 32 characters in the table name, and Chat "
-                 "Partner Name is that row's nickname where the contact store holds one. A "
-                 "message table with no matching Friend row is still reported, with the id and "
-                 "name blank. The cells are also blank when no contact database was found for the "
-                 "account folder. Field mapping was done against private samples; no sample "
-                 "data is recorded for them. The account id is the MD5 folder under Documents, "
-                 "and every account folder in the extraction is read. Original contribution: @AlexisBrignoni, Claude. "
-                 "Rows whose WCDB_CT_Message column is 2 hold the body as a zstd frame: a frame made "
-                 "without a dictionary is decompressed where the Python running the artifact has "
-                 "compression.zstd (3.14 and later), and a frame made with one is reported as a "
-                 "placeholder naming the dictionary id, because the dictionary is not stored in the "
-                 "database or the app container. On an older Python every frame is reported as a "
-                 "placeholder, a frame made without a dictionary as dictionary 0. Dictionaries 3 and 5 "
-                 "were seen on rows of many types (text, images, voice, links, locations and transfers "
-                 "among them). For such a row, when the client's search index (fts/fts_message.db) "
-                 "holds a document for the same contact and MesLocalID, Message carries the indexed "
-                 "text and Message Source is 'search index'; otherwise Message Source is 'message "
-                 "table'. The indexed text is what the client stored for search, not the decompressed "
-                 "body; for types other than 1 what it holds was not established. A dictionary frame "
-                 "with no index document stays undecoded, so the content of such a row is not shown "
-                 "here. A body stored as a blob that is not a zstd frame is decoded as UTF-8, with "
-                 "undecodable bytes replaced. Attachment File is the file the client keeps for the row "
-                 "under Documents/<account>/Img, Audio, Video or OpenData/<the 32 characters of the "
-                 "row's Chat_ table name>/<the row's MesLocalID>.<suffix>, linked by these two "
-                 "recorded values only, not by size or time; with several files the row's own file "
-                 "comes before a thumbnail (_thum), a partial recording (_tmp) or a .txt file, and "
-                 "Attachment Files names them all. The .aud files began with #!SILK and some .pic files "
-                 "with wxgf, the client's own audio and picture formats, which are not converted. "
-                 "Chat Table is the message table the row was read from. Chat Type is Group when Chat "
-                 "Partner ends with @chatroom, Private for another resolved id, empty when the table "
-                 "is not resolved. The zstd, search index and attachment readings were seen on a "
-                 "private sample.",
+        "notes": "Messages were seen on a private sample in tables named Chat_ followed by 32 hex characters, "
+                 "spread across MM.sqlite and message_N.sqlite in the account's DB folder. Every such table in "
+                 "those databases is read. CreateTime is the stored column read as Unix seconds in UTC; whether "
+                 "it marks sending, receipt or storage is not established. Direction is the Des column and is "
+                 "reported as stored, because no source for the mapping of its two values was established from "
+                 "the closed source client. Type is the client's message type integer, reported as stored, "
+                 "without a mapping. Chat Partner is the Friend table userName whose MD5 equals the 32 "
+                 "characters in the table name, and Chat Partner Name is that row's nickname where the contact "
+                 "store holds one. A message table with no matching Friend row is still reported, with the id "
+                 "and name blank. The cells are also blank when no contact database was found for the account "
+                 "folder. The account id is the MD5 folder under Documents, and every account folder in the "
+                 "extraction is read. Message holds text stored in the clear as stored, and a blob decoded as "
+                 "UTF-8 with undecodable bytes replaced. A blob that starts with the zstd frame magic bytes is "
+                 "decompressed first when the frame was made without a dictionary and the Python running the "
+                 "artifact has compression.zstd (3.14 and later); otherwise Message is a placeholder naming the "
+                 "dictionary id (0 for a frame made without one on an older Python). The dictionaries were not "
+                 "found in the database or the app container of the private sample. For a placeholder row, when "
+                 "the client's search index (fts/fts_message.db) holds a document for the same contact, "
+                 "MesLocalID and CreateTime, Message holds the indexed text and Message Source is 'search "
+                 "index'; otherwise Message Source is 'message table'. The index columns read (c0 the text, c1 "
+                 "CreateTime, c2 MesLocalID, c5 the user id) were mapped on a private sample. The indexed text "
+                 "is what the client stored for search, not the decompressed body; for types other than 1 what "
+                 "it holds was not established. Attachment File and Attachment Files are matched by name only: "
+                 "the files under Documents/<account>/Img, Audio, Video or OpenData/<the 32 characters of the "
+                 "row's Chat_ table name>/<the row's MesLocalID>.<suffix>, not by size or time. They are listed "
+                 "other files first, then partial recordings (_tmp) and .txt files, then thumbnails (_thum), and "
+                 "Attachment File is the first of them. Rows of the account that share the Chat_ table and "
+                 "MesLocalID all list the same files. Some .aud and .pic files are in the client's own audio "
+                 "and picture formats, which are not converted. Chat Table is the message table the row was "
+                 "read from. Chat Type is Group when Chat Partner ends with @chatroom, the suffix the group ids "
+                 "of a private sample carried, Private for another resolved id, and empty when the table is not "
+                 "resolved. The zstd, search index and attachment readings were seen on a private sample.",
         "paths": ('*/Documents/*/DB/message_*.sqlite*',
                   '*/Documents/*/DB/MM.sqlite*',
                   '*/Documents/*/DB/WCDB_Contact.sqlite*',
@@ -60,7 +48,10 @@ __artifacts_v2__ = {
                   '*/Documents/*/Video/????????????????????????????????/*',
                   '*/Documents/*/OpenData/????????????????????????????????/*'),
         "output_types": "standard",
-        "artifact_icon": "message-circle"
+        "artifact_icon": "message-circle",
+        "sample_data": {
+            "iphone11_ios17": "iOS 17.3 | 0 rows"
+        }
     },
     "weChatMediaFiles": {
         "name": "WeChat - Media Files",
@@ -68,18 +59,20 @@ __artifacts_v2__ = {
                        "Video, OpenData), each with the message row it belongs to or the reason it has none",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Messaging",
         "notes": "One row per file under Documents/<account>/Img, Audio, Video or OpenData/<32 hex characters>/"
-                 "<number>.<suffix>. The folder's 32 characters are those of a Chat_ table name and the number is "
-                 "a MesLocalID: Message Row is Live when that Chat_ table holds a row with that MesLocalID (the "
-                 "row shown in WeChat - Messages, whose CreateTime, direction, type and chat are repeated here), "
-                 "'No row with this MesLocalID' when the table holds none, 'No Chat_ table for this folder' when "
-                 "no message database of the account has that table, and 'Not compared' when a message database "
-                 "or a Chat_ table of the account could not be read. A file without a row may belong to a deleted "
-                 "message; that is not established. The type of each file is read from its content, not from its "
-                 "suffix. Seen on a private sample.",
+                 "<number>.<suffix>, matched to a message by name only. The folder's 32 characters are those of a "
+                 "Chat_ table name and the number is a MesLocalID: Message Row is 'Row found' when that Chat_ "
+                 "table holds a row with that MesLocalID (the row shown in WeChat - Messages, whose CreateTime, "
+                 "direction, type and chat are repeated here), 'No row with this MesLocalID' when the table holds "
+                 "none, 'More than one row with this MesLocalID' when the account's message databases hold "
+                 "several (the row columns are then blank), 'No Chat_ table for this folder' when no message "
+                 "database of the account has that table, "
+                 "and 'Not compared' when a message database or a Chat_ table of the account could not be read. "
+                 "A file without a row may belong to a deleted message; that is not established. The type of "
+                 "each file is read from its content, not from its suffix. Seen on a private sample.",
         "paths": ('*/Documents/*/DB/message_*.sqlite*',
                   '*/Documents/*/DB/MM.sqlite*',
                   '*/Documents/*/DB/WCDB_Contact.sqlite*',
@@ -89,12 +82,15 @@ __artifacts_v2__ = {
                   '*/Documents/*/Video/????????????????????????????????/*',
                   '*/Documents/*/OpenData/????????????????????????????????/*'),
         "output_types": "standard",
-        "artifact_icon": "image"
+        "artifact_icon": "image",
+        "sample_data": {
+            "iphone11_ios17": "iOS 17.3 | 0 rows"
+        }
     },
     "weChatContacts": {
         "name": "WeChat - Contacts",
         "description": "Contacts recorded by the WeChat (Weixin) iOS client",
-        "author": "@AlexisBrignoni, Claude, @G33KF",
+        "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-22",
         "last_update_date": "2026-09-22",
         "requirements": "none",
@@ -109,7 +105,7 @@ __artifacts_v2__ = {
                  "Transfer and New Friends accounts each resolved to their published name). The "
                  "other fields of that blob are not decoded here, because no source for their "
                  "meaning in the closed source client was established. Type is reported as "
-                 "stored. Field mapping was done against private samples; no sample data is "
+                 "stored. Field mapping was done against two private samples; no sample data is "
                  "recorded for them.",
         "paths": ('*/Documents/*/DB/WCDB_Contact.sqlite*',),
         "output_types": "standard",
@@ -120,33 +116,31 @@ __artifacts_v2__ = {
         "description": "Moments (timeline) posts cached by the WeChat (Weixin) iOS client",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Read from wc/wc005_008.db in the account folder: the Buffer column of "
-                 "MyWC_Timeline01, of the per-contact MyWC01_ tables, of WCTogether_ tables and of "
-                 "timeline_micro_merchant_feed01. Every Buffer is a protobuf with no published "
-                 "schema; the fields were mapped against a private sample, "
-                 "and no sample data is recorded. A post cached in more than one table of a "
-                 "file is reported once, keyed by its id (field 2). Author is field 5, which equalled "
-                 "the row's FromUser column on every row of that extraction; Author Name is field 6. "
-                 "Created is field 7 read as Unix seconds in UTC; it was the only field in the Unix "
-                 "range on every row, and whether it marks posting or caching is not established. "
-                 "Text is field 23. Content Type is field 5 of the content object (field 18), "
-                 "reported as stored. "
-                 "Title, Description and Link are fields 1, 2 and 3 of the content object. Media "
-                 "URLs are the first URL of each attachment in the content object's attachment list "
-                 "(field 11); the files are the client's remote URLs and no cached copy is linked. "
-                 "Longitude and Latitude are the two doubles at fields 39.2 and 39.3, blank when both "
-                 "are 0 or absent; the assignment of each to latitude or longitude rests on their "
-                 "ranges in that extraction, not on a published source. Place holds the strings of "
-                 "fields 19.1 to 19.5 as stored, joined with a comma. A Buffer that does not parse as "
-                 "a protobuf gives no row. A cached post is not by itself evidence that the account "
-                 "viewed it. Likes and comments were not present in this store on that extraction: "
-                 "MyWC_Message01 and MyWC_Stranger_Message were empty, so none are reported.",
+        "notes": "Read from every wc/wcN_N.db in the account folder: the Buffer column of MyWC_Timeline01, of "
+                 "the per-contact MyWC01_ tables, of WCTogether_ tables and of timeline_micro_merchant_feed01, "
+                 "decoded with the vendored blackboxprotobuf. MyWC_Message01 and MyWC_Stranger_Message, which may "
+                 "hold likes and comments, are not read. Every Buffer is a protobuf with no published schema; "
+                 "the fields were mapped against a private sample. A post cached in more than one table of a "
+                 "file is reported once, keyed by its id (field 2); a post with no id is always reported. "
+                 "Author is field 5 and Author Name field 6. Created is field 7 read as Unix seconds in UTC; "
+                 "whether it marks posting or caching is not established. Text is field 23. Content Type is "
+                 "field 5 of the content object (field 18), reported as stored. Title, Description and Link are "
+                 "fields 1, 2 and 3 of the content object. Media URLs are the first URL of each attachment in "
+                 "the content object's attachment list (field 11); the files are the client's remote URLs and "
+                 "no cached copy is linked. Longitude and Latitude are the two doubles at fields 39.2 and 39.3, "
+                 "blank when both are 0 or absent; the assignment of each to latitude or longitude rests on "
+                 "their ranges on a private sample, not on a published source. Place holds the strings of "
+                 "fields 19.1 to 19.5 as stored, joined with a comma. A Buffer that does not parse as a "
+                 "protobuf gives no row. A cached post is not by itself evidence that the account viewed it.",
         "paths": ('*/Documents/*/wc/wc*.db*',),
         "output_types": "all",
-        "artifact_icon": "image"
+        "artifact_icon": "image",
+        "sample_data": {
+            "iphone11_ios17": "iOS 17.3 | 0 rows"
+        }
     },
 }
 
@@ -154,8 +148,8 @@ import collections
 import hashlib
 import os
 import re
-import struct
 
+from scripts.blackboxprotobuf.lib.types.varint import decode_uvarint
 from scripts.ilapfuncs import (artifact_processor, check_in_media, get_sqlite_db_records, convert_unix_ts_to_utc)
 from scripts import blackboxprotobuf
 
@@ -253,7 +247,8 @@ def _stores(context):
 
 
 def _search_index(fts_path):
-    """(MD5(userName), MesLocalID) -> (text, CreateTime, userName) from the client's message search index."""
+    """(MD5(userName), MesLocalID, CreateTime) -> text from the client's message search index, None when
+    two documents under the same key differ."""
     docs = {}
     if not fts_path:
         return docs
@@ -269,7 +264,9 @@ def _search_index(fts_path):
                 fts_path, f'SELECT c0, c1, c2, c5 FROM fts5_message_table_{n}_content'):
             user = users.get(user_id)
             if user and local_id is not None:
-                docs[(hashlib.md5(user.encode('utf-8')).hexdigest(), local_id)] = (text or '', created, user)
+                key = (hashlib.md5(user.encode('utf-8')).hexdigest(), local_id, created)
+                text = text or ''
+                docs[key] = text if docs.get(key, text) == text else None
     return docs
 
 
@@ -279,13 +276,13 @@ _MEDIA = re.compile(r'(?P<account>.*/Documents/[0-9a-f]{32})/(?P<folder>Img|Audi
 
 
 def _media_files(context):
-    """(account directory, chat MD5, MesLocalID) -> [(path, folder, file name)], the message's own file before a
-    thumbnail (_thum), a partial recording (_tmp) or a text file."""
+    """(account directory, chat MD5, MesLocalID) -> [(path, folder, file name)]: other files first, then partial
+    recordings (_tmp) and .txt files, then thumbnails (_thum)."""
     files = collections.defaultdict(list)
     for file_found in context.get_files_found():
         file_found = str(file_found)
         found = _MEDIA.match(file_found.replace('\\', '/'))
-        if found and os.path.isfile(file_found):  # OpenData also holds folders named by MesLocalID
+        if found and os.path.isfile(file_found):
             name = os.path.basename(file_found.replace('\\', '/'))
             files[(found['account'], found['chat'], int(found['id']))].append((file_found, found['folder'], name))
     for found in files.values():
@@ -299,7 +296,7 @@ def _chat_type(user):
 
 
 # One WeChat - Messages row: key (account directory, chat MD5, MesLocalID) and the stored values.
-_Row = collections.namedtuple('_Row', 'key created des type message source user nickname path')
+_Row = collections.namedtuple('_Row', 'key created des type message source user nickname')
 
 
 def _message_rows(context):
@@ -315,7 +312,6 @@ def _message_rows(context):
         compared, tables, from_index = True, set(), 0
         for db_path in sorted(message_dbs):
             count = 0
-            # get_sqlite_db_records returns [] when the query fails, its rows otherwise
             names = get_sqlite_db_records(db_path, "SELECT name FROM sqlite_master WHERE type='table'")
             if isinstance(names, list):
                 compared = False
@@ -332,16 +328,16 @@ def _message_rows(context):
                 tables.add(table)
                 for row in records:
                     message, source = _body(row[3]), 'message table'
-                    doc = index.get((found.group(1), row[4]))
-                    if isinstance(message, str) and message.startswith(UNDECODED) and doc and doc[0]:
-                        message, source = doc[0], 'search index'
+                    doc = index.get((found.group(1), row[4], row[0]))
+                    if isinstance(message, str) and message.startswith(UNDECODED) and doc:
+                        message, source = doc, 'search index'
                         from_index += 1
                     rows.append(_Row(
                         (account, found.group(1), row[4]),
                         convert_unix_ts_to_utc(row[0]) if row[0] else '',
                         row[1] if row[1] is not None else '',
                         row[2] if row[2] is not None else '',
-                        message, source, user, nickname, context.get_relative_path(db_path)))
+                        message, source, user, nickname))
                     count += 1
             if count:
                 source_paths.append(db_path)
@@ -360,7 +356,6 @@ def weChatMessages(context):
         'Message',
         'Chat Partner',
         'Chat Partner Name',
-        'Source File',
         ('Attachment File', 'media'),
         'Attachment Files',
         'Message Source',
@@ -373,7 +368,7 @@ def weChatMessages(context):
     for row in rows:
         found = files.get(row.key, ())
         data_list.append((
-            row.created, row.des, row.type, row.message, row.user, row.nickname, row.path,
+            row.created, row.des, row.type, row.message, row.user, row.nickname,
             (check_in_media(found[0][0], found[0][2]) or '') if found else '',
             '\n'.join(f[2] for f in found),
             row.source, _chat_type(row.user), f'Chat_{row.key[1]}',
@@ -395,19 +390,21 @@ def weChatMediaFiles(context):
         'Chat Partner Name',
         'Chat Table',
         'MesLocalID',
-        'Source File',
     )
     files = _media_files(context)
     rows, _, accounts = _message_rows(context)
-    by_key = {}
+    by_key = collections.defaultdict(list)
     for row in rows:
-        by_key.setdefault(row.key, row)
+        by_key[row.key].append(row)
     data_list = []
     for (account, md5, local_id), found in sorted(files.items()):
-        row = by_key.get((account, md5, local_id))
+        matches = by_key.get((account, md5, local_id), [])
+        row = matches[0] if len(matches) == 1 else None
         compared, tables = accounts.get(account, (False, set()))
-        if row:
-            state = 'Live'
+        if len(matches) > 1:
+            state = 'More than one row with this MesLocalID'
+        elif row:
+            state = 'Row found'
         elif not compared:
             state = 'Not compared'
         elif f'Chat_{md5}' in tables:
@@ -421,7 +418,7 @@ def weChatMediaFiles(context):
                 name, folder, state,
                 row.des if row else '', row.type if row else '',
                 row.user if row else '', row.nickname if row else '',
-                f'Chat_{md5}', local_id, context.get_relative_path(path),
+                f'Chat_{md5}', local_id,
             ))
     return data_headers, data_list, '\n'.join(path for found in files.values() for path, _, _ in found)
 
@@ -462,50 +459,35 @@ def weChatContacts(context):
 FEED_TABLE = re.compile(r'^(MyWC_Timeline01|MyWC01_[0-9a-f]{32}|WCTogether_[0-9a-f]{32}|timeline_micro_merchant_feed01)$')
 
 
-def _varint(buf, i):
-    value = shift = 0
-    while True:
-        byte = buf[i]
-        i += 1
-        value |= (byte & 0x7f) << shift
-        shift += 7
-        if byte < 0x80:
-            return value, i
-
-
-def _fields(buf):
-    """{field: [value, ...]} of a protobuf message, or {} when buf is not one."""
+def _decoded(buf, typedef):
+    """The fields of a protobuf message decoded with typedef, or {} when buf is not one."""
     if not isinstance(buf, (bytes, bytearray)):
         return {}
-    out, i = {}, 0
     try:
-        while i < len(buf):
-            key, i = _varint(buf, i)
-            field, wire = key >> 3, key & 7
-            if wire == 0:
-                value, i = _varint(buf, i)
-            elif wire == 1:
-                value = struct.unpack('<d', buf[i:i + 8])[0]
-                i += 8
-            elif wire == 5:
-                value = buf[i:i + 4]
-                i += 4
-            elif wire == 2:
-                size, i = _varint(buf, i)
-                value = buf[i:i + size]
-                if len(value) != size:
-                    return {}
-                i += size
-            else:
-                return {}
-            out.setdefault(field, []).append(value)
-    except (IndexError, struct.error):
+        return blackboxprotobuf.decode_message(bytes(buf), typedef)[0]
+    except Exception:  # pylint: disable=broad-exception-caught
         return {}
-    return out if i == len(buf) else {}
+
+
+def _bytes_fields(*numbers):
+    return {str(number): {'type': 'bytes', 'name': ''} for number in numbers}
+
+
+_POST = {**_bytes_fields(2, 5, 6, 18, 19, 23, 39), '7': {'type': 'uint', 'name': ''}}
+_CONTENT = {**_bytes_fields(1, 2, 3, 11), '5': {'type': 'uint', 'name': ''}}
+_ATTACHMENT = _bytes_fields(13)
+_URL = _bytes_fields(1)
+_PLACE = _bytes_fields(1, 2, 3, 4, 5)
+_WHERE = {'2': {'type': 'double', 'name': ''}, '3': {'type': 'double', 'name': ''}}
+
+
+def _all(fields, number):
+    value = fields.get(str(number), [])
+    return value if isinstance(value, list) else [value]
 
 
 def _first(fields, number, default=None):
-    return fields.get(number, [default])[0]
+    return (_all(fields, number) or [default])[0]
 
 
 def _text(value):
@@ -521,10 +503,10 @@ def _attachments(buf):
         return out
     try:
         while i < len(buf):
-            size, i = _varint(buf, i)
-            out.append(_fields(buf[i:i + size]))
+            size, i = decode_uvarint(buf, i)
+            out.append(_decoded(buf[i:i + size], _ATTACHMENT))
             i += size
-    except IndexError:
+    except Exception:  # pylint: disable=broad-exception-caught
         pass
     return out
 
@@ -542,11 +524,10 @@ def weChatMoments(context):
         'Link',
         'Media Count',
         'Media URLs',
-        'Latitude',
-        'Longitude',
+        ('Latitude', 'latitude'),
+        ('Longitude', 'longitude'),
         'Place (as stored)',
         'Post ID',
-        'Source File',
     )
     data_list = []
     source_paths = []
@@ -562,17 +543,17 @@ def weChatMoments(context):
             for (buffer,) in get_sqlite_db_records(file_found, f'SELECT Buffer FROM "{table}"'):
                 if not isinstance(buffer, (bytes, bytearray)):
                     continue
-                post = _fields(bytes(buffer))
+                post = _decoded(buffer, _POST)
                 post_id = _text(_first(post, 2))
-                if not post or (file_found, post_id) in seen:
+                if not post or (post_id and (file_found, post_id) in seen):
                     continue
                 seen.add((file_found, post_id))
-                content = _fields(_first(post, 18, b''))
-                media = [m for raw in content.get(11, []) for m in _attachments(raw)]
-                urls = [_text(_first(_fields(_first(m, 13, b'')), 1)) for m in media]
-                where = _fields(_first(post, 39, b''))
+                content = _decoded(_first(post, 18, b''), _CONTENT)
+                media = [m for raw in _all(content, 11) for m in _attachments(raw)]
+                urls = [_text(_first(_decoded(_first(m, 13, b''), _URL), 1)) for m in media]
+                where = _decoded(_first(post, 39, b''), _WHERE)
                 lon, lat = _first(where, 2, 0.0), _first(where, 3, 0.0)
-                place = _fields(_first(post, 19, b''))
+                place = _decoded(_first(post, 19, b''), _PLACE)
                 created = _first(post, 7)
                 data_list.append((
                     convert_unix_ts_to_utc(created) if created else '',
@@ -589,7 +570,6 @@ def weChatMoments(context):
                     lon if lat or lon else '',
                     ', '.join(t for t in (_text(_first(place, n)) for n in range(1, 6)) if t),
                     post_id,
-                    context.get_relative_path(file_found),
                 ))
                 rows += 1
         if rows:

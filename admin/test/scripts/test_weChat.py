@@ -85,6 +85,7 @@ class WeChatTests(unittest.TestCase):
             CREATE TABLE fts5_message_table_0_content (id INTEGER, c0, c1, c2, c3, c4, c5);
             INSERT INTO fts_username_id VALUES (1, 'wxid_friend');
             INSERT INTO fts5_message_table_0_content VALUES (1, 'indexed text', 1700000100, 2, NULL, NULL, 1);
+            INSERT INTO fts5_message_table_0_content VALUES (2, 'older message', 1699999999, 3, NULL, NULL, 1);
         ''')
         self.media = []
         for relative in (f'Img/{F}/1.pic_thum', f'Img/{F}/1.pic', f'Audio/{F}/9.aud', f'Img/{NO_TABLE}/3.pic'):
@@ -109,8 +110,8 @@ class WeChatTests(unittest.TestCase):
     def test_messages(self):
         headers, rows, source = self._run(module.weChatMessages)
         self.assertEqual(headers[:7], (('CreateTime', 'datetime'), 'Direction (as stored)', 'Type (as stored)',
-                                       'Message', 'Chat Partner', 'Chat Partner Name', 'Source File'))
-        friend = (FRIEND, 'Friend Name', self._rel(self.mm))
+                                       'Message', 'Chat Partner', 'Chat Partner Name', ('Attachment File', 'media')))
+        friend = (FRIEND, 'Friend Name')
         self.assertEqual(rows, [
             (convert_unix_ts_to_utc(1700000000), 0, 1, 'hello') + friend +
             ('media-1.pic', '1.pic\n1.pic_thum', 'message table', 'Private', f'Chat_{F}'),
@@ -120,17 +121,23 @@ class WeChatTests(unittest.TestCase):
             ('', '', 'message table', 'Private', f'Chat_{F}'),
             (convert_unix_ts_to_utc(1700000300), 0, 1, 'café') + friend +
             ('', '', 'message table', 'Private', f'Chat_{F}'),
-            (convert_unix_ts_to_utc(1700000400), 1, 1, 'unresolved', '', '', self._rel(self.mm),
+            (convert_unix_ts_to_utc(1700000400), 1, 1, 'unresolved', '', '',
              '', '', 'message table', '', f'Chat_{UNKNOWN}'),
         ])
         self.assertEqual(source, f'{self.mm}\n{self.fts}')
+
+    def test_an_index_document_with_another_createtime_is_not_used(self):
+        # the index holds MesLocalID 3 with another CreateTime: an id reused after a deletion is not this row
+        _, rows, _ = self._run(module.weChatMessages)
+        self.assertEqual([row[3] for row in rows if row[0] == convert_unix_ts_to_utc(1700000200)],
+                         ['[zstd-compressed body, dictionary 5: not decoded]'])
 
     def test_media_files(self):
         headers, rows, _ = self._run(module.weChatMediaFiles)
         names = [h[0] if isinstance(h, tuple) else h for h in headers]
         by_name = {row[names.index('File Name')]: dict(zip(names, row)) for row in rows}
         self.assertEqual({name: row['Message Row'] for name, row in by_name.items()}, {
-            '1.pic': 'Live', '1.pic_thum': 'Live', '9.aud': 'No row with this MesLocalID',
+            '1.pic': 'Row found', '1.pic_thum': 'Row found', '9.aud': 'No row with this MesLocalID',
             '3.pic': 'No Chat_ table for this folder'})
         self.assertEqual(by_name['1.pic']['CreateTime'], convert_unix_ts_to_utc(1700000000))
         self.assertEqual(by_name['1.pic']['File'], 'media-1.pic')
@@ -143,9 +150,28 @@ class WeChatTests(unittest.TestCase):
         folder.mkdir(parents=True)
         files = self.files + [str(folder)]
         _, rows, _ = self._run(module.weChatMessages, files)
-        self.assertEqual([row[7:9] for row in rows if row[3] == 'café'], [('', '')])
+        self.assertEqual([row[6:8] for row in rows if row[3] == 'café'], [('', '')])
         _, rows, _ = self._run(module.weChatMediaFiles, files)
         self.assertNotIn('4', {row[2] for row in rows})
+
+    def test_an_index_key_held_by_two_different_documents_gives_no_text(self):
+        db = sqlite3.connect(self.fts)
+        db.execute("INSERT INTO fts5_message_table_0_content VALUES (3, 'other text', 1700000100, 2, NULL, NULL, 1)")
+        db.commit()
+        db.close()
+        _, rows, _ = self._run(module.weChatMessages)
+        self.assertEqual([row[3] for row in rows if row[0] == convert_unix_ts_to_utc(1700000100)],
+                         ['[zstd-compressed body, dictionary 5: not decoded]'])
+
+    def test_a_file_matching_two_message_rows_is_not_given_one_of_them(self):
+        second = _db(pathlib.Path(self.mm).with_name('message_1.sqlite'), f'''
+            CREATE TABLE "Chat_{F}" (MesLocalID INTEGER PRIMARY KEY, CreateTime INTEGER, Des INTEGER,
+                Type INTEGER, Message TEXT, MesSvrID INTEGER);
+            INSERT INTO "Chat_{F}" VALUES (1, 1600000000, 1, 1, 'same id', 21);
+        ''')
+        _, rows, _ = self._run(module.weChatMediaFiles, self.files + [second])
+        states = {row[2]: (row[4], row[0], row[5]) for row in rows}
+        self.assertEqual(states['1.pic'], ('More than one row with this MesLocalID', '', ''))
 
     def test_media_files_not_compared(self):
         broken = pathlib.Path(self.mm).with_name('message_1.sqlite')
@@ -153,7 +179,7 @@ class WeChatTests(unittest.TestCase):
         _, rows, _ = self._run(module.weChatMediaFiles, self.files + [str(broken)])
         states = {row[2]: row[4] for row in rows}
         self.assertEqual(states['9.aud'], 'Not compared')
-        self.assertEqual(states['1.pic'], 'Live')
+        self.assertEqual(states['1.pic'], 'Row found')
 
     def test_contacts_unchanged(self):
         _, rows, source = self._run(module.weChatContacts)
@@ -174,11 +200,20 @@ class WeChatTests(unittest.TestCase):
             ('INSERT INTO MyWC_Timeline01 VALUES (?)', (b'\xff',)),
             (f'INSERT INTO "MyWC01_{F}" VALUES (?)', (post,)),
             ('INSERT INTO Other VALUES (?)', (_ld(2, b'p2'),)))
-        _, rows, source = self._run(module.weChatMoments, [path, path + '-wal'])
+        headers, rows, source = self._run(module.weChatMoments, [path, path + '-wal'])
+        self.assertIn(('Latitude', 'latitude'), headers)
+        self.assertIn(('Longitude', 'longitude'), headers)
         self.assertEqual(rows, [(convert_unix_ts_to_utc(1700000500), 'wxid_author', 'Author', 'post text', 1,
-                                 'Title', '', '', 1, 'https://example.invalid/a.jpg', 45.5, 9.2, 'Place', 'p1',
-                                 self._rel(path))])
+                                 'Title', '', '', 1, 'https://example.invalid/a.jpg', 45.5, 9.2, 'Place', 'p1')])
         self.assertEqual(source, path)
+
+    def test_moments_without_a_post_id_are_all_reported(self):
+        path = _db(self.root / 'img' / ACCOUNT / 'wc' / 'wc005_008.db', '''
+            CREATE TABLE MyWC_Timeline01 (Buffer BLOB);
+        ''', ('INSERT INTO MyWC_Timeline01 VALUES (?)', (_ld(23, b'first'),)),
+            ('INSERT INTO MyWC_Timeline01 VALUES (?)', (_ld(23, b'second'),)))
+        _, rows, _ = self._run(module.weChatMoments, [path])
+        self.assertEqual([row[3] for row in rows], ['first', 'second'])
 
     def test_the_path_patterns(self):
         account = '/private/var/mobile/Containers/Data/Application/APP/Documents/' + 'a' * 32
