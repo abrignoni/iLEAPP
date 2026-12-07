@@ -207,6 +207,12 @@ class WeChatTests(unittest.TestCase):
                                  'Title', '', '', 1, 'https://example.invalid/a.jpg', 45.5, 9.2, 'Place', 'p1')])
         self.assertEqual(source, path)
 
+    def test_a_truncated_attachment_is_not_counted(self):
+        whole = _ld(13, _ld(1, b'https://example.invalid/a.jpg'))
+        cut = _ld(13, _ld(1, b'https://example.invalid/b.jpg'))
+        buf = _varint(len(whole)) + whole + _varint(len(cut)) + cut[:-5]
+        self.assertEqual(len(module._attachments(buf)), 1)  # pylint: disable=protected-access
+
     def test_moments_without_a_post_id_are_all_reported(self):
         path = _db(self.root / 'img' / ACCOUNT / 'wc' / 'wc005_008.db', '''
             CREATE TABLE MyWC_Timeline01 (Buffer BLOB);

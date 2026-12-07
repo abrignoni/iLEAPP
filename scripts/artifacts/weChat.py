@@ -504,6 +504,8 @@ def _attachments(buf):
     try:
         while i < len(buf):
             size, i = decode_uvarint(buf, i)
+            if size > len(buf) - i:
+                break
             out.append(_decoded(buf[i:i + size], _ATTACHMENT))
             i += size
     except Exception:  # pylint: disable=broad-exception-caught
