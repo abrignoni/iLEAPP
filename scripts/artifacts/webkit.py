@@ -2,7 +2,7 @@ __artifacts_v2__ = {
     "webkit_cache_records": {
         "name": "WebKit Cache Records",
         "description": "Extracts detailed information from WebKit Network Cache record files",
-        "author": "@JamesHabben",
+        "author": "@JamesHabben, @G33KF, Claude",
         "creation_date": "2024-10-24",
         "last_update_date": "2026-12-07",
         "requirements": "none",
@@ -14,7 +14,14 @@ __artifacts_v2__ = {
                  "record the module cannot read to the end is still reported with the fields read "
                  "before that point, so blank cells can mean the read stopped. Undeciphered "
                  "fields (U1 to U8) are decoded only in the module's research mode, which is off "
-                 "by default, and are not in the standard report.",
+                 "by default, and are not in the standard report. A number the record gives that "
+                 "SQLite cannot store (outside SQLite's signed 64-bit integer range, as a size read from a "
+                 "record whose layout the module does not expect) is left blank instead of failing the "
+                 "whole artifact; the log counts the records with a blanked cell. When the metadata size "
+                 "points past the end of the file, the trailing fields (Response Code and the fields after "
+                 "it) are left blank rather than read from the bytes that follow. Salt is the salt file of the record's own NetworkCache "
+                 "Version folder, so records of app groups and extensions get theirs too; it is blank "
+                 "when that folder has none.",
         "paths": (
             '*/Library/Caches/WebKit/NetworkCache/Version*/salt',
             '*/Library/Caches/WebKit/NetworkCache/Version*/Records/*/Resource/*',
@@ -95,6 +102,11 @@ def extract_path_info(file_path):
 
     return app_guid, records_guid
 
+def version_dir(record_path):
+    """The NetworkCache Version folder of a record (Version*/Records/<id>/Resource/<file>), where its salt file is."""
+    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.normpath(record_path)))))
+
+
 RESEARCH_HEADERS = (
     ('Timestamp', 'datetime'),
     'Application GUID', 'Records GUID', 'File', 'Salt', 'Header', 'Partition',
@@ -111,10 +123,20 @@ RESEARCH_HEADERS = (
 )
 
 SALT_MAP = {}
+SQLITE_INT_MIN, SQLITE_INT_MAX = -2**63, 2**63 - 1
+
+
+def sqlite_fit(value):
+    """The value, or '' for an int SQLite cannot store as an INTEGER (it would fail the artifact's insert)."""
+    if isinstance(value, int) and not SQLITE_INT_MIN <= value <= SQLITE_INT_MAX:
+        return ''
+    return value
+
 
 @artifact_processor
 def webkit_cache_records(context):
     source_dirs = set()
+    blanked = 0
     research_mode = context.get_artifact_info().get("research_mode", False)
     data_headers = (
         ('Timestamp', 'datetime'), 'Application GUID', 'Records GUID', 'File', 'Salt', 'URI',
@@ -128,13 +150,12 @@ def webkit_cache_records(context):
         headers=data_headers,
     )
 
-    for file_found in context.get_files_found():
+    for file_found in sorted(context.get_files_found(), key=lambda p: not p.endswith('salt')):
         if file_found.endswith('salt'):
             try:
                 with open(file_found, 'rb') as salt_file:
                     salt_value = salt_file.read()
-                    key = os.path.normpath(file_found).split(os.path.sep)[-7]
-                    SALT_MAP[key] = salt_value
+                    SALT_MAP[os.path.dirname(os.path.normpath(file_found))] = salt_value
             except OSError as e:
                 logfunc(f"Error reading salt file {file_found}: {str(e)}")
             continue
@@ -156,7 +177,7 @@ def webkit_cache_records(context):
                 file_data['Partition'], file_data['Partition Flag'] = read_vf(f)
                 file_data['Type'], file_data['Type Flag'] = read_vf(f)
                 file_data['URI'], file_data['URI Flag'] = read_vf(f)
-                file_data['Salt'] = SALT_MAP.get(app_guid, '').hex()
+                file_data['Salt'] = SALT_MAP.get(version_dir(file_found), b'').hex()
                 file_data['Marker'] = struct.unpack('<i', f.read(4))[0]
                 file_data['Filename'] = f.read(20).hex()
                 file_data['Foldername'] = f.read(20).hex()
@@ -219,6 +240,8 @@ def webkit_cache_records(context):
                 # Read trailing data
                 if headers_read:
                     remaining_bytes = file_data['Meta Size'] + start_of_meta_pos - f.tell() - 20
+                    if f.tell() + remaining_bytes > os.fstat(f.fileno()).st_size:
+                        raise ValueError('the metadata size points past the end of the file')
                     other_trailing_data = f.read(remaining_bytes)
                 else:
                     f.seek(start_of_meta_pos + file_data['Meta Size'] - 92)
@@ -252,14 +275,22 @@ def webkit_cache_records(context):
                                                                force_type=file_data['Content Type'],
                                                                force_extension=file_data['URI'].split('.')[-1])
 
-        except (FileNotFoundError, PermissionError, OSError, struct.error, ValueError, IndexError) as e:
+        except (FileNotFoundError, PermissionError, OSError, struct.error, ValueError, IndexError,
+                OverflowError) as e:
             if research_mode:
                 logfunc(f"Error processing {file_found}: {str(e)}")
         finally:
             # Append whatever data we have, even if it's incomplete
             # If header is a tuple (e.g., ('Timestamp', 'datetime')), use header[0] for the key
-            results.add_row(tuple(file_data.get(header[0] if isinstance(header, tuple) else header, '')
-                                   for header in data_headers))
+            row = tuple(file_data.get(header[0] if isinstance(header, tuple) else header, '')
+                        for header in data_headers)
+            fitted = tuple(sqlite_fit(value) for value in row)
+            blanked += fitted != row
+            results.add_row(fitted)
+
+    if blanked:
+        logfunc(f"WebKit Cache Records: {blanked} {'record' if blanked == 1 else 'records'} gave a number outside "
+                "SQLite's signed 64-bit integer range; those cells are left blank.")
 
     results.set_source_path('\n'.join(sorted(source_dirs)))
     return results
