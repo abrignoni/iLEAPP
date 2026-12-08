@@ -37,7 +37,8 @@ import stat
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..')))
 # import scripts.ilapfuncs as ilapfuncs
 from scripts.context import Context
-from scripts.search_files import FileInfo, FileSeekerZip, _CLBX_VERSION_MEMBER, _compile_pattern
+from scripts.search_files import (FileInfo, FileSeekerZip, _CLBX_VERSION_MEMBER, _PathPattern,
+                                  match_form, windows_volume_roots)
 from leapp_functions.app.artifact_result import ArtifactResult
 
 
@@ -80,7 +81,7 @@ def artifact_declaration_order(artifacts_info):
     return {name: index for index, name in enumerate(artifacts_info)}
 
 
-def order_like_seeker(staged_files, file_infos, paths):
+def order_like_seeker(staged_files, file_infos, paths, roots=None):
     """Order staged files the way a real zip run hands them to the artifact.
 
     ileapp.py searches each of the artifact's paths in declared order and
@@ -89,18 +90,24 @@ def order_like_seeker(staged_files, file_infos, paths):
     first pattern. os.walk order depends on the file system (it flipped on the
     GitHub runner image of 2026-10-18), so it is not used for that. Files no
     pattern matches follow, sorted.
+
+    ``roots`` are the Windows volume roots the seeker found in the whole archive,
+    folder entries included; without them they are found from ``file_infos``.
     """
     if isinstance(paths, str):
         paths = (paths,)
     ordered = []
     seen = set()
-    root = os.path.normcase('root/')
+    if roots is None:
+        roots = windows_volume_roots(info.source_path for info in file_infos.values())
     for pattern in paths or ():
-        pat = _compile_pattern(os.path.normcase(pattern))
+        matcher = _PathPattern(pattern)
         for extracted_path, info in file_infos.items():
             if extracted_path in seen:
                 continue
-            if pat(root + os.path.normcase(info.source_path)) is not None:
+            form = match_form(info.source_path)
+            folds = bool(roots) and form.lstrip('/').startswith(roots)
+            if matcher.matches('root/' + form, folds):
                 ordered.append(extracted_path)
                 seen.add(extracted_path)
     ordered.extend(sorted(path for path in staged_files if path not in seen))
@@ -232,7 +239,10 @@ def process_artifact(zip_path, module_name, artifact_name, _artifact_data, targe
                 for file in files:
                     staged_files.append(os.path.join(root, file))
             artifact_paths = getattr(module, '__artifacts_v2__', {}).get(artifact_name, {}).get('paths')
-            all_files.extend(order_like_seeker(staged_files, mock_seeker.file_infos, artifact_paths))
+            roots = windows_volume_roots(name for name in zip_ref.namelist()
+                                         if not name.startswith("__MACOSX"))
+            all_files.extend(order_like_seeker(staged_files, mock_seeker.file_infos,
+                                               artifact_paths, roots))
 
         # Mock for lava_db connection and cursor
         mock_lava_cursor_instance = MagicMock()

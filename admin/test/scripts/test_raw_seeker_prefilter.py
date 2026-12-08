@@ -8,7 +8,6 @@ staged under another name than its path in the evidence, wildcards, bracket clas
 and a non-ASCII literal whose lowercase depends on the letters around it.
 """
 import pathlib
-import posixpath
 import sys
 import unittest
 from unittest import mock
@@ -17,19 +16,19 @@ from fnmatch import _compile_pattern
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
 
-from scripts import raw_image  # pylint: disable=wrong-import-position
-from scripts.search_files import normcase  # pylint: disable=wrong-import-position
+from scripts import raw_image, search_files  # pylint: disable=wrong-import-position
+from scripts.search_files import match_form  # pylint: disable=wrong-import-position
 
 
 def reference_matching(seeker, filepattern):
     """FileSeekerRaw._matching_members as it was before the prefilter."""
-    pat = _compile_pattern(normcase(filepattern))
-    folded = _compile_pattern(normcase(filepattern).lower())
-    root = normcase("root/")
+    pat = _compile_pattern(match_form(filepattern))
+    folded = _compile_pattern(match_form(filepattern).lower())
+    root = "root/"
     members = seeker.name_list
     for member in members:
-        target = root + normcase(seeker._member_source.get(member, member))  # pylint: disable=protected-access
-        if seeker._folding_prefixes and member.startswith(seeker._folding_prefixes):  # pylint: disable=protected-access
+        target = root + match_form(seeker._member_source.get(member, member))  # pylint: disable=protected-access
+        if seeker._folding_prefixes and match_form(member).startswith(seeker._folding_prefixes):  # pylint: disable=protected-access
             if folded(target.lower()) is None:
                 continue
         elif pat(target) is None:
@@ -100,17 +99,27 @@ class PrefilterMatchesLikeTheReference(unittest.TestCase):
         # non-ASCII piece cannot be used as the filter on a case-sensitive volume.
         # Before the wildcard the pattern's 'ABΣ' lowercases to 'abς'; inside the
         # name 'ABΣX' it lowercases to 'abσ', so the lowercased piece is not found.
-        # normcase is pinned to the case-preserving POSIX form: on Windows it
-        # lowercases the pattern and the name first, and neither matcher matches.
-        with mock.patch.object(raw_image, 'normcase', posixpath.normcase):
-            seeker = make_seeker(['ext4/media/ABΣX'])
-            self.assertEqual(list(seeker._matching_members('*/media/ABΣ*')),  # pylint: disable=protected-access
-                             ['ext4/media/ABΣX'])
+        # match_form keeps case on every host, so this holds on Windows too.
+        seeker = make_seeker(['ext4/media/ABΣX'])
+        self.assertEqual(list(seeker._matching_members('*/media/ABΣ*')),  # pylint: disable=protected-access
+                         ['ext4/media/ABΣX'])
 
     def test_a_renamed_member_is_matched_by_its_path_in_the_evidence(self):
         seeker = make_seeker(NAMES, FOLDING, SOURCES)
         self.assertEqual(list(seeker._matching_members('*/Downloads/Report.docx')),  # pylint: disable=protected-access
                          ['ntfs/renamed~case-1/Report.docx'])
+
+    def test_a_logical_root_with_a_backslash_folds_on_windows(self):
+        # An L01 folder label such as C:\ keeps its backslash in the member name;
+        # on Windows the root is found in match form, so the member is compared so.
+        names = ['C:\\/$MFT', 'C:\\/Windows/prefetch/CMD.EXE-0BD30981.pf']
+        match_form.cache_clear()
+        self.addCleanup(match_form.cache_clear)
+        with mock.patch.object(search_files.os, 'sep', '\\'):
+            roots = search_files.windows_volume_roots(names)
+            seeker = make_seeker(names, roots)
+            self.assertEqual(list(seeker._matching_members('*/Windows/Prefetch/*.pf')),  # pylint: disable=protected-access
+                             [names[1]])
 
     def test_lowered_names_are_built_once_and_reused(self):
         seeker = make_seeker(NAMES, FOLDING, SOURCES)

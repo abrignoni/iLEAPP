@@ -52,12 +52,15 @@ image whatever the case of its letters, because those filesystems look names up 
 way by default. An NTFS directory marked case sensitive can hold two names that differ
 only in case, and a pattern then matches both. The Windows XP image in the corpus
 (cfreds_hacking_case_winxp) stores ``WINDOWS/system32`` where the artifact patterns
-say ``Windows/System32``; on Windows, where ``os.path.normcase`` lowers both sides,
-it already matched. Logical evidence (AD1, L01, Lx01) is matched exactly. Every other
-volume, APFS, HFS+, ext4, XFS, Btrfs, F2FS, QNX and the rest, is matched exactly as
-before, so a pattern must match a name there in its stored case. An APFS or HFS+
-volume can be case insensitive too (qnxprobe reports it); the seeker does not fold
-those.
+say ``Windows/System32``. Logical evidence (AD1, L01, Lx01) is matched the same way
+under a folder that holds the root of a Windows volume (search_files'
+windows_volume_roots, which the zip, tar and folder seekers use too), and exactly
+everywhere else. Every other volume, APFS, HFS+, ext4, XFS, Btrfs, F2FS, QNX and the
+rest, is matched exactly, so a pattern must match a name there in its stored case. An
+APFS or HFS+ volume can be case insensitive too (qnxprobe reports it); the seeker does
+not fold those. None of this depends on the examiner's machine: names are compared
+through search_files' match_form, which keeps their case on every host, where
+``os.path.normcase``, used before, lowered both sides on Windows only.
 
 An NTFS alternate data stream is a member too, named ``<file>:<stream>`` as
 Windows names it (``.../Downloads/setup.exe:Zone.Identifier``,
@@ -118,8 +121,9 @@ from fnmatch import _compile_pattern
 
 from scripts.ilapfuncs import logfunc, sanitize_file_path
 from scripts.search_files import (FileInfo, FileSeekerBase, PEEK_SIZE, PeekedFile, TIME_SOURCE_EXFAT,
-                                  TIME_SOURCE_FAT, TIME_SOURCE_FILE_SYSTEM, _required_literal, normcase,
-                                  staged_times)
+                                  TIME_SOURCE_FAT, TIME_SOURCE_FILE_SYSTEM, _required_literal,
+                                  log_windows_volume_roots, match_form, staged_times,
+                                  windows_volume_roots)
 
 # qnxprobe reaches its acquisition reader with a bare ``import ewfprobe``,
 # falling back to a sys.path insert of its own directory when that fails.
@@ -2088,6 +2092,10 @@ class FileSeekerRaw(FileSeekerBase):
                     f"{image.encryption.get('container', '')})")
         started = timex.monotonic()
         files, dirs, streams, left_out = self._walk_logical(image)
+        # logical evidence of a Windows volume is matched as its disk would be
+        roots = windows_volume_roots(self.name_list)
+        log_windows_volume_roots(roots)
+        self._folding_prefixes += roots + tuple('/' + root for root in roots)
         logfunc(f'  walked {name}: {files:,} files, {dirs:,} folders in '
                 f'{timex.monotonic() - started:.1f}s')
         if streams:
@@ -2435,13 +2443,13 @@ class FileSeekerRaw(FileSeekerBase):
         lowercased name itself, and an ASCII piece found case for case in a name is found
         again once both are lowercased. A piece holding any other character is not used,
         since Unicode lowercasing can depend on the letters around it."""
-        pat = _compile_pattern(normcase(filepattern))
-        folded = _compile_pattern(normcase(filepattern).lower())
-        required = _required_literal(normcase(filepattern).lower())
+        pat = _compile_pattern(match_form(filepattern))
+        folded = _compile_pattern(match_form(filepattern).lower())
+        required = _required_literal(match_form(filepattern).lower())
         if not required.isascii():
             required = ''
         folded_targets = self._folded_targets
-        root = normcase("root/")
+        root = "root/"
         members = self.name_list
         if self.stream_list and names_a_stream(filepattern):
             members = self.name_list + self.stream_list
@@ -2458,13 +2466,15 @@ class FileSeekerRaw(FileSeekerBase):
             lowered = folded_targets.get(member)
             if lowered is None:
                 lowered = folded_targets[member] = (
-                    root + normcase(self._member_source.get(member, member))).lower()
+                    root + match_form(self._member_source.get(member, member))).lower()
             if required and required not in lowered:
                 continue
-            if self._folding_prefixes and member.startswith(self._folding_prefixes):
+            # the roots of logical evidence are in match form, and an AD1 or L01
+            # name can hold a \ (a folder label such as C:\)
+            if self._folding_prefixes and match_form(member).startswith(self._folding_prefixes):
                 if folded(lowered) is None:
                     continue
-            elif pat(root + normcase(self._member_source.get(member, member))) is None:
+            elif pat(root + match_form(self._member_source.get(member, member))) is None:
                 continue
             yield member
 

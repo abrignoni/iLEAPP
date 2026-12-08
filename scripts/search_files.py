@@ -49,7 +49,99 @@ from scripts.ilapfuncs import get_plist_file_content, get_plist_content, logfunc
     is_platform_windows, open_sqlite_db_readonly, sanitize_file_path
 from scripts.filetype import guess_mime
 
-normcase = lru_cache(maxsize=None)(os.path.normcase)
+
+
+@lru_cache(maxsize=None)
+def match_form(path):
+    """``path`` as artifact patterns are matched against it: case kept, and on Windows
+    its separators turned to ``/``, the separator the patterns use.
+
+    Case is kept on every host. ``os.path.normcase``, used here before, also
+    lowercased on Windows only, so one input gave different files on Windows than on
+    macOS or Linux. Whether case is ignored is decided by the evidence instead
+    (windows_volume_roots, and the raw seeker's case-folding volume kinds)."""
+    return path.replace('\\', '/') if os.sep == '\\' else path
+
+
+# The NTFS metafiles, lowercased, which sit at the root of an NTFS volume and nowhere
+# else. KAPE and Velociraptor copy several of them, and KAPE names the $Secure
+# stream $Secure_$SDS.
+_NTFS_ROOT_METAFILES = frozenset((
+    '$mft', '$mftmirr', '$logfile', '$volume', '$attrdef', '$bitmap', '$boot',
+    '$badclus', '$secure', '$secure_$sds', '$upcase', '$extend'))
+# Folders, lowercased, that only the system volume of Windows holds at its root, as
+# Windows/System32/<one of these>.
+_WINDOWS_SYSTEM32_FOLDERS = frozenset(('config', 'winevt'))
+
+
+def windows_volume_roots(paths):
+    """The folders of a logical input (a zip, a tar, an extraction folder, logical
+    evidence) that hold the root of a Windows volume, as prefixes of the paths given,
+    each ending in ``/``, or ``''`` when the input's own top is one.
+
+    Windows looks names up whatever their case, so a copy of its files keeps whatever
+    case the disk had (``winevt/logs``, ``prefetch``), and the seekers match the paths
+    under these folders whatever their case. A folder qualifies when it holds an NTFS
+    metafile, or ``Windows/System32/config`` or ``Windows/System32/winevt``, in any
+    case, as a file's folders or as a folder entry of its own. Nothing else is folded,
+    so Android, iOS, Linux and macOS evidence, which looks names up case for case, is
+    still matched exactly.
+
+    Names are compared one path component at a time and the root is rebuilt from the
+    components as given, because lowercasing can change a name's length (``İ``)."""
+    roots = set()
+    for path in paths:
+        parts = match_form(path).strip('/').split('/')
+        lowered = [part.lower() for part in parts]
+        if lowered[-1] in _NTFS_ROOT_METAFILES:
+            roots.add('/'.join(parts[:-1]) + '/' if len(parts) > 1 else '')
+            continue
+        for at in range(len(lowered) - 2):
+            if (lowered[at] == 'windows' and lowered[at + 1] == 'system32'
+                    and lowered[at + 2] in _WINDOWS_SYSTEM32_FOLDERS):
+                roots.add('/'.join(parts[:at]) + '/' if at else '')
+                break
+    return tuple(sorted(roots))
+
+
+def log_windows_volume_roots(roots):
+    """Say in the run log which folders are matched whatever the case of their names."""
+    for root in roots:
+        logfunc(f"INFO: {root or 'The input'} holds the root of a Windows volume; artifact "
+                f"paths under it are matched whatever the case of their names")
+
+
+class _PathPattern:
+    """One artifact pattern, as the zip, tar and folder seekers match it.
+
+    ``matches(target, folds)`` takes the match form of ``root/`` plus the path, and
+    whether that path sits under a Windows volume root. There the pattern and the path
+    are compared lowercased, elsewhere exactly. search() and peek() both match through
+    here, so the two cannot disagree. The literal prefilter is the zip seeker's
+    (_required_literal), lowercased on the folding branch; a piece holding a character
+    other than ASCII is not used there, since Unicode lowercasing can depend on the
+    letters around it."""
+
+    def __init__(self, filepattern):
+        form = match_form(filepattern)
+        self._exact = _compile_pattern(form)
+        self._folded = None
+        self._form = form
+        self.required = _required_literal(form)
+        folded_required = self.required.lower()
+        self.folded_required = folded_required if folded_required.isascii() else ''
+
+    def matches(self, target, folds=False):
+        if folds:
+            if self._folded is None:
+                self._folded = _compile_pattern(self._form.lower())
+            lowered = target.lower()
+            if self.folded_required and self.folded_required not in lowered:
+                return False
+            return self._folded(lowered) is not None
+        if self.required and self.required not in target:
+            return False
+        return self._exact(target) is not None
 
 
 def _required_literal(pattern):
@@ -605,6 +697,17 @@ class FileSeekerBase:
         self._dest_claims = {}
         self._data_folder_folds_case = False
 
+    # The Windows volume roots of an archive input (windows_volume_roots), set by the
+    # tar and zip seekers once they have listed their members.
+    _fold_roots = ()
+
+    def _member_matches(self, pattern, name):
+        '''Whether the archive member ``name`` matches ``pattern`` (a _PathPattern),
+        whatever its case when it sits under a Windows volume root.'''
+        form = match_form(name)
+        folds = bool(self._fold_roots) and form.lstrip('/').startswith(self._fold_roots)
+        return pattern.matches('root/' + form, folds)
+
     def cleanup(self):
         '''close any open handles'''
 
@@ -659,6 +762,13 @@ class FileSeekerDir(FileSeekerBase):
         logfunc('Building files listing...')
         self.build_files_list(directory)
         logfunc(f'File listing complete - {len(self._all_files)} files')
+        prefix_length = len(os.path.join(directory, ''))
+        relative = [item[prefix_length:] for item in self._all_files]
+        roots = windows_volume_roots(relative)
+        log_windows_volume_roots(roots)
+        self._folded_items = frozenset(
+            item for item, rel in zip(self._all_files, relative)
+            if roots and match_form(rel).startswith(roots))
         self.searched = {}
         self.copied = {}
         self.file_infos = {}
@@ -711,10 +821,10 @@ class FileSeekerDir(FileSeekerBase):
         """Each file filepattern matches, as search() matches it, read from the input
         folder only as far as its first size bytes; nothing is copied."""
         found = []
-        pat = _compile_pattern(normcase(filepattern))
-        root = normcase("root/")
+        pattern = _PathPattern(filepattern)
         for item in self._all_files:
-            if pat(root + normcase(item)) is None or self._leaves_input(item) or not os.path.isfile(item):
+            if (not pattern.matches('root/' + match_form(item), item in self._folded_items)
+                    or self._leaves_input(item) or not os.path.isfile(item)):
                 continue
             source_path = os.path.relpath(item, self.directory).replace('\\', '/')
             try:
@@ -735,10 +845,9 @@ class FileSeekerDir(FileSeekerBase):
             pathlist = self.searched[filepattern]
             return self.searched[filepattern][0] if return_on_first_hit and pathlist else pathlist
         pathlist = []
-        pat = _compile_pattern(normcase(filepattern))
-        root = normcase("root/")
+        pattern = _PathPattern(filepattern)
         for item in self._all_files:
-            if pat(root + normcase(item)) is not None:
+            if pattern.matches('root/' + match_form(item), item in self._folded_items):
                 # Relative to the input root, so the staged tree and the recorded
                 # source path do not depend on where the extraction sits on the
                 # examiner's machine, on a trailing separator in the input path or
@@ -987,13 +1096,19 @@ class FileSeekerItunes(FileSeekerBase):
             logfunc(f'Error opening Manifest.mbdb from {self.directory}, ' + str(ex))
             raise ex
 
+    def _matching_keys(self, filepattern):
+        '''The backup paths filepattern matches, case for case on every host, as iOS
+        paths are case sensitive. fnmatch.filter, used before, lowercased both sides on
+        Windows only.'''
+        pattern = match_form(filepattern)
+        return [key for key in self._all_files if fnmatch.fnmatchcase(match_form(key), pattern)]
+
     def search(self, filepattern, return_on_first_hit=False, force=False):
         if filepattern in self.searched and not force:
             pathlist = self.searched[filepattern]
             return self.searched[filepattern][0] if return_on_first_hit and pathlist else pathlist
         pathlist = []
-        matching_keys = fnmatch.filter(self._all_files, filepattern)
-        for relative_path in matching_keys:
+        for relative_path in self._matching_keys(filepattern):
             hash_filename = self._all_files[relative_path]
             if self.backup_type == "db":
                 original_location = os.path.join(self.directory, hash_filename[:2], hash_filename)
@@ -1265,6 +1380,9 @@ class FileSeekerTar(FileSeekerBase):
         self.file_infos = {}
         self._init_dest_guard(self.data_folder)
         self._search_members, self._other_versions = self._index_member_names()
+        roots = windows_volume_roots(member.name for member in self._search_members)
+        log_windows_volume_roots(roots)
+        self._fold_roots = roots
 
     def _read_from_a_decompressed_copy(self, tar_file_path, mode):
         """Decompress a compressed tar once and read the plain copy instead.
@@ -1379,10 +1497,9 @@ class FileSeekerTar(FileSeekerBase):
         as its first size bytes; nothing is written. A compressed tar is read in member
         order, so peek() reads forward through it as search() does."""
         found = []
-        pat = _compile_pattern(normcase(filepattern))
-        root = normcase("root/")
+        pattern = _PathPattern(filepattern)
         for member in self._search_members:
-            if pat(root + normcase(member.name)) is None:
+            if not self._member_matches(pattern, member.name):
                 continue
             try:
                 content = self._member_content(member)
@@ -1405,10 +1522,9 @@ class FileSeekerTar(FileSeekerBase):
             pathlist = self.searched[filepattern]
             return self.searched[filepattern][0] if return_on_first_hit and pathlist else pathlist
         pathlist = []
-        pat = _compile_pattern(normcase(filepattern))
-        root = normcase("root/")
+        pattern = _PathPattern(filepattern)
         for member in self._search_members:
-            if pat(root + normcase(member.name)) is not None:
+            if self._member_matches(pattern, member.name):
                 clean_name = sanitize_file_path(member.name)
                 full_path = os.path.join(self.data_folder, Path(clean_name))
                 if member.name not in self.copied or force:
@@ -1855,6 +1971,11 @@ class FileSeekerZip(FileSeekerBase):
             logfunc(f'INFO: CLBX zip: file times are read from {", ".join(sorted(self._clbx.values()))}, '
                     f'not from the zip extra fields.')
         self._search_names, self._chosen, self._other_versions = self._index_member_names()
+        # __MACOSX holds Finder metadata, which search and peek skip
+        roots = windows_volume_roots(name for name in self._search_names
+                                     if not name.startswith("__MACOSX"))
+        log_windows_volume_roots(roots)
+        self._fold_roots = roots
         self._time_problems = 0
 
     def _index_member_names(self):
@@ -2027,10 +2148,9 @@ class FileSeekerZip(FileSeekerBase):
         """Each file member filepattern matches, as search() matches it, read only as far
         as its first size bytes; nothing is extracted."""
         found = []
-        pat = _compile_pattern(normcase(filepattern))
-        root = normcase("root/")
+        pattern = _PathPattern(filepattern)
         for member in self._search_names:
-            if member.startswith("__MACOSX") or member.endswith('/') or pat(root + normcase(member)) is None:
+            if member.startswith("__MACOSX") or member.endswith('/') or not self._member_matches(pattern, member):
                 continue
             source = self._chosen.get(member, member)
             entry = self.zip_file.getinfo(member) if source is member else source
@@ -2052,17 +2172,11 @@ class FileSeekerZip(FileSeekerBase):
             pathlist = self.searched[filepattern]
             return self.searched[filepattern][0] if return_on_first_hit and pathlist else pathlist
         pathlist = []
-        pattern = normcase(filepattern)
-        pat = _compile_pattern(pattern)
-        required = _required_literal(pattern)
-        root = normcase("root/")
+        pattern = _PathPattern(filepattern)
         for member in self._search_names:
             if member.startswith("__MACOSX"):
                 continue
-            match_name = root + normcase(member)
-            if required and required not in match_name:
-                continue
-            if pat(match_name) is not None:
+            if self._member_matches(pattern, member):
                 if member not in self.copied or force:
                     source = self._chosen.get(member, member)
                     dest_path = None
@@ -2248,14 +2362,16 @@ class FileSeekerFile(FileSeekerBase):
             self.searched[filepattern] = []
             return []
 
-        pat = _compile_pattern(normcase(pattern_to_match_filename_against))
+        # One file the examiner chose: its name is matched whatever its case, on every
+        # host, since nothing else in the input can be picked up in its place.
+        pat = _compile_pattern(match_form(pattern_to_match_filename_against).lower())
         found_data_paths = []
 
         # logfunc("FileSeekerFile: Attempting to match effective filename pattern "
         #         f"'{pattern_to_match_filename_against}' (derived from artifact pattern "
         #         f"'{filepattern}') against actual file basename '{self.single_file_basename}'")
 
-        if pat(normcase(self.single_file_basename)) is not None:
+        if pat(match_form(self.single_file_basename).lower()) is not None:
             # Match successful, proceed to copy
             dest_data_path = os.path.join(self.data_folder, self.single_file_basename)
             if is_platform_windows():
