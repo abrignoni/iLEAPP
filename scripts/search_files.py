@@ -53,14 +53,17 @@ from scripts.filetype import guess_mime
 
 @lru_cache(maxsize=None)
 def match_form(path):
-    """``path`` as artifact patterns are matched against it: case kept, and on Windows
-    its separators turned to ``/``, the separator the patterns use.
+    """``path`` as artifact patterns are matched against it: case kept, and every
+    ``\\`` turned to ``/``, the separator the patterns use.
 
-    It is the same on every host. ``os.path.normcase``, used here before, also
-    lowercased on Windows only, so one input gave different files on Windows than on
-    macOS or Linux. Whether case is ignored is decided by the evidence instead
-    (windows_volume_roots, and the raw seeker's case-folding volume kinds)."""
-    return path.replace('\\', '/') if os.sep == '\\' else path
+    It is the same on every host, for every input. ``os.path.normcase``, used here
+    before, lowercased and turned ``\\`` to ``/`` on Windows only, so one input gave
+    different files on Windows than on macOS or Linux; a zip written by a Windows tool
+    with ``\\`` in its member names is the common case. Whether case is ignored is
+    decided by the evidence instead (windows_volume_roots, and the raw seeker's
+    case-folding volume kinds). Only matching uses this form; files are still opened
+    by their own names."""
+    return path.replace('\\', '/')
 
 
 # The NTFS metafiles, lowercased, which sit at the root of an NTFS volume and nowhere
@@ -69,8 +72,9 @@ def match_form(path):
 _NTFS_ROOT_METAFILES = frozenset((
     '$mft', '$mftmirr', '$logfile', '$volume', '$attrdef', '$bitmap', '$boot',
     '$badclus', '$secure', '$secure_$sds', '$upcase', '$extend'))
-# Folders, lowercased, that only the system volume of Windows holds at its root.
-_WINDOWS_ROOT_FOLDERS = ('windows/system32/config/', 'windows/system32/winevt/')
+# Folders, lowercased, that only the system volume of Windows holds at its root, as
+# Windows/System32/<one of these>.
+_WINDOWS_SYSTEM32_FOLDERS = frozenset(('config', 'winevt'))
 
 
 def windows_volume_roots(paths):
@@ -82,22 +86,23 @@ def windows_volume_roots(paths):
     case the disk had (``winevt/logs``, ``prefetch``), and the seekers match the paths
     under these folders whatever their case. A folder qualifies when it holds an NTFS
     metafile, or ``Windows/System32/config`` or ``Windows/System32/winevt``, in any
-    case. Nothing else is folded, so Android, iOS, Linux and macOS evidence, which
-    looks names up case for case, is still matched exactly."""
+    case, as a file's folders or as a folder entry of its own. Nothing else is folded,
+    so Android, iOS, Linux and macOS evidence, which looks names up case for case, is
+    still matched exactly.
+
+    Names are compared one path component at a time and the root is rebuilt from the
+    components as given, because lowercasing can change a name's length (``İ``)."""
     roots = set()
     for path in paths:
-        form = match_form(path).lstrip('/')
-        lowered = form.lower()
-        head, _, name = lowered.rstrip('/').rpartition('/')
-        if name in _NTFS_ROOT_METAFILES:
-            roots.add(form[:len(head) + 1] if head else '')
+        parts = match_form(path).strip('/').split('/')
+        lowered = [part.lower() for part in parts]
+        if lowered[-1] in _NTFS_ROOT_METAFILES:
+            roots.add('/'.join(parts[:-1]) + '/' if len(parts) > 1 else '')
             continue
-        for marker in _WINDOWS_ROOT_FOLDERS:
-            at = lowered.find(marker)
-            while at > 0 and lowered[at - 1] != '/':
-                at = lowered.find(marker, at + 1)
-            if at >= 0:
-                roots.add(form[:at])
+        for at in range(len(lowered) - 2):
+            if (lowered[at] == 'windows' and lowered[at + 1] == 'system32'
+                    and lowered[at + 2] in _WINDOWS_SYSTEM32_FOLDERS):
+                roots.add('/'.join(parts[:at]) + '/' if at else '')
                 break
     return tuple(sorted(roots))
 

@@ -44,6 +44,22 @@ class WindowsVolumeRootTests(unittest.TestCase):
             sf.windows_volume_roots(['uploads/auto/C%3A/Windows/System32/winevt/Logs/System.evtx']),
             ('uploads/auto/C%3A/',))
 
+    def test_a_system_folder_entry_marks_its_volume(self):
+        # A tar names a folder without the trailing slash.
+        self.assertEqual(sf.windows_volume_roots(['C/Windows/System32/config']), ('C/',))
+        self.assertEqual(sf.windows_volume_roots(['C/Windows/System32/winevt/']), ('C/',))
+
+    def test_the_root_keeps_its_names_when_lowercasing_changes_their_length(self):
+        # 'İ'.lower() is two code points, so offsets into a lowered path drift.
+        self.assertEqual(sf.windows_volume_roots(['İ/$MFT']), ('İ/',))
+        self.assertEqual(sf.windows_volume_roots(['İİ/C/Windows/System32/config/SAM']),
+                         ('İİ/C/',))
+
+    def test_backslash_names_mark_a_root_on_every_host(self):
+        self.assertEqual(sf.windows_volume_roots(['C\\$MFT']), ('C/',))
+        self.assertEqual(sf.windows_volume_roots(['C\\Windows\\System32\\config\\SAM']),
+                         ('C/',))
+
     def test_nothing_else_is_a_root(self):
         self.assertEqual(sf.windows_volume_roots([
             'data/data/com.app/databases/a.db', 'private/var/mobile/Library/x.plist',
@@ -51,13 +67,9 @@ class WindowsVolumeRootTests(unittest.TestCase):
 
 
 class MatchFormTests(unittest.TestCase):
-    def test_case_is_kept_and_windows_separators_turn(self):
-        sf.match_form.cache_clear()
-        self.addCleanup(sf.match_form.cache_clear)
+    def test_case_is_kept_and_backslashes_turn_on_every_host(self):
         self.assertEqual(sf.match_form('A/B.TXT'), 'A/B.TXT')
-        sf.match_form.cache_clear()
-        with mock.patch.object(sf.os, 'sep', '\\'):
-            self.assertEqual(sf.match_form('A\\B.TXT'), 'A/B.TXT')
+        self.assertEqual(sf.match_form('A\\B.TXT'), 'A/B.TXT')
 
 
 class SeekerTests(unittest.TestCase):
@@ -123,6 +135,14 @@ class SeekerTests(unittest.TestCase):
             with self.subTest(seeker=kind):
                 self.assertEqual(self._staged_bytes(seeker, PSREADLINE), [])
                 self.assertEqual(self._staged_bytes(seeker, PREFETCH), [])
+
+    def test_a_zip_with_backslash_names_matches_on_every_host(self):
+        members = {'C\\$MFT': b'mft',
+                   'C\\Windows\\prefetch\\CMD.EXE-0BD30981.pf': b'prefetch'}
+        seeker = self._zip(members)
+        self.addCleanup(seeker.cleanup)
+        self.assertEqual(sorted(p.head for p in seeker.peek(PREFETCH)), [b'prefetch'])
+        self.assertEqual(len(seeker.search(PREFETCH)), 1)
 
     def test_peek_matches_what_search_matches(self):
         for kind, seeker in self._seekers(MEMBERS):
