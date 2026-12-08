@@ -46,6 +46,9 @@ bs4
 # Unified Log parser binary (CERTIFICATE_VERIFY_FAILED).
 certifi
 ijson
+# The zip seeker reads Deflate64 members (KAPE triage zips) with it. PyPI has no
+# 3.15 wheel yet; without it those members are skipped and logged.
+inflate64>=1.0.4; python_version < "3.15"
 mmh3
 mdplistlib
 # The zip seeker reads a CLBX zip's file times from its metadata.msgpack.

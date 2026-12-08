@@ -34,6 +34,7 @@ from datetime import datetime as _datetime, timedelta as _timedelta, timezone as
 
 from pathlib import Path
 from shutil import copy2, copyfileobj
+import zipfile
 from zipfile import ZipFile, BadZipFile
 from fnmatch import _compile_pattern
 from functools import lru_cache
@@ -65,6 +66,56 @@ def _required_literal(pattern):
 # A damaged or unsupported member of an otherwise readable zip (bad CRC-32,
 # truncated deflate stream, unsupported compression or encryption).
 _ZIP_MEMBER_ERRORS = (BadZipFile, zlib.error, RuntimeError, NotImplementedError)
+
+# Deflate64 (zip method 9), which KAPE triage zips use for every file. Python's
+# zipfile has no decoder for it, so one from inflate64 is handed to zipfile for
+# that method only. zipfile decodes any method other than stored and deflate
+# with decompress(data) and the eof flag, and still checks each member's CRC-32.
+_ZIP_DEFLATE64 = 9
+try:
+    import inflate64
+except ImportError:
+    inflate64 = None
+
+
+class _Deflate64Decompressor:
+    def __init__(self):
+        self._inflater = inflate64.Inflater()
+        self.eof = False
+
+    def decompress(self, data):
+        # inflate64 raises ValueError on some damaged streams; report it the way
+        # zipfile reports a bad CRC-32, so the member is skipped, not the run.
+        try:
+            out = self._inflater.inflate(data)
+        except ValueError as ex:
+            raise BadZipFile(f'Damaged Deflate64 stream: {ex}') from ex
+        self.eof = self._inflater.eof
+        return out
+
+
+def _add_deflate64_to_zipfile():
+    get_decompressor = zipfile._get_decompressor  # pylint: disable=protected-access
+    if inflate64 is None or getattr(get_decompressor, 'deflate64', False):
+        return
+
+    def _get_decompressor(compress_type):
+        if compress_type == _ZIP_DEFLATE64:
+            return _Deflate64Decompressor()
+        return get_decompressor(compress_type)
+
+    _get_decompressor.deflate64 = True
+    zipfile._get_decompressor = _get_decompressor  # pylint: disable=protected-access
+
+
+_add_deflate64_to_zipfile()
+
+
+def _zip_member_skip_reason(ex):
+    """Say why a member was skipped, without calling an unsupported method damage."""
+    if isinstance(ex, NotImplementedError):
+        return 'Could not extract zip member, unsupported compression method, skipped'
+    return 'Could not extract corrupt zip member, skipped'
 
 
 def _remove_partial(path):
@@ -2037,7 +2088,7 @@ class FileSeekerZip(FileSeekerBase):
                     except _ZIP_MEMBER_ERRORS as ex:
                         # One corrupt member must not abort the whole run.
                         _remove_partial(dest_path)
-                        logfunc(f'Could not extract corrupt zip member, skipped: {member} ({ex})')
+                        logfunc(f'{_zip_member_skip_reason(ex)}: {member} ({ex})')
                         continue
                     self._stage_other_versions(member)
                 else:
@@ -2069,7 +2120,7 @@ class FileSeekerZip(FileSeekerBase):
                 logfunc(f'Could not write file to filesystem, path was {member} (entry {index}) ' + str(ex))
             except _ZIP_MEMBER_ERRORS as ex:
                 _remove_partial(dest_path)
-                logfunc(f'Could not extract corrupt zip member, skipped: {member} (entry {index}) ({ex})')
+                logfunc(f'{_zip_member_skip_reason(ex)}: {member} (entry {index}) ({ex})')
 
     def _intended_extract_path(self, member):
         clean_member = sanitize_file_path(member)
