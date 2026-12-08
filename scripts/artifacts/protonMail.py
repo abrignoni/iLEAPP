@@ -99,8 +99,11 @@ def _keychain_values():
     keychain_dir = Path(__file__).parents[1].joinpath('keychain')
     for name in sorted(os.listdir(keychain_dir)) if keychain_dir.is_dir() else []:
         if name.endswith('plist'):
-            with open(keychain_dir.joinpath(name), 'rb') as f:
-                legacy = _build_keychain_values(plistlib.load(f))
+            try:
+                with open(keychain_dir.joinpath(name), 'rb') as f:
+                    legacy = _build_keychain_values(plistlib.load(f))
+            except (OSError, *_DECODE_ERRORS) as ex:
+                logfunc(f'Proton Mail: scripts/keychain/{name} not read ({type(ex).__name__})')
             break
     if main not in active or (main in legacy and auth in legacy):
         return legacy

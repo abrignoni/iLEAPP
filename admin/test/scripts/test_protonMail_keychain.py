@@ -90,6 +90,14 @@ class ProtonMailKeychainTest(unittest.TestCase):
         self.legacy([{'svce': 'protonmail', 'acct': b'NoneProtection', 'v_Data': b'\x03' * 32}])
         self.assertEqual(self.values(self.keychain({'genp': ENTRIES[:1]})), {b'NoneProtection': MAIN})
 
+    def test_unreadable_folder_plist_keeps_the_keychain_main_key(self):
+        folder = pathlib.Path(self.empty, 'keychain')
+        folder.mkdir()
+        (folder / 'old.plist').write_bytes(b'not a plist')
+        with mock.patch.object(module, 'logfunc'):
+            self.assertEqual(self.values(self.keychain({'genp': ENTRIES[:1]})), {b'NoneProtection': MAIN})
+            self.assertEqual(self.values(None), {})
+
     def test_run_without_keychain(self):
         folder = pathlib.Path(self.folder())
         plist, db = folder / 'group.ch.protonmail.protonmail.plist', folder / 'ProtonMail.sqlite'
