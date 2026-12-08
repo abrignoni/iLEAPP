@@ -72,7 +72,7 @@ __artifacts_v2__ = {
         "paths": (  
             '*/mobile/Containers/Data/Application/*/Documents/profile.sqlite*'
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users"
     }
 }

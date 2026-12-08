@@ -229,7 +229,7 @@ __artifacts_v2__ = {
                  "not by itself evidence that a wallet was created or used. Chain ID, Coin and "
                  "Decimals are reported as stored.",
         "paths": ('*/Containers/Data/Application/*/Library/Application Support/Brave.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "dollar-sign",
         "sample_data": {
                            "hc_ios18_7": "iOS 18.7 | Brave | 0 rows",

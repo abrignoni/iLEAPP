@@ -53,7 +53,7 @@ __artifacts_v2__ = {
                  "record as the participants; it decodes as a list of one-key dicts, which are "
                  "merged before reading. Before that merge both were empty on every row.",
         "paths": ('*NoteStore.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | group.com.apple.notes | 0 rows",

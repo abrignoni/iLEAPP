@@ -33,7 +33,7 @@ __artifacts_v2__ = {
             "*/mobile/Containers/Data/Application/*/Library/Application Support/"
             "com.offerup.iphone.consumer/RCTAsyncLocalStorage_V1/manifest.json",
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user-circle",
     },
     "offerup_locations": {
@@ -89,7 +89,7 @@ __artifacts_v2__ = {
             "*/mobile/Containers/Data/Application/*/Library/Application Support/"
             "com.offerup.iphone.consumer/RCTAsyncLocalStorage_V1/*",
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "search",
     },
     "offerup_listing_affinity": {
@@ -116,7 +116,7 @@ __artifacts_v2__ = {
             "*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist",
             "*/mobile/Containers/Data/Application/*/Documents/mmkv/redux*",
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "list-details",
     },
     "offerup_chat_drafts": {
@@ -142,7 +142,7 @@ __artifacts_v2__ = {
             "*/mobile/Containers/Data/Application/*/Library/Application Support/"
             "com.offerup.iphone.consumer/RCTAsyncLocalStorage_V1/*",
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "message-2",
     },
     "offerup_activity": {

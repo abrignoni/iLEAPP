@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "Logs & Diagnostics",
         "notes": "",
         "paths": ('*/.ash_history',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "terminal"
     }
 }

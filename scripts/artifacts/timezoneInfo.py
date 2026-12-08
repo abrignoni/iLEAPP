@@ -13,7 +13,7 @@ __artifacts_v2__ = {
         "category": "Device Information",
         "notes": "",
         "paths": ('*/mobile/Library/Preferences/com.apple.AppStore.plist',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "globe",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 16 rows",

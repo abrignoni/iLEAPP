@@ -131,7 +131,7 @@ __artifacts_v2__ = {
                  "and 19 in the per account file.",
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/g.db*',
                   '*/mobile/Containers/Data/Application/*/Documents/private_*.db*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | GETTR | 39 rows",

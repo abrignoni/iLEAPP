@@ -126,7 +126,7 @@ __artifacts_v2__ = {
                  "of two protobuf fields, reported as Individual Address (field 1) and Group Address "
                  "(field 2). Those names are not sourced.",
         "paths": ('*/Library/Application Support/UnifiedSync/unifiedsync.db*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "lock",
     },
     "googleCalendarAccounts": {
@@ -176,7 +176,7 @@ __artifacts_v2__ = {
                  "of the two tested samples, so an empty result does not establish that the feature was "
                  "unused. The timezone reported is the one stored on the schedule.",
         "paths": ('*/Library/Application Support/UnifiedSync/unifiedsync.db*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "clock",
     },
     "googleCalendarContacts": {
@@ -203,7 +203,7 @@ __artifacts_v2__ = {
                  "image bytes were not present in the tested samples, so nothing is checked in as media.",
         "paths": ('*/Library/Caches/Contacts_*.db*',
                   '*/Library/Preferences/com.google.calendar.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     },
     "googleCalendarAccountPreferences": {
@@ -219,7 +219,7 @@ __artifacts_v2__ = {
                  "as stored, including the app's own string spellings of true and false. A nested value is "
                  "reported as its decoded content.",
         "paths": ('*/Library/Application Support/CALFileStorage/cached.preferences.storage.*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "sliders",
     },
     "googleCalendarAppState": {
@@ -236,7 +236,7 @@ __artifacts_v2__ = {
                  "are reported as stored; no mapping for them was sourced. Absence of a key means the app "
                  "wrote no value for it and is not evidence that a feature was unused.",
         "paths": ('*/Library/Preferences/com.google.calendar.plist',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "smartphone",
     },
 }

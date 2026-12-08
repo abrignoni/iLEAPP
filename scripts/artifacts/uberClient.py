@@ -55,7 +55,7 @@ __artifacts_v2__ = {
         "paths": (
             '*/Library/Application Support/PersistentStorage/BootstrapStore/RealtimeRider.StreamModelKey/eyeball',
         ),
-        "output_types": "all",
+        "output_types": ['html', 'tsv', 'lava', 'kml'],
         "artifact_icon": "map-pin",
         "sample_data": {
             "felix_ios17": "iOS 17.6.1 | Uber - Request a ride 3.629.10000 | 1 row",
@@ -73,7 +73,7 @@ __artifacts_v2__ = {
         "paths": (
             '*/Library/Application Support/PersistentStorage/Store/PaymentFoundation.PaymentStreamModelKey/profiles',
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "credit-card",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 2 rows",
@@ -112,7 +112,7 @@ __artifacts_v2__ = {
                  "records is not established. Both this artifact and Uber - Places preserve that value without epoch "
                  "conversion because its unit is not established.",
         "paths": ('*/Documents/database.db*',),
-        "output_types": "all",
+        "output_types": ['html', 'tsv', 'lava', 'kml'],
         "artifact_icon": "map",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 2 rows",

@@ -27,7 +27,7 @@ __artifacts_v2__ = {
 'category': 'Photos.sqlite',
 'notes': '',
 'paths': ('*/device_values.plist',),
-"output_types": ["standard", "tsv", "none"],
+"output_types": ['html', 'tsv', 'lava', 'none'],
 "artifact_icon": "settings"
 }
 }

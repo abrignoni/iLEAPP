@@ -20,7 +20,7 @@ __artifacts_v2__ = {
                  "On dexter_ios18 the plist is present and holds no kFMFDStoredDataKey. For the other five this "
                  "was not recorded. Original parser contribution: @ghmihkel.",
         "paths": ('*/Library/Preferences/com.apple.icloud.fmfd.notbackedup.plist',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "map-pin",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 1 row",

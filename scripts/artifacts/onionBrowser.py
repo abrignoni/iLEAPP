@@ -20,7 +20,7 @@ __artifacts_v2__ = {
                  "The sibling host_settings.plist is not parsed.",
         "paths": ('*/Documents/bookmarks.plist',
                   '*/Documents/????????-????-????-????-????????????'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "bookmark",
         "sample_data": {
             "hickman_ios13": "iOS 13.3.1 | 10 rows",

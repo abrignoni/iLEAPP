@@ -121,7 +121,7 @@ __artifacts_v2__ = {
                  'match is on the user id alone, without the domain. A store holding more than '
                  'one such id was not available for testing; the tested image held one.',
         'paths': ('*/mobile/Containers/Shared/AppGroup/*/Databases/shared.sqlite*',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'user',
         'sample_data': {
             'iphone11_ios17': 'iOS 17.3 | 1 row; ZMASTODONAUTHENTICATION empty, holder resolved from notifications',

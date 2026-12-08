@@ -121,7 +121,7 @@ __artifacts_v2__ = {
                  "https://github.com/hashcat/hashcat/blob/"
                  "19c84e076fa6627a60fa32e7e352b96e45422d3a/src/modules/module_16200.c",
         "paths": ('*/NoteStore.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "key",
         "sample_data": {
             "hickman_ios13": "iOS 13.3.1 | 3 rows (1 ICAccount, 2 ICNote)",

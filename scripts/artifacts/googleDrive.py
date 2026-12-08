@@ -33,7 +33,7 @@ __artifacts_v2__ = {
         "paths": ('*/Documents/drivekit/users/*/*cello/cello.db*',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
                   '*/mobile/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user-circle",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 2 rows",
@@ -189,7 +189,7 @@ __artifacts_v2__ = {
                   '*/Documents/drivekit/users/*/thumbnails/*/*',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
                   '*/mobile/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "photo",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 29 rows",

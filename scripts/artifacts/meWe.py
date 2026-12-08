@@ -76,7 +76,7 @@ __artifacts_v2__ = {
         'category': 'Social Media',
         'notes': '',
         'paths': ('*/mobile/Containers/Data/Application/*/Documents/sgrouplesdb.sqlite*',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'users-group',
         'sample_data': {
             'iphone11_ios17': 'iOS 17.3 | 1 row',
@@ -117,7 +117,7 @@ __artifacts_v2__ = {
         'category': 'Social Media',
         'notes': '',
         'paths': ('*/mobile/Containers/Data/Application/*/Documents/sgrouplesdb.sqlite*',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'user',
         'sample_data': {
             'iphone11_ios17': 'iOS 17.3 | 1 row',

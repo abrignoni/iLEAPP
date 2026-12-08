@@ -14,7 +14,7 @@ __artifacts_v2__ = {
                  "comparison is given here. A no-file result on those extractions is what was "
                  "observed; whether other extractions carry the file is not established.",
         "paths": ('*/mobile/Library/Logs/mobileactivationd/ucrt_oob_request.txt',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "circle-check",
         "sample_data": {
             "hickman_ios14": "iOS 14.3 | 39 rows",

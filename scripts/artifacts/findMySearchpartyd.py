@@ -338,7 +338,7 @@ __artifacts_v2__ = {
             '*/mobile/Library/com.apple.icloud.searchpartyd/BeaconEstimatedLocation/*.record',
             '*/mobile/Library/com.apple.icloud.searchpartyd/Observations.db*',
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "radio",
         "sample_data": {
             "hickman_ios15": "iOS 15.3.1 | 62 rows",

@@ -70,7 +70,7 @@ __artifacts_v2__ = {
             "table held between 8 and 37 keys each. An earlier count over 23 tested images found "
             "42 distinct keys; that count was not repeated on the 20 listed images."),
         "paths": ('**/[Mm]edia[Ll]ibrary.sqlitedb*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "info-circle",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 20 rows",

@@ -656,7 +656,7 @@ __artifacts_v2__ = {
             "*/lightspeed-userDatabases/*.db*",
             "*/FBMessagingMailboxCaskStore/*/fb-msys-*.db*",
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | Messenger 414.0 | 14 rows",

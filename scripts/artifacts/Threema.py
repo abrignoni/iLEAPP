@@ -48,7 +48,7 @@ __artifacts_v2__ = {
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ThreemaData.sqlite*',
         ),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'users',
         'sample_data': {
             'iphone11_ios17': 'iOS 17.3 | group.ch.threema | 2 rows',

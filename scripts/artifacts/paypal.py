@@ -29,7 +29,7 @@ __artifacts_v2__ = {
                  "Account Info (Documents/com.paypal.ios.AccountInfo) is a high-entropy blob (7.88 to "
                  "7.94 bits per byte) in the 4 research containers that had it and is not decoded. The rows come from the one app-group preferences file, so there is no Source File column. Evidence base: the author's own testing on 5 research containers (PayPal 8.98.0, 8.102.0 and 8.107.2) and on synthetic fixtures; what is said here about what was seen rests on those five containers, and other app versions are untested.",
         "paths": ("*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.com.yourcompany.PPClient.plist",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
     },
     "paypalAccountKeys": {
@@ -48,7 +48,7 @@ __artifacts_v2__ = {
                  "shown as one row each. Account Key and Value held one value on every row of the install "
                  "that had a single account key (every stored channel value was true). The rows come from the one app preferences file, so there is no Source File column. Evidence base: the author's own testing on 5 research containers (PayPal 8.98.0, 8.102.0 and 8.107.2) and on synthetic fixtures; what is said here about what was seen rests on those five containers, and other app versions are untested.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Preferences/com.yourcompany.PPClient.plist",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     },
     "paypalDatedKeys": {
@@ -91,7 +91,7 @@ __artifacts_v2__ = {
                  "time zone. Source File is kept because the keys can come from the app preferences or the app-group preferences, and no other column says which. Evidence base: the author's own testing on 5 research containers (PayPal 8.98.0, 8.102.0 and 8.107.2) and on synthetic fixtures; what is said here about what was seen rests on those five containers, and other app versions are untested.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Preferences/com.yourcompany.PPClient.plist",
                   "*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.com.yourcompany.PPClient.plist"),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
     },
     "paypalSecuritySdkStarts": {

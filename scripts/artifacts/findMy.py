@@ -11,7 +11,7 @@ __artifacts_v2__ = {
                  "Unix seconds in UTC; what the time marks is not established. Other keys are "
                  "shown as stored.",
         "paths": ('*/mobile/Library/Preferences/com.apple.icloud.findmydeviced.FMIPAccounts.plist',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "map-pin",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 5 rows",

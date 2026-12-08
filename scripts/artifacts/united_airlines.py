@@ -40,7 +40,7 @@ __artifacts_v2__ = {
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     },
     "united_trips": {
@@ -80,7 +80,7 @@ __artifacts_v2__ = {
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     },
     "united_boarding_passes": {
@@ -223,7 +223,7 @@ __artifacts_v2__ = {
         "paths": (
             "*/Library/Preferences/group.com.united.UnitedCustomerFacingIPhone.plist",
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "watch",
     },
     "united_imessage_recipients": {
@@ -256,7 +256,7 @@ __artifacts_v2__ = {
             "MSMessageExtensionBalloonPlugin:*:"
             "com.united.UnitedCustomerFacingIPhone.UnitedCustomerFacingIMessageExtension.plist",
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "message-circle",
     },
 }

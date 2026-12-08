@@ -97,7 +97,7 @@ __artifacts_v2__ = {
         "paths": ('*/AppGroup/*/simplex_v1_chat.db*',
                   '*/extra/KeychainDump/backup_keychain_v2.plist',
                   '*/keychain-backup.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users-group",
     },
 }

@@ -27,7 +27,7 @@ __artifacts_v2__ = {
 'category': 'Photos.sqlite',
 'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
-"output_types": ["standard", "tsv", "none"],
+"output_types": ['html', 'tsv', 'lava', 'none'],
 "artifact_icon": "mood-smile",
 'sample_data': {
 'ctf2020_ios12': 'iOS 12.4 | 0 rows (version gate, database not read)',
@@ -75,7 +75,7 @@ __artifacts_v2__ = {
 'category': 'Photos.sqlite',
 'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen.',
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
-"output_types": ["standard", "tsv", "none"],
+"output_types": ['html', 'tsv', 'lava', 'none'],
 "artifact_icon": "mood-smile",
 'sample_data': {
 'dexter_ios18': 'iOS 18.3.2 | 4 rows',
