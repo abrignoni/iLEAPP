@@ -134,9 +134,9 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 8 | `active_keychain_path` | `active_keychain_path()` | The keychain to read: the supplied one, else one found in the extraction. |
+| 9 | `active_keychain_path` | `active_keychain_path()` | The keychain to read: the supplied one, else one found in the extraction. |
 | 4 | `get_app_secret` | `get_app_secret(access_group, account=None, service=None, expected_length=None)` | Return one secret for an app from the examiner-supplied keychain, or None. |
-| 2 | `find_keychain_secrets` | `find_keychain_secrets(keychain_path, access_group=None, account=None, service=None)` | Return the raw secrets matching the given access group, account and service. |
+| 3 | `find_keychain_secrets` | `find_keychain_secrets(keychain_path, access_group=None, account=None, service=None)` | Return the raw secrets matching the given access group, account and service. |
 | 2 | `load_keychain_entries` | `load_keychain_entries(keychain_path)` | Return the generic-password entries of a keychain plist, cached per path. |
 | 0 | `report_supplied_keychain` | `report_supplied_keychain()` | Record the examiner-supplied keychain in the log at the start of a run. |
 
