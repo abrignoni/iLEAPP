@@ -239,6 +239,14 @@ class WeChatTests(unittest.TestCase):
         buf = _varint(len(whole)) + whole + _varint(len(cut)) + cut[:-5]
         self.assertEqual(len(module._attachments(buf)), 1)  # pylint: disable=protected-access
 
+    def test_a_post_with_one_coordinate_has_no_location(self):
+        path = _db(self.root / 'img' / ACCOUNT / 'wc' / 'wc005_008.db', '''
+            CREATE TABLE MyWC_Timeline01 (Buffer BLOB);
+        ''', ('INSERT INTO MyWC_Timeline01 VALUES (?)', (_ld(2, b'p1') + _ld(39, _double(3, 45.5)),)),
+            ('INSERT INTO MyWC_Timeline01 VALUES (?)', (_ld(2, b'p2') + _ld(39, _double(2, 0.0) + _double(3, 45.5)),)))
+        _, rows, _ = self._run(module.weChatMoments, [path])
+        self.assertEqual({row[-1]: row[10:12] for row in rows}, {'p1': ('', ''), 'p2': (45.5, 0.0)})
+
     def test_moments_without_a_post_id_are_all_reported(self):
         path = _db(self.root / 'img' / ACCOUNT / 'wc' / 'wc005_008.db', '''
             CREATE TABLE MyWC_Timeline01 (Buffer BLOB);

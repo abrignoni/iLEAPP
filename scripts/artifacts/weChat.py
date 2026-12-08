@@ -558,7 +558,8 @@ def weChatMoments(context):
                 media = [m for raw in _all(content, 11) for m in _attachments(raw)]
                 urls = [_text(_first(_decoded(_first(m, 13, b''), _URL), 1)) for m in media]
                 where = _decoded(_first(post, 39, b''), _WHERE)
-                lon, lat = _first(where, 2, 0.0), _first(where, 3, 0.0)
+                lon, lat = _first(where, 2), _first(where, 3)
+                located = lat is not None and lon is not None and bool(lat or lon)
                 place = _decoded(_first(post, 19, b''), _PLACE)
                 created = _first(post, 7)
                 data_list.append((
@@ -572,8 +573,8 @@ def weChatMoments(context):
                     _text(_first(content, 3)),
                     len(media),
                     '\n'.join(u for u in urls if u),
-                    lat if lat or lon else '',
-                    lon if lat or lon else '',
+                    lat if located else '',
+                    lon if located else '',
                     ', '.join(t for t in (_text(_first(place, n)) for n in range(1, 6)) if t),
                     post_id,
                 ))
