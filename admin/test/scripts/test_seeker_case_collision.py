@@ -24,7 +24,6 @@ import sys
 import tempfile
 import unittest
 import zipfile
-from functools import lru_cache
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
@@ -32,7 +31,6 @@ sys.path.insert(0, str(REPO_ROOT))
 from scripts.search_files import (  # pylint: disable=wrong-import-position
     FileSeekerZip, _case_variant_digest, _disambiguated_data_path,
     _probe_volume_case_insensitive)
-import scripts.search_files  # pylint: disable=wrong-import-position
 
 PREF = 'private/var/mobile/Library/Preferences/'
 UPPER = PREF + 'com.apple.MobileSMS.plist'
@@ -234,35 +232,23 @@ class TestZipCaseCollisionRealVolume(unittest.TestCase):
 
 
 class TestWindowsPatternFold(unittest.TestCase):
-    """With Windows-style normcase, the bracket pattern still matches both members.
+    """Under a Windows volume root a pattern matches whatever the case, so two
+    case-variant members both match, and both are preserved."""
 
-    os.path.normcase on Windows lowercases and flips separators. The seeker caches
-    it at import; simulate it here to pin that both case-variant archive members
-    match and both are preserved, which is what a Windows run does at the matching
-    layer.
-    """
-
-    def setUp(self):
-        self._saved = scripts.search_files.normcase
-        scripts.search_files.normcase = lru_cache(maxsize=None)(
-            lambda s: s.replace('/', '\\').lower())
-
-    def tearDown(self):
-        scripts.search_files.normcase = self._saved
-
-    def test_bracket_pattern_matches_both_spellings(self):
+    def test_case_variants_under_a_windows_root_both_match_and_both_are_kept(self):
         tmpdir = tempfile.mkdtemp()
         try:
-            zip_path = os.path.join(tmpdir, 'fs-full.zip')
+            zip_path = os.path.join(tmpdir, 'triage.zip')
             with zipfile.ZipFile(zip_path, 'w') as z:
-                z.writestr(UPPER, UPPER_CONTENT)
-                z.writestr(LOWER, LOWER_CONTENT)
+                z.writestr('C/$MFT', b'metafile')
+                z.writestr('C/Windows/' + UPPER, UPPER_CONTENT)
+                z.writestr('C/Windows/' + LOWER, LOWER_CONTENT)
             data_folder = os.path.join(tmpdir, 'data')
             os.makedirs(data_folder)
             seeker = FileSeekerZip(zip_path, data_folder)
             seeker._data_folder_folds_case = True  # pylint: disable=protected-access
             try:
-                paths = [str(p) for p in seeker.search(PATTERN)]
+                paths = [str(p) for p in seeker.search('*/com.apple.MOBILESMS.plist')]
             finally:
                 seeker.cleanup()
             self.assertEqual(len(paths), 2)

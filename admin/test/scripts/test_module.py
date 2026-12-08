@@ -37,7 +37,8 @@ import stat
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..')))
 # import scripts.ilapfuncs as ilapfuncs
 from scripts.context import Context
-from scripts.search_files import FileInfo, FileSeekerZip, _CLBX_VERSION_MEMBER, _compile_pattern
+from scripts.search_files import (FileInfo, FileSeekerZip, _CLBX_VERSION_MEMBER, _PathPattern,
+                                  match_form, windows_volume_roots)
 from leapp_functions.app.artifact_result import ArtifactResult
 
 
@@ -94,13 +95,15 @@ def order_like_seeker(staged_files, file_infos, paths):
         paths = (paths,)
     ordered = []
     seen = set()
-    root = os.path.normcase('root/')
+    roots = windows_volume_roots(info.source_path for info in file_infos.values())
     for pattern in paths or ():
-        pat = _compile_pattern(os.path.normcase(pattern))
+        matcher = _PathPattern(pattern)
         for extracted_path, info in file_infos.items():
             if extracted_path in seen:
                 continue
-            if pat(root + os.path.normcase(info.source_path)) is not None:
+            form = match_form(info.source_path)
+            folds = bool(roots) and form.lstrip('/').startswith(roots)
+            if matcher.matches('root/' + form, folds):
                 ordered.append(extracted_path)
                 seen.add(extracted_path)
     ordered.extend(sorted(path for path in staged_files if path not in seen))
