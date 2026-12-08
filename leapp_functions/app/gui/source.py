@@ -28,6 +28,9 @@ FILE_TYPES = (("All supported files", " ".join(["*.tar *.zip *.gz *.xz", RAW_IMA
                                                + [pattern for _label, pattern in EXPORT_TYPES])),
               ("tar file", "*.tar"), ("zip file", "*.zip"), ("gz file", "*.gz"),
               ("tar.xz file", "*.xz"), (RAW_IMAGE_LABEL, RAW_IMAGE_FILE_PATTERNS)) + EXPORT_TYPES
+# Any file, for a LEAPP that reads one file as it is (-t file): a log, a CSV or a database has
+# none of the extensions above
+ALL_FILES = ("All files", "*")
 DETECT_DELAY = 300
 WATCH_DELAY = 1000
 POLL_DELAY = 100
@@ -37,6 +40,12 @@ EYE_ICONS = {True: "eye-off", False: "eye"}
 EYE_SIZE = 20
 # The most read from a file for a text secret: a key or a password, never a large file
 TEXT_READ_LIMIT = 4096
+
+
+def source_file_types(supported=None):
+    """ The choices of the Browse file dialog: All files too when this LEAPP reads a single file. """
+    supported = input_type.SUPPORTED if supported is None else supported
+    return FILE_TYPES + ((ALL_FILES,) if "file" in supported else ())
 
 
 class SourceScreen(tk.Frame):
@@ -129,7 +138,7 @@ class SourceScreen(tk.Frame):
         """ Ask for a file, or for several: the disk images of a RAID set. """
         picked = filedialog.askopenfilenames(
             parent=self.winfo_toplevel(), title="Select a file (or the disk images of a RAID set)",
-            filetypes=FILE_TYPES)
+            filetypes=source_file_types())
         if picked:
             self.pick(list(self.tk.splitlist(picked)))
 
