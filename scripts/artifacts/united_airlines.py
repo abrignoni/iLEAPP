@@ -129,10 +129,13 @@ __artifacts_v2__ = {
         "notes": (
             "Core Data tables: ZUACDPNRDOCUMENT (ZJSONRESPONSE) and "
             "ZUACDRESERVATIONRESPONSEJSON (ZRESPONSEJSON). Reservation Creation Date is parsed "
-            "from a JSON string whose time zone is not established. In the LAVA database it is "
-            "stored as if UTC; the HTML and TSV show it with no zone. A date-only string is "
-            "given the time 00:00:00, and a string that matches none of the parsed formats is "
-            "reported as text. "
+            "from a JSON string in a MM/DD/YYYY or YYYY-MM-DD form, with or without a time, "
+            "whose time zone is not established. In the LAVA database it is stored as if UTC; "
+            "the HTML and TSV show it with no zone. A date-only string is given the time "
+            "00:00:00. A string that matches none of those forms is reported as text in the "
+            "HTML and TSV; in the LAVA database such a string in ISO 8601 form is converted to "
+            "a UTC time, using its own offset when it has one and taking it as UTC when it "
+            "does not. "
             "Flights lists the JSON flight numbers as written, with no carrier code added."
         ),
         "paths": (
