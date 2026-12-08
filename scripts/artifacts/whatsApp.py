@@ -158,12 +158,14 @@ __artifacts_v2__ = {
                        "stored",
         'author': '@AlexisBrignoni',
         'creation_date': '2021-03-26',
-        'last_update_date': '2026-12-07',
+        'last_update_date': '2026-12-08',
         'requirements': '',
         'category': 'Messaging',
         'notes': 'About Text Timestamp is ZABOUTTIMESTAMP read as seconds from 2001-01-01 UTC. '
-                 'It is blank where the stored value is NULL. A stored 0 is not converted and is'
-                 ' not a time.',
+                 'It is blank where the stored value is NULL, 0 or -978307200. -978307200 would '
+                 'read as 1970-01-01 00:00:00 UTC (Unix time 0). On the 8 sample_data images that '
+                 'store it (21 rows), ZABOUTTEXT is NULL on every such row, and what the value '
+                 'records is not established. No stored 0 was seen on the sample_data images.',
         'paths': ('*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',),
         'output_types': 'standard',
         'artifact_icon': 'users',
@@ -194,6 +196,10 @@ from scripts.ilapfuncs import (
     check_in_media,
     convert_cocoa_core_data_ts_to_utc
 )
+
+# ZABOUTTIMESTAMP value that reads as Unix time 0 (1970-01-01 00:00:00 UTC) in seconds from
+# 2001-01-01. On the 8 sample_data images that store it (21 rows), ZABOUTTEXT is NULL on each.
+ABOUT_TS_UNIX_EPOCH = -978307200
 
 
 def _varint(blob, pos):
@@ -443,8 +449,9 @@ def whatsAppContacts(context):
 
     for record in db_records:
 
-        about_timestamp = convert_cocoa_core_data_ts_to_utc(
-            record['ZABOUTTIMESTAMP'])
+        about_raw = record['ZABOUTTIMESTAMP']
+        about_timestamp = None if about_raw in (0, ABOUT_TS_UNIX_EPOCH) \
+            else convert_cocoa_core_data_ts_to_utc(about_raw)
         phone_number_label = record['ZPHONENUMBERLABEL']
         cleaned_label = phone_number_label.replace('_$!<', '').replace(
             '>!$_', '') if phone_number_label else ''
