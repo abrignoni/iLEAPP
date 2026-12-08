@@ -10,34 +10,38 @@ __artifacts_v2__ = {
         "notes": "The three apps keep mail in Core Data stores with the same tables, under "
                  "mail/Mails/<id>/<id>.sqlite in their app group: group.de.gmx for GMX, "
                  "group.de.web.mobilenavigator for WEB.DE and group.de.1and1 for 1&1, the groups "
-                 "each app's own code signature lists. On the sample each store held one account. "
-                 "App is named from the group identifier in the container's metadata plist. In an "
-                 "iTunes backup it is taken from the AppDomainGroup folder name instead; that "
-                 "layout was not exercised on a sample. A store in any other group is not "
-                 "reported. Account is ZACCOUNTEMAIL.ZEMAIL of the same store. A row is a ZMAIL "
-                 "row joined to its ZMAILBODY row. Sorting Date is ZSORTINGDATE, Cocoa seconds "
-                 "from 2001; the app's model names it a sorting date, and whether it is the sent "
-                 "or the received time is not established. Folder is ZFOLDERFULLNAME as stored. "
-                 "From, To, CC, BCC and Reply To come from ZMAILCONTACT, where ZTYPERAW is the "
-                 "app's MailContactType (0 none, 1 cc, 2 to, 3 bcc, 4 replyTo, 5 sender, read "
-                 "from the GMX app's MailDomain code); each is shown as name and address and "
-                 "several are joined with a comma. Preview is ZMAILBODY.ZPREVIEW and Body Text is "
-                 "ZMAILBODY.ZTEXT, the plain text part; the HTML part, ZMAILBODY.ZHTML, is not "
-                 "reported here, so a message with only an HTML part has an empty Body Text. A "
-                 "message with no ZMAILBODY row has an empty Preview and Body Text. Read, "
-                 "Replied, Forwarded and Favorite are the app's ZISREAD, ZISREPLIED, ZISFORWARDED "
-                 "and ZISFAVORITE flags as stored. On the sample BCC was empty on every row, and "
-                 "Forwarded and Favorite held 0 on every row; they are kept because a store with "
-                 "a blind copy, a forwarded message or a favorite would show it. Size is ZSIZE "
-                 "as stored; its unit is not established, and older stores of the same model "
+                 "each app's own code signature lists. App is named from the group identifier in "
+                 "the container's metadata plist or, in an iTunes backup, from the container "
+                 "folder, which the backup names by the group identifier; the backup layout was "
+                 "not exercised on a sample. A store in any other group, or in a container whose "
+                 "group cannot be identified, is not reported. Account is ZACCOUNTEMAIL.ZEMAIL of "
+                 "the same store; on the sample each store held one ZACCOUNTEMAIL row, and a "
+                 "store with several shows them all, joined with a comma. A row is a ZMAIL row "
+                 "joined to its ZMAILBODY row. Sorting Date is ZSORTINGDATE, Cocoa seconds from "
+                 "2001; the app's model names it a sorting date, and whether it is the sent or "
+                 "the received time is not established. Folder is ZFOLDERFULLNAME as stored. "
+                 "Sender, To, CC, BCC and Reply To come from ZMAILCONTACT, where ZTYPERAW is the "
+                 "app's MailContactType (0 none, 1 cc, 2 to, 3 bcc, 4 replyTo, 5 sender), read "
+                 "from the GMX app's MailDomain code; only the GMX build was read, and the same "
+                 "values are applied to WEB.DE and 1&1. Each contact is shown as name and "
+                 "address when both are stored and differ, otherwise as the one stored, and "
+                 "several are joined with a comma. ZMAILCONTACT rows not tied to a message are "
+                 "not reported. Preview is ZMAILBODY.ZPREVIEW and Body Text is ZMAILBODY.ZTEXT, "
+                 "the plain text part; the HTML part, ZMAILBODY.ZHTML, is not reported here, so "
+                 "a message with only an HTML part has an empty Body Text. A message with no "
+                 "ZMAILBODY row has an empty Preview and Body Text. Read, Replied, Forwarded and "
+                 "Favorite are the app's ZISREAD, ZISREPLIED, ZISFORWARDED and ZISFAVORITE flags "
+                 "as stored. On the sample BCC was empty on every row, and Forwarded and Favorite "
+                 "held 0 on every row; they are kept because a store with a blind copy, a "
+                 "forwarded message or a favorite would show it. Size is ZSIZE as stored; its "
+                 "unit is not established, and stores written under a model version before 2.12 "
                  "have no ZSIZE column, so Size is empty for them. Mail Identifier is "
-                 "ZMAILIDENTIFIER, the app's own id for the message. The write-ahead log is read "
-                 "with the store. Field mapping was done against a private sample supplied by "
-                 "Bruno Fischer; no sample data is recorded for it.",
+                 "ZMAILIDENTIFIER as stored; what assigns it is not established. The write-ahead "
+                 "log is read with the store. Field mapped from a private sample; no sample data "
+                 "is recorded for it.",
         "paths": (
             '*/Containers/Shared/AppGroup/*/mail/Mails/*/*.sqlite*',
             '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist',
-            '*/AppDomainGroup-group.de.*/mail/Mails/*/*.sqlite*',
         ),
         "output_types": "standard",
         "artifact_icon": "mail"
@@ -53,15 +57,15 @@ __artifacts_v2__ = {
         "notes": "Read from the ZATTACHMENT table of the same per-account stores as the Messages "
                  "artifact, joined to its message's sorting date and subject through ZMAIL. File "
                  "Name, Content Type and Estimated Size are ZFILENAME, ZCONTENTTYPE and "
-                 "ZESTIMATEDSIZE as stored. Inline is ZISINLINE as stored; it held 0 on every row "
-                 "of the sample. Attachment URI is ZURI "
-                 "as stored. The attachment file itself is not linked, because the table holds "
-                 "no local file reference. Field mapping was done against a private "
-                 "sample supplied by Bruno Fischer; no sample data is recorded for it.",
+                 "ZESTIMATEDSIZE as stored. Inline is ZISINLINE as stored, and Inline held 0 on "
+                 "every row of the sample. Attachment URI is ZURI "
+                 "as stored. The attachment file is not linked: ZURI and ZTEMPORARYURIFACTORYURI "
+                 "hold relative values with no scheme, and whether either points to a file on "
+                 "the device is not established. Field mapped from a private sample; no sample "
+                 "data is recorded for it.",
         "paths": (
             '*/Containers/Shared/AppGroup/*/mail/Mails/*/*.sqlite*',
             '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist',
-            '*/AppDomainGroup-group.de.*/mail/Mails/*/*.sqlite*',
         ),
         "output_types": "standard",
         "artifact_icon": "paperclip"
@@ -84,7 +88,6 @@ _GROUPS = {
 }
 _METADATA = '.com.apple.mobile_container_manager.metadata.plist'
 _GROUP_RX = re.compile(r'^(.*?/Containers/Shared/AppGroup/[^/]+)/', re.I)
-_BACKUP_RX = re.compile(r'^(.*?/AppDomainGroup-([^/]+))/')
 _STORE_RX = re.compile(r'/mail/Mails/([^/]+)/\1\.sqlite$')
 # The store is generically named. It is this model's only when it carries these tables.
 _REQUIRED_TABLES = {'ZMAIL', 'ZMAILBODY', 'ZMAILCONTACT', 'ZACCOUNTEMAIL'}
@@ -137,11 +140,11 @@ def _stores(context):
         if not _STORE_RX.search(norm):
             continue
         match = _GROUP_RX.match(norm)
-        if match:
-            app = _GROUPS.get(ids.get(match.group(1), ''))
-        else:
-            backup = _BACKUP_RX.match(norm)
-            app = _GROUPS.get(backup.group(2)) if backup else None
+        if not match:
+            continue
+        # An iTunes backup is staged with the group identifier as the container folder name.
+        group = ids.get(match.group(1)) or os.path.basename(match.group(1))
+        app = _GROUPS.get(group)
         if not app:
             continue
         if not _REQUIRED_TABLES <= _tables(path):
@@ -183,7 +186,7 @@ def unitedInternetMailMessages(context):
         'App',
         'Account',
         'Folder',
-        'From',
+        'Sender',
         'To',
         'CC',
         'BCC',
