@@ -22,6 +22,7 @@
     }
   },
   "headers": [
+    "Last Sync",
     "Name",
     "Username",
     "User Server ID",
@@ -34,12 +35,12 @@
     "Blind Invite User",
     "Upgraded From V1",
     "Has Seen Onboarding",
-    "Last Sync",
     "Following User IDs",
     "Blocked User IDs"
   ],
   "data": [
     [
+      "2024-07-07 18:31:16.576084",
       "ThisIs Deefer",
       "thisisdeefer",
       981982138,
@@ -52,7 +53,6 @@
       false,
       true,
       true,
-      "2024-07-07 18:31:16.576084",
       "660948054",
       ""
     ]

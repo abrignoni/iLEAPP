@@ -13,7 +13,7 @@ __artifacts_v2__ = {
         "description": "MileagePlus account profile from United Core Data.",
         "author": "James Habben",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-17",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "notes": "Core Data table: ZUACDUSER.",
@@ -49,7 +49,7 @@ __artifacts_v2__ = {
                        "tables and their past-reservation counterparts.",
         "author": "James Habben",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "notes": (
@@ -88,7 +88,7 @@ __artifacts_v2__ = {
         "description": "Mobile boarding passes (MBP) from United wallet Core Data.",
         "author": "James Habben",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "notes": (
@@ -105,7 +105,7 @@ __artifacts_v2__ = {
         "description": "Cached PNR documents and reservation response summaries from the United app.",
         "author": "James Habben",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-17",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "notes": (
@@ -384,6 +384,7 @@ def _parse_mbp_additional(additional):
 def _append_trip_segment_rows(data_list, status_label, segments, record_locator, relative):
     for seg in segments:
         data_list.append((
+            _cocoa_ts(_row_get(seg, "ZLASTREFRESHED", None)),
             status_label,
             _row_get(seg, "ZRECORDLOCATOR", record_locator),
             "",
@@ -399,7 +400,6 @@ def _append_trip_segment_rows(data_list, status_label, segments, record_locator,
             "",
             "",
             _cocoa_ts(_row_get(seg, "ZSORTDATE", None)),
-            _cocoa_ts(_row_get(seg, "ZLASTREFRESHED", None)),
             _row_get(seg, "ZFLIGHTNUMBER"),
             _row_get(seg, "ZTRIPNUMBER"),
             _row_get(seg, "ZDISPLAYDEPARTUREDATETIME"),
@@ -527,6 +527,7 @@ def united_account(context):
             if isinstance(saved, dict):
                 owner_ktn = saved.get("ktnNumber") or ""
             data_list.append((
+                _cocoa_ts(row["ZLASTLOGINDATETIME"]) if "ZLASTLOGINDATETIME" in keys else None,
                 row["ZFIRSTNAME"] if "ZFIRSTNAME" in keys else "",
                 row["ZMIDDLENAME"] if "ZMIDDLENAME" in keys else "",
                 row["ZLASTNAME"] if "ZLASTNAME" in keys else "",
@@ -544,7 +545,6 @@ def united_account(context):
                 _parse_mdy_date(row["ZBIRTHDATE"]) if "ZBIRTHDATE" in keys else None,
                 row["ZCUSTOMERID"] if "ZCUSTOMERID" in keys else "",
                 row["ZBILLINGCOUNTRY"] if "ZBILLINGCOUNTRY" in keys else "",
-                _cocoa_ts(row["ZLASTLOGINDATETIME"]) if "ZLASTLOGINDATETIME" in keys else None,
                 row["ZSESSIONID"] if "ZSESSIONID" in keys else "",
                 context.get_relative_path(db_path),
             ))
@@ -552,6 +552,7 @@ def united_account(context):
         break
 
     data_headers = (
+        ("Last Login", "datetime"),
         "First Name",
         "Middle Name",
         "Last Name",
@@ -569,7 +570,6 @@ def united_account(context):
         ("Birth Date", "date"),
         "Customer ID",
         "Billing Country",
-        ("Last Login", "datetime"),
         "Session ID",
         "Source File",
     )
@@ -650,6 +650,7 @@ def united_trips(context):
             for row in db.execute("SELECT * FROM ZUACDWALLETRESERVATION"):
                 record_locator = _row_get(row, "ZRECORDLOCATOR")
                 data_list.append((
+                    _cocoa_ts(_row_get(row, "ZLASTREFRESHED", None)),
                     "Wallet Reservation",
                     record_locator,
                     _row_get(row, "ZFIRSTNAME"),
@@ -665,7 +666,6 @@ def united_trips(context):
                     _row_get(row, "ZCHECKINELIGIBLE"),
                     _row_get(row, "ZIRROPS"),
                     _cocoa_ts(_row_get(row, "ZSORTFLIGHTDATE", None)),
-                    _cocoa_ts(_row_get(row, "ZLASTREFRESHED", None)),
                     "",
                     "",
                     "",
@@ -701,6 +701,7 @@ def united_trips(context):
                             or ""
                         )
                 data_list.append((
+                    _cocoa_ts(_row_get(row, "ZLASTREFRESHED", None)),
                     "Past",
                     record_locator,
                     " ".join(
@@ -721,7 +722,6 @@ def united_trips(context):
                     _row_get(row, "ZCHECKINELIGIBLE"),
                     _row_get(row, "ZIRROPS"),
                     _cocoa_ts(_row_get(row, "ZSORTFLIGHTDATE", None)),
-                    _cocoa_ts(_row_get(row, "ZLASTREFRESHED", None)),
                     "",
                     "",
                     "",
@@ -746,6 +746,7 @@ def united_trips(context):
         break
 
     data_headers = (
+        ("Last Refreshed", "datetime"),
         "Record Type",
         "Record Locator",
         "Traveler / Name",
@@ -761,7 +762,6 @@ def united_trips(context):
         "Check-In Eligible",
         "Irrops",
         ("Sort Flight Date", "datetime"),
-        ("Last Refreshed", "datetime"),
         "Flight Number",
         "Trip Number",
         "Display Departure",
@@ -896,6 +896,7 @@ def united_boarding_passes(context):
         for row in db.execute("SELECT * FROM ZUACDWALLETMBP"):
             extra = _parse_mbp_additional(_row_get(row, "ZADDITIONALDATA"))
             data_list.append((
+                _cocoa_ts(_row_get(row, "ZLASTREFRESHED", None)),
                 _row_get(row, "ZPNR"),
                 _row_get(row, "ZCUSTOMERNAME"),
                 _row_get(row, "ZMILEAGEPLUSNUMBER"),
@@ -920,13 +921,13 @@ def united_boarding_passes(context):
                 _row_get(row, "ZSEQUENCENUMBER"),
                 _row_get(row, "ZCOS"),
                 _cocoa_ts(_row_get(row, "ZSORTFLIGHTDATE", None)),
-                _cocoa_ts(_row_get(row, "ZLASTREFRESHED", None)),
                 relative,
             ))
         db.close()
         break
 
     data_headers = (
+        ("Last Refreshed", "datetime"),
         "Record Locator",
         "Passenger Name",
         "MileagePlus Number",
@@ -951,7 +952,6 @@ def united_boarding_passes(context):
         "Sequence Number",
         "Cabin / Class",
         ("Sort Flight Date", "datetime"),
-        ("Last Refreshed", "datetime"),
         "Source File",
     )
     return data_headers, data_list, source_path
@@ -982,12 +982,12 @@ def united_pnr_documents(context):
                     if payload.get("sequenceNumber") is not None:
                         sequence = payload.get("sequenceNumber")
                 data_list.append((
+                    creation_date,
                     "PNR Document",
                     _row_get(row, "ZRECORDLOCATOR"),
                     _row_get(row, "ZLASTNAME"),
                     _row_get(row, "ZMPNUMBER"),
                     _row_get(row, "ZCREATEDON"),
-                    creation_date,
                     is_cancelled,
                     sequence,
                     _row_get(row, "ZBUCKETTYPE", None),
@@ -1017,12 +1017,12 @@ def united_pnr_documents(context):
                         if isinstance(t, dict) and t.get("FlightNumber")
                     )
                     data_list.append((
+                        _parse_mdy_datetime(reservation.get("ReservationCreationDate") or ""),
                         "Reservation Response",
                         reservation.get("RecordLocator") or "",
                         "",
                         reservation.get("MileagePlusNumber") or _row_get(row, "ZMPNUMBER"),
                         _row_get(row, "ZCREATEDON"),
-                        _parse_mdy_datetime(reservation.get("ReservationCreationDate") or ""),
                         "",
                         "",
                         "",
@@ -1036,12 +1036,12 @@ def united_pnr_documents(context):
         break
 
     data_headers = (
+        ("Reservation Creation Date", "datetime"),
         "Source Type",
         "Record Locator",
         "Last Name",
         "MileagePlus Number",
         "Created On",
-        ("Reservation Creation Date", "datetime"),
         "Cancelled",
         "Sequence Number",
         "Bucket Type",

@@ -104,7 +104,7 @@ __artifacts_v2__ = {
         "description": "Contact email addresses cached by the Proton Mail iOS Inbox app",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-08-14",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Email",
         "notes": "Contact email rows from the Inbox cache. A uid beginning proton-autosave is "
@@ -122,7 +122,7 @@ __artifacts_v2__ = {
         "description": "Proton account and user records cached by the Proton Mail iOS Inbox app",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-08-14",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Email",
         "notes": "Account and user rows from support/account.db and the mail cache. Used Space and "
@@ -467,9 +467,9 @@ def protonMailInboxAttachments(context):
 @artifact_processor
 def protonMailInboxContacts(context):
     data_headers = (
+        ('Last Used', 'datetime'),
         'Name',
         'Email',
-        ('Last Used', 'datetime'),
         'Is Proton',
         'Contact UID',
         'Source File')
@@ -494,7 +494,7 @@ def protonMailInboxContacts(context):
                 file_found,
                 'SELECT name, email, last_used_time, is_proton, local_contact_id FROM contact_emails'):
             name, email, last_used, is_proton, local_contact_id = row
-            data_list.append((name, email, convert_unix_ts_to_utc(last_used),
+            data_list.append((convert_unix_ts_to_utc(last_used), name, email,
                               'Yes' if is_proton else 'No',
                               uids.get(local_contact_id, ''), rel_path))
             rows_seen = True
@@ -507,10 +507,10 @@ def protonMailInboxContacts(context):
 @artifact_processor
 def protonMailInboxAccount(context):
     data_headers = (
+        ('Create Time', 'datetime'),
         'Username',
         'Display Name',
         'Email',
-        ('Create Time', 'datetime'),
         'Used Space',
         'Max Space',
         'Ready',
@@ -531,8 +531,8 @@ def protonMailInboxAccount(context):
                     file_found,
                     'SELECT name, display_name, email, create_time, used_space, max_space FROM users'):
                 name, display_name, email, create_time, used_space, max_space = row
-                data_list.append((name, display_name, email,
-                                  convert_unix_ts_to_utc(create_time),
+                data_list.append((convert_unix_ts_to_utc(create_time),
+                                  name, display_name, email,
                                   used_space, max_space, '', rel_path))
             if data_list:
                 sources.append(rel_path)
@@ -541,7 +541,7 @@ def protonMailInboxAccount(context):
                     file_found,
                     'SELECT username, name_or_addr, is_ready FROM core_accounts'):
                 username, name_or_addr, is_ready = row
-                data_list.append((username, '', name_or_addr, '', '', '',
+                data_list.append(('', username, '', name_or_addr, '', '',
                                   'Yes' if is_ready else 'No', rel_path))
             if data_list:
                 sources.append(rel_path)

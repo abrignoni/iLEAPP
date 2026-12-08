@@ -88,16 +88,19 @@ __artifacts_v2__ = {
                        "stored.",
         "author": "Marco Neumann {kalinko@be-binary.de}, @AlexisBrignoni, Codex",
         "creation_date": "2024-09-23",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Health & Fitness",
-        "notes": "Field meanings follow the Be-binary 4n6 blog post 'Withings HealthMate on iOS', "
-                 "https://bebinary4n6.blogspot.com/2024/09/withings-healthmate-on-ios.html (one "
-                 "test device, iOS 17.5.1). No sample data is recorded for this artifact. Only "
-                 "rows whose ZTYPE is HMTimelineMessageEvent are read; the cited post says other "
-                 "row types exist. The cited post describes ZDATE as local time; because its "
-                 "zone is not established, ZDATE is reported as stored text without conversion. "
-                 "Only the first matched store file is read.",
+        "notes": "Field meanings follow the Be-binary 4n6 blog post 'Withings HealthMate on "
+                 "iOS', https://bebinary4n6.blogspot.com/2024/09/withings-healthmate-on-ios.html"
+                 " (one test device, iOS 17.5.1). No sample data is recorded for this artifact. "
+                 "Only rows whose ZTYPE is HMTimelineMessageEvent are read; the cited post says "
+                 "other row types exist. The cited post describes ZDATE as local time; because "
+                 "its zone is not established, ZDATE is reported as stored text without "
+                 "conversion. Only the first matched store file is read. Timestamp Modified is "
+                 "ZWSMODIFIEDDATE read as seconds from 2001-01-01 UTC. It leads the row because "
+                 "ZDATE is not converted, and it is not established as the time the message was "
+                 "sent.",
         "paths": ('*/Library/Application Support/coredata/*_HM3Timeline*'),
         "output_types": "standard",
         "artifact_icon": "message"
@@ -546,8 +549,8 @@ def get_healthmate_messages(context):
         message = row[9]
 
         data_list.append((
-            date,
             date_mod,
+            date,
             date_exp,
             accountid,
             senderid,
@@ -559,8 +562,8 @@ def get_healthmate_messages(context):
             ))
 
     data_headers = (
-        'ZDATE (as stored)',
         ('Timestamp Modified', 'datetime'),
+        'ZDATE (as stored)',
         ('Timestamp Expiration', 'datetime'),
         'Account ID',
         'Sender ID',

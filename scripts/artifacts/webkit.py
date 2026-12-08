@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Extracts detailed information from WebKit Network Cache record files",
         "author": "@JamesHabben",
         "creation_date": "2024-10-24",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Browsers",
         "notes": "The cache record layout (timestamp, hash, response-code positions) was "
@@ -96,9 +96,10 @@ def extract_path_info(file_path):
     return app_guid, records_guid
 
 RESEARCH_HEADERS = (
-    'Application GUID', 'Records GUID', 'File', 'Salt', 'Header', 'Partition', 
+    ('Timestamp', 'datetime'),
+    'Application GUID', 'Records GUID', 'File', 'Salt', 'Header', 'Partition',
     'Partition Flag', 'Type', 'Type Flag', 'URI', 'URI Flag', 
-    'Marker', 'Filename', 'Foldername', ('Timestamp', 'datetime'), 'Meta SHA1', 
+    'Marker', 'Filename', 'Foldername', 'Meta SHA1',
     'Meta Size', 'Body SHA1', 'Body Size', 'Is Body Inline', 
     'Unknown Hash', 'Start of Meta', 'Meta URI', 'Meta URI Flag', 
     'Marker Content Type', 'Content Type', 'Content Type Flag', 
@@ -116,7 +117,7 @@ def webkit_cache_records(context):
     source_dirs = set()
     research_mode = context.get_artifact_info().get("research_mode", False)
     data_headers = (
-        'Application GUID', 'Records GUID', 'File', 'Salt', 'URI', ('Timestamp', 'datetime'), 
+        ('Timestamp', 'datetime'), 'Application GUID', 'Records GUID', 'File', 'Salt', 'URI',
         'Content Type', 'Body Size', 'Is Body Inline', 'HTTP Headers', 'Response Code', 
         'Full File Path', ('Thumbnail', 'media')
     )

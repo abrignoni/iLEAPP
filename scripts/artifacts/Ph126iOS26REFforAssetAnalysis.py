@@ -13,12 +13,13 @@ __artifacts_v2__ = {
 ' in a spreadsheet or timeline viewer to search and filter it.',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-11-20',
+'last_update_date': '2026-12-07',
 'version': '1.0',
 'date': '2026-05-25',
 'requirements': 'Acquisition that contains PhotoData/Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The two share participant entity columns (their headers keep the iOS 26 number) are labelled for earlier versions, so an iOS 27 value is shown after Unknown-New-Value!; the same holds for zShare-zENT-CMM and SPLzShare-zENT-SPL. No iOS 27 participant record was available, so this was not seen. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number.',
+'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The two share participant entity columns (their headers keep the iOS 26 number) are labelled for earlier versions, so an iOS 27 value is shown after Unknown-New-Value!; the same holds for zShare-zENT-CMM and SPLzShare-zENT-SPL. No iOS 27 participant record was available, so this was not seen. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number. The number at the end of a header is the column\'s position in the '
+'original query; zAsset-Added Date leads the row and keeps its number, 44.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "database"
@@ -38,12 +39,13 @@ __artifacts_v2__ = {
 ' in a spreadsheet or timeline viewer to search and filter it.',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-11-20',
+'last_update_date': '2026-12-07',
 'version': '1.0',
 'date': '2026-05-25',
 'requirements': 'Acquisition that contains Syndication.photoslibrary/database/Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The two share participant entity columns (their headers keep the iOS 26 number) are labelled for earlier versions, so an iOS 27 value is shown after Unknown-New-Value!; the same holds for zShare-zENT-CMM and SPLzShare-zENT-SPL. No iOS 27 participant record was available, so this was not seen. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number.',
+'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The two share participant entity columns (their headers keep the iOS 26 number) are labelled for earlier versions, so an iOS 27 value is shown after Unknown-New-Value!; the same holds for zShare-zENT-CMM and SPLzShare-zENT-SPL. No iOS 27 participant record was available, so this was not seen. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number. The number at the end of a header is the column\'s position in the '
+'original query; zAsset-Added Date leads the row and keeps its number, 44.',
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "database"
@@ -63,12 +65,13 @@ __artifacts_v2__ = {
 ' in a spreadsheet or timeline viewer to search and filter it.',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-11-20',
+'last_update_date': '2026-12-07',
 'version': '1.0',
 'date': '2026-05-25',
 'requirements': 'Acquisition that contains the com.apple.GenerativePlayground photoslibrary database/Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 sample of this library was available, so the iOS 27 path has not been run. The renumbering and column notes that follow were measured on the PhotoData and Syndication stores of iOS 27.2 and not seen for this library. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The two share participant entity columns (their headers keep the iOS 26 number) are labelled for earlier versions, so an iOS 27 value is shown after Unknown-New-Value!; the same holds for zShare-zENT-CMM and SPLzShare-zENT-SPL. No iOS 27 participant record was available, so this was not seen. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number.',
+'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 sample of this library was available, so the iOS 27 path has not been run. The renumbering and column notes that follow were measured on the PhotoData and Syndication stores of iOS 27.2 and not seen for this library. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The two share participant entity columns (their headers keep the iOS 26 number) are labelled for earlier versions, so an iOS 27 value is shown after Unknown-New-Value!; the same holds for zShare-zENT-CMM and SPLzShare-zENT-SPL. No iOS 27 participant record was available, so this was not seen. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number. The number at the end of a header is the column\'s position in the '
+'original query; zAsset-Added Date leads the row and keeps its number, 44.',
 'paths': ('*/mobile/Library/Photos/Libraries/Application/com.apple.GenerativePlayground/00000000-0000-0000-0000-000000000001.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "database"
@@ -153,6 +156,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
 
         query = '''
         SELECT 
+          DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date - datetime',
           CASE zAsset.ZCOMPLETE
             WHEN 1 THEN '1-Yes-1'
           END AS 'zAsset Complete',
@@ -300,7 +304,6 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
           END AS 'zAsset-Library Scope Share State- StillTesting -4QueryStart',
           SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL -4QueryStart',
           SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL -4QueryStart',
-          DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date - datetime',
           DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll - datetime',
           CASE zAddAssetAttr.ZDATECREATEDSOURCE
             WHEN 0 THEN '0-Cloud-Asset-0'
@@ -3170,7 +3173,8 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
             row[1241], row[1242], row[1243], row[1244], row[1245], row[1246], row[1247],
             row[1248], row[1249], row[1250], row[1251], row[1252], row[1253]))
 
-        data_headers = ('zAsset Complete-0',
+        data_headers = (('zAsset-Added Date - datetime-44',  'datetime'),
+        'zAsset Complete-0',
         'zAsset-zPK-4QueryStart-1',
         'zAddAssetAttr-zPK-4QueryStart-2',
         'zAsset-UUID = store.cloudphotodb-4QueryStart-3',
@@ -3214,7 +3218,6 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'zAsset-Library Scope Share State- StillTesting -4QueryStart-41',
         'SPLzShare-Cloud Photo Count-SPL -4QueryStart-42',
         'SPLzShare-Cloud Video Count-SPL -4QueryStart-43',
-        ('zAsset-Added Date - datetime-44',  'datetime'),
         ('zAsset- SortToken -CameraRoll - datetime-45',  'datetime'),
         'zAddAssetAttr-Date Created Source-46',
         ('zAsset-Date Created - datetime-47',  'datetime'),
@@ -4459,6 +4462,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
 
         query = '''
         SELECT 
+          DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date - datetime',
           CASE zAsset.ZCOMPLETE
             WHEN 1 THEN '1-Yes-1'
           END AS 'zAsset Complete',
@@ -4606,7 +4610,6 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
           END AS 'zAsset-Library Scope Share State- StillTesting -4QueryStart',
           SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL -4QueryStart',
           SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL -4QueryStart',
-          DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date - datetime',
           DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll - datetime',
           CASE zAddAssetAttr.ZDATECREATEDSOURCE
             WHEN 0 THEN '0-Cloud-Asset-0'
@@ -7476,7 +7479,8 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
             row[1241], row[1242], row[1243], row[1244], row[1245], row[1246], row[1247],
             row[1248], row[1249], row[1250], row[1251], row[1252], row[1253]))
 
-        data_headers = ('zAsset Complete-0',
+        data_headers = (('zAsset-Added Date - datetime-44',  'datetime'),
+        'zAsset Complete-0',
         'zAsset-zPK-4QueryStart-1',
         'zAddAssetAttr-zPK-4QueryStart-2',
         'zAsset-UUID = store.cloudphotodb-4QueryStart-3',
@@ -7520,7 +7524,6 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'zAsset-Library Scope Share State- StillTesting -4QueryStart-41',
         'SPLzShare-Cloud Photo Count-SPL -4QueryStart-42',
         'SPLzShare-Cloud Video Count-SPL -4QueryStart-43',
-        ('zAsset-Added Date - datetime-44',  'datetime'),
         ('zAsset- SortToken -CameraRoll - datetime-45',  'datetime'),
         'zAddAssetAttr-Date Created Source-46',
         ('zAsset-Date Created - datetime-47',  'datetime'),
@@ -8766,6 +8769,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
 
         query = '''
         SELECT 
+          DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date - datetime',
           CASE zAsset.ZCOMPLETE
             WHEN 1 THEN '1-Yes-1'
           END AS 'zAsset Complete',
@@ -8913,7 +8917,6 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
           END AS 'zAsset-Library Scope Share State- StillTesting -4QueryStart',
           SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL -4QueryStart',
           SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL -4QueryStart',
-          DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date - datetime',
           DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll - datetime',
           CASE zAddAssetAttr.ZDATECREATEDSOURCE
             WHEN 0 THEN '0-Cloud-Asset-0'
@@ -11783,7 +11786,8 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
             row[1241], row[1242], row[1243], row[1244], row[1245], row[1246], row[1247],
             row[1248], row[1249], row[1250], row[1251], row[1252], row[1253]))
 
-        data_headers = ('zAsset Complete-0',
+        data_headers = (('zAsset-Added Date - datetime-44',  'datetime'),
+        'zAsset Complete-0',
         'zAsset-zPK-4QueryStart-1',
         'zAddAssetAttr-zPK-4QueryStart-2',
         'zAsset-UUID = store.cloudphotodb-4QueryStart-3',
@@ -11827,7 +11831,6 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'zAsset-Library Scope Share State- StillTesting -4QueryStart-41',
         'SPLzShare-Cloud Photo Count-SPL -4QueryStart-42',
         'SPLzShare-Cloud Video Count-SPL -4QueryStart-43',
-        ('zAsset-Added Date - datetime-44',  'datetime'),
         ('zAsset- SortToken -CameraRoll - datetime-45',  'datetime'),
         'zAddAssetAttr-Date Created Source-46',
         ('zAsset-Date Created - datetime-47',  'datetime'),

@@ -158,10 +158,12 @@ __artifacts_v2__ = {
                        "stored",
         'author': '@AlexisBrignoni',
         'creation_date': '2021-03-26',
-        'last_update_date': '2025-04-08',
+        'last_update_date': '2026-12-07',
         'requirements': '',
         'category': 'Messaging',
-        'notes': '',
+        'notes': 'About Text Timestamp is ZABOUTTIMESTAMP read as seconds from 2001-01-01 UTC. '
+                 'It is blank where the stored value is NULL. A stored 0 is not converted and is'
+                 ' not a time.',
         'paths': ('*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',),
         'output_types': 'standard',
         'artifact_icon': 'users',
@@ -429,9 +431,9 @@ def whatsAppContacts(context):
     '''
 
     data_headers = (
+        ('About Text Timestamp', 'datetime'),
         'Fullname',
         'About Text',
-        ('About Text Timestamp', 'datetime'),
         ('Phone Number', 'phonenumber'),
         'Phone Number Label',
         'Whatsapp ID',
@@ -448,7 +450,7 @@ def whatsAppContacts(context):
             '>!$_', '') if phone_number_label else ''
 
         data_list.append(
-            (record[0], record[1], about_timestamp, record[3],
+            (about_timestamp, record[0], record[1], record[3],
              cleaned_label, record[5], record[6]))
 
     return data_headers, data_list, source_path
