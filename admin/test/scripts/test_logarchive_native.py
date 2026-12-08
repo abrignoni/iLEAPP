@@ -23,6 +23,7 @@ import pathlib
 import shutil
 import sqlite3
 import sys
+import tarfile
 import tempfile
 import unittest
 import unittest.mock
@@ -675,6 +676,96 @@ class TestDegradedImportLog(unittest.TestCase):
         self.addCleanup(logarchive._NO_UUIDTEXT_SOURCES.clear)
         logarchive._warn_no_uuidtext('sysdiagnose_x.tar.gz')
         self.assertEqual(logarchive._NO_UUIDTEXT_SOURCES, ['sysdiagnose_x.tar.gz'])
+
+
+class _Results:
+    """Stands in for the artifact result: keeps the source path and consumes the rows."""
+
+    def __init__(self):
+        self.source_path = None
+        self.rows = []
+
+    def set_source_path(self, path):
+        self.source_path = path
+
+    def extend(self, rows):
+        self.rows = list(rows)
+        return self
+
+
+class TestDegradedImportRuns(unittest.TestCase):
+    """logarchive() imports tracev3 data that has no uuidtext, and says so in the log.
+
+    The parser itself is replaced by a stub that returns one entry whose format string
+    was not found, so these tests run the module's own branches, not unifiedlog_iterator.
+    """
+
+    RECORD = {'timestamp': '2026-07-29T14:11:07.452774400Z', 'pid': 96,
+              'subsystem': 'com.apple.locationd', 'category': 'client',
+              'message': 'Failed to get string message from UUIDText file: 0A1B',
+              'message_entries': [{'message_strings': 'com.example.app'}]}
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.logs = []
+        self.archives = []
+        patches = {
+            (logarchive, 'logfunc'): self.logs.append,
+            (unifiedlogs, 'find_iterator'): lambda: 'unifiedlog_iterator',
+            (unifiedlogs, 'iterator_version'): lambda binary: 'unifiedlog_iterator 0.7.0',
+            (unifiedlogs, 'stream_records'): self.fake_stream,
+        }
+        for (owner, name), value in patches.items():
+            self.addCleanup(setattr, owner, name, getattr(owner, name))
+            setattr(owner, name, value)
+        self.addCleanup(logarchive._NO_UUIDTEXT_SOURCES.clear)  # pylint: disable=protected-access
+
+    def fake_stream(self, binary, archive_dir):
+        del binary
+        self.archives.append(archive_dir)
+        return iter([dict(self.RECORD)])
+
+    def run_logarchive(self, files_found):
+        context = unittest.mock.Mock()
+        context.get_files_found.return_value = files_found
+        context.get_data_folder.return_value = os.path.join(self.tmp, 'data')
+        context.create_artifact_result.side_effect = lambda headers: _Results()
+        return logarchive.logarchive.__wrapped__(context)
+
+    def assert_degraded(self, results, where):
+        self.assertEqual(len(results.rows), 1)
+        row = results.rows[0]
+        self.assertEqual(len(row), len(logarchive.LOGARCHIVE_HEADERS))
+        self.assertEqual(row[8], '["com.example.app"]')
+        degraded = [line for line in self.logs if 'DEGRADED' in line]
+        self.assertEqual(len(degraded), 2, self.logs)
+        self.assertIn(f'found in {where}', degraded[0])
+        self.assertIn(f'from {where}: 1 of 1 entries', degraded[1])
+
+    def test_an_extraction_without_uuidtext_is_imported(self):
+        diagnostics = os.path.join(self.tmp, 'private', 'var', 'db', 'diagnostics')
+        tracev3 = os.path.join(diagnostics, 'Persist', '0000000000000001.tracev3')
+        os.makedirs(os.path.dirname(tracev3))
+        pathlib.Path(tracev3).write_bytes(b'')
+        results = self.run_logarchive([tracev3])
+        self.assert_degraded(results, 'the extraction')
+        self.assertEqual(results.source_path, diagnostics)
+        self.assertEqual(len(self.archives), 1)
+
+    def test_a_sysdiagnose_without_uuidtext_is_imported(self):
+        tarball = os.path.join(self.tmp, 'sysdiagnose_2026.07.29_14-11-07-0700_iPhone-OS_iPhone_23A1.tar.gz')
+        source = os.path.join(self.tmp, 'src')
+        member = os.path.join(source, 'sysdiag', 'logs', 'db', 'diagnostics', 'Persist',
+                              '0000000000000001.tracev3')
+        os.makedirs(os.path.dirname(member))
+        pathlib.Path(member).write_bytes(b'tracev3')
+        with tarfile.open(tarball, 'w:gz') as archive:
+            archive.add(os.path.join(source, 'sysdiag'), arcname='sysdiag')
+        results = self.run_logarchive([tarball])
+        self.assert_degraded(results, os.path.basename(tarball))
+        self.assertEqual(results.source_path, tarball)
+        self.assertEqual(len(self.archives), 1)
 
 
 class TestUnresolvedArguments(unittest.TestCase):

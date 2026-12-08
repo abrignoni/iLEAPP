@@ -4,21 +4,21 @@
     "artifact_name": "logarchive",
     "function_name": "logarchive",
     "case_number": "case_synthetic_statedump",
-    "number_of_columns": 8,
+    "number_of_columns": 9,
     "number_of_rows": 29,
     "total_data_size_bytes": 21017,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/logarchive/testdata.logarchive.logarchive.case_synthetic_statedump.zip",
-    "start_time": "2026-10-20T14:44:26.870774+00:00",
-    "end_time": "2026-10-20T14:44:26.996559+00:00",
-    "run_time_seconds": 0.015289545059204102,
+    "start_time": "2026-12-08T16:37:08.899387+00:00",
+    "end_time": "2026-12-08T16:37:08.916064+00:00",
+    "run_time_seconds": 0.0005359649658203125,
     "last_commit": {
-      "hash": "08b4c9b52d02c9c9c953b21f29159a97223ae994",
-      "author_name": "danjethh",
-      "author_email": "danjethh@gmail.com",
-      "date": "2026-10-20T10:42:58-04:00",
-      "message": "Merge upstream/main into add-tcc-location-statedump-artifacts"
+      "hash": "2491ac3ac2df5fa7b8af709a0151394be9718d99",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-08T11:30:53-05:00",
+      "message": "Import Unified Logs without uuidtext as a degraded run"
     }
   },
   "headers": [
@@ -29,7 +29,8 @@
     "Subsystem",
     "Category",
     "Event Message",
-    "Trace ID"
+    "Trace ID",
+    "Message Arguments"
   ],
   "data": [
     [
@@ -40,7 +41,8 @@
       "",
       "",
       "title: TCC Authorization Cache\nObject Type: \nObject Type: \n{\"kTCCServicePhotos\":{\"<Credential (0x7f0b00001000) | Requestor>\":\"<Authorization Record (0x7f0b00002000) | Service: kTCCServicePhotos, AuthRight: Allowed, Reason: Entitled, Version: 2, >\"},\"kTCCServiceMicrophone\":{\"<Credential (0x7f0b00001100) | Requestor>\":\"<Authorization Record (0x7f0b00002100) | Service: kTCCServiceMicrophone, AuthRight: Allowed, Reason: User Consent, Version: 1, >\"}}",
-      "2000"
+      "2000",
+      ""
     ],
     [
       1773500411,
@@ -50,7 +52,8 @@
       "",
       "",
       "title: TCC Authorization Cache\nObject Type: \nObject Type: \n{\"kTCCServicePhotos\":{\"<Credential (0x7f0b00003000) | Requestor>\":\"<Authorization Record (0x7f0b00004000) | Service: kTCCServicePhotos, AuthRight: Allowed, Reason: Entitled, Version: 2, >\"},\"kTCCServiceMicrophone\":{\"<Credential (0x7f0b00003100) | Requestor>\":\"<Authorization Record (0x7f0b00004100) | Service: kTCCServiceMicrophone, AuthRight: Allowed, Reason: User Consent, Version: 1, >\"}}",
-      "2001"
+      "2001",
+      ""
     ],
     [
       1773500412,
@@ -60,7 +63,8 @@
       "",
       "",
       "title: TCC Authorization Cache\nObject Type: \nObject Type: \n{\"kTCCServicePhotos\":{\"<Credential (0x7f0b00001000) | Requestor>\":\"<Authorization Record (0x7f0b00002000) | Service: kTCCServicePhotos, AuthRight: Allowed, Reason: Entitled, Version: 2, >\"},\"kTCCServiceMicrophone\":{\"<Credential (0x7f0b00001100) | Requestor>\":\"<Authorization Record (0x7f0b00002100) | Service: kTCCServiceMicrophone, AuthRight: Allowed, Reason: User Consent, Version: 1, >\"},\"kTCCServiceCamera\":{\"<Credential (0x7f0b00001200) | Requestor>\":\"<Authorization Record (0x7f0b00002200) | Service: kTCCServiceCamera, AuthRight: Denied, Reason: User Consent, Version: 1, Has Prompted For Allow, >\"}}",
-      "2002"
+      "2002",
+      ""
     ],
     [
       1773500413,
@@ -70,7 +74,8 @@
       "",
       "",
       "title: TCC Authorization Cache\nObject Type: \nObject Type: \n{\"kTCCServicePhotos\":{\"<Credential (0x7f0b00001000) | Requestor>\":\"<Authorization Record (0x7f0b00002000) | Service: kTCCServicePhotos, AuthRight: Allowed, Reason: Entitled, Version: 2, >\"},\"kTCCServiceMicrophone\":{\"<Credential (0x7f0b00001100) | Requestor>\":\"<Authorization Record (0x7f0b00002100) | Service: kTCCServiceMicrophone, AuthRight: Denied, Reason: System Set, Version: 1, >\"},\"kTCCServiceCamera\":{\"<Credential (0x7f0b00001200) | Requestor>\":\"<Authorization Record (0x7f0b00002200) | Service: kTCCServiceCamera, AuthRight: Denied, Reason: User Consent, Version: 1, Has Prompted For Allow, >\"}}",
-      "2003"
+      "2003",
+      ""
     ],
     [
       1773500414,
@@ -80,7 +85,8 @@
       "",
       "",
       "title: TCC Authorization Cache\nObject Type: \nObject Type: \n{}",
-      "2004"
+      "2004",
+      ""
     ],
     [
       1773500420,
@@ -90,7 +96,8 @@
       "",
       "",
       "title: TCC Authorization Cache\nObject Type: \nObject Type: \n{\"kTCCServiceCamera\":{\"<Credential (0x7f0b00005000) | Requestor>\":\"<Authorization Record (0x7f0b00006000) | Service: kTCCServiceCamera, AuthRight: Allowed, Reason: System Set, Version: 1, >\"},\"kTCCServicePhotos\":{\"<Credential (0x7f0b00005100) | Requestor>\":\"<Authorization Record (0x7f0b00006100) | Service: kTCCServicePhotos, AuthRight: Limited, Reason: Service Policy, Version: 2, >\"},\"kTCCServiceAddressBook\":{\"<Credential (0x7f0b00005200) | Requestor>\":\"<Authorization Record (0x7f0b00006200) | Service: kTCCServiceAddressBook, AuthRight: Unknown, Reason: None, Version: 1, >\"}}",
-      "2005"
+      "2005",
+      ""
     ],
     [
       1773500430,
@@ -100,7 +107,8 @@
       "",
       "",
       "title: TCC Authorization Cache\nObject Type: \nObject Type: \n{\"kTCCServicePhotos\":{\"<Credential (0x7f0b00001000) | Requestor>\":\"<Authorization Record (0x7f0b00002000) | Service: kTCCServicePhotos, AuthRight: Allowed, Reason: Entitled, Version: 2, >\"}}",
-      "2006"
+      "2006",
+      ""
     ],
     [
       1773500440,
@@ -110,7 +118,8 @@
       "",
       "",
       "title: TCC Authorization Cache\nObject Type: \nObject Type: \n{\"kTCCServiceCamera\":{\"<Credential (0x7f0b00007000) | Requestor>\":\"<Authorization Record (0x7f0b00008000) | something else entirely>\"}}",
-      "2007"
+      "2007",
+      ""
     ],
     [
       1773500441,
@@ -120,7 +129,8 @@
       "",
       "",
       "title: TCC Authorization Cache\nObject Type: \nObject Type: \n{\"kTCCServiceCalendar\":\"not an object\"}",
-      "2008"
+      "2008",
+      ""
     ],
     [
       1773500442,
@@ -130,7 +140,8 @@
       "",
       "",
       "title: TCC Authorization Cache\nObject Type: \nObject Type: \n{\"kTCCServiceCamera\":{\"<Credential (0x7f0b00009000) | Requestor>\":",
-      "2009"
+      "2009",
+      ""
     ],
     [
       1773500443,
@@ -140,7 +151,8 @@
       "",
       "",
       "title: TCC Authorization Cache",
-      "2010"
+      "2010",
+      ""
     ],
     [
       1773500444,
@@ -150,7 +162,8 @@
       "",
       "",
       "title: TCC Authorization Cache\nObject Type: \nObject Type: \n{\"kTCCServiceCamera\":{\"<Credential | Requestor>\":\"<Authorization Record (0x7f0b0000a000) | Service: kTCCServiceMicrophone, AuthRight: Allowed, Reason: Entitled, Version: 2, >\"}}",
-      "2011"
+      "2011",
+      ""
     ],
     [
       1773500500,
@@ -160,7 +173,8 @@
       "",
       "",
       "title: CLLocationManagerStateTracker\nObject Type: location\nObject Type: _CLLocationManagerStateTrackerState\n{\n            \"distanceFilter\":-1, \n            \"desiredAccuracy\":-1, \n            \"updatingLocation\":false,\n            \"requestingLocation\":false,\n            \"requestingRanging\":false,\n            \"updatingRanging\":false,\n            \"updatingHeading\":false,\n            \"headingFilter\":1,\n            \"allowsLocationPrompts\":true,\n            \"allowsAlteredAccessoryLocations\":false,\n            \"dynamicAccuracyReductionEnabled\":false,\n            \"previousAuthorizationStatusValid\":true,\n            \"previousAuthorizationStatus\":2,\n            \"limitsPrecision\":false,\n            \"activityType\":0,\n            \"pausesLocationUpdatesAutomatically\":5,\n            \"paused\":false,\n            \"allowsBackgroundLocationUpdates\":false,\n            \"showsBackgroundLocationIndicator\":false,\n            \"allowsMapCorrection\":true,\n            \"batchingLocation\":false,\n            \"updatingVehicleSpeed\":false,\n            \"updatingVehicleHeading\":false,\n            \"matchInfoEnabled\":false,\n            \"groundAltitudeEnabled\":false,\n            \"fusionInfoEnabled\":false,\n            \"courtesyPromptNeeded\":false,\n            \"isAuthorizedForWidgetUpdates\":false,\n        }",
-      "2012"
+      "2012",
+      ""
     ],
     [
       1773500510,
@@ -170,7 +184,8 @@
       "",
       "",
       "title: CLLocationManagerStateTracker\nObject Type: location\nObject Type: _CLLocationManagerStateTrackerState\n{\n            \"distanceFilter\":50, \n            \"desiredAccuracy\":100, \n            \"updatingLocation\":true,\n            \"requestingLocation\":false,\n            \"requestingRanging\":false,\n            \"updatingRanging\":false,\n            \"updatingHeading\":false,\n            \"headingFilter\":1,\n            \"allowsLocationPrompts\":true,\n            \"allowsAlteredAccessoryLocations\":false,\n            \"dynamicAccuracyReductionEnabled\":false,\n            \"previousAuthorizationStatusValid\":true,\n            \"previousAuthorizationStatus\":2,\n            \"limitsPrecision\":false,\n            \"activityType\":0,\n            \"pausesLocationUpdatesAutomatically\":5,\n            \"paused\":false,\n            \"allowsBackgroundLocationUpdates\":false,\n            \"showsBackgroundLocationIndicator\":false,\n            \"allowsMapCorrection\":true,\n            \"batchingLocation\":false,\n            \"updatingVehicleSpeed\":false,\n            \"updatingVehicleHeading\":false,\n            \"matchInfoEnabled\":false,\n            \"groundAltitudeEnabled\":false,\n            \"fusionInfoEnabled\":false,\n            \"courtesyPromptNeeded\":false,\n            \"isAuthorizedForWidgetUpdates\":false,\n        }",
-      "2013"
+      "2013",
+      ""
     ],
     [
       1773500520,
@@ -180,7 +195,8 @@
       "",
       "",
       "title: CLLocationManagerStateTracker\nObject Type: location\nObject Type: _CLLocationManagerStateTrackerState\n{\n            \"distanceFilter\":50, \n            \"desiredAccuracy\":100, \n            \"updatingLocation\":true,\n            \"requestingLocation\":false,\n            \"requestingRanging\":false,\n            \"updatingRanging\":false,\n            \"updatingHeading\":false,\n            \"headingFilter\":1,\n            \"allowsLocationPrompts\":true,\n            \"allowsAlteredAccessoryLocations\":false,\n            \"dynamicAccuracyReductionEnabled\":false,\n            \"previousAuthorizationStatusValid\":true,\n            \"previousAuthorizationStatus\":2,\n            \"limitsPrecision\":false,\n            \"activityType\":0,\n            \"pausesLocationUpdatesAutomatically\":5,\n            \"paused\":false,\n            \"allowsBackgroundLocationUpdates\":false,\n            \"showsBackgroundLocationIndicator\":false,\n            \"allowsMapCorrection\":true,\n            \"batchingLocation\":false,\n            \"updatingVehicleSpeed\":false,\n            \"updatingVehicleHeading\":false,\n            \"matchInfoEnabled\":false,\n            \"groundAltitudeEnabled\":false,\n            \"fusionInfoEnabled\":false,\n            \"courtesyPromptNeeded\":false,\n            \"isAuthorizedForWidgetUpdates\":false,\n        }",
-      "2014"
+      "2014",
+      ""
     ],
     [
       1773500520,
@@ -190,7 +206,8 @@
       "",
       "",
       "title: CLLocationManagerStateTracker\nObject Type: location\nObject Type: _CLLocationManagerStateTrackerState\n{\n            \"distanceFilter\":50, \n            \"desiredAccuracy\":100, \n            \"updatingLocation\":true,\n            \"requestingLocation\":false,\n            \"requestingRanging\":false,\n            \"updatingRanging\":false,\n            \"updatingHeading\":false,\n            \"headingFilter\":1,\n            \"allowsLocationPrompts\":true,\n            \"allowsAlteredAccessoryLocations\":false,\n            \"dynamicAccuracyReductionEnabled\":false,\n            \"previousAuthorizationStatusValid\":true,\n            \"previousAuthorizationStatus\":2,\n            \"limitsPrecision\":false,\n            \"activityType\":0,\n            \"pausesLocationUpdatesAutomatically\":5,\n            \"paused\":false,\n            \"allowsBackgroundLocationUpdates\":false,\n            \"showsBackgroundLocationIndicator\":false,\n            \"allowsMapCorrection\":true,\n            \"batchingLocation\":false,\n            \"updatingVehicleSpeed\":false,\n            \"updatingVehicleHeading\":false,\n            \"matchInfoEnabled\":false,\n            \"groundAltitudeEnabled\":false,\n            \"fusionInfoEnabled\":false,\n            \"courtesyPromptNeeded\":false,\n            \"isAuthorizedForWidgetUpdates\":false,\n        }",
-      "2015"
+      "2015",
+      ""
     ],
     [
       1773500530,
@@ -200,7 +217,8 @@
       "",
       "",
       "title: CLLocationManagerStateTracker\nObject Type: location\nObject Type: _CLLocationManagerStateTrackerState\n{\n            \"distanceFilter\":-1, \n            \"desiredAccuracy\":-1, \n            \"updatingLocation\":false,\n            \"requestingLocation\":false,\n            \"requestingRanging\":false,\n            \"updatingRanging\":false,\n            \"updatingHeading\":false,\n            \"headingFilter\":1,\n            \"allowsLocationPrompts\":true,\n            \"allowsAlteredAccessoryLocations\":false,\n            \"dynamicAccuracyReductionEnabled\":false,\n            \"previousAuthorizationStatusValid\":true,\n            \"previousAuthorizationStatus\":3,\n            \"limitsPrecision\":true,\n            \"activityType\":0,\n            \"pausesLocationUpdatesAutomatically\":5,\n            \"paused\":false,\n            \"allowsBackgroundLocationUpdates\":false,\n            \"showsBackgroundLocationIndicator\":false,\n            \"allowsMapCorrection\":true,\n            \"batchingLocation\":false,\n            \"updatingVehicleSpeed\":false,\n            \"updatingVehicleHeading\":false,\n            \"matchInfoEnabled\":false,\n            \"groundAltitudeEnabled\":false,\n            \"fusionInfoEnabled\":false,\n            \"courtesyPromptNeeded\":false,\n            \"isAuthorizedForWidgetUpdates\":false,\n        }",
-      "2016"
+      "2016",
+      ""
     ],
     [
       1773500540,
@@ -210,7 +228,8 @@
       "",
       "",
       "title: CLLocationManagerStateTracker\nObject Type: location\nObject Type: _CLLocationManagerStateTrackerState\n{\n            \"distanceFilter\":-1, \n            \"desiredAccuracy\":-1, \n            \"updatingLocation\":true,\n            \"requestingLocation\":false,\n            \"requestingRanging\":false,\n            \"updatingRanging\":false,\n            \"updatingHeading\":false,\n            \"headingFilter\":1,\n            \"allowsLocationPrompts\":true,\n            \"allowsAlteredAccessoryLocations\":false,\n            \"dynamicAccuracyReductionEnabled\":false,\n            \"previousAuthorizationStatusValid\":true,\n            \"previousAuthorizationStatus\":2,\n            \"limitsPrecision\":false,\n            \"activityType\":3,\n            \"pausesLocationUpdatesAutomatically\":5,\n            \"paused\":false,\n            \"allowsBackgroundLocationUpdates\":true,\n            \"showsBackgroundLocationIndicator\":false,\n            \"allowsMapCorrection\":true,\n            \"batchingLocation\":false,\n            \"updatingVehicleSpeed\":false,\n            \"updatingVehicleHeading\":false,\n            \"matchInfoEnabled\":false,\n            \"groundAltitudeEnabled\":false,\n            \"fusionInfoEnabled\":false,\n            \"courtesyPromptNeeded\":false,\n            \"isAuthorizedForWidgetUpdates\":false,\n        }",
-      "2017"
+      "2017",
+      ""
     ],
     [
       1773500550,
@@ -220,7 +239,8 @@
       "",
       "",
       "title: CLLocationManagerStateTracker\nObject Type: location\nObject Type: _CLLocationManagerStateTrackerState\n{\n            \"distanceFilter\":500, \n            \"desiredAccuracy\":2147483646, \n            \"updatingLocation\":false,\n            \"requestingLocation\":true,\n            \"requestingRanging\":false,\n            \"updatingRanging\":false,\n            \"updatingHeading\":false,\n            \"headingFilter\":1,\n            \"allowsLocationPrompts\":true,\n            \"allowsAlteredAccessoryLocations\":false,\n            \"dynamicAccuracyReductionEnabled\":true,\n            \"previousAuthorizationStatusValid\":false,\n            \"previousAuthorizationStatus\":2,\n            \"limitsPrecision\":false,\n            \"activityType\":0,\n            \"pausesLocationUpdatesAutomatically\":5,\n            \"paused\":false,\n            \"allowsBackgroundLocationUpdates\":false,\n            \"showsBackgroundLocationIndicator\":false,\n            \"allowsMapCorrection\":true,\n            \"batchingLocation\":false,\n            \"updatingVehicleSpeed\":false,\n            \"updatingVehicleHeading\":false,\n            \"matchInfoEnabled\":false,\n            \"groundAltitudeEnabled\":false,\n            \"fusionInfoEnabled\":false,\n            \"courtesyPromptNeeded\":false,\n            \"isAuthorizedForWidgetUpdates\":false,\n        }",
-      "2018"
+      "2018",
+      ""
     ],
     [
       1773500560,
@@ -230,7 +250,8 @@
       "",
       "",
       "title: CLLocationManagerStateTracker\nObject Type: location\nObject Type: _CLLocationManagerStateTrackerState\n{\n            \"distanceFilter\":-1, \n            \"desiredAccuracy\":-1, \n            \"updatingLocation\":false,\n            \"requestingLocation\":false,\n            \"requestingRanging\":false,\n            \"updatingRanging\":false,\n            \"updatingHeading\":false,\n            \"headingFilter\":1,\n            \"allowsLocationPrompts\":true,\n            \"allowsAlteredAccessoryLocations\":false,\n            \"dynamicAccuracyReductionEnabled\":false,\n            \"previousAuthorizationStatusValid\":true,\n            \"previousAuthorizationStatus\":2,\n            \"limitsPrecision\":false,\n            \"activityType\":0,\n            \"pausesLocationUpdatesAutomatically\":5,\n            \"futureKey\":\"text value\",\n            \"allowsBackgroundLocationUpdates\":false,\n            \"showsBackgroundLocationIndicator\":false,\n            \"allowsMapCorrection\":true,\n            \"batchingLocation\":false,\n            \"updatingVehicleSpeed\":false,\n            \"updatingVehicleHeading\":false,\n            \"matchInfoEnabled\":false,\n            \"groundAltitudeEnabled\":false,\n            \"fusionInfoEnabled\":false,\n            \"courtesyPromptNeeded\":false,\n            \"isAuthorizedForWidgetUpdates\":false,\n        }",
-      "2019"
+      "2019",
+      ""
     ],
     [
       1773500570,
@@ -240,7 +261,8 @@
       "",
       "",
       "title: CLLocationManagerStateTracker\nObject Type: location\nObject Type: _CLLocationManagerStateTrackerState\n{\n            \"distanceFilter\":-1, \n            \"desiredAccuracy\":-1, \n            \"updatingLocation\":false,\n            \"updatingLocation\":true,\n            \"requestingLocation\":false,\n            \"requestingRanging\":false,\n            \"updatingRanging\":false,\n            \"updatingHeading\":false,\n            \"headingFilter\":1,\n            \"allowsLocationPrompts\":true,\n            \"allowsAlteredAccessoryLocations\":false,\n            \"dynamicAccuracyReductionEnabled\":false,\n            \"previousAuthorizationStatusValid\":true,\n            \"previousAuthorizationStatus\":2,\n            \"limitsPrecision\":false,\n            \"activityType\":0,\n            \"pausesLocationUpdatesAutomatically\":5,\n            \"paused\":false,\n            \"allowsBackgroundLocationUpdates\":false,\n            \"showsBackgroundLocationIndicator\":false,\n            \"allowsMapCorrection\":true,\n            \"batchingLocation\":false,\n            \"updatingVehicleSpeed\":false,\n            \"updatingVehicleHeading\":false,\n            \"matchInfoEnabled\":false,\n            \"groundAltitudeEnabled\":false,\n            \"fusionInfoEnabled\":false,\n            \"courtesyPromptNeeded\":false,\n            \"isAuthorizedForWidgetUpdates\":false,\n        }",
-      "2020"
+      "2020",
+      ""
     ],
     [
       1773500580,
@@ -250,7 +272,8 @@
       "",
       "",
       "title: CLLocationManagerStateTracker\nObject Type: location\nObject Type: _CLLocationManagerStateTrackerState\n{\n            \"distanceFilter\":-1, \n            \"desiredAccuracy\":-1, \n            \"updatingLocation\":false,\n            \"requestingLocation\":false,\n            \"requestingRanging\":false,\n            \"updatingRanging\":false,\n            \"updatingHeading\":false,\n            \"headingFilter\":1,\n            \"allowsLocationPrompts\":true,\n            \"allowsAlteredAccessoryLocations\":false,\n            \"dynamicAccuracyReductionEnabled\":false,\n            \"previousAuthorizationStatusValid\":true,\n            \"previousAuthorizationStatus\":2,\n            \"limitsPrecision\":false,\n            \"activityType\":0,\n            \"pausesLocationUpdatesAutomatically\":5,\n            \"paused\":false,\n            stray line\n            \"allowsBackgroundLocationUpdates\":false,\n            \"showsBackgroundLocationIndicator\":false,\n            \"allowsMapCorrection\":true,\n            \"batchingLocation\":false,\n            \"updatingVehicleSpeed\":false,\n            \"updatingVehicleHeading\":false,\n            \"matchInfoEnabled\":false,\n            \"groundAltitudeEnabled\":false,\n            \"fusionInfoEnabled\":false,\n            \"courtesyPromptNeeded\":false,\n            \"isAuthorizedForWidgetUpdates\":false,\n        }",
-      "2021"
+      "2021",
+      ""
     ],
     [
       1773500590,
@@ -260,7 +283,8 @@
       "",
       "",
       "title: CLLocationManagerStateTracker\nObject Type: location\nObject Type: _CLLocationManagerStateTrackerState",
-      "2022"
+      "2022",
+      ""
     ],
     [
       1773500900,
@@ -270,7 +294,8 @@
       "com.apple.TCC",
       "access",
       "TCC Authorization Cache refreshed for kTCCServiceCamera",
-      "2023"
+      "2023",
+      ""
     ],
     [
       1773500901,
@@ -280,7 +305,8 @@
       "",
       "",
       "note: title: TCC Authorization Cache\nObject Type: \nObject Type: \n{\"kTCCServicePhotos\":{\"<Credential (0x7f0b00001000) | Requestor>\":\"<Authorization Record (0x7f0b00002000) | Service: kTCCServicePhotos, AuthRight: Allowed, Reason: Entitled, Version: 2, >\"}}",
-      "2024"
+      "2024",
+      ""
     ],
     [
       1773500902,
@@ -290,7 +316,8 @@
       "com.apple.locationd",
       "Client",
       "CLLocationManagerStateTracker: updatingLocation changed",
-      "2025"
+      "2025",
+      ""
     ],
     [
       1773500903,
@@ -300,7 +327,8 @@
       "",
       "",
       "note: title: CLLocationManagerStateTracker\nObject Type: location\nObject Type: _CLLocationManagerStateTrackerState\n{\n            \"distanceFilter\":-1, \n            \"desiredAccuracy\":-1, \n            \"updatingLocation\":true,\n            \"requestingLocation\":false,\n            \"requestingRanging\":false,\n            \"updatingRanging\":false,\n            \"updatingHeading\":false,\n            \"headingFilter\":1,\n            \"allowsLocationPrompts\":true,\n            \"allowsAlteredAccessoryLocations\":false,\n            \"dynamicAccuracyReductionEnabled\":false,\n            \"previousAuthorizationStatusValid\":true,\n            \"previousAuthorizationStatus\":2,\n            \"limitsPrecision\":false,\n            \"activityType\":0,\n            \"pausesLocationUpdatesAutomatically\":5,\n            \"paused\":false,\n            \"allowsBackgroundLocationUpdates\":false,\n            \"showsBackgroundLocationIndicator\":false,\n            \"allowsMapCorrection\":true,\n            \"batchingLocation\":false,\n            \"updatingVehicleSpeed\":false,\n            \"updatingVehicleHeading\":false,\n            \"matchInfoEnabled\":false,\n            \"groundAltitudeEnabled\":false,\n            \"fusionInfoEnabled\":false,\n            \"courtesyPromptNeeded\":false,\n            \"isAuthorizedForWidgetUpdates\":false,\n        }",
-      "2026"
+      "2026",
+      ""
     ],
     [
       1773500904,
@@ -310,7 +338,8 @@
       "",
       "",
       "title: CLRegionStateTracker\nObject Type: location\n{\n\"updatingLocation\":true,\n}",
-      "2027"
+      "2027",
+      ""
     ],
     [
       1773500905,
@@ -320,7 +349,8 @@
       "",
       "",
       "title: TCC Access Cache\nObject Type: \nObject Type: \n{}",
-      "2028"
+      "2028",
+      ""
     ]
   ]
 }
