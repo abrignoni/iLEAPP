@@ -165,18 +165,29 @@ class SingleFileTests(unittest.TestCase):
 class ItunesBackupTests(unittest.TestCase):
     """An iOS backup's paths match case for case, on every host."""
 
-    def test_backup_paths_match_exactly_even_with_windows_separators(self):
+    def test_backup_paths_match_exactly(self):
         seeker = object.__new__(sf.FileSeekerItunes)
         seeker._all_files = {  # pylint: disable=protected-access
             'private/var/mobile/Library/Preferences/com.apple.MobileSMS.plist': 'a1',
             'private/var/mobile/Library/Preferences/com.apple.mobileSMS.plist': 'b2'}
-        pattern = '*/Preferences/com.apple.MobileSMS.plist'
-        expected = ['private/var/mobile/Library/Preferences/com.apple.MobileSMS.plist']
-        self.assertEqual(seeker._matching_keys(pattern), expected)  # pylint: disable=protected-access
+        self.assertEqual(
+            seeker._matching_keys('*/Preferences/com.apple.MobileSMS.plist'),  # pylint: disable=protected-access
+            ['private/var/mobile/Library/Preferences/com.apple.MobileSMS.plist'])
+
+    def test_keys_joined_on_windows_match_exactly(self):
+        # On Windows the seeker joins the domain's root and the backup's relative
+        # path with os.path.join, so a key holds a backslash.
+        seeker = object.__new__(sf.FileSeekerItunes)
+        seeker._all_files = {  # pylint: disable=protected-access
+            'private/var/mobile\\Library/Preferences/com.apple.MobileSMS.plist': 'a1',
+            'private/var/mobile\\Library/Preferences/com.apple.mobileSMS.plist': 'b2'}
         sf.match_form.cache_clear()
         self.addCleanup(sf.match_form.cache_clear)
         with mock.patch.object(sf.os, 'sep', '\\'):
-            self.assertEqual(seeker._matching_keys(pattern), expected)  # pylint: disable=protected-access
+            self.assertEqual(
+                seeker._matching_keys('*/Preferences/com.apple.MobileSMS.plist'),  # pylint: disable=protected-access
+                ['private/var/mobile\\Library/Preferences/com.apple.MobileSMS.plist'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -2469,7 +2469,9 @@ class FileSeekerRaw(FileSeekerBase):
                     root + match_form(self._member_source.get(member, member))).lower()
             if required and required not in lowered:
                 continue
-            if self._folding_prefixes and member.startswith(self._folding_prefixes):
+            # the roots of logical evidence are in match form, and an AD1 or L01
+            # name can hold a \ (a folder label such as C:\)
+            if self._folding_prefixes and match_form(member).startswith(self._folding_prefixes):
                 if folded(lowered) is None:
                     continue
             elif pat(root + match_form(self._member_source.get(member, member))) is None:

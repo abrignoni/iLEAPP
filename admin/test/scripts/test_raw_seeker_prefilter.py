@@ -10,12 +10,13 @@ and a non-ASCII literal whose lowercase depends on the letters around it.
 import pathlib
 import sys
 import unittest
+from unittest import mock
 from fnmatch import _compile_pattern
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
 
-from scripts import raw_image  # pylint: disable=wrong-import-position
+from scripts import raw_image, search_files  # pylint: disable=wrong-import-position
 from scripts.search_files import match_form  # pylint: disable=wrong-import-position
 
 
@@ -27,7 +28,7 @@ def reference_matching(seeker, filepattern):
     members = seeker.name_list
     for member in members:
         target = root + match_form(seeker._member_source.get(member, member))  # pylint: disable=protected-access
-        if seeker._folding_prefixes and member.startswith(seeker._folding_prefixes):  # pylint: disable=protected-access
+        if seeker._folding_prefixes and match_form(member).startswith(seeker._folding_prefixes):  # pylint: disable=protected-access
             if folded(target.lower()) is None:
                 continue
         elif pat(target) is None:
@@ -107,6 +108,18 @@ class PrefilterMatchesLikeTheReference(unittest.TestCase):
         seeker = make_seeker(NAMES, FOLDING, SOURCES)
         self.assertEqual(list(seeker._matching_members('*/Downloads/Report.docx')),  # pylint: disable=protected-access
                          ['ntfs/renamed~case-1/Report.docx'])
+
+    def test_a_logical_root_with_a_backslash_folds_on_windows(self):
+        # An L01 folder label such as C:\ keeps its backslash in the member name;
+        # on Windows the root is found in match form, so the member is compared so.
+        names = ['C:\\/$MFT', 'C:\\/Windows/prefetch/CMD.EXE-0BD30981.pf']
+        match_form.cache_clear()
+        self.addCleanup(match_form.cache_clear)
+        with mock.patch.object(search_files.os, 'sep', '\\'):
+            roots = search_files.windows_volume_roots(names)
+            seeker = make_seeker(names, roots)
+            self.assertEqual(list(seeker._matching_members('*/Windows/Prefetch/*.pf')),  # pylint: disable=protected-access
+                             [names[1]])
 
     def test_lowered_names_are_built_once_and_reused(self):
         seeker = make_seeker(NAMES, FOLDING, SOURCES)
