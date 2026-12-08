@@ -638,12 +638,106 @@ class TestColumnContract(unittest.TestCase):
         self.addCleanup(setattr, unifiedlogs, 'stream_records', original)
 
         row = next(iter(logarchive.rows_from_tracev3('binary', 'archive')))
-        self.assertEqual(len(row), len(logarchive.DATA_HEADERS))
+        self.assertEqual(len(row), len(logarchive.LOGARCHIVE_HEADERS))
         self.assertEqual(row[2], '/usr/libexec/locationd')  # Process Image Path
         self.assertEqual(row[3], 96)                        # Process ID
         self.assertEqual(row[6], 'Airplane Mode is now On')  # Event Message
         self.assertEqual(row[7], '')                        # Trace ID, not emitted by the parser
+        self.assertEqual(row[8], '')                        # Message Arguments, resolved message
         self.assertEqual(row[1], 1)                         # Row Number starts at 1
+
+    def test_the_import_adds_only_message_arguments(self):
+        self.assertEqual(logarchive.LOGARCHIVE_HEADERS,
+                         logarchive.DATA_HEADERS + ('Message Arguments',))
+
+
+class TestDegradedImportLog(unittest.TestCase):
+    """A run without uuidtext says so in the log, with how many messages are the parser's note."""
+    # pylint: disable=protected-access
+
+    def test_the_count_line_names_the_unresolved_entries(self):
+        lines = []
+        original = logarchive.logfunc
+        logarchive.logfunc = lines.append
+        self.addCleanup(setattr, logarchive, 'logfunc', original)
+        rows = [('', 1, '', 1, '', '', 'Unknown shared string message', '', '[]'),
+                ('', 2, '', 1, '', '', 'title: a statedump', '', ''),
+                ('', 3, '', 1, '', '', 'Failed to get string message from UUIDText file: 0A', '', '[]')]
+        self.assertEqual(list(logarchive._count_unresolved(iter(rows), 'the extraction')), rows)
+        self.assertEqual(len(lines), 1)
+        self.assertIn('DEGRADED IMPORT', lines[0])
+        self.assertIn('2 of 3 entries carry', lines[0])
+
+    def test_the_warning_is_remembered_for_the_filtering_step(self):
+        original = logarchive.logfunc
+        logarchive.logfunc = lambda line: None
+        self.addCleanup(setattr, logarchive, 'logfunc', original)
+        self.addCleanup(logarchive._NO_UUIDTEXT_SOURCES.clear)
+        logarchive._warn_no_uuidtext('sysdiagnose_x.tar.gz')
+        self.assertEqual(logarchive._NO_UUIDTEXT_SOURCES, ['sysdiagnose_x.tar.gz'])
+
+
+class TestUnresolvedArguments(unittest.TestCase):
+    """Argument values are kept only where the parser could not read the format string."""
+
+    ENTRIES = [{'item_type': 34, 'message_strings': 'com.example.app'},
+               {'item_type': 0, 'message_strings': '42'},
+               {'item_type': 65, 'message_strings': '<private>'}]
+
+    def test_each_placeholder_the_parser_writes_keeps_the_arguments(self):
+        # The placeholders of macos-UnifiedLogs v0.7.0, src/chunks/firehose/message.rs.
+        for message in ('Failed to get string message from UUIDText file: 0A1B',
+                        'Failed to get string message from absolute UUIDText file: 0A1B',
+                        'Failed to get string message from absolute UUIDText file: ',
+                        'Failed to get string message from alternative UUIDText file: 0A1B',
+                        'Unknown shared string message',
+                        'Error: Invalid UUID index',
+                        'Error: Invalid shared string offset',
+                        'Error: Invalid offset 512 for UUID 0A1B',
+                        'Error: Invalid offset 512 for absolute UUID 0A1B',
+                        'Error: Invalid offset 512 for alternative UUID 0A1B'):
+            with self.subTest(message=message):
+                self.assertEqual(logarchive.unresolved_arguments(message, self.ENTRIES),
+                                 '["com.example.app", "42", "<private>"]')
+
+    def test_a_backtrace_in_front_of_the_placeholder_is_allowed(self):
+        message = ('Backtrace:\n"0A1B" +0x10\n"0A1B" +0x20\n'
+                   'Failed to get string message from UUIDText file: 0A1B')
+        self.assertNotEqual(logarchive.unresolved_arguments(message, self.ENTRIES), '')
+
+    def test_a_signpost_prefix_is_allowed(self):
+        # src/unified_log.rs: "Signpost ID: {:X} - Signpost Name: {:X}\n {log_message}"
+        for message in ('Signpost ID: 1A2B - Signpost Name: 3C4D\n Unknown shared string message',
+                        'Backtrace:\n"0A1B" +0x10\nSignpost ID: 1A2B - Signpost Name: 3C4D\n '
+                        'Failed to get string message from UUIDText file: 0A1B'):
+            with self.subTest(message=message):
+                self.assertNotEqual(logarchive.unresolved_arguments(message, self.ENTRIES), '')
+
+    def test_a_resolved_message_gets_nothing(self):
+        for message in ('Airplane Mode is now On',
+                        'Backtrace:\n"0A1B" +0x10\nAirplane Mode is now On',
+                        'Signpost ID: 1A2B - Signpost Name: 3C4D\n Airplane Mode is now On',
+                        'The app said Unknown shared string message'):
+            with self.subTest(message=message):
+                self.assertEqual(logarchive.unresolved_arguments(message, self.ENTRIES), '')
+
+    def test_no_entries_gets_nothing(self):
+        self.assertEqual(logarchive.unresolved_arguments('Unknown shared string message', None), '')
+        self.assertEqual(logarchive.unresolved_arguments('Unknown shared string message', []), '')
+
+    def test_an_unresolved_native_row_carries_its_arguments(self):
+        record = {'timestamp': '2026-07-29T14:11:07.452774400Z', 'pid': 96,
+                  'subsystem': 'com.apple.locationd', 'category': 'client',
+                  'message': 'Failed to get string message from UUIDText file: 0A1B',
+                  'message_entries': self.ENTRIES}
+        original = unifiedlogs.stream_records
+        unifiedlogs.stream_records = lambda binary, archive_dir: iter([record])
+        self.addCleanup(setattr, unifiedlogs, 'stream_records', original)
+
+        row = next(iter(logarchive.rows_from_tracev3('binary', 'archive')))
+        self.assertEqual(row[2], '')
+        self.assertEqual(row[6], 'Failed to get string message from UUIDText file: 0A1B')
+        self.assertEqual(row[8], '["com.example.app", "42", "<private>"]')
 
 
 class TestDialedNumbersPredicates(unittest.TestCase):

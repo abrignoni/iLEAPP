@@ -4,9 +4,9 @@ __artifacts_v2__ = {
         "description": "Processes Apple Unified Logs, either from tracev3 data in the "
                        "extraction, from a json file exported with 'log show', or from "
                        "an embedded sysdiagnose tarball",
-        "author": "@AlexisBrignoni, @stark4n6",
+        "author": "@AlexisBrignoni, @stark4n6, Claude",
         "creation_date": "2025-05-06",
-        "last_update_date": "2026-10-31",
+        "last_update_date": "2026-12-08",
         "requirements": "Reading tracev3 data natively requires the unifiedlog_iterator "
                         "binary; see scripts/unifiedlogs.py",
         "category": "Unified Logs",
@@ -18,7 +18,42 @@ __artifacts_v2__ = {
                  "folders are deleted afterwards. Rows are not marked with the sysdiagnose they "
                  "came from, and Row Number starts again for each one. Whether the logs of two "
                  "sysdiagnoses from one device overlap was not measured, so the same entry can "
-                 "appear more than once; the run log states how many entries were read from each.",
+                 "appear more than once; the run log states how many entries were read from each. "
+                 "Tracev3 data without a uuidtext directory is imported too. The run log then marks "
+                 "the import DEGRADED when it starts, gives the count of entries whose message is "
+                 "the parser's note when it ends, and repeats the warning before the logarchive "
+                 "artifacts are filtered. The check is for the directory only: a uuidtext directory "
+                 "that is present but empty or incomplete is not marked, and a .logarchive package "
+                 "is not checked for uuidtext. "
+                 "The parser (unifiedlog_iterator, macos-UnifiedLogs v0.7.0) reads format strings "
+                 "and process paths from uuidtext. Where it could not find a format string, Event "
+                 "Message holds the parser's own note where the format string would be ('Failed to "
+                 "get string message from UUIDText file: <UUID>', 'Unknown shared string message' and "
+                 "similar, listed in src/chunks/firehose/message.rs); on signpost entries the note "
+                 "follows the signpost ID and name, and a backtrace, when the entry has one, comes "
+                 "first. Where Event Message begins with that note and the parser returned "
+                 "message_entries for the entry, Message Arguments holds each entry's "
+                 "message_strings as a JSON array, in the order the parser returns them, with "
+                 "'<private>' where the parser reports the value as private. An element can be an "
+                 "empty string. Arguments the parser reads from an oversize chunk are not in "
+                 "message_entries and are not kept. Message Arguments is empty on every other row. On "
+                 "hc_ios18_7, whose uuidtext is present, it was empty on all 726,120 rows: 15 "
+                 "signpost entries there hold the note 'Error: Invalid shared string offset', and "
+                 "the parser returned no message_entries for them. "
+                 "Process Image Path holds what the parser returns. Where the format string lookup "
+                 "failed, the parser returns no path and the column is empty. Where the parser "
+                 "returns its note 'Failed to get path string from UUIDText file for entry: <UUID>', "
+                 "the column holds that note unchanged. "
+                 "On iphone14plus_ios18, where no db/uuidtext files were found, 1,879,947 entries "
+                 "were imported and 1,699,879 have Message Arguments. Process Image Path is empty on "
+                 "1,865,198 rows; on the 14,749 statedump entries it holds the parser's note "
+                 "that the path was not found. There, of the artifacts filtered from "
+                 "logarchive_artifacts, the only ones with rows from message text were SIM and "
+                 "cellular state, the TCC dumps and the location manager dumps, all from statedump "
+                 "text, and keyboard activity, which matches the KeyboardSignposts category, gave "
+                 "48,024 rows that hold the signpost ID and name followed by the parser's note. "
+                 "logarchive_artifacts and the artifacts filtered from it do not carry "
+                 "Message Arguments.",
         # The tracev3 globs are anchored at db/, not private/var/db/: Cellebrite UFED
         # zips (and the corpus CSVs in admin/data/filepath-lists) store the data
         # partition as filesystem2/db/diagnostics with no private/var prefix, and the
@@ -40,6 +75,7 @@ __artifacts_v2__ = {
             "hc_ios18_7": "726120 rows",
             "hc_ios26": "26.5.2 | 15146256 rows",
             "iphone12_ios18": "20491691 rows",
+            "iphone14plus_ios18": "1879947 rows, no uuidtext; 1699879 with Message Arguments",
             "jess_ios15": "16558937 rows",
             "rodeo_ios17_sysdiag": "17.3 | 3647611 rows",
             "hickman_ios14_sysdiag": "14.3 | 6033460 rows",
@@ -2412,6 +2448,24 @@ from scripts.ilapfuncs import artifact_processor, get_file_path, \
 DATA_HEADERS = (('Timestamp', 'datetime'), ('Row Number', 'number'), 'Process Image Path', ('Process ID', 'number'),
                 'Subsystem', 'Category', 'Event Message', 'Trace ID')
 
+# The logarchive table carries one more column than the tables filtered from it. The
+# filtered artifacts share DATA_HEADERS, so logarchive_artifacts trims each row back to
+# those columns.
+LOGARCHIVE_HEADERS = DATA_HEADERS + ('Message Arguments',)
+
+# The text unifiedlog_iterator puts in place of a message whose format string it could not
+# read (macos-UnifiedLogs v0.7.0, src/chunks/firehose/message.rs, the format_string
+# assignments in the MessageData functions). On a signpost the parser puts the signpost ID and
+# name in front of it, and a backtrace, when the entry has one, goes in front of everything
+# (src/unified_log.rs, "Signpost ID: {:X} - Signpost Name: {:X}\n {log_message}" and
+# "Backtrace:\n{}\n{log_message}").
+_UNRESOLVED_MESSAGE = re.compile(
+    r'(?:Backtrace:\n(?:.*\n)*?)?'
+    r'(?:Signpost ID: [0-9A-F]+ - Signpost Name: [0-9A-F]+\n )?'
+    r'(?:Failed to get string message from '
+    r'|Unknown shared string message'
+    r'|Error: Invalid (?:UUID index|shared string offset|offset \d+ for ))')
+
 
 _JSON_OFFSET = re.compile(r'([+-]\d{2})(\d{2})$')
 
@@ -2519,7 +2573,8 @@ def rows_from_json(source_path):
                        record.get('subsystem', ''),
                        record.get('category', ''),
                        str(record.get('eventMessage', '')),
-                       str(record.get('traceID', '')))
+                       str(record.get('traceID', '')),
+                       '')
     progress.finish()
 
 
@@ -2535,14 +2590,63 @@ def rows_from_tracev3(binary, archive_dir):
     incval = 0
     for record in unifiedlogs.stream_records(binary, archive_dir):
         incval = incval + 1
+        message = str(record.get('message', ''))
         yield (parse_iterator_timestamp(record.get('timestamp', '')),
                incval,
                record.get('process', ''),
                record.get('pid', ''),
                record.get('subsystem', ''),
                record.get('category', ''),
-               str(record.get('message', '')),
-               '')
+               message,
+               '',
+               unresolved_arguments(message, record.get('message_entries')))
+
+
+def unresolved_arguments(message, entries):
+    """The argument values of a message whose format string the parser could not read.
+
+    Without the format string the values cannot be put back into a sentence, but the parser
+    still decodes them ('message_strings' of each entry, in the order the parser returns
+    them, with '<private>' where the parser reports the value as private). They are kept as a JSON array so the
+    values can be searched. Every other row gets an empty value. Arguments held in an oversize chunk are not
+    in message_entries.
+    """
+    if not entries or not _UNRESOLVED_MESSAGE.match(message):
+        return ''
+    return json.dumps([str(entry.get('message_strings', '')) for entry in entries
+                       if isinstance(entry, dict)], ensure_ascii=False)
+
+
+# Where the last logarchive import found tracev3 data without uuidtext. The import and the
+# filtering run in the same process, so the filtering artifact can repeat the warning next
+# to its own counts.
+_NO_UUIDTEXT_SOURCES = []
+
+
+def _warn_no_uuidtext(where):
+    _NO_UUIDTEXT_SOURCES.append(where)
+    logfunc(f'logarchive: DEGRADED IMPORT: Unified Log tracev3 data was found in {where} but no '
+            'uuidtext directory was. The entries are imported with the time, process ID, '
+            'subsystem and category the parser returns, but the parser cannot read format strings '
+            'or process paths from uuidtext: where it finds no format string, Event Message holds '
+            'the parser\'s note that the string was not found, Process Image Path is empty or '
+            'holds the parser\'s note that the path was not found, and where the message is that '
+            'note, the argument values the parser returned go to Message Arguments. The logarchive artifacts that match message text can only match entries '
+            'whose text the parser could still read, such as statedumps.')
+
+
+def _count_unresolved(rows, where):
+    """Pass rows through, then log how many had no readable message (degraded import)."""
+    total = unresolved = 0
+    for row in rows:
+        total += 1
+        if _UNRESOLVED_MESSAGE.match(row[6]):
+            unresolved += 1
+        yield row
+    logfunc(f'logarchive: DEGRADED IMPORT from {where}: {unresolved:,} of {total:,} entries carry '
+            'the parser\'s note in place of their message. No uuidtext directory was found. '
+            'The argument values the parser returned for them, if any, are in Message '
+            'Arguments.')
 
 
 def _is_sysdiagnose_tarball(path):
@@ -2567,7 +2671,8 @@ def logarchive(context):
     The artifact is declared lava_only, so nothing replays the rows for a second output.
     """
     files_found = context.get_files_found()
-    results = context.create_artifact_result(headers=DATA_HEADERS)
+    results = context.create_artifact_result(headers=LOGARCHIVE_HEADERS)
+    _NO_UUIDTEXT_SOURCES.clear()
 
     source_path = get_file_path(files_found, 'logarchive*.json')
     if source_path:
@@ -2597,20 +2702,19 @@ def logarchive(context):
             source_path = logarchive_dir
         else:
             if not uuidtext_dir:
-                # Without uuidtext the parser cannot resolve format strings, so the messages
-                # would come back as placeholders. Better to say why than to import junk.
-                logfunc('Unified Log tracev3 data was found but the uuidtext directory was not, '
-                        'so log messages cannot be resolved. Skipping.')
-                return results
+                _warn_no_uuidtext('the extraction')
             archive_dir = unifiedlogs.assemble_archive(
                 diagnostics_dir, uuidtext_dir,
                 os.path.join(context.get_data_folder(), '_logarchive_native'))
-            source_path = f'{diagnostics_dir}\n{uuidtext_dir}'
+            source_path = '\n'.join(d for d in (diagnostics_dir, uuidtext_dir) if d)
 
         parser = unifiedlogs.iterator_version(binary) or os.path.basename(binary)
         logfunc(f'Reading Apple Unified Logs natively with {parser}')
         results.set_source_path(source_path)
-        return results.extend(rows_from_tracev3(binary, archive_dir))
+        rows = rows_from_tracev3(binary, archive_dir)
+        if not uuidtext_dir and not logarchive_dir:
+            rows = _count_unresolved(rows, 'the extraction')
+        return results.extend(rows)
 
     # Only sysdiagnose archives: stage the unified log folders out of each into its own
     # temporary folder, then read them one after another.
@@ -2668,8 +2772,7 @@ def logarchive(context):
             logfunc(f'logarchive: no unified log data found in {label}.')
             continue
         if not la_dir and not uuid_dir:
-            logfunc(f'logarchive: skipping {label}: uuidtext missing.')
-            continue
+            _warn_no_uuidtext(label)
         plans.append((sysdiag_name, label, data['temp_dir'], la_dir, diag_dir, uuid_dir))
 
     if not plans:
@@ -2686,7 +2789,10 @@ def logarchive(context):
                     diag_dir, uuid_dir, os.path.join(temp_dir, '_native'))
                 logfunc(f'Reading Apple Unified Logs natively from {label} with {parser}')
                 count = 0
-                for row in rows_from_tracev3(binary, archive_dir):
+                rows = rows_from_tracev3(binary, archive_dir)
+                if not la_dir and not uuid_dir:
+                    rows = _count_unresolved(rows, label)
+                for row in rows:
                     count += 1
                     yield row
                 logfunc(f'logarchive: {count} entries read from {label}.')
@@ -3283,8 +3389,15 @@ def logarchive_artifacts(context):
     )
     '''
 
+    if _NO_UUIDTEXT_SOURCES:
+        logfunc('logarchive: the Unified Log import from '
+                f'{", ".join(_NO_UUIDTEXT_SOURCES)} was DEGRADED (no uuidtext), so the parser '
+                'could not read the format strings; the count is in the import line above. The '
+                'logarchive artifacts that match message text can only match entries whose text '
+                'the parser could still read, such as statedumps, and an empty result from them '
+                'does not mean the event did not happen.')
     with closing(unifiedlogs.filtered_records(source_path, query)) as rows:
-        results.extend(rows)
+        results.extend(row[:len(DATA_HEADERS)] for row in rows)
     return results
 
 @artifact_processor
