@@ -155,7 +155,7 @@ __artifacts_v2__ = {
                  '(container identifier com.life360.safetymap); iTunes backups are not read.',
         "paths": ('*/Library/Preferences/com.life360.safetymap.plist',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | Life360 23.19.0 | 83 rows",
@@ -239,7 +239,7 @@ __artifacts_v2__ = {
                  'com.life360.safetymap); iTunes backups are not read.',
         "paths": ('*/Library/Preferences/com.life360.safetymap.plist',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
-        "output_types": "all",
+        "output_types": ['html', 'tsv', 'lava', 'kml'],
         "artifact_icon": "circle-dashed",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | Life360 23.19.0 | 0 rows",

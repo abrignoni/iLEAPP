@@ -176,7 +176,7 @@ __artifacts_v2__ = {
         "category": "AI Assistants",
         "notes": "",
         "paths": ('**/Containers/Data/Application/*/Library/Application Support/drafts-*/*.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "pencil-minus"
     },
     "chatgptPreferences": {
@@ -190,7 +190,7 @@ __artifacts_v2__ = {
         "notes": "",
         "paths": ('**/Containers/Data/Application/*/Library/Preferences/com.openai.chat.StatsigService.plist',
                   '**/Containers/Data/Application/*/Library/Preferences/com.segment.storage.oai.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
         "sample_data": {
             "hill_iphone15pro_ios26": "iOS 26.3.1 | ChatGPT 1.2026.267 | 2 rows",
@@ -260,7 +260,7 @@ __artifacts_v2__ = {
                   '**/Containers/Data/Application/*/tmp/*/*.m4a',
                   '**/Containers/Data/Application/*/Library/Preferences/com.openai.chat.plist',
                   '**/Containers/Data/Application/*/Library/Preferences/com.openai.chat.StatsigService.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "microphone",
         "sample_data": {
             "hill_iphone15pro_ios26": "iOS 26.3.1 | ChatGPT 1.2026.267 | 0 rows",

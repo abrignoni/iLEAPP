@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "App Data Stores",
         "notes": "",
         "paths": ('*/cacheV0.db*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "photo",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | com.google.Drive, com.google.Gmail | 36 rows",

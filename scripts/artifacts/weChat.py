@@ -54,7 +54,7 @@ __artifacts_v2__ = {
                  "stored. Field mapping was done against two private samples; no sample data is "
                  "recorded for them.",
         "paths": ('*/Documents/*/DB/WCDB_Contact.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users"
     },
 }

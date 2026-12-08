@@ -130,7 +130,7 @@ __artifacts_v2__ = {
                   '*/Containers/Shared/AppGroup/*/Documents/*/ring_device.crt',
                   '*/Containers/Shared/AppGroup/*/Documents/*/conversations/*',
                   '*/Containers/Shared/AppGroup/*/Documents/*/conversation_data/*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "file",
         "sample_data": {
             "hill_iphone15pro_ios26": "iOS 26.3.1 | Jami 4.20 | 1 row, matched a transfer",

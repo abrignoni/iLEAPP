@@ -93,7 +93,7 @@ __artifacts_v2__ = {
                  "present in the extraction.",
         "paths": ('*/Shared/AppGroup/*/support/*.db*',
                   '*/Shared/AppGroup/*/cache/mail-cache/attachments/*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "paperclip",
         "sample_data": {
             "hc_ios18_7": "iOS 18.7.8 | Proton Mail 7.9.2 | 4 rows",

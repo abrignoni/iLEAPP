@@ -49,7 +49,7 @@ __artifacts_v2__ = {
         'category': 'Social Media',
         'notes': 'Only participant names/IDs were present in the examined widget cache; message bodies were not observed in this store.',
         'paths': ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.alphaexploration.clubhouse.plist',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'messages',
         'sample_data': {
             'iphone11_ios17': 'iOS 17.3 | 1 row',

@@ -37,7 +37,7 @@ __artifacts_v2__ = {
                   '*/Containers/Shared/AppGroup/*/Library/Preferences/group.com.locket.Locket-Shared.plist',
                   '*/Containers/Data/Application/*/Library/Application Support/firestore/*/*/main/*',
                   '*/Containers/Data/Application/*/Library/Preferences/com.locket.Locket.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     },
     "locketFriendRequests": {

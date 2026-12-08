@@ -100,7 +100,7 @@ __artifacts_v2__ = {
                  "Burner - Update', "
                  "https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Phoenix.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | group.adhoclabs.Burners | 3 rows",

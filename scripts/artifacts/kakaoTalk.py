@@ -112,7 +112,7 @@ __artifacts_v2__ = {
                  "was done against two private samples; no sample data is "
                  "recorded for them.",
         "paths": ('*/Library/PrivateDocuments/Talk.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users"
     },
     "kakaoTalkContacts": {
@@ -140,7 +140,7 @@ __artifacts_v2__ = {
                  "artifact its rows. Field mapping was done against two private samples; "
                  "no sample data is recorded for them.",
         "paths": ('*/Library/PrivateDocuments/Talk.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "address-book"
     },
     "kakaoTalkMedia": {
@@ -174,7 +174,7 @@ __artifacts_v2__ = {
                   '*/Library/PrivateDocuments/chatVideo/*/*',
                   '*/Library/PrivateDocuments/chatAudio/*/*',
                   '*/Library/PrivateDocuments/Talk.sqlite*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "photo"
     },
 }

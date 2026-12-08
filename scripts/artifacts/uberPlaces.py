@@ -12,7 +12,7 @@ __artifacts_v2__ = {
         "category": "Travel & Vehicles",
         "notes": "lastUsedTimeMillis is also reported as stored text without imposing a time zone or epoch.",
         "paths": ('*/Documents/database.db*',), # shorter path for itunes backups also
-        "output_types": "all",
+        "output_types": ['html', 'tsv', 'lava', 'kml'],
         "artifact_icon": "map-pin",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 2 rows",

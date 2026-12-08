@@ -20,7 +20,7 @@ __artifacts_v2__ = {
                  "tables and reports no rows when EntityCentricSubgraph is absent. Only the first "
                  "matching database file is read.",
         "paths": ('*/Biome/databases/IntelligencePlatform.Entity/IntelligencePlatform.Entity.sqlite3*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "database",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | 5123 rows",

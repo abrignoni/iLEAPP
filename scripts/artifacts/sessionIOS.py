@@ -161,7 +161,7 @@ __artifacts_v2__ = {
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/database/Session.sqlite*',
                   '*/extra/KeychainDump/backup_keychain_v2.plist',
                   '*/keychain-backup.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | 3 rows",

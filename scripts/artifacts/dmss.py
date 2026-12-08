@@ -19,7 +19,7 @@ __artifacts_v2__ = {
                  "Resilience (CSR); the paper was not read for these notes, so no reading here "
                  "rests on it.",
         "paths": ('*/Library/Support/configFile1',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "password",
     },
     "get_dmss_channels": {
@@ -32,7 +32,7 @@ __artifacts_v2__ = {
         "category": "Smart Home & Connected Devices",
         "notes": "",
         "paths": ('*/Library/Support/Devices.sqlite3*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "layout-grid",
     },
     "get_dmss_info": {
@@ -55,7 +55,7 @@ __artifacts_v2__ = {
                  "Technology', 2023 IEEE International Conference on Cyber Security and Resilience "
                  "(CSR); the paper was not read for these notes, so no reading here rests on it.",
         "paths": ('*/Library/Support/Devices.sqlite3*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "info-circle",
     },
     "get_dmss_registered_sensors": {
@@ -77,7 +77,7 @@ __artifacts_v2__ = {
                  "IEEE International Conference on Cyber Security and Resilience (CSR); the paper "
                  "was not read for these notes, so no reading here rests on it.",
         "paths": ('*/Library/Support/*/DMSSCloud.sqlite*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "radar",
     },
     "get_dmss_registered_devices": {
@@ -100,7 +100,7 @@ __artifacts_v2__ = {
                  "Security and Resilience (CSR); the paper was not read for these notes, so no "
                  "reading here rests on it.",
         "paths": ('*/Library/Support/*/DMSSCloud.sqlite*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "video",
     },
     "get_dmss_notifications": {
@@ -147,7 +147,7 @@ __artifacts_v2__ = {
                  "International Conference on Cyber Security and Resilience (CSR); the paper was "
                  "not read for these notes, so no reading here rests on it.",
         "paths": ('*/Documents/Captures/*','*/Documents/Videos/*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "movie",
     }
 }

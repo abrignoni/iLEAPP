@@ -156,7 +156,7 @@ __artifacts_v2__ = {
                  "phone value was spelled 'currentPhone' on iOS and '_currentPhone' on Android in the "
                  "tested extractions and both spellings are read.",
         "paths": ('*/Shared/AppGroup/*/Library/teleguard_database.db*',),
-        "output_types": "standard", "artifact_icon": "user-circle",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "user-circle",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | TeleGuard 4.0.1 | 1 row",
         },
@@ -179,7 +179,7 @@ __artifacts_v2__ = {
                  "extraction and is not reported.",
         "paths": ('*/Shared/AppGroup/*/Library/teleguard_temp.db*',
                   '*/Shared/AppGroup/*/Library/teleguard_database.db*'),
-        "output_types": "standard", "artifact_icon": "pencil",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "pencil",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | TeleGuard 4.0.1 | 3 rows",
         },

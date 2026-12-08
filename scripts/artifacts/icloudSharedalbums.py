@@ -30,7 +30,7 @@ __artifacts_v2__ = {
         "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-07-31", "requirements": "none",
         "category": "Photos & Media", "notes": "",
         "paths": ('*/mobile/Media/PhotoData/PhotoCloudSharingData/*',),
-        "output_types": "standard", "artifact_icon": "photo",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "photo",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 0 rows",
             "dexter_ios18": "iOS 18.3.2 | 0 rows",
@@ -72,7 +72,7 @@ __artifacts_v2__ = {
                  "keys. Multiple-address arrays and other native types were exercised only "
                  "on constructed XML or binary plists.",
         "paths": ('*/mobile/Media/PhotoData/PhotoCloudSharingData/*',),
-        "output_types": "standard", "artifact_icon": "user",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "user",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 1 row",
             "dexter_ios18": "iOS 18.3.2 | 0 rows",
@@ -97,7 +97,7 @@ __artifacts_v2__ = {
         "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-06-24", "requirements": "none",
         "category": "Photos & Media", "notes": "",
         "paths": ('*/mobile/Media/PhotoData/PhotoCloudSharingData/*',),
-        "output_types": "standard", "artifact_icon": "mail",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "mail",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 0 rows",
             "dexter_ios18": "iOS 18.3.2 | 0 rows",

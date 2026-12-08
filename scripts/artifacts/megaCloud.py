@@ -126,7 +126,7 @@ __artifacts_v2__ = {
                   '*/Library/Caches/thumbnailsV3/*',
                   '*/Library/Caches/previewsV3/*',
                   '*/Library/Caches/originalV3/*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "image",
         "sample_data": {
             'abe_ios16': 'iOS 16.5 | MEGA | 0 rows',
@@ -232,7 +232,7 @@ __artifacts_v2__ = {
                  'image stores rather than a column that failed to fill.',
         "paths": ('*/MEGACD.sqlite*',
                   '*/Library/Caches/thumbnailsV3/*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
         "sample_data": {
             'abe_ios16': 'iOS 16.5 | MEGA | 0 rows',

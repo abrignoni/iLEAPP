@@ -45,7 +45,7 @@ __artifacts_v2__ = {
                  "for the keys in the closed source client was established. Field mapping was done "
                  "against two private samples; no sample data is recorded for them.",
         "paths": ('*/Library/DB/t_common_db_*.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users"
     },
 }

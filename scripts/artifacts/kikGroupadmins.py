@@ -25,7 +25,7 @@ __artifacts_v2__ = {
                  "renamed and one row added, not on a real store with another number. A store "
                  "with no such table is logged and reports no rows.",
         "paths": ('*/kik.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
         "sample_data": {
             "felix_ios17": "iOS 17.6.1 | Kik Messaging & Chat App 17.0.0 | 0 rows",

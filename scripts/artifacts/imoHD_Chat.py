@@ -45,7 +45,7 @@ __artifacts_v2__ = {
                                             "prefix; it is not stored in the data and was not checked "
                                             "against the service.",
         "paths": ('*/IMODb2.sqlite*',),
-        "output_types": "standard", "artifact_icon": "users",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "users",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | imo video calls and chat HD 7.2.23 | 5 rows",
             "hickman_ios15": "iOS 15.3.1 | 4 rows",
@@ -59,7 +59,7 @@ __artifacts_v2__ = {
         "author": "@stark4n6", "creation_date": "2026-08-11", "last_update_date": "2026-10-09", "requirements": "none",
         "category": "Messaging", "notes": "Includes local account identifiers and other IMO key/value settings stored in ZIMOKEYVAL.",
         "paths": ('*/IMODb2.sqlite*',),
-        "output_types": "standard", "artifact_icon": "key",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "key",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | imo video calls and chat HD 7.2.23 | 6 rows",
             "hickman_ios15": "iOS 15.3.1 | 7 rows",
