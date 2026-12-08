@@ -1,19 +1,49 @@
 __artifacts_v2__ = {
     "mailprotect": {
         "name": "Apple Email",
-        "description": "Apple Mail messages from the Envelope Index and Protected Index databases (iOS 13+)",
-        "author": "@abrignoni - @stark4n6",
+        "description": "Apple Mail messages from the Envelope Index and Protected Index databases (iOS 13+), "
+                       "with body text read from the message files in Mail/MessageData",
+        "author": "@abrignoni - @stark4n6 - @d4nzk and @EmonTzy, Claude",
         "creation_date": "2020-05-07",
-        "last_update_date": "2026-08-21",
-        "requirements": "none",
+        "last_update_date": "2026-12-08",
+        "requirements": "BeautifulSoup",
         "category": "Email",
         "notes": ("Reads the Envelope Index and Protected Index layouts found on the tested iOS "
                   "13.3.1 through 18.7.8 images listed in sample_data; later releases were not "
                   "tested. Rows with recipients.type = 1 are reported as To "
                   "recipients; no published source for that mapping is cited and other type "
-                  "values are not decoded."),
-        "paths": ('*/mobile/Library/Mail/* Index*',),
+                  "values are not decoded. "
+                  "Body is read from Mail/MessageData/<n>/, where <n> is the row's "
+                  "messages.global_message_id; several rows can share one folder. On the josh_ios17_ffs test case (iphone11_ios17) "
+                  "the Subject header in the folder named by global_message_id agreed with the row's "
+                  "Protected Index subject on 4,018 of 4,040 rows, the other 22 differing only by the "
+                  "subject prefix messages stores apart, while a folder named by ROWID agreed on 1,352. "
+                  "full.emlx is read when present, otherwise partial.emlx. A part whose body is not "
+                  "stored in the .emlx is read from <section>.emlxpart, where <section> is the part "
+                  "number of RFC 3501 section 6.4.5, and decoded with the transfer encoding and charset "
+                  "the .emlx declares for that part. On mvs2021_ios14 every folder held partial.emlx "
+                  "with no part body stored in it, and each of its 113 .emlxpart files matched a part "
+                  "number in that partial.emlx and decoded with the part's declared transfer encoding "
+                  "and charset. Part selection follows Autopsy's "
+                  "MimeJ4MessageParser.handleMultipart (sleuthkit/autopsy@cb3dacd): parts with "
+                  "Content-Disposition attachment are skipped, and the first text/plain part and the "
+                  "first text/html part that yield text are kept. Body is that text/plain text when "
+                  "there is one, with its line ends as line breaks and leading and trailing white "
+                  "space removed, otherwise the text/html converted to text as Proton Mail - Inbox "
+                  "Messages converts it, with each link marked [n] and its target listed in Body "
+                  "Links; Body Links is empty when Body came from text/plain. Body Source File is the "
+                  "file the text was read from. A blank Body means no downloaded text/plain or "
+                  "text/html part was found for the row, not that the message had no text. Not "
+                  "covered: an Envelope Index without global_message_id (the iOS 13.3.1 layout), whose "
+                  "rows get no Body; the text of attached messages, as message/rfc822 parts are not "
+                  "entered (their inner parts are numbered differently). A part body stored inside "
+                  "partial.emlx, skipping a part marked attachment, and an .emlx with a leading byte "
+                  "count are handled in code but occur in no tested image, and only synthetic tests "
+                  "cover them."),
+        "paths": ('*/mobile/Library/Mail/* Index*',
+                  '*/mobile/Library/Mail/MessageData/*/*.emlx*'),
         "output_types": "standard",
+        "multiline_columns": ('Body', 'Body Links'),
         "artifact_icon": "mail",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 0 rows",
@@ -31,6 +61,7 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 869 rows",
             "jess_ios15": "iOS 15.0.2 | 0 rows",
             "magnet_ios16": "iOS 16.1.1 | 94 rows",
+            "mvs2021_ios14": "iOS 14.4 | 86 rows; Body on 86 (27 from text/plain, 59 from text/html)",
         }
     },
     "mailHeaders": {
@@ -65,6 +96,7 @@ import re
 import sqlite3
 from datetime import timezone
 
+from scripts.artifacts.protonMailInbox import _body_text_and_links
 from scripts.ilapfuncs import (artifact_processor, attach_sqlite_db_readonly,
                                get_sqlite_db_records, logfunc,
                                convert_unix_ts_to_utc,
@@ -140,12 +172,114 @@ ORDER BY main.messages.date_received, main.messages.ROWID
 '''
 
 
+def _message_folders(files_found, mail_dir):
+    """{folder name: {file name: path}} for the files in <mail_dir>/MessageData/<folder>/.
+
+    Only that MessageData is kept, so files from any other Mail tree are not joined
+    to this Envelope Index."""
+    message_data = os.path.normcase(os.path.normpath(os.path.join(mail_dir, 'MessageData')))
+    folders = {}
+    for path in files_found:
+        path = str(path)
+        folder = os.path.dirname(path)
+        if os.path.normcase(os.path.normpath(os.path.dirname(folder))) == message_data:
+            folders.setdefault(os.path.basename(folder), {})[os.path.basename(path)] = path
+    return folders
+
+
+def _emlx_message(raw):
+    """The RFC 822 message in an .emlx. A leading byte count, when present, bounds the
+    message, so the plist trailer that follows it is not read as body text."""
+    match = _EMLX_LEADING_COUNT_RE.match(raw)
+    if match:
+        raw = raw[match.end():match.end() + int(match.group())]
+    return email.message_from_bytes(raw)
+
+
+def _leaves(part, section=''):
+    """(section, part) for each leaf, numbered as RFC 3501 section 6.4.5 numbers body parts.
+
+    Only multipart parts are entered. A message/rfc822 part is a leaf here, because the
+    parts inside it are numbered differently."""
+    if part.get_content_maintype() == 'multipart' and isinstance(part.get_payload(), list):
+        for index, sub in enumerate(part.get_payload(), 1):
+            yield from _leaves(sub, f'{section}.{index}' if section else str(index))
+    else:
+        yield section or '1', part
+
+
+def _leaf_text(part, section, files, emlx_path):
+    """(text, source path) of one leaf: the body stored in the .emlx, else <section>.emlxpart.
+
+    Both are decoded by the same stdlib call, with the transfer encoding and charset the
+    .emlx declares for the part. ('', '') when neither holds a body."""
+    data = part.get_payload(decode=True) or b''
+    source = emlx_path
+    if not data.strip():
+        part_path = files.get(f'{section}.emlxpart')
+        if not part_path:
+            return '', ''
+        try:
+            with open(part_path, 'rb') as handle:
+                raw = handle.read()
+        except OSError as ex:
+            logfunc(f'Could not read {part_path}: {ex}')
+            return '', ''
+        # surrogateescape keeps 8-bit bytes intact, as the email parser itself stores them
+        part.set_payload(raw.decode('ascii', 'surrogateescape'))
+        data = part.get_payload(decode=True) or b''
+        source = part_path
+    charset = part.get_content_charset() or 'utf-8'
+    try:
+        text = data.decode(charset, 'replace')
+    except LookupError:
+        text = data.decode('utf-8', 'replace')
+    return (text, source) if text.strip() else ('', '')
+
+
+def _message_body(files):
+    """(Body, Body Links, source path) for one MessageData folder, or blanks.
+
+    Part selection ports Autopsy's MimeJ4MessageParser.handleMultipart
+    (sleuthkit/autopsy@cb3dacdcad67abe7cf863c74f10dcdb8e25a5c21, lines 224-240):
+    attachments are skipped and a text/plain or text/html part fills its slot only
+    while that slot is still empty. text/plain is reported when found, otherwise the
+    text/html is converted to text."""
+    emlx_path = files.get('full.emlx') or files.get('partial.emlx')
+    if not emlx_path:
+        return '', '', ''
+    try:
+        with open(emlx_path, 'rb') as handle:
+            message = _emlx_message(handle.read())
+    except OSError as ex:
+        logfunc(f'Could not read {emlx_path}: {ex}')
+        return '', '', ''
+    found = {}
+    for section, part in _leaves(message):
+        if part.get_content_disposition() == 'attachment':
+            continue
+        content_type = part.get_content_type()
+        if content_type in ('text/plain', 'text/html') and content_type not in found:
+            text, source = _leaf_text(part, section, files, emlx_path)
+            if text:
+                found[content_type] = (text, source)
+    if 'text/plain' in found:
+        text, source = found['text/plain']
+        return text.replace('\r\n', '\n').replace('\r', '\n').strip(), '', source
+    if 'text/html' in found:
+        html, source = found['text/html']
+        body, links = _body_text_and_links(html)
+        return body, links, source
+    return '', '', ''
+
+
 @artifact_processor
 def mailprotect(context):
     data_headers = (
         ('Date Sent', 'datetime'), ('Date Received', 'datetime'), 'Address', 'Comment',
-        'To Recipients', 'Subject', 'Summary', 'Read?', 'Flagged?', 'Deleted', 'Mailbox',
-        'Attachment Names', 'Attachment Sizes (Bytes)', 'Global Message ID')
+        'To Recipients', 'Subject', 'Summary', 'Body', 'Body Links', 'Read?', 'Flagged?',
+        'Deleted', 'Mailbox', 'Attachment Names', 'Attachment Sizes (Bytes)',
+        'Global Message ID', 'Body Source File')
     data_list = []
 
     envelope_db = ''
@@ -166,8 +300,16 @@ def mailprotect(context):
         logfunc(f'Error reading Apple Mail (iOS 13+ schema expected): {ex}')
         return data_headers, data_list, context.get_relative_path(head)
 
+    folders = _message_folders(context.get_files_found(), head)
+    bodies = {}  # several rows can share one folder
     for row in rows:
-        data_list.append(tuple(row))
+        row = tuple(row)
+        folder = str(row[-1]) if row[-1] is not None else None
+        if folder not in bodies:
+            bodies[folder] = _message_body(folders.get(folder, {}))
+        body, links, source = bodies[folder]
+        data_list.append(row[:7] + (body, links) + row[7:]
+                         + (context.get_relative_path(source) if source else '',))
 
     return data_headers, data_list, context.get_relative_path(head)
 
