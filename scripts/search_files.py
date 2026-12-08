@@ -53,17 +53,14 @@ from scripts.filetype import guess_mime
 
 @lru_cache(maxsize=None)
 def match_form(path):
-    """``path`` as artifact patterns are matched against it: case kept, and every
-    ``\\`` turned to ``/``, the separator the patterns use.
+    """``path`` as artifact patterns are matched against it: case kept, and on Windows
+    its separators turned to ``/``, the separator the patterns use.
 
-    It is the same on every host, for every input. ``os.path.normcase``, used here
-    before, lowercased and turned ``\\`` to ``/`` on Windows only, so one input gave
-    different files on Windows than on macOS or Linux; a zip written by a Windows tool
-    with ``\\`` in its member names is the common case. Whether case is ignored is
-    decided by the evidence instead (windows_volume_roots, and the raw seeker's
-    case-folding volume kinds). Only matching uses this form; files are still opened
-    by their own names."""
-    return path.replace('\\', '/')
+    Case is kept on every host. ``os.path.normcase``, used here before, also
+    lowercased on Windows only, so one input gave different files on Windows than on
+    macOS or Linux. Whether case is ignored is decided by the evidence instead
+    (windows_volume_roots, and the raw seeker's case-folding volume kinds)."""
+    return path.replace('\\', '/') if os.sep == '\\' else path
 
 
 # The NTFS metafiles, lowercased, which sit at the root of an NTFS volume and nowhere
@@ -1974,7 +1971,9 @@ class FileSeekerZip(FileSeekerBase):
             logfunc(f'INFO: CLBX zip: file times are read from {", ".join(sorted(self._clbx.values()))}, '
                     f'not from the zip extra fields.')
         self._search_names, self._chosen, self._other_versions = self._index_member_names()
-        roots = windows_volume_roots(self._search_names)
+        # __MACOSX holds Finder metadata, which search and peek skip
+        roots = windows_volume_roots(name for name in self._search_names
+                                     if not name.startswith("__MACOSX"))
         log_windows_volume_roots(roots)
         self._fold_roots = roots
         self._time_problems = 0

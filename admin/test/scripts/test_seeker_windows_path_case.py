@@ -55,11 +55,6 @@ class WindowsVolumeRootTests(unittest.TestCase):
         self.assertEqual(sf.windows_volume_roots(['İİ/C/Windows/System32/config/SAM']),
                          ('İİ/C/',))
 
-    def test_backslash_names_mark_a_root_on_every_host(self):
-        self.assertEqual(sf.windows_volume_roots(['C\\$MFT']), ('C/',))
-        self.assertEqual(sf.windows_volume_roots(['C\\Windows\\System32\\config\\SAM']),
-                         ('C/',))
-
     def test_nothing_else_is_a_root(self):
         self.assertEqual(sf.windows_volume_roots([
             'data/data/com.app/databases/a.db', 'private/var/mobile/Library/x.plist',
@@ -67,9 +62,13 @@ class WindowsVolumeRootTests(unittest.TestCase):
 
 
 class MatchFormTests(unittest.TestCase):
-    def test_case_is_kept_and_backslashes_turn_on_every_host(self):
+    def test_case_is_kept_and_windows_separators_turn(self):
+        sf.match_form.cache_clear()
+        self.addCleanup(sf.match_form.cache_clear)
         self.assertEqual(sf.match_form('A/B.TXT'), 'A/B.TXT')
-        self.assertEqual(sf.match_form('A\\B.TXT'), 'A/B.TXT')
+        sf.match_form.cache_clear()
+        with mock.patch.object(sf.os, 'sep', '\\'):
+            self.assertEqual(sf.match_form('A\\B.TXT'), 'A/B.TXT')
 
 
 class SeekerTests(unittest.TestCase):
@@ -136,13 +135,13 @@ class SeekerTests(unittest.TestCase):
                 self.assertEqual(self._staged_bytes(seeker, PSREADLINE), [])
                 self.assertEqual(self._staged_bytes(seeker, PREFETCH), [])
 
-    def test_a_zip_with_backslash_names_matches_on_every_host(self):
-        members = {'C\\$MFT': b'mft',
-                   'C\\Windows\\prefetch\\CMD.EXE-0BD30981.pf': b'prefetch'}
+    def test_finder_metadata_in_a_zip_is_not_a_root(self):
+        members = {'__MACOSX/Windows/System32/config/._SAM': b'finder',
+                   'phone/Windows/prefetch/CMD.EXE-0BD30981.pf': b'prefetch'}
         seeker = self._zip(members)
         self.addCleanup(seeker.cleanup)
-        self.assertEqual(sorted(p.head for p in seeker.peek(PREFETCH)), [b'prefetch'])
-        self.assertEqual(len(seeker.search(PREFETCH)), 1)
+        self.assertEqual(seeker._fold_roots, ())  # pylint: disable=protected-access
+        self.assertEqual(self._staged_bytes(seeker, PREFETCH), [])
 
     def test_peek_matches_what_search_matches(self):
         for kind, seeker in self._seekers(MEMBERS):
