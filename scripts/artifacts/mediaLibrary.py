@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Media items (music, video, podcasts, e-books) from MediaLibrary.sqlitedb",
         "author": "@ydkhatri",
         "creation_date": "2023-11-21",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Music, Video & News",
         "notes": (
@@ -103,16 +103,16 @@ from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, logfunc
 
 _MEDIA_QUERY = '''
 SELECT
+    CASE
+        WHEN sto.date_purchased IS NULL OR sto.date_purchased = 0 THEN NULL
+        ELSE datetime(sto.date_purchased + 978307200, 'unixepoch')
+    END,
     ext.title, ext.media_kind, itep.format,
     ext.location, ext.total_time_ms, ext.file_size, ext.year,
     alb.album, alba.album_artist, com.composer, gen.genre,
     ite.track_number, art.artwork_token,
     itev.extended_content_rating, itev.movie_info,
     ext.description_long, sto.account_id,
-    CASE
-        WHEN sto.date_purchased IS NULL OR sto.date_purchased = 0 THEN NULL
-        ELSE datetime(sto.date_purchased + 978307200, 'unixepoch')
-    END,
     sto.store_item_id, sto.purchase_history_id, ext.copyright
 FROM item_extra ext
 JOIN item_store sto USING (item_pid)
@@ -141,10 +141,10 @@ def _find_db(context):
 @artifact_processor
 def mediaLibrary(context):
     data_headers = (
-        'Title', 'Media Kind', 'File Format', 'File', 'Total Time (ms)', 'File Size', 'Year',
-        'Album Name', 'Album Artist', 'Composer', 'Genre', 'Track Number', 'Artwork',
-        'Content Rating', 'Movie Information', 'Description', 'Account ID',
-        ('Date Purchased', 'datetime'), 'Item ID', 'Purchase History ID', 'Copyright')
+        ('Date Purchased', 'datetime'), 'Title', 'Media Kind', 'File Format', 'File',
+        'Total Time (ms)', 'File Size', 'Year', 'Album Name', 'Album Artist', 'Composer', 'Genre',
+        'Track Number', 'Artwork', 'Content Rating', 'Movie Information', 'Description',
+        'Account ID', 'Item ID', 'Purchase History ID', 'Copyright')
     data_list = []
     source_path = _find_db(context)
     if not source_path:

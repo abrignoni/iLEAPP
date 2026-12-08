@@ -5,7 +5,7 @@ __artifacts_v2__ = {
         "description": "Parses Discord URL cache records from Cache.db and the payload files in "
                        "fsCachedData",
         "author": "@JamesHabben",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-07",
         "creation_date": "2026-05-29",
         "last_updated": "2026-05-29",
         "requirements": "none",
@@ -264,7 +264,7 @@ def discord_cache(context):
                         media_preview = check_in_embedded_media(cache_db, receiver_data, name=f"entry_{entry_id}")
 
             data_list.append((
-                entry_id, timestamp, media_preview, request_key,
+                timestamp, entry_id, media_preview, request_key,
                 storage_policy, partition, is_data_on_fs, cache_filename, payload_exists,
                 False, # Orphaned Payload
                 get_rel_path(payload_path), payload_size, p_type, p_preview,
@@ -298,8 +298,8 @@ def discord_cache(context):
                 media_preview = check_in_media(path)
 
             data_list.append((
-                "", # Cache Entry ID
                 "", # Cache Timestamp
+                "", # Cache Entry ID
                 media_preview,
                 "", # Request URL
                 "", # Storage Policy
@@ -314,7 +314,7 @@ def discord_cache(context):
             ))
 
     data_headers = (
-        'Cache Entry ID', ('Cache Timestamp', 'datetime'), ('Media Preview', 'media'),
+        ('Cache Timestamp', 'datetime'), 'Cache Entry ID', ('Media Preview', 'media'),
         'Request URL', 'Storage Policy', 'Partition', 'Is Data On Filesystem', 'Cache Filename',
         'Payload Exists', 'Orphaned Payload', 'Payload Path', 'Payload Size', 'Payload Type',
         'Payload Preview', 'Response Object', 'Request Object', 'Proto Props', 'User Info',

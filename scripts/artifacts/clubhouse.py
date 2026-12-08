@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         'description': "Clubhouse account details recorded in the app's preferences plist",
         'author': '@AlexisBrignoni',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-07-31',
+        'last_update_date': '2026-12-07',
         'requirements': 'none',
         'category': 'Social Media',
         'notes': '',
@@ -104,10 +104,10 @@ def clubhouseAccount(context):
     source_path = get_file_path(context.get_files_found(), 'co.alphaexploration.clubhouse.plist')
     data_list = []
     data_headers = (
-        'Name', 'Username', 'User Server ID', ('Phone Number', 'phonenumber'),
-        'Photo URL', 'Device ID', 'Is Admin', 'Num Invites', 'Co-follows',
-        'Blind Invite User', 'Upgraded From V1', 'Has Seen Onboarding',
-        ('Last Sync', 'datetime'), 'Following User IDs', 'Blocked User IDs')
+        ('Last Sync', 'datetime'), 'Name', 'Username', 'User Server ID',
+        ('Phone Number', 'phonenumber'), 'Photo URL', 'Device ID', 'Is Admin', 'Num Invites',
+        'Co-follows', 'Blind Invite User', 'Upgraded From V1', 'Has Seen Onboarding',
+        'Following User IDs', 'Blocked User IDs')
     if not source_path:
         return data_headers, data_list, ''
 
@@ -117,8 +117,8 @@ def clubhouseAccount(context):
     blocked = plist.get('kCachedBlocked') or {}
     last_sync = plist.get('kLastSyncDate')
 
-    row = [plist.get(key, '') for key, _ in ACCOUNT_FIELDS]
-    row.append(last_sync.isoformat(sep=' ') if hasattr(last_sync, 'isoformat') else '')
+    row = [last_sync.isoformat(sep=' ') if hasattr(last_sync, 'isoformat') else '']
+    row.extend(plist.get(key, '') for key, _ in ACCOUNT_FIELDS)
     row.append(', '.join(str(i) for i in following))
     row.append(', '.join(str(i) for i in blocked))
 

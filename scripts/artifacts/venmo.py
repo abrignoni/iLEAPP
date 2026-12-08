@@ -25,10 +25,11 @@ __artifacts_v2__ = {
         "description": "Extracts user information found in Venmo transaction history.",
         "author": "@jfarley248",
         "creation_date": "2021-09-25",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Finance & Payments",
-        "notes": "",
+        "notes": "Date Joined is the date_joined text of the feed record read as UTC. A value of "
+                 "0001-01-01 is not established as a join date.",
         "paths": ('*PrivateFeed', '*PublicFeed', '*FriendsFeed'),
         "output_types": "standard",
         "artifact_icon": "users",
@@ -62,8 +63,8 @@ def process_user(users, user_data, source_file):
     ) if joined_str else ''
 
     users[user_id] = (
-        user_id,
         joined,
+        user_id,
         user_data.get('display_name', ''),
         user_data.get('first_name', ''),
         user_data.get('last_name', ''),
@@ -186,8 +187,8 @@ def venmo_users(context):
     source_paths = set()
 
     data_headers = (
-        'User ID',
         ('Date Joined', 'datetime'),
+        'User ID',
         'Display Name', 'First Name', 'Last Name',
         'Friend Status', 'Is Blocked', 'Is Active', 'Is Payable',
         'Identity Type', 'Profile Pic URL',
