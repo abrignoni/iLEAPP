@@ -16,6 +16,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Travel & Vehicles",
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (table present, empty)'},
         "notes": "Core Data table: ZUACDUSER.",
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*",
@@ -52,9 +53,18 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Travel & Vehicles",
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (tables present, empty)'},
         "notes": (
             "Core Data tables: ZUACDWALLETRESERVATION, ZUACDWALLETRESERVATIONSEGMENT, "
-            "ZUACDWALLETPASTRESERVATION, ZUACDWALLETPASTRESERVATIONSEGMENT."
+            "ZUACDWALLETPASTRESERVATION, ZUACDWALLETPASTRESERVATIONSEGMENT. Wallet "
+            "Reservation and Active Segment rows come from the wallet reservation tables, and "
+            "Past and Past Segment rows from the past-reservation tables. The Record Type "
+            "labels are assigned by this module from the table a row was read from; whether an "
+            "Active Segment row is a current trip is not established. Flight Date is "
+            "ZFLIGHTDATESTR on reservation rows (ZFLIGHTDATE when that is empty on past rows) "
+            "and ZSCHEDULEDDEPARTUREDATETIMESTR on segment rows, reported without conversion "
+            "(VARCHAR columns in the abe_ios16 schema; a NULL is shown as empty). Sort Flight "
+            "Date is ZSORTFLIGHTDATE on reservation rows and ZSORTDATE on segment rows."
         ),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
@@ -85,14 +95,20 @@ __artifacts_v2__ = {
     },
     "united_boarding_passes": {
         "name": "United - Boarding Passes",
-        "description": "Mobile boarding passes (MBP) from United wallet Core Data.",
+        "description": "Rows of the ZUACDWALLETMBP table of the United Core Data store, read "
+                       "here as mobile boarding passes.",
         "author": "James Habben",
         "creation_date": "2026-07-13",
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Travel & Vehicles",
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (table present, empty)'},
         "notes": (
-            "Core Data table: ZUACDWALLETMBP."
+            "Core Data table: ZUACDWALLETMBP. Birth Date is the dob key of ZADDITIONALDATA and "
+            "Cabin / Class is ZCOS, both reported without conversion; Birth Date is the text "
+            "after dob= with surrounding spaces removed. Flight Date and the departure, arrival, "
+            "boarding and boarding end times are VARCHAR columns in the abe_ios16 schema, "
+            "reported without conversion. Their time zone is not established."
         ),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
@@ -102,15 +118,22 @@ __artifacts_v2__ = {
     },
     "united_pnr_documents": {
         "name": "United - PNR Documents",
-        "description": "Cached PNR documents and reservation response summaries from the United app.",
+        "description": "Rows of ZUACDPNRDOCUMENT and the Reservations entries of "
+                       "ZUACDRESERVATIONRESPONSEJSON from the United Core Data store.",
         "author": "James Habben",
         "creation_date": "2026-07-13",
         "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Travel & Vehicles",
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (tables present, empty)'},
         "notes": (
             "Core Data tables: ZUACDPNRDOCUMENT (ZJSONRESPONSE) and "
-            "ZUACDRESERVATIONRESPONSEJSON (ZRESPONSEJSON)."
+            "ZUACDRESERVATIONRESPONSEJSON (ZRESPONSEJSON). Reservation Creation Date is parsed "
+            "from a JSON string whose time zone is not established. In the LAVA database it is "
+            "stored as if UTC; the HTML and TSV show it with no zone. A date-only string is "
+            "given the time 00:00:00, and a string that matches none of the parsed formats is "
+            "reported as text. "
+            "Flights lists the JSON flight numbers as written, with no carrier code added."
         ),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
@@ -686,8 +709,8 @@ def united_trips(context):
                         data_list, "Active Segment", segments, record_locator, relative
                     )
 
-        # Past reservations (in examined extractions, older schemas often have
-        # column data but empty ZJSON)
+        # Past reservations. The columns are read first. ZJSON is used for the record
+        # locator only when ZRECORDLOCATOR is empty.
         if _table_exists(db, "ZUACDWALLETPASTRESERVATION"):
             for row in db.execute("SELECT * FROM ZUACDWALLETPASTRESERVATION"):
                 record_locator = _row_get(row, "ZRECORDLOCATOR")
@@ -835,8 +858,8 @@ def united_trip_passengers(context):
                         relative,
                     ))
 
-        # In examined extractions, older app versions often keep passenger identity
-        # on mobile boarding passes instead of wallet reservation JSON.
+        # Mobile boarding pass rows are reported as a second source, whether or not the
+        # reservation JSON held passengers.
         if _table_exists(db, "ZUACDWALLETMBP"):
             for row in db.execute("SELECT * FROM ZUACDWALLETMBP"):
                 extra = _parse_mbp_additional(_row_get(row, "ZADDITIONALDATA"))
@@ -997,7 +1020,7 @@ def united_pnr_documents(context):
                     relative,
                 ))
 
-        # Older / alternate cache of reservation summaries
+        # Second source: ZUACDRESERVATIONRESPONSEJSON
         if _table_exists(db, "ZUACDRESERVATIONRESPONSEJSON"):
             for row in db.execute("SELECT * FROM ZUACDRESERVATIONRESPONSEJSON"):
                 payload = _loads_json(_row_get(row, "ZRESPONSEJSON", None))
@@ -1013,7 +1036,7 @@ def united_pnr_documents(context):
                     arr = reservation.get("CurrentTripArrival") or {}
                     trips = reservation.get("Trips") or []
                     flight_summary = ", ".join(
-                        f"UA {t.get('FlightNumber')}" for t in trips
+                        str(t.get("FlightNumber")) for t in trips
                         if isinstance(t, dict) and t.get("FlightNumber")
                     )
                     data_list.append((
