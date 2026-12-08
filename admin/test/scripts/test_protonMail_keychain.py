@@ -75,6 +75,21 @@ class ProtonMailKeychainTest(unittest.TestCase):
             [{'svce': 'protonmail', 'acct': b'NoneProtection', 'v_Data': MAIN}]))
         self.assertEqual(self.values(self.keychain({'genp': ENTRIES[1:]})), {b'NoneProtection': MAIN})
 
+    def legacy(self, entries):
+        folder = pathlib.Path(self.empty, 'keychain')
+        folder.mkdir()
+        (folder / 'old.plist').write_bytes(plistlib.dumps(entries))
+
+    def test_keychain_with_only_the_main_key_keeps_a_complete_folder_plist(self):
+        self.legacy([{'svce': 'protonmail', 'acct': b'NoneProtection', 'v_Data': MAIN},
+                     {'svce': 'protonmail', 'acct': b'authKeychainStoreKeyProtectedWithMainKey', 'v_Data': AUTH}])
+        self.assertEqual(self.values(self.keychain({'genp': ENTRIES[:1]})),
+                         {b'NoneProtection': MAIN, b'authKeychainStoreKeyProtectedWithMainKey': AUTH})
+
+    def test_keychain_with_only_the_main_key_is_used_when_the_folder_is_not_complete(self):
+        self.legacy([{'svce': 'protonmail', 'acct': b'NoneProtection', 'v_Data': b'\x03' * 32}])
+        self.assertEqual(self.values(self.keychain({'genp': ENTRIES[:1]})), {b'NoneProtection': MAIN})
+
     def test_run_without_keychain(self):
         folder = pathlib.Path(self.folder())
         plist, db = folder / 'group.ch.protonmail.protonmail.plist', folder / 'ProtonMail.sqlite'

@@ -82,23 +82,29 @@ def _build_keychain_values(plist):
 
 def _keychain_values():
     """account -> secret of the Proton Mail keychain entries: from the keychain passed with --keychain or found in
-    the extraction when it holds the main key (NoneProtection), else from a plist placed in scripts/keychain/; empty
-    when neither has them."""
+    the extraction when it holds both keys, else from a plist placed in scripts/keychain/ when that plist holds both
+    or the keychain lacks the main key (NoneProtection), else the keychain's main key alone; empty when neither has
+    them."""
+    main, auth = b'NoneProtection', b'authKeychainStoreKeyProtectedWithMainKey'
+    active = {}
     path = active_keychain_path()
     if path:
-        values = {}
-        for account in (b'NoneProtection', b'authKeychainStoreKeyProtectedWithMainKey'):
+        for account in (main, auth):
             found = find_keychain_secrets(path, account=account.decode(), service='protonmail')
             if found:
-                values[account] = found[0]
-        if b'NoneProtection' in values:
-            return values
+                active[account] = found[0]
+        if main in active and auth in active:
+            return active
+    legacy = {}
     keychain_dir = Path(__file__).parents[1].joinpath('keychain')
     for name in sorted(os.listdir(keychain_dir)) if keychain_dir.is_dir() else []:
         if name.endswith('plist'):
             with open(keychain_dir.joinpath(name), 'rb') as f:
-                return _build_keychain_values(plistlib.load(f))
-    return {}
+                legacy = _build_keychain_values(plistlib.load(f))
+            break
+    if main not in active or (main in legacy and auth in legacy):
+        return legacy
+    return active
 
 
 @artifact_processor
@@ -126,8 +132,8 @@ def protonMail(context):
     try:
         main_key = keychain_values[b'NoneProtection']
     except KeyError:
-        logfunc("No Proton Mail entries in a keychain (none passed with --keychain, found in the extraction "
-                "or placed in scripts/keychain/)")
+        logfunc("Proton Mail main key (NoneProtection) not found in the keychain passed with --keychain, found "
+                "in the extraction or placed in scripts/keychain/")
         return data_headers, data_list, context.get_relative_path(db_name)
 
     def decrypt_with_main_key(encrypted):
