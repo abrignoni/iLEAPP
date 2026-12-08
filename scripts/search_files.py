@@ -112,9 +112,14 @@ _add_deflate64_to_zipfile()
 
 
 def _zip_member_skip_reason(ex):
-    """Say why a member was skipped, without calling an unsupported method damage."""
+    """Say why a member was skipped, without calling an unsupported feature damage.
+
+    zipfile raises NotImplementedError for an unknown compression method, strong
+    encryption, patched data and a newer zip version; the exception text that follows
+    in the log line says which.
+    """
     if isinstance(ex, NotImplementedError):
-        return 'Could not extract zip member, unsupported compression method, skipped'
+        return 'Could not extract zip member, unsupported zip feature, skipped'
     return 'Could not extract corrupt zip member, skipped'
 
 

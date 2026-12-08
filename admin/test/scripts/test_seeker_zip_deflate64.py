@@ -98,9 +98,13 @@ class Deflate64SeekerTests(unittest.TestCase):
 
 
 class SkipReasonTests(unittest.TestCase):
-    def test_an_unsupported_method_is_not_called_corrupt(self):
-        self.assertEqual(sf._zip_member_skip_reason(NotImplementedError('compression type 9')),
-                         'Could not extract zip member, unsupported compression method, skipped')
+    def test_an_unsupported_feature_is_not_called_corrupt(self):
+        # zipfile's own NotImplementedError texts: a method, strong encryption, a version.
+        for ex in (NotImplementedError('compression type 9 (deflate64)'),
+                   NotImplementedError('strong encryption (flag bit 6)'),
+                   NotImplementedError('zip file version 6.3')):
+            self.assertEqual(sf._zip_member_skip_reason(ex),
+                             'Could not extract zip member, unsupported zip feature, skipped')
         for ex in (zipfile.BadZipFile('Bad CRC-32'), RuntimeError('encrypted')):
             self.assertEqual(sf._zip_member_skip_reason(ex), 'Could not extract corrupt zip member, skipped')
 
