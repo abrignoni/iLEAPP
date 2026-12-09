@@ -8,12 +8,12 @@ asserted; no value from the image is recorded.
 """
 
 import re
-import sqlite3
 import unittest
 from pathlib import Path
 
 from admin.test.scripts.test_local_corpus_artifacts import LOCAL_IMAGE, LocalCorpusTestCase
 from scripts.artifacts import routinedSafetyCacheLocations as module
+from scripts.ilapfuncs import open_sqlite_db_readonly
 
 STORE = 'Library/Caches/com.apple.routined/SafetyCache.sqlite'
 UUID = r'^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$'
@@ -37,7 +37,7 @@ class SafetyCacheLocationsLocalTest(LocalCorpusTestCase):
         if store is None:
             self.skipTest('no SafetyCache.sqlite in the local image')
         wal = self.fetch(STORE + '-wal')
-        con = sqlite3.connect(f'file:{store}?mode=ro', uri=True)
+        con = open_sqlite_db_readonly(str(store))
         expected = con.execute('SELECT count(*) FROM ZSMINITIATORLOCATIONMO').fetchone()[0]
         con.close()
         headers, rows, source = module.routinedSafetyCacheLocations.__wrapped__(
@@ -49,7 +49,7 @@ class SafetyCacheLocationsLocalTest(LocalCorpusTestCase):
             self.assert_plausible_timestamp(row[0])
             self.assertTrue(-90 <= row[1] <= 90 and -180 <= row[2] <= 180, 'coordinates in range')
             self.assertTrue(re.match(UUID, row[6]), 'identifier is a UUID')
-        self.assertEqual([r[0] for r in rows], sorted(r[0] for r in rows), 'rows in time order')
+        self.assertTrue([r[0] for r in rows] == sorted(r[0] for r in rows), 'rows in time order')
 
 
 if __name__ == '__main__':
