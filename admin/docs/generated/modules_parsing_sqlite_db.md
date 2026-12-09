@@ -78,6 +78,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | biomeSync |
 | booking |
 | botim |
+| botimPoseidon |
 | box |
 | brave |
 | bumble |
