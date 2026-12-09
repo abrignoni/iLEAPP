@@ -1,36 +1,37 @@
 __artifacts_v2__ = {
     "routinedSafetyCacheLocations": {
-        "name": "Routined Safety Monitor Locations (SafetyCache.sqlite)",
+        "name": "Routined SafetyCache Initiator Locations (SafetyCache.sqlite)",
         "description": "Rows of ZSMINITIATORLOCATIONMO in the routined SafetyCache.sqlite: the "
-                       "time, coordinates, altitude and uncertainty of each stored location of "
-                       "the device, with the row's identifier.",
+                       "time, coordinates, altitude and uncertainty of each stored location, with "
+                       "the row's identifier.",
         "author": "@AlexisBrignoni, @BrunoFischerGermany, Claude",
         "creation_date": "2026-12-09",
         "last_update_date": "2026-12-09",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "The table belongs to the SMInitiatorLocationMO entity of the store's Core Data "
-                 "model, which sits with the other SafetyMonitor (SM) entities of Check In in "
-                 "the same file; what makes iOS write a row was not established. Date is ZDATE, "
-                 "Cocoa (Core Data) seconds converted to UTC. On hc_ios18_7 (3 of 3 rows), "
-                 "hc_ios26 (6 of 7) and hc_ios17_2 (12 of 13 rows inside the cache's time span), "
-                 "a row matched a fix in routined's own location cache (ZRTCLLOCATIONMO in "
-                 "Cache.sqlite) with the same coordinates within 5 seconds, and on those rows "
-                 "Altitude, Horizontal Uncertainty (ZHUNC) and Vertical Uncertainty (ZVUNC) "
-                 "equalled that fix's altitude, horizontal accuracy and vertical accuracy, so the "
-                 "rows are locations of the device itself. On otto_ios17 2,468 of 2,477 rows and "
-                 "on felix_ios17 52 of 54 were older than anything left in that cache, so this "
-                 "table can hold locations the cache no longer has. Uncertainty values are as "
-                 "stored, in the units of those accuracy columns. Identifier is ZIDENTIFIER, a "
-                 "16-byte value shown as a UUID; it was different on every row of the images "
-                 "checked, so it does not group rows. On five of the public images checked the "
-                 "store's persistent history (ACHANGE) records deletions of these rows, so the "
-                 "table is not a full history; the "
-                 "deletion records held no coordinates on the images checked and are not read. "
-                 "The other SafetyMonitor tables (sessions, session configurations, monitor and "
-                 "destination states, ZSMLOCATIONMO and others) are not read; of the 15 public "
-                 "images with the file, they held rows only on otto_ios17. Also mapped on "
-                 "private samples.",
+                 "model, which sits with the other SM-prefixed entities in the same file; what "
+                 "makes iOS write a row was not established. Date is ZDATE, Cocoa (Core Data) "
+                 "seconds converted to UTC. On hc_ios18_7 (3 of 3 rows), hc_ios26 (6 of 7) and "
+                 "hc_ios17_2 (12 of 13 rows inside the cache's time span), a row matched a fix in "
+                 "routined's own location cache (ZRTCLLOCATIONMO in Cache.sqlite) with the same "
+                 "coordinates within 5 seconds, and on those rows Altitude, Horizontal Uncertainty "
+                 "(ZHUNC) and Vertical Uncertainty (ZVUNC) equalled a matching fix's altitude, "
+                 "horizontal accuracy and vertical accuracy, so those rows are locations of the "
+                 "device itself. On otto_ios17 2,468 of 2,477 rows and on felix_ios17 52 of 54 "
+                 "were older than anything in that cache, so this table can hold locations older "
+                 "than anything in the cache. Uncertainty values are as stored; their unit was not "
+                 "established. On the images checked, every row with Vertical Uncertainty -1 had "
+                 "Altitude 0; whether that marks an altitude that was not available was not "
+                 "established. Identifier is ZIDENTIFIER, a 16-byte value shown as a UUID; it was "
+                 "different on every row of the images checked, so it does not group rows. On five "
+                 "of the public images checked the store's persistent history (ACHANGE) records "
+                 "deletions of these rows, so the table is not a full history; the deletion "
+                 "records held no coordinates on the images checked and are not read. The other SM "
+                 "tables (session configurations, session manager, monitor and destination "
+                 "states, ZSMLOCATIONMO and others) are not read. Of the 15 public images with the "
+                 "file, each held one row in ZSMSESSIONMANAGERSTATUSMO and only otto_ios17 held "
+                 "rows in any other of them. Also mapped on private samples.",
         "paths": ('*/Library/Caches/com.apple.routined/SafetyCache.sqlite*',),
         "output_types": ["html", "tsv", "lava", "kml", "timeline"],
         "artifact_icon": "map-pin",
@@ -50,7 +51,7 @@ __artifacts_v2__ = {
             "hc_ios27": "iOS 27.2 | 2 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
             "iphone12_ios18": "iOS 18.7 | 0 rows",
-            "falken_ios26": "iOS 26.2.1 | 0 rows (no SafetyCache.sqlite)",
+            "falken_ios26": "iOS 26.2.1 | 0 rows (no file matched)",
         },
     }
 }
