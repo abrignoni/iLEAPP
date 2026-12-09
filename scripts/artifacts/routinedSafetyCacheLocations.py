@@ -94,5 +94,6 @@ def routinedSafetyCacheLocations(context):
             data_list.append((_utc(row[0]), row[1], row[2], row[3], row[4], row[5],
                               _identifier(row[6])))
     headers = (('Date', 'datetime'), ('Latitude', 'latitude'), ('Longitude', 'longitude'),
-               'Altitude', 'Horizontal Uncertainty', 'Vertical Uncertainty', 'Identifier')
+               ('Altitude', 'number'), ('Horizontal Uncertainty', 'number'),
+               ('Vertical Uncertainty', 'number'), 'Identifier')
     return headers, data_list, '\n'.join(sources)
