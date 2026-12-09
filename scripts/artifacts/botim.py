@@ -4,13 +4,15 @@ __artifacts_v2__ = {
         "description": "Messages from the BOTIM iOS client's search index",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-22",
-        "last_update_date": "2026-09-22",
+        "last_update_date": "2026-12-09",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Read from the kFtsMessageTable full text search index in the client's "
                  "t_common_db_<id>.sqlite store. Whether the client keeps its messages in another "
                  "store, and whether every message reaches this table, was not established, so the row "
-                 "count should not be read as a complete count of messages. The message text is in the "
+                 "count should not be read as a complete count of messages. Some installs also hold "
+                 "messages in poseidon/botim_poseidon.<number>.db, read by BOTIM - Messages "
+                 "(poseidon). The message text is in the "
                  "clear here. Sent is read from the timestamp column as Unix milliseconds. What moment "
                  "the client records there (send, receipt or indexing) was not established. Message is "
                  "taken from the contentStrings array the row carries in its data_extra JSON, the non "
