@@ -247,7 +247,7 @@ class BotimTest(unittest.TestCase):
         self.assertEqual(photo['Thumbnail'], f'thumb:{len(JPEG)}')
         self.assertEqual(audio['Media'], 'file:a.amr')
         self.assertEqual(missing['Media'], '')
-        self.assertEqual(missing['Media Status'], 'No file at the named path in the extraction')
+        self.assertEqual(missing['Media Status'], 'No file at the named path among the BOTIM media folders read')
         self.assertEqual(rows[0]['Media Status'], '')
 
     def test_a_file_of_the_same_name_in_another_container_is_not_linked(self):
@@ -257,7 +257,7 @@ class BotimTest(unittest.TestCase):
         self.files = [f for f in self.files if f != str(self.image)] + [str(other)]
         photo = self.messages()[1][2]
         self.assertEqual(photo['Media'], '')
-        self.assertEqual(photo['Media Status'], 'No file at the named path in the extraction')
+        self.assertEqual(photo['Media Status'], 'No file at the named path among the BOTIM media folders read')
 
     def test_every_copy_of_shared_storage_is_linked(self):
         copy = Path(self.temp.name) / 'filesystem2' / IMAGE_TAIL

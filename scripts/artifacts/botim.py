@@ -10,7 +10,7 @@ __artifacts_v2__ = {
         "notes": "Read from the kFtsMessageTable full text search index in the client's "
                  "t_common_db_<id>.sqlite store. Whether the client keeps its messages in another "
                  "store, and whether every message reaches this table, was not established, so the row "
-                 "count should not be read as a complete count of messages. Later builds also keep "
+                 "count should not be read as a complete count of messages. Some installs also hold "
                  "messages in poseidon/botim_poseidon.<number>.db, read by BOTIM - Messages "
                  "(poseidon). The message text is in the "
                  "clear here. Sent is read from the timestamp column as Unix milliseconds. What moment "
