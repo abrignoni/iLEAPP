@@ -74,13 +74,15 @@ __artifacts_v2__ = {
         'last_update_date': '2026-12-07',
         'requirements': '',
         'category': 'Messaging',
-        'notes': "Metadata Field 17 and Metadata Field 21 are decoded from ZMETADATA with the bundled "
-                 "blackboxprotobuf, Field 17 as a varint and Field 21 as a UTF-8 string; a blob it "
-                 "cannot decode leaves the Metadata and Quoted columns of that row blank, is named in the "
-                 "run log and does not stop the artifact. A ZMETADATA value stored as text or a number, "
+        'notes': "Metadata Field 17, Metadata Field 21 and field 5 (see Quoted Message below) are read "
+                 "off the ZMETADATA protobuf wire "
+                 "format by a reader that decodes those fields and skips every other field by the "
+                 "length its wire type gives, so a blob it cannot walk yields what was read before that "
+                 "point and does not stop the artifact. A ZMETADATA value stored as text or a number, "
                  "which SQLite permits, yields blank Metadata columns for that row; no tested image "
-                 "holds one, so that branch is exercised by constructed input. The forward count and "
-                 "forwarder labels are observed and have no vendor source. On 9 of the tested images, 1,354 media item rows "
+                 "holds one, so that branch is exercised by constructed input. Field 17 is taken as a "
+                 "varint and Fields 21 and 5 as UTF-8 strings; the forward count and forwarder labels are "
+                 "observed and have no vendor source. On 9 of the tested images, 1,354 media item rows "
                  "carry a metadata blob; Field 17 was present on 2 of them, both on the iOS 17.5.1 "
                  "image, and Field 21 on none of them, so the forwarder column is exercised by "
                  "constructed input and not by any tested image. Its ContactsV2 lookup is not exercised. "
@@ -251,9 +253,8 @@ __artifacts_v2__ = {
 import os
 import re
 from pathlib import Path
-from scripts import blackboxprotobuf
 from scripts.ilapfuncs import (
-    artifact_processor, logfunc,
+    artifact_processor,
     get_file_path,
     get_sqlite_db_records, null_absent_columns,
     attach_sqlite_db_readonly, does_column_exist_in_db, does_table_exist_in_db,
@@ -268,36 +269,80 @@ from scripts.artifacts.whatsAppExtended import _entries, _iter_field7, _text as 
 ABOUT_TS_UNIX_EPOCH = -978307200
 
 
-# ZMETADATA fields the artifact reports, typed so blackboxprotobuf does not guess them as nested messages
-_METADATA_TYPES = {'5': {'type': 'bytes', 'name': ''}, '17': {'type': 'int', 'name': ''},
-                   '21': {'type': 'bytes', 'name': ''}}
+def _varint(blob, pos):
+    """Return (value, next position) for the base-128 varint at pos."""
+    value = 0
+    shift = 0
+    while True:
+        if pos >= len(blob) or shift > 63:
+            raise ValueError('truncated or oversized varint')
+        byte = blob[pos]
+        pos += 1
+        value |= (byte & 0x7F) << shift
+        shift += 7
+        if not byte & 0x80:
+            if value >= 1 << 63:
+                value -= 1 << 64
+            return value, pos
 
 
-def _utf8(value):
-    """The first entry of a decoded bytes field as UTF-8, '' when absent or not UTF-8."""
-    value = (_entries(value) or [None])[0]
+def _read_metadata_fields(blob):
+    """Read fields 17, 21 and 5 off a ZMETADATA blob's protobuf wire format.
+
+    Only the three fields the artifact reports are decoded; every other field is
+    skipped by the length its wire type gives, so the cost is one pass over the
+    blob and nothing is guessed. Field 17 is taken as a varint and fields 21 and 5
+    as UTF-8 strings, the shapes observed on the tested images. A blob that ends
+    inside a field, or that reaches a wire type this reader does not walk
+    (groups, or an invalid value), yields whatever was read before that point.
+    A value that is not a blob yields nothing: SQLite does not enforce column
+    types, so ZMETADATA can hold text or a number, and the row keeps blank
+    forward columns instead of the artifact stopping.
+    Wire format: https://protobuf.dev/programming-guides/encoding/
+    """
+    count = ''
+    forwarder = ''
+    quoted = ''
+    if not isinstance(blob, (bytes, bytearray)):
+        return count, forwarder, quoted
+    pos = 0
+    end = len(blob)
     try:
-        return value.decode('utf-8') if isinstance(value, bytes) else ''
-    except UnicodeDecodeError:
-        return ''
+        while pos < end:
+            tag, pos = _varint(blob, pos)
+            field, wire = tag >> 3, tag & 7
+            if wire == 0:
+                value, pos = _varint(blob, pos)
+                if field == 17:
+                    count = str(value)
+            elif wire == 1:
+                pos += 8
+            elif wire == 2:
+                length, pos = _varint(blob, pos)
+                if length < 0 or pos + length > end:
+                    break
+                if field in (21, 5):
+                    try:
+                        text = blob[pos:pos + length].decode('utf-8')
+                    except UnicodeDecodeError:
+                        text = ''
+                    if field == 21:
+                        forwarder = text
+                    else:
+                        quoted = text
+                pos += length
+            elif wire == 5:
+                pos += 4
+            else:
+                break
+    except ValueError:
+        pass
+    return count, forwarder, quoted
 
 
-def _metadata_fields(blob, message_pk=None):
-    """(field 17, field 21, field 5) of a ZWAMEDIAITEM.ZMETADATA blob, decoded with the bundled
-    blackboxprotobuf: the forward count, the forwarder and the stanza id of the message replied to (as
-    Whatsapp-Chat-Exporter reads it). Blank where absent, where the value is not a blob (SQLite does
-    not enforce column types) or where the blob cannot be decoded, which is named in the run log."""
-    if not isinstance(blob, (bytes, bytearray)) or not blob:
-        return '', '', ''
-    try:
-        decoded, _ = blackboxprotobuf.decode_message(bytes(blob), _METADATA_TYPES)
-    except Exception as ex:  # pylint: disable=broad-exception-caught
-        # blackboxprotobuf raises library-internal types
-        logfunc(f'WhatsApp ZMETADATA blob of the media item of ZWAMESSAGE row {message_pk} could not be '
-                f'decoded ({type(ex).__name__}); its Metadata and Quoted columns are left blank')
-        return '', '', ''
-    count = (_entries(decoded.get('17')) or [''])[0]
-    return str(count), _utf8(decoded.get('21')), _utf8(decoded.get('5'))
+def _read_forward_fields(blob):
+    """(field 17, field 21) of a ZMETADATA blob."""
+    return _read_metadata_fields(blob)[:2]
 
 
 def _reactions(chat_db):
@@ -373,7 +418,11 @@ def _calls_by_id(call_db):
     video, join = 'NULL', ''
     if does_column_exist_in_db(call_db, 'ZWAAGGREGATECALLEVENT', 'ZVIDEO'):
         video, join = 'a.ZVIDEO', 'LEFT JOIN ZWAAGGREGATECALLEVENT a ON a.Z_PK = e.Z1CALLEVENTS'
-    query = f'''SELECT e.ZCALLIDSTRING, e.ZOUTCOME, time(e.ZDURATION, 'unixepoch'), {video}
+    # elapsed H:M:S whose hours go past 23; time(..., 'unixepoch') would wrap at a day
+    seconds = 'CAST(e.ZDURATION AS INTEGER)'
+    duration = (f"CASE WHEN e.ZDURATION IS NULL THEN NULL ELSE printf('%02d:%02d:%02d', {seconds} / 3600, "
+                f"{seconds} % 3600 / 60, {seconds} % 60) END")
+    query = f'''SELECT e.ZCALLIDSTRING, e.ZOUTCOME, {duration}, {video}
                 FROM ZWACDCALLEVENT e {join}
                 WHERE e.ZCALLIDSTRING IS NOT NULL AND e.ZCALLIDSTRING <> '' '''
     calls = {}
@@ -670,7 +719,7 @@ def whatsAppMessages(context):
             thumb_name = Path(thumb_path).name
             thumb = check_in_media(thumb_path, thumb_name)
 
-        number_forward, from_forward, stanza = _metadata_fields(record['ZMETADATA'], record['Z_PK'])
+        number_forward, from_forward, stanza = _read_metadata_fields(record['ZMETADATA'])
         if from_forward:
             if contacts is None:
                 contacts = _forwarder_contacts(contacts_db)

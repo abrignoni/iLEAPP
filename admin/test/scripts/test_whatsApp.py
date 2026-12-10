@@ -98,6 +98,7 @@ class WhatsAppTests(unittest.TestCase):
             INSERT INTO ZWAAGGREGATECALLEVENT VALUES (1, 1);
             INSERT INTO ZWACDCALLEVENT VALUES (1, 'CALL1', 1, 5, 1);
             INSERT INTO ZWACDCALLEVENT VALUES (2, 'CALL2', 0, 60, NULL);
+            INSERT INTO ZWACDCALLEVENT VALUES (3, 'CALL3', 0, 90000.5, NULL);
         ''')
         self.other_calls = _db(self.root / OTHER / 'CallHistory.sqlite', '''
             CREATE TABLE ZWACDCALLEVENT (Z_PK INTEGER PRIMARY KEY, ZCALLIDSTRING VARCHAR, ZOUTCOME INTEGER,
@@ -165,13 +166,17 @@ class WhatsAppTests(unittest.TestCase):
         self.assertEqual(source, self.chat)
 
     def test_metadata_fields(self):
-        self.assertEqual(module._metadata_fields(_ld(5, b'S1') + _vi(17, 2) + _ld(21, b'x@s.whatsapp.net')),
+        read = module._read_metadata_fields
+        self.assertEqual(read(_ld(5, b'S1') + _vi(17, 2) + _ld(21, b'x@s.whatsapp.net')),
                          ('2', 'x@s.whatsapp.net', 'S1'))
-        self.assertEqual(module._metadata_fields('text'), ('', '', ''))
-        self.assertEqual(module._metadata_fields(_ld(21, b'\xff')), ('', '', ''))
-        with mock.patch.object(module, 'logfunc') as log:
-            self.assertEqual(module._metadata_fields(b'\x2a\x05ab', 7), ('', '', ''))
-        self.assertIn('ZWAMESSAGE row 7', log.call_args[0][0])
+        self.assertEqual(read('text'), ('', '', ''))
+        self.assertEqual(read(_ld(21, b'\xff')), ('', '', ''))
+        # a field read before a truncated one is kept
+        self.assertEqual(read(_vi(17, 2) + _ld(21, b'x@s.whatsapp.net') + b'\x2a\x05ab'),
+                         ('2', 'x@s.whatsapp.net', ''))
+
+    def test_a_call_duration_past_a_day_is_elapsed_time(self):
+        self.assertEqual(module._calls_by_id(self.calls)['CALL3'][1], '25:00:00')
 
     def test_profile_photos(self):
         headers, rows, source = self._run(module.whatsAppProfilePhotos, [self.chat] + self.photos)
