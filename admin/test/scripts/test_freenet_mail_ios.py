@@ -194,6 +194,7 @@ class FreenetMailTest(unittest.TestCase):
         foreign = 'private/var/mobile/Containers/Data/Application/FFFF'
         one, two = (f'private/var/mobile/Containers/Data/Application/{c}' for c in ('G1', 'G2'))
         files = [db, self.metadata('de.freenet.mail2', APP), self.metadata('com.example.other', foreign),
+                 self.metadata('de.freenet.mail2', one), self.metadata('de.freenet.mail2', two),
                  self.cached('mail_acct-a_INBOX_1_0', 'photo.jpg', foreign),
                  self.cached('mail_acct-a_INBOX_1_1', 'other.jpg', one),
                  self.cached('mail_acct-a_INBOX_1_1', 'other.jpg', two)]
@@ -201,6 +202,10 @@ class FreenetMailTest(unittest.TestCase):
         self.assertEqual(sorted((r[2], r[1], r[8]) for r in rows),
                          [('other.jpg', '', 'Live'), ('photo.jpg', '', 'Live')],
                          'another app\'s file is neither linked nor reported, and two candidates link none')
+
+    def test_distant_future_stays_blank(self):
+        with mock.patch.object(mod, 'convert_cocoa_core_data_ts_to_utc', return_value=''):
+            self.assertEqual(getattr(mod, '_date')(64092211200), '')
 
     def test_epoch_date_and_failed_read(self):
         db = self.store(mails=((1, 'id-1', -978307200), (2, 'id-2', None)))

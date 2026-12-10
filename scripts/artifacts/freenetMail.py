@@ -207,7 +207,7 @@ def _date(value):
     if value is None:
         return ''
     converted = convert_cocoa_core_data_ts_to_utc(value)
-    if isinstance(converted, datetime):
+    if isinstance(converted, datetime) or converted == '':
         return converted
     try:  # the helper passes a Unix time of 0 through as a number
         return datetime.fromtimestamp(float(value) + 978307200, tz=timezone.utc)
@@ -359,13 +359,12 @@ class _Cache:
         for folder in {attachment_id, sanitize_file_path(attachment_id)}:
             entries += [(folder,) + entry for entry in self.by_folder.get(folder, []) if entry[2] is not False]
         preferred = [entry for entry in entries if entry[3]] or entries
-        roots = {entry[2] for entry in preferred}
-        if len(roots) > 1:
+        for folder, *_ in entries:
+            self.used.add(folder)
+        if len({entry[2] for entry in preferred}) > 1:
             logfunc('freenet Mail: an attachment id matched cached folders in more than one container; '
                     'none was linked')
             return []
-        for folder, *_ in preferred:
-            self.used.add(folder)
         return [entry[1] for entry in preferred]
 
     def orphans(self):
