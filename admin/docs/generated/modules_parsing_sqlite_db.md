@@ -285,6 +285,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | easy4ip |
 | familyHub |
 | foursquareSwarm |
+| freenetMail |
 | geodMapTiles |
 | gmail |
 | googleAppTabs |
