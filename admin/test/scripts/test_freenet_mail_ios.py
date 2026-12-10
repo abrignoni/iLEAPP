@@ -123,9 +123,9 @@ class FreenetMailTest(unittest.TestCase):
         con.close()
         _, rows, _ = self.run_artifact('freenetMailMessages', [str(target), str(target) + '-wal',
                                                                str(target) + '-shm'])
-        self.assertEqual([(r[19], r[20], r[21]) for r in rows],
+        self.assertEqual([(r[20], r[21], r[22]) for r in rows],
                          [('id-1', 'Live', ''), ('id-2', 'Recovered', 'WAL diff')])
-        self.assertEqual((rows[0][1], rows[1][1]), ('', 'Posteingang'), 'each row reads its own view')
+        self.assertEqual((rows[0][2], rows[1][2]), ('', 'Posteingang'), 'each row reads its own view')
 
     def test_container_identity(self):
         other = 'private/var/mobile/Containers/Shared/AppGroup/CCCC'
@@ -162,6 +162,54 @@ class FreenetMailTest(unittest.TestCase):
                          ('mail_acct-a_INBOX_9_0', 'Cached file only'))
         self.assertNotIn('x.jpg', by_name, 'an unmatched folder outside the client\'s container is ignored')
         self.assertEqual(by_name['photo.jpg'][5], 'subject 1')
+
+    def attachments(self, *rows):
+        db = self.store()
+        con = sqlite3.connect(db)
+        con.executemany('INSERT INTO ZATTACHMENT VALUES (?, 1, ?, ?, ?, ?, ?)', rows)
+        con.commit()
+        con.close()
+        return db
+
+    def test_mail_rows_carry_their_attachments(self):
+        db = self.attachments((1, 'mail:acct-a:INBOX:1:0', 'photo.jpg', 'image/jpeg', 10, 0),
+                              (2, 'mail:acct-a:INBOX:1:1', 'second.jpg', 'image/jpeg', 20, 1))
+        files = [db, self.metadata('group.de.freenet.mail'), self.metadata('de.freenet.mail2', APP),
+                 self.cached('mail_acct-a_INBOX_1_0'), self.cached('mail_acct-a_INBOX_1_1', 'second.jpg')]
+        headers, rows, _ = self.run_artifact('freenetMailMessages', files)
+        column = [h[0] if isinstance(h, tuple) else h for h in headers].index('Attachments')
+        self.assertEqual(rows[0][column], ['media:photo.jpg', 'media:second.jpg'])
+
+    def test_folder_kept_as_recorded_on_directory_input(self):
+        db = self.attachments((1, 'mail:acct-a:INBOX:1:0', 'photo.jpg', 'image/jpeg', 10, 0))
+        folder = 'mail' + chr(58) + 'acct-a' + chr(58) + 'INBOX' + chr(58) + '1' + chr(58) + '0'
+        files = [db, self.metadata('de.freenet.mail2', APP), self.cached(folder)]
+        _, rows, _ = self.run_artifact('freenetMailAttachments', files)
+        self.assertEqual([(r[1], r[8]) for r in rows], [('media:photo.jpg', 'Live')],
+                         'a folder name as recorded links and is not also an orphan')
+
+    def test_foreign_and_ambiguous_containers(self):
+        db = self.attachments((1, 'mail:acct-a:INBOX:1:0', 'photo.jpg', 'image/jpeg', 10, 0),
+                              (2, 'mail:acct-a:INBOX:1:1', 'other.jpg', 'image/jpeg', 20, 1))
+        foreign = 'private/var/mobile/Containers/Data/Application/FFFF'
+        one, two = (f'private/var/mobile/Containers/Data/Application/{c}' for c in ('G1', 'G2'))
+        files = [db, self.metadata('de.freenet.mail2', APP), self.metadata('com.example.other', foreign),
+                 self.cached('mail_acct-a_INBOX_1_0', 'photo.jpg', foreign),
+                 self.cached('mail_acct-a_INBOX_1_1', 'other.jpg', one),
+                 self.cached('mail_acct-a_INBOX_1_1', 'other.jpg', two)]
+        _, rows, _ = self.run_artifact('freenetMailAttachments', files)
+        self.assertEqual(sorted((r[2], r[1], r[8]) for r in rows),
+                         [('other.jpg', '', 'Live'), ('photo.jpg', '', 'Live')],
+                         'another app\'s file is neither linked nor reported, and two candidates link none')
+
+    def test_epoch_date_and_failed_read(self):
+        db = self.store(mails=((1, 'id-1', -978307200), (2, 'id-2', None)))
+        _, rows, _ = self.run_artifact('freenetMailMessages', [db])
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0][0].timestamp(), 0)
+        with mock.patch.object(mod, 'logfunc') as log:
+            self.assertIsNone(getattr(mod, '_rows')(db, 'SELECT ZMISSING FROM ZFOLDER'))
+        self.assertIn('ZFOLDER', log.call_args[0][0])
 
     def test_contacts(self):
         db = self.store()

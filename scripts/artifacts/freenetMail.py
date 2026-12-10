@@ -39,18 +39,34 @@ __artifacts_v2__ = {
             'other subentity of MailOrAdRecord in the model; what an InboxAdRecord row holds is not '
             'established, and Record Type holds one value, MailRecord, when no InboxAdRecord row is present; '
             'no InboxAdRecord row was seen, so that value is unexercised. Mail ID is ZUNIQUEID, and a row is '
-            'Recovered when its Mail ID is absent from the read with the log applied. Not reported, among '
-            "other columns: ZACCOUNTALIAS (alias addresses of an account), ZACCOUNT's name and address, the "
-            'reply address, the unsubscribe and affiliate columns, ZTRUSTEDDIALOGID and '
-            'ZTRUSTEDDIALOGCHECKERID, ZPRIORITY, ZPENDING, ZISWAITINGFORDELETION, ZISSEENLOCAL, '
-            "ZISDIRTYDRAFT, ZMAILID, ZFOLDERID and ZLOCALFOLDER. In the app's own container the SQLite files "
-            'found were WebKit and in-app browser website data, Google SDK databases, and the URL and HTTP '
-            'caches; none held mail tables, and other file formats there were not examined. Field mapped from '
-            'private samples; no sample data is recorded for them.'),
+            'Recovered when its Mail ID is absent from the read with the log applied. Attachments holds the '
+            "cached files of the mail's attachment rows, read from the same view as the mail and linked the "
+            'same way as in freenet Mail - Attachments; a mail whose attachments have no cached file in the '
+            "extraction has no Attachments. In LAVA's conversation view mails are grouped by Folder; the "
+            'client records no thread for a mail. A table that cannot be read is logged with the failure, and '
+            'its columns are then empty. Not reported, among other columns: ZACCOUNTALIAS (alias addresses of '
+            "an account), ZACCOUNT's name and address, the reply address, the unsubscribe and affiliate "
+            'columns, ZTRUSTEDDIALOGID and ZTRUSTEDDIALOGCHECKERID, ZPRIORITY, ZPENDING, '
+            'ZISWAITINGFORDELETION, ZISSEENLOCAL, ZISDIRTYDRAFT, ZMAILID, ZFOLDERID and ZLOCALFOLDER. In the '
+            "app's own container the SQLite files found were WebKit and in-app browser website data, Google "
+            'SDK databases, and the URL and HTTP caches; none held mail tables, and other file formats there '
+            'were not examined. Field mapped from private samples; no sample data is recorded for them.'),
         "paths": ('*/Containers/Shared/AppGroup/*/mail.sqlite*',
-                  '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist'),
+                  '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist',
+                  '*/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
+                  '*/Containers/Data/Application/*/Library/Caches/downloads/*/*'),
         "output_types": "standard",
-        "artifact_icon": "mail"
+        "artifact_icon": "mail",
+        "data_views": {
+            "conversation": {
+                "conversationDiscriminatorColumn": "Folder",
+                "conversationLabelColumn": "Folder",
+                "senderColumn": "From Email",
+                "textColumn": "Body (as stored)",
+                "timeColumn": "Date",
+                "mediaColumn": "Attachments"
+            }
+        }
     },
     "freenetMailAttachments": {
         "name": "freenet Mail - Attachments",
@@ -71,18 +87,20 @@ __artifacts_v2__ = {
             "Recovered, Recovery Method WAL diff and Recovery Location naming the store's main file. Recovery "
             'Method and Recovery Location are empty on Live and Cached file only rows. Attachment is the file '
             'cached in Library/Caches/downloads of an app data container, in the folder whose name is the '
-            "attachment's ZATTACHMENTID: the match is exact, on that recorded id, after the same character "
-            'replacement iLEAPP applies to the folder name when it stages the file (a colon becomes an '
-            'underscore). ZLOCALFILEURL is not used; it was empty on the samples. An attachment whose folder '
-            'is not in the extraction has no Attachment. Mail Date, Mail Subject and Mail ID come from the '
-            "ZMAILORADRECORD row the attachment's ZMAIL points to, in the same view. Size is ZSIZE as stored. "
-            'A cached file in a container whose metadata plist names a de.freenet.mail identifier, in a '
-            'folder that matches no attachment row in either view, is reported with Record Origin Cached file '
-            'only and its folder name as Attachment ID; the folder name is the staged one, so a colon shows '
-            'as an underscore. No attachment row in the store matches such a file, and whether it was deleted '
-            "is not established. When the container's metadata plist is not in the extraction these files are "
-            'not reported, and that is logged. Field mapped from private samples; no sample data is recorded '
-            'for them.'),
+            "attachment's ZATTACHMENTID: the match is exact, on that recorded id as stored or after the "
+            'character replacement iLEAPP applies to a folder name when it stages a file from an archive (a '
+            'colon becomes an underscore). A folder in a container whose metadata plist names an app other '
+            'than freenet Mail is not linked, and when folders in more than one container match, none is '
+            'linked and that is logged. ZLOCALFILEURL is not used; it was empty on the samples. An attachment '
+            'whose folder is not in the extraction has no Attachment. Mail Date, Mail Subject and Mail ID '
+            "come from the ZMAILORADRECORD row the attachment's ZMAIL points to, in the same view. Size is "
+            'ZSIZE as stored. A cached file in a container whose metadata plist names a de.freenet.mail '
+            'identifier, in a folder that matches no attachment row in either view, is reported with Record '
+            'Origin Cached file only and its folder name as Attachment ID; from an archive the folder name is '
+            'the staged one, so a colon shows as an underscore. No attachment row in the store matches such a '
+            "file, and whether it was deleted is not established. When the container's metadata plist is not "
+            'in the extraction these files are not reported, and that is logged. Field mapped from private '
+            'samples; no sample data is recorded for them.'),
         "paths": ('*/Containers/Shared/AppGroup/*/mail.sqlite*',
                   '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist',
                   '*/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
@@ -125,6 +143,7 @@ import re
 import shutil
 import sqlite3
 import tempfile
+from datetime import datetime, timezone
 from xml.parsers.expat import ExpatError
 
 from scripts.ilapfuncs import (artifact_processor, check_in_media, convert_cocoa_core_data_ts_to_utc,
@@ -168,16 +187,36 @@ def _identifiers(files):
 
 
 def _rows(path, query):
-    """Rows of query through the read-only helper, or None if the read fails."""
+    """Rows of query through the read-only helper, or None if the read fails (logged)."""
     db = open_sqlite_db_readonly(path)
     if db is None:
         return None
     try:
         return db.execute(query).fetchall()
-    except sqlite3.Error:
+    except sqlite3.Error as error:
+        table = re.search(r'FROM (\w+)', query)
+        logfunc(f'freenet Mail: reading {table.group(1) if table else "a table"} from '
+                f'{os.path.basename(path)} failed: {error}')
         return None
     finally:
         db.close()
+
+
+def _date(value):
+    """ZDATE (Cocoa seconds) as a UTC datetime, or '' when it is unset or not convertible."""
+    if value is None:
+        return ''
+    converted = convert_cocoa_core_data_ts_to_utc(value)
+    if isinstance(converted, datetime):
+        return converted
+    try:  # the helper passes a Unix time of 0 through as a number
+        return datetime.fromtimestamp(float(value) + 978307200, tz=timezone.utc)
+    except (TypeError, ValueError, OverflowError, OSError):
+        return ''
+
+
+def _by_date(row):
+    return (row[0] == '', row[0].timestamp() if isinstance(row[0], datetime) else 0)
 
 
 class _Store:
@@ -270,7 +309,7 @@ def _folders(rows):
     return folders
 
 
-def _mail_rows(store, mails, origin, addresses, folders, context):
+def _mail_rows(store, mails, origin, addresses, folders, media, context):
     sender, lists = _addresses(addresses)
     folder_names = _folders(folders)
     out = []
@@ -278,22 +317,105 @@ def _mail_rows(store, mails, origin, addresses, folders, context):
          draft, unique_id, entity) in mails:
         name, email = sender.get(pk, ('', ''))
         title, kind = folder_names.get(folder, ('', ''))
-        out.append((convert_cocoa_core_data_ts_to_utc(date) if date else '', title, kind, account or '',
-                    name, email, lists.get((pk, 0), ''), lists.get((pk, 1), ''), lists.get((pk, 2), ''),
-                    subject or '', preview or '', body or '', _yes_no(is_html), _yes_no(seen),
-                    _yes_no(has_att), _yes_no(answered), _yes_no(forwarded), _yes_no(draft), entity or '',
-                    unique_id or '') + origin + (context.get_relative_path(store.path),))
+        out.append((_date(date), email, title, body or '', _cell(media.get(unique_id)), kind, account or '',
+                    name, lists.get((pk, 0), ''), lists.get((pk, 1), ''), lists.get((pk, 2), ''),
+                    subject or '', preview or '', _yes_no(is_html), _yes_no(seen), _yes_no(has_att),
+                    _yes_no(answered), _yes_no(forwarded), _yes_no(draft), entity or '', unique_id or '')
+                   + origin + (context.get_relative_path(store.path),))
     return out
+
+
+_ATTACHMENT_QUERY = ('SELECT a.ZATTACHMENTID, a.ZNAME, a.ZMIMETYPE, a.ZSIZE, a.ZINDEX, m.ZDATE, m.ZSUBJECT, '
+                     'm.ZUNIQUEID FROM ZATTACHMENT a LEFT JOIN ZMAILORADRECORD m ON m.Z_PK = a.ZMAIL')
+
+
+class _Cache:
+    """Files in Library/Caches/downloads of app data containers, by folder name as found.
+
+    Each file keeps its own container and whether that container's metadata plist names a
+    freenet Mail identifier. A folder name is matched as recorded and as iLEAPP stages it.
+    """
+
+    def __init__(self, context):
+        files = [str(path) for path in context.get_files_found()]
+        identifiers = _identifiers(files)
+        self.by_folder = {}
+        for path in sorted(files):
+            norm = _norm(path)
+            found = _DOWNLOADS.search(norm)
+            match = _CONTAINER.match(norm)
+            if not found or not match or '/Containers/Data/Application/' not in match.group('root') + '/':
+                continue
+            identifier = identifiers.get(match.group('root'))
+            owned = None if identifier is None else identifier.startswith(APP_ID_PREFIX)
+            self.by_folder.setdefault(found.group('folder'), []).append((path, match.group('root'), owned))
+        self.used = set()
+
+    def files_for(self, attachment_id):
+        """The cached files of one recorded attachment id, from one container, or []."""
+        if not attachment_id:
+            return []
+        entries = []
+        for folder in {attachment_id, sanitize_file_path(attachment_id)}:
+            entries += [(folder,) + entry for entry in self.by_folder.get(folder, []) if entry[2] is not False]
+        preferred = [entry for entry in entries if entry[3]] or entries
+        roots = {entry[2] for entry in preferred}
+        if len(roots) > 1:
+            logfunc('freenet Mail: an attachment id matched cached folders in more than one container; '
+                    'none was linked')
+            return []
+        for folder, *_ in preferred:
+            self.used.add(folder)
+        return [entry[1] for entry in preferred]
+
+    def orphans(self):
+        """Files in freenet Mail containers whose folder matched no attachment row."""
+        rows, unknown = [], 0
+        for folder in sorted(set(self.by_folder) - self.used):
+            for path, _, owned in self.by_folder[folder]:
+                if owned:
+                    rows.append((folder, path))
+                elif owned is None:
+                    unknown += 1
+        if unknown:
+            logfunc(f'freenet Mail: {unknown} cached download file(s) in containers with no readable '
+                    'metadata matched no attachment row and were not reported')
+        return rows
+
+
+def _media(cache, attachment_id, name):
+    files = cache.files_for(attachment_id)
+    if not files:
+        return ''
+    return check_in_media(files[0], name or os.path.basename(files[0])) or ''
+
+
+def _media_by_mail(cache, rows):
+    """Per Mail ID, the media references of its attachments' cached files."""
+    media = {}
+    for attachment_id, name, *_, mail_id in rows or []:
+        ref = _media(cache, attachment_id, name)
+        if ref and mail_id:
+            media.setdefault(mail_id, []).append(ref)
+    return media
+
+
+def _cell(refs):
+    if not refs:
+        return ''
+    return refs[0] if len(refs) == 1 else refs
 
 
 @artifact_processor
 def freenetMailMessages(context):
     data_headers = (
-        ('Date', 'datetime'), 'Folder', 'Folder Type', 'Account', 'From Name', 'From Email', 'To', 'Cc',
-        'Bcc', 'Subject', 'Preview', 'Body (as stored)', 'Is HTML', 'Seen', 'Has Attachments', 'Answered',
-        'Forwarded', 'Draft', 'Record Type', 'Mail ID', 'Record Origin', 'Recovery Method',
+        ('Date', 'datetime'), 'From Email', 'Folder', 'Body (as stored)', ('Attachments', 'media'),
+        'Folder Type', 'Account', 'From Name', 'To', 'Cc', 'Bcc', 'Subject', 'Preview', 'Is HTML', 'Seen',
+        'Has Attachments', 'Answered', 'Forwarded', 'Draft', 'Record Type', 'Mail ID', 'Record Origin',
+        'Recovery Method',
         'Recovery Location', 'Source File')
     data_list, sources = [], []
+    cache = _Cache(context)
     for store in _stores(context):
         try:
             live, main = store.views(_MAIL_QUERY)
@@ -304,39 +426,16 @@ def freenetMailMessages(context):
             location = (f'{context.get_relative_path(store.path)} (main file, without the write ahead log)',)
             live_addresses, main_addresses = store.views(_ADDRESS_QUERY)
             live_folders, main_folders = store.views(_FOLDER_QUERY)
+            live_media, main_media = (_media_by_mail(cache, rows) for rows in store.views(_ATTACHMENT_QUERY))
             data_list += _mail_rows(store, [row for row, _ in kept], _LIVE, live_addresses, live_folders,
-                                    context)
+                                    live_media, context)
             data_list += _mail_rows(store, recovered, _RECOVERED + location, main_addresses, main_folders,
-                                    context)
+                                    main_media, context)
             sources.append(store.path)
         finally:
             store.close()
-    data_list.sort(key=lambda row: (row[0] == '', row[0].timestamp() if row[0] != '' else 0))
+    data_list.sort(key=_by_date)
     return data_headers, data_list, '\n'.join(sources)
-
-
-_ATTACHMENT_QUERY = ('SELECT a.ZATTACHMENTID, a.ZNAME, a.ZMIMETYPE, a.ZSIZE, a.ZINDEX, m.ZDATE, m.ZSUBJECT, '
-                     'm.ZUNIQUEID FROM ZATTACHMENT a LEFT JOIN ZMAILORADRECORD m ON m.Z_PK = a.ZMAIL')
-
-
-def _cached_files(context):
-    """Files in Library/Caches/downloads of app containers, by staged folder name, and the folders
-    whose container's metadata plist names a freenet Mail identifier."""
-    files = [str(path) for path in context.get_files_found()]
-    identifiers = _identifiers(files)
-    cached, owned = {}, set()
-    for path in sorted(files):
-        norm = _norm(path)
-        found = _DOWNLOADS.search(norm)
-        match = _CONTAINER.match(norm)
-        if not found or not match or '/Containers/Data/Application/' not in match.group('root') + '/':
-            continue
-        cached.setdefault(found.group('folder'), []).append(path)
-        if identifiers.get(match.group('root'), '').startswith(APP_ID_PREFIX):
-            owned.add(found.group('folder'))
-    unknown = {folder for folder, paths in cached.items()
-               if not identifiers.get(_CONTAINER.match(_norm(paths[0])).group('root'))}
-    return cached, owned, unknown
 
 
 @artifact_processor
@@ -345,8 +444,7 @@ def freenetMailAttachments(context):
         ('Mail Date', 'datetime'), ('Attachment', 'media'), 'Name', 'MIME Type', 'Size (as stored)',
         'Mail Subject', 'Attachment ID', 'Mail ID', 'Record Origin', 'Recovery Method', 'Recovery Location',
         'Source File')
-    cached, owned, unknown = _cached_files(context)
-    used = set()
+    cache = _Cache(context)
     data_list, sources = [], []
     for store in _stores(context):
         try:
@@ -358,29 +456,17 @@ def freenetMailAttachments(context):
             location = (f'{context.get_relative_path(store.path)} (main file, without the write ahead log)',)
             rows = kept + [(row, _RECOVERED + location) for row in recovered]
             for (attachment_id, name, mime, size, _, date, subject, mail_id), origin in rows:
-                folder = sanitize_file_path(attachment_id) if attachment_id else None
-                files = cached.get(folder, []) if folder else []
-                if folder in cached:
-                    used.add(folder)
-                media = check_in_media(files[0], name or os.path.basename(files[0])) if files else ''
-                data_list.append((convert_cocoa_core_data_ts_to_utc(date) if date else '', media or '',
-                                  name or '', mime or '', '' if size is None else size, subject or '',
-                                  attachment_id or '', mail_id or '') + origin
-                                 + (context.get_relative_path(store.path),))
+                data_list.append((_date(date), _media(cache, attachment_id, name), name or '', mime or '',
+                                  '' if size is None else size, subject or '', attachment_id or '',
+                                  mail_id or '') + origin + (context.get_relative_path(store.path),))
             sources.append(store.path)
         finally:
             store.close()
-    skipped = unknown - used
-    if skipped:
-        logfunc(f'freenet Mail: {len(skipped)} cached download folder(s) in containers with no readable '
-                'metadata matched no attachment row and were not reported')
-    for folder in sorted(owned - used):
-        for path in cached[folder]:
-            data_list.append(('', check_in_media(path, os.path.basename(path)) or '', os.path.basename(path),
-                              '', '', '', folder, '', 'Cached file only', '', '',
-                              context.get_relative_path(path)))
-            sources.append(path)
-    data_list.sort(key=lambda row: (row[0] == '', row[0].timestamp() if row[0] != '' else 0))
+    for folder, path in cache.orphans():
+        data_list.append(('', check_in_media(path, os.path.basename(path)) or '', os.path.basename(path),
+                          '', '', '', folder, '', 'Cached file only', '', '', context.get_relative_path(path)))
+        sources.append(path)
+    data_list.sort(key=_by_date)
     return data_headers, data_list, '\n'.join(sources)
 
 
