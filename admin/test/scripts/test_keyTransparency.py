@@ -104,6 +104,15 @@ class KeyTransparencyTests(unittest.TestCase):
     def test_ns_error_ignores_other_classes(self):
         self.assertEqual(module._ns_error(ns_error_after_decoy()), 'TransparencyErrorVerify -7')  # pylint: disable=protected-access
 
+    def test_ns_error_is_the_archive_root_when_an_underlying_one_comes_first(self):
+        blob = plistlib.dumps({
+            '$archiver': 'NSKeyedArchiver', '$version': 100000, '$top': {'root': UID(3)},
+            '$objects': ['$null', {'NSCode': 5, 'NSDomain': UID(2), '$class': UID(5)}, 'Underlying',
+                         {'NSCode': -7, 'NSDomain': UID(4), '$class': UID(5)}, 'TransparencyErrorVerify',
+                         {'$classname': 'NSError'}],
+        }, fmt=plistlib.PlistFormat.FMT_BINARY)
+        self.assertEqual(module._ns_error(blob), 'TransparencyErrorVerify -7')  # pylint: disable=protected-access
+
     def test_a_failure_plist_nested_too_deeply_gives_a_blank_failure(self):
         # 5000 binary-plist arrays, each holding the next: deeper than Python's recursion limit
         count, blob, offsets = 5000, b'bplist00', []

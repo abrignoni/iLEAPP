@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "with the handle, the application and the request and response times",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-10",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Rows from two tables of com.apple.transparencyd/TransparencyModel.sqlite: ZKTREQUEST (Key "
@@ -76,7 +76,8 @@ def _class_name(objects, item):
 
 
 def _ns_error(blob):
-    """'<domain> <code>' of the first NSError in an NSKeyedArchiver blob; '' when there is none."""
+    """'<domain> <code>' of the NSError an NSKeyedArchiver blob archives: its root object when that is one (an
+    underlying error can come before it in $objects), else the first NSError; '' when there is none."""
     if not isinstance(blob, (bytes, bytearray)):
         return ''
     try:
@@ -84,7 +85,11 @@ def _ns_error(blob):
     except PLIST_ERRORS:
         return ''
     objects = archive.get('$objects') if isinstance(archive, dict) else None
-    for item in objects if isinstance(objects, list) else []:
+    objects = objects if isinstance(objects, list) else []
+    top = archive.get('$top') if isinstance(archive, dict) else None
+    root = top.get('root') if isinstance(top, dict) else None
+    first = [objects[root.data]] if isinstance(root, plistlib.UID) and 0 <= root.data < len(objects) else []
+    for item in first + objects:
         if isinstance(item, dict) and 'NSCode' in item and _class_name(objects, item) == 'NSError':
             domain = item.get('NSDomain')
             if isinstance(domain, plistlib.UID):
