@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Extract Device information",
         "author": "@AlexisBrignoni, @G33KF, Claude",
         "creation_date": "2023-09-29",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-10",
         "version": "0.3",
         "date": "2023-09-30",
         "requirements": "none",
@@ -42,10 +42,11 @@ __artifacts_v2__ = {
 import plistlib
 from scripts.ilapfuncs import artifact_processor, device_info, logfunc
 
-# Where each row of the System dictionary is read from
-_SYSTEM_ROWS = (('Local Host Name', ('Network', 'HostNames', 'LocalHostName')),
-                ('Device/Computer Name', ('System', 'ComputerName')),
-                ('Host Name', ('System', 'HostName')))
+# Where each row is read from, from the plist root
+_ROWS = (('Model', ('Model',)),
+         ('Local Host Name', ('System', 'Network', 'HostNames', 'LocalHostName')),
+         ('Device/Computer Name', ('System', 'System', 'ComputerName')),
+         ('Host Name', ('System', 'System', 'HostName')))
 
 
 def _at(value, keys):
@@ -63,20 +64,14 @@ def preferencesPlist(context):
     source_path = str(context.get_files_found()[0])
     with open(source_path, "rb") as fp:
         pl = plistlib.load(fp)
-        for key, val in pl.items():
-            if key == ("Model"):
-                data_list.append((key, val))
-                device_info("Device Information", "Model", val, source_path)
-
-            if key == "System":
-                # A key the plist lacks gives no row, instead of a KeyError that loses the other rows
-                for label, keys in _SYSTEM_ROWS:
-                    value = _at(val, keys)
-                    if value is None:
-                        logfunc(f'preferences.plist holds no System/{"/".join(keys)}: no {label} row')
-                        continue
-                    data_list.append((label, value))
-                    device_info("Device Information", label, value, source_path)
+        # A key the plist lacks gives no row and a log line, instead of a KeyError that loses the other rows
+        for label, keys in _ROWS:
+            value = _at(pl, keys)
+            if value is None:
+                logfunc(f'preferences.plist holds no {"/".join(keys)}: no {label} row')
+                continue
+            data_list.append((label, value))
+            device_info("Device Information", label, value, source_path)
 
     data_headers = ('Property','Property Value' )
     return data_headers, data_list, source_path

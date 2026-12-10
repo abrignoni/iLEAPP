@@ -47,6 +47,7 @@ class PreferencesPlistTest(unittest.TestCase):
         self.assertEqual(rows, [('Device/Computer Name', 'Test iPhone')])
         self.assertEqual(info.call_count, 1)
         self.assertEqual([call.args[0] for call in log.call_args_list], [
+            'preferences.plist holds no Model: no Model row',
             'preferences.plist holds no System/Network/HostNames/LocalHostName: no Local Host Name row',
             'preferences.plist holds no System/System/HostName: no Host Name row',
         ])
