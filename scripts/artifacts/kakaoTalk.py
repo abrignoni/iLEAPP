@@ -177,17 +177,77 @@ __artifacts_v2__ = {
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "photo"
     },
+    "kakaoTalkNotificationReceived": {
+        "name": "KakaoTalk - NSE Received Messages",
+        "description": (
+            "Rows of the NSEReceivedMessage table in the KakaoTalk iOS client's NSEShared store, by chat id "
+            'and log id, with rows the write ahead log removed that the main database file still holds'),
+        "author": "@AlexisBrignoni, Claude, @BrunoFischerGermany",
+        "creation_date": "2026-12-10",
+        "last_update_date": "2026-12-10",
+        "requirements": "none",
+        "category": "Messaging",
+        "notes": (
+            'Read from the NSEReceivedMessage table of NSEShared.sqlite in the KakaoTalk app group container '
+            '(Library/NSEShared). The store and table names carry the prefix NSE, and the client ships a '
+            'notification service extension; which process writes or removes a row is not established, '
+            'because the client is closed source and its binaries in these extractions are encrypted (cryptid '
+            '1). The headers follow the stored columns receivedAt, chatID, logID, messageType and receiverID. '
+            'If the read with the log applied fails, the store is logged and no row is labelled Recovered. A '
+            "store is reported when its container's metadata plist names group.com.iwilab.KakaoTalk and it "
+            'carries the NSEReceivedMessage table; one in a container naming another identifier is skipped '
+            'and logged, and one with no readable metadata plist is reported when it carries the table and is '
+            'logged as such. The -wal and -shm sidecars are in the declared paths and must be staged with it: '
+            'on one extraction tested the whole store was in the write ahead log, and on another the log '
+            'removed a row that the main file still held. Rows are read twice, with the log applied (Record '
+            'Origin Live) and from the main file alone; a row whose id is in the main file but not in the '
+            'read with the log applied is reported with Record Origin Recovered, Recovery Method WAL diff and '
+            'Recovery Location naming the store and its main file. Recovery Method and Recovery Location held '
+            'no value on every Live row, and on extractions with only Live rows they held no value on every '
+            'row. Receiver ID held one value on every row of each extraction tested. Rows are removed from '
+            'this table: on every extraction tested sqlite_sequence showed more ids issued than rows held, so '
+            'the table is not a complete list of what was ever recorded. Received Time is receivedAt, read as '
+            'Unix seconds. Read that way, no value on the extractions tested was later than the last write to '
+            "the store's files; read as Cocoa seconds, every value would be decades later. Message Type is "
+            'reported as stored, as in the Messages artifact. Receiver ID is receiverID as stored. Chat Name '
+            'is ZROOMNAME from ZCHAT in Talk.sqlite, matched by chat id, and is blank where the room has no '
+            'name, no chat row matches, or two Talk.sqlite copies in the extraction name the chat '
+            'differently. Source File is the store the row was read from; it held one value on every row of '
+            'each extraction tested. Log ID is logID as stored. Within each extraction tested no logID '
+            "equalled a serverLogId in that extraction's Message.sqlite: each Live row's logID was higher "
+            'than the highest serverLogId stored for its chat, and the chat of a Recovered row had no '
+            "messages stored. The client's code was not read, so the two are not treated as the same "
+            'identifier and a row is not matched to a message. Not reported: ChatUnreadInfo (per receiver and '
+            'chat: unread count, last read and last message ids, alert and badge flags, a server badge log id '
+            'and an update time; unread count was 0 on every row tested), NSESyncStatus (two sync times per '
+            'receiver), ThreadNotificationSetting (no rows on the extractions tested) and grdb_migrations. '
+            'SharedTalk.sqlite in the same app group was compared with Talk.sqlite on every extraction '
+            'tested, in both schema generations seen (ZCHAT and ZKSECHAT), and held no chat or user id that '
+            'Talk.sqlite lacked, so it is not read. Field mapped from private samples; no sample data is '
+            'recorded for them.'),
+        "paths": ('*/Containers/Shared/AppGroup/*/Library/NSEShared/NSEShared.sqlite*',
+                  '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist',
+                  '*/Library/PrivateDocuments/Talk.sqlite*'),
+        "output_types": "standard",
+        "artifact_icon": "bell"
+    },
 }
 
 import base64
 import hashlib
 import os
+import plistlib
 import re
+import shutil
 import sqlite3
+import tempfile
+from datetime import datetime, timedelta, timezone
+from xml.parsers.expat import ExpatError
 
 from Crypto.Cipher import AES
 
 from scripts.ilapfuncs import (artifact_processor, check_in_media, get_sqlite_db_path, get_sqlite_db_records,
+                               open_sqlite_db_readonly,
                                convert_unix_ts_to_utc, convert_cocoa_core_data_ts_to_utc, logfunc)
 
 # Message.sqlite and Talk.sqlite are generic names. A store is this client's only when it
@@ -566,4 +626,141 @@ def kakaoTalkMedia(context):
             ))
             source_paths.append(file_found)
 
+    return data_headers, data_list, '\n'.join(source_paths)
+
+
+# NSEShared.sqlite, in the KakaoTalk app group container.
+NSE_GROUP = 'group.com.iwilab.KakaoTalk'
+NSE_TABLE = 'NSEReceivedMessage'
+_METADATA = '.com.apple.mobile_container_manager.metadata.plist'
+_GROUP_ROOT = re.compile(r'^(?P<root>.*/Containers/Shared/AppGroup/[^/]+)/')
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
+def _group_identifiers(files):
+    """Map app group container root to the identifier its metadata plist records."""
+    identifiers = {}
+    for path in files:
+        norm = str(path).replace('\\', '/')
+        match = _GROUP_ROOT.match(norm)
+        if not match or norm != match.group('root') + '/' + _METADATA:
+            continue
+        try:
+            with open(path, 'rb') as handle:
+                data = plistlib.load(handle)
+        except (OSError, ValueError, TypeError, OverflowError, ExpatError, plistlib.InvalidFileException):
+            continue
+        identifier = data.get('MCMMetadataIdentifier') if isinstance(data, dict) else None
+        if isinstance(identifier, str):
+            identifiers[match.group('root')] = identifier
+    return identifiers
+
+
+def _unix_seconds(value):
+    if not isinstance(value, (int, float)) or value <= 0:
+        return ''
+    try:
+        return _EPOCH + timedelta(seconds=value)
+    except OverflowError:
+        return ''
+
+
+def _nse_stores(files):
+    """NSEShared.sqlite files that belong to KakaoTalk, by recorded container identity."""
+    identifiers = _group_identifiers(files)
+    stores = []
+    for path in files:
+        norm = str(path).replace('\\', '/')
+        if not norm.endswith('/Library/NSEShared/NSEShared.sqlite'):
+            continue
+        match = _GROUP_ROOT.match(norm)
+        identifier = identifiers.get(match.group('root')) if match else None
+        if identifier is not None and identifier != NSE_GROUP:
+            logfunc(f'KakaoTalk: NSEShared.sqlite in a container for {identifier}, skipped')
+            continue
+        if NSE_TABLE not in _tables(path):
+            logfunc('KakaoTalk: NSEShared.sqlite without the NSEReceivedMessage table, skipped')
+            continue
+        if identifier is None:
+            logfunc('KakaoTalk: NSEShared.sqlite with no readable container metadata, read by its table')
+        stores.append(path)
+    return stores
+
+
+_NSE_QUERY = 'SELECT id, receivedAt, chatID, logID, messageType, receiverID FROM NSEReceivedMessage'
+
+
+def _query_rows(path):
+    """NSEReceivedMessage rows through the read-only helper, or None if the read fails."""
+    db = open_sqlite_db_readonly(path)
+    if db is None:
+        return None
+    try:
+        return db.execute(_NSE_QUERY).fetchall()
+    except sqlite3.Error:
+        return None
+    finally:
+        db.close()
+
+
+def _main_file_rows(path):
+    """NSEReceivedMessage rows from the database file alone, read from a copy without its log."""
+    with tempfile.TemporaryDirectory() as folder:
+        copy = os.path.join(folder, 'NSEShared.sqlite')
+        try:
+            shutil.copyfile(path, copy)
+        except OSError:
+            return []
+        return _query_rows(copy) or []
+
+
+def _live_rows(path):
+    """NSEReceivedMessage rows with the write ahead log applied, or None if that read fails."""
+    return _query_rows(path)
+
+
+@artifact_processor
+def kakaoTalkNotificationReceived(context):
+    data_headers = (
+        ('Received Time', 'datetime'),
+        'Chat Name',
+        'Chat ID',
+        'Log ID',
+        'Message Type (as stored)',
+        'Receiver ID',
+        'Record Origin',
+        'Recovery Method',
+        'Recovery Location',
+        'Source File',
+    )
+    files = [str(path) for path in context.get_files_found()]
+    chat_names = {}
+    for _, entry in sorted(_stores(context).items()):
+        for chat_id, (name, _) in _chats_by_id(entry.get('talk')).items():
+            chat_names.setdefault(chat_id, set()).add(name)
+    # A chat id named differently by two Talk.sqlite copies is left unnamed rather than guessed.
+    chat_names = {chat_id: next(iter(names)) for chat_id, names in chat_names.items() if len(names) == 1}
+
+    data_list, source_paths = [], []
+    for path in sorted(_nse_stores(files)):
+        relative = context.get_relative_path(path)
+        live = _live_rows(path)
+        if live is None:
+            logfunc(f'KakaoTalk: could not read {context.get_relative_path(path)} with its write ahead log')
+            continue
+        live_ids = {row[0] for row in live}
+        recovered = [row for row in _main_file_rows(path) if row[0] not in live_ids]
+        if not live and not recovered:
+            continue
+        source_paths.append(path)
+        rows = [(row, ('Live', '', '')) for row in live]
+        rows += [(row, ('Recovered', 'WAL diff', f'{relative} (main file, without the write ahead log)'))
+                 for row in recovered]
+        for (_, received, chat_id, log_id, message_type, receiver), origin in rows:
+            chat = '' if chat_id is None else str(chat_id)
+            data_list.append((_unix_seconds(received), chat_names.get(chat, ''), chat,
+                              '' if log_id is None else str(log_id),
+                              '' if message_type is None else message_type,
+                              '' if receiver is None else receiver) + origin + (relative,))
+    data_list.sort(key=lambda r: (r[0] == '', r[0].timestamp() if r[0] != '' else 0))
     return data_headers, data_list, '\n'.join(source_paths)
