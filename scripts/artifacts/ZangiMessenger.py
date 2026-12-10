@@ -123,15 +123,59 @@ __artifacts_v2__ = {
         "sample_data": {
             "iphone14plus_ios18": "iOS 18.0 | Zangi Private Messenger 5.6.7 | 1 row",
         }
-    }
+    },
+    "zangi_message_reactions": {
+        "name": "Zangi Messenger - Message Reactions",
+        "description": "Reactions to Zangi messages from the message_reaction table, with the reacting "
+                       "number and the reaction time, joined to the reacted message's text and time in "
+                       "the message database in the same folder",
+        "author": "@AlexisBrignoni, Claude, @BrunoFischerGermany",
+        "creation_date": "2026-12-10",
+        "last_update_date": "2026-12-10",
+        "requirements": "none",
+        "category": "Messaging",
+        "notes": (
+            'Read from the message_reaction table of db_<n>Modern.sqlite, a second database in the app group '
+            'folder, beside the zangidb message database. Each row is one message_reaction row. Reaction is '
+            'message_reaction_emoji as stored; it can be empty, and what an empty value records is not '
+            'established. The reacted message is looked up by message_reaction_messageId in the ZMESSAGEID '
+            'column of the message database in the same folder, zangidb_<n>.sqlite with the same number, or '
+            'zangidb.sqlite when that is absent. Message Database names the file used, so it holds one value '
+            'per folder read. Reaction Time is message_reaction_time read as Unix seconds, with the fraction '
+            'of a second dropped; that reading is not sourced. Message Time, Message Text and Message '
+            'Direction come from that message with the readings of Zangi Messenger - Messages (ZMESSAGETIME '
+            'as Cocoa time, ZISRECEIVED 0 Outgoing and 1 Incoming). Neither reading is sourced, and another '
+            'ZISRECEIVED value leaves Message Direction empty, so Message Direction holds one value when the '
+            'reacted messages share one. All three are empty when the message is not in the database, and '
+            'Message Text is also empty when the message has no text. Reactor Number is '
+            'message_reaction_user_number as stored. Reactor Name is the first and last name of a contact '
+            'linked to that number in the message database, matched exactly on ZFULLNUMBER; it is empty when '
+            'no contact is linked or the contact has no first or last name, and when a number is linked to '
+            'more than one contact, one of them is shown. Whether a reaction was made by the account owner is '
+            'not established. Conversation ID is message_reaction_conversationId and Is Seen (as stored) is '
+            'message_reaction_is_seen, as stored; when the table lacks either column, or a row holds no '
+            'value, Conversation ID and Is Seen (as stored) are empty, and each can hold one value. What Is '
+            'Seen records is not established. Not reported: Security (rows keyed by security_number, with a '
+            'security_recordData BLOB), Pending (rows holding a JSON packet in pending_message; not parsed), '
+            'FileWorkerPartTable (file part rows with a key, part number, start index, state and size, and on '
+            'newer versions a URL) and signaling__host (a host name and an active flag). Field mapped from '
+            'private samples; no sample data is recorded for them.'),
+        "paths": ('*/mobile/Containers/Shared/AppGroup/*/db_*Modern.sqlite*',
+                  '*/mobile/Containers/Shared/AppGroup/*/zangidb*.sqlite*'),
+        "output_types": "standard",
+        "artifact_icon": "mood-smile",
+    },
 }
 
+import os
+import re
+import sqlite3
 from pathlib import Path
 
 from scripts.ilapfuncs import artifact_processor, \
     convert_unix_ts_to_utc, get_sqlite_db_records, \
     convert_cocoa_core_data_ts_to_utc, check_in_media, \
-    does_table_exist_in_db
+    does_table_exist_in_db, logfunc, open_sqlite_db_readonly
 
 @artifact_processor
 def zangi_messages(context):
@@ -610,3 +654,86 @@ def zangi_accounts(context):
                                 source_db))
 
     return data_headers, data_list, '\n'.join(sorted(source_files))
+
+
+_MODERN = re.compile(r'(?:^|/)db_(?P<account>\d+)Modern\.sqlite$')
+_REACTION_COLUMNS = ('message_reaction_time', 'message_reaction_user_number', 'message_reaction_emoji',
+                     'message_reaction_messageId', 'message_reaction_conversationId',
+                     'message_reaction_is_seen')
+_NAME_QUERY = ('''SELECT zcn.ZFULLNUMBER,
+                     NULLIF(TRIM(COALESCE(zc.ZFIRSTNAME, '') || ' ' || COALESCE(zc.ZLASTNAME, '')), '')
+              FROM ZCONTACTNUMBER zcn
+              JOIN Z_4CONTACTNUMBER lnk ON lnk.Z_5CONTACTNUMBER = zcn.Z_PK
+              JOIN ZCONTACT zc ON zc.Z_PK = lnk.Z_4CONTACT''')
+
+
+def _query(path, query):
+    """Rows of query, or None when the database or the query cannot be read (logged)."""
+    db = open_sqlite_db_readonly(path)
+    if db is None:
+        return None
+    try:
+        return db.execute(query).fetchall()
+    except sqlite3.Error as error:
+        logfunc(f'Zangi: reading {os.path.basename(path)} failed: {error}')
+        return None
+    finally:
+        db.close()
+
+
+def _message_store(modern, account, databases):
+    """The account's message database in the same folder: zangidb_<account>.sqlite, else zangidb.sqlite."""
+    folder = os.path.dirname(modern)
+    for name in (f'zangidb_{account}.sqlite', 'zangidb.sqlite'):
+        candidate = os.path.join(folder, name)
+        if candidate in databases:
+            return candidate
+    return None
+
+
+def _columns(path, table):
+    return {row[1] for row in _query(path, f'PRAGMA table_info({table})') or []}
+
+
+def _messages(store):
+    """Message ID -> (Cocoa time, text, direction) from whichever message table the store holds."""
+    for table in ('ZZMESSAGE', 'ZZANGIMESSAGE'):
+        if {'ZMESSAGEID', 'ZMESSAGETIME', 'ZMESSAGE', 'ZISRECEIVED'} <= _columns(store, table):
+            rows = _query(store, f'SELECT ZMESSAGEID, ZMESSAGETIME, ZMESSAGE, ZISRECEIVED FROM {table}') or []
+            return {str(mid): (time, text, {0: 'Outgoing', 1: 'Incoming'}.get(received, ''))
+                    for mid, time, text, received in rows if mid is not None}
+    return {}
+
+
+@artifact_processor
+def zangi_message_reactions(context):
+    data_headers = (
+        ('Reaction Time', 'datetime'), 'Reactor Name', 'Reactor Number', 'Reaction', 'Message Text',
+        ('Message Time', 'datetime'), 'Message Direction', 'Message ID', 'Conversation ID',
+        'Is Seen (as stored)', 'Message Database', 'Source File')
+    files = [str(path) for path in context.get_files_found()]
+    databases = {path for path in files if path.endswith('.sqlite')}
+    data_list, sources = [], []
+    for modern in sorted(path for path in databases if _MODERN.search(path.replace('\\', '/'))):
+        present = _columns(modern, 'message_reaction')
+        if not present:
+            continue
+        reactions = _query(modern, 'SELECT ' + ', '.join(
+            column if column in present else 'NULL' for column in _REACTION_COLUMNS) + ' FROM message_reaction')
+        if reactions is None:
+            continue
+        sources.append(modern)
+        store = _message_store(modern, _MODERN.search(modern.replace('\\', '/')).group('account'), databases)
+        if store:
+            sources.append(store)
+        messages = _messages(store) if store else {}
+        names = dict(_query(store, _NAME_QUERY) or []) if store else {}
+        for time, number, emoji, message_id, conversation, seen in reactions:
+            message_time, text, direction = messages.get(str(message_id), ('', '', ''))
+            data_list.append((
+                convert_unix_ts_to_utc(time) if time is not None else '', names.get(number) or '',
+                number or '', emoji or '', text or '',
+                convert_cocoa_core_data_ts_to_utc(message_time) if message_time not in (None, '') else '',
+                direction, message_id or '', conversation or '', '' if seen is None else seen,
+                context.get_relative_path(store) if store else '', context.get_relative_path(modern)))
+    return data_headers, data_list, '\n'.join(sources)
