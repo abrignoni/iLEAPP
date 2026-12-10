@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "and the media file.",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-11-28",
+        "last_update_date": "2026-12-10",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": "Rows are limited to ZKIND = 0 where the column exists (labelled '0-Photo-0' in "
@@ -20,7 +20,10 @@ __artifacts_v2__ = {
                  "skipped for each reason is written to the run log, not to the table. Search "
                  "patterns cover files in DCIM and PhotoCloudSharingData whose names end in .HEIC, "
                  ".HEIF, .JPG, .JPEG or .PNG in any ASCII letter case. Original contribution "
-                 "credited to @abrignoni. DB Created is ZDATECREATED and DB Modified is "
+                 "credited to @abrignoni. Bundle Creator reads ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID "
+                 "where present, and ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER where "
+                 "ZCREATORBUNDLEID is absent (coalescing both if both columns exist); on jess_ios15, "
+                 "1 of 12 rows carries a value from ZIMPORTEDBYBUNDLEIDENTIFIER. DB Created is ZDATECREATED and DB Modified is "
                  "ZMODIFICATIONDATE from the asset table, read as seconds from 2001-01-01 and "
                  "shown in UTC. What event sets each value is not established here; ZADDEDDATE is "
                  "not read. File DateTime is EXIF tag 306 from the main image IFD and File DateTimeOriginal "
@@ -371,11 +374,32 @@ def get_asset_table_name(db_path):
     return None
 
 
-def _build_query(asset_table, has_additional, has_exif_cache, has_creator, has_zkind):
+def _creator_bundle_expr(db_path, has_additional):
+    """Return the SQL expression for the asset bundle creator/importer column."""
+    if not has_additional:
+        return "''"
+    has_creator = does_column_exist_in_db(
+        db_path, 'ZADDITIONALASSETATTRIBUTES', 'ZCREATORBUNDLEID')
+    has_imported = does_column_exist_in_db(
+        db_path, 'ZADDITIONALASSETATTRIBUTES', 'ZIMPORTEDBYBUNDLEIDENTIFIER')
+    if has_creator and has_imported:
+        return ("COALESCE(NULLIF(ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID, ''), "
+                "ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER)")
+    if has_creator:
+        return 'ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID'
+    if has_imported:
+        return 'ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER'
+    return "''"
+
+
+def _build_query(asset_table, has_additional, has_exif_cache, creator_expr, has_zkind):
     exif_cache = ('ZADDITIONALASSETATTRIBUTES.ZEXIFTIMESTAMPSTRING'
                   if has_exif_cache else "''")
-    creator = ('ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID'
-               if has_creator else "''")
+    if isinstance(creator_expr, bool):
+        creator = ('ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID'
+                   if creator_expr else "''")
+    else:
+        creator = creator_expr or "''"
     join = (f'LEFT JOIN ZADDITIONALASSETATTRIBUTES ON '
             f'{asset_table}.ZADDITIONALATTRIBUTES = ZADDITIONALASSETATTRIBUTES.Z_PK'
             if has_additional else '')
@@ -442,14 +466,12 @@ def photosDbexif(context):
         has_exif_cache = (has_additional
                           and does_column_exist_in_db(file_found, 'ZADDITIONALASSETATTRIBUTES',
                                                       'ZEXIFTIMESTAMPSTRING'))
-        has_creator = (has_additional
-                       and does_column_exist_in_db(file_found, 'ZADDITIONALASSETATTRIBUTES',
-                                                   'ZCREATORBUNDLEID'))
+        creator_expr = _creator_bundle_expr(file_found, has_additional)
         has_zkind = does_column_exist_in_db(file_found, asset_table, 'ZKIND')
 
         try:
             rows = get_sqlite_db_records(file_found, _build_query(
-                asset_table, has_additional, has_exif_cache, has_creator, has_zkind))
+                asset_table, has_additional, has_exif_cache, creator_expr, has_zkind))
         except sqlite3.Error as ex:
             logfunc(f'Error processing Photos.sqlite Analysis: {ex}')
             continue

@@ -8,7 +8,7 @@ __artifacts_v2__ = {
                        'row is one asset, detected face and album combination, not one asset.',
         "author": "@abrignoni",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-10",
+        "last_update_date": "2026-12-10",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": 'Supported schemas: iOS 12-14 queries; on iOS 14 and later the iOS 14 query is run, '
@@ -28,12 +28,17 @@ __artifacts_v2__ = {
                  '16 images (jess_ios15, abe_ios16, felix23_ios16, magnet_ios16). On those twelve '
                  'images the row count equalled a separate count of asset, face and album combinations '
                  'made directly on the tables. Faces linked only through ZASSETFORTORSO or '
-                 'ZASSETFORTEMPORALDETECTEDFACES are not joined. On all twelve images Creator Bundle '
-                 'ID and Baldness are empty because ZCREATORBUNDLEID and ZBALDTYPE are absent; on the '
-                 'four iOS 18 images Has Adjustments?, Master Fingerprint and Adjusted Fingerprint are '
-                 'also empty because ZHASADJUSTMENTS, ZMASTERFINGERPRINT and ZADJUSTEDFINGERPRINT are '
-                 'absent. Columns added after iOS 14 are not read here (see the Ph* artifact series '
-                 'for current schemas). Reverse-location bplists are written to the report folder. '
+                 'ZASSETFORTEMPORALDETECTEDFACES are not joined. Creator Bundle ID reads '
+                 'ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID where the table has that column, and '
+                 'ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER where ZCREATORBUNDLEID is '
+                 'absent and ZIMPORTEDBYBUNDLEIDENTIFIER is present (coalescing both if both '
+                 'columns exist); on jess_ios15, 1 of 13 rows carries a value from '
+                 'ZIMPORTEDBYBUNDLEIDENTIFIER. On the twelve images listed above Baldness is empty '
+                 'because ZBALDTYPE is absent; on the four iOS 18 images Has Adjustments?, Master '
+                 'Fingerprint and Adjusted Fingerprint are also empty because ZHASADJUSTMENTS, '
+                 'ZMASTERFINGERPRINT and ZADJUSTEDFINGERPRINT are absent. Other columns added after '
+                 'iOS 14 are not read here (see the Ph* artifact series for current schemas). '
+                 'Reverse-location bplists are written to the report folder. '
                  'Saved Asset Type, Visibility State, Age Type Estimate, Gender, Glasses Type, Facial '
                  'Hair Type and Baldness hold the integers stored in ZSAVEDASSETTYPE, '
                  'ZVISIBILITYSTATE, ZAGETYPE, ZGENDERTYPE, ZGLASSESTYPE, ZFACIALHAIRTYPE and '
@@ -778,6 +783,33 @@ def _retarget_face_join(query, source_file):
     return query
 
 
+def _retarget_creator_bundle(query, source_file):
+    """Point ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID at ZIMPORTEDBYBUNDLEIDENTIFIER on iOS 15+.
+
+    Photos.sqlite on iOS 12-14 stores the bundle identifier in
+    ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID; on iOS 15 and later that column
+    is absent and ZIMPORTEDBYBUNDLEIDENTIFIER is present instead. Swap to
+    ZIMPORTEDBYBUNDLEIDENTIFIER when ZCREATORBUNDLEID is absent, or coalesce both
+    if a library has both columns.
+    """
+    try:
+        columns = {record[1] for record in
+                   get_sqlite_db_records(source_file,
+                                         'PRAGMA table_info("ZADDITIONALASSETATTRIBUTES")')}
+    except sqlite3.Error:
+        return query
+    has_creator = 'ZCREATORBUNDLEID' in columns
+    has_imported = 'ZIMPORTEDBYBUNDLEIDENTIFIER' in columns
+    if not has_creator and has_imported:
+        replacement = 'ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER'
+    elif has_creator and has_imported:
+        replacement = ("COALESCE(NULLIF(ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID, ''), "
+                       "ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER)")
+    else:
+        return query
+    return re.sub(r'ZADDITIONALASSETATTRIBUTES\.ZCREATORBUNDLEID\b', replacement, query)
+
+
 
 def _postal(blob, report_folder, counter):
     """Write a reverse-location bplist and return (formatted, subadmin, sublocality)."""
@@ -840,6 +872,7 @@ def photosMetadata(context):
 
     query = _retarget_album_join(query, source_file)
     query = _retarget_face_join(query, source_file)
+    query = _retarget_creator_bundle(query, source_file)
     query = null_absent_columns(source_file, query)
 
     try:
