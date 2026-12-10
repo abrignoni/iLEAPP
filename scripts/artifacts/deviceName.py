@@ -4,12 +4,13 @@ __artifacts_v2__ = {
         "description": "The device name and the keys and values of root/Library/Lockdown/data_ark.plist",
         "author": "@AlexisBrignoni, @G33KF, Claude",
         "creation_date": "2023-10-02",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-10",
         "version": "1.1",
         "date": "2024-10-29",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Answers which computer the device was last backed up to, its time zone and language, "
+        "notes": "Reports the name and type of the backup computer that Lockdown recorded (a completed "
+                 "backup to it is not verified), the device's time zone and language, "
                  "its iOS version (-DarkProductVersion, equal to the image's on the three checked), what it "
                  "syncs, which restrictions and setup steps are set, whether it was connected to "
                  "iTunes and whether Wi-Fi connections or debugging are enabled. -DeviceName goes to the device "
@@ -51,7 +52,7 @@ def _text(value):
 
 @artifact_processor
 def deviceName(context):
-    data_headers = ('Key', 'Value')
+    data_headers = ('Plist Key', 'Recorded Value')
     data_list, sources = [], []
     for found in sorted(str(path) for path in context.get_files_found()):
         content = get_plist_file_content(found)

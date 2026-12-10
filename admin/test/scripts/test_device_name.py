@@ -50,7 +50,7 @@ class DeviceNameTests(unittest.TestCase):
             'com.apple.x-Accounts': {'b': [1, 2], 'a': True}})
         with mock.patch.object(module, 'device_info') as info:
             headers, rows, source = self._run([ark])
-        self.assertEqual(headers, ('Key', 'Value'))
+        self.assertEqual(headers, ('Plist Key', 'Recorded Value'))
         self.assertEqual(rows, [
             ('-DeviceName', 'Test Phone'),
             ('com.apple.mobile.data_sync-TimeIntervalSince1970', '1700000000'),
