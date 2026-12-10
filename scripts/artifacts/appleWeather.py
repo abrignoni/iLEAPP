@@ -118,13 +118,16 @@ __artifacts_v2__ = {
                        "the modified and expires times. The description rests on the table names only.",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-10",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "No Apple documentation of the Weather app's stores was found, so the table and "
                  "column names are the only labels used here. One row per row of locationInfo and "
                  "of currentWeather, named in Table. Modified and Expires are modified and expires "
-                 "read as seconds since 1970 UTC; no source for the epoch was found, and a missing "
+                 "read as seconds since 1970 UTC; no source for the epoch was found. Read that way, on "
+                 "iphone11_ios17 each of the 8 rows has its modified time before its expires time, "
+                 "the modified times fall within three days of each other, and the currentWeather "
+                 "row expires 5 minutes after it was modified. A missing "
                  "or non-positive time shows as blank. ID is the id column as stored. Latitude and "
                  "Longitude are the first two comma-separated numbers of the id; reading them as a "
                  "coordinate pair rests on a data pattern, not on a source, and an id that does not "
