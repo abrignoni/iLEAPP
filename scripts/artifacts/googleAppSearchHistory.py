@@ -26,11 +26,12 @@ __artifacts_v2__ = {
         "description": "Web pages recorded by the Google app for iOS in its local browse history",
         "author": "@G33KF, Claude",
         "creation_date": "2026-10-09",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-10",
         "requirements": "none",
         "category": "Browsers",
         "notes": "Read from the browse_history_v2 table of Library/GoogleMobile/searchhistory.db. "
-                 "URL is rebuilt from the scheme, host, port, path and query columns. Created and "
+                 "URL is rebuilt from the scheme, host, port, path and query columns, and is blank "
+                 "when the scheme or the host is not stored. Created and "
                  "Last Accessed are the created and accessed columns read as Unix seconds in UTC; "
                  "Hit Count and Account are the hitcount and user columns as stored. Every matched "
                  "database is read and Source File names it. The columns were seen on a private "
@@ -84,6 +85,6 @@ def googleAppBrowseHistory(context):
             if isinstance(port, str) and port.isascii() and port.isdigit() and len(port.lstrip('0')) <= 5:
                 port = int(port)
             port_text = f':{port}' if isinstance(port, int) and port > 0 else ''
-            url = f"{scheme}://{host}{port_text}{path or ''}{f'?{query}' if query else ''}"
+            url = f"{scheme}://{host}{port_text}{path or ''}{f'?{query}' if query else ''}" if scheme and host else ''
             data_list.append((_ts(created), _ts(accessed), url, title or '', hits, user, relative))
     return data_headers, data_list, '\n'.join(sources)

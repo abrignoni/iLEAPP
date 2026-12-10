@@ -75,12 +75,14 @@ class GoogleAppSearchHistoryTests(unittest.TestCase):
             (1_700_000_200, 1_700_000_200, 'https', 'example.com', '8443', '/', None, None, 1, 'u1'),
             (1_700_000_300, 1_700_000_300, 'https', 'example.com', '\u00b2', '/b', None, None, 1, 'u1'),
             (1_700_000_400, 1_700_000_400, 'https', 'example.com', '0000443', '/c', None, None, 1, 'u1'),
-            (1_700_000_500, 1_700_000_500, 'https', 'example.com', '123456', '/d', None, None, 1, 'u1')])
+            (1_700_000_500, 1_700_000_500, 'https', 'example.com', '123456', '/d', None, None, 1, 'u1'),
+            (1_700_000_600, 1_700_000_600, 'https', None, None, '/e', None, 'No host', 1, 'u1')])
         _, rows, _ = module.googleAppBrowseHistory.__wrapped__(self._context([path]))
         self.assertEqual([(row[2], row[3], row[4]) for row in rows],
                          [('https://example.org:8443/a?q=1', 'Title', 3), ('http://example.net/', '', 1),
                           ('https://example.com:8443/', '', 1), ('https://example.com/b', '', 1),
-                          ('https://example.com:443/c', '', 1), ('https://example.com/d', '', 1)])
+                          ('https://example.com:443/c', '', 1), ('https://example.com/d', '', 1),
+                          ('', 'No host', 1)])
 
     def test_a_database_without_the_tables(self):
         path = self._db('CCCC', tables=False)
