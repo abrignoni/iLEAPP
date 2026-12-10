@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "notification records stored for them and their creation times",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-10",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "One row per item of the items table of Library/CoreFollowUp/items.db and notification joined "
@@ -50,8 +50,8 @@ def _unix(value):
 
 @artifact_processor
 def coreFollowUps(context):
-    data_headers = (('Notification Created', 'datetime'), ('Relevant', 'datetime'), 'Item ID', 'Client', 'Group',
-                    'Category', 'Target App', 'Title', 'Body', 'Source File')
+    data_headers = (('Notification Created', 'datetime'), ('Relevant', 'datetime'), 'Item ID', 'Client',
+                    'Group Identifier', 'Category', 'Target App', 'Title', 'Body', 'Source File')
     data_list, sources = [], []
     for found in sorted(sqlite_databases(context.get_files_found())):
         if os.path.basename(found) != 'items.db':
