@@ -240,7 +240,7 @@ def webkit_cache_records(context):
                 # Read trailing data
                 if headers_read:
                     remaining_bytes = file_data['Meta Size'] + start_of_meta_pos - f.tell() - 20
-                    if f.tell() + remaining_bytes > os.fstat(f.fileno()).st_size:
+                    if start_of_meta_pos + file_data['Meta Size'] > os.fstat(f.fileno()).st_size:  # the declared metadata end
                         raise ValueError('the metadata size points past the end of the file')
                     other_trailing_data = f.read(remaining_bytes)
                 else:

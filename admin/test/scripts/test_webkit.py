@@ -21,7 +21,7 @@ def _string(value):
     return struct.pack('<I', len(data)) + b'\x01' + data
 
 
-def _record(salt, meta_size=None, body_size=None, meta_short=None):
+def _record(salt, meta_size=None, body_size=None, meta_short=None, meta_over=None):
     body = b'body'
     response = b'\0' + _string('https://example.invalid/a.txt') + _string('text/plain')
     response += struct.pack('<q', len(body)) + _string(None) + _string('') + _string('HTTP/1.1')
@@ -32,6 +32,8 @@ def _record(salt, meta_size=None, body_size=None, meta_short=None):
     record += hashlib.sha1(salt + response).digest()
     if meta_short is not None:
         meta_size = len(response) - meta_short
+    if meta_over is not None:  # the declared metadata end this many bytes past the end of the file
+        meta_size = len(response) + len(body) + meta_over
     record += struct.pack('<Q', len(response) if meta_size is None else meta_size)
     record += hashlib.sha1(salt + body).digest()
     record += struct.pack('<Q', len(body) if body_size is None else body_size)
@@ -113,6 +115,10 @@ class WebKitCacheRecordsTest(unittest.TestCase):
         row = self.research_row(self.cache('Data/Application/ONE', _record(b'12345678', meta_size=1000)))
         self.assertEqual(row['URI'], 'https://example.invalid/a.txt')
         self.assertEqual(row['Content Type'], 'text/plain')
+        self.assertEqual((row['Response Code'], row['Other Trailing Data'], row['Trailing Size']), ('', '', ''))
+
+    def test_a_metadata_end_a_few_bytes_past_the_end_of_the_file_leaves_the_trailing_fields_blank(self):
+        row = self.research_row(self.cache('Data/Application/ONE', _record(b'12345678', meta_over=10)))
         self.assertEqual((row['Response Code'], row['Other Trailing Data'], row['Trailing Size']), ('', '', ''))
 
     def test_author_keeps_the_original_credit(self):
