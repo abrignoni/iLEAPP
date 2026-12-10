@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "stored placeRequest payloads.",
         "author": '@AlexisBrignoni, @nwish, Codex, Claude, @G33KF',
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-12-03",
+        "last_update_date": "2026-12-10",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "Journey/Map Item addresses are decoded from protobuf BLOBs. Query courtesy of "
@@ -46,13 +46,14 @@ __artifacts_v2__ = {
                  "ZHISTORYITEM table has the same columns as the main store and held no rows. "
                  "Journey Waypoints is the number of waypoints the route request (ZROUTEREQUESTSTORAGE) "
                  "holds, the repeated field 1 of the request, in stored order; it is empty when the row has no "
-                 "request or its bytes are not a protobuf message, and such rows are counted in the log. "
+                 "request or its bytes are not a protobuf message; the log counts the requests whose bytes are not. "
                  "Journey From is the position the first waypoint stores in its field 3 (1 = latitude, "
                  "2 = longitude, doubles, as stored and not range-checked) and Journey To the last "
                  "waypoint's, filled only when the request holds two waypoints or more; a waypoint storing no "
                  "position there leaves its columns empty, and waypoints between the first and the last get no "
                  "columns. Journey Destination "
-                 "Address is read from the second waypoint, as before. The layout is not published by Apple "
+                 "Address is read from the last waypoint, the one of Journey To (before, from the second; on "
+                 "the tested requests, all of 2 waypoints, the two are the same). The layout is not published by Apple "
                  "and was read from the data: on iphone11_ios17, 26 of the 48 rows held a route request, each "
                  "with 2 waypoints, every waypoint stored a position at field 3, and the 8 waypoints that also "
                  "stored one at field 9.1 held the same position there; the journey columns were not checked on "
@@ -221,13 +222,14 @@ def get_recursively(search_dict, field):
 
 
 def _journey_addresses(message, w, agg1):
-    """Pull the destination address(es) for a 'create' journey leg out of the decoded protobuf."""
-    msg2 = message['1'][1]['1'].get('2')
+    """Pull the destination address(es) for a 'create' journey leg out of the decoded protobuf: the last
+    waypoint's, the one Journey To gives the position of."""
+    msg2 = message['1'][-1]['1'].get('2')
     if msg2 is not None:
         if isinstance(msg2, bytes):
             return agg1 + ' ' + msg2.decode('latin-1')
         directa = ''
-        for address in message['1'][1]['1']['2']['6']:
+        for address in message['1'][-1]['1']['2']['6']:
             directa += ' ' + address.decode('latin-1')
     else:
         directa = ''
