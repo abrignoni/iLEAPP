@@ -81,6 +81,35 @@ class WalkingBoutsTest(unittest.TestCase):
         self.assertEqual(rows[0][7:10], (2, 6, 3))
         self.assertEqual(rows[1][3:7], (1.3, 0.7, 25.0, 5.0), 'non-zero values stay with any status')
 
+    def make_wal_only(self, rows):
+        """Rows committed to the -wal and never checkpointed, as on 7 public images."""
+        work = self.root / 'work'
+        work.mkdir()
+        con = sqlite3.connect(work / 'cold_encryptedB.db')
+        con.execute('PRAGMA journal_mode=WAL')
+        con.execute('PRAGMA wal_autocheckpoint=0')
+        con.execute(SCHEMA)
+        con.executemany(f'INSERT INTO MobilityBoutMetricsHistory ({COLUMNS}) '
+                        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', rows)
+        con.commit()
+        folder = self.root / 'private/var/mobile/Library/locationd/ColdStorage'
+        folder.mkdir(parents=True)
+        for suffix in ('', '-wal', '-shm'):
+            shutil.copyfile(work / f'cold_encryptedB.db{suffix}', folder / f'cold_encryptedB.db{suffix}')
+        con.close()
+        return [str(folder / f'cold_encryptedB.db{suffix}') for suffix in ('', '-wal', '-shm')]
+
+    def test_rows_only_in_the_wal_are_read(self):
+        files = self.make_wal_only([(700000000.0, 700000030.0, 40, 1.1, 0, 0.55, 0, 30.0, 0, 12.0, 0, 0, 1)])
+        main = sqlite3.connect(f'file:{files[0]}?immutable=1', uri=True)
+        tables = main.execute("SELECT count(*) FROM sqlite_master WHERE name = 'MobilityBoutMetricsHistory'").fetchone()[0]
+        main.close()
+        self.assertEqual(tables, 0, 'the main file alone holds no bout table')
+        _, rows, source = self.run_artifact(files)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][2], 40)
+        self.assertEqual(source, files[0])
+
     def test_missing_table_gives_no_rows(self):
         files = self.make([], schema='CREATE TABLE TableInfo (TableName TEXT PRIMARY KEY)')
         _, rows, source = self.run_artifact(files)
