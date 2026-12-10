@@ -90,8 +90,9 @@ class CalendarAllTests(unittest.TestCase):
         headers, rows, source, logged = self._run('calendarEvents', path)
         self.assertEqual(len(headers), 17)
         self.assertEqual(source, path)
-        self.assertEqual([row[5] for row in rows], ['Meeting', 'Person A'])
-        meeting = rows[0]
+        by_summary = {row[5]: row for row in rows}  # the events query has no ORDER BY
+        self.assertEqual(sorted(by_summary), ['Meeting', 'Person A'])
+        meeting = by_summary['Meeting']
         self.assertEqual(meeting[0], EPOCH_2001)
         self.assertEqual(meeting[6], 'Office')
         self.assertIsNone(meeting[7])                 # Location Address absent
