@@ -55,6 +55,7 @@ sudo ln -s /Applications/iLEAPP.app/Contents/MacOS/ileapp /usr/local/bin/ileapp
 | `gz` | GZIP-compressed archive |
 | `itunes` | iTunes/Finder backup folder with hashed paths and names |
 | `file` | Single file input |
+| `raw` | Disk image, acquisition, or virtual machine disk read without mounting; see `--help` for supported formats |
 
 Encrypted iTunes/Finder backups (`-t itunes`) are supported. The GUI will prompt for a password before processing when encryption is detected. On the CLI, pass the password with `--itunes_password` (see [Optional parsing options](#optional-parsing-options) below).
 
@@ -70,7 +71,7 @@ These three arguments are required for a normal parse run:
 
 | Argument | Long form | Description |
 | -------- | --------- | ----------- |
-| `-t` | | Input type: `fs`, `tar`, `zip`, `gz`, `itunes`, or `file` |
+| `-t` | | Input type: `fs`, `tar`, `zip`, `gz`, `itunes`, `file`, or `raw` |
 | `-i` | `--input_path` | Path to the input file or folder |
 | `-o` | `--output_path` | Path to the output folder (**must already exist**) |
 
@@ -90,7 +91,7 @@ ileapp -t zip -i /path/to/extraction.zip -o /path/to/output/
 | `--custom_output_folder` | | Custom name for the report output subfolder |
 | `--custom_artifacts_path` | | Extra folder to load artifact modules from (e.g. `scripts/alternate_artifacts`) |
 | `--html_row_limit` | | Rows above which an artifact's table is left off its HTML page, which then points at the LAVA database and the TSV export instead. Default 50000; `0` writes every table. The GUI uses the default |
-| `--itunes_password` | | | Password for an encrypted iTunes/Finder backup (`-t 12345`) |
+| `--itunes_password` | | | Password for an encrypted iTunes/Finder backup (`--itunes_password 12345`) |
 
 ### Standalone utility modes
 
