@@ -295,6 +295,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | health |
 | intelligencePlatformBehaviors |
 | intelligencePlatformGraph |
+| kakaoTalk |
 | keyboard |
 | keychain |
 | kikGroupadmins |
