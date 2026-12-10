@@ -26,7 +26,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 99 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
 | 98 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
 | 91 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
-| 86 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
+| 87 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
 | 82 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
 | 82 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 77 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
@@ -525,5 +525,6 @@ artifact modules importing any one name from it, or the module itself.
 | 1 | `scripts.artifacts.snapchat` | artifact module |
 | 1 | `scripts.artifacts.tikTok` | artifact module |
 | 1 | `scripts.artifacts.whatsAppLID` | artifact module |
+| 1 | `scripts.blackboxprotobuf.lib.types.varint` | vendored or generated |
 | 1 | `scripts.ccl.ccl_bplist` | vendored or generated |
 | 1 | `scripts.vendor.c2pareader` | vendored or generated |
