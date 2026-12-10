@@ -44,7 +44,8 @@ class ZangiReactionsLocalTest(LocalCorpusTestCase):
             self.skipTest('no Zangi Modern store in the local image')
         folder = modern.rsplit('/', 1)[0] + '/'
         wanted = [m for m in members if m.startswith(folder) and '/' not in m[len(folder):]
-                  and (m == modern or re.match(r'zangidb[^/]*\.sqlite(-wal|-shm)?$', m[len(folder):]))]
+                  and (m in (modern, modern + '-wal', modern + '-shm')
+                       or re.match(r'zangidb[^/]*\.sqlite(-wal|-shm)?$', m[len(folder):]))]
         out = Path(self.temp_dir.name) / 'group'
         out.mkdir()
         paths = []
@@ -65,8 +66,8 @@ class ZangiReactionsLocalTest(LocalCorpusTestCase):
             self.assert_plausible_timestamp(row[0])
             self.assert_plausible_timestamp(row[5])
             if row[5]:
-                self.assertGreaterEqual(row[0], row[5], 'a reaction is not earlier than its message')
-            self.assertIn(row[6], ('Incoming', 'Outgoing', ''))
+                self.assertTrue(row[0] >= row[5], 'a reaction is not earlier than its message')
+            self.assertTrue(row[6] in ('Incoming', 'Outgoing', ''), 'unexpected Message Direction')
 
 
 if __name__ == '__main__':
