@@ -47,11 +47,11 @@ class NotificationReceivedTest(unittest.TestCase):
         path.write_bytes(plistlib.dumps({'MCMMetadataIdentifier': identifier}))
         return str(path)
 
-    def talk_store(self):
-        return self.db(APP + 'Talk.sqlite',
+    def talk_store(self, app=APP, name='Room'):
+        return self.db(app + 'Talk.sqlite',
                        [('CREATE TABLE ZCHAT (ZID INTEGER, ZROOMNAME TEXT, ZTYPE INTEGER)', ()),
                         ('CREATE TABLE ZUSER (ZID INTEGER, ZNAME TEXT, ZNICKNAME TEXT)', ()),
-                        ('INSERT INTO ZCHAT VALUES (10, ?, 0)', ('Room',))])
+                        ('INSERT INTO ZCHAT VALUES (10, ?, 0)', (name,))])
 
     @staticmethod
     def run_artifact(files):
@@ -64,7 +64,7 @@ class NotificationReceivedTest(unittest.TestCase):
         headers, rows, source = self.run_artifact(files)
         self.assertEqual(len(headers), len(rows[0]))
         self.assertEqual([r[0].timestamp() for r in rows], [1700000000.5, 1700000100.0])
-        self.assertEqual(rows[1][1:], ('Room', '10', '500', 1, 1, 'Live', '', ''))
+        self.assertEqual(rows[1][1:], ('Room', '10', '500', 1, 1, 'Live', '', '', files[0]))
         self.assertEqual(rows[0][1], '', 'no chat row for chat 11')
         self.assertEqual(source, files[0])
 
@@ -88,6 +88,8 @@ class NotificationReceivedTest(unittest.TestCase):
         _, rows, _ = self.run_artifact([str(target), str(target) + '-wal', str(target) + '-shm',
                                         self.metadata('group.com.iwilab.KakaoTalk')])
         self.assertEqual([(r[3], r[6], r[7]) for r in rows], [('500', 'Live', ''), ('501', 'Recovered', 'WAL diff')])
+        self.assertTrue(rows[1][8].startswith(str(target)), 'Recovery Location names the store')
+        self.assertEqual(rows[1][9], str(target))
 
     def test_container_identity(self):
         other = 'private/var/mobile/Containers/Shared/AppGroup/CCCC'
@@ -105,6 +107,14 @@ class NotificationReceivedTest(unittest.TestCase):
         files = [self.nse(rows=((1, 10, 500, 1, 1e300), (1, 10, 501, 1, None))), str(damaged)]
         _, rows, _ = self.run_artifact(files)
         self.assertEqual(sorted((r[0], r[3]) for r in rows), [('', '500'), ('', '501')])
+
+    def test_a_chat_named_differently_by_two_talk_copies_is_left_unnamed(self):
+        other = 'private/var/mobile/Containers/Data/Application/{}/Library/PrivateDocuments/'
+        base = [self.nse(), self.metadata('group.com.iwilab.KakaoTalk'), self.talk_store()]
+        _, rows, _ = self.run_artifact(base + [self.talk_store(app=other.format('EEEE'), name='Room')])
+        self.assertEqual(rows[0][1], 'Room', 'two copies that agree keep the name')
+        _, rows, _ = self.run_artifact(base + [self.talk_store(app=other.format('FFFF'), name='Other room')])
+        self.assertEqual(rows[0][1], '')
 
     def test_a_failed_read_with_the_log_labels_nothing_recovered(self):
         files = [self.nse(), self.metadata('group.com.iwilab.KakaoTalk')]

@@ -202,16 +202,18 @@ __artifacts_v2__ = {
             'removed a row that the main file still held. Rows are read twice, with the log applied (Record '
             'Origin Live) and from the main file alone; a row whose id is in the main file but not in the '
             'read with the log applied is reported with Record Origin Recovered, Recovery Method WAL diff and '
-            'Recovery Location naming the main file. Recovery Method and Recovery Location held no value on '
-            'every Live row, and on extractions with only Live rows they held no value on every row. Receiver '
-            'ID held one value on every row of each extraction tested. Rows are removed from this table: on '
-            'every extraction tested sqlite_sequence showed more ids issued than rows held, so the table is '
-            'not a complete list of what was ever recorded. Received Time is receivedAt, read as Unix '
-            'seconds. Read that way, no value on the extractions tested was later than the last write to the '
-            "store's files; read as Cocoa seconds, every value would be decades later. Message Type is "
+            'Recovery Location naming the store and its main file. Recovery Method and Recovery Location held '
+            'no value on every Live row, and on extractions with only Live rows they held no value on every '
+            'row. Receiver ID held one value on every row of each extraction tested. Rows are removed from '
+            'this table: on every extraction tested sqlite_sequence showed more ids issued than rows held, so '
+            'the table is not a complete list of what was ever recorded. Received Time is receivedAt, read as '
+            'Unix seconds. Read that way, no value on the extractions tested was later than the last write to '
+            "the store's files; read as Cocoa seconds, every value would be decades later. Message Type is "
             'reported as stored, as in the Messages artifact. Receiver ID is receiverID as stored. Chat Name '
             'is ZROOMNAME from ZCHAT in Talk.sqlite, matched by chat id, and is blank where the room has no '
-            'name or no chat row matches. Log ID is logID as stored. Within each extraction tested no logID '
+            'name, no chat row matches, or two Talk.sqlite copies in the extraction name the chat '
+            'differently. Source File is the store the row was read from; it held one value on every row of '
+            'each extraction tested. Log ID is logID as stored. Within each extraction tested no logID '
             "equalled a serverLogId in that extraction's Message.sqlite: each Live row's logID was higher "
             'than the highest serverLogId stored for its chat, and the chat of a Recovered row had no '
             "messages stored. The client's code was not read, so the two are not treated as the same "
@@ -236,14 +238,16 @@ import hashlib
 import os
 import plistlib
 import re
+import shutil
 import sqlite3
+import tempfile
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from xml.parsers.expat import ExpatError
 
 from Crypto.Cipher import AES
 
 from scripts.ilapfuncs import (artifact_processor, check_in_media, get_sqlite_db_path, get_sqlite_db_records,
+                               open_sqlite_db_readonly,
                                convert_unix_ts_to_utc, convert_cocoa_core_data_ts_to_utc, logfunc)
 
 # Message.sqlite and Talk.sqlite are generic names. A store is this client's only when it
@@ -686,22 +690,33 @@ def _nse_stores(files):
 _NSE_QUERY = 'SELECT id, receivedAt, chatID, logID, messageType, receiverID FROM NSEReceivedMessage'
 
 
-def _main_file_rows(path):
-    """NSEReceivedMessage rows from the database file alone, without its write ahead log."""
+def _query_rows(path):
+    """NSEReceivedMessage rows through the read-only helper, or None if the read fails."""
+    db = open_sqlite_db_readonly(path)
+    if db is None:
+        return None
     try:
-        with sqlite3.connect(Path(path).as_uri() + '?immutable=1', uri=True) as con:
-            return con.execute(_NSE_QUERY).fetchall()
+        return db.execute(_NSE_QUERY).fetchall()
     except sqlite3.Error:
-        return []
+        return None
+    finally:
+        db.close()
+
+
+def _main_file_rows(path):
+    """NSEReceivedMessage rows from the database file alone, read from a copy without its log."""
+    with tempfile.TemporaryDirectory() as folder:
+        copy = os.path.join(folder, 'NSEShared.sqlite')
+        try:
+            shutil.copyfile(path, copy)
+        except OSError:
+            return []
+        return _query_rows(copy) or []
 
 
 def _live_rows(path):
     """NSEReceivedMessage rows with the write ahead log applied, or None if that read fails."""
-    try:
-        with sqlite3.connect(Path(get_sqlite_db_path(path)).as_uri() + '?mode=ro', uri=True) as con:
-            return con.execute(_NSE_QUERY).fetchall()
-    except sqlite3.Error:
-        return None
+    return _query_rows(path)
 
 
 @artifact_processor
@@ -716,15 +731,19 @@ def kakaoTalkNotificationReceived(context):
         'Record Origin',
         'Recovery Method',
         'Recovery Location',
+        'Source File',
     )
     files = [str(path) for path in context.get_files_found()]
     chat_names = {}
     for _, entry in sorted(_stores(context).items()):
         for chat_id, (name, _) in _chats_by_id(entry.get('talk')).items():
-            chat_names.setdefault(chat_id, name)
+            chat_names.setdefault(chat_id, set()).add(name)
+    # A chat id named differently by two Talk.sqlite copies is left unnamed rather than guessed.
+    chat_names = {chat_id: next(iter(names)) for chat_id, names in chat_names.items() if len(names) == 1}
 
     data_list, source_paths = [], []
     for path in sorted(_nse_stores(files)):
+        relative = context.get_relative_path(path)
         live = _live_rows(path)
         if live is None:
             logfunc(f'KakaoTalk: could not read {context.get_relative_path(path)} with its write ahead log')
@@ -735,13 +754,13 @@ def kakaoTalkNotificationReceived(context):
             continue
         source_paths.append(path)
         rows = [(row, ('Live', '', '')) for row in live]
-        rows += [(row, ('Recovered', 'WAL diff', 'NSEShared.sqlite (main file, without the write ahead log)'))
+        rows += [(row, ('Recovered', 'WAL diff', f'{relative} (main file, without the write ahead log)'))
                  for row in recovered]
         for (_, received, chat_id, log_id, message_type, receiver), origin in rows:
             chat = '' if chat_id is None else str(chat_id)
             data_list.append((_unix_seconds(received), chat_names.get(chat, ''), chat,
                               '' if log_id is None else str(log_id),
                               '' if message_type is None else message_type,
-                              '' if receiver is None else receiver) + origin)
+                              '' if receiver is None else receiver) + origin + (relative,))
     data_list.sort(key=lambda r: (r[0] == '', r[0].timestamp() if r[0] != '' else 0))
     return data_headers, data_list, '\n'.join(source_paths)
