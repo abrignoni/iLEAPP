@@ -255,6 +255,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | DataUsage |
 | KeepSafe |
 | ZangiChats |
+| ZangiMessenger |
 | amazonShopping |
 | appleWalletPasses |
 | appleWatchMailRegistry |
