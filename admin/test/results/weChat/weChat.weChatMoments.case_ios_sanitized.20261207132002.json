@@ -1,0 +1,74 @@
+{
+  "metadata": {
+    "module_name": "weChat",
+    "artifact_name": "WeChat - Moments",
+    "function_name": "weChatMoments",
+    "case_number": "case_ios_sanitized",
+    "number_of_columns": 14,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 193,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/weChat/testdata.weChat.weChatMoments.case_ios_sanitized.zip",
+    "start_time": "2026-12-07T13:20:02.661085+00:00",
+    "end_time": "2026-12-07T13:20:02.688187+00:00",
+    "run_time_seconds": 0.0025975704193115234,
+    "last_commit": {
+      "hash": "2c3845a3a0b530f9d8674749d563dc88a4c197da",
+      "author_name": "G33KF",
+      "author_email": "341487644+G33KF@users.noreply.github.com",
+      "date": "2026-12-04T09:36:19+01:00",
+      "message": "WeChat: zstd bodies, search index text, attachment files and Moments"
+    }
+  },
+  "headers": [
+    "Created",
+    "Author",
+    "Author Name",
+    "Text",
+    "Content Type (as stored)",
+    "Title",
+    "Description",
+    "Link",
+    "Media Count",
+    "Media URLs",
+    "Latitude",
+    "Longitude",
+    "Place (as stored)",
+    "Post ID"
+  ],
+  "data": [
+    [
+      1704852455,
+      "wxid_example116",
+      "Invented text 13",
+      "Invented text 15",
+      1,
+      "",
+      "",
+      "",
+      1,
+      "https://example.invalid/invented/5",
+      "",
+      "",
+      "",
+      "11111111119000039595"
+    ],
+    [
+      1704855517,
+      "wxid_example117",
+      "Invented text 16",
+      "Invented text 21",
+      28,
+      "",
+      "",
+      "",
+      0,
+      "",
+      "",
+      "",
+      "",
+      "11111111119000055433"
+    ]
+  ]
+}
