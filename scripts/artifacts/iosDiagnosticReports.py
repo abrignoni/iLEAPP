@@ -17,8 +17,7 @@ __artifacts_v2__ = {
                  "https://developer.apple.com/documentation/xcode/interpreting-the-json-format-of-a-crash-report, "
                  "which documents the metadata keys name, bug_type, bundleID, build_version, "
                  "incident_id, platform and timestamp, names 309 as the crash report type and 288 "
-                 "as a stackshot, and says other types exist. Report Kind is the file name before "
-                 "its date, as stored; the other bug types are reported as stored and are not "
+                 "as a stackshot, and says other types exist. Report Kind is the file name before its date (written -YYYY-MM-DD-HHMMSS or -YYYY-MM-DD-HH-MM-SS); a file with no metadata line keeps its whole name less .ips; the other bug types are reported as stored and are not "
                  "interpreted here. Report Time is the metadata timestamp, which carries a UTC "
                  "offset, rendered in UTC; OS Version is the metadata os_version. Process or App is "
                  "the metadata name or app_name, and App Version and "
@@ -26,12 +25,8 @@ __artifacts_v2__ = {
                  "reports whose metadata names an app or process. Where the metadata carries no "
                  "bundleID, Bundle ID is filled from the body for two bug types: for 225 it lists "
                  "every distinct bundleId in the body, joined with commas; for 229 it is "
-                 "settinglog.setting.bundleId where the body has it, and blank otherwise. First "
-                 "Party is the metadata is_first_party value as stored; Apple's page does not list "
-                 "that key. Retired is True when the file sat in the Retired subfolder. The "
-                 "crash, app-usage, resource, jetsam and stackshot kinds are decoded in the "
-                 "sibling artifacts; this index lists every report so a kind with no decoder is "
-                 "still visible with its time. A file that opens without a metadata line is still "
+                 "settinglog.setting.bundleId where the body has it, and blank otherwise. First Party is the metadata is_first_party value: stored as 0 or 1 on some reports and as a JSON boolean, shown true or false, on others; Apple's page does not list "
+                 "that key. Retired is True when the file sat in the Retired subfolder. The crash (bug types 309 and 109), app-usage, resource, jetsam and stackshot kinds are decoded in the sibling artifacts. This index lists every report, so a kind with no decoder is still visible, with its time where the metadata carries one (three OTAUpdate reports on the tested images carry none). The 19 ExcUserFault reports of bug type 308 on the tested images are listed here only. A file that opens without a metadata line is still "
                  "listed, with its name, size and location only: on three tested images that was "
                  "one rtcreportingd_<date>_messageLog.ips each, a text log of JSON event blocks "
                  "rather than a report. On the tested images the kinds included JetsamEvent, "
@@ -89,7 +84,7 @@ __artifacts_v2__ = {
                  "type with its signal, Termination Reason is the termination namespace and code, "
                  "the code shown in hexadecimal as Apple documents, followed by the indicator "
                  "where present, Hardware Model is modelCode and Time Awake Since Boot (s) is "
-                 "uptime, blank for the text form, which has no such line. Exception Note renders "
+                 "uptime, blank for the text form, which had no such line on the 75 tested reports. Exception Note renders "
                  "isCorpse, isNonFatal and isSimulated with the wording Apple gives for the "
                  "translated report: EXC_CORPSE_NOTIFY, NON-FATAL CONDITION (this isn't a crash) "
                  "and SIMULATED (this isn't a crash). Device Locked and Unlocked Since Boot are "
@@ -103,8 +98,7 @@ __artifacts_v2__ = {
                  "Type, Exception Note, Termination Reason, Termination Description, Hardware "
                  "Model and OS Version, read as stored. Both forms name the process the report "
                  "applies to; a report whose Exception Note says SIMULATED or NON-FATAL is one "
-                 "Apple says is not a crash, and the ExcUserFault_<process> reports on the tested "
-                 "images are of that kind. Times carry a UTC offset in both forms and are "
+                 "Apple says is not a crash, and the six ExcUserFault_<process> reports of bug type 309 or 109 on the tested images are of that kind. Nineteen more ExcUserFault reports there are bug type 308 and are not read by this artifact. Times carry a UTC offset in both forms and are "
                  "rendered in UTC. A crash report records that the process was running at Crash "
                  "Time and had been launched at Launch Time; it does not by itself show who was "
                  "using the device.",
@@ -153,25 +147,14 @@ __artifacts_v2__ = {
                  "with bundleId, eventType, count, rangeStartTime and rangeEndTime in Unix "
                  "seconds and eventTime in Unix milliseconds; foregroundDuration, "
                  "shortAppVersion and storefront are present on some entries only, "
-                 "foregroundDuration only on launches entries, and cohort on none of the "
-                 "tested entries. Event Time fell after Range End, by about a second or less, "
-                 "and within a second of the report's metadata timestamp on the tested entries, "
-                 "so it reads as when the entry was written, not when the app event happened. "
+                 "foregroundDuration only on launches entries, and cohort on 133 of the 1,735 tested entries, all on one image. Event Time fell after Range End on every tested entry, by 3.6 seconds at most (one second or less on 1,370 of 1,735), and within two seconds of the report's metadata timestamp (within one second on 1,734 of 1,735). The meaning of eventTime is not documented; on the tested entries it tracks the report's own time, so it is not shown to be the time of the app event. "
                  "The keys installType, isSystemApp, timezoneOffset, itemId, externalVersionId, "
-                 "bundleVersion, appVersion, osVersion, baseVersion, eventVersion, topic and the "
-                 "client identifiers are not read. No Apple documentation of this report was found, so the "
-                 "columns "
-                 "carry the entry's own key names and values as stored: Count is the entry's "
-                 "count value, and Foreground Duration is the "
-                 "foregroundDuration number with no unit stated. Reporting App is the entry's app "
-                 "value, which on every tested entry was com.apple.appstored. Cohort is the "
+                 "bundleVersion, appVersion, osVersion, baseVersion, eventVersion, topic, clientEventId, usageClientId, anonymous, app_sessionreporter_key, clientOnlyProperties, hardwareFamily and os were also seen and are not read. No Apple documentation of this report was found, so the columns carry the entry's values as stored: Count is the entry's count value, and Foreground Duration is the foregroundDuration number with no unit stated. Short App Version is shortAppVersion; the separate appVersion key differed from it on 1,522 of 1,727 tested entries and is not read. App (as stored) is the entry's app value, which on every tested entry was com.apple.appstored. Cohort is the "
                  "entry's cohort string as stored. Event Type was installs, launches or crashes "
                  "on "
                  "the tested images (1,589, 144 and 2 of the 1,735 entries on four images). A row "
                  "carries the entry's eventType, count and range values as stored; what the "
-                 "report counted is not documented. The range spanned twelve hours on 1,646 "
-                 "entries, four hours on 88 and 21 "
-                 "hours on one.",
+                 "report counted is not documented. The range spanned about twelve hours (11.6 to 12.4) on 1,646 entries, about 3.5 hours on 88 and about 20.8 hours on one.",
         "paths": ('*/Library/Logs/CrashReporter/*.ips',),
         "output_types": "standard",
         "artifact_icon": "bar-chart-2",
@@ -213,13 +196,10 @@ __artifacts_v2__ = {
         "category": "Logs & Diagnostics",
         "notes": "Read from the .ips reports named <process>.cpu_resource, .wakeups_resource, "
                  ".diskwrites_resource and .cpu_resource_fatal, whose bodies are text with "
-                 "labelled lines. Start and End are the Date/Time and the first End time line, "
-                 "which carry a UTC offset and are rendered in UTC; a body can hold several End "
-                 "time lines. Report Time is the metadata timestamp. Process, PID, Event, Action "
+                 "labelled lines. Start and End are the Date/Time and the first End time line, which carry a UTC offset and are rendered in UTC; a body can hold several End time lines. The bodies also hold Start time lines further down, which are not read. On the tested reports End minus Start matched the Duration line within a second (117 of 117). Report Time is the metadata timestamp. Process, PID, Event, Action "
                  "Taken and Duration are the Command, PID, Event, Action taken and Duration "
                  "lines as stored; where the body has no Command, OS Version or Incident "
-                 "Identifier line, Process, OS Version and Incident ID come from the metadata "
-                 "instead; Detail is the line describing the limit that was exceeded (Wakeups, CPU "
+                 "Identifier line, Process, OS Version and Incident ID come from the metadata instead (not exercised: all 117 tested reports carried the three lines); Detail is the line describing the limit that was exceeded (Wakeups, CPU "
                  "or Writes); Hardware Model and OS Version are the Hardware model and OS Version "
                  "lines. No Apple documentation of the layout of these "
                  "reports was found; the labels are read as they appear. A row carries the "
@@ -257,8 +237,7 @@ __artifacts_v2__ = {
     },
     "ips_snapshot_events": {
         "name": "iOS Diagnostic Reports - Jetsam Events and Stackshots",
-        "description": "Each jetsam event and stackshot report, with its time, the reason, the process the "
-                       "system jettisoned, the largest process and the processes that were frontmost.",
+        "description": "Each jetsam event and stackshot report, with its time, the reason and name of the first process marked with a reason, the largest process and the processes listed as frontmost.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
         "last_update_date": "2026-12-11",
@@ -344,9 +323,7 @@ __artifacts_v2__ = {
                  "Pages are rpages and lifetimeMax in memory pages of the Page Size the parent "
                  "report states. Jetsam Reason is set on the jettisoned process of a report and "
                  "blank on the rest; one report on the tested images marks 25 processes and the rest at most four. Age "
-                 "is the entry's age value as stored, with no unit stated. Snapshot Time is the "
-                 "report's date, rendered in UTC; Apple's page does not say the process list was "
-                 "captured at that instant. Apple describes the suspended state as not "
+                 "is the entry's age value as stored, with no unit stated. Snapshot Time is the report's date, rendered in UTC; Apple's page does not say the process list was captured at that instant. Snapshot is this module's word for a report's process list; Apple's page does not use it. Apple describes the suspended state as not "
                  "actively using memory; the other state names are reported as stored.",
         "paths": ('*/Library/Logs/CrashReporter/*.ips',),
         "output_types": "standard",
@@ -388,7 +365,7 @@ from scripts.ilapfuncs import artifact_processor, logfunc
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 _OFFSET_TS = re.compile(r'^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})(\.\d+)?\s*([+-]\d{2})(\d{2})$')
-_KIND = re.compile(r'-\d{4}-\d{2}-\d{2}-\d{6}(\.\d+)?\.ips$')
+_KIND = re.compile(r'-\d{4}-\d{2}-\d{2}-(?:\d{6}|\d{2}-\d{2}-\d{2})(\.\d+)?\.ips$')
 _PROC_PID = re.compile(r'^(.*?)\s*\[(\d+)\]\s*$')
 _RESOURCE_KINDS = ('cpu_resource', 'wakeups_resource', 'diskwrites_resource', 'cpu_resource_fatal')
 # Apple's wording for the translated Exception Note of each flag, from the JSON crash report page
@@ -433,6 +410,13 @@ def _as_str(value):
     if isinstance(value, (list, tuple)):
         return ', '.join(_as_str(v) for v in value)
     return str(value)
+
+
+def _first_party(value):
+    """is_first_party as written: 0 or 1, or a JSON boolean shown as true or false."""
+    if isinstance(value, bool):
+        return 'true' if value else 'false'
+    return _as_str(value)
 
 
 def _kind_of(base):
@@ -555,7 +539,7 @@ def ips_reports(context):
             _as_str(meta.get('app_version')),
             _as_str(meta.get('build_version')),
             _as_str(meta.get('os_version')),
-            _as_str(meta.get('is_first_party')),
+            _first_party(meta.get('is_first_party')),
             retired,
             _as_str(meta.get('incident_id')),
             os.path.getsize(path),
@@ -679,8 +663,8 @@ def ips_app_usage(context):
         'Event Type',
         'Count',
         'Foreground Duration (as stored)',
-        'App Version',
-        'Reporting App',
+        'Short App Version',
+        'App (as stored)',
         'Storefront',
         'Cohort',
         'Source File',
