@@ -23,7 +23,7 @@ __artifacts_v2__ = {
                  "named Watts, else from position 19; on the tested images only the 19-column files (82 "
                  "files on 3 images) carried it, and Watts is empty on every row of the 9-, 13-, 16- and "
                  "18-column files. Timestamp is passed as stored. Data rows too short to hold those "
-                 "columns are skipped and the run log, not the report, records each one. Reference: "
+                 "columns are skipped and the run log, not the report, records each one; no row was skipped on the tested images. The mA and mV units on Amperage and Voltage are the reference's; no Apple source consulted here confirms them. Reference: "
                  "Kevin Pagano, 'BDC - More Battery Temps & Charging Stats for iOS', "
                  "https://www.stark4n6.com/2026/03/bdc-more-battery-temps-charging-stats.html",
         "paths": ('*/Battery/BDC/BDC_SBC_*.csv', '*/BatteryBDC/BDC_SBC_*.csv'),
@@ -46,8 +46,7 @@ __artifacts_v2__ = {
     },
     "battery_bdc_once": {
         "name": "Battery Data Collection (BDC) - Once",
-        "description": "Battery identity fields (chemistry IDs, EEEE, YWW, design capacity, gas gauge "
-                       "firmware) from BDC_Once logs, one row per CSV row",
+        "description": "ChemID, AlgoChemID, EEEE, YWW, DesignCapacity and GasGaugeFirmwareVersion from BDC_Once logs, one row per CSV row",
         "author": "@stark4n6, @ChrisJr404, @AlexisBrignoni, Codex",
         "creation_date": "2026-08-17",
         "last_update_date": "2026-12-11",
@@ -56,8 +55,7 @@ __artifacts_v2__ = {
         "notes": "One row per CSV data row; each of the 14 BDC_Once files on the 12 tested images held "
                  "one data row. When the file is written is not sourced here. GasGaugeFirmwareVersion is "
                  "present in the files whose header carries it. Design Capacity is reported as stored; "
-                 "its unit is not sourced here. Columns are read by header name, so older "
-                 "narrower-schema files still parse.",
+                 "its unit is not sourced here. Columns are read by header name, so a file without a column still parses and that column is empty (1 of the 14 tested files had no GasGaugeFirmwareVersion).",
         "paths": ('*/Battery/BDC/BDC_Once_*.csv', '*/BatteryBDC/BDC_Once_*.csv'),
         "output_types": "standard",
         "artifact_icon": "battery",
@@ -119,8 +117,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "One row per CSV data row. On the 12 tested images most consecutive rows were seven "
-                 "days apart; the other gaps ranged from 0 to 48 days. RaTableRaw0 is left as its raw "
+        "notes": "One row per CSV data row. On the 12 tested images 158 of the 190 gaps between consecutive rows were seven calendar days; the others ranged from 0 to 48 calendar days. RaTableRaw0 is left as its raw "
                  "hex token here; its encoding and meaning are not established.",
         "paths": ('*/Battery/BDC/BDC_Weekly_*.csv', '*/BatteryBDC/BDC_Weekly_*.csv'),
         "output_types": "standard",
@@ -149,9 +146,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "One row per CSV data row; what writes a row is not sourced here. FamilyCode is "
-                 "reported as stored and as hex; a negative value is first read as a signed 32-bit "
-                 "integer (2^32 is added) before the hex is formed. On the 12 tested images FamilyCode "
+        "notes": "One row per CSV data row; what writes a row is not sourced here. FamilyCode is reported as stored and as hex. For a negative value, 2^32 is added before the hex is formed (its unsigned 32-bit form). On the 12 tested images FamilyCode "
                  "was empty on 1,154 of 2,729 rows and negative on the other 1,575. Its correspondence "
                  "to IOKit adapter family codes is not sourced here. Vac Voltage Limit is reported as "
                  "stored; its unit is not sourced here. NotChargingReason is reported as stored; the "
@@ -202,7 +197,7 @@ __artifacts_v2__ = {
             "otto_ios17": "iOS 17.5.1 | 475 rows",
             "abe_ios16": "iOS 16.5 | 182 rows",
             "felix23_ios16": "iOS 16.5 | 30 rows",
-            "jess_ios15": "iOS 15.0.2 | 0 rows",
+            "jess_ios15": "iOS 15.0.2 | 0 rows (no BDC_SmartCharging file)",
             "magnet_ios16": "iOS 16.1.1 | 8 rows",
         },
     },
@@ -216,9 +211,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Device Information",
         "notes": "Nine value columns are read by header name: ImpedanceR0PlusRtrace, four ImpedanceR "
-                 "columns and four RCFreq columns, reported as stored. The CSV is read as UTF-8. No "
-                 "tested image carries this file, so the cadence and column meanings are not exercised, "
-                 "and the source of the column names is not recorded here.",
+                 "columns and four RCFreq columns, reported as stored. The CSV is read as UTF-8. None of the 5 images this artifact was run on carries this file, so the parsing, cadence and column meanings are not exercised. The source of the column names is not recorded here.",
         "paths": ('*/Battery/BDC/BDC_CPMSRC_*.csv', '*/BatteryBDC/BDC_CPMSRC_*.csv'),
         "output_types": "standard",
         "artifact_icon": "activity",
@@ -235,15 +228,16 @@ __artifacts_v2__ = {
         "notes": "Each file row holds two system times (reference_system_time and set_system_time) and "
                  "two RTC tick values (reference_rtc_ticks and current_rtc_ticks); the output shows the "
                  "two times first, then the two tick values. Which tick value goes with which time, and "
-                 "what writes a row, are not sourced here. The stored times carry a numeric UTC offset "
-                 "after the time and are passed as stored; what that offset records is not sourced here.",
+                 "what writes a row, are not sourced here. The stored times end in a signed four-digit suffix in the form of a UTC offset (zero on all 16 values on the tested images) and are passed as stored; what that suffix records is not sourced here.",
         "paths": ('*/Battery/BDC/BDC_Timestamps_*.csv', '*/BatteryBDC/BDC_Timestamps_*.csv'),
         "output_types": "standard",
         "artifact_icon": "clock",
         "sample_data": {
             "iphone14plus_ios18": "iOS 18.0 | 2 rows",
             "iphone11_ios17": "iOS 17.3 | 1 row",
-            "hc_ios18_7": "iOS 18.7.8 | 1 row"
+            "hc_ios18_7": "iOS 18.7.8 | 1 row",
+            "dexter_ios18": "iOS 18.3.2 | 2 rows",
+            "otto_ios17": "iOS 17.5.1 | 2 rows"
         },
     },
 }
@@ -505,7 +499,7 @@ def battery_bdc_cpmsrc(context):
             'ImpedanceRCFreq3', 'ImpedanceRCFreq4']
     data_list = _simple_stream(context, keys)
     data_headers = (
-        'Timestamp (as stored, no zone recorded)',
+        'Timestamp (as stored)',
         'R0 + Rtrace (as stored)',
         'R1 (as stored)',
         'R2 (as stored)',
