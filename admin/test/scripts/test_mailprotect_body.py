@@ -114,6 +114,15 @@ class MailBodyTest(unittest.TestCase):
         files = self.folder(full_emlx=HEAD + leaf(b'text/plain; charset=idna', body=b'Plain text'))
         self.assertEqual(body_of(files)[0], 'Plain text')
 
+    def test_parts_nested_too_deeply_leave_this_body_blank(self):
+        # Past the recursion limit the stdlib parser raises RecursionError; one such
+        # message must not stop the other messages' rows
+        nested = leaf(b'text/plain', body=b'Plain text')
+        for depth in range(sys.getrecursionlimit() + 200):
+            nested = multipart(b'mixed', nested, boundary=b'B%d' % depth)
+        files = self.folder(full_emlx=HEAD + nested)
+        self.assertEqual(body_of(files), ('', '', ''))
+
     def test_only_messagedata_beside_the_envelope_index_is_read(self):
         found = ['/x/Mail/Envelope Index', '/x/Mail/MessageData/5/partial.emlx',
                  '/y/Mail/MessageData/5/1.emlxpart', '/x/Mail/MessageData/5/sub/1.emlxpart']

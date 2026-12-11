@@ -250,10 +250,19 @@ def _message_body(files):
         return '', '', ''
     try:
         with open(emlx_path, 'rb') as handle:
-            message = _emlx_message(handle.read())
+            raw = handle.read()
     except OSError as ex:
         logfunc(f'Could not read {emlx_path}: {ex}')
         return '', '', ''
+    try:
+        return _select_body(_emlx_message(raw), files, emlx_path)
+    except RecursionError:  # MIME parts nested past the interpreter's recursion limit
+        logfunc(f'Could not read {emlx_path}: its MIME parts are nested too deeply to parse')
+        return '', '', ''
+
+
+def _select_body(message, files, emlx_path):
+    """(Body, Body Links, source path) chosen from the parsed message's leaves."""
     found = {}
     for section, part in _leaves(message):
         if part.get_content_disposition() == 'attachment':
