@@ -29,7 +29,7 @@ __artifacts_v2__ = {
                  "empty. Container Bundle ID is empty where the table has no such column (jess_ios15, all 50 rows, and the older layout on hickman_ios14, all 20 rows) or holds no value in it "
                  "(77 rows on 8 other images). The size and intentHash columns are not reported. "
                  "Older layout: on hickman_ios14 the table holds one row per widget with its most recent tap "
-                 "and most recent dwell; each becomes a Tap and a Significant dwell row, as Apple's migration does, and Engagement Type (as stored) then holds the 1 or 2 the module assigns, not a stored value. The reader compares whole rows of that layout, so an earlier state differing from the "
+                 "and most recent dwell; each becomes a Tap and a Significant dwell row, as Apple's migration does, and Engagement Type then holds the 1 or 2 the module assigns, not a stored value. On the current layout Engagement Type is engagementType as stored. The reader compares whole rows of that layout, so an earlier state differing from the "
                  "current one only in its dwell would return the current tap again; engagements are compared "
                  "after the split instead, so each is reported once and a Recovered row is never one the current "
                  "state holds. There Container Bundle ID is empty on all 20 rows, and Widget Extension, Widget "
@@ -198,7 +198,7 @@ def _recovery_location(name, committed, earlier):
 @artifact_processor
 def widgetEngagements(context):
     data_headers = (
-        ('Timestamp', 'datetime'), 'Engagement', 'Engagement Type (as stored)',
+        ('Timestamp', 'datetime'), 'Engagement', 'Engagement Type',
         'Widget Extension', 'Widget Kind', 'Container Bundle ID', 'Widget Unique ID',
         'Record Origin', 'Recovery Location')
     data_list = []
