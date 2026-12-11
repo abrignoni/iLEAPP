@@ -1582,7 +1582,8 @@ def bereal_realmojis(context):
                     moment_id = post.get('momentID')
 
                     # realmojis
-                    realmojis = post.get('realMojis') or post.get('realmojis')
+                    rm_key = 'realMojis' if post.get('realMojis') else 'realmojis'
+                    realmojis = post.get(rm_key)
                     if not bool(realmojis):
                         continue
 
@@ -1609,7 +1610,7 @@ def bereal_realmojis(context):
                         realmoji_id = realmoji.get('id')
 
                         # location
-                        location = f"[object][beRealOfTheDay][series][posts][{i}][realMojis][{r}]"
+                        location = f"[object][beRealOfTheDay][series][posts][{i}][{rm_key}][{r}]"
 
                         # html row
                         data_list_html.append((reaction_date, bereal_id, direction, owner, author, emoji, uri_moji_html, moment_id, realmoji_id, file_rel_path, location))
@@ -1657,7 +1658,8 @@ def bereal_realmojis(context):
                             continue
 
                         # realmojis
-                        realmojis = metadata.get('realMojis') or metadata.get('realmojis')
+                        rm_key = 'realMojis' if metadata.get('realMojis') else 'realmojis'
+                        realmojis = metadata.get(rm_key)
                         if not bool(realmojis):
                             continue
 
@@ -1684,7 +1686,7 @@ def bereal_realmojis(context):
                             realmoji_id = realmoji.get('id')
 
                             # location
-                            location = f"[object][{i}][allDetailedPosts][{j}][details][full][metadata][realMojis][{r}]"
+                            location = f"[object][{i}][allDetailedPosts][{j}][details][full][metadata][{rm_key}][{r}]"
 
                             # html row
                             data_list_html.append((reaction_date, bereal_id, direction, owner, author, emoji, uri_moji_html, moment_id, realmoji_id, file_rel_path, location))

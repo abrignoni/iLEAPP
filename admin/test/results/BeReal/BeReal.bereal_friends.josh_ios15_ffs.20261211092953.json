@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/BeReal/testdata.BeReal.bereal_friends.josh_ios15_ffs.zip",
-    "start_time": "2026-08-24T21:13:26.302871+00:00",
-    "end_time": "2026-08-24T21:13:26.324138+00:00",
-    "run_time_seconds": 0.0003368854522705078,
+    "start_time": "2026-12-11T09:29:53.325038+00:00",
+    "end_time": "2026-12-11T09:29:53.344245+00:00",
+    "run_time_seconds": 0.0003070831298828125,
     "last_commit": {
-      "hash": "fcdf0afcbed8365c188cd997629ef87dc95c0321",
+      "hash": "e64e42ac26951a0848629811e9dbe7a9d064ec43",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-08-20T23:00:52-05:00",
-      "message": "Report real source paths across 83 more modules"
+      "date": "2026-12-11T04:24:13-05:00",
+      "message": "BeReal: Tagged friends note wording"
     }
   },
   "headers": [
@@ -30,8 +30,8 @@
     "Profile picture URL",
     "Mutual friends",
     "Unique ID",
-    "Source file name",
-    "Location"
+    "Source file (folder/name)",
+    "Record path"
   ],
   "data": [
     [
