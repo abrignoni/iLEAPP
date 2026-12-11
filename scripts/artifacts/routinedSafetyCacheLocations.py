@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "the row's identifier.",
         "author": "@AlexisBrignoni, @BrunoFischerGermany, Claude",
         "creation_date": "2026-12-09",
-        "last_update_date": "2026-12-09",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "The table belongs to the SMInitiatorLocationMO entity of the store's Core Data "
@@ -24,12 +24,12 @@ __artifacts_v2__ = {
                  "established. On the images checked, every row with Vertical Uncertainty -1 had "
                  "Altitude 0; whether that marks an altitude that was not available was not "
                  "established. Identifier is ZIDENTIFIER, a 16-byte value shown as a UUID; it was "
-                 "different on every row of the images checked, so it does not group rows. On five "
+                 "different on every row of the images checked, so it does not group rows. On four "
                  "of the public images checked the store's persistent history (ACHANGE) records "
                  "deletions of these rows, so the table is not a full history; the deletion "
                  "records held no coordinates on the images checked and are not read. The other SM "
                  "tables (session configurations, session manager, monitor and destination "
-                 "states, ZSMLOCATIONMO and others) are not read. Of the 15 public images with the "
+                 "states, ZSMLOCATIONMO and others) are not read. Of the 14 public images with the "
                  "file, each held one row in ZSMSESSIONMANAGERSTATUSMO and only otto_ios17 held "
                  "rows in any other of them. Also mapped on private samples.",
         "paths": ('*/Library/Caches/com.apple.routined/SafetyCache.sqlite*',),
@@ -48,7 +48,6 @@ __artifacts_v2__ = {
             "cookbook_ios1751": "iOS 17.5.1 | 5 rows",
             "dexter_ios18": "iOS 18.3.2 | 3 rows",
             "hc_ios18_7": "iOS 18.7.8 | 3 rows",
-            "hc_ios27": "iOS 27.2 | 2 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
             "iphone12_ios18": "iOS 18.7 | 0 rows",
             "falken_ios26": "iOS 26.2.1 | 0 rows (no file matched)",
