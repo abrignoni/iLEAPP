@@ -25,11 +25,11 @@ __artifacts_v2__ = {
                  "Altitude 0; whether that marks an altitude that was not available was not "
                  "established. Identifier is ZIDENTIFIER, a 16-byte value shown as a UUID; it was "
                  "different on every row of the images checked, so it does not group rows. On four "
-                 "of the public images checked the store's persistent history (ACHANGE) records "
+                 "of the 14 images checked the store's persistent history (ACHANGE) records "
                  "deletions of these rows, so the table is not a full history; the deletion "
                  "records held no coordinates on the images checked and are not read. The other SM "
                  "tables (session configurations, session manager, monitor and destination "
-                 "states, ZSMLOCATIONMO and others) are not read. Of the 14 public images with the "
+                 "states, ZSMLOCATIONMO and others) are not read. Of the 14 images with the "
                  "file, each held one row in ZSMSESSIONMANAGERSTATUSMO and only otto_ios17 held "
                  "rows in any other of them. Also mapped on private samples.",
         "paths": ('*/Library/Caches/com.apple.routined/SafetyCache.sqlite*',),

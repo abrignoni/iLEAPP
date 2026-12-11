@@ -41,7 +41,7 @@ __artifacts_v2__ = {
                  "shown: Health held 0 for such bouts on both images compared. Device Side (as stored)"
                  " held 0, 1 and 2 and Termination Reason (as stored) held 1, 2 and 4 on the images "
                  "checked; their meaning was not established. Termination Reason held 1 on every "
-                 "row of cookbook_ios1751, falken_ios26 and iphone14plus_ios18. The first and last bout were 6 to 94 "
+                 "row of cookbook_ios1751, falken_ios26, hc_ios26 and iphone14plus_ios18. The first and last bout were 6 to 94 "
                  "days apart on 11 images, and hc_ios26 held two bouts on one day. On otto_ios17 and "
                  "hill_iphone15pro_ios26 Health held older walking samples; the absence of bouts "
                  "before the first row does not show there was no walking. On 6 of the 12 images every"
@@ -52,7 +52,7 @@ __artifacts_v2__ = {
                  "the height and weight flags, recordID and systemFields). SmoothedGaitMetricsHistory "
                  "is not read: on otto_ios17 and hill_iphone15pro_ios26 its values did not equal "
                  "Health's. The VO2 max, heart rate recovery, stride calibration, elevation grade and "
-                 "predicted walk distance tables each held rows on at most two images and are "
+                 "predicted walk distance tables each held rows on at most two of the 12 images and are "
                  "not read.",
         "paths": ('*/mobile/Library/locationd/ColdStorage/cold_encryptedB.db*',),
         "output_types": "standard",
