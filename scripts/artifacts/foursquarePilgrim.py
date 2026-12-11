@@ -67,7 +67,7 @@ __artifacts_v2__ = {
                  "advertising identifiers and other fields (timestamp, now, alt, altAcc, wifi and battery "
                  "values among them); none of those are read or reported. The same rows carry a Headers "
                  "section and further position and time fields in the body (arrivalLL, regionLL, trails, "
-                 "arrival, departure). None of those are read or reported. Rows with neither form are not "
+                 "arrival, departure). None of those are read or reported. Rows with none of these forms are not "
                  "reported. On the tested stores those are all rows of types 0 and 5, the other type 2 "
                  "rows, and the type 3 rows without an ll line: API responses, reachability changes, "
                  "failed requests and a few requests. Timestamp is the row's own timestamp column, stored "
