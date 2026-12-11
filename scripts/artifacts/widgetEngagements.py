@@ -7,14 +7,14 @@ __artifacts_v2__ = {
                        "current state does not",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-10-30",
-        "last_update_date": "2026-10-30",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "Reads the widgetEngagements table of mobile/Library/DuetExpertCenter/_ATXInfoSuggestionStore.db "
-                 "and its -wal. Each row is one engagement. Timestamp is the date column (mostRecentTap or "
+                 "and its -wal. On the current layout each Live row is one row of the table as read; the table can hold rows identical in every column, including size and intentHash, and each is reported, so the counts below are row counts. Whether identical rows are separate engagements is not established here. Timestamp is the date column (mostRecentTap or "
                  "mostRecentDwell on the older layout below) read as seconds since "
                  "2001-01-01 UTC; on dexter_ios18 both Tap rows fell within 0.1 second of a Biome App.InFocus "
-                 "event for the same Container Bundle ID (com.apple.Music). Engagement names the stored "
+                 "event for the same Container Bundle ID. Engagement names the stored "
                  "engagementType with the names Apple's own NSStringForATXWidgetEngagementType "
                  "(AppPredictionClient.framework) returned when called on macOS 27.0.1 (26A434): 0 unknown, 1 "
                  "tap, 2 significant dwell, 3 shown; migration SQL in the dyld shared cache of that macOS build "
@@ -26,39 +26,32 @@ __artifacts_v2__ = {
                  "within 2 minutes, although each Tap lay inside the span the Biome stream covered. Widget "
                  "Extension, Widget Kind, Container Bundle ID and Widget Unique ID are extensionBundleId, "
                  "widgetKind, containerBundleIdentifier and widgetUniqueId as stored, an absent value shown "
-                 "empty. Container Bundle ID is empty where the table has no such column (jess_ios15, all 50 rows) or holds no value in it "
+                 "empty. Container Bundle ID is empty where the table has no such column (jess_ios15, all 50 rows, and the older layout on hickman_ios14, all 20 rows) or holds no value in it "
                  "(77 rows on 8 other images). The size and intentHash columns are not reported. "
                  "Older layout: on hickman_ios14 the table holds one row per widget with its most recent tap "
-                 "and most recent dwell; each becomes a Tap and a Significant dwell row, as Apple's migration "
-                 "does. The reader compares whole rows of that layout, so an earlier state differing from the "
+                 "and most recent dwell; each becomes a Tap and a Significant dwell row, as Apple's migration does, and Engagement Type (as stored) then holds the 1 or 2 the module assigns, not a stored value. The reader compares whole rows of that layout, so an earlier state differing from the "
                  "current one only in its dwell would return the current tap again; engagements are compared "
                  "after the split instead, so each is reported once and a Recovered row is never one the current "
                  "state holds. There Container Bundle ID is empty on all 20 rows, and Widget Extension, Widget "
                  "Kind and Widget Unique ID held one value on all 20 rows, one widget. "
-                 "Record Origin. Live rows come from a normal read. Apple's code deletes rows whose date is "
-                 "older than a cutoff, so older engagements can remain only outside the current state, for "
-                 "example in earlier states of the database. "
+                 "Record Origin. Live rows come from a normal read. Engagements no longer in the current state can remain in earlier states of the database. "
                  "A Recovered row is an engagement another state in the write-ahead log holds and the current "
                  "state does not, read through scripts/sqlite_wal.py: each readable earlier committed state of the "
                  "log's current generation (state n is the database after the first n committed transactions, "
                  "state 0 the database file without its log), the previous generation's left-over frames where "
                  "its checks pass, and frames after the last commit where quick_check passes. Recovery Location "
                  "names the oldest and newest states the engagement was read in and is empty on Live rows. "
-                 "Engagements compare by every reported value, so two identical recovered engagements are "
-                 "reported once. Why a row left the "
+                 "Recovered engagements compare by the six values read from the table, so two identical recovered engagements are reported once, and a recovered engagement identical to any Live row is not reported; Live rows are not collapsed. Why a row left the "
                  "current state is not established here. Every Recovered row on the tested images came from "
                  "committed states of the current generation; the previous-generation and uncommitted paths were "
-                 "not exercised. Rows of the older layout held only in states before an in-log change to the "
-                 "newer layout are not read; no tested image had one. On the 21 tested images with the store: "
+                 "not exercised. A state in which the query fails gives no rows, so rows of a layout other than the current one (the older layout, or a state before containerBundleIdentifier was added) are not read; no tested image showed a change of layout in its log. At most the 2,000 newest readable states of the current generation are read, and the log records any left out. On the 21 tested images with the store: "
                  "5,078 rows, 3,839 Live and 1,239 Recovered (Recovered on 14 images); 3,935 Shown, 1,130 "
                  "Significant dwell, 13 Tap. Record Origin held Live and Recovery Location was empty on every "
                  "row of the 7 images without recovered rows. Widget Extension named an extension outside the "
                  "com.apple prefix on 63 rows, all on dexter_ios18. Not reported from the same store: suggestions, "
                  "abuseControlOutcomes, proactiveStackRotations, timelineDonations, widgetReloadForSuggestion "
                  "and suggestedWidgets, which by their columns hold suggestions, stack rotations and timeline "
-                 "donations rather than engagements; stackConfigurationHistory, counts of the "
-                 "stacks holding each widget at a time; and dismissRecords and widgetSuggestionDismiss, which "
-                 "held no rows in the current state of any tested image.",
+                 "donations rather than engagements; stackConfigurationHistory, which by its columns holds counts of widgets by stack kind at a time; and dismissRecords and widgetSuggestionDismiss, which held no rows, or were absent, in the current state of every tested image.",
         "paths": ('*/mobile/Library/DuetExpertCenter/_ATXInfoSuggestionStore.db*',),
         "output_types": "standard",
         "artifact_icon": "layout-grid",
