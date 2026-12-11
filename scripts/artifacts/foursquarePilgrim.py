@@ -15,16 +15,17 @@ __artifacts_v2__ = {
                  "arrival fix. Of the departure fix only the time, latitude, longitude and horizontal "
                  "accuracy are reported; its altitude, vertical accuracy, speed, heading and floor are "
                  "not. A row whose departure coordinates differ from its arrival coordinates is "
-                 "visible from those columns. Values in the (as stored) columns are JSON numbers "
-                 "printed back as text, so a number stored with more digits than a double holds can "
-                 "print shorter; no unit or sentinel, including the negative values present on most "
+                 "visible from those columns. Every number taken from the JSON, coordinates included, "
+                 "is parsed and printed back as text, so a value stored with 17 digits can print "
+                 "shorter; it is the same double. Stop Detection Algorithm is text and is not "
+                 "changed. No unit or sentinel, including the negative values present on most "
                  "rows, is interpreted. Dwell is the difference between the two "
                  "timestamps and is computed here, not stored. Stop Detection Algorithm is reported "
                  "as stored; the tested stores hold clientEma and clientEmaMallMode and nothing "
                  "available defines either. Nothing in a row records that a person entered it, so a "
                  "row is not a check-in and does not establish that anyone used the app at that "
                  "moment. Arrival Floor (as stored) held no value on any row of either tested image "
-                 "and is kept because the store declares the field. The store sits in the data "
+                 "and is kept because the stored JSON carries the floor key, null on every tested row. The store sits in the data "
                  "container of whichever app embeds the SDK, and on the tested images that was two "
                  "different apps, so Container App names the app whose data container held the "
                  "store, read from that container's own metadata plist, and no row is attributed to "
@@ -46,42 +47,48 @@ __artifacts_v2__ = {
     "foursquare_pilgrim_movement": {
         "name": "Foursquare Pilgrim - Movement Log",
         "description": "Rows of the Foursquare Pilgrim SDK debug log that carry a coordinate pair in "
-                       "a location description or in an API request body, with the movement state "
+                       "a location or region description or in an API request body, with the movement state "
                        "where the row carries one.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
         "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "One row per row of PilgrimDebugLog whose data field carries a coordinate pair in one "
-                 "of two forms, named in Coordinate Source. 'fix description' rows hold text in the form of "
-                 "a Swift object description rather than JSON, with the pair in angle brackets; the "
-                 "coordinates, accuracy, speed, course, movement state and the app's own rendering of the "
-                 "local time are read out of it by pattern and any part that does not match is left blank. "
-                 "'request body ll' rows are the SDK's API request logging (Event names the endpoint), "
-                 "whose body lists tab-indented key: value lines; Latitude and Longitude are its ll pair "
-                 "and Horizontal Accuracy its llAcc where present. The request body also carries an "
-                 "oauth_token, device and advertising identifiers and other fields (timestamp, now, alt, "
-                 "altAcc, wifi and battery values among them); none of those are read or reported. Rows "
-                 "with neither form are not reported: the other type 2 rows, the API response rows, and "
-                 "the request rows with no ll line. Timestamp is the row's own timestamp column, stored as "
-                 "text with no zone marker, and is read as UTC. That reading is measured, not assumed: "
-                 "rows that also carry the app's rendering of the same moment in a named local zone "
-                 "agreed with the column to within a minute after converting that rendering to UTC on 357 "
-                 "of 359 rows on abe_ios16 and 74 of 76 on otto_ios17. Of the four that did not, one row's "
+        "notes": "One row per row of PilgrimDebugLog whose data field carries a coordinate pair in one of "
+                 "three forms, named in Coordinate Source. 'fix description' and 'region description' rows "
+                 "hold text in the form of an object description rather than JSON, with the pair in angle "
+                 "brackets; on 'region description' rows (Region Radius set) the pair is the centre of a "
+                 "monitored region, not a fix, and it is still written to KML. The coordinates, accuracy, "
+                 "speed, course, movement state and the local time written in that text are read out of it "
+                 "by pattern and any part that does not match is left blank. 'request body ll' rows are "
+                 "the SDK's API request logging (Event names the endpoint), whose body lists tab-indented "
+                 "key: value lines; Latitude and Longitude are its ll pair and Horizontal Accuracy its "
+                 "llAcc where present. The request body also carries an oauth_token, device and "
+                 "advertising identifiers and other fields (timestamp, now, alt, altAcc, wifi and battery "
+                 "values among them); none of those are read or reported. The same rows carry a Headers "
+                 "section and further position and time fields in the body (arrivalLL, regionLL, trails, "
+                 "arrival, departure). None of those are read or reported. Rows with neither form are not "
+                 "reported. On the tested stores those are all rows of types 0 and 5, the other type 2 "
+                 "rows, and the type 3 rows without an ll line: API responses, reachability changes, "
+                 "failed requests and a few requests. Timestamp is the row's own timestamp column, stored "
+                 "as text with no zone marker, and is read as UTC. That reading is measured, not assumed: "
+                 "rows whose text also carries a local time in a named zone agreed with the column to "
+                 "within a minute, after converting that time to UTC, on 357 of 359 rows on abe_ios16 and "
+                 "74 of 76 on otto_ios17 (37 of 38 in each store). Of the four that did not, one row's "
                  "event text says a very old location was ignored, and the other three do not say why. "
-                 "Local Time and Local Time Zone are the app's own text where it is present, reported as "
-                 "stored; abe_ios16 uses a 12-hour clock with AM or PM and otto_ios17 a 24-hour clock, and "
-                 "both forms are read. Request rows carry no rendering, so their two columns are blank. "
-                 "Speed State is reported as stored; the tested stores hold stopped, moving, honing and "
-                 "unknown, and nothing available defines them. Speed State (as stored) and Current Speed "
-                 "(as stored) are blank on every request row, on the rows that record a monitored region "
-                 "(Region Radius set), and on 7 fix rows on abe_ios16 whose text carries no movement "
-                 "state. Type (as stored) held 2 on every fix description row and 3 on every request row "
-                 "of both tested images; Level (as stored) varies. Container App held one value on "
-                 "abe_ios16, where a single app embedded the SDK, and two on otto_ios17. The keys hacc and "
-                 "timeSinceStateChange in the fix text and the table's isPublic column are not read. The "
-                 "database names a job PurgeOldLogsJob; the window a store covers is not established.",
+                 "Local Time and Local Time Zone are that text where it is present, reported as stored; "
+                 "abe_ios16 uses a 12-hour clock with AM or PM and otto_ios17 a 24-hour clock, and both "
+                 "forms are read. Request rows carry no local time, so their two columns are blank. Speed "
+                 "State is reported as stored; the tested stores hold stopped, moving, honing and unknown, "
+                 "and nothing available defines them. Speed State (as stored) and Current Speed (as "
+                 "stored) are blank on every request row, on every region description row, and on 7 fix "
+                 "rows on abe_ios16 whose text carries no movement state. Current Speed is read with its "
+                 "exponent where the text writes one. Type (as stored) held 2 on every fix and region "
+                 "description row and 3 on every request row of both tested images; Level (as stored) "
+                 "varies. Container App held one value on abe_ios16, where one container held a store, and "
+                 "two on otto_ios17. The keys hacc and timeSinceStateChange in the fix text and the "
+                 "table's isPublic column are not read. The database names a job PurgeOldLogsJob; the "
+                 "window a store covers is not established.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/pilgrim-database.sqlite*',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist'),
         "output_types": ["html", "tsv", "timeline", "lava", "kml"],
@@ -93,8 +100,8 @@ __artifacts_v2__ = {
     },
     "foursquare_pilgrim_resolved_visits": {
         "name": "Foursquare Pilgrim - Resolved Visits",
-        "description": "Visits the Foursquare Pilgrim SDK resolved to a named place or to a "
-                       "location type, with the venue record where one was attached.",
+        "description": "Rows of the Foursquare Pilgrim SDK last-visit and backfill-visit tables, "
+                       "each with a location type and, where one is attached, a venue record.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
         "last_update_date": "2026-12-11",
@@ -105,7 +112,7 @@ __artifacts_v2__ = {
                  "every row of both tested images: the embedded visit carries an arrival and a null "
                  "departure, and the reason is not established here. Venue Name, Venue ID, Venue "
                  "Categories and Venue Address were each blank on the iOS 16.5 image, whose row "
-                 "resolved to a location type with no venue attached, and carry values on the iOS "
+                 "held a location type with no venue attached, and carry values on the iOS "
                  "17.5.1 image. Region Latitude and Region Longitude were each blank on the iOS "
                  "17.5.1 image, whose rows recorded no region. PilgrimBackFillVisit returned no "
                  "rows on the tested images, so the backfill half is code present and was not "
@@ -113,18 +120,19 @@ __artifacts_v2__ = {
                  "category names and a nested address with its own coordinates; where it is absent "
                  "the row still records a location type. Latitude and Longitude are the arrival fix of "
                  "the embedded visit on every row and are the pair written to KML. Venue Latitude "
-                 "and Venue Longitude are the coordinates in the venue record's address, which are "
-                 "the place's position and not a device fix; they are blank where no venue is "
-                 "attached. Location Type and Confidence are reported as stored; the "
+                 "and Venue Longitude are the coordinates in the venue record's address. They come "
+                 "from the venue record, not from the embedded visit's fix, and are blank where no "
+                 "venue is attached. Location Type and Confidence are reported as stored; the "
                  "tested rows hold home and venue, and high and med, and nothing available defines "
                  "the full set. The row also embeds a visit record in the same JSON form the "
                  "Location Visits artifact reads, and Arrival and Departure here come from it. On the "
                  "three tested stores that visit was not one of the PilgrimLocationVisit rows: its "
                  "arrival was later than every arrival there, so the Location Visits artifact does not "
                  "show it. The venue record's probability, hierarchy, venueChains and partnerVenueId, "
-                 "the address's crossStreet, the embedded visit's stopDetectionAlgorithm and the "
-                 "table's segments column are not read. On the one store whose row recorded region coordinates, those coordinates "
-                 "equalled one of the rows in PilgrimRegion, and that row carried the highest "
+                 "each category's fields other than its name, the address's crossStreet, the "
+                 "embedded visit's stopDetectionAlgorithm and the table's segments column are not "
+                 "read. On the one store whose row recorded region coordinates, those coordinates "
+                 "matched one of the rows in PilgrimRegion to 13 decimal places, and that row carried the highest "
                  "probability of the four; that is a single observation and no mapping between the "
                  "two tables is asserted from it.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/pilgrim-database.sqlite*',
@@ -233,17 +241,17 @@ _METADATA_NAME = '.com.apple.mobile_container_manager.metadata.plist'
 _STORE_NAME = 'pilgrim-database.sqlite'
 _UNIX_EPOCH_UTC = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
-# The SDK writes PilgrimDebugLog.data as a Swift description rather than as JSON.
+# The SDK writes PilgrimDebugLog.data as an object description rather than as JSON.
 _COORDS = re.compile(r'<([+-]?\d+\.\d+),\s*([+-]?\d+\.\d+)>')
 _ACCURACY = re.compile(r'\+/-\s*([\d.]+)m')
 _SPEED_COURSE = re.compile(r'\(speed\s+([-\d.]+)\s+mps\s*/\s*course\s+([-\d.]+)\)')
-# The app renders the local time with or without AM/PM, following the device's clock setting.
+# The local time appears with or without AM/PM.
 _LOCAL_TIME = re.compile(r'@\s*(\d+/\d+/\d+,\s*[\d:]+(?:\s*[AP]M)?)\s+([A-Za-z][A-Za-z ]+?)(?:,|\]|$)')
 # API request rows list their body as tab-indented 'key: value' lines; ll is a 'lat,lng' pair.
 _BODY_LL = re.compile(r'^\s*ll:\s*([+-]?\d+(?:\.\d+)?),\s*([+-]?\d+(?:\.\d+)?)\s*$', re.M)
 _BODY_LL_ACC = re.compile(r'^\s*llAcc:\s*([\d.]+)\s*$', re.M)
 _SPEED_STATE = re.compile(r'"speedState":\s*(\w+)')
-_CURRENT_SPEED = re.compile(r'"currentSpeed":\s*([-\d.]+)')
+_CURRENT_SPEED = re.compile(r'"currentSpeed":\s*(-?[\d.]+(?:[eE][-+]?\d+)?)')
 _RADIUS = re.compile(r'radius:\s*([\d.]+)m')
 
 
@@ -403,7 +411,8 @@ def foursquare_pilgrim_movement(context):
             text = '' if data is None else str(data)
             coords = _COORDS.search(text)
             if coords:
-                accuracy, pair_source = _first(_ACCURACY, text), 'fix description'
+                accuracy = _first(_ACCURACY, text)
+                pair_source = 'region description' if _RADIUS.search(text) else 'fix description'
             else:
                 coords = _BODY_LL.search(text)
                 if not coords:
@@ -411,22 +420,22 @@ def foursquare_pilgrim_movement(context):
                 accuracy, pair_source = _first(_BODY_LL_ACC, text), 'request body ll'
             speed_course = _SPEED_COURSE.search(text)
             data_list.append((
-                _stored_datetime(stamp), coords.group(1), coords.group(2),
+                _stored_datetime(stamp), _first(_LOCAL_TIME, text), _first(_LOCAL_TIME, text, 2),
+                coords.group(1), coords.group(2),
                 accuracy, speed_course.group(1) if speed_course else '',
                 speed_course.group(2) if speed_course else '',
                 _first(_SPEED_STATE, text), _first(_CURRENT_SPEED, text),
                 _first(_RADIUS, text), _text(description),
-                _first(_LOCAL_TIME, text), _first(_LOCAL_TIME, text, 2),
                 _text(level), _text(kind), pair_source, app, _text(row_id),
             ))
 
     data_list.sort(key=lambda row: str(row[0]), reverse=True)
 
     data_headers = (
-        ('Timestamp', 'datetime'), 'Latitude', 'Longitude', 'Horizontal Accuracy',
+        ('Timestamp', 'datetime'), 'Local Time (as stored)', 'Local Time Zone (as stored)',
+        'Latitude', 'Longitude', 'Horizontal Accuracy',
         'Speed (as stored)', 'Course (as stored)', 'Speed State (as stored)',
-        'Current Speed (as stored)', 'Region Radius (as stored)', 'Event',
-        'Local Time (as stored)', 'Local Time Zone (as stored)', 'Level (as stored)',
+        'Current Speed (as stored)', 'Region Radius (as stored)', 'Event', 'Level (as stored)',
         'Type (as stored)', 'Coordinate Source', 'Container App', 'Row ID',
     )
     return data_headers, data_list, '\n'.join(sources)
