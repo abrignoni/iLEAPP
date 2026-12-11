@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "cleared, expired and so on), the app bundle id, the title and subtitle.",
         "author": "Thijs van Meurs",
         "creation_date": "2026-07-01",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-12-11",
         "version": "0.0.1",
         "date": "2026-06-29",
         "requirements": "none",
@@ -29,15 +29,20 @@ __artifacts_v2__ = {
                  "of the 19,297 records with a non-zero Timestamp on the tested images; which of the "
                  "two marks the usage event is not established. SEGB Timestamp is the SEGB record "
                  "timestamp. Deleted SEGB records are not reported. Before, field 14 was reported as Application name and fields 8 and 12 as "
-                 "Notification content and Notification content 2."),
+                 "Notification content and Notification content 2. "
+                 "The iOS 26.2.1 and 26.5.2 images in sample_data were checked for row counts and usage "
+                 "type names only (every reported record carried a name the class defines); the field "
+                 "figures above come from the iOS 17 and 18 images."),
         "paths": ('*/Biome/streams/restricted/Notification.Usage/*',),
         "output_types": "standard",
         "artifact_icon": "bell",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | 3634 rows",
+            "falken_ios26": "iOS 26.2.1 | 345 rows",
             "felix_ios17": "iOS 17.6.1 | 157 rows",
             "fsfull002_ios17": "iOS 17.1 | 20 rows",
             "hc_ios18_7": "iOS 18.7.8 | 273 rows",
+            "hc_ios26": "iOS 26.5.2 | 265 rows",
             "iphone11_ios17": "iOS 17.3 | 5198 rows",
             "iphone12_ios18": "iOS 18.7 | 991 rows",
             "iphone14plus_ios18": "iOS 18.0 | 136 rows",
