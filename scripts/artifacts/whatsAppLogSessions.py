@@ -6,29 +6,36 @@ __artifacts_v2__ = {
                        "the log recorded.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-09-05",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Read from the whatsapp-<date>-<time>-<process>-<n>[-launch].log files under the shared "
-                 "app group's Logs folder (WhatsApp_2, MainApp_2, ServiceExtension_2, ShareExtension_2 and Intents_2 on the "
-                 "tested images) and, on the iOS 12, 13 and 14 images, under the app's own Library/Logs, including the "
-                 "whatsapp-secondary-payments-<date> files WhatsApp writes beside them. The file name carries "
-                 "the date and time the log was opened on the device clock, reported as stored in Log Start "
-                 "(as stored); on the 66 header-bearing files of two tested images the first line's time "
-                 "matched the name's time to the second, while the first line of a secondary-payments log fell "
-                 "up to hours from its name's time on 28 of 29. Log lines carry a time of day only. A main-process "
-                 "launch log records the device's zone once, as Time zone: Local Time Zone (<IANA zone> (<abbr>) "
-                 "offset <seconds>): Time Zone is that text as stored, and Log Start (UTC) is the name's time "
-                 "less that offset, filled only for logs that carry the line (31 of 95 files on two tested "
-                 "images, all of them WhatsApp launch logs); the offset equalled the named zone's UTC offset in "
-                 "seconds on every such line. Last Line Time (as stored) is the time of day on the last "
-                 "timestamped line, with no date and no zone. Device, iOS Version, WhatsApp Version, Build Hash, "
-                 "Account JID and Launch ID come from the Device: | System: | WhatsApp version: | Hash: | JID: | "
-                 "launchID: header the main process and its extensions write at the top of a log (66 of 95 "
-                 "files on two tested images; the secondary-payments logs carry none). Account JID is as stored: "
-                 "WhatsApp masks all but the last digits in some logs and omits it in others, so a blank or a "
-                 "masked value does not mean no account. Log Kind is the process and launch marker from the file "
-                 "name. WhatsApp is closed source; nothing here is interpreted beyond the labels the log itself "
+                 "app group's Logs folder (WhatsApp_2, MainApp_2, ServiceExtension_2, ShareExtension_2 and "
+                 "Intents_2 on the tested images) and, on the iOS 12, 13 and 14 images, under the app's own "
+                 "Library/Logs, including the whatsapp-secondary-payments-<date> files WhatsApp writes beside "
+                 "them. The whatsapp-<...>-metrickit.log files in the same folders hold JSON, not log lines, "
+                 "and are not read. The file name carries the date and time the log was opened on the device "
+                 "clock, reported in Log Start (from file name); on the 66 header-bearing files of two tested "
+                 "images the first line's time matched the name's time to the second, while the first line "
+                 "of a secondary-payments log fell up to hours from its name's time on 28 of 29. Log lines "
+                 "carry a time of day only. Some logs record the device's zone once, in one of two forms: "
+                 "Time zone: Local Time Zone (<IANA zone> (<abbr>) offset <seconds>[ (Daylight)]) [<hours>] "
+                 "(abe_ios16, hickman_ios14) or Time zone: <IANA zone> (<abbr>) offset <seconds>[ (Daylight)] "
+                 "[<hours>] (otto_ios17, iphone11_ios17, dexter_ios18). Time Zone (as stored) is that text "
+                 "without the trailing hours, and Log Start (UTC) is the name's time less the offset. Log "
+                 "Start (UTC) is filled only on rows whose log carries the line: 6 of 74 rows on otto_ios17 "
+                 "and 27 of 54 on abe_ios16. "
+                 "On otto_ios17 the offset in seconds equalled the trailing hours on all 6 lines. Last Line "
+                 "Time (as stored) is the time of day on the last timestamped line, with no date and no zone. "
+                 "Device, iOS Version, WhatsApp Version, Build Number, Hash, PID, Account JID and Launch ID "
+                 "come from the Device: | System: | WhatsApp version: | Build number: | Hash: | PID: | JID: | "
+                 "launchID: header the main process and its extensions write at the top of a log, under "
+                 "those labels as stored; the secondary-payments logs carry none. Build number: and PID: "
+                 "appear only in newer headers (none on abe_ios16 or hickman_ios14), so those columns are "
+                 "blank there. PID is the label's value as stored. Account JID is as stored: WhatsApp masks "
+                 "all but the last digits in some logs and omits it in others, so a blank or a masked value "
+                 "does not mean no account. Log Kind is the process and launch marker from the file name. "
+                 "WhatsApp is closed source; nothing here is interpreted beyond the labels the log itself "
                  "carries, and the body lines (network, storage, call-manager and notification tags) are not "
                  "parsed. A row records that the named process started writing a log at Log Start with that "
                  "account JID in its header; it does not by itself say who used the device.",
@@ -71,8 +78,10 @@ from scripts.ilapfuncs import artifact_processor, logfunc
 
 _NAME = re.compile(r'^whatsapp-(?:secondary-payments-)?(\d{4}-\d{2}-\d{2})-(\d{2})-(\d{2})-(\d{2})-(\d{3})-([A-Za-z]+)-(\d+)(-launch)?\.log$')
 _LINE_TIME = re.compile(r'^(\d{2}:\d{2}:\d{2}\.\d{3}) ')
-_ZONE = re.compile(r'Time zone: Local Time Zone \((.+?) offset (-?\d+)(?: \((\w+)\))?\)')
-_HEADER_KEYS = ('Device', 'System', 'WhatsApp version', 'Hash', 'JID', 'launchID')
+# Two forms are written: 'Time zone: Local Time Zone (<zone> (<abbr>) offset <s>[ (Daylight)]) [<h>]'
+# and 'Time zone: <zone> (<abbr>) offset <s>[ (Daylight)] [<h>]'.
+_ZONE = re.compile(r'Time zone: (?:Local Time Zone \()?(\S+ \([^)]*\)) offset (-?\d+)')
+_HEADER_KEYS = ('Device', 'System', 'WhatsApp version', 'Build number', 'Hash', 'PID', 'JID', 'launchID')
 
 
 def _header(lines):
@@ -100,13 +109,15 @@ def _read(path):
 def whatsAppLogSessions(context):
     data_headers = (
         ('Log Start (UTC)', 'datetime'),
-        'Log Start (as stored)',
+        'Log Start (from file name)',
         'Last Line Time (as stored)',
         'Log Kind',
         'Device',
         'iOS Version',
         'WhatsApp Version',
-        'Build Hash',
+        'Build Number',
+        'Hash',
+        'PID',
         'Account JID (as stored)',
         'Launch ID',
         'Time Zone (as stored)',
@@ -140,7 +151,7 @@ def whatsAppLogSessions(context):
         for line in lines:
             z = _ZONE.search(line)
             if z:
-                zone_text = z.group(0)[len('Time zone: '):]
+                zone_text = line[line.index('Time zone: ') + len('Time zone: '):].split(' [')[0].strip()
                 try:
                     local = datetime.strptime(started, '%Y-%m-%d %H:%M:%S.%f')
                     started_utc = (local - timedelta(seconds=int(z.group(2)))).replace(tzinfo=timezone.utc)
@@ -156,7 +167,9 @@ def whatsAppLogSessions(context):
             fields.get('Device', ''),
             fields.get('System', ''),
             fields.get('WhatsApp version', ''),
+            fields.get('Build number', ''),
             fields.get('Hash', ''),
+            fields.get('PID', ''),
             fields.get('JID', ''),
             fields.get('launchID', ''),
             zone_text,
