@@ -111,6 +111,38 @@ __artifacts_v2__ = {
             "iphone11_ios17": "iOS 17.3 | 4 rows",
         },
     },
+    "weatherDataLocations": {
+        "name": "Weather - Cached Locations",
+        "description": "Rows of the locationInfo and currentWeather tables in the Weather app's "
+                       "weather-data.db: the row id as stored, the two numbers it starts with, and "
+                       "the modified and expires times. The description rests on the table names only.",
+        "author": "@G33KF, Claude",
+        "creation_date": "2026-11-27",
+        "last_update_date": "2026-12-10",
+        "requirements": "none",
+        "category": "Locations & Maps",
+        "notes": "No Apple documentation of the Weather app's stores was found, so the table and "
+                 "column names are the only labels used here. One row per row of locationInfo and "
+                 "of currentWeather, named in Table. Modified and Expires are modified and expires "
+                 "read as seconds since 1970 UTC; no source for the epoch was found. Read that way, on "
+                 "iphone11_ios17 each of the 8 rows has its modified time before its expires time, "
+                 "the modified times fall within three days of each other, and the currentWeather "
+                 "row expires 5 minutes after it was modified. A missing "
+                 "or non-positive time shows as blank. ID is the id column as stored. Latitude and "
+                 "Longitude are the first two comma-separated numbers of the id; reading them as a "
+                 "coordinate pair rests on a data pattern, not on a source, and an id that does not "
+                 "start with two numbers gives none. The ids held three decimals on iphone11_ios17. "
+                 "Whether a place was saved by the user or was the device's position is not "
+                 "established. Every weather-data.db found is listed as a source; one without "
+                 "either table is logged. Checked on iphone11_ios17 (7 locationInfo rows, 1 "
+                 "currentWeather row); also seen on a private sample.",
+        "paths": ('*/mobile/Library/Weather/weather-data.db*',),
+        "output_types": "all",
+        "artifact_icon": "cloud",
+        "sample_data": {
+            "iphone11_ios17": "iOS 17.3 | 8 rows",
+        },
+    },
 }
 
 
@@ -162,6 +194,15 @@ def _store(context, name, table):
 
 def _text(value):
     return '' if value is None else str(value)
+
+
+def _lat_lon(row_id):
+    """The first two comma-separated numbers of a row id; ('', '') when it does not start with two."""
+    parts = _text(row_id).split(',')
+    try:
+        return float(parts[0]), float(parts[1])
+    except (ValueError, IndexError):
+        return '', ''
 
 
 @artifact_processor
@@ -219,4 +260,22 @@ def weatherReverseGeocodes(context):
                               _text(row[3])))
     headers = (('Expires', 'datetime'), 'Key (as stored)', 'Name', 'Country Code', 'Time Zone',
                'Configured Country Code')
+    return headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def weatherDataLocations(context):
+    data_list, sources = [], []
+    for found in sorted(str(path) for path in context.get_files_found()):
+        if os.path.basename(found) != 'weather-data.db' or is_sqlite_sidecar(found):
+            continue
+        sources.append(found)
+        tables = [table for table in ('locationInfo', 'currentWeather') if does_table_exist_in_db(found, table)]
+        if not tables:
+            logfunc(f'Weather: no locationInfo or currentWeather table in {context.get_relative_path(found)}')
+        for table in tables:
+            for row in get_sqlite_db_records(found, f'SELECT id, modified, expires FROM {table}'):
+                data_list.append((_unix(row[1]), _unix(row[2]), table, *_lat_lon(row[0]), _text(row[0])))
+    headers = (('Modified', 'datetime'), ('Expires', 'datetime'), 'Table', ('Latitude', 'latitude'),
+               ('Longitude', 'longitude'), 'ID (as stored)')
     return headers, data_list, '\n'.join(sources)
