@@ -34,7 +34,7 @@ Related work:
 __artifacts_v2__ = {
     "get_installed_apps": {
         "name": "Application State",
-        "description": "Bundle identifier, bundle path and sandbox path for each application in applicationState.db",
+        "description": "Bundle identifier, bundle path and sandbox path from each compatibilityInfo record in applicationState.db",
         "author": "@AlexisBrignoni - @mxkrt",
         "creation_date": "2025-08-27",
         "last_update_date": "2026-12-11",
@@ -42,7 +42,7 @@ __artifacts_v2__ = {
         "category": "Installed Apps",
         "notes": "The bundle identifier is read from each application identifier's compatibilityInfo blob, "
                  "so an application identifier whose compatibilityInfo is absent, or is an archive that does "
-                 "not deserialize, is logged and left out of this table. Absence of a bundle identifier here "
+                 "not deserialize, is logged and left out of this table; no blob failed to deserialize on the 15 tested images, so that path is not exercised. Absence of a bundle identifier here "
                  "therefore means the mapping this parser needs was not available in applicationState.db. It "
                  "is not evidence that the application was never installed, and other sources such as the "
                  "Mobile Installation logs may still carry its install and uninstall history. Bundle Path is "
@@ -81,15 +81,10 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "One row per snapshot in each application's XBApplicationSnapshotManifest, and one more row "
-                 "per variant snapshot stored under a snapshot's variants key; a variant row names its "
-                 "parent snapshot's identifier in Variant Of and has its own identifier, relative path and "
-                 "dates. Variant rows were on all 15 tested images: 1,309 of 8,522 rows in the creation "
-                 "date artifact. Bundle ID is the bundleIdentifier from the application's compatibilityInfo; where "
+        "notes": "One row per snapshot in each snapshot group's list of each application's XBApplicationSnapshotManifest. A snapshot can hold variant snapshots under its variants key. A variant that is also in the group's list (every variant on the 14 tested images from iOS 13.3.1 to 18.7.8) is reported once, as that list entry, with Variant Of naming its parent snapshot's identifier; a variant not in the list (all 82 on the iOS 12.4 image) gets a row of its own with its stored identifier, relative path and dates. Variant Of was filled on 1,309 of 7,295 rows in the creation date artifact on the 15 tested images. Bundle ID is the bundleIdentifier from the application's compatibilityInfo; where "
                  "that blob is absent or does not deserialize, the application identifier from "
                  "application_identifier_tab is shown instead. Snapshot Index (position) is not stored: it "
-                 "is the snapshot's position in its group's list as read. The dates are NSDate values "
-                 "(seconds since 2001-01-01) converted to UTC. The snapshot properties compatibilityMode, "
+                 "is the snapshot's position in its group's list as read; a variant row of its own carries its parent's position. The dates are NSDate values (seconds since 2001-01-01 00:00:00 UTC) shown in UTC. Expiration Date was set on 2 of 7,295 rows on the tested images, both on abe_ios16. The snapshot properties compatibilityMode, "
                  "classicMode, userInterfaceStyle, statusBarSettings, contentFrame, customSafeAreaInsets, "
                  "scheme and extendedData are not reported. SplashBoard runtime headers expose creationDate "
                  "and lastUsedDate properties on XBApplicationSnapshot. Apple documents that UIKit creates "
@@ -103,20 +98,20 @@ __artifacts_v2__ = {
         "artifact_icon": "device-mobile",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 339 rows",
-            "dexter_ios18": "iOS 18.3.2 | 848 rows",
-            "felix_ios17": "iOS 17.6.1 | 375 rows",
-            "fsfull002_ios17": "iOS 17.1 | 270 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 431 rows",
-            "iphone11_ios17": "iOS 17.3 | 861 rows",
-            "iphone12_ios18": "iOS 18.7 | 691 rows",
-            "iphone14plus_ios18": "iOS 18.0 | 583 rows",
-            "otto_ios17": "iOS 17.5.1 | 890 rows",
-            "abe_ios16": "iOS 16.5 | 744 rows",
-            "felix23_ios16": "iOS 16.5 | 559 rows",
-            "hickman_ios13": "iOS 13.3.1 | 457 rows",
-            "hickman_ios14": "iOS 14.3 | 608 rows",
-            "jess_ios15": "iOS 15.0.2 | 312 rows",
-            "magnet_ios16": "iOS 16.1.1 | 554 rows",
+            "dexter_ios18": "iOS 18.3.2 | 733 rows",
+            "felix_ios17": "iOS 17.6.1 | 323 rows",
+            "fsfull002_ios17": "iOS 17.1 | 240 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 362 rows",
+            "iphone11_ios17": "iOS 17.3 | 658 rows",
+            "iphone12_ios18": "iOS 18.7 | 621 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 536 rows",
+            "otto_ios17": "iOS 17.5.1 | 747 rows",
+            "abe_ios16": "iOS 16.5 | 625 rows",
+            "felix23_ios16": "iOS 16.5 | 484 rows",
+            "hickman_ios13": "iOS 13.3.1 | 353 rows",
+            "hickman_ios14": "iOS 14.3 | 497 rows",
+            "jess_ios15": "iOS 15.0.2 | 290 rows",
+            "magnet_ios16": "iOS 16.1.1 | 487 rows",
         }
     },
     "get_snapshot_lastUsedDate": {
@@ -132,15 +127,10 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "One row per snapshot in each application's XBApplicationSnapshotManifest, and one more row "
-                 "per variant snapshot stored under a snapshot's variants key; a variant row names its "
-                 "parent snapshot's identifier in Variant Of and has its own identifier, relative path and "
-                 "dates. Variant rows were on all 15 tested images: 1,309 of 8,522 rows in the creation "
-                 "date artifact. Bundle ID is the bundleIdentifier from the application's compatibilityInfo; where "
+        "notes": "One row per snapshot in each snapshot group's list of each application's XBApplicationSnapshotManifest. A snapshot can hold variant snapshots under its variants key. A variant that is also in the group's list (every variant on the 14 tested images from iOS 13.3.1 to 18.7.8) is reported once, as that list entry, with Variant Of naming its parent snapshot's identifier; a variant not in the list (all 82 on the iOS 12.4 image) gets a row of its own with its stored identifier, relative path and dates. Variant Of was filled on 1,309 of 7,295 rows in the creation date artifact on the 15 tested images. Bundle ID is the bundleIdentifier from the application's compatibilityInfo; where "
                  "that blob is absent or does not deserialize, the application identifier from "
                  "application_identifier_tab is shown instead. Snapshot Index (position) is not stored: it "
-                 "is the snapshot's position in its group's list as read. The dates are NSDate values "
-                 "(seconds since 2001-01-01) converted to UTC. The snapshot properties compatibilityMode, "
+                 "is the snapshot's position in its group's list as read; a variant row of its own carries its parent's position. The dates are NSDate values (seconds since 2001-01-01 00:00:00 UTC) shown in UTC. Expiration Date was set on 2 of 7,295 rows on the tested images, both on abe_ios16. The snapshot properties compatibilityMode, "
                  "classicMode, userInterfaceStyle, statusBarSettings, contentFrame, customSafeAreaInsets, "
                  "scheme and extendedData are not reported. The property name is sourced from the "
                  "runtime-derived SplashBoard header; no source consulted here describes the event that "
@@ -151,20 +141,20 @@ __artifacts_v2__ = {
         "artifact_icon": "device-mobile",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 64 rows",
-            "dexter_ios18": "iOS 18.3.2 | 111 rows",
-            "felix_ios17": "iOS 17.6.1 | 33 rows",
-            "fsfull002_ios17": "iOS 17.1 | 33 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 41 rows",
-            "iphone11_ios17": "iOS 17.3 | 155 rows",
-            "iphone12_ios18": "iOS 18.7 | 126 rows",
-            "iphone14plus_ios18": "iOS 18.0 | 32 rows",
-            "otto_ios17": "iOS 17.5.1 | 116 rows",
-            "abe_ios16": "iOS 16.5 | 76 rows",
+            "dexter_ios18": "iOS 18.3.2 | 76 rows",
+            "felix_ios17": "iOS 17.6.1 | 19 rows",
+            "fsfull002_ios17": "iOS 17.1 | 23 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 31 rows",
+            "iphone11_ios17": "iOS 17.3 | 120 rows",
+            "iphone12_ios18": "iOS 18.7 | 85 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 24 rows",
+            "otto_ios17": "iOS 17.5.1 | 78 rows",
+            "abe_ios16": "iOS 16.5 | 61 rows",
             "felix23_ios16": "iOS 16.5 | 20 rows",
             "hickman_ios13": "iOS 13.3.1 | 59 rows",
-            "hickman_ios14": "iOS 14.3 | 88 rows",
+            "hickman_ios14": "iOS 14.3 | 87 rows",
             "jess_ios15": "iOS 15.0.2 | 28 rows",
-            "magnet_ios16": "iOS 16.1.1 | 60 rows",
+            "magnet_ios16": "iOS 16.1.1 | 58 rows",
         }
     }
 }
@@ -355,17 +345,33 @@ def _get_snapshots(file_found):
                 # no snapshots are stored for this app, skip
                 continue
 
-            # if we get here, we have snapshots, get the required metadata
+            # if we get here, we have snapshots, get the required metadata.
+            # A snapshot can hold variant snapshots, keyed by variantID. On iOS 13 and later
+            # each variant is also an entry of the group's list, so it is reported once, as
+            # that entry, with Variant Of naming its parent; a variant not in the list (iOS 12)
+            # gets a row of its own carrying the parent's position.
+            listed = {s.get('identifier') for s in snapshots if isinstance(s, dict)}
+            parent_of, extra = {}, []
             for idx, snapshot in enumerate(snapshots):
-                snapshot_list.append(_snapshot_entry(snapshot, bundleID, snapshot_group, idx, ''))
-                # a snapshot can hold variant snapshots, keyed by variantID, each with
-                # its own identifier, relativePath and dates
+                if not isinstance(snapshot, dict):
+                    continue
                 variants = snapshot.get('variants')
-                if isinstance(variants, dict):
-                    for variant in variants.values():
-                        if isinstance(variant, dict):
-                            snapshot_list.append(_snapshot_entry(variant, bundleID, snapshot_group, idx,
-                                                                 snapshot.get('identifier')))
+                if not isinstance(variants, dict):
+                    continue
+                for variant in variants.values():
+                    if not isinstance(variant, dict) or \
+                            variant.get('identifier') == snapshot.get('identifier'):
+                        continue
+                    if variant.get('identifier') in listed:
+                        parent_of.setdefault(variant.get('identifier'), snapshot.get('identifier'))
+                    else:
+                        extra.append(_snapshot_entry(variant, bundleID, snapshot_group, idx,
+                                                     snapshot.get('identifier')))
+            for idx, snapshot in enumerate(snapshots):
+                if isinstance(snapshot, dict):
+                    snapshot_list.append(_snapshot_entry(snapshot, bundleID, snapshot_group, idx,
+                                                         parent_of.get(snapshot.get('identifier'), '')))
+            snapshot_list.extend(extra)
     return snapshot_list
 
 
