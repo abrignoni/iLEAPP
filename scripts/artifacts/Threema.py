@@ -1,18 +1,46 @@
 __artifacts_v2__ = {
     'threema_chats': {
         'name': 'Threema - Chats',
-        'description': 'Messages from the ZMESSAGE table of ThreemaData.sqlite, with attachments where the store or its external data folder holds them. System messages are not reported. Sender Name and Receiver are derived from ZISOWN and the conversation',
+        'description': 'Messages from the ZMESSAGE table of ThreemaData.sqlite with their creation, sent, '
+                       'delivery, read, edit and delete times, and the attachment where the store or its '
+                       'external data folder holds it. System messages are not reported.',
         'author': '@C_Peter',
         'creation_date': '2026-01-03',
-        'last_update_date': '2026-10-09',
+        'last_update_date': '2026-12-11',
         'requirements': 'none',
         'category': 'Messaging',
-        'notes': "The text 'local user' in Sender Name (ZISOWN 1) and in Receiver (ZISOWN 0) is a label "
-                 "this parser supplies; it is not a name stored in the database, and the stored ZISOWN "
-                 "value is reported in From Me. The media type given to an attachment is set by this "
-                 "parser from the message entity name in Message Type (image as image/jpeg, video as "
-                 "video/mp4, audio as audio/m4a) and is not read from the attachment itself; file "
-                 "messages use the stored ZMIMETYPE where there is one.",
+        'notes': "Field meanings are from Threema's iOS source (github.com/threema-ch/threema-ios at "
+                 "4942650177d25501641cb6d414a92917ec7d398e). Created is ZDATE, the date the message "
+                 "was created in this device's database (BaseMessageEntity.swift line 80). Sent is "
+                 "ZREMOTESENTDATE: for an incoming message the date the sender set, for an outgoing "
+                 "one the date the server acknowledged it (lines 187-198). Delivered is ZDELIVERYDATE: for an outgoing message the date in the "
+                 "recipient's delivery receipt, for an incoming one the date this device received it "
+                 "(lines 105-114; MessageProcessor.m lines 889-892). Read is ZREADDATE: for an outgoing "
+                 "message the date in the recipient's read receipt (MessageProcessor.m lines 893-898), "
+                 "for an incoming one the date this app marked it read (UnreadMessages.swift lines "
+                 "252-257). Last Edited and Deleted are ZLASTEDITEDAT and ZDELETEDAT; the source names "
+                 "them and does not document what sets them. All six are Core Data dates (seconds "
+                 "since 2001-01-01 UTC) and are blank where the store holds none; the hickman_ios14 "
+                 "schema has no ZDELETEDAT or ZLASTEDITEDAT column. Delivered, Read, Sent and Send "
+                 "Failed (as stored) are ZDELIVERED, ZREAD, ZSENT and ZSENDFAILED; Send Failed is set "
+                 "when sending failed (line 200). A group message's receipts per member are not read. "
+                 "Newer app versions can keep deletedAt and other fields encrypted in other columns "
+                 "(lines 70-73); those are not read. Sender Name is 'local user' when ZISOWN is 1; "
+                 "otherwise it is built from the ZCONTACT row ZSENDER points to (ZFIRSTNAME and "
+                 "ZLASTNAME, else ZPUBLICNICKNAME), or from the conversation (group name, or its "
+                 "contact) when ZSENDER is empty. Receiver is 'local user' when ZISOWN is 0, else "
+                 "built from the conversation the same way. 'local user' is a label this parser "
+                 "supplies, not a stored name, and ZISOWN is reported in From Me. Conversation Row ID "
+                 "and Message Row ID are the Core Data row keys (Z_PK) of this database, not Threema "
+                 "identifiers; Message ID (ZID) is the message's own id in hex. An attachment value "
+                 "starting with 0x01 holds the file's bytes in the database, and one starting with "
+                 "0x02 names a file in .ThreemaData_SUPPORT/_EXTERNAL_DATA; both are shown. The media "
+                 "type is set by this parser from the message entity name in Message Type (image as "
+                 "image/jpeg, video as video/mp4, audio as audio/m4a), not read from the file; file "
+                 "messages use the stored ZMIMETYPE where there is one. Thumbnails, reactions and the "
+                 "deprecated userack fields are not read. Place Name, Place Address and Reverse "
+                 "Geocoding Result are ZPOINAME, ZPOIADDRESS and ZREVERSEGEOCODINGRESULT as stored, "
+                 "beside the coordinates of a location message.",
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ThreemaData.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/.ThreemaData_SUPPORT/_EXTERNAL_DATA/*',
@@ -25,12 +53,12 @@ __artifacts_v2__ = {
         },
         'data_views': {
             'conversation': {
-                'conversationDiscriminatorColumn': 'Chat-ID',
+                'conversationDiscriminatorColumn': 'Conversation Row ID',
                 'conversationLabelColumn': 'Chat',
                 'textColumn': 'Message',
                 'directionColumn': 'From Me',
                 'directionSentValue': 1,
-                'timeColumn': 'Timestamp',
+                'timeColumn': 'Created',
                 'senderColumn': 'Sender Name',
                 'mediaColumn': 'Attachment File'
             }
@@ -38,13 +66,16 @@ __artifacts_v2__ = {
     },
     'threema_users': {
         'name': 'Threema - Known Users',
-        'description': 'Extract known users from Threema',
+        'description': 'Rows of the ZCONTACT table of ThreemaData.sqlite: the Threema identity, the names '
+                       'and nickname, and ZCNCONTACTID as stored.',
         'author': '@C_Peter',
         'creation_date': '2026-01-03',
-        'last_update_date': '2026-10-09',
+        'last_update_date': '2026-12-11',
         'requirements': 'none',
         'category': 'Messaging',
-        'notes': '',
+        'notes': 'One row per ZCONTACT row, whether or not it is in a conversation. Identity is ZIDENTITY, '
+                 'the Threema ID. CN Contact ID is ZCNCONTACTID as stored, an id separate from the '
+                 'identity; what it points to is not traced here.',
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ThreemaData.sqlite*',
         ),
@@ -62,6 +93,19 @@ from pathlib import Path
 from scripts.ilapfuncs import artifact_processor, \
     get_file_path, get_sqlite_db_records, null_absent_columns, \
     check_in_media, check_in_embedded_media
+
+_COCOA_EPOCH = 978307200
+
+
+def _cocoa(value):
+    """A Core Data date (seconds since 2001-01-01 UTC) as a UTC datetime, or '' when unset."""
+    if value is None or value == '':
+        return ''
+    try:
+        return datetime.datetime.fromtimestamp(float(value) + _COCOA_EPOCH, tz=datetime.timezone.utc)
+    except (TypeError, ValueError, OverflowError, OSError):
+        return ''
+
 
 @artifact_processor
 def threema_chats(context):
@@ -131,6 +175,18 @@ def threema_chats(context):
                     END 
                 END AS RECEIVER,		
             m.ZREAD as "READ",
+            m.ZID AS ZID,
+            m.ZDELIVERED AS DELIVERED,
+            m.ZSENT AS SENT,
+            m.ZSENDFAILED AS SENDFAILED,
+            m.ZREMOTESENTDATE AS REMOTESENT,
+            m.ZDELIVERYDATE AS DELIVERYDATE,
+            m.ZREADDATE AS READDATE,
+            m.ZDELETEDAT AS DELETEDAT,
+            m.ZLASTEDITEDAT AS EDITEDAT,
+            m.ZPOINAME AS POINAME,
+            m.ZPOIADDRESS AS POIADDRESS,
+            m.ZREVERSEGEOCODINGRESULT AS GEOCODED,
             p.Z_NAME as "MTYPE",
             CASE 
                 WHEN m.ZTEXT IS NOT NULL THEN m.ZTEXT
@@ -176,9 +232,8 @@ def threema_chats(context):
 
     for record in db_records:
         m_type = record['MTYPE']
-        #Date is in cocoa time
-        message_date = datetime.datetime.fromtimestamp(record['COCOA'] + \
-                       978307200, tz=datetime.timezone.utc)
+        # Core Data dates are seconds since 2001-01-01 UTC
+        message_date = _cocoa(record['COCOA'])
         chat_id = record['C_ID']
         chat_name = record['CHAT']
         message_id = record['MID']
@@ -206,9 +261,9 @@ def threema_chats(context):
         if attachment:
             if attachment[0] == 0x01:
                 attach_blob = attachment[1:]
-                attach_file_name = "embedded_file"
+                attach_file_name = filename if filename else "embedded_file"
                 attach_file = check_in_embedded_media("ThreemaData.sqlite", attach_blob, attach_file_name)
-            if attachment[0] == 0x02 and attachment[-1] == 0x00:
+            elif attachment[0] == 0x02 and attachment[-1] == 0x00:
                 try:
                     attach_uuid = str(attachment[1:-1].decode("ascii"))
                 except UnicodeDecodeError:
@@ -223,28 +278,46 @@ def threema_chats(context):
                         attach_file = check_in_media(media_local_path, attach_file_name, force_type=mime)
                     else:
                         attach_file = check_in_media(media_local_path, attach_file_name)
-            else:
-                attach_file = ''
 
         if m_type == "SystemMessage":
             continue
 
-        data_list.append((message_date, outgoing, sender, chat_name, message, attach_file, chat_id, message_id, receiver, m_type, latitude, longitude, accuracy))
+        zid = record['ZID']
+        data_list.append((
+            message_date, _cocoa(record['REMOTESENT']), _cocoa(record['DELIVERYDATE']),
+            _cocoa(record['READDATE']), _cocoa(record['EDITEDAT']), _cocoa(record['DELETEDAT']),
+            outgoing, sender, chat_name, message, attach_file,
+            record['DELIVERED'], record['READ'], record['SENT'], record['SENDFAILED'],
+            chat_id, message_id, zid.hex() if isinstance(zid, bytes) else zid, receiver, m_type,
+            latitude, longitude, accuracy, record['POINAME'], record['POIADDRESS'], record['GEOCODED']))
 
     data_headers = (
-        ('Timestamp', 'datetime'),
+        ('Created', 'datetime'),
+        ('Sent', 'datetime'),
+        ('Delivered', 'datetime'),
+        ('Read', 'datetime'),
+        ('Last Edited', 'datetime'),
+        ('Deleted', 'datetime'),
         'From Me',
         'Sender Name',
         'Chat',
         'Message',
         ('Attachment File', 'media'),
-        'Chat-ID',
-        'Message-ID',
+        'Delivered (as stored)',
+        'Read (as stored)',
+        'Sent (as stored)',
+        'Send Failed (as stored)',
+        'Conversation Row ID',
+        'Message Row ID',
+        'Message ID (ZID)',
         'Receiver',
         'Message Type',
-        'Latitude',
-        'Longitude',
+        ('Latitude', 'latitude'),
+        ('Longitude', 'longitude'),
         'Accuracy',
+        'Place Name',
+        'Place Address',
+        'Reverse Geocoding Result',
     )
 
     return data_headers, data_list, source_path
@@ -276,6 +349,6 @@ def threema_users(context):
         data_list.append((identity, first_name, last_name, nickname, c_id))
 
     data_headers = (
-        'Identity', 'First Name', 'Last Name', 'Nickname', 'Contact ID')
+        'Identity', 'First Name', 'Last Name', 'Nickname', 'CN Contact ID (as stored)')
 
     return data_headers, data_list, source_path
