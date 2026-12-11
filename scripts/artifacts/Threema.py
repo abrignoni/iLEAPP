@@ -9,38 +9,67 @@ __artifacts_v2__ = {
         'last_update_date': '2026-12-11',
         'requirements': 'none',
         'category': 'Messaging',
-        'notes': "Field meanings are from Threema's iOS source (github.com/threema-ch/threema-ios at "
-                 "4942650177d25501641cb6d414a92917ec7d398e). Created is ZDATE, the date the message "
-                 "was created in this device's database (BaseMessageEntity.swift line 80). Sent is "
-                 "ZREMOTESENTDATE: for an incoming message the date the sender set, for an outgoing "
-                 "one the date the server acknowledged it (lines 187-198). Delivered is ZDELIVERYDATE: for an outgoing message the date in the "
-                 "recipient's delivery receipt, for an incoming one the date this device received it "
-                 "(lines 105-114; MessageProcessor.m lines 889-892). Read is ZREADDATE: for an outgoing "
-                 "message the date in the recipient's read receipt (MessageProcessor.m lines 893-898), "
-                 "for an incoming one the date this app marked it read (UnreadMessages.swift lines "
-                 "252-257). Last Edited and Deleted are ZLASTEDITEDAT and ZDELETEDAT; the source names "
-                 "them and does not document what sets them. All six are Core Data dates (seconds "
-                 "since 2001-01-01 UTC) and are blank where the store holds none; the hickman_ios14 "
-                 "schema has no ZDELETEDAT or ZLASTEDITEDAT column. Delivered, Read, Sent and Send "
-                 "Failed (as stored) are ZDELIVERED, ZREAD, ZSENT and ZSENDFAILED; Send Failed is set "
-                 "when sending failed (line 200). A group message's receipts per member are not read. "
-                 "Newer app versions can keep deletedAt and other fields encrypted in other columns "
-                 "(lines 70-73); those are not read. Sender Name is 'local user' when ZISOWN is 1; "
-                 "otherwise it is built from the ZCONTACT row ZSENDER points to (ZFIRSTNAME and "
-                 "ZLASTNAME, else ZPUBLICNICKNAME), or from the conversation (group name, or its "
-                 "contact) when ZSENDER is empty. Receiver is 'local user' when ZISOWN is 0, else "
-                 "built from the conversation the same way. 'local user' is a label this parser "
-                 "supplies, not a stored name, and ZISOWN is reported in From Me. Conversation Row ID "
-                 "and Message Row ID are the Core Data row keys (Z_PK) of this database, not Threema "
-                 "identifiers; Message ID (ZID) is the message's own id in hex. An attachment value "
-                 "starting with 0x01 holds the file's bytes in the database, and one starting with "
-                 "0x02 names a file in .ThreemaData_SUPPORT/_EXTERNAL_DATA; both are shown. The media "
-                 "type is set by this parser from the message entity name in Message Type (image as "
-                 "image/jpeg, video as video/mp4, audio as audio/m4a), not read from the file; file "
-                 "messages use the stored ZMIMETYPE where there is one. Thumbnails, reactions and the "
-                 "deprecated userack fields are not read. Place Name, Place Address and Reverse "
-                 "Geocoding Result are ZPOINAME, ZPOIADDRESS and ZREVERSEGEOCODINGRESULT as stored, "
-                 "beside the coordinates of a location message.",
+        'notes': "Date and flag meanings are from Threema's current iOS source (github.com/threema-ch/"
+                 "threema-ios at 4942650177d25501641cb6d414a92917ec7d398e, ThreemaFramework/Persistence/"
+                 "Entities/BaseMessageEntity/BaseMessageEntity.swift unless another file is named). Older "
+                 "app versions may have written these fields differently. Created is ZDATE, the creation "
+                 "date of the message in Core Data (line 80). Sent is ZREMOTESENTDATE: for an incoming "
+                 "message the date the sender set; for an outgoing message, from app version 4.9, the date "
+                 "the server acknowledged it, or with multi-device the reflected date (lines 187-198). It "
+                 "can be empty: every outgoing row on hickman_ios14 has none. Delivered is ZDELIVERYDATE: "
+                 "for an outgoing message the date in the recipient's delivery receipt (MessageProcessor.m "
+                 "lines 889-892), for an incoming one the date set by the receiving device, or with "
+                 "multi-device the reflected date (lines 105-114). Read is ZREADDATE: for an outgoing "
+                 "message the date in the recipient's read receipt (MessageProcessor.m lines 893-898), for "
+                 "an incoming one the date this app marked it read (UnreadMessages.swift lines 252-257), or "
+                 "with multi-device the read date reported by the user's other device "
+                 "(MediatorReflectedIncomingMessageUpdateProcessor.swift lines 96-100). Deleted and Last "
+                 "Edited are ZDELETEDAT and ZLASTEDITEDAT, set to the local time when this user deletes or "
+                 "edits a message (TaskExecutionSendDeleteEditMessage.swift lines 149-166) and to the date "
+                 "of the incoming delete or edit message otherwise (EntityManager+Extension.swift lines "
+                 "718-719, 815-820). A delete clears Last Edited. Deleted and Last Edited are blank on "
+                 "every row of both images, so this is from source only. All six are Core Data Date attributes in the app's "
+                 "model, converted here as seconds since 2001-01-01 UTC, and are blank where the store holds "
+                 "none. The hickman_ios14 schema has no ZDELETEDAT, ZLASTEDITEDAT, ZPOIADDRESS or ZCAPTION "
+                 "column, so those values are blank there. Delivered, Read, Sent and Send Failed (as stored) "
+                 "are ZDELIVERED, ZREAD, ZSENT and ZSENDFAILED. Send Failed is set if sending failed "
+                 "(BaseMessageEntity.swift line 200); both images hold only 0 or no value. "
+                 "On both images Delivered (as stored) and Read (as stored) hold one value, 1, on all rows, "
+                 "and Sent (as stored) is the same as From Me. Delivered and Read are kept because the app sets "
+                 "them when a receipt arrives or a message is marked read (MessageProcessor.m lines "
+                 "889-898, UnreadMessages.swift lines 252-257), so a 0 marks a row with no such record in "
+                 "this store; what sets Sent is not traced here. hickman_ios14 holds one conversation, so Chat and Conversation Row ID hold one "
+                 "value on all rows there. A group "
+                 "message's receipts per member are not read. When the app uses its additionally encrypted "
+                 "data model, the source keeps many fields in separate encrypted columns, among them message "
+                 "text, caption, file name, coordinates, place fields, attachment data, the delivered, sent "
+                 "and send-failed flags and the delivery, edit and delete dates (the @EncryptedField "
+                 "properties; lines 68-75 for deletedAt). Those columns are not read, so these values can be "
+                 "blank on such a store. Neither image uses that model. Message is ZTEXT, or ZCAPTION when "
+                 "there is no text. Sender Name is 'local user' when ZISOWN is 1; otherwise it is built from "
+                 "the ZCONTACT row ZSENDER points to (ZFIRSTNAME and ZLASTNAME, else ZPUBLICNICKNAME), or "
+                 "from the conversation (group name, or its contact) when ZSENDER is empty. Both images have "
+                 "only one-to-one chats with ZSENDER empty, so the ZSENDER and group paths are not "
+                 "exercised. In a group, an incoming message with no ZSENDER shows the group name as "
+                 "sender. Receiver is 'local user' when ZISOWN is 0, else built from the conversation the "
+                 "same way. 'local user' is a label this parser supplies, not a stored name, and ZISOWN is "
+                 "reported in From Me. Conversation Row ID and Message Row ID are the Core Data row keys "
+                 "(Z_PK) of this database, not Threema identifiers; Message ID (ZID) is the message's own id "
+                 "in hex. In these images, an attachment value starting with 0x01 held the file's bytes in "
+                 "the database (3 rows) and one starting with 0x02 named a file in "
+                 ".ThreemaData_SUPPORT/_EXTERNAL_DATA (3 rows). The app's model allows external storage for "
+                 "this attribute. Both are shown when the bytes or the named file are present in the "
+                 "extraction. For a file in _EXTERNAL_DATA the media type is set by this parser from the "
+                 "entity name in Message Type (image as image/jpeg, video as video/mp4, audio as audio/m4a) "
+                 "and is not read from the file; neither image has an image, video or audio message, so "
+                 "that mapping is not exercised. A file message in _EXTERNAL_DATA uses the stored ZMIMETYPE "
+                 "where there is one. For bytes held in the database the type is detected from the bytes. "
+                 "Thumbnails, reactions and the deprecated userack fields (BaseMessageEntity.swift lines "
+                 "223-245) are not reported. Place Name, Place Address and Reverse Geocoding Result are "
+                 "ZPOINAME, ZPOIADDRESS and ZREVERSEGEOCODINGRESULT as stored, beside the coordinates of a "
+                 "location message. Place Name, Place Address and Reverse Geocoding Result have no value on "
+                 "all rows of one image or the other, and are kept for the location messages that carry "
+                 "them.",
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ThreemaData.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/.ThreemaData_SUPPORT/_EXTERNAL_DATA/*',
@@ -74,7 +103,7 @@ __artifacts_v2__ = {
         'requirements': 'none',
         'category': 'Messaging',
         'notes': 'One row per ZCONTACT row, whether or not it is in a conversation. Identity is ZIDENTITY, '
-                 'the Threema ID. CN Contact ID is ZCNCONTACTID as stored, an id separate from the '
+                 'the Threema ID (ContactEntity.swift line 383 at the commit cited in Threema - Chats). CN Contact ID is ZCNCONTACTID as stored, an id separate from the '
                  'identity; what it points to is not traced here.',
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ThreemaData.sqlite*',
@@ -200,10 +229,6 @@ def threema_chats(context):
                 WHEN fd.ZDATA IS NOT NULL THEN fd.ZDATA
                 ELSE NULL
             END AS MEDIA,
-            CASE
-                WHEN tn.ZDATA IS NOT NULL THEN tn.ZDATA
-                ELSE NULL
-            END AS THUMBNAIL,
             m.ZFILENAME AS FILENAME,
             m.ZMIMETYPE AS MIMETYPE,
             m.ZLATITUDE AS LATITUDE,
@@ -218,7 +243,6 @@ def threema_chats(context):
         LEFT JOIN ZVIDEODATA vd ON vd.Z_PK = m.ZVIDEO
         LEFT JOIN ZIMAGEDATA id ON id.Z_PK = m.ZIMAGE
         LEFT JOIN ZFILEDATA fd ON fd.ZMESSAGE = m.Z_PK
-        LEFT JOIN ZIMAGEDATA tn ON tn.Z_PK = m.ZTHUMBNAIL
         LEFT JOIN ZCONTACT sd ON sd.Z_PK = m.ZSENDER
         LEFT JOIN
             ZCONVERSATION conv
