@@ -11,7 +11,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Device Activity",
         "notes": "Reads the widgetEngagements table of mobile/Library/DuetExpertCenter/_ATXInfoSuggestionStore.db "
-                 "and its -wal. Each Live row is one row of the table as read; the table can hold rows identical in every column, including size and intentHash, and each is reported, so the counts below are row counts. Whether identical rows are separate engagements is not established here. Timestamp is the date column (mostRecentTap or "
+                 "and its -wal. On the current layout each Live row is one row of the table as read; the table can hold rows identical in every column, including size and intentHash, and each is reported, so the counts below are row counts. Whether identical rows are separate engagements is not established here. Timestamp is the date column (mostRecentTap or "
                  "mostRecentDwell on the older layout below) read as seconds since "
                  "2001-01-01 UTC; on dexter_ios18 both Tap rows fell within 0.1 second of a Biome App.InFocus "
                  "event for the same Container Bundle ID. Engagement names the stored "
@@ -41,7 +41,7 @@ __artifacts_v2__ = {
                  "state 0 the database file without its log), the previous generation's left-over frames where "
                  "its checks pass, and frames after the last commit where quick_check passes. Recovery Location "
                  "names the oldest and newest states the engagement was read in and is empty on Live rows. "
-                 "Recovered engagements compare by every reported value, so two identical recovered engagements are reported once, and a recovered engagement identical to any Live row is not reported; Live rows are not collapsed. Why a row left the "
+                 "Recovered engagements compare by the six values read from the table, so two identical recovered engagements are reported once, and a recovered engagement identical to any Live row is not reported; Live rows are not collapsed. Why a row left the "
                  "current state is not established here. Every Recovered row on the tested images came from "
                  "committed states of the current generation; the previous-generation and uncommitted paths were "
                  "not exercised. A state in which the query fails gives no rows, so rows of a layout other than the current one (the older layout, or a state before containerBundleIdentifier was added) are not read; no tested image showed a change of layout in its log. At most the 2,000 newest readable states of the current generation are read, and the log records any left out. On the 21 tested images with the store: "
@@ -51,8 +51,7 @@ __artifacts_v2__ = {
                  "com.apple prefix on 63 rows, all on dexter_ios18. Not reported from the same store: suggestions, "
                  "abuseControlOutcomes, proactiveStackRotations, timelineDonations, widgetReloadForSuggestion "
                  "and suggestedWidgets, which by their columns hold suggestions, stack rotations and timeline "
-                 "donations rather than engagements; stackConfigurationHistory, which by its columns holds counts of widgets by stack kind at a time; and dismissRecords and widgetSuggestionDismiss, which "
-                 "held no rows in the current state of any tested image.",
+                 "donations rather than engagements; stackConfigurationHistory, which by its columns holds counts of widgets by stack kind at a time; and dismissRecords and widgetSuggestionDismiss, which held no rows, or were absent, in the current state of every tested image.",
         "paths": ('*/mobile/Library/DuetExpertCenter/_ATXInfoSuggestionStore.db*',),
         "output_types": "standard",
         "artifact_icon": "layout-grid",
