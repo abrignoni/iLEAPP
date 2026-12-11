@@ -4,9 +4,9 @@ __artifacts_v2__ = {
         "description": "FaceTime links recorded in FaceTime.sqlite3: the creation, expiration and "
                        "deletion dates, a link URL built from the stored pseudonym and public key, "
                        "the originator handle and the invited handles.",
-        "author": "@AlexisBrignoni, Claude",
+        "author": "@AlexisBrignoni, Claude, @G33KF",
         "creation_date": "2026-11-18",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-11-27",
         "requirements": "none",
         "category": "Calls & Contacts",
         "notes": "One row per row of ZCONVERSATIONLINK in FaceTime.sqlite3, the Core Data store "
@@ -40,7 +40,13 @@ __artifacts_v2__ = {
                  "the database file without its write-ahead log holds none of them. iphone11_ios17 "
                  "(iOS 17.3) holds 2; its store has no ZDELETEREASON column, so Delete Reason is "
                  "empty there, and the database file without its write-ahead log holds 1. "
-                 "hill_iphone15pro_ios26 has the store with no link.",
+                 "hill_iphone15pro_ios26 has the store with no link. Pseudonym is ZPSEUDONYM and "
+                 "Originator Identifier is ZORIGINATORIDENTIFIER, both as stored, NULL shown as "
+                 "empty; Pseudonym is shown also on a row whose Link URL is empty because the "
+                 "public key is missing or the pseudonym has no single colon. A store without the "
+                 "ZORIGINATORIDENTIFIER column gives an empty Originator Identifier. What the "
+                 "originator identifier names is not established here. The two columns were checked "
+                 "on a synthetic store only; their counts on the tested images are not recorded.",
         "paths": ('*/mobile/Library/FaceTime/FaceTime.sqlite3*',),
         "output_types": "standard",
         "artifact_icon": "link",
@@ -103,7 +109,7 @@ def faceTimeLinks(context):
         query = null_absent_columns(found, f'''
             SELECT L.ZCREATIONDATE, L.ZEXPIRATIONDATE, L.ZDELETIONDATE, L.ZNAME, L.ZPSEUDONYM,
                    L.ZPUBLICKEY, {handle}, L.ZACTIVATED, L.ZLIFETIMETYPE, L.ZDELETEREASON,
-                   L.ZORIGINATORREVISION, L.Z_PK
+                   L.ZORIGINATORREVISION, L.Z_PK, L.ZORIGINATORIDENTIFIER
             FROM ZCONVERSATIONLINK L
             {join}
             ORDER BY L.ZCREATIONDATE, L.Z_PK
@@ -112,10 +118,10 @@ def faceTimeLinks(context):
             data_list.append((
                 _utc(row[0]), _utc(row[1]), _utc(row[2]), _text(row[3]), _url(row[4], row[5]),
                 _text(row[6]), ', '.join(invited.get(row[11], [])), _text(row[7]),
-                _text(row[8]), _text(row[9]), _text(row[10])))
+                _text(row[8]), _text(row[9]), _text(row[10]), _text(row[4]), _text(row[12])))
     data_headers = (
         ('Creation Date', 'datetime'), ('Expiration Date', 'datetime'),
         ('Deletion Date', 'datetime'), 'Link Name', 'Link URL', 'Originator Handle',
         'Invited Handles', 'Activated (as stored)', 'Lifetime Type (as stored)',
-        'Delete Reason (as stored)', 'Originator Revision')
+        'Delete Reason (as stored)', 'Originator Revision', 'Pseudonym', 'Originator Identifier')
     return data_headers, data_list, '\n'.join(sources)
