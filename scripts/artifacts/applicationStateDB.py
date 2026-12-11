@@ -34,19 +34,20 @@ Related work:
 __artifacts_v2__ = {
     "get_installed_apps": {
         "name": "Application State",
-        "description": "Extract information about bundle container path and data path for Applications",
+        "description": "Bundle identifier, bundle path and sandbox path for each application in applicationState.db",
         "author": "@AlexisBrignoni - @mxkrt",
         "creation_date": "2025-08-27",
-        "last_update_date": "2026-08-25",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Installed Apps",
-        "notes": "The bundle identifier is read from each application identifier's "
-                 "compatibilityInfo blob, so an application identifier whose compatibilityInfo is "
-                 "absent, or is an archive that does not deserialize, is logged and left out of "
-                 "this table. Absence of a bundle identifier here therefore means the mapping this "
-                 "parser needs was not available in applicationState.db. It is not evidence that "
-                 "the application was never installed, and other sources such as the Mobile "
-                 "Installation logs may still carry its install and uninstall history.",
+        "notes": "The bundle identifier is read from each application identifier's compatibilityInfo blob, "
+                 "so an application identifier whose compatibilityInfo is absent, or is an archive that does "
+                 "not deserialize, is logged and left out of this table. Absence of a bundle identifier here "
+                 "therefore means the mapping this parser needs was not available in applicationState.db. It "
+                 "is not evidence that the application was never installed, and other sources such as the "
+                 "Mobile Installation logs may still carry its install and uninstall history. Bundle Path is "
+                 "the compatibilityInfo bundlePath value; the separate bundleContainerPath value is not "
+                 "read.",
         "paths": ('*/mobile/Library/FrontBoard/applicationState.db*'),
         "output_types": ["html","tsv","lava"],
         "artifact_icon": "package",
@@ -72,75 +73,98 @@ __artifacts_v2__ = {
         "name": "Application Snapshot",
         "description": "Extract XBApplicationSnapshotManifest records from applicationState.db, "
                        "using the stored creationDate as the primary timestamp. The value is the "
-                       "creationDate property of SplashBoard's snapshot object; the event that "
-                       "sets it is not publicly documented. It does not by itself prove foreground "
+                       "creationDate property of SplashBoard's snapshot object; no source "
+                       "consulted here describes the event that sets it. It does not by itself prove foreground "
                        "application use or that the user viewed the image contents.",
         "author": "@mxkrt - @AlexisBrignoni",
         "creation_date": "2025-08-04",
-        "last_update_date": "2026-09-12",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "SplashBoard runtime headers expose creationDate and lastUsedDate properties on "
-                 "XBApplicationSnapshot. Apple documents that UIKit creates app-switcher snapshots after a scene "
-                 "enters the background and that applications may hide sensitive content before capture. Sources: "
-                 "https://github.com/nst/iOS-Runtime-Headers/blob/fbb634c78269b0169efdead80955ba64eaaa2f21/PrivateFrameworks/SplashBoard.framework/XBApplicationSnapshot.h ; "
+        "notes": "One row per snapshot in each application's XBApplicationSnapshotManifest, and one more row "
+                 "per variant snapshot stored under a snapshot's variants key; a variant row names its "
+                 "parent snapshot's identifier in Variant Of and has its own identifier, relative path and "
+                 "dates. Variant rows were on all 15 tested images: 1,309 of 8,522 rows in the creation "
+                 "date artifact. Bundle ID is the bundleIdentifier from the application's compatibilityInfo; where "
+                 "that blob is absent or does not deserialize, the application identifier from "
+                 "application_identifier_tab is shown instead. Snapshot Index (position) is not stored: it "
+                 "is the snapshot's position in its group's list as read. The dates are NSDate values "
+                 "(seconds since 2001-01-01) converted to UTC. The snapshot properties compatibilityMode, "
+                 "classicMode, userInterfaceStyle, statusBarSettings, contentFrame, customSafeAreaInsets, "
+                 "scheme and extendedData are not reported. SplashBoard runtime headers expose creationDate "
+                 "and lastUsedDate properties on XBApplicationSnapshot. Apple documents that UIKit creates "
+                 "app-switcher snapshots after a scene enters the background and that applications may hide "
+                 "sensitive content before capture. Sources: "
+                 "https://github.com/nst/iOS-Runtime-Headers/blob/fbb634c78269b0169efdead80955ba64eaaa2f21/PrivateFrameworks/SplashBoard.framework/XBApplicationSnapshot.h "
+                 "; "
                  "https://developer.apple.com/documentation/uikit/preparing-your-ui-to-run-in-the-background",
         "paths": ('*/mobile/Library/FrontBoard/applicationState.db*'),
         "output_types": "standard",
         "artifact_icon": "device-mobile",
         "sample_data": {
-            "ctf2020_ios12": "iOS 12.4 | 257 rows",
-            "dexter_ios18": "iOS 18.3.2 | 733 rows",
-            "felix_ios17": "iOS 17.6.1 | 323 rows",
-            "fsfull002_ios17": "iOS 17.1 | 240 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 362 rows",
-            "iphone11_ios17": "iOS 17.3 | 658 rows",
-            "iphone12_ios18": "iOS 18.7 | 621 rows",
-            "iphone14plus_ios18": "iOS 18.0 | 536 rows",
-            "otto_ios17": "iOS 17.5.1 | 747 rows",
-            "abe_ios16": "iOS 16.5 | 625 rows",
-            "felix23_ios16": "iOS 16.5 | 484 rows",
-            "hickman_ios13": "iOS 13.3.1 | 353 rows",
-            "hickman_ios14": "iOS 14.3 | 497 rows",
-            "jess_ios15": "iOS 15.0.2 | 290 rows",
-            "magnet_ios16": "iOS 16.1.1 | 487 rows",
+            "ctf2020_ios12": "iOS 12.4 | 339 rows",
+            "dexter_ios18": "iOS 18.3.2 | 848 rows",
+            "felix_ios17": "iOS 17.6.1 | 375 rows",
+            "fsfull002_ios17": "iOS 17.1 | 270 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 431 rows",
+            "iphone11_ios17": "iOS 17.3 | 861 rows",
+            "iphone12_ios18": "iOS 18.7 | 691 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 583 rows",
+            "otto_ios17": "iOS 17.5.1 | 890 rows",
+            "abe_ios16": "iOS 16.5 | 744 rows",
+            "felix23_ios16": "iOS 16.5 | 559 rows",
+            "hickman_ios13": "iOS 13.3.1 | 457 rows",
+            "hickman_ios14": "iOS 14.3 | 608 rows",
+            "jess_ios15": "iOS 15.0.2 | 312 rows",
+            "magnet_ios16": "iOS 16.1.1 | 554 rows",
         }
     },
     "get_snapshot_lastUsedDate": {
         "name": "Application Snapshot lastUsedDate",
         "description": "Extract XBApplicationSnapshotManifest records with a lastUsedDate from "
                        "applicationState.db. The property belongs to SplashBoard's snapshot "
-                       "object, but its update event is not publicly documented. A record whose "
-                       "stored lastUsedDate is an empty string is left out. The value must not be "
+                       "object; no source consulted here describes the event that updates it. A "
+                       "record whose lastUsedDate is a null reference is left out. The value must not be "
                        "treated as proof that the application was in the foreground or that the "
                        "user viewed the image contents at that time.",
         "author": "@mxkrt - @AlexisBrignoni",
         "creation_date": "2025-08-04",
-        "last_update_date": "2026-09-12",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "The property name is sourced from the runtime-derived SplashBoard header. Its forensic meaning is "
-                 "not documented by Apple. Corroborate with independent device-usage artifacts and report the field "
-                 "as stored. Source: https://github.com/nst/iOS-Runtime-Headers/blob/fbb634c78269b0169efdead80955ba64eaaa2f21/PrivateFrameworks/SplashBoard.framework/XBApplicationSnapshot.h",
+        "notes": "One row per snapshot in each application's XBApplicationSnapshotManifest, and one more row "
+                 "per variant snapshot stored under a snapshot's variants key; a variant row names its "
+                 "parent snapshot's identifier in Variant Of and has its own identifier, relative path and "
+                 "dates. Variant rows were on all 15 tested images: 1,309 of 8,522 rows in the creation "
+                 "date artifact. Bundle ID is the bundleIdentifier from the application's compatibilityInfo; where "
+                 "that blob is absent or does not deserialize, the application identifier from "
+                 "application_identifier_tab is shown instead. Snapshot Index (position) is not stored: it "
+                 "is the snapshot's position in its group's list as read. The dates are NSDate values "
+                 "(seconds since 2001-01-01) converted to UTC. The snapshot properties compatibilityMode, "
+                 "classicMode, userInterfaceStyle, statusBarSettings, contentFrame, customSafeAreaInsets, "
+                 "scheme and extendedData are not reported. The property name is sourced from the "
+                 "runtime-derived SplashBoard header; no source consulted here describes the event that "
+                 "updates it. Corroborate with independent device-usage artifacts. Source: "
+                 "https://github.com/nst/iOS-Runtime-Headers/blob/fbb634c78269b0169efdead80955ba64eaaa2f21/PrivateFrameworks/SplashBoard.framework/XBApplicationSnapshot.h",
         "paths": ('*/mobile/Library/FrontBoard/applicationState.db*'),
         "output_types": "standard",
         "artifact_icon": "device-mobile",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 64 rows",
-            "dexter_ios18": "iOS 18.3.2 | 76 rows",
-            "felix_ios17": "iOS 17.6.1 | 19 rows",
-            "fsfull002_ios17": "iOS 17.1 | 23 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 31 rows",
-            "iphone11_ios17": "iOS 17.3 | 120 rows",
-            "iphone12_ios18": "iOS 18.7 | 85 rows",
-            "iphone14plus_ios18": "iOS 18.0 | 24 rows",
-            "otto_ios17": "iOS 17.5.1 | 78 rows",
-            "abe_ios16": "iOS 16.5 | 61 rows",
+            "dexter_ios18": "iOS 18.3.2 | 111 rows",
+            "felix_ios17": "iOS 17.6.1 | 33 rows",
+            "fsfull002_ios17": "iOS 17.1 | 33 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 41 rows",
+            "iphone11_ios17": "iOS 17.3 | 155 rows",
+            "iphone12_ios18": "iOS 18.7 | 126 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 32 rows",
+            "otto_ios17": "iOS 17.5.1 | 116 rows",
+            "abe_ios16": "iOS 16.5 | 76 rows",
             "felix23_ios16": "iOS 16.5 | 20 rows",
             "hickman_ios13": "iOS 13.3.1 | 59 rows",
-            "hickman_ios14": "iOS 14.3 | 87 rows",
+            "hickman_ios14": "iOS 14.3 | 88 rows",
             "jess_ios15": "iOS 15.0.2 | 28 rows",
-            "magnet_ios16": "iOS 16.1.1 | 58 rows",
+            "magnet_ios16": "iOS 16.1.1 | 60 rows",
         }
     }
 }
@@ -166,8 +190,9 @@ _query = '''SELECT application_identifier_tab.application_identifier,
 
 
 # namedtuple to represent the common fields from a snapshot
-_snapshot = _nt('snapshot', 'creationDate bundleID snapshot_group '
-                            'snapshot_index expirationDate lastUsedDate '
+_snapshot = _nt('snapshot', 'creationDate lastUsedDate expirationDate '
+                            'bundleID snapshot_group snapshot_index '
+                            'variantOf variantID '
                             'launchInterfaceIdentifier relativePath '
                             'groupID imageScale fullScreen name '
                             'interfaceOrientation fileLocation '
@@ -175,8 +200,9 @@ _snapshot = _nt('snapshot', 'creationDate bundleID snapshot_group '
                             'contentType imageOpaque requiredOSVersion')
 
 # display headers for the snapshot analysis results
-_snapshot_headers = (('Creation Date', 'datetime'), 'Bundle ID', 'Snapshot Group',
-                     'Snapshot Index', ('Expiration Date', 'datetime'), ('Last Used Date', 'datetime'),
+_snapshot_headers = (('Creation Date', 'datetime'), ('Last Used Date', 'datetime'),
+                     ('Expiration Date', 'datetime'), 'Bundle ID', 'Snapshot Group',
+                     'Snapshot Index (position)', 'Variant Of', 'Variant ID',
                      'Launch Interface Identifier', 'Relative Path',
                      'Group ID', 'Image Scale', 'Fullscreen', 'Name',
                      'Interface Orientation', 'File Location',
@@ -331,17 +357,24 @@ def _get_snapshots(file_found):
 
             # if we get here, we have snapshots, get the required metadata
             for idx, snapshot in enumerate(snapshots):
-                # first get the creationDate, which is used as first field
-                vals = [snapshot.get('creationDate')]
-                # next three fields are bundleID, snapshot_group and index
-                # within the list of snapshots
-                vals.extend([bundleID, snapshot_group, idx])
-                # remaining fields are fetched from the parsed snapshot dict
-                for fld in _snapshot._fields[4:]:
-                    vals.append(snapshot.get(fld))
-                entry = _snapshot(*vals)
-                snapshot_list.append(entry)
+                snapshot_list.append(_snapshot_entry(snapshot, bundleID, snapshot_group, idx, ''))
+                # a snapshot can hold variant snapshots, keyed by variantID, each with
+                # its own identifier, relativePath and dates
+                variants = snapshot.get('variants')
+                if isinstance(variants, dict):
+                    for variant in variants.values():
+                        if isinstance(variant, dict):
+                            snapshot_list.append(_snapshot_entry(variant, bundleID, snapshot_group, idx,
+                                                                 snapshot.get('identifier')))
     return snapshot_list
+
+
+def _snapshot_entry(snapshot, bundleID, snapshot_group, idx, variant_of):
+    ''' one row for a snapshot or a variant snapshot '''
+    derived = {'bundleID': bundleID, 'snapshot_group': snapshot_group,
+               'snapshot_index': idx, 'variantOf': variant_of}
+    return _snapshot(*[derived[fld] if fld in derived else snapshot.get(fld)
+                       for fld in _snapshot._fields])
 
 
 def _group_records(all_rows):
