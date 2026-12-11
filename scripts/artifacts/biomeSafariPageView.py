@@ -12,7 +12,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Biome",
-        "notes": 'Field names come from the BMProactiveHarvestingPageView class in BiomeLibrary.framework on macOS 27.2.1 (26B131), as listed in admin/data/biome_framework_reference.json, which gives SafariPageView as the older name of the same stream; no iOS copy of the class was read. URL is field 7 (url), Title field 4 (title), Page Text field 5 (content), Identifier field 1 (uniqueID) and Domain ID field 2 (domainID), all text, and Absolute Timestamp is field 3 (absoluteTimestamp), a double read as seconds since 2001-01-01 UTC. What writes the records is not established. Domain ID held the same text value on every written row. Absolute Timestamp fell 5.8 seconds to about 15 days before the SEGB Timestamp on the 19 written rows, 8 of them within 60 seconds, and what separates the two times is not established. Across the 21 iOS images run, 18 held records of these streams: 19 written rows on 4 images (iOS 16.1.1, 16.5, 17.2.1 and 17.5.1) and 186 deleted rows on 17 images, 14 of which held deleted rows only. A deleted row has no record content, since the data of every deleted record read was zeroed; it carries the SEGB Timestamp, state, file name and offset. Page Text held 109 to 124,092 characters on the written rows. Not reported: field 6 (contentIsReaderText), which held 0 on 12 and 1 on 7 of the written rows, and fields 8 (contentProtection) and 9 (personaId), which held one text value each on the 10 written rows from iOS 17.2.1 and 17.5.1. What the values mean beyond those names is not established. Not parsed: the Safari.PageLoad stream (8 fields: six integers, one double and a two-letter text value; no URL or title), the Safari.Browsing.Assistant stream (its folder held no file on the 8 images where it exists), and the files in the tombstone folder of the page view streams. A row shows that the stream held a record for the page, not that a person viewed or read it.',
+        "notes": 'Field names come from the BMProactiveHarvestingPageView class in BiomeLibrary.framework on macOS 27.2.1 (26B131), as listed in admin/data/biome_framework_reference.json, which gives SafariPageView as the older name of the same stream; no iOS copy of the class was read. URL is field 7 (url), Title field 4 (title), Page Text field 5 (content), Identifier field 1 (uniqueID), all text, and Absolute Timestamp is field 3 (absoluteTimestamp), a double read as seconds since 2001-01-01 UTC. What writes the records is not established. Field 2 (domainID) is not reported: it held the same text value on all 19 written rows, so it answers no question a row needs answered. Absolute Timestamp fell 5.8 seconds to about 15 days before the SEGB Timestamp on the 19 written rows, 8 of them within 60 seconds, and what separates the two times is not established. Across the 21 iOS images run, 18 held records of these streams: 19 written rows on 4 images (iOS 16.1.1, 16.5, 17.2.1 and 17.5.1) and 186 deleted rows on 17 images, 14 of which held deleted rows only. A deleted row has no record content, since the data of every deleted record read was zeroed; it carries the SEGB Timestamp, state, file name and offset. Page Text held 109 to 124,092 characters on the written rows. Not reported: field 6 (contentIsReaderText), which held 0 on 12 and 1 on 7 of the written rows, and fields 8 (contentProtection) and 9 (personaId), which held one text value each on the 10 written rows from iOS 17.2.1 and 17.5.1. What the values mean beyond those names is not established. Not parsed: the Safari.PageLoad stream (8 fields: six integers, one double and a two-letter text value; no URL or title), the Safari.Browsing.Assistant stream (its folder held no file on the 8 images where it exists), and the files in the tombstone folder of the page view streams. A row shows that the stream held a record for the page, not that a person viewed or read it.',
         "paths": ('*/[Bb]iome/streams/*/SafariPageView/local/*',
                   '*/[Bb]iome/streams/*/ProactiveHarvesting.Safari.PageView/local/*'),
         "html_columns": ['Page Text'],
@@ -81,7 +81,7 @@ def _text(value):
 def get_biomeSafariPageView(context):
 
     data_headers = (('SEGB Timestamp', 'datetime'), ('Absolute Timestamp', 'datetime'), 'SEGB State', 'URL', 'Title',
-                    'Page Text', 'Identifier', 'Domain ID', 'Filename', 'Offset')
+                    'Page Text', 'Identifier', 'Filename', 'Offset')
 
     data_list = []
     data_list_html = []
@@ -98,7 +98,12 @@ def get_biomeSafariPageView(context):
             continue
 
         source_dirs.add(os.path.dirname(file_found))
-        for record in read_segb_file(file_found):
+        try:
+            records = list(read_segb_file(file_found))
+        except _DECODE_ERRORS as ex:
+            logfunc(f'Biome Safari Page View: could not read {filename}: {ex}')
+            continue
+        for record in records:
             ts = record.timestamp1.replace(tzinfo=timezone.utc)
 
             if record.state == EntryState.Written:
@@ -109,16 +114,21 @@ def get_biomeSafariPageView(context):
                             f'{record.data_start_offset} in {filename}: {ex}')
                     continue
                 stored_time = protostuff.get('3')
-                page_time = (webkit_timestampsconv(stored_time) or None) if stored_time else None
+                try:
+                    page_time = (webkit_timestampsconv(stored_time) or None) if stored_time else None
+                except (ValueError, TypeError, OverflowError) as ex:
+                    logfunc(f'Biome Safari Page View: date at offset '
+                            f'{record.data_start_offset} in {filename} could not be converted: {ex}')
+                    page_time = None
                 text = _text(protostuff.get('5'))
                 row = (ts, page_time, record.state.name, _text(protostuff.get('7')),
                        _text(protostuff.get('4')), text, _text(protostuff.get('1')),
-                       _text(protostuff.get('2')), filename, record.data_start_offset)
+                       filename, record.data_start_offset)
                 data_list.append(row)
                 data_list_html.append(row[:5] + (safe_source(text),) + row[6:])
 
             elif record.state == EntryState.Deleted:
-                row = (ts, None, record.state.name, None, None, None, None, None, filename,
+                row = (ts, None, record.state.name, None, None, None, None, filename,
                        record.data_start_offset)
                 data_list.append(row)
                 data_list_html.append(row)
