@@ -19,8 +19,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 578 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 412 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 579 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 413 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 238 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 126 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
 | 100 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
@@ -40,7 +40,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 27 | `get_sysdiagnose_files` | `get_sysdiagnose_files(files_found, target, text_mode=True, encoding='utf-8')` | Yields (file_object, source_path) for target (string or compiled regex) |
 | 24 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
 | 21 | `is_sqlite_sidecar` | `is_sqlite_sidecar(path)` | True for the -wal, -shm or -journal file SQLite keeps beside a database. |
-| 17 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
+| 18 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
 | 15 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
 | 12 | `attach_sqlite_db_readonly` | `attach_sqlite_db_readonly(path, db_name)` | Return the query to attach a sqlite db in read-only mode. |
 | 6 | `get_sqlite_db_path` | `get_sqlite_db_path(path)` | (no docstring) |
@@ -123,7 +123,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | ---: | --- | --- | --- |
 | 10 | `esc` | `esc(value)` | HTML-escape a single evidence value for safe use in text or an attribute. |
 | 5 | `safe_join` | `safe_join(values, sep='<br>')` | Escape each evidence value and join with a tool-controlled separator. |
-| 2 | `safe_source` | `safe_source(text)` | Escape an evidence text/document body for display as source on the HTML page. |
+| 3 | `safe_source` | `safe_source(text)` | Escape an evidence text/document body for display as source on the HTML page. |
 | 2 | `safe_url` | `safe_url(url, text=None, target=None)` | Render an evidence URL as escaped text. **Never returns a link.** |
 | 1 | `safe_local_path` | `safe_local_path(path)` | Percent-encode a report-relative path for use in an ``href``/``src`` attribute. |
 | 0 | `safe_local_link` | `safe_local_link(path, text=None)` | Build an ``<a href>`` to a file inside the report folder. |
@@ -511,9 +511,9 @@ artifact modules importing any one name from it, or the module itself.
 
 | Used by | Module | Kind |
 | ---: | --- | --- |
-| 97 | `scripts.blackboxprotobuf` | vendored or generated |
-| 76 | `scripts.ccl_segb.ccl_segb_common` | vendored or generated |
-| 74 | `scripts.ccl_segb.ccl_segb` | vendored or generated |
+| 98 | `scripts.blackboxprotobuf` | vendored or generated |
+| 77 | `scripts.ccl_segb.ccl_segb_common` | vendored or generated |
+| 75 | `scripts.ccl_segb.ccl_segb` | vendored or generated |
 | 10 | `scripts.artifacts.Ph126iOS26REFforAssetAnalysis` | artifact module |
 | 4 | `scripts.artifacts.chrome` | artifact module |
 | 4 | `scripts.vendor.ccl.ccl_leveldb` | vendored or generated |
