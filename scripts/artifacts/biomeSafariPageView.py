@@ -1,8 +1,9 @@
 __artifacts_v2__ = {
     "get_biomeSafariPageView": {
         "name": "Biome - Safari Page View",
-        "description": "Page records from the SafariPageView biome stream (iOS 16) and the "
-                       "ProactiveHarvesting.Safari.PageView biome stream (iOS 17 and later): the page URL, "
+        "description": "Page records from the SafariPageView biome stream (files seen on iOS 16.1.1 to "
+                       "16.5.1) and the ProactiveHarvesting.Safari.PageView biome stream (files seen on iOS "
+                       "17.1.1 and later; written records seen only on iOS 17.2.1 and 17.5.1): the page URL, "
                        "the page title and the page text each written record stores, with the time the "
                        "record carries. Complements Biome - Safari, which holds the URL and title but not "
                        "the text.",
@@ -11,7 +12,7 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Biome",
-        "notes": 'Columns are named for what the stored field holds: URL is field 7, Title field 4, Page Text field 5, Identifier field 1 and Source field 2, all text, and Page Time is field 3, a double read as seconds since 2001-01-01 UTC. No class definition for these streams was read, so the field names are not sourced and what writes the records is not established; Source held the same string on every written row. Page Time fell 5.8 seconds to about 15 days before the SEGB Timestamp on the 19 written rows, 8 of them within 60 seconds, and what separates the two times is not established. Across the 22 non-private iOS images run, 19 held records of these streams: 19 written rows on 4 images (iOS 16.1.1, 16.5, 17.2.1 and 17.5.1) and 188 deleted rows on 15 images, which carry only the SEGB Timestamp because the content of a deleted record is not recovered. Page Text held 109 to 124,092 characters on the written rows. Not reported: field 6, which held 0 on 12 and 1 on 7 of the written rows, and fields 8 and 9, which held one text value each on the 10 written rows from iOS 17.2.1 and 17.5.1; what they mean is not established. The Safari.PageLoad stream (8 integer fields, no URL or title) and the Safari.Browsing.Assistant stream (no record was read from it) are not parsed. A row shows that the stream held a record for the page, not that a person viewed or read it.',
+        "notes": 'Field names come from the BMProactiveHarvestingPageView class in BiomeLibrary.framework on macOS 27.2.1 (26B131), as listed in admin/data/biome_framework_reference.json, which gives SafariPageView as the older name of the same stream; no iOS copy of the class was read. URL is field 7 (url), Title field 4 (title), Page Text field 5 (content), Identifier field 1 (uniqueID) and Domain ID field 2 (domainID), all text, and Absolute Timestamp is field 3 (absoluteTimestamp), a double read as seconds since 2001-01-01 UTC. What writes the records is not established. Domain ID held the same text value on every written row. Absolute Timestamp fell 5.8 seconds to about 15 days before the SEGB Timestamp on the 19 written rows, 8 of them within 60 seconds, and what separates the two times is not established. Across the 21 iOS images run, 18 held records of these streams: 19 written rows on 4 images (iOS 16.1.1, 16.5, 17.2.1 and 17.5.1) and 186 deleted rows on 17 images, 14 of which held deleted rows only. A deleted row has no record content, since the data of every deleted record read was zeroed; it carries the SEGB Timestamp, state, file name and offset. Page Text held 109 to 124,092 characters on the written rows. Not reported: field 6 (contentIsReaderText), which held 0 on 12 and 1 on 7 of the written rows, and fields 8 (contentProtection) and 9 (personaId), which held one text value each on the 10 written rows from iOS 17.2.1 and 17.5.1. What the values mean beyond those names is not established. Not parsed: the Safari.PageLoad stream (8 fields: six integers, one double and a two-letter text value; no URL or title), the Safari.Browsing.Assistant stream (its folder held no file on the 8 images where it exists), and the files in the tombstone folder of the page view streams. A row shows that the stream held a record for the page, not that a person viewed or read it.',
         "paths": ('*/[Bb]iome/streams/*/SafariPageView/local/*',
                   '*/[Bb]iome/streams/*/ProactiveHarvesting.Safari.PageView/local/*'),
         "html_columns": ['Page Text'],
@@ -30,7 +31,6 @@ __artifacts_v2__ = {
             "hc_ios17_2": "iOS 17.2.1 | 8 rows",
             "hc_ios18_7": "iOS 18.7.8 | 1 row",
             "hc_ios26": "iOS 26.5.2 | 2 rows",
-            "hc_ios27": "iOS 27.2 | 2 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 6 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 34 rows",
             "iphone11_ios17": "iOS 17.3 | 3 rows",
@@ -80,8 +80,8 @@ def _text(value):
 @artifact_processor
 def get_biomeSafariPageView(context):
 
-    data_headers = (('SEGB Timestamp', 'datetime'), ('Page Time', 'datetime'), 'SEGB State', 'URL', 'Title',
-                    'Page Text', 'Identifier', 'Source', 'Filename', 'Offset')
+    data_headers = (('SEGB Timestamp', 'datetime'), ('Absolute Timestamp', 'datetime'), 'SEGB State', 'URL', 'Title',
+                    'Page Text', 'Identifier', 'Domain ID', 'Filename', 'Offset')
 
     data_list = []
     data_list_html = []
