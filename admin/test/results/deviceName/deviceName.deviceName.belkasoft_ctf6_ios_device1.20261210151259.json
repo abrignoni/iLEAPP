@@ -1,0 +1,102 @@
+{
+  "metadata": {
+    "module_name": "deviceName",
+    "artifact_name": "Device Name and Lockdown Data Ark",
+    "function_name": "deviceName",
+    "case_number": "belkasoft_ctf6_ios_device1",
+    "number_of_columns": 2,
+    "number_of_rows": 18,
+    "total_data_size_bytes": 837,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/deviceName/testdata.deviceName.deviceName.belkasoft_ctf6_ios_device1.zip",
+    "start_time": "2026-12-10T15:12:59.112197+00:00",
+    "end_time": "2026-12-10T15:12:59.146876+00:00",
+    "run_time_seconds": 0.00376129150390625,
+    "last_commit": {
+      "hash": "86ad1f4e7b70b423bcc907528dca2a22c5b776d7",
+      "author_name": "G33KF",
+      "author_email": "341487644+G33KF@users.noreply.github.com",
+      "date": "2026-12-07T23:36:51+01:00",
+      "message": "Device Name: also report every key of lockdownd's data_ark.plist"
+    }
+  },
+  "headers": [
+    "Plist Key",
+    "Recorded Value"
+  ],
+  "data": [
+    [
+      "-DarkProductVersion",
+      "16.3"
+    ],
+    [
+      "-DeviceName",
+      "iPhone"
+    ],
+    [
+      "-TimeIntervalSince1970",
+      "1710787955"
+    ],
+    [
+      "-TimeZone",
+      "America/Chicago"
+    ],
+    [
+      "-iTunesHasConnected",
+      "True"
+    ],
+    [
+      "com.apple.iTunes.backup-LastBackupComputerName",
+      "DESKTOP-0CBP2ID"
+    ],
+    [
+      "com.apple.iTunes.backup-LastBackupComputerType",
+      "PC"
+    ],
+    [
+      "com.apple.international-Language",
+      "en-US"
+    ],
+    [
+      "com.apple.international-Locale",
+      "en_US"
+    ],
+    [
+      "com.apple.mobile.data_sync-Bookmarks",
+      "{\"AccountNames\": [], \"Sources\": []}"
+    ],
+    [
+      "com.apple.mobile.data_sync-Calendars",
+      "{\"AccountNames\": [], \"Sources\": []}"
+    ],
+    [
+      "com.apple.mobile.data_sync-Contacts",
+      "{\"AccountNames\": [], \"Sources\": []}"
+    ],
+    [
+      "com.apple.mobile.data_sync-Notes",
+      "{\"AccountNames\": [], \"Sources\": []}"
+    ],
+    [
+      "com.apple.mobile.iTunes-iTunesSetupComplete",
+      "True"
+    ],
+    [
+      "com.apple.mobile.restriction-ProhibitAppDelete",
+      "False"
+    ],
+    [
+      "com.apple.mobile.restriction-ProhibitAppInstall",
+      "False"
+    ],
+    [
+      "com.apple.mobile.wireless_lockdown-EnableWifiConnections",
+      "True"
+    ],
+    [
+      "com.apple.purplebuddy-SetupState",
+      "SetupUsingiTunes"
+    ]
+  ]
+}
