@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "notifications are matched to sms.db on message.guid.",
         "author": "@charpy, @AlexisBrignoni, Codex",
         "creation_date": "2026-11-19",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Biome",
         "notes": ("Field names are not sourced from Apple code; they are inferred from one image, whose stream held both written and deleted records. Item Identifier is field 1 and "
@@ -16,7 +16,9 @@ __artifacts_v2__ = {
                   "not the time the message was sent. For com.apple.mobilemail rows field 1 held small "
                   "integers; that they are Envelope Index row ids is not verified and they are not matched. "
                   "Deleted records keep only their SEGB timestamp. On the tested image the stream held one "
-                  "SEGB file, so Source File held one value on every row."),
+                  "SEGB file, so Source File held one value on every row. The tested image is iOS 27.2. The "
+                  "stream had no folder on the two iOS 26 images checked, falken_ios26 (iOS 26.2.1) and "
+                  "hc_ios26 (iOS 26.5.2)."),
         "paths": ('*/Biome/streams/restricted/Notification.Delivery/local/*',
                   '*/mobile/Library/SMS/sms.db*'),
         "output_types": "standard",
