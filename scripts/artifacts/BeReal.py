@@ -11,8 +11,9 @@ __artifacts_v2__ = {
                  "value; the key was absent from the account file on iphone11_ios17, so its shape was not "
                  "seen. Gender and Private are blank where their keys are absent, which is not a stored "
                  "value. The account file also holds a second timestamp (lastBtsPostAt), currentStreak, a "
-                 "links list and, per device, the platform and language; these are not read. Source file "
-                 "(folder/name) is the file's parent folder and its name. Reference: Django "
+                 "links list and, per device, the platform and language; these are not read. The file also "
+                 "holds customRealmojiEmotion, canUpdateRegion, canPost and freshness, which are not read. "
+                 "Source file (folder/name) is the file's parent folder and its name. Reference: Django "
                  "Faiola, 'iOS BeReal - Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-ProfileRepository/*'),
@@ -32,12 +33,16 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Social Media",
         "notes": "The rows are address book entries the app keeps (names, phone numbers, optional photo). "
-                 "They carry no BeReal user id and are not BeReal accounts. Reference: Django Faiola, 'iOS "
-                 "BeReal - Photos & Friends Daily', "
+                 "On iphone11_ios17 none of the 5 records holds a BeReal user id. A row does not show "
+                 "whether the contact has a BeReal account. phoneNumberHashed and phoneNumbersFormatted "
+                 "are not read. Source file (folder/name) is the file's parent folder and its name. Record "
+                 "path is the record's position in the source: a JSON path in the cache files, a table and "
+                 "Z_PK in the chat database, not a place. Reference: Django Faiola, 'iOS BeReal - Photos & "
+                 "Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-RelationshipsContactsManager-contact/*'),
         "output_types": [ "lava", "html", "tsv" ],
-        "html_columns": [ "Profile picture", "Phone numbers" ],
+        "html_columns": [ "Contact photo", "Phone numbers" ],
         "artifact_icon": "users",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | BeReal. Your friends for real. 2.24.0 | 5 rows",
@@ -77,13 +82,15 @@ __artifacts_v2__ = {
         "category": "Social Media",
         "notes": "Status is relabelled from the stored value: accepted, sent, pending, canceled and "
                  "rejected are shown as Friend, Request Sent, Request Received, Request Canceled and "
-                 "Request Rejected, whatever folder the file came from. For the following and followers "
-                 "files a relationship of following reads Following and any other value, a missing one "
-                 "included, reads Follower. Source file (folder/name) is the file's parent folder and its "
-                 "name. Record path is the record's position in the source: a JSON path in the cache "
-                 "files, a table and Z_PK in the chat database, not a place. A user id that is missing is "
-                 "left blank. Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
-                 "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
+                 "Request Rejected, whatever folder the file came from. Any other stored value is shown in "
+                 "lower case with no label. On iphone11_ios17 only accepted occurred (2 rows). The other "
+                 "labels and the following and followers files were not exercised on real data. For the "
+                 "following and followers files a relationship of following reads Following and any other "
+                 "value, a missing one included, reads Follower. Source file (folder/name) is the file's "
+                 "parent folder and its name. Record path is the record's position in the source: a JSON "
+                 "path in the cache files, a table and Z_PK in the chat database, not a place. A user id "
+                 "that is missing is left blank. Reference: Django Faiola, 'iOS BeReal - Photos & Friends "
+                 "Daily', https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-RelationshipsFriendsListManager/*',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-RelationshipsRequestSentListManager/*',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-RelationshipsRequestReceivedListManager/*',
@@ -104,11 +111,12 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Social Media",
-        "notes": "Source file (folder/name) is the file's parent folder and its name. Record path is the "
-                 "record's position in the source: a JSON path in the cache files, a table and Z_PK in the "
-                 "chat database, not a place. A user id that is missing is left blank. Reference: Django "
-                 "Faiola, 'iOS BeReal - Photos & Friends Daily', "
-                 "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
+        "notes": "The blocked users file on iphone11_ios17 holds an empty list. The registered image holds "
+                 "no rows, so this was not exercised on real data. Source file (folder/name) is the file's "
+                 "parent folder and its name. Record path is the record's position in the source: a JSON "
+                 "path in the cache files, a table and Z_PK in the chat database, not a place. A user id "
+                 "that is missing is left blank. Reference: Django Faiola, 'iOS BeReal - Photos & Friends "
+                 "Daily', https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-BlockedUserManager/*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
         "html_columns": [ "Profile picture URL" ],
@@ -127,17 +135,22 @@ __artifacts_v2__ = {
         "category": "Social Media",
         "notes": "Post type is built, not stored, for PersonRepository and feed posts: late or onTime from "
                  "isLate, with bonus appended when isMain is not true, so a post without those keys reads "
-                 "onTime bonus. For MemoriesRepository posts the stored postType is used. Moment day is "
-                 "the memory's momentAt and is blank for PersonRepository and feed posts; the reference "
-                 "describes it as a marker of the day at local midnight, so shown in UTC it can fall on "
-                 "the day before. Late time is shown as hours, minutes and seconds. The thumbnail is read "
-                 "only for MemoriesRepository posts. For MemoriesRepository posts the author is the "
-                 "account id read from group.BeReal.plist, not a value in the post. Post visibility and "
-                 "the post's updatedAt time are not read. The registered image holds no rows, so this was "
-                 "not exercised on real data. Source file (folder/name) is the file's parent folder and "
-                 "its name. Record path is the record's position in the source: a JSON path in the cache "
-                 "files, a table and Z_PK in the chat database, not a place. A user id that is missing is "
-                 "left blank. Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
+                 "onTime bonus. For MemoriesRepository posts the stored postType is used, except that a "
+                 "stored bonus is shown as late bonus or onTime bonus from the memory's isLate. Moment day "
+                 "is the memory's momentAt and is blank for PersonRepository and feed posts. The reference "
+                 "describes the memory's memoryDate as the device calendar day at midnight and shows the "
+                 "same value in momentAt. If momentAt is that day marker, the date shown in UTC can be the "
+                 "day before. Late time is lateInSeconds shown as H:MM:SS, with a day count when it is a "
+                 "day or more. A stored 0 is shown as 0. The thumbnail is read only for MemoriesRepository "
+                 "posts. For MemoriesRepository posts the module reads no author from the post and shows "
+                 "the account id read from group.BeReal.plist. For feed posts the author is the post's "
+                 "user, or the moment's where the post has none. In Tagged friends a tag with no id shows "
+                 "its name alone. Post visibility and the post's updatedAt time are not read. The "
+                 "registered image holds no rows, so this was not exercised on real data. Source file "
+                 "(folder/name) is the file's parent folder and its name. Record path is the record's "
+                 "position in the source: a JSON path in the cache files, a table and Z_PK in the chat "
+                 "database, not a place. A user id that is missing is left blank. Reference: Django "
+                 "Faiola, 'iOS BeReal - Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.BeReal.plist',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-MemoriesRepository-subject-key/*',
@@ -161,11 +174,12 @@ __artifacts_v2__ = {
         "notes": "Taken at is the pinned post's takenAt; no pin time is read. Moment day is the momentDay "
                  "value converted as an instant and shown in UTC; whether it is an instant or a day marker "
                  "at local midnight is not established, and if it is a day marker the date shown can be "
-                 "the day before. The registered image holds no rows, so this was not exercised on real "
-                 "data. Source file (folder/name) is the file's parent folder and its name. Record path is "
-                 "the record's position in the source: a JSON path in the cache files, a table and Z_PK in "
-                 "the chat database, not a place. A user id that is missing is left blank. Reference: "
-                 "Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
+                 "the day before. BeReal ID is the pinned object's id; the reference gives the pin's "
+                 "position as the array index. The registered image holds no rows, so this was not "
+                 "exercised on real data. Source file (folder/name) is the file's parent folder and its "
+                 "name. Record path is the record's position in the source: a JSON path in the cache "
+                 "files, a table and Z_PK in the chat database, not a place. Reference: Django Faiola, "
+                 "'iOS BeReal - Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-MemoriesRepository-pinnedMemories-key/*',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-PersonRepository-pinnedMemories-key/*'),
@@ -188,12 +202,12 @@ __artifacts_v2__ = {
                  "group.BeReal.plist: Outgoing when the author is that account, Incoming when it is "
                  "another id, and blank when the plist or the author id is missing. Owner names the post's "
                  "owner from the record for PersonRepository and feed posts; for MemoriesRepository posts "
-                 "no owner is stored in the post and Owner is the same account id. The registered image "
-                 "holds no rows, so this was not exercised on real data. Source file (folder/name) is the "
-                 "file's parent folder and its name. Record path is the record's position in the source: a "
-                 "JSON path in the cache files, a table and Z_PK in the chat database, not a place. A user "
-                 "id that is missing is left blank. Reference: Django Faiola, 'iOS BeReal - Photos & "
-                 "Friends Daily', "
+                 "the module reads no owner from the post and Owner is the same account id. The registered "
+                 "image holds no rows, so this was not exercised on real data. Source file (folder/name) "
+                 "is the file's parent folder and its name. Record path is the record's position in the "
+                 "source: a JSON path in the cache files, a table and Z_PK in the chat database, not a "
+                 "place. A user id that is missing is left blank. Reference: Django Faiola, 'iOS BeReal - "
+                 "Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.BeReal.plist',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-MemoriesRepository-subject-key/*',
@@ -229,12 +243,12 @@ __artifacts_v2__ = {
                  "group.BeReal.plist: Outgoing when the author is that account, Incoming when it is "
                  "another id, and blank when the plist or the author id is missing. Owner names the post's "
                  "owner from the record for PersonRepository and feed posts; for MemoriesRepository posts "
-                 "no owner is stored in the post and Owner is the same account id. The registered image "
-                 "holds no rows, so this was not exercised on real data. Source file (folder/name) is the "
-                 "file's parent folder and its name. Record path is the record's position in the source: a "
-                 "JSON path in the cache files, a table and Z_PK in the chat database, not a place. A user "
-                 "id that is missing is left blank. Reference: Django Faiola, 'iOS BeReal - Photos & "
-                 "Friends Daily', "
+                 "the module reads no owner from the post and Owner is the same account id. The registered "
+                 "image holds no rows, so this was not exercised on real data. Source file (folder/name) "
+                 "is the file's parent folder and its name. Record path is the record's position in the "
+                 "source: a JSON path in the cache files, a table and Z_PK in the chat database, not a "
+                 "place. A user id that is missing is left blank. Reference: Django Faiola, 'iOS BeReal - "
+                 "Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.BeReal.plist',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-MemoriesRepository-subject-key/*',
@@ -268,14 +282,17 @@ __artifacts_v2__ = {
         "notes": "Direction is relative to the account on this device, whose id is read from "
                  "group.BeReal.plist: Outgoing when ZSENDER is that account, Incoming when it is another "
                  "id, and blank when either is missing. Conversation name is ZCONVERSATIONMO.ZNAME and "
-                 "Owner is its ZOWNER, the conversation owner. Media source (as stored) is "
-                 "ZMEDIAMO.ZSOURCE. A message with several media rows appears once per media row. "
+                 "Owner is its ZOWNER, which the reference describes as the chat owner's id. Message type "
+                 "is a label for ZBODYTYPE taken from the reference: 1 Text, 3 RealMoji, 9 Photo, 10 "
+                 "Deleted. Any other value is shown as N/D and the number. Message is ZBODY decoded as "
+                 "UTF-8, with any undecodable byte shown as a backslash escape. Media source (as stored) "
+                 "is ZMEDIAMO.ZSOURCE. A message with several media rows appears once per media row. "
                  "ZMESSAGEREACTIONMO, ZUNSENTMESSAGEMO, ZUNSENTMEDIAMO, ZREFERENCEMO and the message's "
-                 "ZSTATUS and ZSEQUENCENUMBER are not read. The registered image holds no rows, so this "
-                 "was not exercised on real data. Source file (folder/name) is the file's parent folder "
-                 "and its name. Record path is the record's position in the source: a JSON path in the "
-                 "cache files, a table and Z_PK in the chat database, not a place. A user id that is "
-                 "missing is left blank. Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
+                 "ZSTATUS and ZSEQUENCENUMBER are not read. ZINVITEMO, ZSENTINVITEMO, ZINVITELINKMO, "
+                 "ZCONVERSATIONUSERPREFERENCESMO and ZMEDIAMO.ZINDEX are not read either. The registered "
+                 "image holds no rows, so this was not exercised on real data. Record path names the table "
+                 "rows the record came from (table and Z_PK), not a place. A user id that is missing is "
+                 "left blank. Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.BeReal.plist',
                   '*/mobile/Containers/Shared/AppGroup/*/bereal-chat.sqlite*'),
@@ -308,12 +325,11 @@ __artifacts_v2__ = {
         "notes": "Type (as stored) is ZCONVERSATIONMO.ZTYPE; the reference names 1 as a private chat and 2 "
                  "as a group. Current sequence number (as stored) is ZCURRENTSEQNUM; the reference reads "
                  "it as the number of messages, which is not established after deletions. Last updated is "
-                 "ZLASTUPDATETIME read as Unix time per the reference. ZINACTIVE and ZISFROZEN are not "
-                 "read. The registered image holds no rows, so this was not exercised on real data. Source "
-                 "file (folder/name) is the file's parent folder and its name. Record path is the record's "
-                 "position in the source: a JSON path in the cache files, a table and Z_PK in the chat "
-                 "database, not a place. A user id that is missing is left blank. Reference: Django "
-                 "Faiola, 'iOS BeReal - Photos & Friends Daily', "
+                 "ZLASTUPDATETIME read as Unix time per the reference. ZINACTIVE, ZISFROZEN, ZEMOJI, "
+                 "ZMOMENTFREQUENCY, ZVERSION and ZINVITELINK are not read. The registered image holds no "
+                 "rows, so this was not exercised on real data. Record path names the table rows the "
+                 "record came from (table and Z_PK), not a place. A user id that is missing is left blank. "
+                 "Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.BeReal.plist',
                   '*/mobile/Containers/Shared/AppGroup/*/bereal-chat.sqlite*'),
@@ -367,6 +383,13 @@ def _reorder(built_headers, rows, headers):
         raise ValueError('BeReal: header sets differ')
     index = [built_headers.index(name) for name in headers]
     return [tuple(row[i] for i in index) for row in rows]
+
+
+def _body_text(value):
+    """ZBODY as text: UTF-8 bytes decoded, undecodable bytes shown as backslash escapes."""
+    if isinstance(value, bytes):
+        return value.decode('utf-8', errors='backslashreplace')
+    return value
 
 
 def format_userid(user_id, name=None, user_map=None):
@@ -458,8 +481,8 @@ def get_profile_type(obj):
 
 # post type (onTime, late, ...)
 def get_post_type(obj, is_late=False):
-    post_type = obj.get('postType', '')
-    if post_type.lower() == 'bonus':
+    post_type = obj.get('postType') or ''
+    if str(post_type).lower() == 'bonus':
         post_type = f"late {post_type}" if is_late else f"onTime {post_type}"
 
     return post_type
@@ -586,15 +609,9 @@ def get_tags(obj, html_format=False, user_map=None):
                 user = format_userid(tag.get('userId'), user_map=user_map)
             # V2
             else:
-                tag_id = tag.get('id')
-                fullname = tag.get('fullname')
-                # userid (fullname)
-                if bool(fullname):
-                    user = f"{tag_id} ({fullname})"
                 # userid (fullname|username)
-                else:
-                    username = tag.get('username')
-                    user = f"{tag_id} ({username})"
+                tag_name = tag.get('fullname') or tag.get('username')
+                user = format_userid(tag.get('id'), tag_name, user_map=user_map) or tag_name
 
             if bool(user):
                 tag_list.append(esc(user) if html_format else user)
@@ -760,7 +777,7 @@ def bereal_contacts(context):
                     'Family name', 
                     'Middle name', 
                     'Given name', 'Nick name', 
-                    ('Profile picture', 'media', 'height: 80px'), 
+                    ('Contact photo', 'media', 'height: 80px'), 
                     'Organization name', 
                     'Phone numbers', 
                     'Source file (folder/name)', 
@@ -1292,7 +1309,7 @@ def bereal_posts(context):
                         t_url_html = generic_url(t_url, html_format = True)
 
                         # location
-                        location = f"[object][{i}]"
+                        location = f"[object][{i}][allDetailedPosts][{j}]"
 
                         # html row
                         data_list_html.append((taken_at, moment_at, post_type, author, p_mt, p_url_html, s_mt, s_url_html,
@@ -1317,10 +1334,6 @@ def bereal_posts(context):
                         if not bool(moment):
                             continue
 
-                        # author
-                        author_id, author_user_name = get_user(moment)
-                        author = format_userid(author_id, author_user_name)
-
                         # posts
                         posts = moment.get('posts')
                         if not bool(posts):
@@ -1330,6 +1343,12 @@ def bereal_posts(context):
                             post = posts[p]
                             if not bool(post):
                                 continue
+
+                            # author: the post's user, else the moment's
+                            author_id, author_user_name = get_user(post)
+                            if not author_id:
+                                author_id, author_user_name = get_user(moment)
+                            author = format_userid(author_id, author_user_name)
 
                             # bereal id
                             bereal_id = post.get('id')
@@ -1398,7 +1417,7 @@ def bereal_posts(context):
 def bereal_pinned_memories(context):
 
     data_headers = [ 'Taken at', 'Moment day', 'Post type', 'Author ID', 'Primary media type', 'Primary URL', 'Secondary media type', 'Secondary URL',
-                     'Moment ID', 'Pin ID', 'Source file (folder/name)', 'Record path' ]
+                     'Moment ID', 'BeReal ID', 'Source file (folder/name)', 'Record path' ]
     data_list = []
     data_list_html = []
 
@@ -1564,7 +1583,7 @@ def bereal_realmojis(context):
                     moment_id = post.get('momentID')
 
                     # realmojis
-                    realmojis = post['realMojis']
+                    realmojis = post.get('realMojis') or post.get('realmojis')
                     if not bool(realmojis):
                         continue
 
@@ -1639,7 +1658,7 @@ def bereal_realmojis(context):
                             continue
 
                         # realmojis
-                        realmojis = metadata['realMojis']
+                        realmojis = metadata.get('realMojis') or metadata.get('realmojis')
                         if not bool(realmojis):
                             continue
 
@@ -1823,7 +1842,7 @@ def bereal_comments(context):
                     # moment id
                     moment_id = post.get('momentID')
                     # comments
-                    comments = post['comment']
+                    comments = post.get('comment')
                     if not bool(comments):
                         continue
                                 
@@ -1891,7 +1910,7 @@ def bereal_comments(context):
                             continue
 
                         # comments
-                        comments = metadata['comments']
+                        comments = metadata.get('comments')
                         if not bool(comments):
                             continue
                         for c in range(0, len(comments)):
@@ -2048,7 +2067,7 @@ def bereal_messages(context):
         sender = format_userid(record[6], user_map=user_map)
 
         # body
-        body = record[7].decode('utf-8') if bool(record[7]) else record[7]
+        body = _body_text(record[7])
 
         # media url
         media_url_html = generic_url(record[10], html_format = True)
@@ -2138,7 +2157,7 @@ def bereal_chat_list(context):
         participants_html = esc(participants).replace('\n', '<br />')
 
         # body
-        body = record[8].decode('utf-8') if bool(record[8]) else record[8]
+        body = _body_text(record[8])
 
         # location
         location = [ f'ZCONVERSATIONMO (Z_PK: {record[0]})' ]
