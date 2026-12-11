@@ -109,6 +109,11 @@ class MailBodyTest(unittest.TestCase):
                             **{'1_emlxpart': b'caf=E9'})
         self.assertEqual(body_of(files)[0], 'café')
 
+    def test_a_charset_that_refuses_replace_falls_back_to_utf8(self):
+        # The idna codec exists but raises UnicodeError for errors='replace'
+        files = self.folder(full_emlx=HEAD + leaf(b'text/plain; charset=idna', body=b'Plain text'))
+        self.assertEqual(body_of(files)[0], 'Plain text')
+
     def test_only_messagedata_beside_the_envelope_index_is_read(self):
         found = ['/x/Mail/Envelope Index', '/x/Mail/MessageData/5/partial.emlx',
                  '/y/Mail/MessageData/5/1.emlxpart', '/x/Mail/MessageData/5/sub/1.emlxpart']

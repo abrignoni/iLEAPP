@@ -232,7 +232,7 @@ def _leaf_text(part, section, files, emlx_path):
     charset = part.get_content_charset() or 'utf-8'
     try:
         text = data.decode(charset, 'replace')
-    except LookupError:
+    except (LookupError, UnicodeError):  # unknown codec, or one that refuses 'replace' (idna)
         text = data.decode('utf-8', 'replace')
     return (text, source) if text.strip() else ('', '')
 
