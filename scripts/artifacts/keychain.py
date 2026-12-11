@@ -212,6 +212,42 @@ __artifacts_v2__ = {
         },
         "function": "keychain_mail_accounts"
     },
+    "keychain_generic": {
+        "name": "Keychain Passwords",
+        "description": "Generic (genp) and internet (inet) password records of the keychain: "
+                       "service or server, account, access group and stored value. Records are read "
+                       "only from an exported keychain (an iTunes backup keychain with its decryption "
+                       "keys, a KeychainDump backup_keychain_v2.plist, or a UDID_keychain.plist (named "
+                       "with the device UDID) beside a zip input); keychain-2.db by itself is not decrypted, so no rows does not "
+                       "mean the keychain holds none. Tombstoned records are included and marked.",
+        "author": "@kobo220, @G33KF, Claude",
+        "creation_date": "2026-11-30",
+        "last_update_date": "2026-12-11",
+        "requirements": "none",
+        "category": "Accounts & Credentials",
+        "notes": "The keychain is found as for the other keychain artifacts: the UDID_keychain.plist of a "
+                 "zip input is read only when no KeychainDump or iTunes backup keychain is found. Without "
+                 "any of them there are no rows. "
+                 "Columns are the keychain attributes cdat, mdat, svce (srvr for internet "
+                 "records), acct, agrp, labl and desc as stored, and Data is the record's v_Data. "
+                 "Each is shown as text when it decodes to UTF-8 without control characters, "
+                 "otherwise base64-encoded; Data Shown As says which of the two Data holds, so a "
+                 "base64 rendering of a binary value is not taken for the same text stored as is. Class says which table the record came from. A record "
+                 "is an item an app or the system stored; it does not by itself show when or "
+                 "whether the item was used. The Wi-Fi, web password, mail and Bluetooth artifacts "
+                 "read subsets of the same records.",
+        "paths": (
+            '*/keychain-backup.plist',
+            '*/extra/KeychainDump/backup_keychain_v2.plist',
+            '*/Keychains/keychain-2.db*',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "key",
+        "sample_data": {
+            "iphone11_ios17": "iOS 17.3 | 1,408 rows",
+        },
+        "function": "keychain_generic"
+    },
 }
 
 from scripts.ilapfuncs import (
@@ -1004,6 +1040,39 @@ def keychain_mail_accounts(context):
             svce_type,
             deleted,
         ))
+
+    return data_headers, data_list, source_path
+
+
+def _text_or_base64(value):
+    """A keychain value as text when it decodes cleanly, otherwise base64."""
+    value = _decode_value(value)
+    return base64.b64encode(value).decode() if isinstance(value, bytes) else value
+
+def _data_shown_as(value):
+    """How Data shows a record's v_Data: 'text', 'base64', or blank when there is none."""
+    value = _decode_value(value)
+    if isinstance(value, bytes):
+        return "base64"
+    return "text" if value not in ("", None) else ""
+
+@artifact_processor
+def keychain_generic(context):
+    data_headers = (('Created', 'datetime'), ('Modified', 'datetime'), 'Class', 'Service / Server', 'Account',
+                    'Access Group', 'Label', 'Description', 'Data', 'Data Shown As', 'Tombstoned')
+    data_list = []
+
+    inet_records, genp_records, _, source_path = parse_keychain(context)
+    for kind, service, records in (("genp", "svce", genp_records), ("inet", "srvr", inet_records)):
+        for record in records:
+            data_list.append((
+                _normalize_date(record.get("cdat", "")),
+                _normalize_date(record.get("mdat", "")),
+                kind,
+                *(_text_or_base64(record.get(key, "")) for key in (service, "acct", "agrp", "labl", "desc", "v_Data")),
+                _data_shown_as(record.get("v_Data", "")),
+                record.get("tomb", 0) in ("1", b"1", 1, True),
+            ))
 
     return data_headers, data_list, source_path
 
