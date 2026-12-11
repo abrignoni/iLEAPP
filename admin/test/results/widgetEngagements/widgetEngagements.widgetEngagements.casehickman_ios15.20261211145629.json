@@ -10,21 +10,21 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/widgetEngagements/testdata.widgetEngagements.widgetEngagements.casehickman_ios15.zip",
-    "start_time": "2026-10-30T12:38:28.367492+00:00",
-    "end_time": "2026-10-30T12:38:28.452216+00:00",
-    "run_time_seconds": 0.01659703254699707,
+    "start_time": "2026-12-11T14:56:29.659093+00:00",
+    "end_time": "2026-12-11T14:56:29.690240+00:00",
+    "run_time_seconds": 0.008975982666015625,
     "last_commit": {
-      "hash": "Uncommitted",
-      "author_name": "N/A",
-      "author_email": "N/A",
-      "date": "2026-10-30T12:38:28.431132",
-      "message": "File not yet committed to git"
+      "hash": "8f2d3fe15b6b5146386180c261f6db007546df26",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-11T04:35:49-05:00",
+      "message": "widgetEngagements: notes from audit"
     }
   },
   "headers": [
     "Timestamp",
     "Engagement",
-    "Engagement Type (as stored)",
+    "Engagement Type",
     "Widget Extension",
     "Widget Kind",
     "Container Bundle ID",
