@@ -6,11 +6,11 @@ __artifacts_v2__ = {
                        "the OS build.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-09-05",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Logs & Diagnostics",
-        "notes": "Read from the .ips files under Library/Logs/CrashReporter and its Retired "
-                 "subfolder. A diagnostic report in an .ips file opens with one line of JSON metadata; "
+        "notes": "Read from the .ips files anywhere under Library/Logs/CrashReporter; on the "
+                 "tested images they sat in CrashReporter and its Retired subfolder. A diagnostic report in an .ips file opens with one line of JSON metadata; "
                  "the rest of "
                  "the file is the report body, which is JSON for some kinds and text for others. "
                  "Reference: Apple, 'Interpreting the JSON format of a crash report', "
@@ -23,9 +23,12 @@ __artifacts_v2__ = {
                  "offset, rendered in UTC; OS Version is the metadata os_version. Process or App is "
                  "the metadata name or app_name, and App Version and "
                  "Build Version are the metadata app_version and build_version, present only on "
-                 "reports whose metadata names an app or process; for the app-usage and "
-                 "notification-setting kinds, whose metadata carries no name, Bundle ID is filled "
-                 "from the body. Retired is True when the file sat in the Retired subfolder. The "
+                 "reports whose metadata names an app or process. Where the metadata carries no "
+                 "bundleID, Bundle ID is filled from the body for two bug types: for 225 it lists "
+                 "every distinct bundleId in the body, joined with commas; for 229 it is "
+                 "settinglog.setting.bundleId where the body has it, and blank otherwise. First "
+                 "Party is the metadata is_first_party value as stored; Apple's page does not list "
+                 "that key. Retired is True when the file sat in the Retired subfolder. The "
                  "crash, app-usage, resource, jetsam and stackshot kinds are decoded in the "
                  "sibling artifacts; this index lists every report so a kind with no decoder is "
                  "still visible with its time. A file that opens without a metadata line is still "
@@ -137,18 +140,26 @@ __artifacts_v2__ = {
     "ips_app_usage": {
         "name": "iOS Diagnostic Reports - App Usage Ranges",
         "description": "Per-app entries with an event type (installs, launches or crashes on the "
-                       "tested images), a count, a foregroundDuration value and a time range, as "
-                       "stored, from the xp_amp_app_usage_dnu diagnostic reports.",
+                       "tested images), a count, a time range and, where present, a "
+                       "foregroundDuration value, as stored, from the xp_amp_app_usage_dnu "
+                       "diagnostic reports.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-09-05",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Logs & Diagnostics",
         "notes": "Read from the .ips reports whose metadata bug_type is 225, named "
-                 "xp_amp_app_usage_dnu on the tested images. The body is a JSON array; each entry "
-                 "carries bundleId, eventType, count, rangeStartTime and rangeEndTime in Unix "
-                 "seconds, eventTime in Unix milliseconds, foregroundDuration, shortAppVersion, "
-                 "storefront and cohort. No Apple documentation of this report was found, so the "
+                 "xp_amp_app_usage_dnu on the tested images. The body is a JSON array of entries "
+                 "with bundleId, eventType, count, rangeStartTime and rangeEndTime in Unix "
+                 "seconds and eventTime in Unix milliseconds; foregroundDuration, "
+                 "shortAppVersion and storefront are present on some entries only, "
+                 "foregroundDuration only on launches entries, and cohort on none of the "
+                 "tested entries. Event Time fell after Range End, by about a second or less, "
+                 "and within a second of the report's metadata timestamp on the tested entries, "
+                 "so it reads as when the entry was written, not when the app event happened. "
+                 "The keys installType, isSystemApp, timezoneOffset, itemId, externalVersionId, "
+                 "bundleVersion, appVersion, osVersion, baseVersion, eventVersion, topic and the "
+                 "client identifiers are not read. No Apple documentation of this report was found, so the "
                  "columns "
                  "carry the entry's own key names and values as stored: Count is the entry's "
                  "count value, and Foreground Duration is the "
@@ -192,19 +203,23 @@ __artifacts_v2__ = {
     },
     "ips_resource_reports": {
         "name": "iOS Diagnostic Reports - Resource Exceptions",
-        "description": "Reports of a process exceeding a CPU, wakeup or disk-write limit, with the window the "
-                       "process was observed in, the process, the event and the action the system took.",
+        "description": "Reports of a process exceeding a CPU, wakeup or disk-write limit, with the "
+                       "report's Date/Time and End time lines, the process, the event and the "
+                       "Action taken line, as stored.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-09-05",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Logs & Diagnostics",
         "notes": "Read from the .ips reports named <process>.cpu_resource, .wakeups_resource, "
                  ".diskwrites_resource and .cpu_resource_fatal, whose bodies are text with "
-                 "labelled lines. Start and End are the Date/Time and End time lines, which carry "
-                 "a UTC offset and are rendered in UTC; Process, PID, Event, Action Taken and "
-                 "Duration are the Command, PID, Event, Action taken and Duration lines as "
-                 "stored; Detail is the line describing the limit that was exceeded (Wakeups, CPU "
+                 "labelled lines. Start and End are the Date/Time and the first End time line, "
+                 "which carry a UTC offset and are rendered in UTC; a body can hold several End "
+                 "time lines. Report Time is the metadata timestamp. Process, PID, Event, Action "
+                 "Taken and Duration are the Command, PID, Event, Action taken and Duration "
+                 "lines as stored; where the body has no Command, OS Version or Incident "
+                 "Identifier line, Process, OS Version and Incident ID come from the metadata "
+                 "instead; Detail is the line describing the limit that was exceeded (Wakeups, CPU "
                  "or Writes); Hardware Model and OS Version are the Hardware model and OS Version "
                  "lines. No Apple documentation of the layout of these "
                  "reports was found; the labels are read as they appear. A row carries the "
@@ -246,7 +261,7 @@ __artifacts_v2__ = {
                        "system jettisoned, the largest process and the processes that were frontmost.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-09-05",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Logs & Diagnostics",
         "notes": "Read from the .ips reports whose metadata bug_type is 298 (JetsamEvent) or 288 "
@@ -257,8 +272,9 @@ __artifacts_v2__ = {
                  "(https://developer.apple.com/documentation/xcode/identifying-high-memory-use-with-jetsam-event-reports): "
                  "largestProcess names the process using the most memory pages, and only the "
                  "jettisoned process carries a reason; where a report marks more than one process, "
-                 "Reason and Jettisoned Process here are those of the first one listed and the "
-                 "Processes in Jetsam Snapshots artifact shows them all; the documented reasons "
+                 "Reason and Jettisoned Process here are those of the first one listed, and the "
+                 "Processes in Jetsam Snapshots artifact has a row for each process that "
+                 "carries a reason; the documented reasons "
                  "are "
                  "per-process-limit, vm-pageshortage, vnode-limit, highwater, fc-thrashing and "
                  "jettisoned; the tested images also carried sustained-memory-pressure, "
@@ -272,8 +288,9 @@ __artifacts_v2__ = {
                  "names 288 as a stackshot "
                  "and documents nothing more of it. Time is the report's date value, which "
                  "carries a UTC offset, rendered in UTC. Processes Listed is the number of "
-                 "process entries in the report. A row records the processes the system saw at "
-                 "Time.",
+                 "process entries in the report. A row holds that count and the names of the "
+                 "frontmost processes; Apple's page does not say the process list was captured "
+                 "at Time.",
         "paths": ('*/Library/Logs/CrashReporter/*.ips',),
         "output_types": "standard",
         "artifact_icon": "camera",
@@ -305,11 +322,12 @@ __artifacts_v2__ = {
     },
     "ips_snapshot_processes": {
         "name": "iOS Diagnostic Reports - Processes in Jetsam Snapshots",
-        "description": "The non-daemon processes listed in each jetsam event report, with the snapshot time, "
-                       "the process, its states and its memory pages.",
+        "description": "The processes listed in each jetsam event report, other than daemons "
+                       "that carry no reason, with the snapshot time, the process, its states and "
+                       "its memory pages.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-09-05",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Logs & Diagnostics",
         "notes": "Read from the processes array of each bug_type 298 JetsamEvent report. "
@@ -317,43 +335,44 @@ __artifacts_v2__ = {
                  "https://developer.apple.com/documentation/xcode/identifying-high-memory-use-with-jetsam-event-reports, "
                  "which documents name, states (such as frontmost or suspended), rpages, lifetimeMax, "
                  "coalition, uuid and reason; pid is read as stored and is not on that page. Entries "
-                 "whose states include daemon "
-                 "are left out; the count left "
-                 "out is written to the log (54,599 of 66,290 entries across the tested images, "
-                 "leaving 11,691 rows, 551 of them frontmost). States are joined as stored; "
+                 "whose states include daemon and that carry no reason are left out; the count "
+                 "left out is written to the log (54,402 of 66,290 entries across the tested "
+                 "images, leaving 11,888 rows, 551 of them frontmost). A daemon entry that "
+                 "carries a reason is kept, so every jetsam event report on the tested images "
+                 "(184 of 184) has its jettisoned process here. States are joined as stored; "
                  "Frontmost is True when they include frontmost. Resident Pages and Lifetime Max "
                  "Pages are rpages and lifetimeMax in memory pages of the Page Size the parent "
                  "report states. Jetsam Reason is set on the jettisoned process of a report and "
-                 "blank on the rest; one report on the tested images marks eleven processes. Age "
+                 "blank on the rest; one report on the tested images marks 25 processes and the rest at most four. Age "
                  "is the entry's age value as stored, with no unit stated. Snapshot Time is the "
-                 "report's date, rendered in UTC. A row records that the process existed at "
-                 "Snapshot Time in the state shown. Apple describes the suspended state as not "
+                 "report's date, rendered in UTC; Apple's page does not say the process list was "
+                 "captured at that instant. Apple describes the suspended state as not "
                  "actively using memory; the other state names are reported as stored.",
         "paths": ('*/Library/Logs/CrashReporter/*.ips',),
         "output_types": "standard",
         "artifact_icon": "layers",
         "sample_data": {
-            "abe_ios16": "iOS 16.5 | 5527 rows",
+            "abe_ios16": "iOS 16.5 | 5600 rows",
             "adams_iphone12mini": "iOS 17.1.1 | 0 rows",
-            "belkactf6_tar": "iOS 16.3 | 186 rows",
-            "cookbook_ios1751": "iOS 17.5.1 | 83 rows",
-            "ctf2020_ios12": "iOS 12.4 | 650 rows",
+            "belkactf6_tar": "iOS 16.3 | 189 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 86 rows",
+            "ctf2020_ios12": "iOS 12.4 | 675 rows",
             "dexter_ios18": "iOS 18.3.2 | 0 rows",
-            "falken_ios26": "iOS 26.2.1 | 230 rows",
-            "felix23_ios16": "iOS 16.5 | 1312 rows",
+            "falken_ios26": "iOS 26.2.1 | 231 rows",
+            "felix23_ios16": "iOS 16.5 | 1337 rows",
             "felix_ios17": "iOS 17.6.1 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | 0 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 131 rows",
-            "hc_ios26": "iOS 26.5.2 | 1273 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 132 rows",
+            "hc_ios26": "iOS 26.5.2 | 1279 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
-            "hickman_ios13": "iOS 13.3.1 | 555 rows",
-            "hickman_ios14": "iOS 14.3 | 579 rows",
-            "hickman_ios15": "iOS 15.3.1 | 1047 rows",
+            "hickman_ios13": "iOS 13.3.1 | 569 rows",
+            "hickman_ios14": "iOS 14.3 | 597 rows",
+            "hickman_ios15": "iOS 15.3.1 | 1072 rows",
             "iphone11_ios17": "iOS 17.3 | 0 rows",
             "iphone12_ios18": "iOS 18.7 | 0 rows",
             "iphone14plus_ios18": "iOS 18.0 | 0 rows",
             "iphone14plus_ios18_mvs2025": "iOS 18.0 | 0 rows",
-            "jess_ios15": "iOS 15.0.2 | 118 rows",
+            "jess_ios15": "iOS 15.0.2 | 121 rows",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
             "otto_ios17": "iOS 17.5.1 | 0 rows",
         },
@@ -701,6 +720,7 @@ def ips_resource_reports(context):
     data_headers = (
         ('Start', 'datetime'),
         ('End', 'datetime'),
+        ('Report Time', 'datetime'),
         'Process',
         'PID',
         'Event',
@@ -709,7 +729,6 @@ def ips_resource_reports(context):
         'Duration',
         'Hardware Model',
         'OS Version',
-        ('Report Time', 'datetime'),
         'Incident ID',
         'Source File',
     )
@@ -726,6 +745,7 @@ def ips_resource_reports(context):
         data_list.append((
             _offset_ts(_line(body, 'Date/Time')),
             _offset_ts(_line(body, 'End time')),
+            _offset_ts(meta.get('timestamp')),
             _line(body, 'Command') or _as_str(meta.get('app_name') or meta.get('name')),
             _line(body, 'PID'),
             _line(body, 'Event'),
@@ -734,7 +754,6 @@ def ips_resource_reports(context):
             _line(body, 'Duration'),
             _line(body, 'Hardware model'),
             _line(body, 'OS Version') or _as_str(meta.get('os_version')),
-            _offset_ts(meta.get('timestamp')),
             _line(body, 'Incident Identifier') or _as_str(meta.get('incident_id')),
             context.get_relative_path(path),
         ))
@@ -823,7 +842,8 @@ def ips_snapshot_processes(context):
             if not isinstance(entry, dict):
                 continue
             states = entry.get('states') if isinstance(entry.get('states'), list) else []
-            if 'daemon' in states:
+            # a daemon entry is kept when it carries a reason: the jettisoned process
+            if 'daemon' in states and not entry.get('reason'):
                 daemons += 1
                 continue
             data_list.append((
@@ -840,5 +860,5 @@ def ips_snapshot_processes(context):
             ))
         sources.append(path)
     if daemons:
-        logfunc(f'iOS Diagnostic Reports: {daemons} jetsam process entries in the daemon state were left out')
+        logfunc(f'iOS Diagnostic Reports: {daemons} jetsam process entries in the daemon state with no reason were left out')
     return data_headers, data_list, '\n'.join(sources)
