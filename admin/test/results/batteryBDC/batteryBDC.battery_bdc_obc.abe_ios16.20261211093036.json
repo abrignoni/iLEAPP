@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/batteryBDC/testdata.batteryBDC.battery_bdc_obc.abe_ios16.zip",
-    "start_time": "2026-11-17T13:08:40.392658+00:00",
-    "end_time": "2026-11-17T13:08:40.427277+00:00",
-    "run_time_seconds": 0.0013880729675292969,
+    "start_time": "2026-12-11T09:30:36.152935+00:00",
+    "end_time": "2026-12-11T09:30:36.184192+00:00",
+    "run_time_seconds": 0.0013146400451660156,
     "last_commit": {
-      "hash": "0b8125f79f111bd779eb313b2e8be5aa46443023",
+      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-10-09T07:38:01-04:00",
-      "message": "Report stored values and keep dropped rows in audited artifacts"
+      "date": "2026-11-24T18:01:00-05:00",
+      "message": "Group artifacts into 31 categories"
     }
   },
   "headers": [
@@ -29,7 +29,7 @@
     "Apple Raw External Connected",
     "Charging Override",
     "Not Charging Reason",
-    "Vac Voltage Limit (mV)",
+    "Vac Voltage Limit (as stored)",
     "Source File"
   ],
   "data": [
