@@ -234,6 +234,8 @@ def _leaf_text(part, section, files, emlx_path):
         text = data.decode(charset, 'replace')
     except (LookupError, UnicodeError):  # unknown codec, or one that refuses 'replace' (idna)
         text = data.decode('utf-8', 'replace')
+    # a codec such as unicode_escape can return lone surrogates, which the report writers refuse
+    text = text.encode('utf-8', 'replace').decode('utf-8')
     return (text, source) if text.strip() else ('', '')
 
 

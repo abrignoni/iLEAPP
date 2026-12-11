@@ -114,6 +114,12 @@ class MailBodyTest(unittest.TestCase):
         files = self.folder(full_emlx=HEAD + leaf(b'text/plain; charset=idna', body=b'Plain text'))
         self.assertEqual(body_of(files)[0], 'Plain text')
 
+    def test_a_codec_that_makes_lone_surrogates_is_cleaned(self):
+        # unicode_escape turns the text \ud800 into a lone surrogate, which SQLite refuses
+        files = self.folder(full_emlx=HEAD + leaf(b'text/plain; charset=unicode_escape',
+                                                  body=b'\\ud800 Plain text'))
+        self.assertEqual(body_of(files)[0], '? Plain text')
+
     def test_parts_nested_too_deeply_leave_this_body_blank(self):
         # Past the recursion limit the stdlib parser raises RecursionError; one such
         # message must not stop the other messages' rows
