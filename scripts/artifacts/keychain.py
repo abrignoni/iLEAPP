@@ -4,15 +4,15 @@ __artifacts_v2__ = {
         "description": "Wi-Fi network names and passwords from keychain records with access group "
                        "apple and service AirPort. Records are read only from an exported "
                        "keychain (an iTunes backup keychain with its decryption keys, a "
-                       "KeychainDump backup_keychain_v2.plist, or a UDID_keychain.plist (named with the device UDID) beside a zip input); keychain-2.db by itself is not decrypted, so no "
+                       "KeychainDump backup_keychain_v2.plist, a UDID_keychain.plist (named with the device UDID) beside a zip input, or the keychain the examiner supplies with --keychain); keychain-2.db by itself is not decrypted, so no "
                        "rows does not mean the keychain holds none. Tombstoned records are "
                        "included and marked.",
-        "author": "@kobo220",
+        "author": "@kobo220, @G33KF, Claude",
         "creation_date": "2026-06-18",
-        "last_update_date": "2026-11-28",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Accounts & Credentials",
-        "notes": "The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line.",
+        "notes": "A keychain supplied with --keychain is read before any keychain of the extraction, and is named in the source by its file name. The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line.",
         "paths": (
             '*/keychain-backup.plist',
             '*/extra/KeychainDump/backup_keychain_v2.plist',
@@ -44,14 +44,14 @@ __artifacts_v2__ = {
         "description": "Web form passwords from keychain records with access group "
                        "com.apple.cfnetwork and authentication type form. Records are read only "
                        "from an exported keychain (an iTunes backup keychain with its decryption "
-                       "keys, a KeychainDump backup_keychain_v2.plist, or a UDID_keychain.plist (named with the device UDID) beside a zip input); keychain-2.db by itself is not decrypted, "
+                       "keys, a KeychainDump backup_keychain_v2.plist, a UDID_keychain.plist (named with the device UDID) beside a zip input, or the keychain the examiner supplies with --keychain); keychain-2.db by itself is not decrypted, "
                        "so no rows does not mean the keychain holds none.",
-        "author": "@kobo220",
+        "author": "@kobo220, @G33KF, Claude",
         "creation_date": "2026-06-18",
-        "last_update_date": "2026-11-28",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Accounts & Credentials",
-        "notes": "The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line.",
+        "notes": "A keychain supplied with --keychain is read before any keychain of the extraction, and is named in the source by its file name. The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line.",
         "paths": (
             '*/keychain-backup.plist',
             '*/extra/KeychainDump/backup_keychain_v2.plist',
@@ -83,15 +83,16 @@ __artifacts_v2__ = {
         "description": "Bluetooth identity root key and local Bluetooth address from keychain "
                        "records with access group com.apple.bluetooth, written to Device Info. "
                        "Records are read only from an exported keychain (an iTunes backup keychain "
-                       "with its decryption keys, a KeychainDump backup_keychain_v2.plist, or a "
-                       "UDID_keychain.plist (named with the device UDID) beside a zip input); keychain-2.db by itself is "
+                       "with its decryption keys, a KeychainDump backup_keychain_v2.plist, a "
+                       "UDID_keychain.plist (named with the device UDID) beside a zip input, or the keychain the examiner "
+                       "supplies with --keychain); keychain-2.db by itself is "
                        "not decrypted, so no value does not mean the keychain holds none.",
-        "author": "@kobo220",
+        "author": "@kobo220, @G33KF, Claude",
         "creation_date": "2026-06-18",
-        "last_update_date": "2026-11-28",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Accounts & Credentials",
-        "notes": "The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line.",
+        "notes": "A keychain supplied with --keychain is read before any keychain of the extraction, and is named in the source by its file name. The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line.",
         "paths": (
             '*/keychain-backup.plist',
             '*/extra/KeychainDump/backup_keychain_v2.plist',
@@ -128,14 +129,14 @@ __artifacts_v2__ = {
                        "com.apple.MobileBluetooth.devices.plist is found, and take their name "
                        "from it. Records are read only from an exported keychain (an iTunes "
                        "backup keychain with its decryption keys, a KeychainDump "
-                       "backup_keychain_v2.plist, or a UDID_keychain.plist (named with the device UDID) beside a zip input); keychain-2.db by itself is not decrypted, so no rows does not mean "
+                       "backup_keychain_v2.plist, a UDID_keychain.plist (named with the device UDID) beside a zip input, or the keychain the examiner supplies with --keychain); keychain-2.db by itself is not decrypted, so no rows does not mean "
                        "the keychain holds none. Tombstoned records are included and marked.",
-        "author": "@kobo220",
+        "author": "@kobo220, @G33KF, Claude",
         "creation_date": "2026-06-18",
-        "last_update_date": "2026-11-28",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Accounts & Credentials",
-        "notes": "The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line. "
+        "notes": "A keychain supplied with --keychain is read before any keychain of the extraction, and is named in the source by its file name. The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line. "
                  "Account is read from the record's acct attribute and Label from its labl attribute; a record with no labl attribute gives an empty Label. "
                  "For a BluetoothLE record whose acct holds a space, Account is the second space-separated part and the first part is not reported. "
                  "Name comes from a PairedDevices row whose ResolvedAddress ends with the Account value, ignoring ASCII case (BluetoothLE); if several rows match, the first one SQLite returns is used, with no ordering. "
@@ -178,14 +179,14 @@ __artifacts_v2__ = {
                        "with access group apple and a com.apple.account SMTP, IMAP, CardDAV or "
                        "CalDAV password service. Records are read only from an exported keychain "
                        "(an iTunes backup keychain with its decryption keys, a KeychainDump "
-                       "backup_keychain_v2.plist, or a UDID_keychain.plist (named with the device UDID) beside a zip input); keychain-2.db by itself is not decrypted, so no rows does not mean "
+                       "backup_keychain_v2.plist, a UDID_keychain.plist (named with the device UDID) beside a zip input, or the keychain the examiner supplies with --keychain); keychain-2.db by itself is not decrypted, so no rows does not mean "
                        "the keychain holds none.",
-        "author": "@kobo220",
+        "author": "@kobo220, @G33KF, Claude",
         "creation_date": "2026-06-18",
-        "last_update_date": "2026-11-28",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Accounts & Credentials",
-        "notes": "The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line. Records whose account holds no @ are not reported.",
+        "notes": "A keychain supplied with --keychain is read before any keychain of the extraction, and is named in the source by its file name. The UDID_keychain.plist used with a zip input is found by the UDID in the zip's name, beside the zip, or else by the UDID in the name of the folder two levels above the zip, in that folder or beside it. The file name is compared without regard to case. It is read only when no KeychainDump or iTunes backup keychain is found. From an iTunes backup keychain, items whose class key has a WRAP value other than 2 are skipped without a log line. Records whose account holds no @ are not reported.",
         "paths": (
             '*/keychain-backup.plist',
             '*/extra/KeychainDump/backup_keychain_v2.plist',
@@ -225,6 +226,7 @@ from scripts.ilapfuncs import (
     get_sqlite_db_records
 )
 from scripts.search_files import FileSeekerZip
+from scripts import ios_keychain
 
 import base64
 import os
@@ -521,6 +523,24 @@ def _get_type_map(keychain_db_path) -> dict:
 
     return uuid_to_type
 
+def _supplied_keychain():
+    """The keychain file the examiner supplied with --keychain, or None.
+
+    An iTunes backup keychain is ciphertext without the backup's keys, and a path that is not a
+    file cannot be read: both are refused with a log line, and the extraction's keychain is used.
+    """
+    path = ios_keychain.Context.get_keychain_path()
+    if not path:
+        return None
+    if Path(path).name.lower() == "keychain-backup.plist":
+        logfunc("Keychain: the supplied keychain-backup.plist is an iTunes backup keychain, which cannot be "
+                "read without the backup's keys; not read")
+        return None
+    if not os.path.isfile(path):
+        logfunc(f"Keychain: the supplied keychain {Path(path).name} is not a file; not read")
+        return None
+    return path
+
 def parse_keychain(context) -> tuple[list[dict], list[dict], list[dict], str]:
     """
         Process found files for keychain data. Determines keychain source type and hands off to the appropriate parser.
@@ -535,8 +555,13 @@ def parse_keychain(context) -> tuple[list[dict], list[dict], list[dict], str]:
     teamblue_keychain = _find_keychain_for_zip(Path(seeker.zip_file.filename)) if isinstance(seeker, FileSeekerZip) and seeker.zip_file.filename else None
     keychain_db_path = context.get_source_file_path("keychain-2.db")
 
-    # Check for teamred first, old versions of teamred might also have a keychain-backup.plist which results in false iTunes detection
-    if teamred_keychain:
+    supplied_keychain = _supplied_keychain()
+
+    # The supplied keychain first, as the shared resolver (ios_keychain.active_keychain_path) reads it.
+    # Then teamred, old versions of teamred might also have a keychain-backup.plist which results in false iTunes detection
+    if supplied_keychain:
+        source_path = supplied_keychain
+    elif teamred_keychain:
         source_path = teamred_keychain
     elif itunes_keychain:
         source_path = itunes_keychain
@@ -553,7 +578,17 @@ def parse_keychain(context) -> tuple[list[dict], list[dict], list[dict], str]:
     inet_records, genp_records, keys_records = [], [], []
 
     # Same ordering as above.
-    if teamred_keychain:
+    if supplied_keychain:
+        # UFED's encrypted dump carries keychainEntries; a decrypted dump carries inet, genp and keys lists.
+        supplied = get_plist_file_content(source_path)
+        if isinstance(supplied, dict) and "keychainEntries" in supplied:
+            inet_records, genp_records, keys_records = _parse_teamred_keychain(source_path, keychain_db_path)
+        else:
+            inet_records, genp_records, keys_records = _parse_teamblue_keychain(source_path)
+        # Named by its file name: the folder is the examiner's, outside the extraction.
+        source_path = Path(source_path).name
+
+    elif teamred_keychain:
         source_path = teamred_keychain
         inet_records, genp_records, keys_records = _parse_teamred_keychain(source_path, keychain_db_path)
 
@@ -1006,6 +1041,7 @@ def keychain_mail_accounts(context):
         ))
 
     return data_headers, data_list, source_path
+
 
 
 
