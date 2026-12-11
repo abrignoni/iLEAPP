@@ -13,18 +13,26 @@ __artifacts_v2__ = {
                        "found in CoreAccessories",
         "author": "John Hyla",
         "creation_date": "2023-08-01",
-        "last_update_date": "2026-09-12",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
-        "notes": "This module appends a label to six lightningDigitalID values. The cited page "
-                 "lists two of them: 0BF000000000 as Haywire (HDMI) and 04F100000000 as Lightning "
-                 "to 3.5 mm or EarPods with Lightning, labelled here Official to HDMI Cable and "
-                 "Audio Cable. Neither ID occurred on abe_ios16 or otto_ios17. The labels shown "
-                 "for 100C00000000, 10C000000000, 101908000000 and 100908000000 have no cited "
-                 "source and are not evidence that a cable was Apple made or MFi certified; read "
-                 "the stored ID. Those four labels are on 997 of 999 rows on abe_ios16 and 10 of "
-                 "156 rows on otto_ios17, on runs of 3 Oct 2026. Other IDs are reported as stored. "
-                 "Reference: nyansatan, 'Lightning connector reverse engineering', "
+        "notes": "One row per all_events record; each data plist's keys become the columns, named "
+                 "as stored. eventTime is converted as Unix time in UTC by magnitude (it is "
+                 "stored in milliseconds) and shown to the second; the table's own id and "
+                 "timestamp columns are not read. On abe_ios16 the table, read with its write-ahead log, holds 999 rows with ids 1,190 to 2,188. The database file without the log holds 999 rows with ids 1,143 to 2,141, so the lowest ids were removed as newer rows arrived. The earliest row is not the first accessory event, and an event absent from the table is not shown to have not happened. timeSinceLastLock, timeSinceLastUnlock, lightningCableType and "
+                 "lightningPrimaryPortNumber are reported as stored; no source consulted here gives "
+                 "their units or meanings. This module appends a label to six lightningDigitalID "
+                 "values. The cited page carries three of them: its table lists 0BF000000000 as "
+                 "Haywire (HDMI), labelled here Official to HDMI Cable, and 04F100000000 as "
+                 "Lightning to 3.5 mm or EarPods with Lightning, labelled here Audio Cable; its "
+                 "text gives 100C00000000 as the ID its author read from one Apple Lightning to USB "
+                 "cable, labelled here Official Normal Cable. 10C000000000, 101908000000 and "
+                 "100908000000 are not on the page, and their labels have no cited source. No label "
+                 "is evidence that a cable was Apple made or MFi certified; read the stored ID. "
+                 "Neither 0BF000000000 nor 04F100000000 occurred on abe_ios16 or otto_ios17. The "
+                 "four unsourced or single-cable labels are on 997 of 999 rows on abe_ios16 and 10 "
+                 "of 156 rows on otto_ios17. Other IDs are reported as stored. Reference: "
+                 "nyansatan, 'Lightning connector reverse engineering', "
                  "https://nyansatan.github.io/lightning/",
         "paths": ('*/mobile/Library/CoreAccessories/Analytics/acc_analytics_UserEventAgent_v3.db*',),
         "output_types": "standard",
