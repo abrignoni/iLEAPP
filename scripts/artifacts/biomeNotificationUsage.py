@@ -5,34 +5,42 @@ __artifacts_v2__ = {
                        "cleared, expired and so on), the app bundle id, the title and subtitle.",
         "author": "Thijs van Meurs",
         "creation_date": "2026-07-01",
-        "last_update_date": "2026-12-11",
+        "last_update_date": "2026-12-12",
         "version": "0.0.1",
         "date": "2026-06-29",
         "requirements": "none",
         "category": "Biome",
-        "notes": ("Field names and Usage Type names are those of the BMNotificationUsage class, read "
-                 "from BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class "
-                 "was read. Usage Type is field 3 (usageType), for example 1 Receive, 2 "
-                 "DefaultAction, 4 Clear, 7 Hidden, 11 Expired, 17 ReceivedAndDeliveredActively and "
-                 "18 ReceivedAndDeliveredPassively; the integer is in Usage Type (raw). On the "
-                 "tested iOS 17 and iOS 18 images every reported record carried a usage type the class names; "
-                 "records in tombstone files are not read. Bundle ID is field 4 (bundleID). The "
-                 "record also stores field 14 (sectionID); it held the same text as field 4 on every "
-                 "reported record on the tested images, so it is not a separate column. Title is "
-                 "field 8, Subtitle field 9, Thread ID field 12, Contact IDs field 15, Is Group "
-                 "Message field 16, Body Length field 18 (bodyLength), Notification ID field 5 and "
-                 "Unique ID field 1. Body Length held no value on any row of the tested iOS 17.1 and iOS 17.3 images. The class defines a body field (10); no reported record "
-                 "on the tested images stored it. Timestamp is field 2 (absoluteTimestamp), a Cocoa "
-                 "epoch (seconds since 2001-01-01 UTC); it held 0 on 32 of the 19,329 written records "
-                 "on the tested images, and those rows leave Timestamp blank where it showed "
-                 "2001-01-01 before. Timestamp and SEGB Timestamp differ by more than a day on 7,843 "
-                 "of the 19,297 records with a non-zero Timestamp on the tested images; which of the "
-                 "two marks the usage event is not established. SEGB Timestamp is the SEGB record "
-                 "timestamp. Deleted SEGB records are not reported. Before, field 14 was reported as Application name and fields 8 and 12 as "
-                 "Notification content and Notification content 2. "
-                 "The iOS 26.2.1 and 26.5.2 images in sample_data were checked for row counts and usage "
-                 "type names only (every reported record carried a name the class defines); the field "
-                 "figures above come from the iOS 17 and 18 images."),
+        "notes": ("Field names and Usage Type names are those of the BMNotificationUsage "
+                  "class, read from BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS "
+                  "copy of the class was read. Usage Type is field 3 (usageType), for example "
+                  "1 Receive, 2 DefaultAction, 4 Clear, 7 Hidden, 11 Expired, 17 "
+                  "ReceivedAndDeliveredActively and 18 ReceivedAndDeliveredPassively; the "
+                  "integer is in Usage Type (raw). Unknown is the class's own name for 0, "
+                  "seen on 96 of the 25,329 written records on the 16 images in sample_data "
+                  "(iOS 17, iOS 18 and iOS 26); a value the class does not name leaves Usage "
+                  "Type blank. On those 16 images every reported record carried a usage type "
+                  "the class names; records in tombstone files are not read (20,216 written "
+                  "records on those images). Bundle ID is field 4 (bundleID). The record also "
+                  "stores field 14 (sectionID); it held the same text as field 4 on every "
+                  "reported record on those images, so it is not a separate column. Field 11 "
+                  "(badge) is not reported: it held 0 on every one of those 25,329 records. "
+                  "Title is field 8, Subtitle field 9, Thread ID field 12, Contact IDs field "
+                  "15, Is Group Message field 16, Body Length field 18 (bodyLength), "
+                  "Notification ID field 5 and Unique ID field 1. Body Length held no value "
+                  "on any row of the four images on iOS 17.1 to 17.3 and a value on every row "
+                  "of the other 12. The class defines a body field (10); no reported record "
+                  "on those images stored it. Timestamp is field 2 (absoluteTimestamp), a "
+                  "Cocoa epoch (seconds since 2001-01-01 UTC); it held 0 on 40 of the 25,329 "
+                  "records, and those rows leave Timestamp blank where it showed 2001-01-01 "
+                  "before. Timestamp and SEGB Timestamp differ by more than a day on 10,076 "
+                  "of the 25,289 records with a non-zero Timestamp; which of the two marks "
+                  "the usage event is not established. SEGB Timestamp is the SEGB record "
+                  "timestamp. Deleted SEGB records are not reported (16,684 in the files "
+                  "read). Offset is the byte offset the reader gives for the record: the "
+                  "start of the record's entry, 8 bytes before its data, in a SEGB version 2 "
+                  "file, and the start of its data in a version 1 file. Before, field 14 was "
+                  "reported as Application name and fields 8 and 12 as Notification content "
+                  "and Notification content 2."),
         "paths": ('*/Biome/streams/restricted/Notification.Usage/*',),
         "output_types": "standard",
         "artifact_icon": "bell",
@@ -47,6 +55,12 @@ __artifacts_v2__ = {
             "iphone12_ios18": "iOS 18.7 | 991 rows",
             "iphone14plus_ios18": "iOS 18.0 | 136 rows",
             "otto_ios17": "iOS 17.5.1 | 8920 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 428 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 720 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 112 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 445 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 545 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 3140 rows",
         }
     }
 }
