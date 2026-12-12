@@ -11,7 +11,7 @@ Total number of modules: 581
 Total number of artifacts: 1573  
 Number of v1 artifacts: 0  
 Number of v2 artifacts: 1573  
-Number of artifacts with 'lava output': 1565  
+Number of artifacts with 'lava output': 1566  
 Number of artifacts using 'artifact_icon': 1573  
 Number of artifacts using 'last_update_date': 1573  
 Number of artifacts using context parameter: 1572  
@@ -536,7 +536,7 @@ Number of artifacts using **deprecated** 'function' key: 6
 | [depop.py](/scripts/artifacts/depop.py) | depop_sessions | Depop - Sessions | Shopping & Marketplaces | standard | Yes | clock |  | 2026-12-06 | Depop session metadata from the sessions table in Documents/atevents.sqlite. | `*/Containers/Data/Application/*/Documents/atevents.sqlite*` |
 | [deviceActivator.py](/scripts/artifacts/deviceActivator.py) | deviceActivator | iOS Device Activator Data | Device Information | html, tsv, lava | Yes | circle-check |  | 2025-11-21 | Extracts device information from activation data | `*/mobile/Library/Logs/mobileactivationd/ucrt_oob_request.txt` |
 | [deviceDatam.py](/scripts/artifacts/deviceDatam.py) | deviceDatam | Device Data | Device Information | html, lava, tsv | Yes | device-mobile |  | 2026-07-31 | Device identifiers and phone number information | `*wireless/Library/Preferences/com.apple.commcenter.device_specific_nobackup.plist` |
-| [deviceName.py](/scripts/artifacts/deviceName.py) | deviceName | Device Name | Device Information | none | Yes | device-mobile | 1.0 | 2026-08-21 | Extracts the device name from data_ark.plist | `*/root/Library/Lockdown/data_ark.plist` |
+| [deviceName.py](/scripts/artifacts/deviceName.py) | deviceName | Device Name and Lockdown Data Ark | Device Information | html, tsv, lava | Yes | device-mobile | 1.1 | 2026-12-12 | The device name and the keys and values of root/Library/Lockdown/data_ark.plist | `*/root/Library/Lockdown/data_ark.plist` |
 | [dhcphp.py](/scripts/artifacts/dhcphp.py) | dhcpHotspotClients | DHCP Hotspot Leases | Network & Connectivity | html, tsv, lava | Yes | wifi |  | 2026-07-31 | Key and value lines from the db/dhcpd_leases file. Which sharing feature a lease belongs to is not recorded in a row. | `*/db/dhcpd_leases*` |
 | [dhcpl.py](/scripts/artifacts/dhcpl.py) | dhcpLeases | DHCP Received List | Network & Connectivity | html, tsv, lava | Yes | wifi |  | 2026-06-24 | DHCP client lease information | `*/db/dhcpclient/leases/en*` |
 | [diagnosticLogd.py](/scripts/artifacts/diagnosticLogd.py) | diagnosticLogdEvents | Diagnostic Logd Time Zone and Shutdown Events | Device Activity | html, tsv, lava | Yes | timezone |  | 2026-07-29 | Explicit time-zone-change and shutdown-related records from logd.0.log | `*/private/var/db/diagnostics/logd.0.log` |
