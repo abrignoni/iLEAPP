@@ -1,18 +1,18 @@
 """deviceLifecycle reads MobileSoftwareUpdate's last_update_result.plist.
 
 The plists are synthetic, written here, so no value comes from an extraction. The cases are the path
-pattern (fnmatch, with a decoy), a plist with both dates, one with only the restore date (each row with
-its own Source File), and a file that is not a plist (logged, skipped).
+pattern (fnmatch, with a decoy), a plist with both dates, one with only the restore date, empty and
+unrelated dictionaries, and a file that is not a plist (logged, skipped).
 """
 import fnmatch
 import os
-import pathlib
 import plistlib
 import shutil
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from scripts.artifacts import deviceLifecycle as module
 
@@ -33,9 +33,7 @@ class DeviceLifecycleTests(unittest.TestCase):
         return path
 
     def _run(self, function, paths):
-        context = SimpleNamespace(
-            get_files_found=lambda: paths,
-            get_relative_path=lambda path: pathlib.Path(path).relative_to(self.root).as_posix())
+        context = SimpleNamespace(get_files_found=lambda: paths)
         return function.__wrapped__(context)
 
     def test_the_path_pattern(self):
@@ -48,19 +46,30 @@ class DeviceLifecycleTests(unittest.TestCase):
         both = self._write('a', 'private/var/MobileSoftwareUpdate/last_update_result.plist', {
             'PreviousRestoreDate': datetime(2024, 1, 2, 3, 4, 5),
             'PreviousUpdateDate': datetime(2024, 5, 6, 7, 8, 9),
-            'PreviousUpdateState': 'Finished', 'ota-result': 0, 'BootUUID': 'B-1'})
+            'PreviousUpdateState': 0, 'ota-result': 'Example', 'BootUUID': 'B-1'})
         restore = self._write('b', 'private/var/MobileSoftwareUpdate/last_update_result.plist', {
             'PreviousRestoreDate': datetime(2023, 1, 1, 0, 0, 0), 'BootUUID': 'B-2'})
-        bad = self._write('c', 'private/var/MobileSoftwareUpdate/last_update_result.plist', b'not a plist')
-        _, rows, source = self._run(module.softwareUpdateResult, [both, restore, bad])
-        plist_a = 'a/private/var/MobileSoftwareUpdate/last_update_result.plist'
-        plist_b = 'b/private/var/MobileSoftwareUpdate/last_update_result.plist'
+        headers, rows, source = self._run(module.softwareUpdateResult, [both, restore])
+        self.assertEqual(headers, (('Time', 'datetime'), 'Event', 'Boot UUID', 'Update State (as stored)',
+                                   'OTA Result (as stored)'))
         self.assertEqual(rows, [
-            (datetime(2024, 1, 2, 3, 4, 5, tzinfo=timezone.utc), 'Previous restore', 'B-1', 'Finished', '0', plist_a),
-            (datetime(2024, 5, 6, 7, 8, 9, tzinfo=timezone.utc), 'Previous update', 'B-1', 'Finished', '0', plist_a),
-            (datetime(2023, 1, 1, tzinfo=timezone.utc), 'Previous restore', 'B-2', '', '', plist_b),
+            (datetime(2024, 1, 2, 3, 4, 5, tzinfo=timezone.utc), 'Previous restore', 'B-1', '0', 'Example'),
+            (datetime(2024, 5, 6, 7, 8, 9, tzinfo=timezone.utc), 'Previous update', 'B-1', '0', 'Example'),
+            (datetime(2023, 1, 1, tzinfo=timezone.utc), 'Previous restore', 'B-2', '', ''),
         ])
         self.assertEqual(source, '\n'.join([both, restore]))
+
+    def test_only_sources_with_dates_contribute_and_invalid_files_are_logged(self):
+        path = 'private/var/MobileSoftwareUpdate/last_update_result.plist'
+        valid = self._write('a', path, {'PreviousRestoreDate': datetime(2024, 1, 1)})
+        unrelated = self._write('b', path, {'BootUUID': 'B-3'})
+        empty = self._write('c', path, {})
+        bad = self._write('d', path, b'not a plist')
+        with patch('scripts.ilapfuncs.logfunc') as log:
+            _, rows, source = self._run(module.softwareUpdateResult, [valid, unrelated, empty, bad])
+        self.assertTrue(any(bad in str(call) for call in log.call_args_list))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(source, valid)
 
 
 if __name__ == '__main__':

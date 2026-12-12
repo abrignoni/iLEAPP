@@ -1,20 +1,20 @@
 __artifacts_v2__ = {
     "softwareUpdateResult": {
-        "name": "Software Update and Restore",
+        "name": "Mobile Software Update and Restore Dates",
         "description": "The previous restore and previous update dates in MobileSoftwareUpdate's "
                        "last_update_result.plist, with the update state and result stored beside them",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Device Information",
         "notes": "One row per date of last_update_result.plist: PreviousRestoreDate (Previous restore) and "
                  "PreviousUpdateDate (Previous update), in UTC; a date absent from the plist gives no row. "
                  "Update State is PreviousUpdateState and OTA Result is ota-result, reported as stored, their "
                  "values not documented; both describe the plist as a whole, so they repeat on each row. Boot "
-                 "UUID is BootUUID. Source File is the plist a row comes from. The plist does not say what a "
-                 "restore restored. Checked on a public iOS 17.3 full file system image (both dates); also seen "
-                 "on a private sample, without PreviousUpdateDate and ota-result.",
+                 "UUID is BootUUID. The source list includes each plist that supplied a date. The file does "
+                 "not say what a restore restored. The public iphone11_ios17 image has both dates. A private "
+                 "sample had only the restore date and no ota-result.",
         "paths": ('*/MobileSoftwareUpdate/last_update_result.plist',),
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | last_update_result.plist | 2 rows"
@@ -24,10 +24,9 @@ __artifacts_v2__ = {
     },
 }
 
-import json
-from datetime import datetime, timezone
+from datetime import datetime
 
-from scripts.ilapfuncs import artifact_processor, get_plist_file_content
+from scripts.ilapfuncs import artifact_processor, convert_plist_date_to_utc, get_plist_file_content
 
 
 def _plist(context):
@@ -39,25 +38,21 @@ def _plist(context):
 
 
 def _text(value):
-    if isinstance(value, (bytes, bytearray)):
-        return bytes(value).hex()
-    if isinstance(value, (dict, list)):
-        return json.dumps(value, default=lambda v: v.hex() if isinstance(v, bytes) else str(v), sort_keys=True)
     return '' if value is None else str(value)
 
 
 @artifact_processor
 def softwareUpdateResult(context):
-    data_headers = (('Time', 'datetime'), 'Event', 'Boot UUID', 'Update State (as stored)', 'OTA Result (as stored)',
-                    'Source File')
+    data_headers = (('Time', 'datetime'), 'Event', 'Boot UUID', 'Update State (as stored)', 'OTA Result (as stored)')
     data_list, sources = [], []
     for found, content in _plist(context):
-        sources.append(found)
+        start = len(data_list)
         for key, event in (('PreviousRestoreDate', 'Previous restore'), ('PreviousUpdateDate', 'Previous update')):
             when = content.get(key)
             if isinstance(when, datetime):
-                data_list.append((when.replace(tzinfo=timezone.utc) if when.tzinfo is None else when, event,
+                data_list.append((convert_plist_date_to_utc(when), event,
                                   _text(content.get('BootUUID')), _text(content.get('PreviousUpdateState')),
-                                  _text(content.get('ota-result')), context.get_relative_path(found)))
+                                  _text(content.get('ota-result'))))
+        if len(data_list) > start:
+            sources.append(found)
     return data_headers, data_list, '\n'.join(sources)
-
