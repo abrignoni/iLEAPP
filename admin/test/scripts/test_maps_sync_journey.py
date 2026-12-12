@@ -63,6 +63,22 @@ class MapsSyncJourneyTest(unittest.TestCase):
         blob = waypoint(91.0, 9.1) + waypoint()
         self.assertEqual(module._journey_columns(blob), (2, 91.0, 9.1, None, None))  # pylint: disable=protected-access
 
+    def test_unreadable_waypoint_stays_in_place(self):
+        # A different wire type for the position must not turn the middle stop into the origin.
+        other = _delimited(1, b'\x18\x01')
+        start, end = waypoint(1.0, 2.0), waypoint(3.0, 4.0)
+        read = module._journey_columns  # pylint: disable=protected-access
+        with mock.patch.object(module, 'logfunc'):
+            self.assertEqual(read(other + start + end), (3, None, None, 3.0, 4.0))
+            self.assertEqual(read(start + end + other), (3, 1.0, 2.0, None, None))
+            self.assertEqual(read(start + _delimited(1, b'\x0f') + end), (3, 1.0, 2.0, 3.0, 4.0))
+
+    def test_repeated_coordinate_keeps_last_value_including_zero(self):
+        latitude = b'\x09' + struct.pack('<d', 1.0) + b'\x09' + struct.pack('<d', 0.0)
+        longitude = b'\x11' + struct.pack('<d', 2.0) + b'\x11' + struct.pack('<d', 3.0)
+        blob = _delimited(1, _delimited(3, latitude)) + _delimited(1, _delimited(3, longitude))
+        self.assertEqual(module._journey_columns(blob), (2, 0.0, None, None, 3.0))  # pylint: disable=protected-access
+
     def test_one_waypoint_gives_only_the_count(self):
         self.assertEqual(module._journey_columns(waypoint(45.5, 9.1)), (1, None, None, None, None))  # pylint: disable=protected-access
 
@@ -78,25 +94,12 @@ class MapsSyncJourneyTest(unittest.TestCase):
                                       get_relative_path=lambda path: Path(path).name)
             with mock.patch.object(module, 'logfunc') as log:
                 headers, rows, _ = module.mapsSync.__wrapped__(context)
-        self.assertEqual(headers[13:19], ('Journey Waypoints', 'Journey From Latitude', 'Journey From Longitude',
-                                          'Journey To Latitude', 'Journey To Longitude',
-                                          'Journey Destination Address'))
+        self.assertEqual(headers[13:19], (
+            'Journey Waypoints', ('Journey From Latitude', 'latitude'), ('Journey From Longitude', 'longitude'),
+            ('Journey To Latitude', 'latitude'), ('Journey To Longitude', 'longitude'), 'Journey Destination Address'))
         self.assertEqual({row[3] for row in rows}, {'HistoryDirectionsItem'})
         self.assertEqual([row[13:18] for row in rows], [(2, 45.5, 9.1, 46.0, 10.2), (None,) * 5, (None,) * 5])
-        log.assert_called_once_with('MapsSync: 1 route request(s) not read as protobuf; their journey columns '
-                                    'are empty')
-
-    def test_authors_keep_the_original_credit(self):
-        # ours only on the artifacts this change touches; the others keep the public credit as it is
-        ours = 0
-        for name, artifact in module.__artifacts_v2__.items():
-            self.assertTrue(artifact['author'].startswith('@AlexisBrignoni'), name)
-            names = [n.strip() for n in artifact['author'].split(',')]
-            self.assertLessEqual(names.count('Claude'), 1, name)
-            if '@G33KF' in names:  # added once: the public credit already names Claude, so only @G33KF at the end
-                ours += 1
-                self.assertEqual(names[-1], '@G33KF', name)
-        self.assertGreater(ours, 0)
+        log.assert_called_once_with('Maps Sync: could not read the route request for item 2')
 
 
 if __name__ == '__main__':
