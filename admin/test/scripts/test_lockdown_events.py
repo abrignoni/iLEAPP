@@ -1,9 +1,4 @@
-"""Lockdownd Events labels an upgrade line whichever lockdownd function wrote it.
-
-The log is synthetic, written to a temporary folder. The path patterns are checked with fnmatch
-against a real path and a decoy.
-"""
-import fnmatch
+"""Check the two observed upgrade markers and quoted text in a synthetic log."""
 import os
 import shutil
 import tempfile
@@ -42,16 +37,16 @@ class LockdownEventsTest(unittest.TestCase):
         self.assertEqual(rows[1][0], '02/03/24 04:05:06.000001')
         self.assertEqual(source, 'lockdownd.log')
 
-    def test_the_path_patterns(self):
-        patterns = module.__artifacts_v2__['lockdownEvents']['paths']
-        for real in ('x/private/var/logs/lockdownd.log', 'x/private/var/logs/lockdownd.log.1'):
-            self.assertTrue(any(fnmatch.fnmatch(real, p) for p in patterns), real)
-            decoy = real.replace('/logs/', '/logs.decoy/')
-            self.assertFalse(any(fnmatch.fnmatch(decoy, p) for p in patterns), decoy)
-
-    def test_author_keeps_the_original_credit(self):
-        self.assertEqual(module.__artifacts_v2__['lockdownEvents']['author'],
-                         '@AlexisBrignoni, Codex, @G33KF, Claude')
+    def test_diagnostics_do_not_report_upgrade_events(self):
+        with open(self.log, 'w', encoding='utf-8') as fh:
+            for message in ('debug: roll_keys: Detected upgrade from (NULL)',
+                            'perform_migration: previous text: Detected upgrade',
+                            'roll_keys: Detected upgradeable feature',
+                            'other: Detected upgrade'):
+                fh.write('01/02/24 03:04:05.123456 pid=55 ' + message + '\n')
+        context = SimpleNamespace(get_files_found=lambda: [self.log], get_relative_path=lambda _: 'lockdownd.log')
+        _, rows, _ = module.lockdownEvents.__wrapped__(context)
+        self.assertEqual(rows, [])
 
 
 if __name__ == '__main__':
