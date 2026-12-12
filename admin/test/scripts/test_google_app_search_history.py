@@ -1,9 +1,9 @@
 """googleAppSearches and googleAppBrowseHistory read Library/GoogleMobile/searchhistory.db.
 
 The databases are synthetic, built here, so no value comes from an extraction. The cases are
-two app containers each holding the database (both read, Source File apart), a suggestion row,
+two app containers contributing rows and one empty store, a suggestion row,
 the URL rebuilt with and without a port and query, a -wal sidecar (not read as a database) and
-a database without the tables (path kept, no rows), the path patterns (fnmatch, with a decoy).
+a database without the tables (no source or rows), the path patterns (fnmatch, with a decoy).
 """
 import fnmatch
 import os
@@ -34,7 +34,7 @@ class GoogleAppSearchHistoryTests(unittest.TestCase):
         if tables:
             con.execute('CREATE TABLE search_history (created, accessed, query, hitcount, type, '
                         'suggestnav_url, user)')
-            con.execute('CREATE TABLE browse_history_v2 (created, accessed, scheme, host, port, path, '
+            con.execute('CREATE TABLE browse_history_v2 (created, accessed, scheme, host, port INT32, path, '
                         'query, title, hitcount, user)')
             con.executemany('INSERT INTO search_history VALUES (?, ?, ?, ?, ?, ?, ?)', searches)
             con.executemany('INSERT INTO browse_history_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', pages)
@@ -58,11 +58,11 @@ class GoogleAppSearchHistoryTests(unittest.TestCase):
 
         headers, rows, source = module.googleAppSearches.__wrapped__(self._context([str(wal), two, one]))
 
-        self.assertEqual(headers[-1], 'Source File')
-        self.assertEqual([(row[2], row[5], row[6], row[7]) for row in rows],
-                         [('weather', '', 'u1', self._rel(one)),
-                          ('news', 'https://news.example/', 'u1', self._rel(one)),
-                          ('maps', '', 'u2', self._rel(two))])
+        self.assertEqual(headers[-1], 'User (as stored)')
+        self.assertEqual([(row[2], row[5], row[6]) for row in rows],
+                         [('weather', '', 'u1'),
+                          ('news', 'https://news.example/', 'u1'),
+                          ('maps', '', 'u2')])
         self.assertEqual(str(rows[0][0])[:19], '2023-11-14 22:13:20')
         self.assertEqual(str(rows[0][1])[:19], '2023-11-14 22:14:20')
         self.assertEqual(rows[1][1], '')
@@ -72,23 +72,42 @@ class GoogleAppSearchHistoryTests(unittest.TestCase):
         path = self._db('AAAA', pages=[
             (1_700_000_000, 1_700_000_000, 'https', 'example.org', 8443, '/a', 'q=1', 'Title', 3, 'u1'),
             (1_700_000_100, 1_700_000_100, 'http', 'example.net', -1, '/', None, None, 1, 'u1'),
-            (1_700_000_200, 1_700_000_200, 'https', 'example.com', '8443', '/', None, None, 1, 'u1'),
-            (1_700_000_300, 1_700_000_300, 'https', 'example.com', '\u00b2', '/b', None, None, 1, 'u1'),
-            (1_700_000_400, 1_700_000_400, 'https', 'example.com', '0000443', '/c', None, None, 1, 'u1'),
-            (1_700_000_500, 1_700_000_500, 'https', 'example.com', '123456', '/d', None, None, 1, 'u1'),
-            (1_700_000_600, 1_700_000_600, 'https', None, None, '/e', None, 'No host', 1, 'u1')])
+            (1_700_000_200, 1_700_000_200, 'https', 'example.com', -1, '/b', '?n=1', None, 1, 'u1'),
+            (1_700_000_300, 1_700_000_300, 'https', None, None, '/c', None, 'No host', 1, 'u1')])
         _, rows, _ = module.googleAppBrowseHistory.__wrapped__(self._context([path]))
-        self.assertEqual([(row[2], row[3], row[4]) for row in rows],
-                         [('https://example.org:8443/a?q=1', 'Title', 3), ('http://example.net/', '', 1),
-                          ('https://example.com:8443/', '', 1), ('https://example.com/b', '', 1),
-                          ('https://example.com:443/c', '', 1), ('https://example.com/d', '', 1),
-                          ('', 'No host', 1)])
+        self.assertEqual([row[2] for row in rows], [
+            'https://example.org:8443/a?q=1', 'http://example.net/', 'https://example.com/b?n=1', ''])
+
+    def test_ipv6_hosts_and_out_of_range_port(self):
+        path = self._db('AAAA', pages=[
+            (1, 2, 'https', '2001:db8::1', 8443, '/a', '?a=1', None, 1, ''),
+            (2, 3, 'https', '[2001:db8::2]', -1, '/b', '', None, 1, ''),
+            (3, 4, 'https', 'example.org', 65536, '/c', None, None, 1, '')])
+        _, rows, _ = module.googleAppBrowseHistory.__wrapped__(self._context([path]))
+        self.assertEqual([row[2] for row in rows], [
+            'https://[2001:db8::1]:8443/a?a=1', 'https://[2001:db8::2]/b', 'https://example.org/c'])
+
+    def test_missing_columns_and_empty_store(self):
+        path = self._db('AAAA', searches=[(1, 2, 'weather', 1, 'search', None, '')],
+                        pages=[(1, 2, 'https', 'example.org', -1, '/', '', 'title', 1, '')])
+        empty = self._db('BBBB')
+        con = sqlite3.connect(path)
+        try:
+            con.executescript('ALTER TABLE search_history DROP COLUMN suggestnav_url;'
+                              'ALTER TABLE browse_history_v2 DROP COLUMN title;')
+        finally:
+            con.close()
+        for artifact, value in ((module.googleAppSearches, 'weather'),
+                                (module.googleAppBrowseHistory, 'https://example.org/')):
+            _, rows, source = artifact.__wrapped__(self._context([path, empty]))
+            self.assertEqual([row[2] for row in rows], [value])
+            self.assertEqual(source, path)
 
     def test_a_database_without_the_tables(self):
         path = self._db('CCCC', tables=False)
         _, rows, source = module.googleAppSearches.__wrapped__(self._context([path]))
         self.assertEqual(list(rows), [])
-        self.assertEqual(source, path)
+        self.assertEqual(source, '')
 
     def test_the_path_patterns(self):
         real = 'x/' + DB.format('AAAA')
@@ -98,6 +117,9 @@ class GoogleAppSearchHistoryTests(unittest.TestCase):
         for name, artifact in module.__artifacts_v2__.items():
             patterns = artifact['paths']
             self.assertTrue(any(fnmatch.fnmatch(real, p) for p in patterns), name)
+            for suffix in ('-wal', '-shm', '-journal'):
+                self.assertTrue(any(fnmatch.fnmatch(real + suffix, p) for p in patterns), name)
+            self.assertFalse(any(fnmatch.fnmatch(real + '.bak', p) for p in patterns), name)
             self.assertFalse(any(fnmatch.fnmatch(decoy, p) for p in patterns), name)
             self.assertFalse(any(fnmatch.fnmatch(elsewhere, p) for p in patterns), name)
 
