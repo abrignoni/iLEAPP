@@ -18,7 +18,7 @@ from unittest import mock
 
 from scripts.artifacts import whatsApp as module
 # pylint: disable=protected-access  # test_metadata_fields calls the ZMETADATA reader directly
-from scripts.ilapfuncs import convert_cocoa_core_data_ts_to_utc
+from scripts.ilapfuncs import check_output_types, convert_cocoa_core_data_ts_to_utc
 
 GROUP = 'private/var/mobile/Containers/Shared/AppGroup/A'
 OTHER = 'private/var/mobile/Containers/Shared/AppGroup/B'
@@ -194,6 +194,12 @@ class WhatsAppTests(unittest.TestCase):
 
     def test_a_call_duration_past_a_day_is_elapsed_time(self):
         self.assertEqual(module._calls_by_id(self.calls)['CALL3'][1], '25:00:00')
+
+    def test_undated_profile_photos_stay_out_of_the_timeline(self):
+        output_types = module.__artifacts_v2__['whatsAppProfilePhotos']['output_types']
+        self.assertFalse(check_output_types('timeline', output_types))
+        for export in ('html', 'tsv', 'lava'):
+            self.assertTrue(check_output_types(export, output_types))
 
     def test_profile_photos(self):
         headers, rows, source = self._run(module.whatsAppProfilePhotos, [self.chat] + self.photos)

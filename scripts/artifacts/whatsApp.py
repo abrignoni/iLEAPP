@@ -239,7 +239,7 @@ __artifacts_v2__ = {
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/Media/Profile/*'),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'image',
         'sample_data': {
             'iphone11_ios17': 'iOS 17.3 | WhatsApp Messenger 24.15.1 | 49 rows',
