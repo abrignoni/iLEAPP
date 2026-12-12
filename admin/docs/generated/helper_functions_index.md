@@ -525,6 +525,7 @@ artifact modules importing any one name from it, or the module itself.
 | 1 | `scripts.artifacts.protonMailInbox` | artifact module |
 | 1 | `scripts.artifacts.snapchat` | artifact module |
 | 1 | `scripts.artifacts.tikTok` | artifact module |
+| 1 | `scripts.artifacts.whatsAppExtended` | artifact module |
 | 1 | `scripts.artifacts.whatsAppLID` | artifact module |
 | 1 | `scripts.blackboxprotobuf.lib.types.varint` | vendored or generated |
 | 1 | `scripts.ccl.ccl_bplist` | vendored or generated |
