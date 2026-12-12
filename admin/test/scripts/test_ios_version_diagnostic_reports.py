@@ -59,7 +59,7 @@ class TestIosVersionDiagnosticReports(unittest.TestCase):
         self.assertEqual(Context.installed, '26.2.1')
         self.assertEqual([(r['iOS Version'], r['Build'], r['Report Count'], r['Used']) for r in rows],
                          [('26.2.1', '23C71', 1, 'Yes'), ('26.2', '23C55', 2, 'No')])
-        self.assertEqual(source.split('\n'), [new, also_old])
+        self.assertEqual(source.split('\n'), [new, also_old, old])
         self.assertTrue(any('1 diagnostic report(s) gave no readable' in line for line in log))
         self.assertTrue(any('name 2 iOS version and build pairs' in line for line in log))
         self.assertTrue(any('b.ips' in line and 'os_version (metadata)' in line for line in log))

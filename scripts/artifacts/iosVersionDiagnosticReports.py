@@ -1,18 +1,22 @@
 __artifacts_v2__ = {
     "ios_version_diagnostic_reports": {
         "name": "iOS Version - Diagnostic Reports",
-        "description": "The iOS version and build each .ips diagnostic report names, one row per version and "
-                       "build, read only when no version file gave the iOS version. The version of the "
-                       "newest report, by metadata timestamp, is used as the iOS version for the run.",
-        "author": "@AlexisBrignoni, Claude",
+        "description": "First and last report times for each iOS version and build named in diagnostic "
+                       "reports. Runs only when the version files gave no iOS version.",
+        "author": "@AlexisBrignoni, @G33KF, Claude, Codex",
         "creation_date": "2026-11-24",
-        "last_update_date": "2026-11-24",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Device Information",
         "notes": "A fallback for a run in which last_build and the selected version readers gave no iOS "
                  "version. It runs after them, and only when none of them gave a version; otherwise it "
-                 "is not run and the log says so. It reads the .ips files under "
-                 "Library/Logs/CrashReporter, including the Retired subfolder. For a report of bug_type "
+                 "is not run and the log says so. It reads .ips and .ips.ca.synced files under "
+                 "Library/Logs/CrashReporter, including Retired, and .ips files in var/db/analyticsd. "
+                 "Report Count includes files without a readable timestamp. The oldest and "
+                 "newest times are the earliest and latest report timestamps in UTC for each version and "
+                 "build. They are blank "
+                 "if none has a readable time. Neither date establishes when a version was installed or "
+                 "replaced. The date range follows the idea in MVT's version_history module. For bug_type "
                  "309 the version is the body's osVersion train and build, which Apple documents in "
                  "'Interpreting the JSON format of a crash report' "
                  "(https://developer.apple.com/documentation/xcode/interpreting-the-json-format-of-a-crash-report). "
@@ -21,14 +25,14 @@ __artifacts_v2__ = {
                  "page does not list os_version among the metadata keys, so that value is data-proven "
                  "only. The version is the dotted number in that text and the build is the text in "
                  "parentheses. A value with no dotted number is not read as a version: on falken_ios26 "
-                 "the two OTAUpdate reports held a build alone, and they are counted in the log as "
+                 "two OTAUpdate reports held a build alone, and they are counted in the log as "
                  "giving no readable version, as is a file with no metadata line. When the reports name "
                  "more than one version and build, the one named by the report with the newest metadata "
                  "timestamp is used; if no report has a readable timestamp, the one with the most "
                  "reports is used. The log names that file and the field read. When more than one "
                  "version and build is seen it lists each with its report count. Used marks the row "
                  "whose version was used, Field says which value the newest report of that row was read "
-                 "from, and Newest Report Time is that report's metadata timestamp in UTC. The version "
+                 "from. Oldest Report names the file with the earliest readable time. The version "
                  "is the one the newest report names; the device may have updated after that report. "
                  "Evidence: on a private iOS 27.2.1 extraction where no version file gave a version, the "
                  "version and build read here matched the known data for the device, and the "
@@ -39,10 +43,16 @@ __artifacts_v2__ = {
                  "using its functions), the newest report matched that version on abe_ios16 (16.5), "
                  "ctf2020_ios12 (12.4) and falken_ios26 (26.2.1). On the four bug_type 309 reports (two on "
                  "abe_ios16, two on falken_ios26) the body osVersion and the metadata os_version gave the "
-                 "same version and build. falken_ios26 holds 64 reports of 26.2 and 18 of 26.2.1, and "
-                 "the newest named 26.2.1. iphone11_ios17 and dexter_ios18 hold no .ips file in that "
-                 "folder, so this fallback would give them no version.",
-        "paths": ('*/Library/Logs/CrashReporter/*.ips',),
+                 "same version and build. On falken_ios26, 64 reports named 26.2 and 20 named 26.2.1, "
+                 "including two .ips.ca.synced files. On ctf2020_ios12 the 234 reports included 25 "
+                 ".ips.ca.synced files and 40 analyticsd files. The sample counts below are from runs "
+                 "on the diagnostic files alone.",
+        "paths": ('*/Library/Logs/CrashReporter/*.ips', '*/Library/Logs/CrashReporter/*.ips.ca.synced',
+                  '*/var/db/analyticsd/*.ips'),
+        "sample_data": {
+            "falken_ios26": "iOS 26.2.1 | 2 rows",
+            "ctf2020_ios12": "iOS 12.4 | 1 row",
+        },
         "output_types": "standard",
         "artifact_icon": "git-commit",
     }
@@ -84,7 +94,12 @@ def _report_version(meta, body, path):
 def ios_version_diagnostic_reports(context):
     groups = {}
     unread = 0
-    for path, _ in _ips_files(context):
+    for path, _ in _ips_files(context, include_synced=True):
+        relative = '/' + context.get_relative_path(path).replace('\\', '/').lstrip('/').casefold()
+        if '/db/analyticsd/' in relative:
+            parent = relative.rsplit('/', 1)[0]
+            if not parent.endswith('/var/db/analyticsd') or '/containers/' in relative:
+                continue
         meta, body = _split(path, log=False)
         found = _report_version(meta, body, path) if meta else None
         if not found:
@@ -92,9 +107,13 @@ def ios_version_diagnostic_reports(context):
             continue
         version, build, field = found
         when = _offset_ts(meta.get('timestamp'))
-        group = groups.setdefault((version, build), {'count': 0, 'newest': None,
-                                                     'newest_path': path, 'newest_field': field})
+        group = groups.setdefault((version, build), {
+            'count': 0, 'newest': None, 'newest_path': path, 'newest_field': field,
+            'oldest': None, 'oldest_path': None,
+        })
         group['count'] += 1
+        if when and (group['oldest'] is None or when < group['oldest']):
+            group['oldest'], group['oldest_path'] = when, path
         if when and (group['newest'] is None or when > group['newest']):
             group['newest'], group['newest_path'], group['newest_field'] = when, path, field
 
@@ -132,10 +151,16 @@ def ios_version_diagnostic_reports(context):
 
     data_list = []
     ordered = sorted(groups.items(), key=rank, reverse=True)
+    sources = []
     for (row_version, row_build), group in ordered:
-        data_list.append((group['newest'] or '', row_version, row_build, group['newest_field'],
-                          group['count'], context.get_relative_path(group['newest_path']),
+        sources.append(group['newest_path'])
+        oldest = group['oldest_path']
+        if oldest and oldest != group['newest_path']:
+            sources.append(oldest)
+        data_list.append((group['newest'] or '', group['oldest'] or '', row_version, row_build,
+                          group['newest_field'], group['count'], context.get_relative_path(group['newest_path']),
+                          context.get_relative_path(oldest) if oldest else '',
                           'Yes' if (row_version, row_build) == used_key else 'No'))
-    data_headers = (('Newest Report Time', 'datetime'), 'iOS Version', 'Build', 'Field', 'Report Count',
-                    'Newest Report', 'Used')
-    return data_headers, data_list, '\n'.join(group['newest_path'] for _, group in ordered)
+    data_headers = (('Newest Report Time', 'datetime'), ('Oldest Report Time', 'datetime'), 'iOS Version',
+                    'Build', 'Field', 'Report Count', 'Newest Report', 'Oldest Report', 'Used')
+    return data_headers, data_list, '\n'.join(sources)
