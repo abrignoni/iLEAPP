@@ -522,6 +522,7 @@ artifact modules importing any one name from it, or the module itself.
 | 1 | `scripts.artifacts.googleMaps` | artifact module |
 | 1 | `scripts.artifacts.iosDiagnosticReports` | artifact module |
 | 1 | `scripts.artifacts.keychain` | artifact module |
+| 1 | `scripts.artifacts.protonMailInbox` | artifact module |
 | 1 | `scripts.artifacts.snapchat` | artifact module |
 | 1 | `scripts.artifacts.tikTok` | artifact module |
 | 1 | `scripts.artifacts.whatsAppLID` | artifact module |
