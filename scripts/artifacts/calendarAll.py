@@ -1,17 +1,18 @@
 __artifacts_v2__ = {
     "calendarEvents": {
         "name": "Calendar Events",
-        "description": "Calendar items whose calendar_scale value is not 'gregorian'",
-        "author": "@JohannPLW, @JohnHyla, @G33KF, Claude",
+        "description": "This report includes all items in a store without calendar_scale. "
+                       "When the column is present, this report excludes items marked 'gregorian'.",
+        "author": "@JohannPLW, @JohnHyla, @G33KF, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2023-11-11",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Productivity",
         "notes": "Items with calendar_scale 'gregorian' are left out here and reported by Calendar "
                  "Birthdays. Start Time and End Time are the stored values read as seconds since "
                  "2001 and shown as UTC. The Timezone column is blank when the store holds _float; "
                  "what _float means for the stored time was not established, so the UTC reading of "
-                 "those rows is not established. A stored time that SQLite renders as year 0000 cannot be held as a Python date and is left blank; such a creation_date value was seen on a private sample, and before this was handled one such row made the whole artifact fail. Invitees are the Participant rows with entity_type "
+                 "those rows is not established. A stored time that SQLite renders as year 0000 cannot be held as a Python date and is left blank; such a creation_date value was seen in one private iOS 26.3.1 sample, and before this was handled one such row made the whole artifact fail. Invitees are the Participant rows with entity_type "
                  "7. In the HTML report the stored participant status number is shown in square "
                  "brackets before each invitee; the LAVA and TSV outputs list the invitees without "
                  "it. Apple's public EKParticipantStatus enum lists the cases unknown, pending, "
@@ -20,15 +21,8 @@ __artifacts_v2__ = {
                  "follows that enum is not established. Reference: Apple EventKit, "
                  "EKParticipantStatus, "
                  "https://developer.apple.com/documentation/eventkit/ekparticipantstatus. "
-                 "The queries are run with the columns the store lacks read as NULL "
-                 "(null_absent_columns; the run log names each one), so an older store is reported "
-                 "with those columns empty instead of failing the artifact. Seen on a private "
-                 "sample: CalendarItem.calendar_scale, "
-                 "CalendarItem.conference_url and Location.address were absent there, so Conference "
-                 "URL and Location Address are empty, and with no calendar_scale no item is left out "
-                 "of this artifact. That store has a CalendarItem.conference column, which is not "
-                 "read: what it holds was not established. A store lacking one of the joined tables "
-                 "still fails; no such store was available.",
+                 "The run log names missing columns such as calendar_scale, conference_url and "
+                 "Location.address, and the report leaves missing values blank.",
         "paths": ('*/Calendar.sqlitedb*',),
         "html_columns": ['Calendar Name', 'Location Coordinates', 'Invitees'],
         "output_types": "standard",
@@ -54,17 +48,12 @@ __artifacts_v2__ = {
     "calendarBirthdays": {
         "name": "Calendar Birthdays",
         "description": "Calendar items whose calendar_scale value is 'gregorian', with the start date read as a date. That these items are birthdays is not established here; check the Calendar Name of each row",
-        "author": "@JohannPLW, @JohnHyla, @G33KF, Claude",
+        "author": "@JohannPLW, @JohnHyla, @G33KF, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2024-10-30",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Productivity",
-        "notes": "Where CalendarItem has no calendar_scale column no item can be selected, and the "
-                 "artifact reports no rows instead of failing; the items of such a store are in "
-                 "Calendar Events. Seen on a private sample: some items hold a CalendarItem.birthday_id "
-                 "above zero; that column is not "
-                 "read here and what it holds was not established, so those items are told apart by "
-                 "their Calendar Name only.",
+        "notes": "Without calendar_scale, this report has no rows and all items appear in Calendar Events.",
         "paths": ('*/Calendar.sqlitedb*',),
         "html_columns": ['Calendar Name'],
         "output_types": ["html","lava","tsv"],
@@ -90,19 +79,17 @@ __artifacts_v2__ = {
     "calendarList": {
         "name": "Calendar List",
         "description": "List of calendars",
-        "author": "@JohannPLW, @JohnHyla, @G33KF, Claude",
+        "author": "@JohannPLW, @JohnHyla, @G33KF, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2023-11-11",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Productivity",
         "notes": "Sharing Status shows 'Not shared', 'Shared by me' and 'Shared with me' for the "
                  "stored values 0, 1 and 2, and the access level in Sharing Participants shows "
                  "'View Only' and 'View & Edit' for 1 and 2. No source for these mappings is cited "
                  "and the testing behind them is not recorded here, so treat the labels as "
-                 "unconfirmed; other values are reported as stored. A column the store lacks is "
-                 "read as NULL (the run log names it) instead of failing the artifact. Seen on a "
-                 "private sample: Calendar.notes was absent "
-                 "there, so Notes is empty.",
+                 "unconfirmed; other values are reported as stored. "
+                 "When Calendar.notes is absent the run log names the missing column and Notes is blank.",
         "paths": ('*/Calendar.sqlitedb*',),
         "html_columns": ['Calendar Name', 'Sharing Participants'],
         "output_types": ["html","lava","tsv"],
@@ -145,9 +132,8 @@ def _utc_or_blank(text):
         return ''
 
 
-def get_sharees(cursor, path):
-    # Columns the store lacks are read as NULL, here and in every query below.
-    cursor.execute(null_absent_columns(path, '''
+def get_sharees(cursor):
+    cursor.execute('''
     SELECT Sharee.owner_id,
     Identity.address, Identity.display_name,
     CASE Sharee.access_level
@@ -157,7 +143,7 @@ def get_sharees(cursor, path):
     END AS 'Access Level'
     FROM Sharee
     LEFT JOIN Identity ON Sharee.identity_id = Identity.ROWID
-    '''))
+    ''')
 
     all_rows = cursor.fetchall()
     usageentries = len(all_rows)
@@ -190,8 +176,8 @@ def get_sharees(cursor, path):
     return data_dict, data_dict_csv
 
 
-def get_invitees(cursor, path):
-    cursor.execute(null_absent_columns(path, '''
+def get_invitees(cursor):
+    cursor.execute('''
     SELECT Participant.owner_id,
     Identity.display_name,
     Participant.email,
@@ -199,7 +185,7 @@ def get_invitees(cursor, path):
     FROM Participant
     LEFT JOIN Identity ON Participant.identity_id = Identity.ROWID
     WHERE Participant.entity_type = 7
-    '''))
+    ''')
 
     all_rows = cursor.fetchall()
     usageentries = len(all_rows)
@@ -278,14 +264,14 @@ def calendarEvents(context):
                 WHERE CalendarItem.ROWID = Attachment.owner_id
                 GROUP BY Attachment.owner_id) AS 'Attachments',
                 '''
-
+            
             conference_url_detected_exists = does_column_exist_in_db(file_found, 'CalendarItem', 'conference_url_detected')
             conference_url = f"CalendarItem.conference_url{'_detected' if conference_url_detected_exists else ''} AS 'Conference URL',"
 
 
             cursor.execute(null_absent_columns(file_found,
             f'''
-            SELECT CalendarItem.ROWID,
+            SELECT CalendarItem.ROWID, 
             datetime('2001-01-01', CalendarItem.start_date || ' seconds') AS 'Start Time',
             datetime('2001-01-01', CalendarItem.end_date || ' seconds') AS 'End Time',
             CalendarItem.start_tz AS 'Timezone',
@@ -319,7 +305,7 @@ def calendarEvents(context):
 
             if usageentries > 0:
 
-                invitees = get_invitees(cursor, file_found)
+                invitees = get_invitees(cursor)
                 for row in all_rows:
                     start_time = _utc_or_blank(row[1])
                     end_time = _utc_or_blank(row[2])
@@ -333,9 +319,9 @@ def calendarEvents(context):
                         modification_time = _utc_or_blank(row[-1])
                     else:
                         modification_time = ''
-
+                    
                     timezone = row[3] if row[3] != '_float' else ''
-
+                    
                     calendar_name = row[4]
                     calendar_name_tag = get_calendar_name(row[4], row[5])
 
@@ -355,14 +341,14 @@ def calendarEvents(context):
                     attendees_tag = invitees[0].get(row[0], '')
                     attendees = invitees[1].get(row[0], '')
 
-                    data_list_html.append((start_time, end_time, timezone, calendar_name_tag, row[6], row[7], row[8],
-                                      row[9], location_coordinates_tag, invitation_from, attendees_tag, row[15],
+                    data_list_html.append((start_time, end_time, timezone, calendar_name_tag, row[6], row[7], row[8], 
+                                      row[9], location_coordinates_tag, invitation_from, attendees_tag, row[15], 
                                       row[16], row[17], creation_time, modification_time, context.get_relative_path(file_found)))
-
-                    data_list.append((start_time, end_time, timezone, calendar_name, row[6], row[7], row[8],
+            
+                    data_list.append((start_time, end_time, timezone, calendar_name, row[6], row[7], row[8], 
                                       row[9], location_coordinates, invitation_from, attendees, row[15], row[16],
                                       row[17], creation_time, modification_time, context.get_relative_path(file_found)))
-
+                    
 
     return data_headers, (data_list, data_list_html), '\n'.join(sorted(source_files))
 
@@ -387,7 +373,7 @@ def calendarBirthdays(context):
 
             cursor.execute(null_absent_columns(file_found,
             '''
-            SELECT
+            SELECT 
             CalendarItem.summary AS 'Person Name',
             CAST(CalendarItem.start_date AS INT) AS 'Date of Birth',
             Calendar.title AS 'Calendar Name',
@@ -430,7 +416,7 @@ def calendarList(context):
 
             # Calendar List
 
-            cursor.execute(null_absent_columns(file_found, '''
+            cursor.execute(null_absent_columns(file_found,'''
             SELECT Calendar.ROWID,
             Calendar.title AS 'Calendar Name',
             Calendar.color AS 'Calendar Color',
@@ -457,7 +443,7 @@ def calendarList(context):
             usageentries = len(all_rows)
             if usageentries > 0:
 
-                sharees_html, sharees_csv = get_sharees(cursor, file_found)
+                sharees_html, sharees_csv = get_sharees(cursor)
                 for row in all_rows:
                     calendar_name = row[1]
                     calendar_name_tag = get_calendar_name(row[1], row[2])
@@ -473,5 +459,5 @@ def calendarList(context):
                     else:
                         data_list_html.append((calendar_name_tag, row[3], row[4], row[5], owner_email, row[7], None, row[8], context.get_relative_path(file_found)))
                         data_list.append((calendar_name, row[3], row[4], row[5], owner_email, row[7], None, row[8], context.get_relative_path(file_found)))
-
+                
     return data_headers, (data_list, data_list_html), '\n'.join(sorted(source_files))

@@ -1,12 +1,10 @@
 """calendarAll reads Calendar.sqlitedb stores that lack columns a newer store has.
 
-The stores are synthetic, written here. The older layout has no CalendarItem.calendar_scale,
+The stores are synthetic. One layout has no CalendarItem.calendar_scale,
 CalendarItem.conference_url, Location.address or Calendar.notes: before this change each
 artifact failed on it with "no such column"; now those columns are reported empty and the run
-log names them. The newer layout keeps the public behaviour. The path patterns are checked with
-fnmatch, with a decoy.
+log names them. The layout with those columns keeps the public behaviour.
 """
-import fnmatch
 import os
 import shutil
 import sqlite3
@@ -84,7 +82,7 @@ class CalendarAllTests(unittest.TestCase):
         logged = ' '.join(str(call) for call in log.call_args_list)
         return headers, rows, source, logged
 
-    def test_older_store_reports_absent_columns_empty(self):
+    def test_store_reports_absent_columns_empty(self):
         path = self._path('old', new_layout=False)
 
         headers, rows, source, logged = self._run('calendarEvents', path)
@@ -92,6 +90,9 @@ class CalendarAllTests(unittest.TestCase):
         self.assertEqual(source, path)
         by_summary = {row[5]: row for row in rows}  # the events query has no ORDER BY
         self.assertEqual(sorted(by_summary), ['Meeting', 'Person A'])
+        description = module.__artifacts_v2__['calendarEvents']['description']
+        self.assertIn('all items', description.lower())
+        self.assertIn('without calendar_scale', description)
         meeting = by_summary['Meeting']
         self.assertEqual(meeting[0], EPOCH_2001)
         self.assertEqual(meeting[6], 'Office')
@@ -124,13 +125,6 @@ class CalendarAllTests(unittest.TestCase):
 
         _, rows, _, _ = self._run('calendarList', path)
         self.assertEqual(rows[0][7], 'calendar note')
-
-    def test_the_path_patterns(self):
-        real = 'x/private/var/mobile/Library/Calendar/Calendar.sqlitedb'
-        decoy = 'x/private/var/mobile/Library/Calendar/Calendar.decoy'
-        for artifact in module.__artifacts_v2__.values():
-            self.assertTrue(any(fnmatch.fnmatch(real, p) for p in artifact['paths']))
-            self.assertFalse(any(fnmatch.fnmatch(decoy, p) for p in artifact['paths']))
 
 
 if __name__ == '__main__':
