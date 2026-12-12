@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/clubhouse/testdata.clubhouse.clubhouseAccount.josh_ios17_ffs.zip",
-    "start_time": "2026-08-24T18:36:32.143568+00:00",
-    "end_time": "2026-08-24T18:36:32.188219+00:00",
-    "run_time_seconds": 0.00032711029052734375,
+    "start_time": "2026-12-12T17:58:08.768042+00:00",
+    "end_time": "2026-12-12T17:58:08.799238+00:00",
+    "run_time_seconds": 0.0003120899200439453,
     "last_commit": {
-      "hash": "e675a8d498bce51583cda2dde3ba0ba88ba6c87f",
+      "hash": "7289a0ab5e8224888e684f91ad3e44d1e124adea",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-08-10T19:19:47-04:00",
-      "message": "fix: consolidate sample_data corpus keys onto the registry vocabulary"
+      "date": "2026-12-12T12:51:28-05:00",
+      "message": "Clubhouse: show a stored false for In App, use stored names in headers, add notes"
     }
   },
   "headers": [
@@ -35,8 +35,8 @@
     "Blind Invite User",
     "Upgraded From V1",
     "Has Seen Onboarding",
-    "Following User IDs",
-    "Blocked User IDs"
+    "Cached Following",
+    "Cached Blocked"
   ],
   "data": [
     [
