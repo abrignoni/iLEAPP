@@ -197,14 +197,13 @@ class WhatsAppTests(unittest.TestCase):
 
     def test_profile_photos(self):
         headers, rows, source = self._run(module.whatsAppProfilePhotos, [self.chat] + self.photos)
-        self.assertEqual(headers, ('JID', 'JID Source', 'Kind', ('Photo', 'media')))
-        built = 'built from the file name'
+        self.assertEqual(headers, ('JID', 'User ID (file name)', 'Kind', ('Photo', 'media')))
         self.assertEqual(rows, [
-            ('1234567890123456@g.us', built, 'Group', 'media-1234567890123456-333.jpg'),
-            ('5550003@lid', 'ZWAPROFILEPICTUREITEM', 'Contact (LID)', 'media-5550003-111.jpg'),
-            ('5550004@s.whatsapp.net', built, 'Contact', 'media-5550004-222.thumb'),
-            ('5550004@s.whatsapp.net', built, 'Contact', 'media-5550004-100.jpg'),
-            ('Self', built, 'Own', 'media-Photo.jpg'),
+            ('', '1234567890123456', 'Unknown', 'media-1234567890123456-333.jpg'),
+            ('5550003@lid', '5550003', 'Contact (LID)', 'media-5550003-111.jpg'),
+            ('', '5550004', 'Unknown', 'media-5550004-222.thumb'),
+            ('', '5550004', 'Unknown', 'media-5550004-100.jpg'),
+            ('', '', 'Local account (inferred)', 'media-Photo.jpg'),
         ])
         self.assertEqual([os.path.basename(p) for p in source.split('\n')],
                          ['1234567890123456-333.jpg', '5550003-111.jpg', '5550004-222.thumb', '5550004-100.jpg',

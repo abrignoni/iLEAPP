@@ -221,23 +221,21 @@ __artifacts_v2__ = {
     },
     'whatsAppProfilePhotos': {
         'name': 'WhatsApp - Profile Photos',
-        'description': 'The profile photos WhatsApp keeps of contacts, groups and the local account',
-        'author': '@G33KF, Claude',
+        'description': 'Profile pictures cached by WhatsApp and the recorded identifiers where available',
+        'author': '@G33KF, Claude, @AlexisBrignoni, Codex',
         'creation_date': '2026-11-27',
-        'last_update_date': '2026-12-07',
+        'last_update_date': '2026-12-12',
         'requirements': 'none',
         'category': 'Messaging',
         'notes': "One row per picture in Media/Profile of an app group container that also holds "
-                 "ChatStorage.sqlite, the full photo (.jpg) when kept, else its thumbnail (.thumb). A file "
-                 "is named <JID user>-<picture id>. The JID is ZWAPROFILEPICTUREITEM.ZJID of the row whose "
-                 "ZPATH names the file, and JID Source then reads ZWAPROFILEPICTUREITEM. Where no row names "
-                 "the file the JID is built, not stored, and JID Source reads built from the file name: the "
-                 "user part with @s.whatsapp.net, or @g.us when longer than the 15 digits of a phone "
-                 "number, so a user whose JID ends in @lid gets the wrong domain. Photo.jpg is reported as "
-                 "the local account (JID Self). A JID with more than one picture lists the highest picture "
-                 "id first. Kind is read from the JID domain, built or stored. These files may be cached "
-                 "copies: a photo changed or removed later may still be here. On iphone11_ios17 its 51 "
-                 "files give 49 rows, 4 of them with a JID from ZWAPROFILEPICTUREITEM.",
+                 "ChatStorage.sqlite. The report prefers the full photo (.jpg) over the thumbnail (.thumb). "
+                 "User ID (file name) is the numeric part before the dash in <user>-<picture id>. "
+                 "JID comes only from ZWAPROFILEPICTUREITEM.ZJID where ZPATH names the picture. "
+                 "Kind uses the recorded JID domain. Without a mapping the JID stays blank and Kind is "
+                 "Unknown. The local account label for Photo.jpg is inferred from the file name. "
+                 "Pictures for the same user appear with the highest picture id first. These files may be "
+                 "cached copies. A photo changed or removed later may still be here. On iphone11_ios17 "
+                 "51 files give 49 rows, 4 of them with a JID from ZWAPROFILEPICTUREITEM.",
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/Media/Profile/*'),
@@ -810,33 +808,33 @@ def whatsAppProfilePhotos(context):
             name = os.path.basename(path)
             match = _PROFILE_PHOTO.match(name)
             if name == 'Photo.jpg':
-                jid, order, built = 'Self', (0, False), True
+                user, picture, ext = 'Self', '0', 'jpg'
             elif match:
                 user, picture, ext = match.groups()
-                jid = recorded.get(f'{user}-{picture}')
-                built = not jid
-                if built:
-                    # a phone number has at most 15 digits (E.164): a longer user part is a group's
-                    jid = f"{user}@{'g.us' if len(user) > 15 else 's.whatsapp.net'}"
-                order = (-int(picture), ext != 'jpg')   # highest picture id first, the photo before its thumbnail
             else:
                 continue
-            photos.setdefault((jid, order[0]), []).append((order, path, built))
+            # Highest picture ID first for each user. Prefer a full image to its thumbnail.
+            photos.setdefault((user, -int(picture)), []).append((ext != 'jpg', path))
+
         used_chat_db = False
-        for (jid, _), found in sorted(photos.items()):
-            _, path, built = min(found)
-            domain = jid.split('@')[-1]
+        for (user, _), found in sorted(photos.items()):
+            _, path = min(found)
+            jid = recorded.get(Path(path).stem, '')
+            kind = 'Unknown'
+            if jid:
+                used_chat_db = True
+                kind = _JID_KINDS.get(jid.rpartition('@')[2], 'Unknown')
+            elif user == 'Self':
+                kind = 'Local account (inferred)'
             data_list.append((
                 jid,
-                'built from the file name' if built else 'ZWAPROFILEPICTUREITEM',
-                'Own' if jid == 'Self' else _JID_KINDS.get(domain, domain),
+                '' if user == 'Self' else user,
+                kind,
                 check_in_media(path, name=os.path.basename(path)) or '',
             ))
             source_paths.append(path)
-            if not built:
-                used_chat_db = True
         if used_chat_db:
             source_paths.append(chat_db)
 
-    data_headers = ('JID', 'JID Source', 'Kind', ('Photo', 'media'))
+    data_headers = ('JID', 'User ID (file name)', 'Kind', ('Photo', 'media'))
     return data_headers, data_list, '\n'.join(source_paths)
