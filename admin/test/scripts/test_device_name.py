@@ -16,6 +16,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from scripts.artifacts import deviceName as module
+from scripts.ilapfuncs import check_output_types
 
 ARK = 'private/var/root/Library/Lockdown/data_ark.plist'
 
@@ -59,6 +60,12 @@ class DeviceNameTests(unittest.TestCase):
         ])
         self.assertEqual(source, ark)
         info.assert_called_once_with('Device Information', 'Device Name', 'Test Phone', ark)
+
+    def test_undated_keys_stay_out_of_the_timeline(self):
+        output_types = module.__artifacts_v2__['deviceName']['output_types']
+        self.assertFalse(check_output_types('timeline', output_types))
+        for export in ('html', 'tsv', 'lava'):
+            self.assertTrue(check_output_types(export, output_types))
 
     def test_two_copies_are_both_read_and_listed(self):
         one = self._write('g', {'-DeviceName': 'One'})

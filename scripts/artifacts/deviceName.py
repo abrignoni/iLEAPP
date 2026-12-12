@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "The device name and the keys and values of root/Library/Lockdown/data_ark.plist",
         "author": "@AlexisBrignoni, @G33KF, Claude",
         "creation_date": "2023-10-02",
-        "last_update_date": "2026-12-10",
+        "last_update_date": "2026-12-12",
         "version": "1.1",
         "date": "2024-10-29",
         "requirements": "none",
@@ -29,7 +29,7 @@ __artifacts_v2__ = {
             "belkactf6_tar": "iOS 16.3 | 18 rows",
             "magnet_ios16": "iOS 16.1.1 | 9 rows"
         },
-        "output_types": "standard",
+        "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "device-mobile"
     }
 }
