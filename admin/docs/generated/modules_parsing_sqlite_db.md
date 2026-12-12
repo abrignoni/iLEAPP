@@ -88,6 +88,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | cloudkit_cache |
 | cnn |
 | coinbaseWallet |
+| coreFollowUp |
 | coverMe |
 | craigslist |
 | depop |
