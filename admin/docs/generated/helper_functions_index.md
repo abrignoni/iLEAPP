@@ -20,7 +20,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
 | 581 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 416 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 417 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 240 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 126 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
 | 102 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
