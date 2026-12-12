@@ -8,8 +8,9 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Device Activity",
         "notes": "Each row records a CoreFollowUp item and a matching notification, if present. "
-                 "Client is the stored client_identifier. Title and Body use the notification text when "
-                 "available and fall back to the item's text. Notification Created and Relevant come from "
+                 "Client is the stored client_identifier. Item Title and Item Body come from items. "
+                 "Notification Title and Notification Body come from notifications. Notification Created "
+                 "and Relevant come from "
                  "notifications.creationDate and relevance_date. Item Expiration comes from "
                  "items.expiration_date. The dates are Unix seconds shown in UTC. Missing fields are blank. "
                  "These records do not establish delivery or a response from the user.",
@@ -45,7 +46,8 @@ def _unix(value):
 @artifact_processor
 def coreFollowUps(context):
     data_headers = (('Notification Created', 'datetime'), ('Relevant', 'datetime'), ('Item Expiration', 'datetime'),
-                    'Item ID', 'Client', 'Group Identifier', 'Category', 'Target App', 'Title', 'Body')
+                    'Item ID', 'Client', 'Group Identifier', 'Category', 'Target App',
+                    'Item Title', 'Item Body', 'Notification Title', 'Notification Body')
     data_list, sources = [], []
     for found in sorted(sqlite_databases(context.get_files_found())):
         if os.path.basename(found) != 'items.db':
@@ -58,7 +60,7 @@ def coreFollowUps(context):
         query = f'''
             SELECT n.creationDate, n.relevance_date, i.expiration_date, i.uuid, i.client_identifier,
                    i.group_identifier, i.category_identifier, i.target_bundle_identifier,
-                   COALESCE(n.title, i.title), COALESCE(n.body, i.body)
+                   i.title, i.body, n.title, n.body
             FROM items i {join}'''
         before = len(data_list)
         for row in get_sqlite_db_records(found, null_absent_columns(found, query)):

@@ -60,12 +60,13 @@ class CoreFollowUpTests(unittest.TestCase):
         headers, rows, source = self._run([store, store + '-shm'])
         self.assertEqual(headers[:3], (('Notification Created', 'datetime'), ('Relevant', 'datetime'),
                                       ('Item Expiration', 'datetime')))
+        self.assertEqual(headers[-4:], ('Item Title', 'Item Body', 'Notification Title', 'Notification Body'))
         self.assertCountEqual(rows, [
             (datetime(2023, 11, 14, 22, 13, 20, tzinfo=timezone.utc),
              datetime(2023, 11, 14, 22, 23, 20, tzinfo=timezone.utc),
              datetime(2023, 11, 14, 22, 33, 20, tzinfo=timezone.utc),
-             'U1', 'com.example.client', 'G', 'C', 'com.example.app', 'Shown title', 'Item body'),
-            ('', '', '', 'U2', 'com.example.client', None, None, None, 'Second', 'Second body'),
+             'U1', 'com.example.client', 'G', 'C', 'com.example.app', 'Item title', 'Item body', 'Shown title', None),
+            ('', '', '', 'U2', 'com.example.client', None, None, None, 'Second', 'Second body', None, None),
         ])
         self.assertEqual(source, store)
 
@@ -81,7 +82,7 @@ class CoreFollowUpTests(unittest.TestCase):
         db.close()
         _, rows, source = self._run([store])
         self.assertEqual(rows, [(datetime(2023, 11, 14, 22, 13, 20, tzinfo=timezone.utc),
-                                 '', '', 'U3', None, None, None, None, 'Notification title', 'Item body')])
+                                 '', '', 'U3', None, None, None, None, 'Item title', 'Item body', 'Notification title', None)])
         self.assertEqual(source, store)
 
     def test_empty_store_and_missing_join_key(self):
@@ -98,7 +99,7 @@ class CoreFollowUpTests(unittest.TestCase):
             db.commit()
             db.close()
         _, rows, source = self._run([empty, store])
-        self.assertCountEqual([row[-2] for row in rows], ['Item title', 'Second'])
+        self.assertCountEqual([row[-4] for row in rows], ['Item title', 'Second'])
         self.assertEqual(source, store)
 
     def test_unrepresentable_seconds_are_blank(self):
