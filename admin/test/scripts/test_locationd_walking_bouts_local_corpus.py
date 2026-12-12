@@ -14,7 +14,8 @@ from admin.test.scripts.test_local_corpus_artifacts import LOCAL_IMAGE, LocalCor
 from scripts.artifacts import locationdWalkingBouts as module
 from scripts.ilapfuncs import open_sqlite_db_readonly
 
-STORE = 'mobile/Library/locationd/ColdStorage/cold_encryptedB.db'
+STORES = ('mobile/Library/locationd/ColdStorage/cold_encryptedB.db',
+          'root/Library/Caches/locationd/cold_encryptedB.db')
 
 
 class _Context:
@@ -31,10 +32,11 @@ class _Context:
 @unittest.skipUnless(LOCAL_IMAGE, 'set ILEAPP_LOCAL_IMAGE to run local corpus tests')
 class WalkingBoutsLocalTest(LocalCorpusTestCase):
     def test_structure(self):
-        store = self.fetch(STORE)
-        if store is None:
+        store_path = next((path for path in STORES if self.fetch(path)), None)
+        if store_path is None:
             self.skipTest('no cold_encryptedB.db in the local image')
-        wal = self.fetch(STORE + '-wal')
+        store = self.fetch(store_path)
+        wal = self.fetch(store_path + '-wal')
         con = open_sqlite_db_readonly(str(store))
         has = con.execute("SELECT 1 FROM sqlite_master WHERE name = 'MobilityBoutMetricsHistory'").fetchone()
         expected = con.execute('SELECT count(*) FROM MobilityBoutMetricsHistory').fetchone()[0] if has else 0

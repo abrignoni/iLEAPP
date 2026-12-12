@@ -2,6 +2,7 @@
 
 The table uses the CREATE TABLE text iOS writes. Every value is invented.
 """
+import fnmatch
 import shutil
 import sqlite3
 import sys
@@ -82,7 +83,7 @@ class WalkingBoutsTest(unittest.TestCase):
         self.assertEqual(rows[1][3:7], (1.3, 0.7, 25.0, 5.0), 'non-zero values stay with any status')
 
     def make_wal_only(self, rows):
-        """Rows committed to the -wal and never checkpointed, as on 7 public images."""
+        """Rows committed to the -wal and never checkpointed, as on 8 of the 15 images checked."""
         work = self.root / 'work'
         work.mkdir()
         con = sqlite3.connect(work / 'cold_encryptedB.db')
@@ -109,6 +110,16 @@ class WalkingBoutsTest(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][2], 40)
         self.assertEqual(source, files[0])
+
+    def test_paths_match_both_store_locations(self):
+        patterns = mod.__artifacts_v2__['locationdWalkingBouts']['paths']
+        for folder in ('private/var/mobile/Library/locationd/ColdStorage',
+                       'private/var/root/Library/Caches/locationd'):
+            for suffix in ('', '-wal', '-shm'):
+                path = f'/extraction/{folder}/cold_encryptedB.db{suffix}'
+                self.assertEqual(sum(fnmatch.fnmatch(path, p) for p in patterns), 1, path)
+        self.assertFalse(any(fnmatch.fnmatch('/extraction/private/var/root/Library/Caches/locationd/'
+                                             'cache_encryptedB.db', p) for p in patterns))
 
     def test_missing_table_gives_no_rows(self):
         files = self.make([], schema='CREATE TABLE TableInfo (TableName TEXT PRIMARY KEY)')
