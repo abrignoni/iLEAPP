@@ -465,13 +465,14 @@ def _proc_pid(text):
     return (m.group(1).strip(), m.group(2)) if m else ((text or '').strip(), '')
 
 
-def _ips_files(context):
-    """The .ips files found, skipping directories and AppleDouble twins, each path once."""
+def _ips_files(context, *, include_synced=False):
+    """Yield each matching report once. Only the version fallback requests synced files."""
+    suffixes = ('.ips', '.ips.ca.synced') if include_synced else ('.ips',)
     seen = set()
     for file_found in context.get_files_found():
         file_found = str(file_found)
         base = os.path.basename(file_found)
-        if os.path.isdir(file_found) or base.startswith('._') or not base.endswith('.ips'):
+        if os.path.isdir(file_found) or base.startswith('._') or not base.endswith(suffixes):
             continue
         if file_found in seen:
             continue
