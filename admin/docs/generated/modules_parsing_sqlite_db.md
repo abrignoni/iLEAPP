@@ -111,6 +111,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | geodApplications |
 | geodPDPlaceCache |
 | gettr |
+| googleAppSearchHistory |
 | googleAppTabs |
 | googleCalendar |
 | googleDocs |
