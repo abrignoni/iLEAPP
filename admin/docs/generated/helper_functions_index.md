@@ -19,7 +19,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 581 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 582 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
 | 417 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 240 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 126 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
@@ -28,7 +28,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 91 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 88 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
 | 85 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
-| 83 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
+| 84 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
 | 80 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
 | 43 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
 | 41 | class `iOS` | | (no docstring) |
@@ -38,7 +38,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 39 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 32 | `device_info` | `device_info(category, label, value, source_file='')` | Stores device information in the identifiers dictionary |
 | 27 | `get_sysdiagnose_files` | `get_sysdiagnose_files(files_found, target, text_mode=True, encoding='utf-8')` | Yields (file_object, source_path) for target (string or compiled regex) |
-| 24 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
+| 25 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
 | 21 | `is_sqlite_sidecar` | `is_sqlite_sidecar(path)` | True for the -wal, -shm or -journal file SQLite keeps beside a database. |
 | 18 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
 | 15 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
