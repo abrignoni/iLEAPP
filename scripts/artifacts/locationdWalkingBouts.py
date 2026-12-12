@@ -1,6 +1,6 @@
 __artifacts_v2__ = {
     "locationdWalkingBouts": {
-        "name": "Walking Bouts (locationd ColdStorage)",
+        "name": "Walking Bouts (locationd)",
         "description": "Rows of MobilityBoutMetricsHistory in locationd's cold_encryptedB.db: the start "
                        "and end of each walking bout with its step count and the walking speed, step "
                        "length, double support and walking asymmetry estimated for it.",
@@ -9,7 +9,10 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Health & Fitness",
-        "notes": "Start Time and End Time are startTime and endTime, Cocoa seconds converted to UTC; "
+        "notes": "On hc_ios17_2, iphone11_ios17 and fsfull002_ios17 the database was under "
+                 "root/Library/Caches/locationd/; on the other 12 images it was under "
+                 "mobile/Library/locationd/ColdStorage/. Both are read. Start Time and End Time are "
+                 "startTime and endTime, Cocoa seconds converted to UTC; "
                  "the stored fraction of a second is dropped. On otto_ios17 and hill_iphone15pro_ios26"
                  " every bout that also exists in the Health database (healthdb_secure.sqlite) has "
                  "Health quantity samples with exactly the same start and end and an equal walking "
@@ -28,23 +31,23 @@ __artifacts_v2__ = {
                  "hill_iphone15pro_ios26 485 of 1,677 had a matching Health walking speed sample, and "
                  "of the bouts with none 718 and 322 did not start inside any Health step sample. Each"
                  " metric has its own rejection status, reported as stored, except step length's, "
-                 "which equalled the walking speed status on all 13,600 bouts of the images checked "
+                 "which equalled the walking speed status on all 18,262 bouts of the images checked "
                  "and is not shown. Walking Speed Rejection Status and Double Support Rejection Status"
-                 " were identical on both bouts of hc_ios26 and differed on 435 of the 13,600. Every "
+                 " were identical on both bouts of hc_ios26 and differed on 577 of the 18,262. Every "
                  "bout with a matching Health walking speed sample had walking speed status 0, but 296"
                  " bouts on otto_ios17 and 211 on hill_iphone15pro_ios26 with status 0 had no Health "
                  "walking speed sample, so the status does not show whether a bout reached Health. On "
-                 "all 12 images Walking Speed, Step Length and Double Support were stored as 0 only on"
+                 "all 15 images Walking Speed, Step Length and Double Support were stored as 0 only on"
                  " bouts whose status for that metric was not 0. A stored 0 with a non-zero status is "
                  "left blank in all four metric columns; a non-zero value is shown whatever its "
                  "status, so read each value with its status. Walking Asymmetry 0 with status 0 is "
                  "shown: Health held 0 for such bouts on both images compared. Device Side (as stored)"
                  " held 0, 1 and 2 and Termination Reason (as stored) held 1, 2 and 4 on the images "
                  "checked; their meaning was not established. Termination Reason held 1 on every "
-                 "row of cookbook_ios1751, falken_ios26, hc_ios26 and iphone14plus_ios18. The first and last bout were 6 to 94 "
-                 "days apart on 11 images, and hc_ios26 held two bouts on one day. On otto_ios17 and "
+                 "row of cookbook_ios1751, falken_ios26, fsfull002_ios17, hc_ios26 and "
+                 "iphone14plus_ios18. The first and last bout were 6 to 252 days apart on 14 images, and hc_ios26 held two bouts on one day. On otto_ios17 and "
                  "hill_iphone15pro_ios26 Health held older walking samples; the absence of bouts "
-                 "before the first row does not show there was no walking. On 6 of the 12 images every"
+                 "before the first row does not show there was no walking. On 8 of the 15 images every"
                  " bout was only in the -wal file. Not reported: workoutType, which held 0 on every "
                  "row; the user's height and weight, which took one or two values per image; and the "
                  "remaining columns (gait metric count, invalid grade percentage, boundary type, mean "
@@ -52,27 +55,28 @@ __artifacts_v2__ = {
                  "the height and weight flags, recordID and systemFields). SmoothedGaitMetricsHistory "
                  "is not read: on otto_ios17 and hill_iphone15pro_ios26 its values did not equal "
                  "Health's. The VO2 max, heart rate recovery, stride calibration, elevation grade and "
-                 "predicted walk distance tables each held rows on at most two of the 12 images and are "
-                 "not read.",
-        "paths": ('*/mobile/Library/locationd/ColdStorage/cold_encryptedB.db*',),
+                 "predicted walk distance tables each held rows on at most three of the 15 images and "
+                 "are not read.",
+        "paths": ('*/mobile/Library/locationd/ColdStorage/cold_encryptedB.db*',
+                  '*/root/Library/Caches/locationd/cold_encryptedB.db*'),
         "output_types": "standard",
         "artifact_icon": "activity",
         "sample_data": {
             "otto_ios17": "iOS 17.5.1 | 3539 rows",
+            "iphone11_ios17": "iOS 17.3 | 3118 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 2388 rows",
             "dexter_ios18": "iOS 18.3.2 | 2108 rows",
             "iphone12_ios18": "iOS 18.7 | 1812 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 1677 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 1174 rows",
             "felix_ios17": "iOS 17.6.1 | 693 rows",
             "iphone14plus_ios18_mvs2025": "iOS 18.0 | 406 rows",
+            "fsfull002_ios17": "iOS 17.1 | 370 rows",
             "falken_ios26": "iOS 26.2.1 | 340 rows",
             "cookbook_ios1751": "iOS 17.5.1 | 275 rows",
             "hc_ios18_7": "iOS 18.7.8 | 273 rows",
             "iphone14plus_ios18": "iOS 18.0 | 87 rows",
             "hc_ios26": "iOS 26.5.2 | 2 rows",
-            "hc_ios17_2": "iOS 17.2.1 | 0 rows (no file matched)",
-            "iphone11_ios17": "iOS 17.3 | 0 rows (no file matched)",
-            "fsfull002_ios17": "iOS 17.1 | 0 rows (no file matched)",
         },
     }
 }
