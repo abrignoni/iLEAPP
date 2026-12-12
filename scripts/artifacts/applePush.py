@@ -1,45 +1,21 @@
 __artifacts_v2__ = {
-    "apsPushChannels": {
-        "name": "Apple Push Channels",
-        "description": "Push channels apsd keeps subscribed in aps.db: the topic each channel delivers to and its "
-                       "checkpoint time",
-        "author": "@G33KF, Claude",
-        "creation_date": "2026-11-27",
-        "last_update_date": "2026-11-27",
-        "requirements": "none",
-        "category": "Network & Connectivity",
-        "notes": "One row per row of the channel table of Library/ApplePushService/aps.db. Checkpoint is "
-                 "checkpoint, a Unix time; it was in nanoseconds on the extractions checked, and a value above "
-                 "the range of seconds is divided by 1000 until it fits, so seconds and milliseconds convert "
-                 "too. Topic is the bundle identifier or service topic the channel delivers to. Environment "
-                 "(as stored) and Token Name are the stored text. A channel records a subscription, not that "
-                 "a push arrived. Checked on a public iOS 17.3 full file system image; also seen on a "
-                 "private sample. What moves the checkpoint is not established.",
-        "paths": ('*/mobile/Library/ApplePushService/aps.db*',),
-        "sample_data": {
-            "iphone11_ios17": "iOS 17.3 | aps.db | 47 rows"
-        },
-        "output_types": "standard",
-        "artifact_icon": "radio"
-    },
     "apsIncomingPushes": {
         "name": "Apple Push Incoming Messages",
-        "description": "Push messages apsd received and still keeps in aps.db: when, for which topic, and the "
-                       "stored payload",
-        "author": "@G33KF, Claude",
+        "description": "Incoming message records stored by Apple Push Service in aps.db",
+        "author": "@G33KF, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Network & Connectivity",
-        "notes": "One row per row of the incoming_message table of Library/ApplePushService/aps.db, in the "
-                 "layout with a payload column (seen on iOS 17 and 18). The older layout, with from_id and "
-                 "message_data, is not read: the query fails, is logged, and gives no row. Received is date, "
-                 "Mac absolute time in UTC. Topic is the app or service the push was for. Payload is the "
-                 "stored plist as JSON (bytes as hex), or the stored bytes as hex when they are not a plist; "
-                 "a content-available push can carry no text. Priority, Push Type and From Storage are "
-                 "reported as stored, their meanings not established. apsd keeps only some messages, so the "
-                 "table is not a history of every push received. Checked on a public iOS 17.3 full file "
-                 "system image; also seen on a private sample.",
+        "notes": "One row per incoming_message record in Library/ApplePushService/aps.db. Received is "
+                 "the date field in seconds since 2001-01-01 UTC. Topic is the stored value. A record "
+                 "does not establish that a notification appeared or that anyone read it. The six stores "
+                 "checked from iOS 12.4 to 26 had a payload column. Push Type is blank when absent, as on "
+                 "ctf2020_ios12. Payload shows the stored plist as JSON. Byte values appear in hexadecimal. "
+                 "If decoding or JSON conversion fails, the log names the error and the field shows the "
+                 "original bytes in hexadecimal. The report excludes outgoing_message, channel and the "
+                 "incoming_message fields token, correlation_identifier, last_from_storage, tracing_enabled, "
+                 "tracing_uuid and push_flags.",
         "paths": ('*/mobile/Library/ApplePushService/aps.db*',),
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | aps.db | 9 rows"
@@ -53,52 +29,23 @@ import json
 import math
 import os
 import plistlib
-from datetime import datetime, timedelta, timezone
+import sqlite3
 from xml.parsers.expat import ExpatError
 
-from scripts.ilapfuncs import (artifact_processor, does_table_exist_in_db, get_sqlite_db_records, logfunc,
-                               sqlite_databases)
-
-MAC_EPOCH = datetime(2001, 1, 1, tzinfo=timezone.utc)
-# AttributeError: plistlib's XML date parser on a malformed <date>; TypeError also covers json.dumps sorting
-# mixed key types of a malformed binary plist.
-PLIST_ERRORS = (plistlib.InvalidFileException, ValueError, TypeError, IndexError, KeyError, OverflowError,
-               ExpatError, AttributeError)
+from scripts.ilapfuncs import (artifact_processor, convert_cocoa_core_data_ts_to_utc, does_table_exist_in_db,
+                              get_sqlite_db_records, logfunc, null_absent_columns, sqlite_databases)
 
 
-def _number(value):
-    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value) and value > 0
-
-
-def _unix(value):
-    """UTC from a Unix time in seconds, or in milli-, micro- or nanoseconds; '' when there is none."""
-    if not _number(value):
-        return ''
-    while value > 1e11:  # ponytail: scale by digit range, a stored unit column would be exact
-        value /= 1000
-    try:
-        return datetime.fromtimestamp(value, tz=timezone.utc)
-    except (OverflowError, OSError, ValueError):
-        return ''
-
-
-def _cocoa(value):
-    """UTC from a Mac absolute time (seconds since 2001-01-01); '' when there is none."""
-    if not _number(value):
-        return ''
-    try:
-        return MAC_EPOCH + timedelta(seconds=value)
-    except OverflowError:
-        return ''
-
-
-def _plist_json(blob):
+def _plist_json(blob, source='aps.db'):
     if not isinstance(blob, (bytes, bytearray)):
         return '' if blob is None else str(blob)
     try:
         value = plistlib.loads(bytes(blob))
-        return json.dumps(value, default=lambda v: v.hex() if isinstance(v, bytes) else str(v), sort_keys=True)
-    except PLIST_ERRORS:
+        return json.dumps(value, default=lambda v: v.hex() if isinstance(v, bytes) else str(v),
+                          sort_keys=True, allow_nan=False)
+    except (plistlib.InvalidFileException, ExpatError, AttributeError, ValueError, TypeError,
+            IndexError, KeyError, OverflowError, RecursionError) as error:
+        logfunc(f'Apple Push: {source} payload shown as hex after {type(error).__name__}')
         return bytes(blob).hex()
 
 
@@ -113,26 +60,25 @@ def _stores(context, table):
 
 
 @artifact_processor
-def apsPushChannels(context):
-    data_headers = (('Checkpoint', 'datetime'), 'Topic', 'Channel ID', 'Token Name', 'Environment (as stored)')
-    data_list, sources = [], []
-    for found in _stores(context, 'channel'):
-        sources.append(found)
-        for row in get_sqlite_db_records(found, '''
-                SELECT checkpoint, channel_topic, channel_id, token_name, environment FROM channel'''):
-            data_list.append((_unix(row[0]), *tuple(row)[1:]))
-    return data_headers, data_list, '\n'.join(sources)
-
-
-@artifact_processor
 def apsIncomingPushes(context):
     data_headers = (('Received', 'datetime'), 'Topic', 'Message ID', 'GUID', 'Priority (as stored)',
                     'Push Type (as stored)', 'From Storage (as stored)', 'Environment (as stored)', 'Payload')
     data_list, sources = [], []
+    query = '''
+        SELECT date, topic, message_id, guid, priority, push_type, from_storage, environment, payload
+        FROM incoming_message'''
     for found in _stores(context, 'incoming_message'):
-        sources.append(found)
-        for row in get_sqlite_db_records(found, '''
-                SELECT date, topic, message_id, guid, priority, push_type, from_storage, environment, payload
-                FROM incoming_message'''):
-            data_list.append((_cocoa(row[0]), *tuple(row)[1:8], _plist_json(row[8])))
+        source = context.get_relative_path(found)
+        before = len(data_list)
+        try:
+            for row in get_sqlite_db_records(found, null_absent_columns(found, query)):
+                value = row[0]
+                received = ''
+                if isinstance(value, (int, float)) and math.isfinite(value) and value > 0:
+                    received = convert_cocoa_core_data_ts_to_utc(value)
+                data_list.append((received, *tuple(row)[1:8], _plist_json(row[8], source)))
+        except sqlite3.DatabaseError as error:
+            logfunc(f'Apple Push: incomplete read of {source} ({type(error).__name__})')
+        if len(data_list) > before:
+            sources.append(found)
     return data_headers, data_list, '\n'.join(sources)

@@ -1,10 +1,4 @@
-"""applePush reads the channel and incoming_message tables of aps.db.
-
-The databases are synthetic, written here, so no value comes from an extraction. The cases are a
-store holding both tables, a store in the older incoming_message layout (logged, no row) and a file
-named aps.db that is not a database (logged, skipped), payloads that do not convert (kept as hex),
-and the path patterns (fnmatch, with a decoy).
-"""
+"""Incoming message metadata across the iOS 12 and later schemas, using invented rows."""
 import fnmatch
 import os
 import plistlib
@@ -14,6 +8,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from scripts.artifacts import applePush as module
 
@@ -44,10 +39,6 @@ class ApplePushTests(unittest.TestCase):
         payload = plistlib.dumps({'aps': {'content-available': 1}, 'id': b'\x01\x02'},
                                  fmt=plistlib.PlistFormat.FMT_BINARY)
         return self._db('a', [
-            ('CREATE TABLE channel (checkpoint INTEGER, channel_topic TEXT, channel_id TEXT, environment TEXT, '
-             'token_name TEXT)', ()),
-            ('INSERT INTO channel VALUES (?, ?, ?, ?, ?)',
-             (1700000000123456789, 'com.example.app', 'CH1', 'production', 'token-a')),
             ('CREATE TABLE incoming_message (date REAL, topic TEXT, environment TEXT, priority INTEGER, '
              'push_type INTEGER, from_storage INTEGER, message_id INTEGER, payload BLOB, guid TEXT)', ()),
             ('INSERT INTO incoming_message VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -56,10 +47,12 @@ class ApplePushTests(unittest.TestCase):
              (None, 'com.example.other', 'production', 10, 0, 1, 43, b'\xff\x00', 'G2')),
         ])
 
-    def _old_layout(self):
+    def _ios12(self):
         return self._db('b', [
-            ('CREATE TABLE incoming_message (date REAL, topic TEXT, from_id TEXT, message_data BLOB)', ()),
-            ('INSERT INTO incoming_message VALUES (?, ?, ?, ?)', (700000000.0, 'com.example.app', 'x', b'')),
+            ('CREATE TABLE incoming_message (date INTEGER, topic TEXT, environment TEXT, priority INTEGER, '
+             'from_storage INTEGER, message_id INTEGER, payload BLOB, guid TEXT)', ()),
+            ('INSERT INTO incoming_message VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+             (600000000, 'com.example.app', 'production', 5, 1, 42, None, 'G1')),
         ])
 
     def _not_a_database(self):
@@ -76,15 +69,6 @@ class ApplePushTests(unittest.TestCase):
             get_relative_path=lambda path: os.path.relpath(path, self.root).replace(os.sep, '/'))
         return function.__wrapped__(context)
 
-    def test_channels(self):
-        current = self._current()
-        headers, rows, source = self._run(module.apsPushChannels, [current, current + '-wal'])
-        self.assertEqual(headers[0], ('Checkpoint', 'datetime'))
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0][0].replace(microsecond=0), datetime(2023, 11, 14, 22, 13, 20, tzinfo=timezone.utc))
-        self.assertEqual(rows[0][1:], ('com.example.app', 'CH1', 'token-a', 'production'))
-        self.assertEqual(source, current)
-
     def test_incoming_pushes(self):
         current = self._current()
         _, rows, source = self._run(module.apsIncomingPushes, [current])
@@ -95,16 +79,48 @@ class ApplePushTests(unittest.TestCase):
         ])
         self.assertEqual(source, current)
 
-    def test_old_layout_and_bad_file_give_no_rows(self):
-        old, bad = self._old_layout(), self._not_a_database()
-        _, rows, source = self._run(module.apsIncomingPushes, [old, bad])
-        self.assertEqual((rows, source), ([], old))
-        _, rows, source = self._run(module.apsPushChannels, [old, bad])
-        self.assertEqual((rows, source), ([], ''))
+    def test_ios12_has_no_push_type(self):
+        path = self._ios12()
+        _, rows, source = self._run(module.apsIncomingPushes, [path])
+        self.assertEqual(rows, [(MAC + timedelta(seconds=600000000), 'com.example.app', 42, 'G1', 5,
+                                 None, 1, 'production', '')])
+        self.assertEqual(source, path)
 
-    def test_infinite_time_and_malformed_plist_keep_the_rows(self):
-        self.assertEqual(module._unix(float('inf')), '')  # pylint: disable=protected-access
-        self.assertEqual(module._cocoa(float('inf')), '')  # pylint: disable=protected-access
+    def test_only_files_with_rows_are_sources(self):
+        empty = self._db('e', [('CREATE TABLE incoming_message (date INTEGER, topic TEXT, message_id INTEGER, '
+                                'guid TEXT, priority INTEGER, push_type INTEGER, from_storage INTEGER, '
+                                'environment TEXT, payload BLOB)', ())])
+        bad = self._not_a_database()
+        current = self._current()
+        with patch.object(module, 'logfunc') as log:
+            _, rows, source = self._run(module.apsIncomingPushes, [empty, bad, current])
+        self.assertTrue(any('aps.db' in call.args[0] for call in log.call_args_list))
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(source, current)
+
+    def test_a_decoder_recursion_error_does_not_lose_other_rows(self):
+        current = self._current()
+        with patch.object(plistlib, 'loads', side_effect=RecursionError):
+            _, rows, source = self._run(module.apsIncomingPushes, [current])
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[1][-1], 'ff00')
+        self.assertEqual(source, current)
+
+    def test_nonfinite_numbers_keep_the_original_bytes(self):
+        for value in (float('inf'), float('-inf'), float('nan')):
+            blob = plistlib.dumps({'number': value}, fmt=plistlib.PlistFormat.FMT_BINARY)
+            with self.subTest(value=value), patch.object(module, 'logfunc') as log:
+                self.assertEqual(module._plist_json(blob), blob.hex())  # pylint: disable=protected-access
+                log.assert_called_once()
+                self.assertNotIn(blob.hex(), log.call_args.args[0])
+
+    def test_json_recursion_is_logged(self):
+        blob = plistlib.dumps({'test': 1})
+        with patch.object(module.json, 'dumps', side_effect=RecursionError), patch.object(module, 'logfunc') as log:
+            self.assertEqual(module._plist_json(blob), blob.hex())  # pylint: disable=protected-access
+            self.assertIn('RecursionError', log.call_args.args[0])
+
+    def test_malformed_plist_keeps_the_rows(self):
         bad = b'<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>a</key></plist>'
         self.assertEqual(module._plist_json(bad), bad.hex())  # pylint: disable=protected-access
         bad_date = b'<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>a</key>' \
@@ -114,6 +130,20 @@ class ApplePushTests(unittest.TestCase):
         mixed = plistlib.dumps({'a': 1, 'b': 2}, fmt=plistlib.PlistFormat.FMT_BINARY).replace(b'\x51b', b'\x10\x07')
         self.assertEqual(plistlib.loads(mixed), {'a': 1, 7: 2})
         self.assertEqual(module._plist_json(mixed), mixed.hex())  # pylint: disable=protected-access
+
+    def test_read_failure_keeps_rows_and_logs_source(self):
+        store = self._current()
+
+        def partial():
+            yield (700000000, 'example', 1, 'id', 0, None, 0, None, None)
+            raise sqlite3.DatabaseError('test failure')
+
+        with patch.object(module, 'get_sqlite_db_records', return_value=partial()), patch.object(module, 'logfunc') as log:
+            _, rows, source = self._run(module.apsIncomingPushes, [store])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(source, store)
+        self.assertIn('aps.db', log.call_args.args[0])
+        self.assertIn('DatabaseError', log.call_args.args[0])
 
     def test_the_path_patterns(self):
         real = 'x/private/var/mobile/Library/ApplePushService/aps.db'
