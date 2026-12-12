@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/clubhouse/testdata.clubhouse.clubhouseNotifications.josh_ios17_ffs.zip",
-    "start_time": "2026-07-25T22:03:20.310717+00:00",
-    "end_time": "2026-07-25T22:03:20.384299+00:00",
-    "run_time_seconds": 0.00018715858459472656,
+    "start_time": "2026-12-12T17:58:08.831162+00:00",
+    "end_time": "2026-12-12T17:58:08.846283+00:00",
+    "run_time_seconds": 0.00012803077697753906,
     "last_commit": {
-      "hash": "Uncommitted",
-      "author_name": "N/A",
-      "author_email": "N/A",
-      "date": "2026-07-25T17:03:20.381520",
-      "message": "File not yet committed to git"
+      "hash": "7289a0ab5e8224888e684f91ad3e44d1e124adea",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-12T12:51:28-05:00",
+      "message": "Clubhouse: show a stored false for In App, use stored names in headers, add notes"
     }
   },
   "headers": [
