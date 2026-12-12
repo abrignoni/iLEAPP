@@ -2,9 +2,10 @@
 
 Covers the columns added to WhatsApp - Messages (message type, call link and result, system
 event, local media path, quoted message and sender, reactions), the ZMETADATA fields read with
-blackboxprotobuf, the CallHistory.sqlite of ChatStorage.sqlite's own container, WhatsApp - Profile
+the wire reader, the CallHistory.sqlite of ChatStorage.sqlite's own container, WhatsApp - Profile
 Photos, and the path patterns (fnmatch, with a decoy).
 """
+from contextlib import closing
 import fnmatch
 import os
 import pathlib
@@ -149,11 +150,25 @@ class WhatsAppTests(unittest.TestCase):
                 '', '', ''),
             4: (10, '', '', 'End-to-end encryption notice', '', '', '', ''),
             5: (28, '', '', 'message type 28, event type  (as stored)', '', '', '', ''),
-            6: (0, '', '', '', '', '', '[not in ChatStorage.sqlite: stanza id GONE]', ''),
+            6: (0, '', '', '', '', '', '[no match in this chat: stanza id GONE]', ''),
         })
         self.assertEqual(by_pk[2]['Attachment File'], 'media-photo.jpg')
         self.assertEqual((by_pk[2]['Metadata Field 17 (forward count, observed)'],
                           by_pk[2]['Metadata Field 21 (forwarder, observed)']), ('3', '5550005@s.whatsapp.net'))
+
+    def test_quotes_are_resolved_in_the_reply_chat(self):
+        with closing(sqlite3.connect(self.chat)) as db:
+            db.executescript("""
+                INSERT INTO ZWACHATSESSION VALUES (2, 'Other', 'other@lid');
+                INSERT INTO ZWAMESSAGE (Z_PK, ZMESSAGEDATE, ZISFROMME, ZFROMJID, ZMESSAGETYPE,
+                                        ZTEXT, ZCHATSESSION, ZSTANZAID)
+                VALUES (7, 700, 0, 'other@lid', 0, 'other chat', 2, 'S1'),
+                       (8, 800, 0, 'other@lid', 0, 'unrelated', 2, 'GONE');
+            """)
+        _, rows, _ = self._run(module.whatsAppMessages, [self.chat])
+        quotes = {row[4]: row[24:26] for row in rows}
+        self.assertEqual(quotes['reply'], ('Local User', 'hello'))
+        self.assertEqual(quotes['orphan'], ('', '[no match in this chat: stanza id GONE]'))
 
     def test_messages_without_call_history(self):
         _, rows, source = self._run(module.whatsAppMessages, [self.chat])
@@ -169,6 +184,8 @@ class WhatsAppTests(unittest.TestCase):
         read = module._read_metadata_fields
         self.assertEqual(read(_ld(5, b'S1') + _vi(17, 2) + _ld(21, b'x@s.whatsapp.net')),
                          ('2', 'x@s.whatsapp.net', 'S1'))
+        self.assertEqual(read(_vi(17, 4) + b'\x80'), ('4', '', ''))
+        self.assertEqual(read(_vi(17, 4) + b'\x80' * 12), ('4', '', ''))
         self.assertEqual(read('text'), ('', '', ''))
         self.assertEqual(read(_ld(21, b'\xff')), ('', '', ''))
         # a field read before a truncated one is kept
@@ -191,7 +208,7 @@ class WhatsAppTests(unittest.TestCase):
         ])
         self.assertEqual([os.path.basename(p) for p in source.split('\n')],
                          ['1234567890123456-333.jpg', '5550003-111.jpg', '5550004-222.thumb', '5550004-100.jpg',
-                          'Photo.jpg'])
+                          'Photo.jpg', 'ChatStorage.sqlite'])
 
     def test_the_path_patterns(self):
         base = '/private/var/mobile/Containers/Shared/AppGroup/A/'

@@ -134,16 +134,16 @@ __artifacts_v2__ = {
                  "read is the one in ChatStorage.sqlite's own folder, and it is listed as a source where "
                  "a message matched one of its calls. Call ID is blank where that file is absent or has "
                  "no ZCALLIDSTRING column (fsfull002_ios17 and hickman_ios14). System Event is filled on "
-                 "rows of ZMESSAGETYPE 10 and 28, which hold no ZTEXT: ZMESSAGETYPE 10 with "
+                 "rows of ZMESSAGETYPE 10 and 28. Message retains any stored text. ZMESSAGETYPE 10 with "
                  "ZGROUPEVENTTYPE 2 reads End-to-end encryption notice, the event another tool showed for "
                  "such rows on a private sample. There is no vendor source for that label, and other "
                  "combinations are reported as stored. ZGROUPEVENTTYPE alone is not an event marker "
                  "(seen on a private sample). Quoted "
-                 "Message and Quoted Sender: the message whose ZSTANZAID is field 5 of the reply's "
-                 "ZWAMEDIAITEM.ZMETADATA (the reading of Whatsapp-Chat-Exporter), its ZTEXT or [message "
+                 "Message and Quoted Sender use the same chat and match ZSTANZAID to field 5 of the reply's "
+                 "ZWAMEDIAITEM.ZMETADATA (the reading of Whatsapp-Chat-Exporter). The report shows ZTEXT or [message "
                  "type N] when it has none, and Local User when it is from the device, else its Sender ID "
-                 "or ZFROMJID. A field 5 naming no message of the database is shown as not in "
-                 "ChatStorage.sqlite with its stanza id. Reactions: field 7 of the message's "
+                 "or ZFROMJID. An unresolved quote shows the stanza id when the reply has no match "
+                 "in that chat. Reactions: field 7 of the message's "
                  "ZWAMESSAGEINFO.ZRECEIPTINFO, read as WhatsApp - Message Reactions reads it, in reaction "
                  "time order, each as the reaction followed by the JID of entry 7.1 as stored (7.2 entries "
                  "carry none); an empty reaction is not listed. On josh_ios15_ffs (sample_data key "
@@ -253,6 +253,8 @@ __artifacts_v2__ = {
 import os
 import re
 from pathlib import Path
+from google.protobuf.message import DecodeError
+from scripts.blackboxprotobuf.lib.types.varint import decode_varint
 from scripts.ilapfuncs import (
     artifact_processor,
     get_file_path,
@@ -267,23 +269,6 @@ from scripts.artifacts.whatsAppExtended import _entries, _iter_field7, _text as 
 # ZABOUTTIMESTAMP value that reads as Unix time 0 (1970-01-01 00:00:00 UTC) in seconds from
 # 2001-01-01. On the 8 sample_data images that store it (21 rows), ZABOUTTEXT is NULL on each.
 ABOUT_TS_UNIX_EPOCH = -978307200
-
-
-def _varint(blob, pos):
-    """Return (value, next position) for the base-128 varint at pos."""
-    value = 0
-    shift = 0
-    while True:
-        if pos >= len(blob) or shift > 63:
-            raise ValueError('truncated or oversized varint')
-        byte = blob[pos]
-        pos += 1
-        value |= (byte & 0x7F) << shift
-        shift += 7
-        if not byte & 0x80:
-            if value >= 1 << 63:
-                value -= 1 << 64
-            return value, pos
 
 
 def _read_metadata_fields(blob):
@@ -309,16 +294,16 @@ def _read_metadata_fields(blob):
     end = len(blob)
     try:
         while pos < end:
-            tag, pos = _varint(blob, pos)
+            tag, pos = decode_varint(blob, pos)
             field, wire = tag >> 3, tag & 7
             if wire == 0:
-                value, pos = _varint(blob, pos)
+                value, pos = decode_varint(blob, pos)
                 if field == 17:
                     count = str(value)
             elif wire == 1:
                 pos += 8
             elif wire == 2:
-                length, pos = _varint(blob, pos)
+                length, pos = decode_varint(blob, pos)
                 if length < 0 or pos + length > end:
                     break
                 if field in (21, 5):
@@ -335,8 +320,8 @@ def _read_metadata_fields(blob):
                 pos += 4
             else:
                 break
-    except ValueError:
-        pass
+    except (DecodeError, IndexError):
+        pass  # Keep complete fields preceding an unreadable varint.
     return count, forwarder, quoted
 
 
@@ -442,7 +427,7 @@ def _call_text(call, from_me):
     return ' · '.join(p for p in parts if p)
 
 
-# Message rows of these ZMESSAGETYPE values carry no text of their own; the event named here is
+# The event label here is
 # the one another tool showed for the same rows (matched by ZSTANZAID) on a private sample.
 # No vendor source.
 _SYSTEM_TYPES = (10, 28)
@@ -648,6 +633,7 @@ def whatsAppMessages(context):
         ZMETADATA,
         ZWACHATSESSION.ZCONTACTJID,
         ZWAMESSAGE.ZSTANZAID,
+        ZWAMESSAGE.ZCHATSESSION,
         ZWAMESSAGE.ZGROUPEVENTTYPE,
         ZWAMESSAGE.ZMESSAGEINFO,
         {member_jid} AS MEMBERJID
@@ -698,7 +684,8 @@ def whatsAppMessages(context):
 
     # a list, read twice: a reply can quote a message that comes after it
     db_records = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, query)))
-    by_stanza = {record['ZSTANZAID']: record for record in db_records if record['ZSTANZAID']}
+    by_stanza = {(row['ZCHATSESSION'], row['ZSTANZAID']): row for row in db_records
+                 if row['ZCHATSESSION'] is not None and row['ZSTANZAID']}
 
     for record in db_records:
         message_date = convert_cocoa_core_data_ts_to_utc(
@@ -742,14 +729,14 @@ def whatsAppMessages(context):
                 contacts = _forwarder_contacts(contacts_db)
             book_name = (contacts.get(member_jid) or ('',))[0] or ''
 
-        quoted = by_stanza.get(stanza) if stanza else None
+        quoted = by_stanza.get((record['ZCHATSESSION'], stanza)) if stanza else None
         quoted_sender = quoted_text = ''
         if quoted:
             quoted_sender = 'Local User' if quoted['ZISFROMME'] == 1 else \
                 (quoted['MEMBERJID'] or quoted['ZFROMJID'] or '')
             quoted_text = quoted['ZTEXT'] or f"[message type {quoted['ZMESSAGETYPE']}]"
         elif stanza:
-            quoted_text = f'[not in ChatStorage.sqlite: stanza id {stanza}]'
+            quoted_text = f'[no match in this chat: stanza id {stanza}]'
 
         data_list.append((
             message_date,
@@ -835,6 +822,7 @@ def whatsAppProfilePhotos(context):
             else:
                 continue
             photos.setdefault((jid, order[0]), []).append((order, path, built))
+        used_chat_db = False
         for (jid, _), found in sorted(photos.items()):
             _, path, built = min(found)
             domain = jid.split('@')[-1]
@@ -845,6 +833,10 @@ def whatsAppProfilePhotos(context):
                 check_in_media(path, name=os.path.basename(path)) or '',
             ))
             source_paths.append(path)
+            if not built:
+                used_chat_db = True
+        if used_chat_db:
+            source_paths.append(chat_db)
 
     data_headers = ('JID', 'JID Source', 'Kind', ('Photo', 'media'))
     return data_headers, data_list, '\n'.join(source_paths)
