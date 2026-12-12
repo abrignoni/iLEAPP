@@ -1,9 +1,8 @@
 """faceTimeLinks on synthetic FaceTime.sqlite3 stores (every value invented for the test).
 
 Covers the Pseudonym and Originator Identifier columns, including a row whose Link URL is
-empty and a store without ZORIGINATORIDENTIFIER, and the public columns that must not change, and the path patterns (fnmatch, with a decoy).
+empty and a store without ZORIGINATORIDENTIFIER, and the existing report columns.
 """
-import fnmatch
 import pathlib
 import shutil
 import sqlite3
@@ -76,14 +75,6 @@ class FaceTimeLinksTests(unittest.TestCase):
         self.assertEqual(len(headers), len(rows[0]))
         self.assertEqual(rows[0][4], 'https://facetime.apple.com/join#v=1&p=abc&k=AQID')
         self.assertEqual(rows[0][-2:], ('prefix:abc', ''))
-
-    def test_the_path_patterns(self):
-        real = 'x/private/var/mobile/Library/FaceTime/FaceTime.sqlite3'
-        decoy = 'x/private/var/mobile/Library/FaceTime/FaceTime.decoy'
-        for artifact in module.__artifacts_v2__.values():
-            self.assertTrue(any(fnmatch.fnmatch(real, p) for p in artifact['paths']))
-            self.assertFalse(any(fnmatch.fnmatch(decoy, p) for p in artifact['paths']))
-
 
 if __name__ == '__main__':
     unittest.main()

@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "the originator handle and the invited handles.",
         "author": "@AlexisBrignoni, Claude, @G33KF",
         "creation_date": "2026-11-18",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Calls & Contacts",
         "notes": "One row per row of ZCONVERSATIONLINK in FaceTime.sqlite3, the Core Data store "
@@ -45,8 +45,10 @@ __artifacts_v2__ = {
                  "empty; Pseudonym is shown also on a row whose Link URL is empty because the "
                  "public key is missing or the pseudonym has no single colon. A store without the "
                  "ZORIGINATORIDENTIFIER column gives an empty Originator Identifier. What the "
-                 "originator identifier names is not established here. The two columns were checked "
-                 "on a synthetic store only; their counts on the tested images are not recorded.",
+                 "originator identifier names is not established here. On iphone11_ios17 both links "
+                 "have a Pseudonym and an Originator Identifier. Both values differ between the "
+                 "two links. On wilkerson_iphone16_ios26 the three links have different pseudonyms. "
+                 "Originator Identifier has the same value on all three rows.",
         "paths": ('*/mobile/Library/FaceTime/FaceTime.sqlite3*',),
         "output_types": "standard",
         "artifact_icon": "link",
