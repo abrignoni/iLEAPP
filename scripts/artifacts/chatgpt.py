@@ -67,7 +67,7 @@ __artifacts_v2__ = {
                        "conversation files; other versions were not tested.",
         "author": "Evangelos Dragonas (@theAtropos4n6), @G33KF, Claude",
         "creation_date": "2024-07-14",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "AI Assistants",
         "notes": "One row per node of the conversation's message tree, read from the same "
@@ -146,7 +146,8 @@ __artifacts_v2__ = {
                  "string, 1 developer_content row that stores only its content_type, and 2 thoughts "
                  "and 2 reasoning_recap rows, which keep their text under thoughts and content keys "
                  "that are not read. Metadata is blank on 3 rows. "
-                 "The conversation view groups rows by Conversation ID. Author is the stored role. "
+                 "The conversation view groups rows by File Path. Each file holds one conversation. "
+                 "Files with the same Conversation ID appear separately. Author is the stored role. "
                  "On felix_ios17 the roles were user, assistant, system and tool. The view places user "
                  "on the sent side. The role does not identify who wrote a message or on which device.",
         "paths": ('**/Containers/Data/Application/*/Library/Application Support/conversations-*/*.json',
@@ -169,7 +170,7 @@ __artifacts_v2__ = {
         },
         "data_views": {
             "conversation": {
-                "conversationDiscriminatorColumn": "Conversation ID",
+                "conversationDiscriminatorColumn": "File Path",
                 "conversationLabelColumn": "Conversation Title",
                 "textColumn": "Content",
                 "mediaColumn": "Attachment",
