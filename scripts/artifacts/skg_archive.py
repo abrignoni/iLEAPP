@@ -4,27 +4,48 @@ __artifacts_v2__ = {
         "description": "Parses the records in the skg_archive files under CoreSpotlight/SpotlightKnowledge. A record identical to one already read is reported once.",
         "author": "@JFHyla",
         "creation_date": "2024-12-03",
-        "last_update_date": "2026-07-13",
+        "last_update_date": "2026-12-12",
         "version": "0.2",
         "date": "2025-04-11",
         "requirements": "mdplistlib",
         "category": "Device Activity",
-        "notes": "Every matched skg_archive file is read. A record whose reported fields and Raw Data "
-                 "all equal those of a record already read, from the same file or another, is "
+        "notes": "Every matched skg_archive file is read: the skg_archive.V2 files in the "
+                 "keyphrases and archives folders, and the skg_archive-<UUID> files in the "
+                 "archives folders, seen only on the two iOS 18.0 images and only under "
+                 "NSFileProtectionComplete. A record whose reported fields and Raw Data all "
+                 "equal those of a record already read, from the same file or another, is "
                  "reported once, so the table does not show how many times or in which file a "
-                 "record was stored. The run log gives the number of repeated records left out. "
-                 "Column names are the stored attribute keys. Raw Data is the whole decoded "
-                 "record as text.",
+                 "record was stored. The run log gives the number of repeated records left "
+                 "out. Column names are the attribute keys looked up in each record, and a "
+                 "key a record does not hold is empty; kMDItemAuthorAddresses and "
+                 "kMDItemRecipientAddresses were empty on every row of the five images in "
+                 "sample_data, and no row from the iOS 18.0 images held a _kMDItemSnippet. "
+                 "Raw Data is the whole decoded record as text. It also holds what no column "
+                 "shows: the two leading values of each record (a string and a number, "
+                 "meaning not established), _kMDItemExpirationDate, _kMDItemProtectionClass "
+                 "and _kMDItemPersonaID, and on the iOS 18.0 images kMDItemKeyphraseVersion, "
+                 "_kMDItemTextContentIndexExists and, on 4 rows of "
+                 "iphone14plus_ios18_mvs2025, six kMDItemUserSharedReceived keys. Those 4 "
+                 "rows have no value in either date column. Two rows can match in every other "
+                 "column and differ only in Raw Data: on otto_ios17 there are 632 such pairs, "
+                 "and in each pair only _kMDItemExpirationDate differs. The two date columns "
+                 "are decoded by the mdplist library, which reads each as a count of seconds "
+                 "from 2001-01-01. LAVA stores them as UTC; no source for the time zone is "
+                 "cited here.",
         "paths": (
             '*/CoreSpotlight/SpotlightKnowledge/index.V2/keyphrases/NSFileProtectionComplete/skg_archive.V2.*',
             '*/CoreSpotlight/SpotlightKnowledge/index.V2/archives/NSFileProtectionComplete/skg_archive.V2.*',
-            #'*/CoreSpotlight/SpotlightKnowledge/index.V2/archives/NSFileProtectionComplete/skg_archive-*',
+            '*/CoreSpotlight/SpotlightKnowledge/index.V2/archives/NSFileProtectionComplete/skg_archive-*',
             '*/CoreSpotlight/SpotlightKnowledge/index.V2/archives/NSFileProtectionCompleteUntilFirstUserAuthentication/skg_archive-*'
         ),
         "output_types": "standard",
         "artifact_icon": "search",
         "sample_data": {
             "otto_ios17": "iOS 17.5.1 | 2219 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 1396 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 26 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 62 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 21 rows",
         }
     }
 }
