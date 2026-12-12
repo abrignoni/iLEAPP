@@ -91,8 +91,8 @@ class CalendarAllTests(unittest.TestCase):
         by_summary = {row[5]: row for row in rows}  # the events query has no ORDER BY
         self.assertEqual(sorted(by_summary), ['Meeting', 'Person A'])
         description = module.__artifacts_v2__['calendarEvents']['description']
-        self.assertIn('all items', description.lower())
-        self.assertIn('without calendar_scale', description)
+        self.assertIn('without a scale filter', description)
+        self.assertIn('without calendar_scale', description.lower())
         meeting = by_summary['Meeting']
         self.assertEqual(meeting[0], EPOCH_2001)
         self.assertEqual(meeting[6], 'Office')

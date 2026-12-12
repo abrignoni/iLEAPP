@@ -1,7 +1,7 @@
 __artifacts_v2__ = {
     "calendarEvents": {
         "name": "Calendar Events",
-        "description": "This report includes all items in a store without calendar_scale. "
+        "description": "Without calendar_scale, this report lists CalendarItem rows without a scale filter. "
                        "When the column is present, this report excludes items marked 'gregorian'.",
         "author": "@JohannPLW, @JohnHyla, @G33KF, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2023-11-11",
