@@ -1,27 +1,23 @@
 __artifacts_v2__ = {
     "coreFollowUps": {
         "name": "System Follow-Ups",
-        "description": "Follow-up items the system raised for the user in CoreFollowUp's items.db, with the "
-                       "notification records stored for them and their creation times",
-        "author": "@G33KF, Claude",
+        "description": "System follow-up items, their expiration dates and related notification records",
+        "author": "@G33KF, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-12-10",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "One row per item of the items table of Library/CoreFollowUp/items.db and notification joined "
-                 "to it by item_id; an item without a notification is one row with no Notification Created "
-                 "and no Relevant time. Notification Created and Relevant are the notification record's "
-                 "creationDate and relevance_date, Unix times in UTC; a creation time does not show that the "
-                 "notification was delivered, and the item itself stores no time. Source File is the items.db a "
-                 "row comes from. Client is the client_identifier of the "
-                 "component that raised the item (com.apple.authkit on the Apple Account items seen). Title "
-                 "and Body are the notification's when it has them, otherwise the item's; a store with no "
-                 "notifications table gives the items alone. A follow-up records "
-                 "that the system asked the user to act, not that the user did. Checked on a public iOS 17.3 "
-                 "full file system image; also seen on a private sample.",
+        "notes": "Each row records a CoreFollowUp item and a matching notification, if present. "
+                 "Client is the stored client_identifier. Title and Body use the notification text when "
+                 "available and fall back to the item's text. Notification Created and Relevant come from "
+                 "notifications.creationDate and relevance_date. Item Expiration comes from "
+                 "items.expiration_date. The dates are Unix seconds shown in UTC. Missing fields are blank. "
+                 "These records do not establish delivery or a response from the user.",
         "paths": ('*/mobile/Library/CoreFollowUp/items.db*',),
         "sample_data": {
-            "iphone11_ios17": "iOS 17.3 | items.db | 2 rows"
+            "ctf2020_ios12": "iOS 12.4 | items.db | 1 row",
+            "iphone11_ios17": "iOS 17.3 | items.db | 2 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | items.db | 1 row"
         },
         "output_types": "standard",
         "artifact_icon": "bell"
@@ -33,15 +29,13 @@ import os
 from datetime import datetime, timezone
 
 from scripts.ilapfuncs import (artifact_processor, does_table_exist_in_db, get_sqlite_db_records, logfunc,
-                               sqlite_databases)
+                               null_absent_columns, sqlite_databases)
 
 
 def _unix(value):
-    """UTC from a Unix time in seconds, or in milli-, micro- or nanoseconds; '' when there is none."""
+    """Read Unix seconds in UTC. Leave missing or invalid values blank."""
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
         return ''
-    while value > 1e11:  # ponytail: scale by digit range, a stored unit column would be exact
-        value /= 1000
     try:
         return datetime.fromtimestamp(value, tz=timezone.utc)
     except (OverflowError, OSError, ValueError):
@@ -50,28 +44,25 @@ def _unix(value):
 
 @artifact_processor
 def coreFollowUps(context):
-    data_headers = (('Notification Created', 'datetime'), ('Relevant', 'datetime'), 'Item ID', 'Client',
-                    'Group Identifier', 'Category', 'Target App', 'Title', 'Body', 'Source File')
+    data_headers = (('Notification Created', 'datetime'), ('Relevant', 'datetime'), ('Item Expiration', 'datetime'),
+                    'Item ID', 'Client', 'Group Identifier', 'Category', 'Target App', 'Title', 'Body')
     data_list, sources = [], []
     for found in sorted(sqlite_databases(context.get_files_found())):
         if os.path.basename(found) != 'items.db':
             continue
         if not does_table_exist_in_db(found, 'items'):
-            logfunc(f'items.db: no items table in {context.get_relative_path(found)}; not read')
+            logfunc(f'items.db: no items table in {context.get_relative_path(found)}. File skipped.')
             continue
-        sources.append(found)
-        if does_table_exist_in_db(found, 'notifications'):
-            query = '''
-                SELECT n.creationDate, n.relevance_date, i.uuid, i.client_identifier, i.group_identifier,
-                       i.category_identifier, i.target_bundle_identifier, COALESCE(n.title, i.title),
-                       COALESCE(n.body, i.body)
-                FROM items i LEFT JOIN notifications n ON n.item_id = i.id'''
-        else:
-            query = '''
-                SELECT NULL, NULL, i.uuid, i.client_identifier, i.group_identifier, i.category_identifier,
-                       i.target_bundle_identifier, i.title, i.body
-                FROM items i'''
-        relative = context.get_relative_path(found)
-        for row in get_sqlite_db_records(found, query):
-            data_list.append((_unix(row[0]), _unix(row[1]), *tuple(row)[2:], relative))
+        join = ('LEFT JOIN notifications n ON n.item_id = i.id'
+                if does_table_exist_in_db(found, 'notifications') else '')
+        query = f'''
+            SELECT n.creationDate, n.relevance_date, i.expiration_date, i.uuid, i.client_identifier,
+                   i.group_identifier, i.category_identifier, i.target_bundle_identifier,
+                   COALESCE(n.title, i.title), COALESCE(n.body, i.body)
+            FROM items i {join}'''
+        before = len(data_list)
+        for row in get_sqlite_db_records(found, null_absent_columns(found, query)):
+            data_list.append((_unix(row[0]), _unix(row[1]), _unix(row[2]), *tuple(row)[3:]))
+        if len(data_list) > before:
+            sources.append(found)
     return data_headers, data_list, '\n'.join(sources)
