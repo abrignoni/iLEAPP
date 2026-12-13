@@ -949,6 +949,7 @@ class FindMySearchpartydLocalTest(LocalCorpusTestCase):
         for func, record_type in ((findMySearchpartyd.findMyBeaconEstimatedLocations,
                                    'BeaconEstimatedLocation'),
                                   (findMySearchpartyd.findMyOwnedBeacons, 'OwnedBeacons'),
+                                  (findMySearchpartyd.findMyBeaconNames, 'BeaconNamingRecord'),
                                   (findMySearchpartyd.findMySharedBeacons, 'SharedBeacons'),
                                   (findMySearchpartyd.findMyUnwantedTrackerAlerts,
                                    'WildModeAssociationRecord'),

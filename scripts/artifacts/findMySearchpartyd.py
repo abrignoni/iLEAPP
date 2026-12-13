@@ -86,15 +86,16 @@ __artifacts_v2__ = {
                  "(iPhone, iPad, Mac, Watch and VMware forms) and an empty string on 8. What the field identifies "
                  "is not established. Pairing Date is pairingDate in UTC; what it marks is not established. Name is "
                  "the name in the BeaconNamingRecord whose associatedBeacon equals the identifier, empty on the 7 of "
-                 "45 rows with none. BeaconNamingRecord files for 10 beacons that match neither an OwnedBeacons nor a "
-                 "SharedBeacons identifier (2 on abe_ios16, 4 on iphone11_ios17, 4 on hickman_ios15) are not reported. Latest Estimated "
+                 "45 rows with none. Find My Beacon Names reports emoji and roleId and includes the naming records "
+                 "for 10 beacons that match neither an OwnedBeacons nor a SharedBeacons identifier "
+                 "(2 on abe_ios16, 4 on iphone11_ios17, 4 on hickman_ios15). Latest Estimated "
                  "Location Timestamp is the latest Timestamp among the beacon's BeaconEstimatedLocation records and "
                  "Estimated Location Records is their count; 25 of 45 rows had none. Leash Records counts the "
                  "LeashRecords whose associatedBeacons list the identifier (1 on 26 rows, 0 on 19); what a leash "
                  "record represents is not established. batteryLevel (as stored) held 0 on 39 rows and 1 on 6, "
                  "productId (as stored) -1 on 37 and vendorId (as stored) -1 on 37; their meanings are not "
                  "established. Not reported: isZeus (False on all 45 records), cloudKitMetadata, groupIdentifier "
-                 "(present on 4 records), the naming record's emoji (on 8 of 45) and roleId, and the key material "
+                 "(present on 4 records), and the key material "
                  "(privateKey, publicKey and sharedSecret on all 45, secureLocationsSharedSecret on 32, "
                  "secondarySharedSecret on 8).",
         "paths": (
@@ -117,6 +118,31 @@ __artifacts_v2__ = {
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 2 rows",
         },
+    },
+    "findMyBeaconNames": {
+        "name": "Find My Beacon Names",
+        "description": "Beacon names, emoji and role IDs recorded by searchpartyd",
+        "author": "@G33KF, Claude, @AlexisBrignoni, Codex",
+        "creation_date": "2026-11-27",
+        "last_update_date": "2026-12-12",
+        "requirements": "none",
+        "category": "Locations & Maps",
+        "notes": "One row per BeaconNamingRecord file the searchpartyd reader opened. The source list includes "
+                 "only those files. The reader logs files it could not open. Without a keychain (--keychain) the "
+                 "report can be empty even when naming records exist. Find My Owned Beacons shows names linked to "
+                 "owned beacons. This report also includes names with no matching beacon. Beacon Record shows "
+                 "whether associatedBeacon matched an OwnedBeacons or SharedBeacons identifier in the same store. "
+                 "It stays blank if neither matched. The meaning of roleId is unknown. A name alone does not "
+                 "establish location. Of the fields in the 12 naming records checked on iOS 17.3, only "
+                 "cloudKitMetadata is omitted.",
+        "paths": ('*/mobile/Library/com.apple.icloud.searchpartyd/BeaconNamingRecord/*.record',
+                  '*/mobile/Library/com.apple.icloud.searchpartyd/OwnedBeacons/*.record',
+                  '*/mobile/Library/com.apple.icloud.searchpartyd/SharedBeacons/*.record'),
+        "sample_data": {
+            "iphone11_ios17": "iOS 17.3 | searchpartyd BeaconNamingRecord | 12 rows"
+        },
+        "output_types": ["html", "tsv", "lava"],
+        "artifact_icon": "tag"
     },
     "findMySharedBeacons": {
         "name": "Find My Shared Beacons",
@@ -821,6 +847,39 @@ def findMyOwnedBeacons(context):
                               _value(record.get('batteryLevel')), _value(record.get('productId')),
                               _value(record.get('vendorId')), count, leashes.get(identifier.upper(), 0),
                               identifier, stable))
+    return data_headers, data_list, '\n'.join(sources)
+
+
+@artifact_processor
+def findMyBeaconNames(context):
+    data_headers = ('Name', 'Emoji', 'Role ID (as stored)', 'Associated Beacon', 'Beacon Record', 'Identifier')
+    stores = {}
+    naming_roots = set()
+    for file_found in map(str, context.get_files_found()):
+        if not file_found.endswith('.record'):
+            continue
+        root = _store_root(file_found)
+        if root is None:
+            continue
+        kind = _record_type(file_found, root)
+        if kind == 'BeaconNamingRecord':
+            naming_roots.add(root)
+        elif kind not in ('OwnedBeacons', 'SharedBeacons'):
+            continue
+        stores.setdefault(root, []).append(file_found)
+    if not naming_roots:
+        return data_headers, [], ''
+
+    data_list, sources = [], []
+    files = [path for root, paths in stores.items() if root in naming_roots for path in paths]
+    for records in _read_store(files).values():
+        owned = _identifiers(records, 'OwnedBeacons')
+        shared = _identifiers(records, 'SharedBeacons')
+        for file_found, record in records.get('BeaconNamingRecord', []):
+            sources.append(file_found)
+            beacon = _text(record.get('associatedBeacon'))
+            data_list.append((_text(record.get('name')), _text(record.get('emoji')), _value(record.get('roleId')),
+                              beacon, _beacon_kind(beacon, owned, shared), _text(record.get('identifier'))))
     return data_headers, data_list, '\n'.join(sources)
 
 
