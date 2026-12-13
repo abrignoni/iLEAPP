@@ -1,9 +1,8 @@
-"""The keychain artifacts read a keychain the examiner supplies with --keychain, before the extraction's own.
+"""The keychain artifacts read a keychain the examiner supplies with --keychain in place of the extraction's own.
 
 The keychains are synthetic plists written to a temporary folder. The keychain path the run
-was given (Context.get_keychain_path) is patched to return the synthetic file. Neither the
-supplied keychain nor a zip's <UDID>_keychain.plist sidecar has to exist: each case is run
-with and without it.
+was given (Context.get_keychain_path) is patched to return the synthetic file. The Wi-Fi
+artifact is run with and without a supplied keychain and a zip's <UDID>_keychain.plist sidecar.
 """
 import os
 import plistlib
@@ -22,8 +21,9 @@ class SuppliedKeychainTest(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.root)
-        module._keychain_cache.clear()  # pylint: disable=protected-access
-        self.addCleanup(module._keychain_cache.clear)  # pylint: disable=protected-access
+        for cache in (module._keychain_cache, module._supplied_keychain_cache):  # pylint: disable=protected-access
+            cache.clear()
+            self.addCleanup(cache.clear)
         self.logged = []
 
     def write(self, name, content):
@@ -80,11 +80,47 @@ class SuppliedKeychainTest(unittest.TestCase):
             self.run_artifact(module.keychain_wifi, path)
         parser.assert_called_once_with(path, None)
 
-    def test_a_supplied_itunes_backup_keychain_is_refused_with_a_log_line(self):
-        path = self.write('keychain-backup.plist', {'genp': [{'agrp': b'apple', 'svce': b'AirPort'}]})
-        _, rows, source = self.run_artifact(module.keychain_wifi, path)
-        self.assertEqual((rows, source), ([], ''))
-        self.assertTrue(any('keychain-backup.plist' in line and 'not read' in line for line in self.logged))
+    def sidecar_context(self):
+        """A zip input whose own keychain, the sidecar, holds one Wi-Fi record."""
+        udid = '0123456789abcdef0123456789abcdef01234567'
+        self.write(f'{udid}_keychain.plist', {'genp': [{'agrp': b'apple', 'svce': b'AirPort',
+                                                        'acct': b'SidecarNet', 'v_Data': b'pw2'}]})
+        return self.zip_context(f'{udid}_files_full.zip')
+
+    def test_a_supplied_file_that_is_not_a_readable_dump_leaves_the_extraction_keychain(self):
+        itunes = {'keybag-uuid': 'x', 'genp': [{'v_Data': b'cipher', 'v_PersistentRef': b'genp'}], 'inet': []}
+        for name, content in (('settings.plist', {'SomeSetting': True}),
+                              ('settings_with_keys.plist', {'keys': ['one', 'two']}),
+                              ('a_list.plist', ['one']),
+                              ('no_class_keys.plist', {'keychainEntries': []}),
+                              ('keychain-backup.plist', itunes),
+                              ('renamed_backup.plist', itunes)):
+            with self.subTest(name=name):
+                self.logged.clear()
+                supplied = self.write(name, content)
+                context = self.sidecar_context()
+                for _ in range(2):
+                    _, rows, _ = self.run_artifact(module.keychain_wifi, supplied, context)
+                    self.assertEqual([row[2] for row in rows], ['SidecarNet'])
+                _, rows, _ = self.run_artifact(module.keychain_generic, supplied, context)
+                self.assertEqual([row[4] for row in rows], ['SidecarNet'])
+                self.assertEqual(len([line for line in self.logged if name in line and 'not used' in line]), 1)
+
+    def test_a_supplied_dump_without_records_is_used_and_logged(self):
+        for name, content in (('empty.plist', {'genp': [], 'inet': [], 'keys': []}),
+                              ('empty_v2.plist', {'keychainEntries': [],
+                                                  'classKeyIdxToUnwrappedMetadataClassKey': {}})):
+            with self.subTest(name=name):
+                supplied = self.write(name, content)
+                _, rows, source = self.run_artifact(module.keychain_wifi, supplied, self.sidecar_context())
+                self.assertEqual((rows, source), ([], name))
+                self.assertTrue(any(name in line and 'gave no records' in line for line in self.logged))
+
+    def test_the_metadata_table_reads_the_supplied_keychain(self):
+        _, rows, source = self.run_artifact(module.keychain_generic, self.decrypted_dump(), self.sidecar_context())
+        self.assertEqual([(row[2], row[4]) for row in rows],
+                         [('genp', 'TestNet'), ('genp', 'one'), ('inet', 'someone')])
+        self.assertEqual(source, 'decrypted_keychain.plist')
 
     def test_no_keychain_gives_no_rows(self):
         _, rows, source = self.run_artifact(module.keychain_wifi, None)
@@ -94,18 +130,15 @@ class SuppliedKeychainTest(unittest.TestCase):
         missing = os.path.join(self.root, 'no_such_keychain.plist')
         _, rows, _ = self.run_artifact(module.keychain_wifi, missing)
         self.assertEqual(rows, [])
-        self.assertTrue(any('no_such_keychain.plist' in line and 'not read' in line for line in self.logged))
+        self.assertTrue(any('no_such_keychain.plist' in line and 'not used' in line for line in self.logged))
 
     def test_the_supplied_keychain_is_read_before_the_sidecar_of_a_zip(self):
-        udid = '0123456789abcdef0123456789abcdef01234567'
-        self.write(f'{udid}_keychain.plist', {'genp': [{'agrp': b'apple', 'svce': b'AirPort',
-                                                        'acct': b'SidecarNet', 'v_Data': b'pw2'}]})
-        context = self.zip_context(f'{udid}_files_full.zip')
+        context = self.sidecar_context()
         _, rows, _ = self.run_artifact(module.keychain_wifi, self.decrypted_dump(), context)
         self.assertEqual([row[2] for row in rows], ['TestNet'])
         _, rows, source = self.run_artifact(module.keychain_wifi, None, context)
         self.assertEqual([row[2] for row in rows], ['SidecarNet'])
-        self.assertEqual(os.path.basename(source), f'{udid}_keychain.plist')
+        self.assertTrue(source.endswith('_keychain.plist'))
 
     def test_a_zip_without_a_sidecar_reads_the_supplied_keychain(self):
         context = self.zip_context('0123456789abcdef0123456789abcdef01234567_files_full.zip')
