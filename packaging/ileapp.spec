@@ -60,10 +60,12 @@ pyz = PYZ(a.pure)
 
 exe_kwargs = dict(
     name=driver.EXE,
-    # A console program, so the command line prints and returns its exit code. On Windows
-    # the console is hidden at once when the program did not inherit one, as when the
-    # window is started from Explorer or the Start menu; started from a terminal it keeps
-    # that terminal. The GUI build used hide-early the same way before the two merged.
+    # A console program, so the command line prints and returns its exit code. Started from
+    # a terminal it keeps that terminal. Started without one, as from Explorer or the Start
+    # menu, Windows 11 24H2 and later give it no console at all, because of the manifest
+    # below. Older versions ignore that and open one, which hide-early hides. hide-early
+    # alone is not enough: it can at most minimize a Windows Terminal window, the default on
+    # current Windows 11 (PyInstaller's feature notes, and pyinstaller/pyinstaller#8022).
     console=True,
     hide_console="hide-early" if sys.platform == "win32" else None,
     strip=False,
@@ -71,10 +73,11 @@ exe_kwargs = dict(
 )
 
 if sys.platform == "win32":
-    from PyInstaller.utils.win32 import versioninfo as vi
+    from PyInstaller.utils.win32 import versioninfo as vi, winmanifest
 
     fields = driver.windows_version_fields(VERSION)
     exe_kwargs["icon"] = str(driver.ICO)
+    exe_kwargs["manifest"] = driver.windows_manifest(winmanifest.create_application_manifest())
     exe_kwargs["version"] = vi.VSVersionInfo(
         ffi=vi.FixedFileInfo(filevers=fields["numbers"], prodvers=fields["numbers"],
                              mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0,

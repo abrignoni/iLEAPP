@@ -44,7 +44,23 @@ def wants_window(args, platform=sys.platform, environ=None):
     return not args and can_open_a_window(platform, environ)
 
 
+def give_output_somewhere_to_go():
+    """Point stdout and stderr at the null device when Windows gave the program none.
+
+    Opened from Explorer, the build has no console (windows_manifest() in
+    packaging/build.py), and Python then sets both to None. scripts/ilapfuncs.py takes
+    sys.stdout.write as it is imported, so the window would not open. stdin stays None:
+    the null device calls itself a terminal on Windows, and the code that asks for a
+    password in the terminal already checks for None.
+    """
+    for name in ('stdout', 'stderr'):
+        if getattr(sys, name) is None:
+            setattr(sys, name, open(os.devnull, 'w', encoding='utf-8',  # pylint: disable=consider-using-with
+                                    errors='backslashreplace'))
+
+
 def main():
+    give_output_somewhere_to_go()
     sys.argv[1:] = user_arguments(sys.argv[1:])
     if wants_window(sys.argv[1:]):
         # ileappGUI builds and runs its window when it is imported.

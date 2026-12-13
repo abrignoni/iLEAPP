@@ -23,12 +23,18 @@ start it, it opens the window. Given arguments it is the command line, exactly a
 so tools that run `ileapp -t fs -i ... -o ...` see no change. Where no window can open
 (Linux with no display, as over SSH) it prints the command line's help.
 
-It is a console program. On Windows `hide_console="hide-early"`, which the old GUI build
-used, hides the console when nobody started it from one: from the desktop there is no
-terminal, from a terminal it prints and returns its exit code. On macOS it is the bundle's
-own executable, `iLEAPP.app/Contents/MacOS/ileapp`. `console=True` makes PyInstaller mark
-the bundle `LSBackgroundOnly`, which leaves the window without a Dock icon or menu bar, so
-the spec sets it back to false.
+It is a console program. On Windows its manifest asks for no console of its own
+(`consoleAllocationPolicy` `detached`, added by `windows_manifest()` in `build.py`), so a
+double-click opens only the window; started from a terminal it uses that terminal. Windows
+reads that from 11 24H2 (build 26100) on. Older versions open a console, which
+`hide_console="hide-early"` hides, except that a Windows Terminal window is at most
+minimized. With no console Python sets `sys.stdout` and `sys.stderr` to `None`, so
+`entrypoint.py` points them at the null device before anything else is imported. A program
+it starts would get a console window of its own, so one that a run starts needs
+`CREATE_NO_WINDOW`, as the unified log parser has in `scripts/unifiedlogs.py`. On macOS it
+is the bundle's own executable, `iLEAPP.app/Contents/MacOS/ileapp`. `console=True` makes
+PyInstaller mark the bundle `LSBackgroundOnly`, which leaves the window without a Dock icon
+or menu bar, so the spec sets it back to false.
 
 The bundle identifier is `org.leapps.iLEAPP`. It replaced `4n6.brigs.iLEAPP`, the earlier
 GUI bundle's, so macOS treats the two as different apps: permissions granted to the old
