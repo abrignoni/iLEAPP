@@ -27,6 +27,7 @@ import functools
 import hashlib
 import importlib.metadata
 import importlib.util
+import io
 import os
 import pathlib
 import re
@@ -36,6 +37,7 @@ import tempfile
 import types
 import unittest
 from unittest import mock
+from xml.etree import ElementTree
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
@@ -82,6 +84,18 @@ class _Struct:
         self.args, self.kwargs = args, kwargs
 
 
+# The part of PyInstaller 6.22.3's default manifest (utils/win32/winmanifest.py) the build
+# adds to.
+PYINSTALLER_MANIFEST = b"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <longPathAware xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">true</longPathAware>
+    </windowsSettings>
+  </application>
+</assembly>"""
+
+
 def _pyinstaller_stubs():
     """The PyInstaller modules the spec imports. collect_submodules returns a sentinel, so
     what is checked is that the spec asks for a package's submodules, the part a
@@ -92,14 +106,17 @@ def _pyinstaller_stubs():
     for name in ('VSVersionInfo', 'FixedFileInfo', 'StringFileInfo', 'StringTable',
                  'StringStruct', 'VarFileInfo', 'VarStruct'):
         setattr(versioninfo, name, type(name, (_Struct,), {}))
+    winmanifest = types.ModuleType('PyInstaller.utils.win32.winmanifest')
+    winmanifest.create_application_manifest = lambda: PYINSTALLER_MANIFEST
     win32 = types.ModuleType('PyInstaller.utils.win32')
-    win32.versioninfo = versioninfo
+    win32.versioninfo, win32.winmanifest = versioninfo, winmanifest
     utils = types.ModuleType('PyInstaller.utils')
     utils.hooks, utils.win32 = hooks, win32
     root = types.ModuleType('PyInstaller')
     root.utils = utils
     return {'PyInstaller': root, 'PyInstaller.utils': utils, 'PyInstaller.utils.hooks': hooks,
-            'PyInstaller.utils.win32': win32, 'PyInstaller.utils.win32.versioninfo': versioninfo}
+            'PyInstaller.utils.win32': win32, 'PyInstaller.utils.win32.versioninfo': versioninfo,
+            'PyInstaller.utils.win32.winmanifest': winmanifest}
 
 
 def _pyinstaller_dist(folder):
@@ -219,12 +236,32 @@ class TestSpec(unittest.TestCase):
         strings = {struct.args[0]: struct.args[1] for struct in table.args[1]}
         self.assertEqual(strings, fields['strings'])
 
+    def test_windows_opens_no_terminal_beside_the_window(self):
+        """hide-early cannot hide a Windows Terminal window, so the manifest asks Windows
+        not to open one, and keeps what PyInstaller's own manifest declares."""
+        for onefile in (False, True):
+            with self.subTest(onefile=onefile):
+                manifest = _run_spec('win32', onefile)[0]['EXE'].kwargs['manifest']
+                settings = ElementTree.fromstring(manifest).find(
+                    '{urn:schemas-microsoft-com:asm.v3}application/'
+                    '{urn:schemas-microsoft-com:asm.v3}windowsSettings')
+                found = {child.tag: child.text for child in settings}
+                smi = 'http://schemas.microsoft.com/SMI/'
+                self.assertEqual(found, {
+                    f'{{{smi}2016/WindowsSettings}}longPathAware': 'true',
+                    f'{{{smi}2024/WindowsSettings}}consoleAllocationPolicy': 'detached'})
+
+    def test_a_manifest_the_policy_cannot_be_added_to_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            self.driver.windows_manifest(b'<assembly/>')
+
     def test_the_console_is_hidden_only_on_windows(self):
         for platform in ('linux', 'darwin'):
             with self.subTest(platform=platform):
                 exe = _run_spec(platform, onefile=False)[0]['EXE'].kwargs
                 self.assertIsNone(exe['hide_console'])
                 self.assertNotIn('version', exe)
+                self.assertNotIn('manifest', exe)
 
 
 # -- the driver --------------------------------------------------------------------------
@@ -452,6 +489,18 @@ class TestEntryPoint(unittest.TestCase):
 
     def test_selfcheck_goes_to_the_window_code(self):
         self.assertTrue(self.entry.wants_window(['--selfcheck'], 'linux', environ={'DISPLAY': ':0'}))
+
+    def test_output_without_a_console_is_discarded(self):
+        """Opened from Explorer the Windows build has no console, and stdout is None."""
+        kept = io.StringIO()
+        with mock.patch.object(sys, 'stdout', None), mock.patch.object(sys, 'stderr', kept), \
+                mock.patch.object(sys, 'stdin', None):
+            self.entry.give_output_somewhere_to_go()
+            with sys.stdout as stream:
+                stream.write('caf\u00e9 \u2713 \udcff')
+                self.assertEqual(stream.name, os.devnull)
+            self.assertIs(sys.stderr, kept)
+            self.assertIsNone(sys.stdin)
 
     def test_the_finder_serial_number_is_not_an_argument(self):
         self.assertEqual(self.entry.user_arguments(['-psn_0_12345']), [])

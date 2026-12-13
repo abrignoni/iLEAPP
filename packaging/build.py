@@ -193,6 +193,27 @@ def windows_version_fields(version: str) -> dict:
     }
 
 
+CONSOLE_POLICY = ('<consoleAllocationPolicy xmlns="http://schemas.microsoft.com/SMI/2024/WindowsSettings">'
+                  'detached</consoleAllocationPolicy>')
+
+
+def windows_manifest(base: bytes) -> str:
+    """PyInstaller's own application manifest with the console allocation policy added.
+
+    Windows gives a console program a console of its own when it did not inherit one. With
+    this policy, read by Windows 11 24H2 (build 26100) and later, it does not, so opening
+    the window from Explorer leaves no terminal behind. Started from a terminal the program
+    still uses that terminal, and the shell still waits for its exit code.
+    https://learn.microsoft.com/en-us/windows/console/console-allocation-policy
+    """
+    text = base.decode("utf-8")
+    end = "</windowsSettings>"
+    if text.count(end) != 1:
+        sys.exit("PyInstaller's application manifest no longer has exactly one windowsSettings "
+                 "element; windows_manifest() in packaging/build.py has to be adapted.")
+    return text.replace(end, CONSOLE_POLICY + end)
+
+
 def exe_name(stem: str, windows: bool | None = None) -> str:
     windows = sys.platform == "win32" if windows is None else windows
     return f"{stem}.exe" if windows else stem

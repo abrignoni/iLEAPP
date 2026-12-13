@@ -62,6 +62,10 @@ MAX_REPORTED_ERRORS = 20
 # One parser error class dumps a whole decoded struct on a single line.
 MAX_DIAGNOSTIC_LINE_LENGTH = 300
 
+# On Windows the parser is a console program. Started by a build that has no console, as
+# one opened from Explorer, it would open a terminal window of its own without this.
+NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+
 
 def _bundled_binary_dirs():
     """Directories to search for a binary shipped with iLEAPP, frozen or from source.
@@ -109,7 +113,8 @@ def iterator_version(binary):
     """
     try:
         result = subprocess.run([binary, '--version'], capture_output=True, text=True,
-                                encoding='utf-8', errors='replace', timeout=30, check=False)
+                                encoding='utf-8', errors='replace', timeout=30, check=False,
+                                creationflags=NO_WINDOW)
     except (OSError, subprocess.SubprocessError):
         return ''
     return (result.stdout or '').strip().splitlines()[0].strip() if (result.stdout or '').strip() else ''
@@ -475,7 +480,8 @@ def stream_records(binary, archive_dir):
                 text=True,
                 encoding='utf-8',
                 errors='replace',
-                bufsize=1) as process:
+                bufsize=1,
+                creationflags=NO_WINDOW) as process:
 
             malformed = 0
             for line in process.stdout:
