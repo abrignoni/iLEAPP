@@ -1,0 +1,132 @@
+"""photosChangeHistory reads Core Data persistent history from synthetic Photos.sqlite stores."""
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+import sqlite3
+import tempfile
+import unittest
+
+from scripts.artifacts import photosChangeHistory as parser
+
+MAIN = 'private/var/mobile/Media/PhotoData/Photos.sqlite'
+SYNDICATION = ('private/var/mobile/Library/Photos/Libraries/Syndication.photoslibrary/'
+               'database/Photos.sqlite')
+
+SCHEMA = (
+    'CREATE TABLE ATRANSACTION (Z_PK INTEGER PRIMARY KEY, ZBUNDLEIDTS INTEGER, '
+    'ZCONTEXTNAMETS INTEGER, ZPROCESSIDTS INTEGER, ZTIMESTAMP FLOAT)',
+    'CREATE TABLE ACHANGE (Z_PK INTEGER PRIMARY KEY, ZCHANGETYPE INTEGER, ZENTITY INTEGER, '
+    'ZENTITYPK INTEGER, ZTRANSACTIONID INTEGER)',
+    'CREATE TABLE ATRANSACTIONSTRING (Z_PK INTEGER PRIMARY KEY, ZNAME VARCHAR)',
+    'CREATE TABLE Z_PRIMARYKEY (Z_ENT INTEGER PRIMARY KEY, Z_NAME VARCHAR)',
+)
+
+STRINGS = [(1, 'com.example.daemon'), (2, 'daemon'),
+           (3, 'PhotoKit changes: com.example.client (Client) (fs=1/file=2)'),
+           (4, 'background worker (fs=1/file=2)')]
+ENTITIES = [(3, 'Asset'), (7, 'Album')]
+
+
+class TestPhotosChangeHistory(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        # An examiner's folder that looks like evidence must not decide the Library column.
+        self.root = Path(directory.name) / 'Syndication.photoslibrary' / 'data'
+
+    def store(self, evidence_path, transactions=(), changes=()):
+        path = self.root / evidence_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        db = sqlite3.connect(path)
+        for statement in SCHEMA:
+            db.execute(statement)
+        db.executemany('INSERT INTO ATRANSACTIONSTRING VALUES (?, ?)', STRINGS)
+        db.executemany('INSERT INTO Z_PRIMARYKEY VALUES (?, ?)', ENTITIES)
+        db.executemany('INSERT INTO ATRANSACTION (Z_PK, ZTIMESTAMP, ZCONTEXTNAMETS, ZBUNDLEIDTS, '
+                       'ZPROCESSIDTS) VALUES (?, ?, ?, ?, ?)', transactions)
+        db.executemany('INSERT INTO ACHANGE (ZTRANSACTIONID, ZCHANGETYPE, ZENTITY, ZENTITYPK) '
+                       'VALUES (?, ?, ?, ?)', changes)
+        db.commit()
+        db.close()
+        return str(path)
+
+    def run_parser(self, *files):
+        context = SimpleNamespace(
+            get_files_found=lambda: list(files),
+            get_relative_path=lambda path: str(Path(path).relative_to(self.root)))
+        headers, rows, source = parser.photosChangeHistory.__wrapped__(context)
+        names = [header[0] if isinstance(header, tuple) else header for header in headers]
+        for row in rows:
+            self.assertEqual(len(row), len(names))
+        return [dict(zip(names, row)) for row in rows], source
+
+    def test_counts_strings_and_entities(self):
+        path = self.store(MAIN, [(1, 600000000.0, 3, 1, 2)], [
+            (1, 0, 3, 10), (1, 0, 3, 11), (1, 1, 7, 1), (1, 1, 7, 2), (1, 1, 3, 10), (1, 2, 3, 12)])
+        rows, source = self.run_parser(path)
+        self.assertEqual(rows, [{
+            'Timestamp': datetime(2020, 1, 6, 10, 40, tzinfo=timezone.utc),
+            'Library': 'Main',
+            'Transaction Row': 1,
+            'Client in Context Name': 'com.example.client',
+            'Context Name (as stored)': STRINGS[2][1],
+            'Bundle ID': 'com.example.daemon',
+            'Process (as stored)': 'daemon',
+            'Inserts': 2, 'Updates': 3, 'Deletes': 1,
+            'Entities': 'Album, Asset',
+        }])
+        self.assertEqual(source, path)
+
+    def test_transaction_without_changes_or_strings(self):
+        rows, _ = self.run_parser(self.store(MAIN, [(1, 1.0, None, None, 99)]))
+        self.assertEqual(len(rows), 1)
+        for name in ('Client in Context Name', 'Context Name (as stored)', 'Bundle ID',
+                     'Process (as stored)', 'Entities'):
+            self.assertEqual(rows[0][name], '', name)
+        for name in ('Inserts', 'Updates', 'Deletes'):
+            self.assertEqual(rows[0][name], 0, name)
+
+    def test_missing_time_stays_blank(self):
+        rows, _ = self.run_parser(self.store(MAIN, [(1, None, 4, 1, 2)]))
+        self.assertEqual(rows[0]['Timestamp'], '')
+
+    def test_client_only_from_photokit_context(self):
+        rows, _ = self.run_parser(self.store(MAIN, [(1, 1.0, 3, 1, 2), (2, 2.0, 4, 1, 2)]))
+        self.assertEqual([row['Client in Context Name'] for row in rows], ['com.example.client', ''])
+
+    def test_unknown_entity_and_change_type(self):
+        rows, _ = self.run_parser(self.store(MAIN, [(1, 1.0, 4, 1, 2)], [(1, 0, 55, 1), (1, 9, 3, 1)]))
+        self.assertEqual(rows[0]['Entities'], 'Asset, entity 55')
+        self.assertEqual((rows[0]['Inserts'], rows[0]['Updates'], rows[0]['Deletes']), (1, 0, 0))
+
+    def test_both_libraries_in_time_order(self):
+        main = self.store(MAIN, [(1, 30.0, 4, 1, 2), (2, 10.0, 4, 1, 2)])
+        syndication = self.store(SYNDICATION, [(1, 20.0, 4, 1, 2)])
+        rows, source = self.run_parser(syndication, syndication + '-wal', main, main + '-shm')
+        self.assertEqual([(row['Library'], row['Transaction Row']) for row in rows],
+                         [('Main', 2), ('Syndication', 1), ('Main', 1)])
+        self.assertEqual(source.split('\n'), [main, syndication])
+
+    def test_store_without_rows_or_history_tables(self):
+        self.assertEqual(self.run_parser(self.store(MAIN))[0], [])
+        path = self.root / SYNDICATION
+        path.parent.mkdir(parents=True)
+        db = sqlite3.connect(path)
+        db.execute('CREATE TABLE ZASSET (Z_PK INTEGER)')
+        db.close()
+        self.assertEqual(self.run_parser(str(path))[0], [])
+        self.assertEqual(self.run_parser(), ([], ''))
+
+    def test_absent_column_reads_as_blank(self):
+        path = self.store(MAIN, [(1, 1.0, 3, 1, 2)])
+        db = sqlite3.connect(path)
+        db.execute('ALTER TABLE ATRANSACTION DROP COLUMN ZCONTEXTNAMETS')
+        db.commit()
+        db.close()
+        rows, _ = self.run_parser(path)
+        self.assertEqual((rows[0]['Context Name (as stored)'], rows[0]['Bundle ID']),
+                         ('', 'com.example.daemon'))
+
+
+if __name__ == '__main__':
+    unittest.main()
