@@ -7,7 +7,7 @@ console and no output of its own, as Explorer has none:
 
 It waits for the program's window, gives a terminal window time to turn up beside it,
 closes the program it started, and writes what it saw to REPORT.json. It decides nothing:
-problems() does, and build.py prints it.
+problems() does, and build.py prints it. Whatever it started ends when it does.
 """
 
 import ctypes
@@ -59,6 +59,17 @@ def problems(report: dict) -> list[str]:
     return found
 
 
+class JobLimits(ctypes.Structure):
+    """Windows' JOBOBJECT_EXTENDED_LIMIT_INFORMATION. Only the flags are used."""
+    _fields_ = [("process_time", ctypes.c_int64), ("job_time", ctypes.c_int64),
+                ("flags", ctypes.c_uint32), ("min_working_set", ctypes.c_size_t),
+                ("max_working_set", ctypes.c_size_t), ("active_processes", ctypes.c_uint32),
+                ("affinity", ctypes.c_size_t), ("priority", ctypes.c_uint32),
+                ("scheduling", ctypes.c_uint32), ("io_counters", ctypes.c_uint64 * 6),
+                ("process_memory", ctypes.c_size_t), ("job_memory", ctypes.c_size_t),
+                ("peak_process_memory", ctypes.c_size_t), ("peak_job_memory", ctypes.c_size_t)]
+
+
 class Desktop:
     """The few Windows calls the check needs."""
 
@@ -71,7 +82,8 @@ class Desktop:
         kernel32.CreateJobObjectW.restype = handle
         kernel32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
         kernel32.AssignProcessToJobObject.argtypes = [handle, handle]
-        kernel32.TerminateJobObject.argtypes = [handle, wintypes.UINT]
+        kernel32.SetInformationJobObject.argtypes = [handle, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+        kernel32.GetCurrentProcess.restype = handle
         kernel32.IsProcessInJob.argtypes = [handle, handle, ctypes.POINTER(wintypes.BOOL)]
         kernel32.OpenProcess.restype = handle
         kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
@@ -85,11 +97,19 @@ class Desktop:
         self.user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
         self.user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
         self.user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
-        # The program, and the copy of itself a single-file build starts, are put in a job,
-        # so its windows are told from others and only it is ever ended.
+        # This process joins a job before it starts anything. The program, and the copy of
+        # itself a single-file build starts, are then in it from their first moment, so their
+        # windows are told from others. The job's only handle is this process's, so when it
+        # ends, however it ends, Windows ends them too.
         self.job = kernel32.CreateJobObjectW(None, None)
-        if not self.job:
+        limits = JobLimits(flags=0x2000)  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        if not (self.job
+                and kernel32.SetInformationJobObject(self.job, 9, ctypes.byref(limits), ctypes.sizeof(limits))
+                and kernel32.AssignProcessToJobObject(self.job, kernel32.GetCurrentProcess())):
             raise ctypes.WinError(ctypes.get_last_error())
+
+    def build(self) -> int:
+        return sys.getwindowsversion().build  # pylint: disable=no-member
 
     def forget_output(self) -> bool:
         """Drop any output handles this process was given, so it has none to pass on.
@@ -102,12 +122,7 @@ class Desktop:
         # A new console is what Explorer asks for. stdin, stdout and stderr are left out on
         # purpose: naming any of them, the null device included, gives the program output
         # handles that a double-click does not.
-        process = subprocess.Popen([exe], creationflags=subprocess.CREATE_NEW_CONSOLE)  # pylint: disable=consider-using-with
-        if not self.kernel32.AssignProcessToJobObject(self.job, int(process._handle)):  # pylint: disable=protected-access,no-member
-            error = ctypes.WinError(ctypes.get_last_error())
-            process.kill()
-            raise error
-        return process
+        return subprocess.Popen([exe], creationflags=subprocess.CREATE_NEW_CONSOLE)
 
     def is_ours(self, pid: int) -> bool:
         process = self.kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
@@ -151,50 +166,49 @@ class Desktop:
     def ask_to_close(self, window: int) -> None:
         self.user32.PostMessageW(window, 0x0010, 0, 0)  # WM_CLOSE
 
-    def end(self) -> None:
-        self.kernel32.TerminateJobObject(self.job, 1)
-
 
 def watch(desktop: Desktop, exe: str, title: str) -> dict:
     """Start the program, watch what opens, and close it."""
-    report = {"windows_build": sys.getwindowsversion().build, "opened_after": None,  # pylint: disable=no-member
+    report = {"windows_build": desktop.build(), "opened_after": None,
               "still_open": False, "has_console": False, "exit_code": None, "windows": []}
     report["parent_console"] = desktop.forget_output()
     before, seen, mine = desktop.windows(), {}, None
     process = desktop.start(exe)
     started = time.monotonic()
     deadline = started + WINDOW_LIMIT
-    try:
-        while time.monotonic() < deadline:
-            now = desktop.windows()
-            for window, facts in now.items():
-                if window not in before:
-                    known = seen.get(window, {}).get("ours", False)
-                    seen[window] = {**facts, "ours": known or desktop.is_for(exe, facts)}
-            if mine is None:
-                mine = next((window for window, facts in seen.items()
-                             if facts["class"] == "TkTopLevel" and facts["title"] == title
-                             and facts["ours"]), None)
-                if mine is not None:
-                    report["opened_after"] = round(time.monotonic() - started, 1)
-                    deadline = time.monotonic() + SETTLE
-                elif process.poll() is not None:
-                    # Look a little longer: a terminal can outlive what it was opened for.
-                    deadline = min(deadline, time.monotonic() + 1)
-            time.sleep(0.2)
-        report["exit_code"] = process.poll()
-        report["windows"] = list(seen.values())
-        if mine is not None:
-            report["still_open"] = mine in desktop.windows()
-            report["has_console"] = any(desktop.has_console(pid)
-                                        for pid in {process.pid, seen[mine]["pid"]})
-            desktop.ask_to_close(mine)
+    while time.monotonic() < deadline:
+        now = desktop.windows()
+        for window, facts in now.items():
+            if window not in before:
+                known = seen.get(window, {}).get("ours", False)
+                seen[window] = {**facts, "ours": known or desktop.is_for(exe, facts)}
+        if mine is not None and mine not in now:
+            # Not the finished window: the program shows its window, transparent, to measure
+            # the screen, and hides it again while it loads (window_area.measure()).
+            mine, report["opened_after"] = None, None
+            deadline = started + WINDOW_LIMIT
+        if mine is None:
+            mine = next((window for window in now if window in seen and seen[window]["ours"]
+                         and now[window]["class"] == "TkTopLevel" and now[window]["title"] == title), None)
+            if mine is not None:
+                report["opened_after"] = round(time.monotonic() - started, 1)
+                deadline = time.monotonic() + SETTLE
+            elif process.poll() is not None:
+                # Look a little longer: a terminal can outlive what it was opened for.
+                deadline = min(deadline, time.monotonic() + 1)
+        time.sleep(0.2)
+    report["exit_code"] = process.poll()
+    report["windows"] = list(seen.values())
+    if mine is not None:
+        report["still_open"] = mine in desktop.windows()
+        report["has_console"] = any(desktop.has_console(pid)
+                                    for pid in {process.pid, seen[mine]["pid"]})
+        desktop.ask_to_close(mine)
+        try:
             # Closed this way, a single-file build removes what it unpacked.
             process.wait(CLOSE_LIMIT)
-    except subprocess.TimeoutExpired:
-        pass
-    finally:
-        desktop.end()
+        except subprocess.TimeoutExpired:
+            pass
     return report
 
 

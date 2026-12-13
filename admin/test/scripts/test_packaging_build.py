@@ -589,6 +589,50 @@ class TestWindowsStart(unittest.TestCase):
         self.assertIn('SKIP', printed)
         self.assertFalse(self.smoke({**old, 'opened_after': None})[0])
 
+    def watch(self, screens, exits=None):
+        """What watch() reports when the screen changes as listed, {seconds: windows}, and the
+        program ends with exit code 1 at `exits` seconds. Time passes only in sleep()."""
+        clock = [0.0]
+        mine = {'class': 'TkTopLevel', 'title': 'iLEAPP', 'pid': 1}
+        terminal = {'class': 'ConsoleWindowClass', 'title': 'wsl.exe', 'pid': 2}
+
+        def windows():
+            shown = screens[max(when for when in screens if when <= clock[0])]
+            return {name: {'mine': mine, 'other': terminal}[name] for name in shown}
+
+        process = mock.Mock(pid=1)
+        process.poll.side_effect = lambda: 1 if exits is not None and clock[0] >= exits else None
+        desktop = mock.Mock(windows=windows)
+        desktop.build.return_value, desktop.forget_output.return_value = 26100, False
+        desktop.start.return_value, desktop.has_console.return_value = process, False
+        desktop.is_for.side_effect = lambda exe, facts: facts['pid'] == 1
+        with mock.patch.object(self.start, 'time', mock.Mock(
+                monotonic=lambda: clock[0], sleep=lambda s: clock.__setitem__(0, clock[0] + s))):
+            report = self.start.watch(desktop, 'ileapp.exe', 'iLEAPP')
+        return report, desktop, clock[0]
+
+    def test_the_window_that_measures_the_screen_is_not_the_finished_one(self):
+        """The same window is shown, transparent, and hidden again before the program loads."""
+        report, desktop, _ = self.watch({0: [], 1: ['mine'], 2: [], 60: ['mine']})
+        self.assertEqual(self.start.problems(report), [])
+        self.assertGreaterEqual(report['opened_after'], 60)
+        desktop.ask_to_close.assert_called_once_with('mine')
+
+    def test_a_program_that_ends_after_measuring_has_opened_nothing(self):
+        report, desktop, took = self.watch({0: [], 1: ['mine'], 2: []}, exits=3)
+        self.assertIn('ended with exit code 1', self.start.problems(report)[0])
+        self.assertLess(took, 10)
+        desktop.ask_to_close.assert_not_called()
+
+    def test_waiting_for_the_window_has_a_limit(self):
+        report, _, took = self.watch({0: ['other'], 1: ['other', 'mine'], 2: ['other']})
+        self.assertIn('no window opened within', self.start.problems(report)[0])
+        self.assertLess(took, self.start.WINDOW_LIMIT + self.start.SETTLE)
+
+    def test_the_driver_waits_longer_than_the_helper_can_take(self):
+        self.assertGreater(self.start.TOTAL_LIMIT, self.start.WINDOW_LIMIT + self.start.SETTLE
+                           + self.start.CLOSE_LIMIT)
+
 
 @unittest.skipUnless(sys.platform in ('win32', 'darwin') or 'DISPLAY' in os.environ,
                      'the window needs a display')

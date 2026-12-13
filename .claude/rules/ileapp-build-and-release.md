@@ -119,15 +119,17 @@ build beside it.
 
 On Windows `smoke` also starts the build the way Explorer does, with
 `packaging/windows_start.py` run by `pythonw.exe`: the parent has no console, and the build
-is given no output handles. Within 180 seconds the build's own window has to open, stay
-open and, on build 26100 or later, be alone: no terminal window, and no console for one to
-show. Older versions ignore the manifest setting, so there `smoke` prints `SKIP` for the
-terminal and checks only the window. It then closes the window, and ends only the process
-it started. The other checks capture output, so none of them can see either failure:
-without `give_output_somewhere_to_go()` no window opens, and without the manifest setting
-the build has a console. That console is the steadier sign of the two: on GitHub's
-`windows-latest` a terminal window opened for it, on `windows-11-arm` none was seen.
-Terminals opened for other programs are not counted.
+is given no output handles. Within 180 seconds the build's own window has to open, stay open
+and, on build 26100 or later, be alone: no terminal window, and no console for one to show.
+Older versions ignore the manifest setting, so there `smoke` prints `SKIP` for the terminal
+and checks only the window. The window that is shown transparent for a moment to measure the
+screen, and hidden again while the program loads, does not count. `smoke` then closes the
+window and ends only what it started: the helper, the build and the build's child are in one
+Windows job, which ends with the helper. The other checks capture output, so none of them
+can see either failure: without `give_output_somewhere_to_go()` no window opens, and without
+the manifest setting the build has a console. That console is the steadier sign of the two:
+on GitHub's `windows-latest` a terminal window opened for it, on `windows-11-arm` none was
+seen. Terminals opened for other programs are not counted.
 
 Measured on 2026-09-27, macOS arm64, Python 3.14.7, PyInstaller 6.22.3: phase 1 in 42 s,
 `smoke` in 9 s, 1,208 artifacts loaded by the build and from source, a 145 MB bundle, a
