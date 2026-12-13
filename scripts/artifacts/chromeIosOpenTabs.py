@@ -4,9 +4,9 @@ __artifacts_v2__ = {
         "description": "Tabs a Chromium-based iOS browser (Chrome, Edge, Brave) kept in its session storage, "
                        "with the window kind (normal, inactive or Incognito), the tab's creation and last "
                        "active times, the page it was on and the tab's snapshot image.",
-        "author": "@AlexisBrignoni, Claude",
+        "author": "@AlexisBrignoni, Claude, @G33KF",
         "creation_date": "2026-11-01",
-        "last_update_date": "2026-11-01",
+        "last_update_date": "2026-12-13",
         "requirements": "none",
         "category": "Browsers",
         "notes": (
@@ -128,9 +128,9 @@ __artifacts_v2__ = {
         "name": "Chromium Open Tabs (iOS) - Navigation Entries",
         "description": "The navigation history entries of each tab a Chromium-based iOS browser kept in its "
                        "session storage, with the address, title and timestamp stored for each entry.",
-        "author": "@AlexisBrignoni, Claude",
+        "author": "@AlexisBrignoni, Claude, @G33KF",
         "creation_date": "2026-11-01",
-        "last_update_date": "2026-11-01",
+        "last_update_date": "2026-12-13",
         "requirements": "none",
         "category": "Browsers",
         "notes": (
@@ -317,6 +317,7 @@ def _bundle_id(relative):
     """The bundle identifier of the app container, or ''. An iTunes backup names the container folder
     by bundle identifier; a full file system names it by UUID, resolved through the container's
     metadata plist (the same rule chromeSyncData.py uses)."""
+    relative = relative.replace('\\', '/')  # a Windows run reports backslash paths
     container = _CONTAINER.search(relative)
     if not container:
         return ''
@@ -348,7 +349,7 @@ def _bundle_id(relative):
 def _window(relative, session_id):
     """Incognito for the profile's OTR folder (ProfileIOS::GetOffTheRecordStatePath), Inactive for a
     session folder ending -Inactive (session_util.mm), Normal otherwise."""
-    if '/OTR/' in relative:
+    if '/OTR/' in relative.replace('\\', '/'):
         return 'Incognito'
     if session_id.endswith('-Inactive'):
         return 'Inactive'
