@@ -26,6 +26,7 @@ SCHEMA = (
 
 STRINGS = [(1, 'PhotoKit changes: com.example.client (Client) (fs=1/file=2)'),
            (2, 'background worker (fs=1/file=2)')]
+UUID = '00000000-1111-2222-3333-444444444444'
 ENTITIES = [(3, 'Asset'), (7, 'Album')]
 ASSETS = ((10, 'IMG_0001.HEIC', 'DCIM/100TEST', 'UUID-10'), (11, 'IMG_0002.PNG', 'DCIM/100TEST', 'UUID-11'))
 ATTRIBUTES = [(1, 10, 'original-10.HEIC'), (2, 11, 'original-11.PNG')]
@@ -92,19 +93,20 @@ class TestPhotosAssetChanges(unittest.TestCase):
             'Transaction Row': 1,
             'Change Row': 1,
             'Tombstone Values (as stored)': '',
-            'Source File': str(Path(MAIN)),
+            'Trashed Date': '',
+            'Deletion Reason (as stored)': '',
         }])
         self.assertEqual(source, path)
 
-    def test_change_types_labelled(self):
+    def test_change_types_labelled_and_updates_left_out(self):
         rows, _ = self.run_parser(self.store(MAIN, [(1, 1.0, 2)], [
             (1, 0, 3, 10), (1, 1, 3, 10), (1, 2, 3, 12), (1, 9, 3, 10)]))
-        self.assertEqual([row['Change Type'] for row in rows], ['Insert', 'Update', 'Delete', 9])
+        self.assertEqual([row['Change Type'] for row in rows], ['Insert', 'Delete', 9])
         self.assertEqual(rows[0]['Client in Context Name'], '')
 
     def test_only_asset_entity(self):
         rows, _ = self.run_parser(self.store(MAIN, [(1, 1.0, 2)], [
-            (1, 0, 7, 10), (1, 1, 3, 11), (1, 1, 55, 10)]))
+            (1, 0, 7, 10), (1, 0, 3, 11), (1, 0, 55, 10)]))
         self.assertEqual([(row['Change Row'], row['Asset Row ID']) for row in rows], [(2, 11)])
 
     def test_deleted_asset_kept_with_blank_details(self):
@@ -119,15 +121,39 @@ class TestPhotosAssetChanges(unittest.TestCase):
             (1, 2, 3, 99, 'UUID-99', None, 42, b'\x01\xab', '', None)]))
         self.assertEqual(rows[0]['Tombstone Values (as stored)'], '0: UUID-99, 2: 42, 3: 01ab')
 
+    def test_delete_reports_what_the_model_kept(self):
+        layouts = (('GUID', 1, UUID), ('GUID', 1, 'reason', UUID),
+                   ('GUID', 1, 'reason', 600000000.0, 1, UUID), ('GUID', 1, 'reason', 0, 600000000.0, 1, UUID),
+                   (None, 0, None, None, None, UUID))
+        path = self.store(MAIN, [(1, 1.0, 2)])
+        self.execute(path, 'ALTER TABLE ACHANGE ADD COLUMN ZTOMBSTONE6 BLOB')
+        db = sqlite3.connect(path)
+        for layout in layouts:
+            db.execute(f'INSERT INTO ACHANGE (ZTRANSACTIONID, ZCHANGETYPE, ZENTITY, ZENTITYPK, '
+                       f'{", ".join(f"ZTOMBSTONE{n}" for n in range(len(layout)))}) '
+                       f'VALUES (1, 2, 3, 99, {", ".join("?" * len(layout))})', layout)
+        db.commit()
+        db.close()
+        rows, _ = self.run_parser(path)
+        trashed = datetime(2020, 1, 6, 10, 40, tzinfo=timezone.utc)
+        self.assertEqual([row['Asset UUID'] for row in rows], [UUID] * 5)
+        self.assertEqual([(row['Deletion Reason (as stored)'], row['Trashed Date']) for row in rows],
+                         [('', ''), ('reason', ''), ('reason', trashed), ('reason', trashed), ('', '')])
+
+    def test_unknown_tombstone_layout_is_not_named(self):
+        rows, _ = self.run_parser(self.store(MAIN, [(1, 1.0, 2)], [(1, 2, 3, 99, 'a', 1, 'b', 2.0, UUID)]))
+        self.assertEqual((rows[0]['Asset UUID'], rows[0]['Deletion Reason (as stored)'], rows[0]['Trashed Date']),
+                         ('', '', ''))
+        self.assertIn(UUID, rows[0]['Tombstone Values (as stored)'])
+
     def test_many_changes_of_one_asset(self):
         rows, _ = self.run_parser(self.store(MAIN, [(1, 1.0, 2), (2, 2.0, 2)], [
-            (1, 0, 3, 10), (1, 0, 3, 11), (2, 1, 3, 10), (2, 1, 3, 10)]))
+            (1, 0, 3, 10), (1, 0, 3, 11), (2, 2, 3, 10), (2, 1, 3, 10)]))
         self.assertEqual([(row['Asset Row ID'], row['File Name']) for row in rows],
-                         [(10, 'IMG_0001.HEIC'), (11, 'IMG_0002.PNG'), (10, 'IMG_0001.HEIC'),
-                          (10, 'IMG_0001.HEIC')])
+                         [(10, 'IMG_0001.HEIC'), (11, 'IMG_0002.PNG'), (10, 'IMG_0001.HEIC')])
 
     def test_both_libraries_in_time_order(self):
-        main = self.store(MAIN, [(1, 30.0, 2), (2, 10.0, 2)], [(1, 1, 3, 10), (2, 0, 3, 10)])
+        main = self.store(MAIN, [(1, 30.0, 2), (2, 10.0, 2)], [(1, 0, 3, 10), (2, 0, 3, 10)])
         syndication = self.store(SYNDICATION, [(1, 20.0, 2)], [(1, 0, 3, 11)])
         rows, source = self.run_parser(syndication, syndication + '-wal', main, main + '-shm')
         self.assertEqual([(row['Library'], row['Change Row']) for row in rows],
@@ -153,13 +179,13 @@ class TestPhotosAssetChanges(unittest.TestCase):
         self.assertEqual(self.run_parser(), ([], ''))
 
     def test_without_asset_tables(self):
-        path = self.store(MAIN, [(1, 1.0, 2)], [(1, 1, 3, 10)])
+        path = self.store(MAIN, [(1, 1.0, 2)], [(1, 0, 3, 10)])
         self.execute(path, 'DROP TABLE ZADDITIONALASSETATTRIBUTES')
         rows, _ = self.run_parser(path)
         self.assertEqual((rows[0]['File Name'], rows[0]['Original File Name']), ('IMG_0001.HEIC', ''))
         self.execute(path, 'DROP TABLE ZASSET')
         rows, _ = self.run_parser(path)
-        self.assertEqual((rows[0]['Change Type'], rows[0]['File Name']), ('Update', ''))
+        self.assertEqual((rows[0]['Change Type'], rows[0]['File Name']), ('Insert', ''))
 
     def test_absent_tombstone_columns_read_as_blank(self):
         path = self.store(MAIN, [(1, 1.0, 2)], [(1, 2, 3, 99, 'kept')])

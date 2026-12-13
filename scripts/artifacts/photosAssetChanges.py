@@ -1,46 +1,51 @@
 __artifacts_v2__ = {
     "photosAssetChanges": {
         "name": "Photos.sqlite - Asset Changes",
-        "description": "Core Data persistent-history changes to Asset rows kept in Photos.sqlite of the main "
-                       "photo library and of Syndication.photoslibrary, one row per change.",
+        "description": "Asset rows inserted into or deleted from Photos.sqlite of the main photo library and of "
+                       "Syndication.photoslibrary, from the Core Data persistent history, with the stored "
+                       "deletion reason and trashed date where a delete kept them.",
         "author": "@DapuntaRatya",
         "creation_date": "2026-12-13",
         "last_update_date": "2026-12-13",
         "requirements": "none",
         "category": "Photos.sqlite",
-        "notes": "One row per ACHANGE row whose ZENTITY is the Asset entity (Z_PRIMARYKEY.Z_NAME 'Asset'). "
-                 "Timestamp is the ZTIMESTAMP of the change's transaction as a Core Data date (UTC). "
-                 "Change Type is ZCHANGETYPE read as NSPersistentHistoryChangeType (insert 0, update 1, "
-                 "delete 2); any other value is shown as stored. Asset Row ID is ZENTITYPK, the Z_PK the "
-                 "asset row had. File Name, Directory and Asset UUID are ZFILENAME, ZDIRECTORY and ZUUID "
-                 "of the ZASSET row that holds that Z_PK now, and Original File Name is "
-                 "ZORIGINALFILENAME of its ZADDITIONALASSETATTRIBUTES row; they show the asset as the "
-                 "database holds it at extraction, not as it was at the time of the change, and they are "
-                 "blank when no ZASSET row holds that key, as after a delete. Context Name is the string "
-                 "the transaction's ZCONTEXTNAMETS points at in ATRANSACTIONSTRING, as stored; its "
-                 "meaning is not documented by Apple. Client in Context Name is the text between "
-                 "'PhotoKit changes: ' and the next space of the context name, and is blank for every "
-                 "other context name. Transaction Row is ZTRANSACTIONID and Change Row is the ACHANGE "
-                 "Z_PK. Tombstone Values lists ZTOMBSTONE0 to ZTOMBSTONE5 that hold a value, as stored "
-                 "(binary values as hexadecimal), as 'position: value' separated by commas; which "
-                 "attribute each position holds is set by the store's data model, which is not read "
-                 "here. Source File is the database's path inside the extraction. Library is "
-                 "Syndication when the database lies inside Syndication.photoslibrary and Main "
-                 "otherwise. Not reported: ZCOLUMNS and the author string (ZAUTHORTS), whose formats or "
-                 "meanings are not established. A row says that a process saved a change to an asset "
-                 "row, not what a person did; many updates come from background analysis processes. "
-                 "Core Data can trim history, so the rows are the changes the database still holds, "
-                 "and the absence of a delete does not mean no asset was deleted. Checked on one "
-                 "extraction (iOS 15.0.2): 154 rows (13 inserts and 141 updates of 13 distinct assets) "
-                 "from the main library and none from Syndication, and every row equalled an "
-                 "independent SQL query on copies read with their -wal files. On that extraction "
-                 "Library was Main and Tombstone Values blank on every row, because it held no asset "
-                 "delete, so delete rows and tombstone values are covered only by synthetic test data. "
-                 "On that extraction Directory held one value on all rows, and File Name and Original "
-                 "File Name were identical on all rows; they are kept because they are separate stored "
-                 "fields, read from two tables, and no other library was checked for whether they differ. "
-                 "91 of the 154 rows had a Client in Context Name. "
-                 "Other iOS versions were not checked.",
+        "notes": "One row per ACHANGE row that inserted or deleted an Asset (Z_PRIMARYKEY.Z_NAME, on ZENTITY). "
+                 "Updates are left out: on dexter_ios18 they were 56,014 of the 57,307 Asset rows in ACHANGE. On "
+                 "the ten images in sample_data ZCOLUMNS held a value on every Asset update and on no insert or "
+                 "delete, and its format is not established here. Timestamp is the ZTIMESTAMP of the change's "
+                 "transaction as a Core Data date (UTC), cut to the whole second. Change Type is ZCHANGETYPE "
+                 "read as NSPersistentHistoryChangeType (insert 0, delete 2); any other value is shown as "
+                 "stored. Asset Row ID is ZENTITYPK, the Z_PK the asset row has or had. File Name, Directory "
+                 "and, for an asset still in the library, Asset UUID are ZFILENAME, ZDIRECTORY and ZUUID of that "
+                 "ZASSET row, and Original File Name is ZORIGINALFILENAME of its ZADDITIONALASSETATTRIBUTES row. "
+                 "They show the asset at extraction, not at the time of the change, and are blank when no ZASSET "
+                 "row holds that key. For a delete, Asset UUID, Deletion Reason and Trashed Date are the uuid, "
+                 "deleteReason and trashedDate the database kept in ZTOMBSTONE0 and up, with Trashed Date cut to "
+                 "the whole second. Core Data keeps the attributes the data model marks for it, in alphabetical "
+                 "order: seen in a made-up store written by Core Data on macOS 27. The sets of three, four and "
+                 "seven marked attributes were read from the Photos models on that Mac. No model there has the "
+                 "set of six, which is read as the set of seven without savedAssetType: five deletes held in "
+                 "both hc_ios26 (six) and hc_ios27 (seven), two captures of one phone, had the same values in "
+                 "that order. The layouts with six (iOS 17, 18 and 26) and seven (iOS 27) kept attributes were "
+                 "seen on the images in sample_data, where every delete gave a UUID. The layouts with three and "
+                 "four were seen on no image. One delete on hc_ios27 gave the UUID the same asset row had in "
+                 "hc_ios26. Deletion Reason is as stored. On the images a delete came from under 2 seconds to 61 "
+                 "days after its Trashed Date. Tombstone Values lists every kept value that is not empty as "
+                 "'position: value', text and numbers as stored and binary as hexadecimal. Transaction Row is "
+                 "ZTRANSACTIONID and Change Row is the Z_PK of the ACHANGE row. Context Name is the string the "
+                 "transaction's ZCONTEXTNAMETS points at in ATRANSACTIONSTRING, as stored. Client in Context "
+                 "Name is the text after 'PhotoKit changes: ' at the start of the context name, up to the next "
+                 "whitespace or the end of the name, and is blank for every other context name. What the "
+                 "identifier means is not sourced. Library is Syndication when the database lies inside "
+                 "Syndication.photoslibrary and Main otherwise. A row says that a change was saved to the "
+                 "database, not what a person did. On the Main library of dexter_ios18 the Timestamp of 768 of "
+                 "1,167 inserts was more than a day from the asset's ZADDEDDATE. Core Data can trim history, so "
+                 "the absence of a delete does not mean no asset was deleted. On the ten images in sample_data "
+                 "every row matched a separate SQL query of the same databases. On jess_ios15 every row was an "
+                 "insert in the Main library, so Library, Change Type and Directory held one value, File Name "
+                 "and Original File Name were identical, and Trashed Date, Deletion Reason and Tombstone Values "
+                 "were blank on all 13 rows. Not reported: the author, bundle ID and process ID strings "
+                 "(ZAUTHORTS, ZBUNDLEIDTS, ZPROCESSIDTS).",
         "paths": (
             '*/PhotoData/Photos.sqlite*',
             '*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',
@@ -48,7 +53,16 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "photo",
         "sample_data": {
-            "jess_ios15": "iOS 15.0.2 | 154 rows",
+            "jess_ios15": "iOS 15.0.2 | 13 rows",
+            "magnet_ios16": "iOS 16.1.1 | 101 rows",
+            "iphone11_ios17": "iOS 17.3 | 611 rows",
+            "felix_ios17": "iOS 17.6.1 | 72 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 3 rows",
+            "dexter_ios18": "iOS 18.3.2 | 1293 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 50 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 283 rows",
+            "hc_ios26": "iOS 26.5.2 | 67 rows",
+            "hc_ios27": "iOS 27.2 | 108 rows",
         },
     },
 }
@@ -59,14 +73,25 @@ import re
 from scripts.ilapfuncs import (
     artifact_processor,
     convert_cocoa_core_data_ts_to_utc,
+    does_column_exist_in_db,
     does_table_exist_in_db,
     get_sqlite_db_records,
     null_absent_columns,
 )
 
 _PHOTOKIT_CLIENT = re.compile(r'PhotoKit changes: (\S+)')
-_CHANGE_TYPES = {0: 'Insert', 1: 'Update', 2: 'Delete'}
-_TOMBSTONES = 6
+_MAX_TOMBSTONES = 20
+_CHANGE_TYPES = {0: 'Insert', 2: 'Delete'}
+_UUID = re.compile(r'[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}')
+# A delete keeps the Asset attributes that Apple's data model marks to be kept in history, one per
+# tombstone column in alphabetical order, so uuid comes last and its position tells which model
+# wrote the row. Position of uuid: {position: attribute}.
+_KEPT_ATTRIBUTES = {
+    2: {},
+    3: {2: 'deleteReason'},
+    5: {2: 'deleteReason', 3: 'trashedDate'},
+    6: {2: 'deleteReason', 4: 'trashedDate'},
+}
 
 
 def _libraries(context):
@@ -99,8 +124,20 @@ def _stored(value):
 
 def _tombstones(values):
     """The tombstone positions that hold a value, as 'position: value' joined by commas."""
-    return ', '.join(f'{position}: {_stored(value)}' for position, value in enumerate(values)
+    return ', '.join(f'{position}: {_stored(value)}' for position, value in values
                      if value is not None and _stored(value) != '')
+
+
+def _kept(values):
+    """(asset UUID, deletion reason, trashed date) a delete kept in its tombstone values."""
+    last = max((position for position, value in values if value is not None), default=None)
+    uuid = dict(values).get(last)
+    if last not in _KEPT_ATTRIBUTES or not isinstance(uuid, str) or not _UUID.fullmatch(uuid):
+        return '', '', ''
+    kept = {name: dict(values).get(position) for position, name in _KEPT_ATTRIBUTES[last].items()}
+    trashed = kept.get('trashedDate')
+    return (uuid, kept.get('deleteReason') or '',
+            convert_cocoa_core_data_ts_to_utc(trashed) if isinstance(trashed, (int, float)) else '')
 
 
 def _client(context_name):
@@ -129,9 +166,10 @@ def _assets(path):
 @artifact_processor
 def photosAssetChanges(context):
     data_headers = (
-        ('Timestamp', 'datetime'), 'Library', 'Change Type', ('Asset Row ID', 'number'), 'File Name',
-        'Directory', 'Original File Name', 'Asset UUID', 'Client in Context Name', 'Context Name (as stored)',
-        ('Transaction Row', 'number'), ('Change Row', 'number'), 'Tombstone Values (as stored)', 'Source File')
+        ('Timestamp', 'datetime'), ('Trashed Date', 'datetime'), 'Library', 'Change Type', 'File Name',
+        'Original File Name', 'Directory', 'Asset UUID', 'Deletion Reason (as stored)',
+        'Client in Context Name', 'Context Name (as stored)', ('Asset Row ID', 'number'),
+        ('Transaction Row', 'number'), ('Change Row', 'number'), 'Tombstone Values (as stored)')
     changes = []
     sources = []
     for label, path in _libraries(context):
@@ -143,26 +181,30 @@ def photosAssetChanges(context):
             path, "SELECT Z_ENT FROM Z_PRIMARYKEY WHERE Z_NAME = 'Asset'")]
         if not asset_entities:
             continue
-        source_file = context.get_relative_path(path)
         strings = {}
         if does_table_exist_in_db(path, 'ATRANSACTIONSTRING'):
             strings = dict(tuple(row) for row in _rows(path, 'SELECT Z_PK, ZNAME FROM ATRANSACTIONSTRING'))
         assets = _assets(path)
-        tombstone_columns = ', '.join(f'x.ZTOMBSTONE{position}' for position in range(_TOMBSTONES))
+        positions = [position for position in range(_MAX_TOMBSTONES)
+                     if does_column_exist_in_db(path, 'ACHANGE', f'ZTOMBSTONE{position}')]
+        tombstone_columns = ''.join(f', x.ZTOMBSTONE{position}' for position in positions)
         for row in _rows(path, f'''
                 SELECT x.Z_PK, x.ZTRANSACTIONID, x.ZCHANGETYPE, x.ZENTITY, x.ZENTITYPK,
-                       t.ZTIMESTAMP, t.ZCONTEXTNAMETS, {tombstone_columns}
+                       t.ZTIMESTAMP, t.ZCONTEXTNAMETS{tombstone_columns}
                 FROM ACHANGE x
-                LEFT JOIN ATRANSACTION t ON t.Z_PK = x.ZTRANSACTIONID'''):
+                LEFT JOIN ATRANSACTION t ON t.Z_PK = x.ZTRANSACTIONID
+                WHERE x.ZCHANGETYPE IS NOT 1'''):
             change_row, transaction, change_type, entity, asset_row, stored_time, context_id = row[:7]
             if entity not in asset_entities:
                 continue
             context_name = strings.get(context_id) or ''
             file_name, directory, uuid, original_name = assets.get(asset_row, ('', '', '', ''))
-            changes.append((stored_time or 0, label, source_file, change_row, (
-                convert_cocoa_core_data_ts_to_utc(stored_time) if stored_time is not None else '',
-                label, _CHANGE_TYPES.get(change_type, _stored(change_type)), asset_row, file_name, directory,
-                original_name, uuid, _client(context_name), context_name, transaction, change_row,
-                _tombstones(row[7:]), source_file)))
-    changes.sort(key=lambda item: item[:4])
-    return data_headers, [item[4] for item in changes], '\n'.join(sources)
+            tombstones = list(zip(positions, row[7:]))
+            kept_uuid, reason, trashed = _kept(tombstones)
+            changes.append((stored_time or 0, label, change_row, (
+                convert_cocoa_core_data_ts_to_utc(stored_time) if stored_time is not None else '', trashed,
+                label, _CHANGE_TYPES.get(change_type, _stored(change_type)), file_name, original_name,
+                directory, kept_uuid or uuid, reason, _client(context_name), context_name, asset_row,
+                transaction, change_row, _tombstones(tombstones))))
+    changes.sort(key=lambda item: item[:3])
+    return data_headers, [item[3] for item in changes], '\n'.join(sources)
