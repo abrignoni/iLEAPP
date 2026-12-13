@@ -171,6 +171,17 @@ class ChromeIosOpenTabsTest(unittest.TestCase):
         self.assertEqual(by_id['0000abcd'][:8], ('', '', 'com.google.chrome.ios', 'Normal', '0000abcd', 'No', '', 0))
         self.assertNotIn('state.pb', sources)
 
+    def test_a_windows_run_keeps_the_incognito_window_and_the_bundle_id(self):
+        # A Windows run reports the relative path with backslashes
+        self._session_storage()
+        plain = self._relative
+        with mock.patch.object(self, '_relative', lambda path: plain(path).replace('/', '\\')):
+            _, rows, _ = self._run('chrome_ios_open_tabs')
+        by_id = {row[4]: row for row in rows}
+        self.assertEqual(by_id['00000020'][2:4], ('com.google.chrome.ios', 'Incognito'))
+        self.assertEqual(by_id['5c445af7'][2:4], ('com.google.chrome.ios', 'Normal'))
+        self.assertEqual(by_id['00000030'][3], 'Inactive')
+
     def test_session_storage_entries(self):
         t1, t2 = self._session_storage()
         headers, rows, _ = self._run('chrome_ios_open_tab_entries')
