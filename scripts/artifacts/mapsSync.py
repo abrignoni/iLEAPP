@@ -4,9 +4,9 @@ __artifacts_v2__ = {
         "description": "Apple Maps MapsSync history rows, with each row's entity named from the store's own "
                        "Z_PRIMARYKEY table, the stored Z_ENT value, and the query text embedded in the row's "
                        "stored placeRequest payloads.",
-        "author": '@AlexisBrignoni, @nwish, Codex, Claude',
+        "author": '@AlexisBrignoni, @nwish, Codex, Claude, @G33KF',
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-11-16",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "Journey/Map Item addresses are decoded from protobuf BLOBs. Query courtesy of "
@@ -43,7 +43,13 @@ __artifacts_v2__ = {
                  "schema has the column, so the iOS 14 to 17 "
                  "stores tested, which have no ZLATITUDE1, still have their BLOBs decoded. "
                  "MapsSync_0.0.1_deviceLocalCache.db is not read here. On the 22 stores tested its "
-                 "ZHISTORYITEM table has the same columns as the main store and held no rows.",
+                 "ZHISTORYITEM table has the same columns as the main store and held no rows. "
+                 "Journey Waypoints counts field 1 entries in ZROUTEREQUESTSTORAGE. For two or more "
+                 "waypoints, From and To use the first and last positions (field 3, doubles 1 and 2). "
+                 "A missing position stays blank. The last value of a repeated coordinate is shown. "
+                 "Journey Destination Address uses the last waypoint. The log identifies unreadable "
+                 "requests and endpoints by item number. On iphone11_ios17, 26 of 48 rows had a "
+                 "request with two waypoints. A request does not show that the device travelled that route.",
         "paths": ('*/MapsSync_0.0.1*',),
         "output_types": "all",
         "artifact_icon": "map-pin",
@@ -206,13 +212,14 @@ def get_recursively(search_dict, field):
 
 
 def _journey_addresses(message, w, agg1):
-    """Pull the destination address(es) for a 'create' journey leg out of the decoded protobuf."""
-    msg2 = message['1'][1]['1'].get('2')
+    """Pull the destination address(es) for a 'create' journey leg out of the decoded protobuf: the last
+    waypoint's, the one Journey To gives the position of."""
+    msg2 = message['1'][-1]['1'].get('2')
     if msg2 is not None:
         if isinstance(msg2, bytes):
             return agg1 + ' ' + msg2.decode('latin-1')
         directa = ''
-        for address in message['1'][1]['1']['2']['6']:
+        for address in message['1'][-1]['1']['2']['6']:
             directa += ' ' + address.decode('latin-1')
     else:
         directa = ''
@@ -353,6 +360,46 @@ def _build_query(file_found):
     '''
 
 
+# Keep each field 1 as bytes so a position the decoder cannot read still counts as a stop.
+_ROUTE_REQUEST_TYPEDEF = {'1': {'type': 'bytes', 'name': ''}}
+_WAYPOINT_TYPEDEF = {
+    '3': {'type': 'message', 'name': '', 'message_typedef': {
+        '1': {'type': 'double', 'name': ''},
+        '2': {'type': 'double', 'name': ''}}}}
+
+
+def _journey_columns(blob, item_number=None):
+    """Count the waypoints first. Only the first and last supply coordinates."""
+    if not blob:
+        return (None,) * 5
+    try:
+        message, _ = blackboxprotobuf.decode_message(bytes(blob), _ROUTE_REQUEST_TYPEDEF)
+    except _DECODE_ERRORS:
+        logfunc(f'Maps Sync: could not read the route request for item {item_number}')
+        return (None,) * 5
+
+    waypoints = message.get('1', [])
+    if not isinstance(waypoints, list):
+        waypoints = [waypoints]
+    if len(waypoints) < 2:
+        return (len(waypoints), None, None, None, None)
+
+    def coordinate(value):
+        # The decoder returns a list for a repeated scalar. The last occurrence wins.
+        return value[-1] if isinstance(value, list) else value
+
+    def position(raw, endpoint):
+        try:
+            waypoint, _ = blackboxprotobuf.decode_message(raw, _WAYPOINT_TYPEDEF)
+            place = waypoint.get('3', {})
+            return coordinate(place.get('1')), coordinate(place.get('2'))
+        except _DECODE_ERRORS:
+            logfunc(f'Maps Sync: could not read the {endpoint} waypoint for item {item_number}')
+            return None, None
+
+    return (len(waypoints), *position(waypoints[0], 'first'), *position(waypoints[-1], 'last'))
+
+
 def _entity_names(cursor):
     """{Z_ENT: Z_NAME} from this store's own Z_PRIMARYKEY table; {} when it has none.
 
@@ -371,6 +418,8 @@ def mapsSync(context):
         'Z_ENT (As Stored)',
         'Location Search', 'Location Display', 'Query (Sent)', 'Query (Raw)',
         'Latitude', 'Longitude', 'Latitude1', 'Longitude1',
+        'Journey Waypoints', ('Journey From Latitude', 'latitude'), ('Journey From Longitude', 'longitude'),
+        ('Journey To Latitude', 'latitude'), ('Journey To Longitude', 'longitude'),
         'Journey Destination Address', 'Map Item Storage BLOB Address')
     data_list = []
     sources = []
@@ -394,10 +443,11 @@ def mapsSync(context):
         db.close()
 
         for row in all_rows:
+            journey = _journey_columns(row[10], row[2])
             query_sent, query_raw = _place_request_queries(row[10], row[11])
             data_list.append((row[0], row[1], row[2], entities.get(row[12], ''), row[12], row[4], row[5],
                               query_sent, query_raw, row[6], row[7], row[8], row[9],
-                              _parse_journey_blob(row[10]), _parse_mapitem_blob(row[11])))
+                              *journey, _parse_journey_blob(row[10]), _parse_mapitem_blob(row[11])))
 
         if all_rows:
             sources.append(context.get_relative_path(file_found))

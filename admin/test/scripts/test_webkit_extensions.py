@@ -1,6 +1,7 @@
 """Regression tests for WebKit statistics, cache decoding and owner attribution."""
 # pylint: disable=protected-access
 
+import contextlib
 import hashlib
 import io
 import json
@@ -23,6 +24,18 @@ from scripts.artifacts import webkitResourceLoadStatistics as statistics
 from scripts.context import Context
 from scripts.search_files import FileSeekerZip
 from scripts.webkit_helpers import WebKitOwnerResolver, unix_timestamp
+
+
+@contextlib.contextmanager
+def _connect(path, **kwargs):
+    """sqlite3.connect committed and closed on exit (its own context manager only commits, and an
+    open handle keeps the temporary folder from being removed on Windows)."""
+    db = sqlite3.connect(path, **kwargs)
+    try:
+        with db:
+            yield db
+    finally:
+        db.close()
 
 
 def _plist(path, value):
@@ -122,7 +135,7 @@ class WebKitExtensionTests(unittest.TestCase):
     def test_zip_search_finds_direct_safari_view_statistics_and_wal(self):
         source = _database(self.tmp_path / 'source', store=(
             'SystemData/com.apple.SafariViewService/Library/WebKit/WebsiteData'))
-        with sqlite3.connect(source) as db:
+        with _connect(source) as db:
             _schema(db)
             db.execute('INSERT INTO ObservedDomains VALUES (1, ?, ?, 0, -1, ?)',
                        ('example.org', 1700000000.125, 'preserved'))
@@ -144,7 +157,7 @@ class WebKitExtensionTests(unittest.TestCase):
 
     def test_old_schema_and_additional_values_are_retained(self):
         path = _database(self.tmp_path)
-        with sqlite3.connect(path) as db:
+        with _connect(path) as db:
             _schema(db)
             db.execute('INSERT INTO ObservedDomains VALUES (1, ?, ?, 0, -1, ?)',
                        ('example.org', 1700000000.125, 'preserved'))
@@ -159,7 +172,7 @@ class WebKitExtensionTests(unittest.TestCase):
 
     def test_operating_dates_use_zero_based_months_and_keep_invalid_rows(self):
         path = _database(self.tmp_path)
-        with sqlite3.connect(path) as db:
+        with _connect(path) as db:
             _schema(db)
             db.executemany('INSERT INTO OperatingDates VALUES (?, ?, ?)',
                            [(2024, 0, 1), (2024, 11, 31), (2024, 1, 29), (2023, 1, 29), (2024, -1, 1)])
@@ -171,7 +184,7 @@ class WebKitExtensionTests(unittest.TestCase):
 
     def test_relationships_resolve_declared_foreign_keys_without_inventing_domains(self):
         path = _database(self.tmp_path)
-        with sqlite3.connect(path) as db:
+        with _connect(path) as db:
             _schema(db)
             db.executemany('INSERT INTO ObservedDomains VALUES (?, ?, 0, 0, -1, NULL)',
                            [(1, 'cdn.example.org'), (2, 'example.org')])
@@ -197,7 +210,7 @@ class WebKitExtensionTests(unittest.TestCase):
             writer.commit()
             wal = Path(str(path) + '-wal')
             before = [hashlib.sha256(p.read_bytes()).digest() for p in (path, wal)]
-            with sqlite3.connect(path.as_uri() + '?immutable=1', uri=True) as db:
+            with _connect(path.as_uri() + '?immutable=1', uri=True) as db:
                 assert db.execute('SELECT COUNT(*) FROM ObservedDomains').fetchone()[0] == 0
             rows = _run(self.tmp_path, [path, wal], statistics, 'webkit_observed_domains')
             assert rows[0]['Domain'] == 'wal.example.org'
@@ -311,7 +324,7 @@ class WebKitExtensionTests(unittest.TestCase):
         assert set(original_webkit.__artifacts_v2__) == {'webkit_cache_records'}
         assert set(webkit.__artifacts_v2__) == {'webkit_additional_cache_records'}
         assert original_webkit.__artifacts_v2__['webkit_cache_records']['sample_data']
-        assert original_webkit.__artifacts_v2__['webkit_cache_records']['author'] == '@JamesHabben'
+        assert original_webkit.__artifacts_v2__['webkit_cache_records']['author'] == '@JamesHabben, @G33KF, Claude'
         assert {'Marker', 'Marker Content Type', 'Marker2', 'Trailing Size', 'Trailing Hash',
                 *[f'U{index}' for index in range(1, 9)]}.issubset(original_webkit.RESEARCH_HEADERS)
 

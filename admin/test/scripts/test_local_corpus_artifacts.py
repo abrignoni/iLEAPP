@@ -872,7 +872,7 @@ class FindMySearchpartydLocalTest(LocalCorpusTestCase):
 
     ANCHOR = 'mobile/Library/com.apple.icloud.searchpartyd/'
     TYPES = ('BeaconEstimatedLocation', 'OwnedBeacons', 'SharedBeacons', 'BeaconNamingRecord',
-             'LeashRecords', 'WildModeAssociationRecord')
+             'LeashRecords', 'WildModeAssociationRecord', 'SafeLocations')
     STORES = ('Observations.db', 'Observations.db-wal', 'ItemSharingKeys.db', 'ItemSharingKeys.db-wal')
     KEYCHAIN = 'extra/KeychainDump/backup_keychain_v2.plist'
     UUID = r'^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$'
@@ -949,9 +949,11 @@ class FindMySearchpartydLocalTest(LocalCorpusTestCase):
         for func, record_type in ((findMySearchpartyd.findMyBeaconEstimatedLocations,
                                    'BeaconEstimatedLocation'),
                                   (findMySearchpartyd.findMyOwnedBeacons, 'OwnedBeacons'),
+                                  (findMySearchpartyd.findMyBeaconNames, 'BeaconNamingRecord'),
                                   (findMySearchpartyd.findMySharedBeacons, 'SharedBeacons'),
                                   (findMySearchpartyd.findMyUnwantedTrackerAlerts,
-                                   'WildModeAssociationRecord')):
+                                   'WildModeAssociationRecord'),
+                                  (findMySearchpartyd.findMySafeLocations, 'SafeLocations')):
             rows = self.run_artifact(func)
             self.assertEqual(len(rows), self.count(record_type),
                              f'{record_type}: fewer rows than record files')

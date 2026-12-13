@@ -65,6 +65,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | appleCalculator |
 | appleMapsTrips |
 | applePodcasts |
+| applePush |
 | appleWalletCards |
 | appleWalletTransactions |
 | appleWeather |
@@ -88,6 +89,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | cloudkit_cache |
 | cnn |
 | coinbaseWallet |
+| coreFollowUp |
 | coverMe |
 | craigslist |
 | depop |
@@ -110,6 +112,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | geodApplications |
 | geodPDPlaceCache |
 | gettr |
+| googleAppSearchHistory |
 | googleAppTabs |
 | googleCalendar |
 | googleDocs |
@@ -129,11 +132,13 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | homeKit |
 | iOSCacheLocations |
 | iOSclaude |
+| identityServices |
 | imoHD_Chat |
 | instagramThreads |
 | installHistory |
 | interactionCcontacts |
 | kakaoTalk |
+| keyTransparency |
 | keyboard |
 | keyboardInputContexts |
 | keychain |
@@ -198,12 +203,14 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | sbbmobile |
 | screenTimeStore |
 | secretCalculator |
+| sharedAlbums |
 | simplex |
 | skout |
 | slack |
 | sms |
 | splitwise |
 | spotify |
+| statusKit |
 | storeSystem |
 | storeUser |
 | subscriberInfo |

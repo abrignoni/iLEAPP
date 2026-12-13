@@ -1,8 +1,8 @@
 """globalPreferences lists the top-level keys of .GlobalPreferences.plist.
 
 The plists are synthetic, written here, so no value comes from an extraction. The cases are a
-plist with text, number, boolean, nested and data values (exact rows, sorted by key, long data
-cut to 64 bytes), and files that are not a dictionary, not a plist or empty (logged and skipped), and the path patterns (fnmatch, with a decoy).
+plist with text, number, boolean, date, nested and data values (exact rows with the plist
+type, sorted by key, long data cut to 64 bytes), and files that are not a dictionary, not a plist or empty (logged and skipped), and the path patterns (fnmatch, with a decoy).
 """
 import fnmatch
 import pathlib
@@ -10,6 +10,7 @@ import plistlib
 import shutil
 import tempfile
 import unittest
+from datetime import datetime
 from types import SimpleNamespace
 from unittest import mock
 
@@ -34,16 +35,25 @@ class GlobalPreferencesTests(unittest.TestCase):
         context = SimpleNamespace(get_files_found=lambda: paths, get_relative_path=lambda path: pathlib.Path(path).relative_to(self.root).as_posix())
         return module.globalPreferences.__wrapped__(context)
 
-    def test_rows_sorted_by_key_with_values_as_stored(self):
+    def test_rows_sorted_by_key_with_type_and_value(self):
         path = self._plist('one', {'LDMGlobalEnabled': True, 'AppleLanguages': ['en-GB', 'it-IT'],
                                    'AppleLocale': 'en_GB', 'Short': b'\x01\x02', 'Long': bytes(range(70)),
-                                   'Count': 3})
+                                   'Count': 3, 'When': datetime(2024, 5, 6, 7, 8, 9),
+                                   'Nested': {'flag': False, 'blob': b'\xff'}})
         headers, rows, source = self._run([path])
-        self.assertEqual(headers, ('Key', 'Value (as stored)'))
-        self.assertEqual(rows, [('AppleLanguages', "['en-GB', 'it-IT']"), ('AppleLocale', 'en_GB'), ('Count', '3'),
-                                ('LDMGlobalEnabled', 'True'), ('Long', bytes(range(64)).hex() + '…'),
-                                ('Short', '0102')])
+        self.assertEqual(headers, ('Key', 'Type', 'Value'))
+        self.assertEqual(rows, [('AppleLanguages', 'array', '["en-GB", "it-IT"]'),
+                                ('AppleLocale', 'string', 'en_GB'), ('Count', 'integer', '3'),
+                                ('LDMGlobalEnabled', 'boolean', 'true'),
+                                ('Long', 'data', bytes(range(64)).hex() + '…'),
+                                ('Nested', 'dictionary', '{"blob": "ff", "flag": false}'),
+                                ('Short', 'data', '0102'),
+                                ('When', 'date', '2024-05-06T07:08:09Z')])
         self.assertEqual(source, path)
+
+    def test_a_value_the_reader_could_not_recover_is_typed_none_and_empty(self):
+        self.assertEqual(module._type(None), 'none (value not recovered)')  # pylint: disable=protected-access
+        self.assertEqual(module._text(None), '')  # pylint: disable=protected-access
 
     def test_unreadable_files_are_logged_and_skipped(self):
         listed = self._plist('list', ['not', 'a', 'dict'])
@@ -52,7 +62,7 @@ class GlobalPreferencesTests(unittest.TestCase):
         good = self._plist('good', {'AppleLocale': 'it_IT'})
         with mock.patch.object(module, 'logfunc') as log:
             _, rows, source = self._run([listed, broken, empty, good])
-        self.assertEqual(rows, [('AppleLocale', 'it_IT')])
+        self.assertEqual(rows, [('AppleLocale', 'string', 'it_IT')])
         self.assertEqual(source, good)
         self.assertEqual(sum('not read' in str(call) for call in log.call_args_list), 3)
 

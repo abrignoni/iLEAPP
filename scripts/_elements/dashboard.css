@@ -127,4 +127,7 @@ table.table-xsm th {
 table.table-xsm td {
   padding-top: 0.3rem;
   padding-bottom: 0.3rem;
+  /* a long string with no break point (a URL, a path) wraps instead of widening its column */
+  max-width: 30rem;
+  overflow-wrap: break-word;
 }

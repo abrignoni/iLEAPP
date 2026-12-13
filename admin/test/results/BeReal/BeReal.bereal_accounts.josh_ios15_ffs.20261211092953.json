@@ -1,0 +1,70 @@
+{
+  "metadata": {
+    "module_name": "BeReal",
+    "artifact_name": "BeReal Accounts",
+    "function_name": "bereal_accounts",
+    "case_number": "josh_ios15_ffs",
+    "number_of_columns": 20,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 341,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/BeReal/testdata.BeReal.bereal_accounts.josh_ios15_ffs.zip",
+    "start_time": "2026-12-11T09:29:53.281166+00:00",
+    "end_time": "2026-12-11T09:29:53.305961+00:00",
+    "run_time_seconds": 0.0003161430358886719,
+    "last_commit": {
+      "hash": "e64e42ac26951a0848629811e9dbe7a9d064ec43",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-11T04:24:13-05:00",
+      "message": "BeReal: Tagged friends note wording"
+    }
+  },
+  "headers": [
+    "Created",
+    "Birthday",
+    "Profile type",
+    "Full name",
+    "User name",
+    "Profile picture URL",
+    "Gender",
+    "Biography",
+    "Country code",
+    "Region",
+    "Profile location (as stored)",
+    "Timezone",
+    "Phone number",
+    "Device UID",
+    "Device Model and OS",
+    "App version",
+    "Private",
+    "RealMojis",
+    "User ID",
+    "Source file (folder/name)"
+  ],
+  "data": [
+    [
+      1669995192,
+      336614400,
+      "regular",
+      "ThisIsDFIR",
+      "thisisdfir",
+      "https://cdn.bereal.network/Photos/fQR9Z1q9dxSPWy91fcJk2XAgJ7H3/profile/NfMUguF8ec4oHxkJsqXEd.webp",
+      null,
+      "",
+      "US",
+      "us-central",
+      "",
+      "America/New_York",
+      "+19195794674",
+      "A5E737D7-2963-4F29-9C2C-276C895656B4",
+      "iPhone 8 15.3.1",
+      "1.1.0",
+      null,
+      null,
+      "fQR9Z1q9dxSPWy91fcJk2XAgJ7H3",
+      "disk-bereal-ProfileRepository/A1B45C7AD2D36812F84D02FE91935978"
+    ]
+  ]
+}

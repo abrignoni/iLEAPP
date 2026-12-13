@@ -27,13 +27,10 @@ This document outlines the various device information collected by LEAPP modules
 | Cellular | Reported Phone Number | celWireless |
 | Cellular | SIM Cards | subscriberInfo |
 | Device Information | Device Name | deviceName, sdl_preferences |
-| Device Information | Device/Computer Name | preferencesPlist |
 | Device Information | Hardware Model | sdl_preferences |
-| Device Information | Host Name | preferencesPlist, sdl_preferences |
+| Device Information | Host Name | sdl_preferences |
 | Device Information | IMEIs | deviceDatam |
 | Device Information | Last Bootstrap Date | timezoneInfo |
-| Device Information | Local Host Name | preferencesPlist |
-| Device Information | Model | preferencesPlist |
 | Device Information | Model Number | deviceActivator |
 | Device Information | Product Name | lastBuild |
 | Device Information | Product Region | sdl_remotectl_dump |

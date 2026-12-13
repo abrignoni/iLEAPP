@@ -19,30 +19,31 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 578 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 412 | `logfunc` | `logfunc(message='')` | (no docstring) |
-| 238 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
+| 587 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 420 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 245 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 126 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
-| 100 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
-| 98 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
-| 91 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
+| 105 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
+| 103 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
+| 93 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 88 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
 | 85 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
-| 82 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
-| 77 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
-| 42 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
+| 84 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
+| 84 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
+| 44 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
 | 41 | class `iOS` | | (no docstring) |
 | | `iOS.get_version` | `get_version()` | Return the value of the class property. |
 | | `iOS.set_version` | `set_version(os_version)` | Assign a value to the class property once. |
 | 40 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
-| 40 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
+| 39 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 32 | `device_info` | `device_info(category, label, value, source_file='')` | Stores device information in the identifiers dictionary |
 | 27 | `get_sysdiagnose_files` | `get_sysdiagnose_files(files_found, target, text_mode=True, encoding='utf-8')` | Yields (file_object, source_path) for target (string or compiled regex) |
-| 24 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
+| 25 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
 | 21 | `is_sqlite_sidecar` | `is_sqlite_sidecar(path)` | True for the -wal, -shm or -journal file SQLite keeps beside a database. |
-| 17 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
+| 18 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
 | 15 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
 | 12 | `attach_sqlite_db_readonly` | `attach_sqlite_db_readonly(path, db_name)` | Return the query to attach a sqlite db in read-only mode. |
+| 9 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
 | 6 | `get_sqlite_db_path` | `get_sqlite_db_path(path)` | (no docstring) |
 | 4 | `convert_human_ts_to_utc` | `convert_human_ts_to_utc(ts)` | (no docstring) |
 | 4 | `convert_time_obj_to_utc` | `convert_time_obj_to_utc(ts)` | (no docstring) |
@@ -51,7 +52,6 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 3 | `convert_bytes_to_unit` | `convert_bytes_to_unit(size)` | (no docstring) |
 | 3 | `get_birthdate` | `get_birthdate(date)` | (no docstring) |
 | 3 | `get_txt_file_content` | `get_txt_file_content(file_path)` | (no docstring) |
-| 3 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
 | 2 | `does_view_exist_in_db` | `does_view_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
 | 1 | `convert_log_ts_to_utc` | `convert_log_ts_to_utc(str_dt)` | (no docstring) |
 | 1 | `get_birthdate_from_unix_ts` | `get_birthdate_from_unix_ts(date)` | (no docstring) |
@@ -123,7 +123,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | ---: | --- | --- | --- |
 | 10 | `esc` | `esc(value)` | HTML-escape a single evidence value for safe use in text or an attribute. |
 | 5 | `safe_join` | `safe_join(values, sep='<br>')` | Escape each evidence value and join with a tool-controlled separator. |
-| 2 | `safe_source` | `safe_source(text)` | Escape an evidence text/document body for display as source on the HTML page. |
+| 3 | `safe_source` | `safe_source(text)` | Escape an evidence text/document body for display as source on the HTML page. |
 | 2 | `safe_url` | `safe_url(url, text=None, target=None)` | Render an evidence URL as escaped text. **Never returns a link.** |
 | 1 | `safe_local_path` | `safe_local_path(path)` | Percent-encode a report-relative path for use in an ``href``/``src`` attribute. |
 | 0 | `safe_local_link` | `safe_local_link(path, text=None)` | Build an ``<a href>`` to a file inside the report folder. |
@@ -131,6 +131,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 ## `scripts.ios_keychain`
 
 `scripts/ios_keychain.py`
+
+Imported as a module by 1 artifact module(s), whose uses of its names are not counted below.
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
@@ -511,9 +513,9 @@ artifact modules importing any one name from it, or the module itself.
 
 | Used by | Module | Kind |
 | ---: | --- | --- |
-| 97 | `scripts.blackboxprotobuf` | vendored or generated |
-| 76 | `scripts.ccl_segb.ccl_segb_common` | vendored or generated |
-| 74 | `scripts.ccl_segb.ccl_segb` | vendored or generated |
+| 98 | `scripts.blackboxprotobuf` | vendored or generated |
+| 77 | `scripts.ccl_segb.ccl_segb_common` | vendored or generated |
+| 75 | `scripts.ccl_segb.ccl_segb` | vendored or generated |
 | 10 | `scripts.artifacts.Ph126iOS26REFforAssetAnalysis` | artifact module |
 | 4 | `scripts.artifacts.chrome` | artifact module |
 | 4 | `scripts.vendor.ccl.ccl_leveldb` | vendored or generated |
@@ -522,8 +524,10 @@ artifact modules importing any one name from it, or the module itself.
 | 1 | `scripts.artifacts.googleMaps` | artifact module |
 | 1 | `scripts.artifacts.iosDiagnosticReports` | artifact module |
 | 1 | `scripts.artifacts.keychain` | artifact module |
+| 1 | `scripts.artifacts.protonMailInbox` | artifact module |
 | 1 | `scripts.artifacts.snapchat` | artifact module |
 | 1 | `scripts.artifacts.tikTok` | artifact module |
+| 1 | `scripts.artifacts.whatsAppExtended` | artifact module |
 | 1 | `scripts.artifacts.whatsAppLID` | artifact module |
 | 1 | `scripts.blackboxprotobuf.lib.types.varint` | vendored or generated |
 | 1 | `scripts.ccl.ccl_bplist` | vendored or generated |
