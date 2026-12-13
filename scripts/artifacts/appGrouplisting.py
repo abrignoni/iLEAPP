@@ -9,9 +9,9 @@ __artifacts_v2__ = {
                        "container has no readable metadata plist but holds "
                        "Library/Preferences/group.<id>.plist, the identifier is that file name "
                        "without the .plist extension.",
-        "author": "@AlexisBrignoni, @G33KF, Claude",
+        "author": "@AlexisBrignoni, Claude, @G33KF",
         "creation_date": "2020-09-22",
-        "last_update_date": "2026-12-03",
+        "last_update_date": "2026-12-13",
         "requirements": "none",
         "category": "Installed Apps",
         "notes": "For rows whose Identifier Source is Container metadata plist, the Bundle ID column "
@@ -37,7 +37,11 @@ __artifacts_v2__ = {
                  "container folder to the identifier recorded for it; it does not say when the app was "
                  "installed or used, and a container without the plist is not listed. On "
                  "iphone11_ios17 all 263 Data/Application and 90 Bundle/Application metadata plists "
-                 "were read, each with an identifier.",
+                 "were read, each with an identifier. Application State (applicationStateDB.py) also "
+                 "gives the bundle and sandbox paths of the apps whose compatibilityInfo it reads: on "
+                 "iphone11_ios17 its paths named 134 of the 263 data containers and 89 of the 90 bundle "
+                 "containers, with the same identifier on each; the other 129 data containers and 1 "
+                 "bundle container, all with a com.apple. identifier, are named only here.",
         "paths": (
             '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist', 
             '*/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist',
