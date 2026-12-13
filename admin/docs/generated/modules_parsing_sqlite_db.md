@@ -174,6 +174,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | payByPhone |
 | paypal |
 | personalizationPortrait |
+| photosChangeHistory |
 | photosDbexif |
 | photosGraphMoments |
 | photosMetadata |
