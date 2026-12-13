@@ -19,17 +19,17 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 586 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 419 | `logfunc` | `logfunc(message='')` | (no docstring) |
-| 244 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
+| 587 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 420 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 245 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 126 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
-| 104 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
-| 102 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
+| 105 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
+| 103 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
 | 93 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 88 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
 | 85 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 84 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
-| 83 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
+| 84 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
 | 44 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
 | 41 | class `iOS` | | (no docstring) |
 | | `iOS.get_version` | `get_version()` | Return the value of the class property. |
@@ -43,7 +43,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 18 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
 | 15 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
 | 12 | `attach_sqlite_db_readonly` | `attach_sqlite_db_readonly(path, db_name)` | Return the query to attach a sqlite db in read-only mode. |
-| 8 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
+| 9 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
 | 6 | `get_sqlite_db_path` | `get_sqlite_db_path(path)` | (no docstring) |
 | 4 | `convert_human_ts_to_utc` | `convert_human_ts_to_utc(ts)` | (no docstring) |
 | 4 | `convert_time_obj_to_utc` | `convert_time_obj_to_utc(ts)` | (no docstring) |
