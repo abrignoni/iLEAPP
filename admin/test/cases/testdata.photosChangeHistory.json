@@ -1,0 +1,33 @@
+{
+  "casejess_ios15": {
+    "description": "Jess CTF iPhone 8 image (corpus key jess_ios15), iOS 15.0.2: Photos.sqlite of the main photo library and of Syndication.photoslibrary with their -wal and -shm files. 155 and 47 transactions.",
+    "maker": "@tamamfb",
+    "make_data": {
+      "input_data_path": "fb028ddefa8af7df5b12d3e729f075d150637a31_files_full.zip",
+      "os": "Windows-11-10.0.26300-SP0",
+      "timestamp": "2026-12-12T07:22:57.915072",
+      "last_commit": {
+        "hash": "Uncommitted",
+        "author_name": "N/A",
+        "author_email": "N/A",
+        "date": "2026-12-12T07:22:57.838451",
+        "message": "File not yet committed to git"
+      }
+    },
+    "artifacts": {
+      "photosChangeHistory": {
+        "search_patterns": [
+          "*/PhotoData/Photos.sqlite*",
+          "*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*"
+        ],
+        "file_count": 6,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      }
+    },
+    "os_name": "iOS",
+    "os_version": "15.0.2"
+  }
+}
