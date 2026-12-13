@@ -533,28 +533,23 @@ __artifacts_v2__ = {
                        "items each place names",
         "author": "@G33KF, Claude",
         "creation_date": "2026-12-03",
-        "last_update_date": "2026-12-03",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "One row per SafeLocations record in com.apple.icloud.searchpartyd, decrypted as described in Find My "
-                 "Beacon Estimated Locations; without a keychain, or when the tag does not verify, the record is "
-                 "logged and gives no row, which is not evidence that no place was configured. The plaintext held "
-                 "name, latitude, longitude, radius, type, referenceFrame, approvalState, associatedBeacons, "
-                 "identifier and cloudKitMetadata on every record read. A row records a place set in Find My, not a "
-                 "visit to it; the records hold no time. Name was blank on 2 of the 3 iphone11_ios17 records. radius "
-                 "and type are the stored values: radius was 80 to about 85 and type 1 or 2 on iphone11_ios17, and "
-                 "neither unit nor meaning is established. approvalState is the stored value, as in Find My Safe "
-                 "Locations Cache; it held 1 on every record read. referenceFrame held 0 on every record read and "
-                 "is not reported; cloudKitMetadata is not decoded. Associated Beacons lists the associatedBeacons "
-                 "identifiers; Associated Beacon Names gives the name of each from its BeaconNamingRecord, else "
-                 "from the BeaconAttributes table of the store's ItemSharingKeys.db, as described in Find My Beacon "
-                 "Estimated Locations: one entry per identifier in the order of Associated Beacons, separated by a "
-                 "semicolon, '(no name)' for an identifier with neither, blank when none has a name (on "
-                 "iphone11_ios17 names were found on 1 of the 3 rows). The BeaconNamingRecord files that gave a "
-                 "name are listed among the sources. Identifier is "
-                 "the record's identifier, which was the record file's name on every record read. The "
-                 "SafeLocations.data cache file of com.apple.findmy.fmipcore is read by Find My Safe Locations "
-                 "Cache. Seen also on a private sample, with the same keys.",
+        "notes": "One row per configured place. A place does not establish a visit. The record has no time. "
+                 "Find My Beacon Estimated Locations describes how the records open. A missing keychain or a failed "
+                 "authentication check produces a log entry and no row. An empty report cannot rule out a place. "
+                 "On iphone11_ios17 the records held name, latitude, longitude, radius, type, referenceFrame, "
+                 "approvalState, associatedBeacons, identifier and cloudKitMetadata. Two of the three names were "
+                 "blank. On that image radius ranged from 80 to about 85, type held 1 or 2, referenceFrame held "
+                 "0 and each identifier matched the file name. Other images had larger radii. The unit for radius "
+                 "and the meanings of the codes are unknown. The samples include approvalState 1 and 2. "
+                 "The report omits referenceFrame and cloudKitMetadata. Associated Beacons lists the identifiers. "
+                 "Associated Beacon Names lists distinct available names separated by commas. It omits missing "
+                 "names. The positions in the two lists cannot establish which name belongs to an identifier. "
+                 "Names come from BeaconNamingRecord or the BeaconAttributes table of ItemSharingKeys.db in "
+                 "the same store. Find My Safe Locations Cache reads the separate SafeLocations.data cache. "
+                 "Seen on a private sample.",
         "paths": (
             '*/mobile/Library/com.apple.icloud.searchpartyd/SafeLocations/*.record',
             '*/mobile/Library/com.apple.icloud.searchpartyd/BeaconNamingRecord/*.record',
@@ -563,7 +558,16 @@ __artifacts_v2__ = {
         "output_types": ["html", "tsv", "lava", "kml"],
         "artifact_icon": "map-pin",
         "sample_data": {
-            "iphone11_ios17": "iOS 17.3 | 3 rows (run with the extraction's keychain)",
+            "hickman_ios15": "iOS 15.3.1 | 3 rows",
+            "abe_ios16": "iOS 16.5 | 8 rows",
+            "felix23_ios16": "iOS 16.5 | 2 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 3 rows",
+            "iphone11_ios17": "iOS 17.3 | 3 rows",
+            "otto_ios17": "iOS 17.5.1 | 3 rows",
+            "felix_ios17": "iOS 17.6.1 | 5 rows",
+            "dexter_ios18": "iOS 18.3.2 | 6 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 8 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 2 rows",
         },
     },
 }
@@ -1564,20 +1568,11 @@ def findMySafeLocations(context):
     attributes, attribute_sources = _beacon_attributes(context, context.get_files_found())
     for root, records in _read_store(context.get_files_found()).items():
         names = _beacon_names(records, attributes.get(root, {}))
-        naming_files = {}  # the BeaconNamingRecord files that give a beacon its name
-        for naming_file, naming in records.get('BeaconNamingRecord', []):
-            beacon = _text(naming.get('associatedBeacon')).upper()
-            if beacon and _text(naming.get('name')):
-                naming_files.setdefault(beacon, []).append(naming_file)
         for file_found, record in records.get('SafeLocations', []):
             beacons = record.get('associatedBeacons')
             beacons = [beacon for beacon in beacons if isinstance(beacon, str)] if isinstance(beacons, list) else []
-            # one entry per identifier, in the order of Associated Beacons
-            named = '; '.join(names.get(beacon.upper()) or '(no name)' for beacon in beacons) \
-                if any(names.get(beacon.upper()) for beacon in beacons) else ''
+            named = ', '.join(dict.fromkeys(names[beacon.upper()] for beacon in beacons if names.get(beacon.upper())))
             sources.append(file_found)
-            for beacon in beacons:
-                sources += naming_files.get(beacon.upper(), [])
             data_list.append((_text(record.get('name')), _value(record.get('latitude')),
                               _value(record.get('longitude')), _value(record.get('radius')),
                               _value(record.get('type')), _value(record.get('approvalState')), named,
@@ -1585,4 +1580,4 @@ def findMySafeLocations(context):
                               _text(record.get('identifier'))))
     sources += [path for path in attribute_sources if _store_root(path) in
                 {_store_root(source) for source in sources}]
-    return data_headers, data_list, '\n'.join(dict.fromkeys(sources))
+    return data_headers, data_list, '\n'.join(sources)

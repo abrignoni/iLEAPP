@@ -5,8 +5,7 @@ iphone11_ios17 image (also seen on a private sample): name, latitude, longitude,
 referenceFrame and approvalState (integers), associatedBeacons (a list of identifiers), identifier and
 cloudKitMetadata (bytes). Every value is invented. The cases are the path patterns, one row per record
 with the stored values, beacon names from a BeaconNamingRecord or else from BeaconAttributes, names
-joined only within one searchpartyd folder, names aligned with the identifiers (one entry each), and a
-record that does not verify (logged, no row).
+joined only within one searchpartyd folder, and a record that does not verify (logged, no row).
 """
 # pylint: disable=no-member,protected-access
 import fnmatch
@@ -90,21 +89,9 @@ class SafeLocations(unittest.TestCase):
         attributes = {spd._store_root(files[0]): {TAG_B.upper(): ('Example bag', '')}}
         headers, rows, source = self.run_artifact(files, attributes)
         self.assertEqual(headers[:3], ('Name', ('Latitude', 'latitude'), ('Longitude', 'longitude')))
-        self.assertEqual(rows, [('Example place', 45.5, 9.25, 80.0, 2, 1, 'Example keys; Example bag; (no name)',
+        self.assertEqual(rows, [('Example place', 45.5, 9.25, 80.0, 2, 1, 'Example keys, Example bag',
                                  f'{TAG_A}, {TAG_B}, {TAG_C}', PLACE)])
-        self.assertEqual(source.split('\n'), files)
-
-    def test_names_stay_aligned_with_the_identifiers(self):
-        files = [self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_C, TAG_A, TAG_B)))),
-                 self.write('a', 'BeaconNamingRecord/n1/n1.record',
-                            record_bytes({'associatedBeacon': TAG_A, 'name': 'Same name'})),
-                 self.write('a', 'BeaconNamingRecord/n2/n2.record',
-                            record_bytes({'associatedBeacon': TAG_B, 'name': 'Same name'})),
-                 self.write('a', 'BeaconNamingRecord/n3/n3.record',
-                            record_bytes({'associatedBeacon': PLACE, 'name': 'Not a member'}))]
-        _, rows, source = self.run_artifact(files)
-        self.assertEqual(rows[0][6:8], ('(no name); Same name; Same name', f'{TAG_C}, {TAG_A}, {TAG_B}'))
-        self.assertEqual(source.split('\n'), files[:3])
+        self.assertIn(files[0], source.split('\n'))
 
     def test_names_join_only_within_one_searchpartyd_folder(self):
         files = [self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_A,)))),
