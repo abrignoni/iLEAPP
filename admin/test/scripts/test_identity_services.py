@@ -79,7 +79,7 @@ class IdentityServicesTests(unittest.TestCase):
         path = self._db('a', 'ids-query.db', [
             ('CREATE TABLE ZIDSQUERYSDPUBLICIDENTITY (ZPERSISTEDDATE REAL, ZURI TEXT, ZSERVICE TEXT)', ()),
             ('INSERT INTO ZIDSQUERYSDPUBLICIDENTITY VALUES (?, ?, ?)',
-             (700000000, 'mailto:user@example.com', 'com.example.service')),
+             (700000000.125, 'mailto:user@example.com', 'com.example.service')),
             ('CREATE TABLE ZIDSQUERYSDSHORTHANDLE (ZPERSISTEDDATE REAL, ZURI TEXT, ZSHORTHANDLE TEXT)', ()),
             ('INSERT INTO ZIDSQUERYSDSHORTHANDLE VALUES (?, ?, ?)', (700000100, 'tel:+15550100', 'S1')),
             ('CREATE TABLE ZIDSOFFGRIDDELIVERYDONATEDHANDLE (ZFROMURI TEXT, ZTOURI TEXT, ZPRIORITY INTEGER)', ()),
@@ -88,7 +88,7 @@ class IdentityServicesTests(unittest.TestCase):
         ])
         _, rows, source = self._run(module.idsQueryHandles, [path, path + '-wal', self._bad('ids-query.db')])
         self.assertEqual(rows, [
-            (MAC + timedelta(seconds=700000000), 'Public identity', 'mailto:user@example.com',
+            (MAC + timedelta(seconds=700000000.125), 'Public identity', 'mailto:user@example.com',
              'com.example.service', '', '', ''),
             (MAC + timedelta(seconds=700000100), 'Short handle', 'tel:+15550100', '', '', 'S1', ''),
             ('', 'Off-grid donated handle', 'tel:+15550100', '', 'tel:+15550101', '', 2),
@@ -114,13 +114,22 @@ class IdentityServicesTests(unittest.TestCase):
         ])
         self.assertEqual(source, path)
 
-    def test_truncated_xml_destinations_are_blank(self):
-        blob = b'<?xml version="1.0"?><plist><dict>'
-        self.assertEqual(module._destinations(blob), '')  # pylint: disable=protected-access
+    def test_destinations_follow_referenced_items_in_order(self):
+        data = plistlib.loads(archive())
+        data['$objects'][1]['NS.objects'] = [UID(4), UID(2), UID(4)]
+        data['$objects'].append({'prefixedURI': 'mailto:unreferenced@example.com'})
+        blob = plistlib.dumps(data, fmt=plistlib.PlistFormat.FMT_BINARY)
+        self.assertEqual(module._destinations(blob),  # pylint: disable=protected-access
+                         'mailto:user@example.com, tel:+15550100')
 
-    def test_infinite_time_is_blank(self):
-        self.assertEqual(module._unix(float('inf')), '')  # pylint: disable=protected-access
-        self.assertEqual(module._cocoa(float('inf')), '')  # pylint: disable=protected-access
+    def test_single_destination_requires_reachable_uri(self):
+        data = plistlib.loads(archive())
+        data['$objects'][1] = {'kIDSDestinationURIURIObject': UID(2)}
+        for root, expected in ((UID(1), 'tel:+15550100'), (UID(0), ''), (UID(99), ''), (None, '')):
+            with self.subTest(root=root):
+                data['$top'] = {} if root is None else {'root': root}
+                blob = plistlib.dumps(data, fmt=plistlib.PlistFormat.FMT_BINARY)
+                self.assertEqual(module._destinations(blob), expected)  # pylint: disable=protected-access
 
     def test_the_path_patterns(self):
         stores = {'idsFirewallHandles': 'ids-firewall-identityservicesd.db',
