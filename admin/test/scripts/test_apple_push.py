@@ -152,6 +152,35 @@ class ApplePushTests(unittest.TestCase):
             self.assertTrue(any(fnmatch.fnmatch(real, p) for p in artifact['paths']))
             self.assertFalse(any(fnmatch.fnmatch(decoy, p) for p in artifact['paths']))
 
+    def test_unknown_encoding_keeps_other_rows(self):
+        first = plistlib.dumps({'aps': {'alert': 'first'}}, fmt=plistlib.PlistFormat.FMT_BINARY)
+        bad_xml = (
+            b'<?xml version="1.0" encoding="x-unknown-encoding"?>'
+            b'<plist version="1.0"><dict><key>a</key><integer>1</integer></dict></plist>'
+        )
+        third = plistlib.dumps({'aps': {'alert': 'third'}}, fmt=plistlib.PlistFormat.FMT_BINARY)
+        store = self._db('u', [
+            ('CREATE TABLE incoming_message (date REAL, topic TEXT, environment TEXT, priority INTEGER, '
+             'push_type INTEGER, from_storage INTEGER, message_id INTEGER, payload BLOB, guid TEXT)', ()),
+            ('INSERT INTO incoming_message VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+             (700000000.0, 'com.example.first', 'production', 5, 1, 0, 1, first, 'G1')),
+            ('INSERT INTO incoming_message VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+             (700000001.0, 'com.example.bad', 'production', 5, 1, 0, 2, bad_xml, 'G2')),
+            ('INSERT INTO incoming_message VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+             (700000002.0, 'com.example.third', 'production', 5, 1, 0, 3, third, 'G3')),
+        ])
+        with patch.object(module, 'logfunc') as log:
+            _, rows, source = self._run(module.apsIncomingPushes, [store])
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0][-1], '{"aps": {"alert": "first"}}')
+        self.assertEqual(rows[1][-1], bad_xml.hex())
+        self.assertEqual(rows[2][-1], '{"aps": {"alert": "third"}}')
+        self.assertEqual(source, store)
+        log.assert_called_once()
+        self.assertIn('aps.db', log.call_args.args[0])
+        self.assertIn('LookupError', log.call_args.args[0])
+        self.assertNotIn(bad_xml.hex(), log.call_args.args[0])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -44,7 +44,7 @@ def _plist_json(blob, source='aps.db'):
         return json.dumps(value, default=lambda v: v.hex() if isinstance(v, bytes) else str(v),
                           sort_keys=True, allow_nan=False)
     except (plistlib.InvalidFileException, ExpatError, AttributeError, ValueError, TypeError,
-            IndexError, KeyError, OverflowError, RecursionError) as error:
+            IndexError, KeyError, OverflowError, RecursionError, LookupError) as error:
         logfunc(f'Apple Push: {source} payload shown as hex after {type(error).__name__}')
         return bytes(blob).hex()
 
