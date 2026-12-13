@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 import sqlite3
 import tempfile
 import unittest
@@ -25,6 +26,7 @@ STRINGS = [(1, 'com.example.daemon'), (2, 'daemon'),
            (3, 'PhotoKit changes: com.example.client (Client) (fs=1/file=2)'),
            (4, 'background worker (fs=1/file=2)')]
 ENTITIES = [(3, 'Asset'), (7, 'Album')]
+BLANKED = ('Inserts', 'Updates', 'Deletes', 'Inserted Entities', 'Updated Entities', 'Deleted Entities')
 
 
 class TestPhotosChangeHistory(unittest.TestCase):
@@ -73,8 +75,9 @@ class TestPhotosChangeHistory(unittest.TestCase):
             'Bundle ID': 'com.example.daemon',
             'Process (as stored)': 'daemon',
             'Inserts': 2, 'Updates': 3, 'Deletes': 1,
-            'Entities': 'Album, Asset',
-            'Source File': str(Path(MAIN)),
+            'Inserted Entities': 'Asset (2)',
+            'Updated Entities': 'Album (2), Asset (1)',
+            'Deleted Entities': 'Asset (1)',
         }])
         self.assertEqual(source, path)
 
@@ -82,7 +85,8 @@ class TestPhotosChangeHistory(unittest.TestCase):
         rows, _ = self.run_parser(self.store(MAIN, [(1, 1.0, None, None, 99)]))
         self.assertEqual(len(rows), 1)
         for name in ('Client in Context Name', 'Context Name (as stored)', 'Bundle ID',
-                     'Process (as stored)', 'Entities'):
+                     'Process (as stored)', 'Inserted Entities', 'Updated Entities',
+                     'Deleted Entities'):
             self.assertEqual(rows[0][name], '', name)
         for name in ('Inserts', 'Updates', 'Deletes'):
             self.assertEqual(rows[0][name], 0, name)
@@ -95,9 +99,16 @@ class TestPhotosChangeHistory(unittest.TestCase):
         rows, _ = self.run_parser(self.store(MAIN, [(1, 1.0, 3, 1, 2), (2, 2.0, 4, 1, 2)]))
         self.assertEqual([row['Client in Context Name'] for row in rows], ['com.example.client', ''])
 
+    def test_deleted_record_beside_an_updated_asset_is_not_a_deleted_asset(self):
+        rows, _ = self.run_parser(self.store(MAIN, [(1, 1.0, 3, 1, 2)], [(1, 1, 3, 10), (1, 2, 7, 1)]))
+        self.assertEqual((rows[0]['Deleted Entities'], rows[0]['Updated Entities']), ('Album (1)', 'Asset (1)'))
+
     def test_unknown_entity_and_change_type(self):
-        rows, _ = self.run_parser(self.store(MAIN, [(1, 1.0, 4, 1, 2)], [(1, 0, 55, 1), (1, 9, 3, 1)]))
-        self.assertEqual(rows[0]['Entities'], 'Asset, entity 55')
+        with mock.patch.object(parser, 'logfunc') as log:
+            rows, _ = self.run_parser(
+                self.store(MAIN, [(1, 1.0, 4, 1, 2)], [(1, 0, 55, 1), (1, 9, 3, 1)]))
+        log.assert_called_once()
+        self.assertEqual(rows[0]['Inserted Entities'], 'entity 55 (1)')
         self.assertEqual((rows[0]['Inserts'], rows[0]['Updates'], rows[0]['Deletes']), (1, 0, 0))
 
     def test_both_libraries_in_time_order(self):
@@ -128,25 +139,14 @@ class TestPhotosChangeHistory(unittest.TestCase):
         path = self.store(MAIN, [(1, 1.0, 4, 1, 2)], [(1, 0, 3, 1)])
         self.drop(path, 'DROP TABLE ACHANGE')
         rows, _ = self.run_parser(path)
-        self.assertEqual([rows[0][name] for name in ('Inserts', 'Updates', 'Deletes', 'Entities')],
-                         ['', '', '', ''])
+        self.assertEqual([rows[0][name] for name in BLANKED], [''] * len(BLANKED))
         self.assertEqual(rows[0]['Bundle ID'], 'com.example.daemon')
 
     def test_counts_blank_without_change_type_column(self):
         path = self.store(MAIN, [(1, 1.0, 4, 1, 2)], [(1, 0, 3, 1)])
         self.drop(path, 'ALTER TABLE ACHANGE DROP COLUMN ZCHANGETYPE')
         rows, _ = self.run_parser(path)
-        self.assertEqual([rows[0][name] for name in ('Inserts', 'Updates', 'Deletes', 'Entities')],
-                         ['', '', '', ''])
-
-    def test_source_file_tells_two_main_stores_apart(self):
-        first = self.store(MAIN, [(1, 1.0, 4, 1, 2)], [(1, 0, 3, 1)])
-        second = self.store('copy/' + MAIN, [(1, 1.0, 4, 1, 2)], [(1, 1, 3, 1)])
-        rows, source = self.run_parser(second, first)
-        self.assertEqual([(row['Library'], row['Transaction Row'], row['Source File'], row['Inserts'])
-                          for row in rows],
-                         [('Main', 1, str(Path('copy/' + MAIN)), 0), ('Main', 1, str(Path(MAIN)), 1)])
-        self.assertEqual(sorted(source.split('\n')), sorted([first, second]))
+        self.assertEqual([rows[0][name] for name in BLANKED], [''] * len(BLANKED))
 
     def test_ancestor_folder_name_does_not_make_syndication(self):
         path = self.store('copy/OldSyndication.photoslibrary/' + MAIN, [(1, 1.0, 4, 1, 2)])
@@ -161,10 +161,27 @@ class TestPhotosChangeHistory(unittest.TestCase):
         db.executemany('INSERT INTO ATRANSACTIONSTRING VALUES (?)', [(name,) for _, name in STRINGS])
         db.commit()
         db.close()
-        rows, _ = self.run_parser(path)
+        with mock.patch.object(parser, 'logfunc') as log:
+            rows, _ = self.run_parser(path)
+        log.assert_called_once()
+        self.assertIn(f'{len(STRINGS)} row(s) of ATRANSACTIONSTRING', log.call_args.args[0])
+        self.assertEqual(len(rows), 2)
         for row in rows:
             self.assertEqual((row['Context Name (as stored)'], row['Bundle ID'],
                               row['Process (as stored)']), ('', '', ''))
+
+    def test_only_the_keyless_strings_are_skipped(self):
+        path = self.store(MAIN, [(1, 1.0, 3, 1, 2)])
+        db = sqlite3.connect(path)
+        db.execute('DROP TABLE ATRANSACTIONSTRING')
+        db.execute('CREATE TABLE ATRANSACTIONSTRING (Z_PK INTEGER, ZNAME VARCHAR)')
+        db.executemany('INSERT INTO ATRANSACTIONSTRING VALUES (?, ?)', STRINGS + [(None, 'unrelated')])
+        db.commit()
+        db.close()
+        with mock.patch.object(parser, 'logfunc') as log:
+            rows, _ = self.run_parser(path)
+        self.assertEqual(rows[0]['Bundle ID'], dict(STRINGS)[1])
+        self.assertIn('1 row(s) of ATRANSACTIONSTRING', log.call_args.args[0])
 
     def test_absent_column_reads_as_blank(self):
         path = self.store(MAIN, [(1, 1.0, 3, 1, 2)])
