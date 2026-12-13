@@ -132,6 +132,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 `scripts/ios_keychain.py`
 
+Imported as a module by 1 artifact module(s), whose uses of its names are not counted below.
+
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
 | 9 | `active_keychain_path` | `active_keychain_path()` | The keychain to read: the supplied one, else one found in the extraction. |
