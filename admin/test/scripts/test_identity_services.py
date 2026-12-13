@@ -95,6 +95,15 @@ class IdentityServicesTests(unittest.TestCase):
         ])
         self.assertEqual(source, path)
 
+    def test_handle_report_distinguishes_records_from_lookups(self):
+        info = module.__artifacts_v2__['idsQueryHandles']
+        self.assertEqual(info['name'], 'IDS Handle Records')
+        description = info['description'].lower()
+        for record in ('public identity', 'short handle', 'off-grid donated handle'):
+            self.assertIn(record, description)
+        self.assertIn('no service or timestamp', description)
+        self.assertIn('Only public identity rows record a service lookup', info['notes'])
+
     def test_outgoing_queue(self):
         path = self._db('a', 'ids.db', [
             ('CREATE TABLE outgoing_message (date REAL, enqueued_date REAL, expiration_date REAL, '

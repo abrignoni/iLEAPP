@@ -26,9 +26,9 @@ __artifacts_v2__ = {
         "artifact_icon": "shield"
     },
     "idsQueryHandles": {
-        "name": "IDS Queried Handles",
-        "description": "Handles whose public identity identityservicesd looked up and stored in ids-query.db, "
-                       "with the service and when the answer was stored",
+        "name": "IDS Handle Records",
+        "description": "Public identity records list a handle and service. Short handle records pair a handle "
+                       "with its short form. Off-grid donated handle pairs have no service or timestamp.",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
         "last_update_date": "2026-12-12",
@@ -38,10 +38,10 @@ __artifacts_v2__ = {
                  "(Public identity: a handle and a service), ZIDSQUERYSDSHORTHANDLE (Short handle) and "
                  "ZIDSOFFGRIDDELIVERYDONATEDHANDLE (Off-grid donated handle: a from and a to handle, no time). "
                  "Persisted is ZPERSISTEDDATE, Mac absolute time in UTC. Priority is reported as stored. The "
-                 "keys and tokens of a public identity are not reported. A stored identity records a lookup "
-                 "of that handle for that service, not a message. Checked on dexter_ios18. Other tables outside "
-                 "this report include ZIDSQUERYSDADDRESSABLE, ZIDSQUERYSDDEVICE, ZIDSQUERYSDSENDERKEYDISTRIBUTION, "
-                 "ZIDSQUERYSDSESSION and ZIDSQUERYSDSTATUS.",
+                 "keys and tokens of a public identity are not reported. Only public identity rows record "
+                 "a service lookup. No row establishes that a message was sent. Checked on dexter_ios18. "
+                 "Other tables outside this report include ZIDSQUERYSDADDRESSABLE, ZIDSQUERYSDDEVICE, "
+                 "ZIDSQUERYSDSENDERKEYDISTRIBUTION, ZIDSQUERYSDSESSION and ZIDSQUERYSDSTATUS.",
         "paths": ('*/mobile/Library/IdentityServices/ids-query.db*',),
         "output_types": "standard",
         "sample_data": {
