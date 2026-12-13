@@ -148,6 +148,24 @@ class TestPhotosChangeHistory(unittest.TestCase):
                          [('Main', 1, str(Path('copy/' + MAIN)), 0), ('Main', 1, str(Path(MAIN)), 1)])
         self.assertEqual(sorted(source.split('\n')), sorted([first, second]))
 
+    def test_ancestor_folder_name_does_not_make_syndication(self):
+        path = self.store('copy/OldSyndication.photoslibrary/' + MAIN, [(1, 1.0, 4, 1, 2)])
+        rows, _ = self.run_parser(path)
+        self.assertEqual(rows[0]['Library'], 'Main')
+
+    def test_strings_blank_without_key_column(self):
+        path = self.store(MAIN, [(1, 1.0, None, None, None), (2, 2.0, 3, 1, 2)])
+        db = sqlite3.connect(path)
+        db.execute('DROP TABLE ATRANSACTIONSTRING')
+        db.execute('CREATE TABLE ATRANSACTIONSTRING (ZNAME VARCHAR)')
+        db.executemany('INSERT INTO ATRANSACTIONSTRING VALUES (?)', [(name,) for _, name in STRINGS])
+        db.commit()
+        db.close()
+        rows, _ = self.run_parser(path)
+        for row in rows:
+            self.assertEqual((row['Context Name (as stored)'], row['Bundle ID'],
+                              row['Process (as stored)']), ('', '', ''))
+
     def test_absent_column_reads_as_blank(self):
         path = self.store(MAIN, [(1, 1.0, 3, 1, 2)])
         db = sqlite3.connect(path)
