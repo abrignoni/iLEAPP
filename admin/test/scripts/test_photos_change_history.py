@@ -183,6 +183,46 @@ class TestPhotosChangeHistory(unittest.TestCase):
         self.assertEqual(rows[0]['Bundle ID'], dict(STRINGS)[1])
         self.assertIn('1 row(s) of ATRANSACTIONSTRING', log.call_args.args[0])
 
+    def test_counts_blank_without_transaction_key(self):
+        path = self.store(MAIN, [(1, 1.0, 4, 1, 2), (2, 1.0, 4, 1, 2)], [(None, 0, 3, 1), (1, 1, 3, 1)])
+        db = sqlite3.connect(path)
+        db.execute('CREATE TABLE T AS SELECT ZBUNDLEIDTS, ZCONTEXTNAMETS, ZPROCESSIDTS, ZTIMESTAMP '
+                   'FROM ATRANSACTION')
+        db.execute('DROP TABLE ATRANSACTION')
+        db.execute('ALTER TABLE T RENAME TO ATRANSACTION')
+        db.commit()
+        db.close()
+        rows, _ = self.run_parser(path)
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertEqual([row[name] for name in BLANKED], [''] * len(BLANKED))
+            self.assertEqual(row['Bundle ID'], 'com.example.daemon')
+
+    def test_real_change_type_is_counted(self):
+        path = self.store(MAIN, [(1, 1.0, 4, 1, 2)])
+        db = sqlite3.connect(path)
+        # REAL affinity keeps 1.0 as a float; the INTEGER column of the usual schema would not.
+        db.execute('DROP TABLE ACHANGE')
+        db.execute('CREATE TABLE ACHANGE (Z_PK INTEGER PRIMARY KEY, ZCHANGETYPE REAL, ZENTITY INTEGER, '
+                   'ZENTITYPK INTEGER, ZTRANSACTIONID INTEGER)')
+        db.executemany('INSERT INTO ACHANGE (ZTRANSACTIONID, ZCHANGETYPE, ZENTITY, ZENTITYPK) '
+                       'VALUES (?, ?, ?, ?)', [(1, 1.0, 3, 1), (1, 2.0, 7, 1)])
+        db.commit()
+        db.close()
+        rows, _ = self.run_parser(path)
+        self.assertEqual((rows[0]['Updates'], rows[0]['Deletes']), (1, 1))
+        self.assertEqual(rows[0]['Deleted Entities'], 'Album (1)')
+
+    def test_blob_context_name_has_no_client(self):
+        path = self.store(MAIN, [(1, 1.0, 5, 1, 2)])
+        db = sqlite3.connect(path)
+        db.execute('INSERT INTO ATRANSACTIONSTRING VALUES (5, ?)', (b'PhotoKit changes: com.example.x',))
+        db.commit()
+        db.close()
+        rows, _ = self.run_parser(path)
+        self.assertEqual(rows[0]['Client in Context Name'], '')
+        self.assertEqual(rows[0]['Context Name (as stored)'], b'PhotoKit changes: com.example.x')
+
     def test_absent_column_reads_as_blank(self):
         path = self.store(MAIN, [(1, 1.0, 3, 1, 2)])
         db = sqlite3.connect(path)

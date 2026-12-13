@@ -32,8 +32,9 @@ __artifacts_v2__ = {
                  "dexter_ios18, 567 Main rows deleted some record and have Asset in one of the three columns, "
                  "and 3 of them deleted an Asset. A count of 0 means the change table was read and held no row "
                  "of that type for the transaction. The counts and entities are blank when the database has no "
-                 "ACHANGE table, or no ZTRANSACTIONID or ZCHANGETYPE column in it. A row says that a change was "
-                 "saved to the database, not what a person did. Core Data can trim history, so the rows are the "
+                 "ACHANGE table, no ZTRANSACTIONID or ZCHANGETYPE column in it, or no Z_PK column in "
+                 "ATRANSACTION. Client in Context Name is blank where the context name is not stored as text. "
+                 "A row says that a change was saved to the database, not what a person did. Core Data can trim history, so the rows are the "
                  "transactions the database still holds, and the absence of a delete does not mean nothing was "
                  "deleted. On the ten images in sample_data every row matched a separate SQL query of the same "
                  "databases. Where an inserted asset was still in ZASSET and both values were present, the "
@@ -130,7 +131,8 @@ def _changes(path, evidence_path):
             logfunc(f'photosChangeHistory: {total} change(s) of transaction {transaction} have the '
                     f'unknown type {change_type} and are not counted')
             continue
-        by_name = changes.setdefault(transaction, ({}, {}, {}))[change_type]
+        # A REAL 1.0 passes the test above but cannot index a tuple.
+        by_name = changes.setdefault(transaction, ({}, {}, {}))[int(change_type)]
         name = 'entity not stored' if entity is None else names.get(entity) or f'entity {entity}'
         by_name[name] = by_name.get(name, 0) + total
     return changes
@@ -141,7 +143,10 @@ def _entities(by_name):
 
 
 def _client(context_name):
-    match = _PHOTOKIT_CLIENT.match(context_name or '')
+    """The client named in a PhotoKit context name. A value stored as anything but text has none."""
+    if not isinstance(context_name, str):
+        return ''
+    match = _PHOTOKIT_CLIENT.match(context_name)
     return match.group(1) if match else ''
 
 
@@ -167,13 +172,15 @@ def photosChangeHistory(context):
                 SELECT Z_PK, ZTIMESTAMP, ZCONTEXTNAMETS, ZBUNDLEIDTS, ZPROCESSIDTS
                 FROM ATRANSACTION'''):
             context_name = strings.get(context_id) or ''
-            if changes is None:
+            if changes is None or row_id is None:
+                # Without the change table, or without the transaction's own key, which changes
+                # belong to the transaction cannot be read.
                 kinds, tally = ('', '', ''), ('', '', '')
             else:
                 inserted, updated, deleted = changes.get(row_id, ({}, {}, {}))
                 kinds = [_entities(by_name) for by_name in (inserted, deleted, updated)]
                 tally = [sum(by_name.values()) for by_name in (inserted, deleted, updated)]
-            transactions.append((stored_time or 0, label, row_id, (
+            transactions.append((stored_time or 0, label, -1 if row_id is None else row_id, (
                 convert_cocoa_core_data_ts_to_utc(stored_time) if stored_time is not None else '',
                 label, row_id, _client(context_name), *kinds, *tally,
                 context_name, strings.get(bundle_id) or '', strings.get(process_id) or '')))
