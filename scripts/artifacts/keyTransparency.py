@@ -5,12 +5,13 @@ __artifacts_v2__ = {
                        "with the handle, the application and the request and response times",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-12-10",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Rows from two tables of com.apple.transparencyd/TransparencyModel.sqlite: ZKTREQUEST (Key "
-                 "lookup, with Request, Response and IDS Response times) and ZIDSKTVERIFICATION (IDS "
-                 "verification, Request = ZCREATIONTIME, no Response). Times are Mac absolute time in UTC. "
+                 "lookup, with Request, Response and IDS Response times). IDS Response stays blank when the "
+                 "request table lacks that field, as seen on iOS 16. ZIDSKTVERIFICATION records IDS "
+                 "verification. Request is ZCREATIONTIME and Response is blank. Times are Mac absolute time in UTC. "
                  "Handle is ZURI as stored (ids://tel:... or ids://mailto:...). Application was IDS or FT on the "
                  "extractions checked and is reported as stored, as are Verification Result, Type and Error "
                  "Code, their meanings not established. Failure is the domain and code of the NSError archived "
@@ -20,7 +21,9 @@ __artifacts_v2__ = {
                  "private sample.",
         "paths": ('*/Library/Application Support/com.apple.transparencyd/TransparencyModel.sqlite*',),
         "sample_data": {
-            "iphone11_ios17": "iOS 17.3 | TransparencyModel.sqlite | 167 rows"
+            "iphone11_ios17": "iOS 17.3 | TransparencyModel.sqlite | 167 rows",
+            "felix23_ios16": "iOS 16 | 47 rows",
+            "abe_ios16": "iOS 16 | 100 rows"
         },
         "output_types": "standard",
         "artifact_icon": "key"
@@ -31,7 +34,7 @@ __artifacts_v2__ = {
                        "opt-in flags",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-11-27",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Messaging",
         "notes": "One row per row of ZPEERSTATE of com.apple.transparencyd/TransparencyModel.sqlite. Opted In, "
@@ -41,21 +44,22 @@ __artifacts_v2__ = {
                  "(14 rows); also seen on a private sample.",
         "paths": ('*/Library/Application Support/com.apple.transparencyd/TransparencyModel.sqlite*',),
         "sample_data": {
-            "iphone11_ios17": "iOS 17.3 | TransparencyModel.sqlite | 14 rows"
+            "iphone11_ios17": "iOS 17.3 | TransparencyModel.sqlite | 14 rows",
+            "felix23_ios16": "iOS 16 | 0 rows",
+            "abe_ios16": "iOS 16 | 0 rows"
         },
-        "output_types": "standard",
+        "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "users"
     },
 }
 
 import os
 import plistlib
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 
-from scripts.ilapfuncs import (artifact_processor, does_table_exist_in_db, get_sqlite_db_records, logfunc,
-                               sqlite_databases)
+from scripts.ilapfuncs import (artifact_processor, convert_cocoa_core_data_ts_to_utc, does_table_exist_in_db,
+                               get_sqlite_db_records, logfunc, null_absent_columns, sqlite_databases)
 
-MAC_EPOCH = datetime(2001, 1, 1, tzinfo=timezone.utc)
 PLIST_ERRORS = (plistlib.InvalidFileException, ValueError, TypeError, IndexError, KeyError, OverflowError,
                 RecursionError)
 
@@ -64,7 +68,10 @@ def _cocoa(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
         return ''
     try:
-        return MAC_EPOCH + timedelta(seconds=value)
+        # The shared helper converts whole seconds. Keep the recorded fraction as well.
+        seconds = int(value)
+        stamp = convert_cocoa_core_data_ts_to_utc(seconds)
+        return stamp + timedelta(seconds=value - seconds) if stamp else ''
     except OverflowError:
         return ''
 
@@ -76,27 +83,32 @@ def _class_name(objects, item):
 
 
 def _ns_error(blob):
-    """'<domain> <code>' of the NSError an NSKeyedArchiver blob archives: its root object when that is one (an
-    underlying error can come before it in $objects), else the first NSError; '' when there is none."""
+    """Return the domain and code of the NSError at the root of the archive."""
     if not isinstance(blob, (bytes, bytearray)):
         return ''
     try:
         archive = plistlib.loads(bytes(blob))
     except PLIST_ERRORS:
         return ''
-    objects = archive.get('$objects') if isinstance(archive, dict) else None
-    objects = objects if isinstance(objects, list) else []
-    top = archive.get('$top') if isinstance(archive, dict) else None
+    if not isinstance(archive, dict) or archive.get('$archiver') != 'NSKeyedArchiver':
+        return ''
+    objects = archive.get('$objects')
+    top = archive.get('$top')
     root = top.get('root') if isinstance(top, dict) else None
-    first = [objects[root.data]] if isinstance(root, plistlib.UID) and 0 <= root.data < len(objects) else []
-    for item in first + objects:
-        if isinstance(item, dict) and 'NSCode' in item and _class_name(objects, item) == 'NSError':
-            domain = item.get('NSDomain')
-            if isinstance(domain, plistlib.UID):
-                domain = objects[domain.data] if 0 <= domain.data < len(objects) else None
-            domain = domain if isinstance(domain, str) and domain != '$null' else ''
-            return f'{domain} {item["NSCode"]}'.strip()
-    return ''
+    if not isinstance(objects, list) or not isinstance(root, plistlib.UID) or root.data >= len(objects):
+        return ''
+    item = objects[root.data]
+    if not isinstance(item, dict) or 'NSCode' not in item or _class_name(objects, item) != 'NSError':
+        return ''
+    domain = item.get('NSDomain')
+    if isinstance(domain, plistlib.UID):
+        domain = objects[domain.data] if domain.data < len(objects) else None
+    domain = domain if isinstance(domain, str) and domain != '$null' else ''
+    return f'{domain} {item["NSCode"]}'.strip()
+
+
+def _rows(found, query):
+    return get_sqlite_db_records(found, null_absent_columns(found, query))
 
 
 def _stores(context, tables):
@@ -114,35 +126,33 @@ def _stores(context, tables):
 def keyTransparencyVerifications(context):
     data_headers = (('Request', 'datetime'), ('Response', 'datetime'), ('IDS Response', 'datetime'), 'Handle',
                     'Record', 'Application (as stored)', 'Verification Result (as stored)', 'Type (as stored)',
-                    'Error Code (as stored)', 'Failure', 'Source File')
+                    'Error Code (as stored)', 'Failure')
     data_list, sources = [], []
     for found, tables in _stores(context, ('ZKTREQUEST', 'ZIDSKTVERIFICATION')):
         sources.append(found)
-        source = context.get_relative_path(found)
         if 'ZKTREQUEST' in tables:
-            for row in get_sqlite_db_records(found, '''
+            for row in _rows(found, '''
                     SELECT ZREQUESTTIME, ZRESPONSETIME, ZIDSRESPONSETIME, ZURI, ZAPPLICATION, ZVERIFICATIONRESULT,
                            ZTYPE, ZRESPONSEERRORCODE FROM ZKTREQUEST'''):
                 data_list.append((_cocoa(row[0]), _cocoa(row[1]), _cocoa(row[2]), row[3], 'Key lookup', row[4],
-                                  row[5], row[6], row[7], '', source))
+                                  row[5], row[6], row[7], ''))
         if 'ZIDSKTVERIFICATION' in tables:
-            for row in get_sqlite_db_records(found, '''
+            for row in _rows(found, '''
                     SELECT ZCREATIONTIME, ZIDSRESPONSETIME, ZURI, ZAPPLICATION, ZVERIFICATIONRESULT, ZTYPE, ZFAILURE
                     FROM ZIDSKTVERIFICATION'''):
                 data_list.append((_cocoa(row[0]), '', _cocoa(row[1]), row[2], 'IDS verification', row[3], row[4],
-                                  row[5], '', _ns_error(row[6]), source))
+                                  row[5], '', _ns_error(row[6])))
     return data_headers, data_list, '\n'.join(sources)
 
 
 @artifact_processor
 def keyTransparencyPeers(context):
     data_headers = ('Handle', 'Application (as stored)', 'Opted In (as stored)', 'Ever Opted In (as stored)',
-                    'Ever Completed Verification (as stored)', 'Source File')
+                    'Ever Completed Verification (as stored)')
     data_list, sources = [], []
     for found, _tables in _stores(context, ('ZPEERSTATE',)):
         sources.append(found)
-        source = context.get_relative_path(found)
-        for row in get_sqlite_db_records(found, '''
+        for row in _rows(found, '''
                 SELECT ZURI, ZAPPLICATION, ZOPTEDIN, ZEVEROPTEDIN, ZEVERCOMPLETEDVERIFICATION FROM ZPEERSTATE'''):
-            data_list.append((*tuple(row), source))
+            data_list.append(tuple(row))
     return data_headers, data_list, '\n'.join(sources)

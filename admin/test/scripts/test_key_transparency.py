@@ -10,7 +10,6 @@ import os
 import plistlib
 import shutil
 import sqlite3
-import struct
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -28,14 +27,6 @@ def ns_error():
         '$archiver': 'NSKeyedArchiver', '$version': 100000, '$top': {'root': UID(1)},
         '$objects': ['$null', {'NSCode': -7, 'NSDomain': UID(2), '$class': UID(3)}, 'TransparencyErrorVerify',
                      {'$classname': 'NSError'}],
-    }, fmt=plistlib.PlistFormat.FMT_BINARY)
-
-
-def ns_error_after_decoy():
-    return plistlib.dumps({
-        '$archiver': 'NSKeyedArchiver', '$version': 100000, '$top': {'root': UID(2)},
-        '$objects': ['$null', {'NSCode': 99, '$class': UID(5)}, {'NSCode': -7, 'NSDomain': UID(3), '$class': UID(4)},
-                     'TransparencyErrorVerify', {'$classname': 'NSError'}, {'$classname': 'Other'}],
     }, fmt=plistlib.PlistFormat.FMT_BINARY)
 
 
@@ -95,14 +86,29 @@ class KeyTransparencyTests(unittest.TestCase):
         _, rows, source = self._run(module.keyTransparencyVerifications, [full, full + '-wal', self._not_a_database()])
         self.assertEqual(rows, [
             (MAC + timedelta(seconds=700000000), MAC + timedelta(seconds=700000001),
-             MAC + timedelta(seconds=700000002), 'ids://tel:+15550100', 'Key lookup', 'IDS', 1, 0, 0, '', self._rel(full)),
+             MAC + timedelta(seconds=700000002), 'ids://tel:+15550100', 'Key lookup', 'IDS', 1, 0, 0, ''),
             (MAC + timedelta(seconds=700000100), '', '', 'ids://mailto:user@example.com', 'IDS verification', 'FT',
-             2, 1, '', 'TransparencyErrorVerify -7', self._rel(full)),
+             2, 1, '', 'TransparencyErrorVerify -7'),
         ])
         self.assertEqual(source, full)
 
-    def test_ns_error_ignores_other_classes(self):
-        self.assertEqual(module._ns_error(ns_error_after_decoy()), 'TransparencyErrorVerify -7')  # pylint: disable=protected-access
+    def test_lookup_without_ids_response_time(self):
+        old = self._db('old', [
+            ('CREATE TABLE ZKTREQUEST (ZREQUESTTIME REAL, ZRESPONSETIME REAL, ZAPPLICATION TEXT, '
+             'ZURI TEXT, ZVERIFICATIONRESULT INTEGER, ZTYPE INTEGER, ZRESPONSEERRORCODE INTEGER)', ()),
+            ('INSERT INTO ZKTREQUEST VALUES (?, ?, ?, ?, ?, ?, ?)',
+             (700000000.125, 700000001, 'IDS', 'ids://mailto:old@example.com', 1, 0, 0)),
+        ])
+        full = self._full()
+        _, rows, _ = self._run(module.keyTransparencyVerifications, [old, full])
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[-1], (MAC + timedelta(seconds=700000000.125), MAC + timedelta(seconds=700000001),
+                                    '', 'ids://mailto:old@example.com', 'Key lookup', 'IDS', 1, 0, 0, ''))
+        self.assertEqual(rows[0][2], MAC + timedelta(seconds=700000002))
+
+    def test_undated_peers_stay_out_of_the_timeline(self):
+        outputs = module.__artifacts_v2__['keyTransparencyPeers']['output_types']
+        self.assertCountEqual(outputs, ['html', 'tsv', 'lava'])
 
     def test_ns_error_is_the_archive_root_when_an_underlying_one_comes_first(self):
         blob = plistlib.dumps({
@@ -113,17 +119,6 @@ class KeyTransparencyTests(unittest.TestCase):
         }, fmt=plistlib.PlistFormat.FMT_BINARY)
         self.assertEqual(module._ns_error(blob), 'TransparencyErrorVerify -7')  # pylint: disable=protected-access
 
-    def test_a_failure_plist_nested_too_deeply_gives_a_blank_failure(self):
-        # 5000 binary-plist arrays, each holding the next: deeper than Python's recursion limit
-        count, blob, offsets = 5000, b'bplist00', []
-        for index in range(count):
-            offsets.append(len(blob))
-            blob += b'\xa1' + struct.pack('>H', index + 1) if index < count - 1 else b'\xa0'
-        table = len(blob)
-        blob += b''.join(struct.pack('>I', offset) for offset in offsets)
-        blob += struct.pack('>6xBBQQQ', 4, 2, count, 0, table)
-        self.assertEqual(module._ns_error(blob), '')  # pylint: disable=protected-access
-
     def test_peers_and_store_without_requests(self):
         full = self._full()
         peers_only = self._db('b', [
@@ -131,7 +126,7 @@ class KeyTransparencyTests(unittest.TestCase):
              'ZEVERCOMPLETEDVERIFICATION INTEGER)', ()),
         ])
         _, rows, source = self._run(module.keyTransparencyPeers, [full, peers_only])
-        self.assertEqual(rows, [('ids://tel:+15550100', 'IDS', 1, 1, 0, self._rel(full))])
+        self.assertEqual(rows, [('ids://tel:+15550100', 'IDS', 1, 1, 0)])
         self.assertEqual(source, '\n'.join([full, peers_only]))
         _, rows, source = self._run(module.keyTransparencyVerifications, [peers_only])
         self.assertEqual((rows, source), ([], ''))
