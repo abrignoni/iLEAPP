@@ -1,6 +1,6 @@
 {
   "casejess_ios15": {
-    "description": "Jess CTF iPhone 8 image (corpus key jess_ios15), iOS 15.0.2: Photos.sqlite of the main photo library and of Syndication.photoslibrary with their -wal and -shm files. 13 Asset inserts in the main library, no deletes, and no Asset changes in Syndication.",
+    "description": "Jess iPhone 8 full filesystem image (corpus key jess_ios15), iOS 15.0.2: Photos.sqlite of the main photo library and of Syndication.photoslibrary with their -wal and -shm files. 13 Asset inserts in the main library, no deletes, and no Asset changes in Syndication.",
     "maker": "@DapuntaRatya",
     "make_data": {
       "input_data_path": "fb028ddefa8af7df5b12d3e729f075d150637a31_files_full.zip",
