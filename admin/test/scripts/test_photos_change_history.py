@@ -74,6 +74,7 @@ class TestPhotosChangeHistory(unittest.TestCase):
             'Process (as stored)': 'daemon',
             'Inserts': 2, 'Updates': 3, 'Deletes': 1,
             'Entities': 'Album, Asset',
+            'Source File': str(Path(MAIN)),
         }])
         self.assertEqual(source, path)
 
@@ -116,6 +117,36 @@ class TestPhotosChangeHistory(unittest.TestCase):
         db.close()
         self.assertEqual(self.run_parser(str(path))[0], [])
         self.assertEqual(self.run_parser(), ([], ''))
+
+    def drop(self, path, statement):
+        db = sqlite3.connect(path)
+        db.execute(statement)
+        db.commit()
+        db.close()
+
+    def test_counts_blank_without_change_table(self):
+        path = self.store(MAIN, [(1, 1.0, 4, 1, 2)], [(1, 0, 3, 1)])
+        self.drop(path, 'DROP TABLE ACHANGE')
+        rows, _ = self.run_parser(path)
+        self.assertEqual([rows[0][name] for name in ('Inserts', 'Updates', 'Deletes', 'Entities')],
+                         ['', '', '', ''])
+        self.assertEqual(rows[0]['Bundle ID'], 'com.example.daemon')
+
+    def test_counts_blank_without_change_type_column(self):
+        path = self.store(MAIN, [(1, 1.0, 4, 1, 2)], [(1, 0, 3, 1)])
+        self.drop(path, 'ALTER TABLE ACHANGE DROP COLUMN ZCHANGETYPE')
+        rows, _ = self.run_parser(path)
+        self.assertEqual([rows[0][name] for name in ('Inserts', 'Updates', 'Deletes', 'Entities')],
+                         ['', '', '', ''])
+
+    def test_source_file_tells_two_main_stores_apart(self):
+        first = self.store(MAIN, [(1, 1.0, 4, 1, 2)], [(1, 0, 3, 1)])
+        second = self.store('copy/' + MAIN, [(1, 1.0, 4, 1, 2)], [(1, 1, 3, 1)])
+        rows, source = self.run_parser(second, first)
+        self.assertEqual([(row['Library'], row['Transaction Row'], row['Source File'], row['Inserts'])
+                          for row in rows],
+                         [('Main', 1, str(Path('copy/' + MAIN)), 0), ('Main', 1, str(Path(MAIN)), 1)])
+        self.assertEqual(sorted(source.split('\n')), sorted([first, second]))
 
     def test_absent_column_reads_as_blank(self):
         path = self.store(MAIN, [(1, 1.0, 3, 1, 2)])

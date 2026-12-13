@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "rows each transaction inserted, updated and deleted.",
         "author": "@tamamfb",
         "creation_date": "2026-12-12",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-13",
         "requirements": "none",
         "category": "Photos.sqlite",
         "notes": "One row per ATRANSACTION row. Timestamp is ZTIMESTAMP as a Core Data date (UTC). Library "
@@ -19,7 +19,13 @@ __artifacts_v2__ = {
                  "established. Inserts, Updates and Deletes count the transaction's ACHANGE rows by "
                  "ZCHANGETYPE, read as NSPersistentHistoryChangeType (insert 0, update 1, delete 2). "
                  "Entities lists the model entity names (Z_PRIMARYKEY.Z_NAME, on ZENTITY) those rows "
-                 "name. A row says that the named process saved a change to the database, not what a "
+                 "name. A 0 means the change table was read and held no row of that type for the "
+                 "transaction; Inserts, Updates, Deletes and Entities are blank when the database has no "
+                 "ACHANGE table or no ZTRANSACTIONID or ZCHANGETYPE column in it, because the counts "
+                 "cannot be read there. Source File is the database's path inside the extraction; it "
+                 "tells two databases with the same Library apart, whose Transaction Row numbers can "
+                 "repeat. On the checked extraction each Library held one database, so Library and "
+                 "Source File separated the rows the same way. A row says that the named process saved a change to the database, not what a "
                  "person did. Core Data can trim history, so the rows are the transactions the database "
                  "still holds, and the absence of a delete does not mean nothing was deleted. "
                  "Checked on one extraction (iOS 15.0.2): 155 Main and 47 Syndication transactions, "
@@ -47,6 +53,7 @@ import re
 from scripts.ilapfuncs import (
     artifact_processor,
     convert_cocoa_core_data_ts_to_utc,
+    does_column_exist_in_db,
     does_table_exist_in_db,
     get_sqlite_db_records,
     null_absent_columns,
@@ -76,10 +83,13 @@ def _rows(path, query):
 
 
 def _changes(path):
-    """(inserts, updates, deletes by transaction, entity names by transaction)."""
+    """(inserts, updates, deletes by transaction, entity names by transaction), or None when the
+    change table or the columns the counts need are absent, so the counts cannot be read."""
+    if not does_table_exist_in_db(path, 'ACHANGE') or not all(
+            does_column_exist_in_db(path, 'ACHANGE', column)
+            for column in ('ZTRANSACTIONID', 'ZCHANGETYPE')):
+        return None
     counts, entities = {}, {}
-    if not does_table_exist_in_db(path, 'ACHANGE'):
-        return counts, entities
     names = dict(tuple(row) for row in _rows(path, 'SELECT Z_ENT, Z_NAME FROM Z_PRIMARYKEY'))
     for transaction, change_type, entity, total in _rows(path, '''
             SELECT ZTRANSACTIONID, ZCHANGETYPE, ZENTITY, COUNT(*)
@@ -87,7 +97,8 @@ def _changes(path):
             GROUP BY ZTRANSACTIONID, ZCHANGETYPE, ZENTITY'''):
         if change_type in (0, 1, 2):
             counts.setdefault(transaction, [0, 0, 0])[change_type] += total
-        entities.setdefault(transaction, set()).add(names.get(entity) or f'entity {entity}')
+        if entity is not None:
+            entities.setdefault(transaction, set()).add(names.get(entity) or f'entity {entity}')
     return counts, entities
 
 
@@ -101,14 +112,15 @@ def photosChangeHistory(context):
     data_headers = (
         ('Timestamp', 'datetime'), 'Library', ('Transaction Row', 'number'), 'Client in Context Name',
         'Context Name (as stored)', 'Bundle ID', 'Process (as stored)', ('Inserts', 'number'),
-        ('Updates', 'number'), ('Deletes', 'number'), 'Entities')
+        ('Updates', 'number'), ('Deletes', 'number'), 'Entities', 'Source File')
     transactions = []
     sources = []
     for label, path in _libraries(context):
         sources.append(path)
         if not does_table_exist_in_db(path, 'ATRANSACTION'):
             continue
-        counts, entities = _changes(path)
+        changes = _changes(path)
+        source_file = context.get_relative_path(path)
         strings = {}
         if does_table_exist_in_db(path, 'ATRANSACTIONSTRING'):
             strings = dict(tuple(row) for row in _rows(path, 'SELECT Z_PK, ZNAME FROM ATRANSACTIONSTRING'))
@@ -116,10 +128,14 @@ def photosChangeHistory(context):
                 SELECT Z_PK, ZTIMESTAMP, ZCONTEXTNAMETS, ZBUNDLEIDTS, ZPROCESSIDTS
                 FROM ATRANSACTION'''):
             context_name = strings.get(context_id) or ''
-            transactions.append((stored_time or 0, label, row_id, (
+            if changes is None:
+                tally, touched = ('', '', ''), ''
+            else:
+                tally = changes[0].get(row_id, (0, 0, 0))
+                touched = ', '.join(sorted(changes[1].get(row_id, ())))
+            transactions.append((stored_time or 0, label, source_file, row_id, (
                 convert_cocoa_core_data_ts_to_utc(stored_time) if stored_time is not None else '',
                 label, row_id, _client(context_name), context_name, strings.get(bundle_id) or '',
-                strings.get(process_id) or '', *counts.get(row_id, (0, 0, 0)),
-                ', '.join(sorted(entities.get(row_id, ()))))))
-    transactions.sort(key=lambda item: item[:3])
-    return data_headers, [item[3] for item in transactions], '\n'.join(sources)
+                strings.get(process_id) or '', *tally, touched, source_file)))
+    transactions.sort(key=lambda item: item[:4])
+    return data_headers, [item[4] for item in transactions], '\n'.join(sources)
