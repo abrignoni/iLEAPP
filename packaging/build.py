@@ -4,9 +4,11 @@
                                                   on macOS also dist/iLEAPP.app
     python packaging/build.py exe --onefile       phase 1: dist/ileapp[.exe], a single executable
                                                   (no installer from this)
-    python packaging/build.py smoke [--onefile]   run what phase 1 built, headlessly: --version, a run
+    python packaging/build.py smoke [--onefile]   run what phase 1 built: --version, a run
                                                   over an empty extraction and over a raw image, the
-                                                  bundled parser, and the window's --selfcheck
+                                                  bundled parser, and the window's --selfcheck; on
+                                                  Windows also a double-click's start, which opens
+                                                  the window for a few seconds
     python packaging/build.py installer           phase 2: Windows -> dist/iLEAPP-Setup-<version>.exe (Inno Setup);
                                                   macOS -> dist/iLEAPP-<version>.dmg around dist/iLEAPP.app (dmgbuild);
                                                   Linux -> dist/iLEAPP-<version>.AppImage (appimagetool)
@@ -67,6 +69,7 @@ SPEC = PACKAGING / "ileapp.spec"
 ENTRYPOINT = PACKAGING / "entrypoint.py"
 BUILD_REQUIREMENTS = PACKAGING / "requirements-build.txt"
 ISS = PACKAGING / "installer.iss"
+WINDOWS_START = PACKAGING / "windows_start.py"
 ICO = PACKAGING / "ileapp.ico"
 ICNS = ROOT / "assets" / "icon.icns"
 ICON_PNG = ROOT / "assets" / "icon.png"
@@ -707,8 +710,55 @@ def _source_artifact_count() -> int:
     return int(result.stdout.strip().splitlines()[-1])
 
 
+def _windows_start():
+    """packaging/windows_start.py, loaded from beside this file."""
+    spec = importlib.util.spec_from_file_location("windows_start", WINDOWS_START)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def check_windows_start(exe: Path, check) -> None:
+    """Open the build the way a double-click does, where the checks above give it output.
+
+    It opens the window for a few seconds and closes it. A build with no console once had
+    nowhere to print and opened nothing; one with a console leaves a terminal window behind.
+    """
+    start = _windows_start()
+    pythonw = Path(sys.executable).with_name("pythonw.exe")
+    if not pythonw.is_file():
+        check(False, f"starting it as Explorer does needs {pythonw}")
+        return
+    with tempfile.TemporaryDirectory(prefix="windows-start-") as tmp:
+        written = Path(tmp) / "report.json"
+        command = [str(pythonw), str(WINDOWS_START), str(exe), f"{APP} version {read_version()}",
+                   str(written)]
+        print("==>", " ".join(command), flush=True)
+        try:
+            subprocess.run(command, timeout=start.TOTAL_LIMIT, check=False)
+        except subprocess.TimeoutExpired:
+            pass
+        report = (json.loads(written.read_text(encoding="utf-8")) if written.is_file()
+                  else {"error": "it wrote no report"})
+    found = start.problems(report)
+    what = "started as Explorer starts it, with no output, its window opens"
+    if report.get("opened_after") is not None:
+        what += f" ({report['opened_after']} s)"
+    reads_policy = report.get("windows_build", 0) >= start.CONSOLE_POLICY_BUILD
+    if reads_policy:
+        what += " and no terminal window does"
+    check(not found, what + "".join(f"\n      {problem}" for problem in found))
+    if found:
+        for window in report.get("windows", []):
+            print(f"      on screen: {window['class']} {ascii(window['title'])}", flush=True)
+    elif not reads_policy:
+        print(f"SKIP  a terminal window beside it: Windows build {report['windows_build']} is older "
+              f"than {start.CONSOLE_POLICY_BUILD}, which is the first to read the setting that "
+              "prevents one", flush=True)
+
+
 def smoke(onefile: bool) -> int:
-    """Run the built executable the ways a user does, without opening a window.
+    """Run the built executable the ways a user does. Only Windows opens a window.
 
     Each check is here because a frozen iLEAPP has failed it: builds that crashed on
     startup over an import nobody declared, one that could not read a raw image, one that
@@ -822,6 +872,9 @@ def smoke(onefile: bool) -> int:
         check(result.returncode == 0 and "usage:" in result.stdout + result.stderr,
               "without arguments or a display, it prints the command line's help", result)
 
+    if sys.platform == "win32":
+        check_windows_start(exe, check)
+
     print(f"==> smoke: {len(failures)} of the checks failed" if failures
           else "==> smoke: every check passed", flush=True)
     return 1 if failures else 0
@@ -835,7 +888,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--onefile", action="store_true", help="a single executable instead of one folder")
     p.add_argument("--clean", action="store_true",
                    help="remove build/ and the previous phase 1 output in dist/ first")
-    p = sub.add_parser("smoke", help="run the phase 1 executable headlessly and check what it does")
+    p = sub.add_parser("smoke", help="run the phase 1 executable and check what it does")
     p.add_argument("--onefile", action="store_true", help="check the --onefile build")
     p = sub.add_parser("installer", help="phase 2: Inno Setup installer (Windows), .dmg (macOS) "
                                          "or AppImage (Linux)")

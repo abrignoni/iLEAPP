@@ -282,7 +282,7 @@ bundle the Unified Log parser.
 
 ```
 python packaging/build.py exe          # dist/iLEAPP/, and dist/iLEAPP.app on macOS
-python packaging/build.py smoke        # run what it built, without opening a window
+python packaging/build.py smoke        # run what it built; on Windows its window opens briefly
 python packaging/build.py installer    # Windows: Inno Setup installer; macOS: .dmg; Linux: AppImage
 ```
 
