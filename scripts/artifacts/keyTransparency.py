@@ -98,7 +98,7 @@ def _ns_error(blob):
     if not isinstance(objects, list) or not isinstance(root, plistlib.UID) or root.data >= len(objects):
         return ''
     item = objects[root.data]
-    if not isinstance(item, dict) or 'NSCode' not in item or _class_name(objects, item) != 'NSError':
+    if not isinstance(item, dict) or type(item.get('NSCode')) is not int or _class_name(objects, item) != 'NSError':
         return ''
     domain = item.get('NSDomain')
     if isinstance(domain, plistlib.UID):

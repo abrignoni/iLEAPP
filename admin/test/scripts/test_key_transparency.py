@@ -22,10 +22,10 @@ MAC = datetime(2001, 1, 1, tzinfo=timezone.utc)
 STORE = os.path.join('private', 'var', 'mobile', 'Library', 'Application Support', 'com.apple.transparencyd')
 
 
-def ns_error():
+def ns_error(code=-7):
     return plistlib.dumps({
         '$archiver': 'NSKeyedArchiver', '$version': 100000, '$top': {'root': UID(1)},
-        '$objects': ['$null', {'NSCode': -7, 'NSDomain': UID(2), '$class': UID(3)}, 'TransparencyErrorVerify',
+        '$objects': ['$null', {'NSCode': code, 'NSDomain': UID(2), '$class': UID(3)}, 'TransparencyErrorVerify',
                      {'$classname': 'NSError'}],
     }, fmt=plistlib.PlistFormat.FMT_BINARY)
 
@@ -109,6 +109,12 @@ class KeyTransparencyTests(unittest.TestCase):
     def test_undated_peers_stay_out_of_the_timeline(self):
         outputs = module.__artifacts_v2__['keyTransparencyPeers']['output_types']
         self.assertCountEqual(outputs, ['html', 'tsv', 'lava'])
+
+    def test_failure_requires_an_integer_code(self):
+        for code in (False, True, '9', {'value': 9}, 9.0):
+            with self.subTest(code=code):
+                self.assertEqual(module._ns_error(ns_error(code)), '')  # pylint: disable=protected-access
+        self.assertEqual(module._ns_error(ns_error(0)), 'TransparencyErrorVerify 0')  # pylint: disable=protected-access
 
     def test_ns_error_is_the_archive_root_when_an_underlying_one_comes_first(self):
         blob = plistlib.dumps({
