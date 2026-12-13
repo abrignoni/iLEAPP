@@ -21,7 +21,7 @@ __artifacts_v2__ = {
         "author": "Scott Koenig",
         "creation_date": "2026-05-28",
         "created_date": "2025-01-05",
-        "last_update_date": "2026-10-10",
+        "last_update_date": "2026-12-14",
         "requirements": "Acquisition that contains PhotoData-Photos.sqlite",
         "category": "Photos.sqlite",
         "notes": "",
@@ -69,7 +69,7 @@ __artifacts_v2__ = {
         "author": "Scott Koenig",
         "creation_date": "2026-05-28",
         "created_date": "2025-01-05",
-        "last_update_date": "2026-10-10",
+        "last_update_date": "2026-12-14",
         "requirements": "Acquisition that contains Syndication.photoslibrary-database-Photos.sqlite",
         "category": "Photos.sqlite",
         "notes": "",
@@ -114,7 +114,7 @@ __artifacts_v2__ = {
         "author": "Scott Koenig",
         "creation_date": "2026-05-28",
         "created_date": "2025-02-05",
-        "last_update_date": "2026-10-10",
+        "last_update_date": "2026-12-14",
         "requirements": "Acquisition that contains Library GenPlay Photos.sqlite",
         "category": "Photos.sqlite",
         "notes": "",
@@ -149,7 +149,7 @@ def Ph098_1iOS18RefforAssetAnalysisPhDaPsql(context):
         logfunc("No iOS version had been read when this artifact ran, Photos.sqlite was not queried")
         return (), [], source_path
     if (version.parse(iosversion) <= version.parse("17.8")) or (version.parse(iosversion) >= version.parse("19")):
-        logfunc("Unsupported version for PhotoData-Photos.sqlite for iOS " + iosversion)
+        logfunc(f"Ph098.1 reads iOS 18 only. This extraction is iOS {iosversion}, so PhotoData-Photos.sqlite was not queried by this artifact.")
         return (), [], source_path
     if (version.parse(iosversion) >= version.parse("18")) & (version.parse(iosversion) < version.parse("19")):
         source_path = get_file_path(files_found, "Photos.sqlite")
@@ -4195,7 +4195,7 @@ def Ph098_1iOS18RefforAssetAnalysisPhDaPsql(context):
 
         return data_headers, data_list, source_path
 
-    logfunc("Unsupported version for PhotoData-Photos.sqlite for iOS " + iosversion)
+    logfunc(f"Ph098.1 reads iOS 18 only. This extraction is iOS {iosversion}, so PhotoData-Photos.sqlite was not queried by this artifact.")
     return (), [], source_path
 
 @artifact_processor
@@ -4215,7 +4215,7 @@ def Ph098_2iOS18RefforAssetAnalysisSyndPL(context):
         logfunc("No iOS version had been read when this artifact ran, Photos.sqlite was not queried")
         return (), [], source_path
     if (version.parse(iosversion) <= version.parse("17.8")) or (version.parse(iosversion) >= version.parse("19")):
-        logfunc("Unsupported version for Syndication.photoslibrary for iOS " + iosversion)
+        logfunc(f"Ph098.2 reads iOS 18 only. This extraction is iOS {iosversion}, so Syndication.photoslibrary was not queried by this artifact.")
         return (), [], source_path
     if (version.parse(iosversion) >= version.parse("18")) & (version.parse(iosversion) < version.parse("19")):
         source_path = get_file_path(files_found, "Photos.sqlite")
@@ -8265,7 +8265,7 @@ def Ph098_2iOS18RefforAssetAnalysisSyndPL(context):
 
         return data_headers, data_list, source_path
 
-    logfunc("Unsupported version for Syndication.photoslibrary for iOS " + iosversion)
+    logfunc(f"Ph098.2 reads iOS 18 only. This extraction is iOS {iosversion}, so Syndication.photoslibrary was not queried by this artifact.")
     return (), [], source_path
 
 @artifact_processor
@@ -8286,7 +8286,7 @@ def Ph098_3iOS18RefforAssetAnalysisGenPlayPsql(context):
         logfunc("No iOS version had been read when this artifact ran, Photos.sqlite was not queried")
         return (), [], source_path
     if (version.parse(iosversion) <= version.parse("17.8")) or (version.parse(iosversion) >= version.parse("19")):
-        logfunc("Unsupported version for GenPlay-Photos.sqlite for iOS " + iosversion)
+        logfunc(f"Ph098.3 reads iOS 18 only. This extraction is iOS {iosversion}, so GenPlay-Photos.sqlite was not queried by this artifact.")
         return (), [], source_path
     if (version.parse(iosversion) >= version.parse("18")) & (version.parse(iosversion) < version.parse("19")):
         source_path = get_file_path(files_found, "Photos.sqlite")
@@ -12332,5 +12332,5 @@ def Ph098_3iOS18RefforAssetAnalysisGenPlayPsql(context):
 
         return data_headers, data_list, source_path
 
-    logfunc("Unsupported version for GenPlay-Photos.sqlite for iOS " + iosversion)
+    logfunc(f"Ph098.3 reads iOS 18 only. This extraction is iOS {iosversion}, so GenPlay-Photos.sqlite was not queried by this artifact.")
     return (), [], source_path

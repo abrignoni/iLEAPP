@@ -12,7 +12,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-10-10',
+'last_update_date': '2026-12-14',
 'version': '5.0',
 'date': '2025-01-05',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -53,7 +53,7 @@ __artifacts_v2__ = {
 ' page. https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-10-10',
+'last_update_date': '2026-12-14',
 'version': '5.0',
 'date': '2025-01-05',
 'requirements': 'Acquisition that contains Syndication.photoslibrary-database-Photos.sqlite',
@@ -101,7 +101,7 @@ def Ph094_1iOS14RefforAssetAnalysisPhDaPsql(context):
         logfunc("No iOS version had been read when this artifact ran, Photos.sqlite was not queried")
         return (), [], source_path
     if (version.parse(iosversion) <= version.parse("13.7")) or (version.parse(iosversion) >= version.parse("15")):
-        logfunc("Unsupported version for PhotoData-Photos.sqlite for iOS " + iosversion)
+        logfunc(f"Ph094.1 reads iOS 14 only. This extraction is iOS {iosversion}, so PhotoData-Photos.sqlite was not queried by this artifact.")
         return (), [], source_path
     if (version.parse(iosversion) >= version.parse("14")) & (version.parse(iosversion) < version.parse("15")):
         source_path = get_file_path(files_found, "Photos.sqlite")
@@ -4608,7 +4608,7 @@ def Ph094_1iOS14RefforAssetAnalysisPhDaPsql(context):
 
         return data_headers, data_list, source_path
 
-    logfunc("Unsupported version for PhotoData-Photos.sqlite for iOS " + iosversion)
+    logfunc(f"Ph094.1 reads iOS 14 only. This extraction is iOS {iosversion}, so PhotoData-Photos.sqlite was not queried by this artifact.")
     return (), [], source_path
 
 @artifact_processor
@@ -4629,7 +4629,7 @@ def Ph094_2iOS14RefforAssetAnalysisSyndPL(context):
         logfunc("No iOS version had been read when this artifact ran, Photos.sqlite was not queried")
         return (), [], source_path
     if (version.parse(iosversion) <= version.parse("13.7")) or (version.parse(iosversion) >= version.parse("15")):
-        logfunc("Unsupported version for Syndication.photoslibrary for iOS " + iosversion)
+        logfunc(f"Ph094.2 reads iOS 14 only. This extraction is iOS {iosversion}, so Syndication.photoslibrary was not queried by this artifact.")
         return (), [], source_path
     if (version.parse(iosversion) >= version.parse("14")) & (version.parse(iosversion) < version.parse("15")):
         source_path = get_file_path(files_found, "Photos.sqlite")
@@ -9136,5 +9136,5 @@ def Ph094_2iOS14RefforAssetAnalysisSyndPL(context):
 
         return data_headers, data_list, source_path
 
-    logfunc("Unsupported version for Syndication.photoslibrary for iOS " + iosversion)
+    logfunc(f"Ph094.2 reads iOS 14 only. This extraction is iOS {iosversion}, so Syndication.photoslibrary was not queried by this artifact.")
     return (), [], source_path
