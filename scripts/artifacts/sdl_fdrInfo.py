@@ -1,31 +1,44 @@
 __artifacts_v2__ = {
     "fdrInfo": {
         "name": "Sysdiagnose - FDR Diagnostic Report",
-        "description": "Device properties the FDRDiagnosticReport.plist in a sysdiagnose lists as verified or failed, with their live and sealed values as stored",
+        "description": "Device properties the FDRDiagnosticReport.plist in a sysdiagnose "
+                       "lists under VerifiedProperties or FailureProperties, with the live "
+                       "and sealed values and failure reason shown as text, and the SealDate "
+                       "string",
         "author": "@Hexordia",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-09-18",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Sysdiagnose",
         "notes": (
-            "FDR is described by The Apple Wiki as a protocol whereby factory calibration data is "
-            "'reset' or 'restored' to the device (Reference: The Apple Wiki, 'Factory Data "
-            "Restore', https://theapplewiki.com/wiki/Factory_Data_Restore); what each list in the "
-            "report means beyond its name is not established here. One row per entry of "
-            "VerifiedProperties (LiveProperty) and of FailureProperties (LiveProperty, "
-            "SealedProperty and FailureReason), plus one for the SealDate string, all as stored; "
-            "the VerifiedData and FailureData lists are not reported. Keys seen under "
-            "VerifiedProperties on the test sysdiagnoses holding the file: "
-            "SrNm, BMac, WMac, imei, ime2, meid, seid, tsid, mlb#, arc#, drp#, nuid, bat#, SDOM, "
-            "BORD and eeid; the iOS 17.3 test sysdiagnose listed eeid under FailureProperties with FailureReason "
-            "PropertyMismatched. Five keys are also pushed to Device Info when listed under "
-            "VerifiedProperties: SrNm as Serial Number (it equalled the SerialNumber in "
-            "remotectl_dumpstate.txt on each of them), BMac as Bluetooth MAC Address (it equalled the "
-            "MAC Address in bluetooth_status.txt on those whose adapter reported one), WMac as "
-            "Wi-Fi MAC Address (it equalled the en0 interface's IOMACAddress in "
-            "NetworkInterfaces.plist on the one full file system test image holding both), and imei "
-            "and meid as IMEI and MEID, named by their keys and 15 and 14 digits long on test data. "
-            "The iOS 13.3.1 and 14.3 test sysdiagnoses had no FDRDiagnosticReport.plist."
+            "FDR is described by The Apple Wiki as a protocol whereby factory calibration "
+            "data is 'reset' or 'restored' to the device (Reference: The Apple Wiki, 'Factory "
+            "Data Restore', https://theapplewiki.com/wiki/Factory_Data_Restore); what each "
+            "list in the report means beyond its name is not established here. One row per "
+            "entry of VerifiedProperties (LiveProperty) and of FailureProperties "
+            "(LiveProperty, SealedProperty and FailureReason), plus one for the SealDate "
+            "string, all shown as text. SealDate is shown in the Live Value column; it has "
+            "the form NN/NN/NNNN HH:MM:SS followed by a three-letter zone label. No source "
+            "for the format was found, and the event it records is not established here. Not "
+            "reported: the VerifiedData, FailureData, DataFailedToReport, Entitlements and "
+            "OtherData lists and the ApTicket string. FailureData held 1 to 3 entries on the "
+            "iOS 17.3 and iOS 26 test sysdiagnoses and none on the two in felix23_ios16. On "
+            "both iOS 26 ones FailureProperties was empty, so a report with no "
+            "FailureProperties row can come from a file that has entries under FailureData; "
+            "what an entry there means is not established here. An extraction holding several "
+            "sysdiagnose archives gives one set of rows per archive, and Source File tells "
+            "them apart. Keys seen under VerifiedProperties on the test sysdiagnoses holding "
+            "the file: SrNm, BMac, WMac, imei, ime2, meid, seid, tsid, mlb#, arc#, drp#, "
+            "nuid, bat#, SDOM, BORD and eeid; the iOS 17.3 test sysdiagnose listed eeid under "
+            "FailureProperties with FailureReason PropertyMismatched. Five keys are also "
+            "pushed to Device Info when listed under VerifiedProperties: SrNm as Serial "
+            "Number (it equalled the SerialNumber in remotectl_dumpstate.txt on each of "
+            "them), BMac as Bluetooth MAC Address (it equalled the MAC Address in "
+            "bluetooth_status.txt on those whose adapter reported one), WMac as Wi-Fi MAC "
+            "Address (it equalled the en0 interface's IOMACAddress in NetworkInterfaces.plist "
+            "on the one full file system test image holding both), and imei and meid as IMEI "
+            "and MEID, named by their keys and 15 and 14 digits long on test data. The iOS "
+            "13.3.1 and 14.3 test sysdiagnoses had no FDRDiagnosticReport.plist."
         ),
         "paths": (
             '*/logs/FDR/FDRDiagnosticReport.plist',

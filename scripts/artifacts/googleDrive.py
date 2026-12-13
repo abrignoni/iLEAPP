@@ -6,34 +6,49 @@ __artifacts_v2__ = {
                        "container the cache was read from",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-15",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Cloud & Files",
-        "notes": "The cello.db store sits under a Documents/drivekit directory that several Google "
-                 "apps carry, so a store can sit in a container belonging to an app other than "
-                 "Google Drive. Across the tested images these stores were found in Google Drive, "
-                 "Google Docs, Google Sheets, Gmail and Google Chat containers, and three tested "
-                 "images carried one with no Google Drive container present. A store can also sit "
-                 "in an app extension container under Data/PluginKitPlugin, which is read the same "
-                 "way and reports the extension's own bundle id. The Container App column names the "
-                 "app that owns the container, read from that container's metadata property list, "
-                 "and is empty when the extraction carries no metadata property list for it. A row "
-                 "is evidence that the named app held this data; it does not establish that the "
-                 "Google Drive app was installed. One row per cello.db under "
+        "notes": "The cello.db store sits under a Documents/drivekit directory that several "
+                 "Google apps carry, so a store can sit in a container belonging to an app "
+                 "other than Google Drive. On the nine images listed for Google Drive - "
+                 "Accounts these stores were found in containers with the bundle ids "
+                 "com.google.Drive, com.google.Docs, com.google.Sheets, com.google.Gmail and "
+                 "com.google.Dynamite, and three of those images had no Google Drive "
+                 "container. A store can also sit in an app extension container under "
+                 "Data/PluginKitPlugin, which is read the same way and reports the "
+                 "extension's own bundle id. The Container App column is the bundle id stored "
+                 "as MCMMetadataIdentifier in the container's metadata property list, and is "
+                 "empty when the extraction carries no such list for it. A row shows the "
+                 "store sat in that container; it does not establish that the Google Drive "
+                 "app was installed. One row per cello.db under "
                  "Documents/drivekit/users/<account id>/. Identity fields come from the "
                  "undocumented protobuf stored in the properties table under the key "
-                 "driveway_account, or under the key account in some tested stores; email, display "
-                 "name and image URL are taken by field position and kept only when the value has "
-                 "the expected shape. The Account ID column is the account directory name in the "
-                 "path; in every tested store the id decoded from the protobuf equalled it. The "
-                 "root folder title is the items row named by the root_id property. Reference for "
-                 "the older gdx-cello path: Mattia Epifani, 'iOS 15 Image Forensics Analysis and "
-                 "Tools Comparison - Browsers, Mail Clients, and Productivity apps', "
+                 "driveway_account, or under the key account (11 of the 19 tested stores); "
+                 "when both exist driveway_account is used; email, display name and image URL "
+                 "are taken by field position. Email is kept only with an address shape and "
+                 "the image URL only with a URL shape; the display name is field 9 when it "
+                 "holds text, otherwise field 3, with no shape to test. Field 9 was stored "
+                 "only on two rows of magnet_ios16, where it differed from field 3; what "
+                 "separates the two is not established. The Account ID column is the account "
+                 "directory name in the path. The numeric ids inside the protobuf are not "
+                 "reported: in the driveway_account value on otto_ios17 the id at field 2 has "
+                 "20 digits and the directory name 21, and the driveway_account values on "
+                 "abe_ios16 and hill_iphone15pro_ios26 hold no field 2. Email, Display Name "
+                 "and Profile Image URL are empty when the store holds no account message: "
+                 "one store each on ctf2020_ios12 and iphone14plus_ios18 has neither key, and "
+                 "the driveway_account value of the other iphone14plus_ios18 store holds no "
+                 "identity fields. Profile Image URL alone is empty on the other "
+                 "ctf2020_ios12 store, which holds no image field. The root folder title is "
+                 "the items row named by the root_id property, and is empty when that item is "
+                 "not in the items table. Reference for the gdx-cello path: Mattia Epifani, "
+                 "'iOS 15 Image Forensics Analysis and Tools Comparison - Browsers, Mail "
+                 "Clients, and Productivity apps', "
                  "https://blog.digital-forensics.it/2023/11/ios-15-image-forensics-analysis-and_23.html",
         "paths": ('*/Documents/drivekit/users/*/*cello/cello.db*',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
                   '*/mobile/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user-circle",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 2 rows",
@@ -44,43 +59,61 @@ __artifacts_v2__ = {
             "otto_ios17": "iOS 17.5.1 | 2 rows",
             "iphone14plus_ios18": "iOS 18.0 | 2 rows",
             "hc_ios18_7": "iOS 18.7.8 | 2 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
         },
     },
     "google_drive_items": {
         "name": "Google Drive - Items",
         "description": "Files and folders cached in a DriveKit cello.db, with Drive "
-                       "timestamps, the reconstructed folder path, trash and ownership flags, and "
-                       "the locally stored copy of the file where one exists on the device",
+                       "timestamps, the reconstructed folder path, trash and ownership flags, "
+                       "and the stored copy of the file where the extraction carries one",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-15",
-        "last_update_date": "2026-09-27",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Cloud & Files",
-        "notes": "The cello.db store sits under a Documents/drivekit directory that several Google "
-                 "apps carry, so a store can sit in a container belonging to an app other than "
-                 "Google Drive. Across the tested images these stores were found in Google Drive, "
-                 "Google Docs, Google Sheets, Gmail and Google Chat containers, and three tested "
-                 "images carried one with no Google Drive container present. A store can also sit "
-                 "in an app extension container under Data/PluginKitPlugin, which is read the same "
-                 "way and reports the extension's own bundle id. The Container App column names the "
-                 "app that owns the container, read from that container's metadata property list, "
-                 "and is empty when the extraction carries no metadata property list for it. "
-                 "Container App and Account ID do not separate two stores of one account whose "
-                 "containers carry no metadata property list, so Source Path names the store each "
-                 "row came from. A row is evidence that the named app held this data; it does not "
-                 "establish that the Google Drive app was installed. One row per row of the items "
-                 "table of each cello.db under Documents/drivekit/users/<account id>/. Timestamps "
-                 "are stored as Unix milliseconds, converted by a shared helper that picks the unit "
-                 "from the size of the value, and shown to the whole second. A stored 0 is shown "
-                 "empty. The folder path is reconstructed by walking the stable_parents table; "
-                 "every tested store had at most one parent per item. Offline Status is reported as "
-                 "stored because no value list ships in the file. The Local File column shows a "
-                 "file saved under files/<item id>/ when the extraction carries one; if the "
-                 "directory holds more than one, the first is shown and the Local Files artifact "
-                 "lists them all. The "
-                 "cache is a partial view of the account's Drive, not a complete listing. Column "
-                 "drift across stores (trashed_date and the spam columns are absent in some "
-                 "tested stores) is reported as empty.",
+        "notes": "The cello.db store sits under a Documents/drivekit directory that several "
+                 "Google apps carry, so a store can sit in a container belonging to an app "
+                 "other than Google Drive. On the nine images listed for Google Drive - "
+                 "Accounts these stores were found in containers with the bundle ids "
+                 "com.google.Drive, com.google.Docs, com.google.Sheets, com.google.Gmail and "
+                 "com.google.Dynamite, and three of those images had no Google Drive "
+                 "container. A store can also sit in an app extension container under "
+                 "Data/PluginKitPlugin, which is read the same way and reports the "
+                 "extension's own bundle id. The Container App column is the bundle id stored "
+                 "as MCMMetadataIdentifier in the container's metadata property list, and is "
+                 "empty when the extraction carries no such list for it. Container App and "
+                 "Account ID do not separate two stores of one account whose containers carry "
+                 "no metadata property list, so Source Path names the store each row came "
+                 "from. A row shows the store sat in that container; it does not establish "
+                 "that the Google Drive app was installed. One row per row of the items table "
+                 "of each cello.db under Documents/drivekit/users/<account id>/. Every "
+                 "non-zero created, modified, modified by me, viewed by me and shared with me "
+                 "value on the tested images has 13 digits and is read as Unix milliseconds, "
+                 "shown to the whole second. Trashed Date is converted the same way, but no "
+                 "tested row held one, so its unit is not measured. A stored 0 is shown "
+                 "empty. The folder path is reconstructed by walking the stable_parents "
+                 "table; every tested store had at most one parent per item. Folder Path is "
+                 "empty when the store records no parent for the item or the parent is not in "
+                 "the items table, so an empty value does not show that the item sits at the "
+                 "top of the Drive. Is Tombstone is the is_tombstone value as stored; what it "
+                 "records is not established. It was 1 on 21 of the 27 items of one store on "
+                 "ctf2020_ios12, each with Trashed No, and 0 on every other tested item. "
+                 "Offline Status is reported as stored; no value list was found in the tested "
+                 "stores. The Local File column shows a file saved under files/<item id>/ "
+                 "when the extraction carries one; if the directory holds more than one, one "
+                 "of them is shown, in no fixed order, and the Local Files artifact lists "
+                 "them all; no tested directory held more than one. Stores of one account in "
+                 "two containers of the same image held different numbers of items, so a "
+                 "store should not be read as a complete listing of the account's Drive. No "
+                 "tested item has Trashed or Explicitly Trashed set. The trashed_date column "
+                 "is absent in the ctf2020_ios12 stores and is reported empty there. Not "
+                 "read: the spam columns (marked_as_spam_date, in_spam_view and "
+                 "is_inherited_spam, which held no value or 0 on every tested item in the "
+                 "stores that have them) and the deleted_items table, which was empty in "
+                 "every tested store. The offlineFilename property is not read either: the "
+                 "ctf2020_ios12 stores record one for 53 items while the extraction carries "
+                 "none of those files.",
         "paths": ('*/Documents/drivekit/users/*/*cello/cello.db*',
                   '*/Documents/drivekit/users/*/files/*/*',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
@@ -96,6 +129,7 @@ __artifacts_v2__ = {
             "otto_ios17": "iOS 17.5.1 | 26 rows",
             "iphone14plus_ios18": "iOS 18.0 | 3 rows",
             "hc_ios18_7": "iOS 18.7.8 | 20 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 26 rows",
         },
     },
     "google_drive_local_files": {
@@ -105,34 +139,39 @@ __artifacts_v2__ = {
                        "cello.db lists it, and with the app container it was read from",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-15",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Cloud & Files",
-        "notes": "The cello.db store sits under a Documents/drivekit directory that several Google "
-                 "apps carry, so a store can sit in a container belonging to an app other than "
-                 "Google Drive. Across the tested images these stores were found in Google Drive, "
-                 "Google Docs, Google Sheets, Gmail and Google Chat containers, and three tested "
-                 "images carried one with no Google Drive container present. A store can also sit "
-                 "in an app extension container under Data/PluginKitPlugin, which is read the same "
-                 "way and reports the extension's own bundle id. The Container App column names the "
-                 "app that owns the container, read from that container's metadata property list, "
-                 "and is empty when the extraction carries no metadata property list for it. A row "
-                 "is evidence that the named app held this data; it does not establish that the "
-                 "Google Drive app was installed. One row per file under "
-                 "Documents/drivekit/users/<account id>/files/<item id>/. A file whose item id has "
-                 "no row in that account's cello.db is still listed, with the Drive metadata "
-                 "columns empty; in tested samples such files exist. The Drive metadata shown "
-                 "beside a stored file or thumbnail is looked up within the container the file sits "
-                 "in, keyed on container, account and item id, so a row is described by the store "
-                 "that holds it. That matters because an account appeared in more than one "
-                 "container on each of the tested images and a Drive item id is the same string "
-                 "wherever it is cached. Where a pair was cached in two containers the values "
-                 "agreed, so this prevents a mix rather than repairing an observed one. Offline "
-                 "Last Modified is the offlineLastModifiedDate value the app records for the item, "
-                 "converted by a shared helper that picks the unit from the size of the value and "
-                 "shown to the whole second. The gdx-content "
-                 "sibling "
-                 "directory was empty in every tested image and is not covered.",
+        "notes": "The cello.db store sits under a Documents/drivekit directory that several "
+                 "Google apps carry, so a store can sit in a container belonging to an app "
+                 "other than Google Drive. On the nine images listed for Google Drive - "
+                 "Accounts these stores were found in containers with the bundle ids "
+                 "com.google.Drive, com.google.Docs, com.google.Sheets, com.google.Gmail and "
+                 "com.google.Dynamite, and three of those images had no Google Drive "
+                 "container. A store can also sit in an app extension container under "
+                 "Data/PluginKitPlugin, which is read the same way and reports the "
+                 "extension's own bundle id. The Container App column is the bundle id stored "
+                 "as MCMMetadataIdentifier in the container's metadata property list, and is "
+                 "empty when the extraction carries no such list for it. A row shows the "
+                 "store sat in that container; it does not establish that the Google Drive "
+                 "app was installed. One row per file under Documents/drivekit/users/<account "
+                 "id>/files/<item id>/. A file whose item id has no row in the cello.db of "
+                 "the same container and account is still listed, with the Drive metadata "
+                 "columns empty and In cello.db set to No; all three files on otto_ios17, the "
+                 "only tested image with any, had such a row, so the No case is unexercised. "
+                 "The Drive metadata shown beside a stored file or thumbnail is looked up "
+                 "within the container the file sits in, keyed on container, account and item "
+                 "id, so a row is described by the store that holds it. That matters because "
+                 "an account appeared in more than one container on every tested image except "
+                 "hill_iphone15pro_ios26 and the same item id appeared in both containers. Of "
+                 "40 items cached in two containers the title, MIME type and trashed value "
+                 "agreed on all, the modified date differed on one and the offline last "
+                 "modified date on another; neither had a stored file. Offline Last Modified "
+                 "is the offlineLastModifiedDate value the app records for the item, "
+                 "converted by a shared helper that picks the unit from the size of the value "
+                 "and shown to the whole second; on the three tested rows it equals Item "
+                 "Modified. The gdx-content sibling directory held no file on any tested "
+                 "image and is not covered.",
         "paths": ('*/Documents/drivekit/users/*/*cello/cello.db*',
                   '*/Documents/drivekit/users/*/files/*/*',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
@@ -140,7 +179,7 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "file-download",
         "sample_data": {
-            "ctf2020_ios12": "iOS 12.4 | 0 rows, files directories present but empty",
+            "ctf2020_ios12": "iOS 12.4 | 0 rows, files directory holds 27 item directories and no file",
             "hickman_ios15": "iOS 15 | 0 rows, gdx layout without a files directory",
             "magnet_ios16": "iOS 16.1.1 | 0 rows, files directories present but empty",
             "abe_ios16": "iOS 16.5 | 0 rows, files directory present but empty",
@@ -148,6 +187,7 @@ __artifacts_v2__ = {
             "otto_ios17": "iOS 17.5.1 | 3 rows",
             "iphone14plus_ios18": "iOS 18.0 | 0 rows, files directory present but empty",
             "hc_ios18_7": "iOS 18.7.8 | 0 rows, files directories present but empty",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows, files directory present but empty",
         },
     },
     "google_drive_thumbnails": {
@@ -157,39 +197,42 @@ __artifacts_v2__ = {
                        "lists it, and with the app container it was read from",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-15",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Cloud & Files",
-        "notes": "The cello.db store sits under a Documents/drivekit directory that several Google "
-                 "apps carry, so a store can sit in a container belonging to an app other than "
-                 "Google Drive. Across the tested images these stores were found in Google Drive, "
-                 "Google Docs, Google Sheets, Gmail and Google Chat containers, and three tested "
-                 "images carried one with no Google Drive container present. A store can also sit "
-                 "in an app extension container under Data/PluginKitPlugin, which is read the same "
-                 "way and reports the extension's own bundle id. The Container App column names the "
-                 "app that owns the container, read from that container's metadata property list, "
-                 "and is empty when the extraction carries no metadata property list for it. A row "
-                 "is evidence that the named app held this data; it does not establish that the "
-                 "Google Drive app was installed. One row per file under "
-                 "Documents/drivekit/users/<account id>/thumbnails/"
-                 "<item id>/. Files are stored without an extension; the image type is read from "
-                 "the file content (PNG and JPEG observed). Thumbnail filenames end in an "
-                 "undocumented number, reported as stored; in tested samples it parses as Unix "
-                 "milliseconds inside the account's activity window. A thumbnail whose item id "
-                 "has no row in cello.db is still listed. The Drive metadata shown beside a "
-                 "stored file or thumbnail is looked up within the container the file sits in, "
-                 "keyed on container, account and item id, so a row is described by the store "
-                 "that holds it. That matters because an account appeared in more than one "
-                 "container on each of the tested images and a Drive item id is the same string "
-                 "wherever it is cached. Where a pair was cached in two containers the values "
-                 "agreed, so this prevents a mix rather than repairing an observed one. The "
-                 "gdx-thumbnails sibling "
-                 "directory was empty in every tested image and is not covered.",
+        "notes": "The cello.db store sits under a Documents/drivekit directory that several "
+                 "Google apps carry, so a store can sit in a container belonging to an app "
+                 "other than Google Drive. On the nine images listed for Google Drive - "
+                 "Accounts these stores were found in containers with the bundle ids "
+                 "com.google.Drive, com.google.Docs, com.google.Sheets, com.google.Gmail and "
+                 "com.google.Dynamite, and three of those images had no Google Drive "
+                 "container. A store can also sit in an app extension container under "
+                 "Data/PluginKitPlugin, which is read the same way and reports the "
+                 "extension's own bundle id. The Container App column is the bundle id stored "
+                 "as MCMMetadataIdentifier in the container's metadata property list, and is "
+                 "empty when the extraction carries no such list for it. A row shows the "
+                 "store sat in that container; it does not establish that the Google Drive "
+                 "app was installed. One row per file under Documents/drivekit/users/<account "
+                 "id>/thumbnails/<item id>/. Files are stored without an extension; the image "
+                 "type is read from the file content (PNG and JPEG observed). Thumbnail "
+                 "filenames end in an undocumented number, reported as stored; on every "
+                 "tested row it has 13 digits and, read as Unix milliseconds, falls between "
+                 "the earliest and latest item date in the same store. What it records is not "
+                 "established. A thumbnail whose item id has no row in the cello.db of the "
+                 "same container and account is still listed, with Drive Title empty; every "
+                 "tested thumbnail had such a row, so that case is unexercised. The Drive "
+                 "metadata shown beside a stored file or thumbnail is looked up within the "
+                 "container the file sits in, keyed on container, account and item id, so a "
+                 "row is described by the store that holds it. That matters because an "
+                 "account appeared in more than one container on every tested image except "
+                 "hill_iphone15pro_ios26 and the same item id appeared in both containers; "
+                 "the title agreed on all 40 such items. The gdx-thumbnails sibling directory "
+                 "was empty on every tested image and is not covered.",
         "paths": ('*/Documents/drivekit/users/*/*cello/cello.db*',
                   '*/Documents/drivekit/users/*/thumbnails/*/*',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
                   '*/mobile/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "photo",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 29 rows",
@@ -198,47 +241,57 @@ __artifacts_v2__ = {
             "abe_ios16": "iOS 16.5 | 0 rows, thumbnails directory present but empty",
             "iphone11_ios17": "iOS 17.3 | 0 rows, gdx layout without a thumbnails directory",
             "otto_ios17": "iOS 17.5.1 | 13 rows",
-            "iphone14plus_ios18": "iOS 18.0 | 0 rows, thumbnails directory present but empty",
+            "iphone14plus_ios18": "iOS 18.0 | 0 rows, thumbnails directory holds one item directory and no file",
             "hc_ios18_7": "iOS 18.7.8 | 1 row",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows, thumbnails directory present but empty",
         },
     },
     "google_drive_comments": {
         "name": "Google Drive - Comments",
-        "description": "Document comments cached by a Google editor app, with the comment text, "
-                       "author display name, quoted document text and anchor position",
+        "description": "Document comments stored in a comments_snapshot database in a Google "
+                       "app container, with the comment text, author name and email, and the "
+                       "stored quote and anchor values",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-15",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Cloud & Files",
         "notes": "This store sits under Documents/<account id>/ and a cello.db can sit under "
-                 "Documents/drivekit/ in the same container. Neither path is specific to the Google "
-                 "Drive app, so a store can sit in a container belonging to an app other than "
-                 "Google Drive. Across the tested images these stores were found in Google Drive, "
-                 "Google Docs, Google Sheets, Gmail and Google Chat containers, and three tested "
-                 "images carried one with no Google Drive container present. A store can also sit "
-                 "in an app extension container under Data/PluginKitPlugin, which is read the same "
-                 "way and reports the extension's own bundle id. The Container App column names the "
-                 "app that owns the container, read from that container's metadata property list, "
-                 "and is empty when the extraction carries no metadata property list for it. A row "
-                 "is evidence that the named app held this data; it does not establish that the "
-                 "Google Drive app was installed. Read from comments_snapshot_<account id>.db under "
-                 "Documents/<account id>/. Each comments row carries an NSKeyedArchiver blob whose "
-                 "entries hold the comment; the Comment, Author Name, Author Email, Post ID, Origin "
-                 "and Action State columns are read from the stored keys content, author "
+                 "Documents/drivekit/ in the same container. Neither path is specific to the "
+                 "Google Drive app, so a store can sit in a container belonging to an app "
+                 "other than Google Drive. On the tested images the comments_snapshot "
+                 "databases were found in Google Drive, Google Docs and Google Sheets "
+                 "containers. One in an app extension container under Data/PluginKitPlugin "
+                 "would be read the same way and report the extension's own bundle id. The "
+                 "Container App column is the bundle id stored as MCMMetadataIdentifier in "
+                 "the container's metadata property list, and is empty when the extraction "
+                 "carries no such list for it. A row shows the store sat in that container; "
+                 "it does not establish that the Google Drive app was installed. Read from "
+                 "comments_snapshot_<account id>.db under Documents/<account id>/. Each "
+                 "comments row carries an NSKeyedArchiver blob whose entries hold the "
+                 "comment; the Comment, Author Name, Author Email, Post ID, Origin and Action "
+                 "State columns are read from the stored keys content, author "
                  "(KeyActorEncoderName and kKeyActorEmailAddress), postId, origin and "
-                 "actionStateString. In every tested row the blob's publishedMs held the same value "
-                 "as the row's published_date, and every tested blob held exactly one entry, so "
-                 "multi-entry threads are handled but unexercised. The anchor value is reported as "
-                 "stored. Published and Updated are converted by a shared helper that picks the "
-                 "unit from the size of the value; the stored unit is not recorded here. The "
-                 "is_content_reaction column is absent in some tested stores and reported empty. "
-                 "The stored item_identifier reads <mime type>:<item id> in tested samples; the "
-                 "Drive Title column is filled only when the id part resolves to an items row in "
-                 "the same account's cello.db. Comment text, author and the title join were read on "
-                 "one private sample, whose row count is not recorded here, and are not exercised "
-                 "by any registered corpus; every registered corpus store carried an empty "
-                 "comments table.",
+                 "actionStateString. Published is the entry's own publishedMs, or the row's "
+                 "published_date when the entry has none; the two held the same value in the "
+                 "rows read while mapping the fields. A blob with several entries gives one "
+                 "row per entry, and Updated, Quoted Text, Deleted, Content Reaction and "
+                 "Anchor then repeat the values of the stored row. Every blob read held one "
+                 "entry, so that case is unexercised. The anchor value is reported as stored. "
+                 "Published and Updated are read as Unix time by a shared helper that picks "
+                 "the unit from the size of the value; no registered corpus has a row to "
+                 "measure the unit on. The is_content_reaction column is absent in the "
+                 "ctf2020_ios12 store and reported empty there. The stored item_identifier "
+                 "reads <prefix>:<item id>; in the comment_items tables of the tested images "
+                 "the prefix is a MIME type on one of seven rows and another text on six. the "
+                 "Drive Title column is filled only when the id part resolves to an items row "
+                 "in a cello.db of the same account in the same container. Account ID is the "
+                 "number in the database's file name. Not read: the discussion_id, client_id, "
+                 "is_dirty, action_state and serialized_quote_proto columns and the "
+                 "comment_items table, which held rows on four tested images whose comments "
+                 "tables were empty. No registered corpus holds a comment: every comments "
+                 "table on the tested images is empty, so this artifact produced no rows on "
+                 "them.",
         "paths": ('*/Documents/*/comments_snapshot_*.db*',
                   '*/Documents/drivekit/users/*/*cello/cello.db*',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
@@ -250,8 +303,9 @@ __artifacts_v2__ = {
             "magnet_ios16": "iOS 16.1.1 | 0 rows, comments tables empty",
             "abe_ios16": "iOS 16.5 | 0 rows, comments table empty",
             "otto_ios17": "iOS 17.5.1 | 0 rows, comments table empty",
-            "iphone14plus_ios18": "iOS 18.0 | 0 rows, comments tables empty",
+            "iphone14plus_ios18": "iOS 18.0 | 0 rows, comments table empty",
             "hc_ios18_7": "iOS 18.7.8 | 0 rows, comments tables empty",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows, comments table empty",
         },
     },
 }
@@ -366,14 +420,14 @@ def _cello_dbs(files_found):
 def _decode_account_proto(blob):
     '''Pick the account identity fields out of the cello.db account protobuf.
 
-    Newer stores keep the account message under driveway_account at field 2.1,
-    older ones under account at field 1, and the display name has been seen at
-    field 3 in older stores and field 9 in newer ones. The message is
-    undocumented, so each candidate is accepted only if its shape matches:
-    digits for the account id, an address shape for the email, a URL shape for
-    the image. Anything that does not match is reported empty.
+    The account message sits at field 2.1 of a driveway_account value and at field 1
+    of an account value. The message is undocumented, so the email is accepted only with
+    an address shape and the image only with a URL shape, and anything else is reported
+    empty. The display name is the first non-empty text in field 9 or 3, with no shape
+    to test it against. Field 2 is not required: a store on iOS 16.5 and one on iOS 26.3.1
+    have no field 2 and still hold the email, image and name.
     '''
-    result = {'id': '', 'email': '', 'name': '', 'image': ''}
+    result = {'email': '', 'name': '', 'image': ''}
     try:
         message, _ = blackboxprotobuf.decode_message(blob)
     except _DECODE_ERRORS as ex:
@@ -383,14 +437,11 @@ def _decode_account_proto(blob):
     account = message.get('2', {})
     if isinstance(account, dict):
         account = account.get('1', {})
-    if not isinstance(account, dict) or '2' not in account:
+    if not isinstance(account, dict) or not account:
         account = message.get('1', {})
     if not isinstance(account, dict):
         return result
 
-    candidate = _text(account.get('2'))
-    if candidate.isdigit():
-        result['id'] = candidate
     candidate = _text(account.get('8'))
     if _EMAIL_RE.match(candidate):
         result['email'] = candidate
@@ -422,7 +473,7 @@ def google_drive_accounts(context):
         values = {record[0]: record[1] for record in rows}
         blob = values.get('driveway_account') or values.get('account')
         decoded = _decode_account_proto(blob) if blob else {
-            'id': '', 'email': '', 'name': '', 'image': ''}
+            'email': '', 'name': '', 'image': ''}
 
         root_title = ''
         root_id = _text(values.get('root_id'))
@@ -509,7 +560,8 @@ def google_drive_items(context):
            quota_bytes, starred, is_owner, trashed, explicitly_trashed, hidden,
            id, stable_id,
            (SELECT value FROM item_properties
-            WHERE key = 'offlineStatus' AND item_stable_id = stable_id) AS offline_status
+            WHERE key = 'offlineStatus' AND item_stable_id = stable_id) AS offline_status,
+           is_tombstone
     FROM items
     ORDER BY created_date, items.rowid
     '''
@@ -539,6 +591,7 @@ def google_drive_items(context):
                 _yes_no(record[12]),
                 _yes_no(record[13]),
                 _yes_no(record[14]),
+                '' if record[18] is None else record[18],
                 path_for(record[16]),
                 record[15],
                 record[17],
@@ -564,6 +617,7 @@ def google_drive_items(context):
         'Trashed',
         'Explicitly Trashed',
         'Hidden',
+        'Is Tombstone (as stored)',
         'Folder Path',
         'Item ID',
         'Offline Status (as stored)',
@@ -740,7 +794,7 @@ def google_drive_comments(context):
                     entry = {}
                 author = entry.get('author') or {}
                 data_list.append((
-                    _when(record[0]),
+                    _when(entry.get('publishedMs') or record[0]),
                     _when(record[1]),
                     entry.get('content', ''),
                     author.get('KeyActorEncoderName', ''),

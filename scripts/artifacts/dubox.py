@@ -66,7 +66,7 @@ __artifacts_v2__ = {
         "category": "Cloud & Files",
         "notes": "Read from mbox_friendlist in mbox_main.sqlite.",
         "paths": ('*/mbox_main.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
         "sample_data": {
             "hc_ios26": "iOS 26.5.2 | Dubox | 2 rows",

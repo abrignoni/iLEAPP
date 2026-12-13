@@ -2,9 +2,9 @@ __artifacts_v2__ = {
     "lockdownEvents": {
         "name": "Lockdownd Events",
         "description": "Passcode-change callbacks, upgrade detections, and lockdownd startup records",
-        "author": "@AlexisBrignoni, Codex",
+        "author": "@AlexisBrignoni, Codex, @G33KF, Claude",
         "creation_date": "2026-07-29",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Device Activity",
         "notes": (
@@ -13,12 +13,12 @@ __artifacts_v2__ = {
             "One row on iphone11_ios17 and dexter_ios18 carries a reading the former "
             "parser dates 1969-12-31. A lockdownd startup record shows that the daemon started; "
             "it is not, by itself, proof that the device booted. Event selection is based on "
-            "research by Ian Whiffin, 'KnowledgeC (and Friends)'. A line containing roll_keys: "
-            "Detected upgrade is labelled Upgrade detected by lockdownd, except that a line "
-            "containing Detected upgrade from (NULL) is labelled Upgrade detected by lockdownd, "
-            "from (NULL). The cited research reads the from (NULL) form as setup after a wipe; "
-            "that reading was not tested here, and no line of that form was counted on the "
-            "listed images. Reference: "
+            "research by Ian Whiffin, 'KnowledgeC (and Friends)'. The upgrade message must start "
+            "with roll_keys: Detected upgrade or perform_migration: Detected upgrade. "
+            "The latter accounts for two events on iphone11_ios17 and one on dexter_ios18. "
+            "The report marks the from (NULL) form separately. The cited research reads the from (NULL) form as "
+            "setup after a wipe; that reading was not tested here, and no line of that form was "
+            "counted on the listed images. Reference: "
             "https://doubleblak.com/blogPost.php?k=knowledgec"
         ),
         "paths": ("*/private/var/logs/lockdownd.log", "*/private/var/logs/lockdownd.log.*"),
@@ -26,9 +26,9 @@ __artifacts_v2__ = {
         "artifact_icon": "lock",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 2 rows",
-            "dexter_ios18": "iOS 18.3.2 | 38 rows",
+            "dexter_ios18": "iOS 18.3.2 | 39 rows",
             "felix_ios17": "iOS 17.6.1 | 2 rows",
-            "iphone11_ios17": "iOS 17.3 | 48 rows",
+            "iphone11_ios17": "iOS 17.3 | 50 rows",
             "otto_ios17": "iOS 17.5.1 | 10 rows",
         },
     }
@@ -44,13 +44,8 @@ _LINE_RE = re.compile(
     r"^(?P<timestamp>\d{2}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}\.\d+)"
     r"\s+pid=(?P<pid>\d+)\s+(?P<message>.*)$"
 )
-# Order matters: the first marker found in the message decides the label, so the
-# narrower from (NULL) form is tested before the general upgrade marker.
-_EVENT_MARKERS = (
-    ("password_changed_callback", "Device passcode changed"),
-    ("Detected upgrade from (NULL)", "Upgrade detected by lockdownd, from (NULL)"),
-    ("roll_keys: Detected upgrade", "Upgrade detected by lockdownd"),
-    ("main: Starting Up", "Lockdownd startup"),
+_UPGRADE_RE = re.compile(
+    r"^(?:roll_keys|perform_migration): Detected upgrade(?=\s|$)(?P<from_null> from \(NULL\)(?=\s|$))?"
 )
 
 
@@ -60,10 +55,16 @@ def _parse_lockdown_line(line):
         return None
 
     message = match.group("message")
-    event_type = next(
-        (label for marker, label in _EVENT_MARKERS if marker in message),
-        None,
-    )
+    upgrade = _UPGRADE_RE.match(message)
+    event_type = None
+    if "password_changed_callback" in message:
+        event_type = "Device passcode changed"
+    elif upgrade:
+        event_type = "Upgrade detected by lockdownd"
+        if upgrade.group("from_null"):
+            event_type += ", from (NULL)"
+    elif "main: Starting Up" in message:
+        event_type = "Lockdownd startup"
     if event_type is None:
         return None
 

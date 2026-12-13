@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "module_name": "depop",
+    "artifact_name": "Depop - Events",
+    "function_name": "depop_events",
+    "case_number": "case1",
+    "number_of_columns": 13,
+    "number_of_rows": 2,
+    "total_data_size_bytes": 2093,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin\\test\\cases\\data\\depop\\testdata.depop.depop_events.case1.zip",
+    "start_time": "2026-12-07T03:24:17.293878+00:00",
+    "end_time": "2026-12-07T03:24:17.463057+00:00",
+    "run_time_seconds": 0.009372234344482422,
+    "last_commit": {
+      "hash": "5f1821f143437b03d8e25e6c2a5bda25b9776dbd",
+      "author_name": "Arda Nareswara",
+      "author_email": "agungarda81@gmail.com",
+      "date": "2026-12-07T08:05:10+07:00",
+      "message": "Depop: refine timestamp guards, add explicit columns query, and synthetic test suite"
+    }
+  },
+  "headers": [
+    "Event Time (UTC)",
+    "Event Type",
+    "Event Identifier",
+    "Database Record Identifier",
+    "User Identifier",
+    "Event Schema Version",
+    "Properties Schema Version",
+    "App Page",
+    "Transition From",
+    "Attribution Event",
+    "Session Identifier",
+    "Base Event (JSON)",
+    "Properties (JSON)"
+  ],
+  "data": [
+    [
+      1717243205,
+      "ProductImpressions",
+      "event-0000",
+      "record-0001",
+      "user-100",
+      "4.0",
+      "4.0",
+      "searchResults.view",
+      "browseResults.view",
+      0,
+      "session-001",
+      "{\"eventJourney\": [], \"eventTime\": \"2024-06-01T12:00:05.000Z\", \"eventType\": \"ProductImpressions\", \"identifier\": \"event-0000\", \"loadedComponents\": [], \"schemaVersion\": \"4.0\", \"transitionFrom\": \"browseResults.view\", \"userId\": \"user-100\"}",
+      "{\"depopSearchId\": \"search-001\", \"page\": \"searchResults.view\", \"productImpressions\": [{\"component\": \"in_country_search\", \"impressionTime\": \"2024-06-01T12:00:00Z\", \"isEnd\": false, \"page\": 1, \"position\": 0, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 15}, \"productId\": \"product-000\", \"tileType\": \"Organic\"}, {\"component\": \"in_country_search\", \"impressionTime\": \"2024-06-01T12:00:00Z\", \"isEnd\": false, \"page\": 1, \"position\": 1, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 14}, \"productId\": \"product-001\", \"tileType\": \"Organic\"}, {\"component\": \"in_country_search\", \"impressionTime\": \"2024-06-01T12:00:00Z\", \"isEnd\": false, \"page\": 1, \"position\": 2, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 13}, \"productId\": \"product-002\", \"tileType\": \"Organic\"}, {\"component\": \"in_country_search\", \"impressionTime\": \"2024-06-01T12:00:00Z\", \"isEnd\": false, \"page\": 1, \"position\": 3, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 12}, \"productId\": \"product-003\", \"tileType\": \"Organic\"}, {\"component\": \"in_country_search\", \"impressionTime\": \"2024-06-01T12:00:00Z\", \"isEnd\": false, \"page\": 1, \"position\": 4, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 11}, \"productId\": \"product-004\", \"tileType\": \"Organic\"}, {\"component\": \"in_country_search\", \"impressionTime\": \"2024-06-01T12:00:00Z\", \"isEnd\": true, \"page\": 1, \"position\": 5, \"prices\": {\"currency\": \"USD\", \"originalPrice\": 10}, \"productId\": \"product-005\", \"tileType\": \"Boosted\"}]}"
+    ],
+    [
+      1717243205,
+      "BagView",
+      "event-0001",
+      "record-0002",
+      "user-100",
+      "4.0",
+      "2.0",
+      "bag.view",
+      "browseResults.view",
+      1,
+      null,
+      "{\"eventJourney\": [], \"eventTime\": \"2024-06-01T12:00:05.000Z\", \"eventType\": \"BagView\", \"identifier\": \"event-0001\", \"loadedComponents\": [], \"schemaVersion\": \"4.0\", \"transitionFrom\": \"browseResults.view\", \"userId\": \"user-100\"}",
+      "{\"page\": \"bag.view\"}"
+    ]
+  ]
+}

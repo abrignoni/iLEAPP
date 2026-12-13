@@ -312,7 +312,7 @@ __artifacts_v2__ = {
         "category": "Locations & Maps",
         "notes": "",
         "paths": ('*/Library/Application Support/Messaging.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
         "sample_data": {
             "felix_ios17": "iOS 17.6.1 | Life360: Find Family & Friends 24.34.0 | 10 rows",

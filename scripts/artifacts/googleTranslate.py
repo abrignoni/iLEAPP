@@ -11,7 +11,7 @@ __artifacts_v2__ = {
         "category": "Productivity",
         "notes": "",
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/translate.db*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "typography",
         "sample_data": {
             "otto_ios17": "iOS 17.5.1 | Google Translate 8.14.691 | 1 row",

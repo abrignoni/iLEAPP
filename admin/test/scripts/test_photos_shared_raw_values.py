@@ -1,6 +1,7 @@
 """Raw values must retain NULL/unknown states and legitimate joined records."""
 from contextlib import ExitStack
 from pathlib import Path
+import plistlib
 import re
 import sqlite3
 import tempfile
@@ -10,6 +11,7 @@ from unittest.mock import patch
 from scripts.artifacts import Ph026SyndicationPLAssets as syndication
 from scripts.artifacts import Ph023AlbumsSharedNAD as albums
 from scripts.artifacts import Ph030iCloudShareMethodsNAD as shares
+from scripts.artifacts import Ph031iCloudSharePhotoLibraryNAD as library
 
 
 class Context:
@@ -69,6 +71,26 @@ class TestPhotosSharedRawValues(unittest.TestCase):
         self.assertEqual([r['zShare-ZSCOPETYPE Raw Value-8'] for r in rows], [999, 999, None])
         self.assertCountEqual([r['zSharePartic-ZROLE Raw Value-34'] for r in rows], [1, -8, None])
         self.assertEqual([r['zShare-ZSTATUS Raw Value-7'] for r in rows], [None, None, 4])
+
+    def test_library_names_stay_with_their_participant(self):
+        uid = plistlib.UID
+        blob = plistlib.dumps({
+            '$archiver': 'NSKeyedArchiver', '$version': 100000, '$top': {'root': uid(1)},
+            '$objects': ['$null', {'$class': uid(4), 'NS.nameComponentsPrivate': uid(2)},
+                         {'$class': uid(5), 'NS.familyName': uid(3)}, 'Family',
+                         {'$classname': 'NSPersonNameComponents', '$classes': ['NSPersonNameComponents', 'NSObject']},
+                         {'$classname': 'NSPersonNameComponentsPrivate',
+                          '$classes': ['NSPersonNameComponentsPrivate', 'NSObject']}],
+        }, fmt=plistlib.PlistFormat.FMT_BINARY)
+        rows = self.run_fixture(library, 'Ph031iCloudSPLwithParticipantswithNADPhDaPsql', [
+            ('ZSHARE', {'Z_PK': 1, 'ZSCOPETYPE': 4}),
+            ('ZSHAREPARTICIPANT', {'ZSHARE': 1, 'Z_PK': 11, 'ZNAMECOMPONENTS': blob}),
+            ('ZSHAREPARTICIPANT', {'ZSHARE': 1, 'Z_PK': 12, 'ZNAMECOMPONENTS': b'bad archive'}),
+            ('ZSHAREPARTICIPANT', {'ZSHARE': 1, 'Z_PK': 13, 'ZNAMECOMPONENTS': None}),
+        ])
+        self.assertCountEqual([(r['zSharePartic-zPK-22'], r['Participant Given Name'],
+                                r['Participant Family Name']) for r in rows],
+                              [(11, '', 'Family'), (12, '', ''), (13, '', '')])
 
     def test_album_invitations_keep_filter_and_multiplicity(self):
         rows = self.run_fixture(albums, 'Ph023SharedAlbumRecordsInviteswithNADPhDaPsql', [

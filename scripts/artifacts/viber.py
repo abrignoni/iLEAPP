@@ -58,12 +58,20 @@ __artifacts_v2__ = {
         'description': "Parses contacts db and reports ZRECENT call rows whose ZCALLLOGMESSAGE "
                        "and ZRECENTSLINE are both NULL; why those values are NULL is not "
                        "established. No registered corpus in sample_data produced a row.",
-        'author': 'Evangelos Dragonas (@theAtropos4n6)',
+        'author': 'Evangelos Dragonas (@theAtropos4n6), @G33KF, Claude',
         'creation_date': '2022-03-09',
-        'last_update_date': '2026-07-31',
+        'last_update_date': '2026-12-07',
         'requirements': '',
         'category': 'Messaging',
-        'notes': '',
+        'notes': 'Call Type is ZCALLTYPE through the CASE mapping of this module, which cites no '
+                 'source for its labels; a value it does not map, NULL included, is reported as stored. '
+                 'Caller of a row whose Call Type contains Outgoing (a label of that mapping) is the '
+                 '_myUserName and _myPhoneNumber values of the Data table of the same file, joined with '
+                 'a comma: blank on each side where the table or the key is absent, and None where the '
+                 'key is stored as NULL. Those values are the account settings at extraction, not '
+                 'necessarily at the time of the call. On another row Caller is ZRECENTSLINE as stored, '
+                 'which the query selects as NULL. Duration is ZDURATION as stored; no source gives its '
+                 'unit. Checked on synthetic databases only, since no registered corpus produced a row.',
         'paths': ('**/com.viber/database/Contacts.data*',),
         'output_types': "standard",
         'artifact_icon': 'phone-call',
@@ -314,9 +322,10 @@ def viber_call_remnants(context):
 
     for record in db_records:
         timestamp = convert_cocoa_core_data_ts_to_utc(record[0])
-        if 'Outgoing' in record[2]:
-            record[1] = f"{my_user_name}, {my_phone_number}"
-        data_list.append((timestamp, record[1], record[2], record[3]))
+        caller = record[1]
+        if isinstance(record[2], str) and 'Outgoing' in record[2]:
+            caller = f"{my_user_name}, {my_phone_number}"
+        data_list.append((timestamp, caller, record[2], record[3]))
 
     return data_headers, data_list, data_source
 

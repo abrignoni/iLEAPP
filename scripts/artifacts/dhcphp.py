@@ -10,7 +10,7 @@ __artifacts_v2__ = {
         "category": "Network & Connectivity",
         "notes": "",
         "paths": ('*/db/dhcpd_leases*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "wifi",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | 15 rows",

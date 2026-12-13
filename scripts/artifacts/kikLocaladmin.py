@@ -23,7 +23,7 @@ __artifacts_v2__ = {
                  "is read. The existing LEFT JOINs preserve each member, administrator and extra-record "
                  "combination, including repeated links; a row here is not a distinct-account count.",
         "paths": ('*/kik.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
         "sample_data": {
             "felix_ios17": "iOS 17.6.1 | Kik Messaging & Chat App 17.0.0 | 0 rows",

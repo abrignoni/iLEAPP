@@ -8,41 +8,49 @@ __artifacts_v2__ = {
                        "state each record stores.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-18",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "Biome",
-        "notes": "One row per written record of the LocalAuthentication.Interactive.Evaluations "
-                 "stream. Field names and numbers come from BMLocalAuthenticationEvaluations and "
-                 "BMLocalAuthenticationEvaluationsMechanism protoFields in BiomeLibrary.framework, "
-                 "read on macOS 27.2.1 (26B131): 1 policy, 2 result, 3 biometry, 4 passcode, 5 "
-                 "ratchetState and 7 ratchetArmingState, and within biometry and passcode 1 "
-                 "available, 2 started, 3 success, 4 lockout and 5 generation. Ratchet State and "
-                 "Ratchet Arming State names come from "
+        "notes": "One row per written record of the "
+                 "LocalAuthentication.Interactive.Evaluations stream. Field names and numbers "
+                 "come from BMLocalAuthenticationEvaluations and "
+                 "BMLocalAuthenticationEvaluationsMechanism protoFields in "
+                 "BiomeLibrary.framework, read on macOS 27.2.1 (26B131): 1 policy, 2 result, "
+                 "3 biometry, 4 passcode, 5 ratchetState and 7 ratchetArmingState, and within "
+                 "biometry and passcode 1 available, 2 started, 3 success, 4 lockout and 5 "
+                 "generation. Ratchet State and Ratchet Arming State names come from "
                  "BMLocalAuthenticationEvaluationsRatchetStateAsString and "
                  "BMLocalAuthenticationEvaluationsRatchetArmingStateAsString in the same "
-                 "framework, with the stored number kept beside the name. That the iOS writer uses "
-                 "the same schema was not checked beyond the data: every written record decoded to "
-                 "those fields. Policy and Result are reported as stored, as the framework exports "
-                 "no names for them: Policy held 0, 1, 2, 1007 and 1028 on hill_iphone15pro_ios26 "
-                 "and 0, 2, 1004, 1026 and 1028 on wilkerson_iphone16_ios26, and Result held 0 or "
-                 "-9 on every row. The schema read from the framework has no field for the app "
-                 "that asked for the evaluation, and no written record on the two iOS 26 images "
-                 "held a text field. SEGB Timestamp is the SEGB record time; what it marks was not "
-                 "checked against another record. On the two iOS 26 images Biometry Available, "
-                 "Passcode Available, Biometry Lockout and Passcode Lockout held one value on "
-                 "every row (Yes, Yes, No and No), Biometry Generation and Passcode Generation "
-                 "held one value on every row of each image, and Passcode Started and Passcode "
-                 "Success are identical on every row. Ratchet State held DisabledByConfiguration "
-                 "(7) on all 19 rows of hill_iphone15pro_ios26 and Enabled (1) on all 9 rows of "
-                 "wilkerson_iphone16_ios26, and Ratchet Arming State held NotStarted (1) on every "
-                 "row of hill_iphone15pro_ios26. What a ratchet state means for the device is not "
-                 "established here. Each of the two iOS 26 images has one file in the stream's "
-                 "local folder, so SEGB File held one value on every row. Records the SEGB file "
-                 "marks deleted are not listed and their payloads are not decoded: 39 on "
-                 "hill_iphone15pro_ios26 and 152 on wilkerson_iphone16_ios26. The "
-                 "LocalAuthentication.UI.Dialogs stream, which the framework defines with a "
-                 "bundleID field, has no folder on hill_iphone15pro_ios26 or "
-                 "wilkerson_iphone16_ios26 and is not read.",
+                 "framework, with the stored number kept beside the name. That the iOS writer "
+                 "uses the same schema was not checked beyond the data: every written record "
+                 "decoded to those fields. Policy and Result are reported as stored, as the "
+                 "framework exports no names for them: across the four iOS 26 images Policy "
+                 "held 0, 1, 2, 1004, 1007, 1013, 1026 and 1028, and Result held 0 or -9 on "
+                 "hill_iphone15pro_ios26 and wilkerson_iphone16_ios26 and 0 or -7 on hc_ios26 "
+                 "and falken_ios26. The schema read from the framework has no field for the "
+                 "app that asked for the evaluation, and no written record on the four images "
+                 "held a text field. SEGB Timestamp is the SEGB record time; what it marks "
+                 "was not checked against another record. Offset is the byte offset in the "
+                 "SEGB file where the record's entry starts; on the four images, all SEGB "
+                 "version 2, the record data begins 8 bytes later, after the entry header. On "
+                 "all four images Passcode Available held Yes, and Biometry Lockout and "
+                 "Passcode Lockout No, on every row, and Passcode Started and Passcode "
+                 "Success are identical on every row. Biometry Available held Yes on every "
+                 "row of hill_iphone15pro_ios26 and wilkerson_iphone16_ios26 and No on every "
+                 "row of hc_ios26 and falken_ios26, where Biometry Started and Biometry "
+                 "Success are also No and Biometry Generation is not stored. Ratchet State "
+                 "held one value per image: DisabledByConfiguration (7) on "
+                 "hill_iphone15pro_ios26, Enabled (1) on wilkerson_iphone16_ios26 and "
+                 "DisabledNoBiometry (4) on hc_ios26 and falken_ios26. Ratchet Arming State "
+                 "held NotStarted (1) on every row except one on wilkerson_iphone16_ios26, "
+                 "which held Ready (4). What a ratchet state means for the device is not "
+                 "established here. Each of the four images has one file in the stream's "
+                 "local folder, so SEGB File held one value on every row of an image. Records "
+                 "the SEGB file marks deleted are not listed and their payloads are not "
+                 "decoded: 39 on hill_iphone15pro_ios26, 152 on wilkerson_iphone16_ios26, 2 "
+                 "on falken_ios26 and none on hc_ios26. The LocalAuthentication.UI.Dialogs "
+                 "stream, which the framework defines with a bundleID field, has no folder on "
+                 "the four images and is not read.",
         "paths": ('*/streams/*/LocalAuthentication.Interactive.Evaluations/local/*',),
         "output_types": "standard",
         "artifact_icon": "shield-lock",
@@ -50,6 +58,8 @@ __artifacts_v2__ = {
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 19 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 9 rows",
             "iphone11_ios17": "iOS 17.3 | 0 rows, no stream file",
+            "falken_ios26": "iOS 26.2.1 | 53 rows",
+            "hc_ios26": "iOS 26.5.2 | 32 rows",
         },
     }
 }

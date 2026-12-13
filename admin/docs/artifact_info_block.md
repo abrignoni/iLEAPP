@@ -59,7 +59,7 @@ The `paths` tuple uses **glob-like** wildcards, but matching is performed by Pyt
 
 - **Not strict glob semantics.** In true glob (`pathlib`), `*` matches a single path segment and `**` matches zero or more directories recursively. In `fnmatch` (Python 3.11+), `*` and `**` are largely interchangeable — both can span `/` characters. Patterns like `*/mobile/...` and `**/mobile/...` therefore behave the same in practice.
 - **Patterns are permissive.** A single `*` in a path pattern may match more than one directory level. Do not assume `*` is limited to one path component.
-- **Case sensitivity depends on platform.** For filesystem, tar, zip and raw image inputs, paths are normalized with `os.path.normcase` before matching. On Windows this makes matching case-insensitive; on macOS and Linux it is case-sensitive. iTunes backups follow the same rule: `FileSeekerItunes` matches with `fnmatch.filter`, which applies `os.path.normcase` to the pattern and, whenever `os.path` is not `posixpath` (that is, on Windows), to every path as well.
+- **Case sensitivity follows the evidence, not the examiner's computer.** A path matches whatever its case when it sits on a Windows volume, and exactly everywhere else, on every host. In a raw disk image that means a member of an NTFS, ReFS, exFAT or FAT volume (`scripts/raw_image.py`). In a filesystem, tar or zip input, and in logical evidence (AD1, L01, Lx01), it means a path under a folder that holds the root of a Windows volume: one holding an NTFS metafile (`$MFT`, `$LogFile`, `$Boot` and the rest), or `Windows/System32/config` or `Windows/System32/winevt`, in any case (`windows_volume_roots` in `scripts/search_files.py`). So a KAPE triage that stores `winevt/logs` still matches `*/winevt/Logs/*.evtx`. iOS backups, and Android, iOS, Linux and macOS evidence, match exactly. A single file given as the input matches by its name whatever its case. Until abrignoni/DLEAPP#1047 was fixed, every seeker went through `os.path.normcase`, which folded case on Windows hosts only.
 - **Leading `**/` is common.** Patterns such as `**/Safari/History.db` match the suffix of a full extraction path. This works because the seeker prepends a synthetic `root/` prefix to absolute paths before matching. iTunes backups are the exception: `FileSeekerItunes` adds no prefix, and the paths it rebuilds from its domain table all start at `private/`, so a pattern that starts `*/private/` does not match the same file in a backup.
 - **Never write two patterns that differ only in case.** Use one bracket class instead:
 
@@ -68,16 +68,16 @@ The `paths` tuple uses **glob-like** wildcards, but matching is performed by Pyt
     "paths": ('.../com.apple.MobileSMS.plist', '.../com.apple.mobileSMS.plist')           # wrong
     ```
 
-    Because `normcase` folds case on Windows, two case-variant patterns are one pattern
-    there. The entry point extends `files_found` once per declared pattern with no dedup,
+    Where case is folded (a Windows volume, and every input on a Windows host until
+    abrignoni/DLEAPP#1047), two case-variant patterns are one pattern. The entry point extends `files_found` once per declared pattern with no dedup,
     and an artifact that calls `seeker.search()` once per spelling gets the same first
     match back from both calls, so one file is reported twice. Worse, the second file the
     duplicate pattern was added for is never read, so a value present on the device is
     reported as absent. That shipped in `messageRetention` until PR #1946: both spellings
     of `com.apple.MobileSMS.plist` exist as different files on 6 of 20 tested images, and
     on Windows the artifact read the wrong one twice and reported "No value" for a device
-    that had a retention setting. A bracket class matches every spelling under both
-    `normcase` regimes and matches each file exactly once.
+    that had a retention setting. A bracket class matches every spelling whether case is
+    folded or not, and matches each file exactly once.
 
     `admin/scripts/check_artifact_paths.py` enforces this in CI. It also fails on the same
     pattern repeated verbatim in one tuple, which double-counts on every platform.

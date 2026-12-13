@@ -4,38 +4,49 @@ __artifacts_v2__ = {
         'description': "Clubhouse account details recorded in the app's preferences plist",
         'author': '@AlexisBrignoni',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-07-31',
+        'last_update_date': '2026-12-12',
         'requirements': 'none',
         'category': 'Social Media',
-        'notes': '',
+        'notes': "One row, from the first matched preferences file. Cached Following lists "
+                 "the kCachedFollowing entries when the key holds a list (iphone11_ios17) and "
+                 "its keys when it holds a dictionary (hickman_ios15), where the number "
+                 "stored under each key is not reported. Cached Blocked lists the keys of "
+                 "kCachedBlocked, which held no entries on either image. That these numbers "
+                 "are user ids is not established. Last Sync is the kLastSyncDate plist date. "
+                 "A field whose key is not in the file is empty.",
         'paths': ('*/mobile/Containers/Data/Application/*/Library/Preferences/co.alphaexploration.clubhouse.plist',),
         'output_types': 'standard',
         'artifact_icon': 'user',
         'sample_data': {
             'iphone11_ios17': 'iOS 17.3 | 1 row',
+            'hickman_ios15': 'iOS 15.3.1 | 1 row',
         },
     },
     'clubhouseContacts': {
         'name': 'Clubhouse - Suggested Invites',
-        'description': "Contacts held under the Clubhouse contact-upload-store-suggested-invites "
-                       "preference key",
+        'description': "Entries held under the Clubhouse "
+                       "contact-upload-store-suggested-invites preference key",
         'author': '@AlexisBrignoni',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-07-31',
+        'last_update_date': '2026-12-12',
         'requirements': 'none',
         'category': 'Social Media',
-        'notes': "Sourced from the contact-upload-store-suggested-invites key, which holds JSON "
-                 "with a list named suggestedInvites and a lastUpdated value. What the app uses "
-                 "the list for is not established here. The cnContactIdentifier value is "
-                 "reported as stored under Address Book Identifier; whether these entries came "
-                 "from the device address book is not established. The pop value is reported as "
-                 "stored and its meaning is not established. Store Last Updated is the "
-                 "lastUpdated value read as seconds since 2001-01-01 UTC, an assumed epoch.",
+        'notes': "Sourced from the contact-upload-store-suggested-invites key, which holds "
+                 "JSON with a list named suggestedInvites and a lastUpdated value. What the "
+                 "app uses the list for is not established here. The cnContactIdentifier "
+                 "value is reported as stored; whether these entries came from the device "
+                 "address book is not established. In App is the inApp value shown as Yes for "
+                 "true and No for false, and is empty when the entry has neither; what it "
+                 "records is not established. The pop value is reported as stored and its "
+                 "meaning is not established. Store Last Updated is the lastUpdated value "
+                 "read as seconds since 2001-01-01 UTC, an assumed epoch, and shown to the "
+                 "whole second.",
         'paths': ('*/mobile/Containers/Data/Application/*/Library/Preferences/co.alphaexploration.clubhouse.plist',),
         'output_types': 'standard',
         'artifact_icon': 'address-book',
         'sample_data': {
             'iphone11_ios17': 'iOS 17.3 | 7 rows',
+            'hickman_ios15': 'iOS 15.3.1 | 0 rows, keys not in the file',
         },
     },
     'clubhouseConversations': {
@@ -44,15 +55,19 @@ __artifacts_v2__ = {
                        'preferences, with the name, id and image URL stored for each',
         'author': '@AlexisBrignoni',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-07-31',
+        'last_update_date': '2026-12-12',
         'requirements': 'none',
         'category': 'Social Media',
-        'notes': 'Only participant names/IDs were present in the examined widget cache; message bodies were not observed in this store.',
+        'notes': "Name, Conversation ID and Image URL are the name, id and imageUrl values as "
+                 "stored. Whether the name is a person or a conversation title is not "
+                 "established. The one entry on iphone11_ios17 held only those three keys, "
+                 "and hickman_ios15 does not hold the widgetConversations key.",
         'paths': ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.alphaexploration.clubhouse.plist',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'messages',
         'sample_data': {
             'iphone11_ios17': 'iOS 17.3 | 1 row',
+            'hickman_ios15': 'iOS 15.3.1 | 0 rows, keys not in the file',
         },
     },
     'clubhouseNotifications': {
@@ -62,15 +77,19 @@ __artifacts_v2__ = {
                        'preferences, paired by position, with the timestamp read as Unix seconds',
         'author': '@AlexisBrignoni',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-07-25',
+        'last_update_date': '2026-12-12',
         'requirements': 'none',
         'category': 'Social Media',
-        'notes': '',
+        'notes': "The two lists are paired by position, which is an assumption about how the "
+                 "app writes them. The timestamp is read as Unix seconds in UTC, an assumed "
+                 "epoch. A notification id with no timestamp at its position is listed with "
+                 "Timestamp empty, and a timestamp with no id at its position is not listed.",
         'paths': ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.alphaexploration.clubhouse.plist',),
         'output_types': 'standard',
         'artifact_icon': 'bell',
         'sample_data': {
             'iphone11_ios17': 'iOS 17.3 | 1 row',
+            'hickman_ios15': 'iOS 15.3.1 | 0 rows, keys not in the file',
         },
     },
 }
@@ -104,10 +123,10 @@ def clubhouseAccount(context):
     source_path = get_file_path(context.get_files_found(), 'co.alphaexploration.clubhouse.plist')
     data_list = []
     data_headers = (
-        'Name', 'Username', 'User Server ID', ('Phone Number', 'phonenumber'),
-        'Photo URL', 'Device ID', 'Is Admin', 'Num Invites', 'Co-follows',
-        'Blind Invite User', 'Upgraded From V1', 'Has Seen Onboarding',
-        ('Last Sync', 'datetime'), 'Following User IDs', 'Blocked User IDs')
+        ('Last Sync', 'datetime'), 'Name', 'Username', 'User Server ID',
+        ('Phone Number', 'phonenumber'), 'Photo URL', 'Device ID', 'Is Admin', 'Num Invites',
+        'Co-follows', 'Blind Invite User', 'Upgraded From V1', 'Has Seen Onboarding',
+        'Cached Following', 'Cached Blocked')
     if not source_path:
         return data_headers, data_list, ''
 
@@ -117,8 +136,8 @@ def clubhouseAccount(context):
     blocked = plist.get('kCachedBlocked') or {}
     last_sync = plist.get('kLastSyncDate')
 
-    row = [plist.get(key, '') for key, _ in ACCOUNT_FIELDS]
-    row.append(last_sync.isoformat(sep=' ') if hasattr(last_sync, 'isoformat') else '')
+    row = [last_sync.isoformat(sep=' ') if hasattr(last_sync, 'isoformat') else '']
+    row.extend(plist.get(key, '') for key, _ in ACCOUNT_FIELDS)
     row.append(', '.join(str(i) for i in following))
     row.append(', '.join(str(i) for i in blocked))
 
@@ -133,8 +152,8 @@ def clubhouseContacts(context):
     data_list = []
     data_headers = (
         ('Store Last Updated', 'datetime'), 'Name', ('Phone Number', 'phonenumber'),
-        'In App', 'pop (score)', 'Address Book Identifier',
-        'Contact Hash', 'Image Path')
+        'In App', 'pop (as stored)', 'cnContactIdentifier',
+        'Hash', 'Image Path')
     if not source_path:
         return data_headers, data_list, ''
 
@@ -159,7 +178,7 @@ def clubhouseContacts(context):
             uploaded,
             invite.get('name'),
             invite.get('phoneNumber'),
-            'Yes' if invite.get('inApp') else '',
+            {True: 'Yes', False: 'No'}.get(invite.get('inApp'), ''),
             invite.get('pop'),
             invite.get('cnContactIdentifier'),
             invite.get('hash'),
@@ -173,7 +192,7 @@ def clubhouseContacts(context):
 def clubhouseConversations(context):
     source_path = get_file_path(context.get_files_found(), 'group.alphaexploration.clubhouse.plist')
     data_list = []
-    data_headers = ('Participant Name', 'Conversation ID', 'Image URL')
+    data_headers = ('Name', 'Conversation ID', 'Image URL')
     if not source_path:
         return data_headers, data_list, ''
 

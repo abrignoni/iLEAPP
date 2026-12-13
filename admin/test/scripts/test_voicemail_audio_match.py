@@ -1,6 +1,8 @@
-"""A voicemail row's audio and transcript come from its own database folder, by exact name."""
+"""A voicemail row's audio and transcript come from its own database folder, by exact name,
+and its two times are read with different epochs."""
 # pylint: disable=protected-access
 import unittest
+from datetime import datetime, timezone
 
 from scripts.artifacts import voicemail
 
@@ -23,6 +25,18 @@ class FileBesideTest(unittest.TestCase):
 
     def test_missing_file_gives_none(self):
         self.assertIsNone(voicemail._file_beside(AUDIO, DB, '1.amr'))
+
+
+class RowTimesTest(unittest.TestCase):
+    def test_date_is_unix_and_trashed_date_is_cocoa(self):
+        date, trashed = voicemail._row_times(1696289786, 717983239)
+        self.assertEqual(date, datetime(2023, 10, 2, 23, 36, 26, tzinfo=timezone.utc))
+        self.assertEqual(trashed, datetime(2023, 10, 2, 23, 47, 19, tzinfo=timezone.utc))
+
+    def test_zero_and_null_are_blank(self):
+        self.assertEqual(voicemail._row_times(0, 0), ('', ''))
+        self.assertEqual(voicemail._row_times(None, None), ('', ''))
+        self.assertEqual(voicemail._row_times(1696288851, 0)[1], '')
 
 
 if __name__ == '__main__':

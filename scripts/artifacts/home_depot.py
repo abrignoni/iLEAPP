@@ -16,7 +16,7 @@ __artifacts_v2__ = {
             '*/Shared/AppGroup/*/userInfo.txt',
             '*/Shared/AppGroup/*/Library/Preferences/group.com.thehomedepot.homedepot.plist',
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
     },
     "home_depot_store": {
@@ -38,7 +38,7 @@ __artifacts_v2__ = {
             '*/Shared/AppGroup/*/userInfo.txt',
             '*/Shared/AppGroup/*/Library/Preferences/group.com.thehomedepot.homedepot.plist',
         ),
-        "output_types": "all",
+        "output_types": ['html', 'tsv', 'lava', 'kml'],
         "artifact_icon": "map-pin",
     },
     "home_depot_saved_searches": {
@@ -78,7 +78,7 @@ __artifacts_v2__ = {
         "category": "Shopping & Marketplaces",
         "notes": "The specialPriceKey (as decoded) column reports the existing _product_field result from the decoded product object. A missing key becomes an empty string; an explicit null remains None. Zero, False, empty strings and other native values are retained. A dictionary containing NS.string yields that key's value without recursive conversion; other dictionaries and lists remain native containers until existing report rendering. These values do not establish a monetary amount, currency, purchase or user view. Only the first matched THDConsumer.sqlite is queried, and repeated records remain separate. The artifact has no event timestamp; no timestamp is introduced by this header correction. Original contribution credited to @jameshabben. Historical sample or research statements are not revalidated here.",
         "paths": ('*/Containers/Data/Application/*/Documents/THDConsumer.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "shopping-bag",
     },
     "home_depot_shopping_lists": {
@@ -91,7 +91,7 @@ __artifacts_v2__ = {
         "category": "Shopping & Marketplaces",
         "notes": "",
         "paths": ('*/Containers/Data/Application/*/Documents/THDConsumer.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "list",
     },
     "home_depot_last_location": {
@@ -134,7 +134,7 @@ __artifacts_v2__ = {
         "category": "Shopping & Marketplaces",
         "notes": "",
         "paths": ('*/Containers/Data/Application/*/Library/Preferences/com.thehomedepot.homedepot.plist',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "link",
     },
     "home_depot_preferences": {
@@ -151,7 +151,7 @@ __artifacts_v2__ = {
                  "of the https:// keys left out, such as Etag entries, are not reported by any "
                  "artifact.",
         "paths": ('*/Containers/Data/Application/*/Library/Preferences/com.thehomedepot.homedepot.plist',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "adjustments-alt",
     },
 }

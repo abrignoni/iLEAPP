@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "module_name": "clubhouse",
+    "artifact_name": "Clubhouse - Received Notifications",
+    "function_name": "clubhouseNotifications",
+    "case_number": "josh_ios17_ffs",
+    "number_of_columns": 2,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 46,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/clubhouse/testdata.clubhouse.clubhouseNotifications.josh_ios17_ffs.zip",
+    "start_time": "2026-12-12T17:58:08.831162+00:00",
+    "end_time": "2026-12-12T17:58:08.846283+00:00",
+    "run_time_seconds": 0.00012803077697753906,
+    "last_commit": {
+      "hash": "7289a0ab5e8224888e684f91ad3e44d1e124adea",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-12T12:51:28-05:00",
+      "message": "Clubhouse: show a stored false for In App, use stored names in headers, add notes"
+    }
+  },
+  "headers": [
+    "Timestamp",
+    "Notification ID"
+  ],
+  "data": [
+    [
+      1704842774,
+      "5e26eeed-ee1d-4f5a-b8f9-f23a6eb44c61"
+    ]
+  ]
+}

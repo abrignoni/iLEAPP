@@ -5,7 +5,8 @@
     "23W714": "HomeView Software 26.5",
     "24V514": "HomeView Software 27.2",
     "24V526": "HomeView Software 27.2",
-    "24V553": "HomeView Software 27.2.1"
+    "24V553": "HomeView Software 27.2.1",
+    "24V560": "HomeView Software 27.2.2"
   },
   "iOS": {
     "1A282j": "iPhone Software 1.0",
@@ -26,6 +27,7 @@
     "3B48b": "iPhone Software 1.1.2",
     "4A57": "iPhone Software 1.0",
     "4A93": "iPhone Software 1.1.3",
+    "4A96": "iPhone Software 1.1.3",
     "4A102": "iPhone Software 1.1.4",
     "4A102a": "iPhone Software 1.1.3",
     "4B1": "iPhone Software 1.1.5",
@@ -39,6 +41,7 @@
     "5A331": "iPhone Software 2.0 beta 7",
     "5A345": "iPhone Software 2.0",
     "5A347": "iPhone Software 2.0",
+    "5A348": "iPhone Software 2.0",
     "5B108": "iPhone Software 2.0.1",
     "5C1": "iPhone Software 2.0.2",
     "5F90": "iPhone Software 2.1 beta",
@@ -1255,9 +1258,11 @@
     "24B91016": "iOS 27.2 RC",
     "24B91020": "iOS 27.2",
     "24B91034": "iOS 27.2.1",
+    "24C65": "iOS 27.3 RC",
     "24C5037i": "iOS 27.3 beta",
     "24C5049d": "iOS 27.3 beta 2",
-    "24C5049f": "iOS 27.3 beta 2"
+    "24C5049f": "iOS 27.3 beta 2",
+    "24C5058a": "iOS 27.3 beta 3"
   },
   "iPadOS": {
     "17A844": "iPadOS 13.1",
@@ -1747,6 +1752,7 @@
     "23H127": "iPadOS 26.7.2 RC",
     "23H128": "iPadOS 26.7.2",
     "23H131": "iPadOS 26.7.3",
+    "23H226": "iPadOS 26.7.4 RC",
     "24A301": "iPadOS 27.0",
     "24A324b": "iPadOS 27.0",
     "24A332": "iPadOS 27.0",
@@ -1776,9 +1782,11 @@
     "24B5110a": "iPadOS 27.2 beta 4",
     "24B8120": "iPadOS 27.2",
     "24B8156": "iPadOS 27.2.1",
+    "24C65": "iPadOS 27.3 RC",
     "24C5037i": "iPadOS 27.3 beta",
     "24C5049d": "iPadOS 27.3 beta 2",
-    "24C5049f": "iPadOS 27.3 beta 2"
+    "24C5049f": "iPadOS 27.3 beta 2",
+    "24C5058a": "iPadOS 27.3 beta 3"
   },
   "macOS": {
     "1H39": "Mac OS X 10.0 beta",
@@ -4179,6 +4187,8 @@
     "24H241": "macOS 15.8.3",
     "24H314": "macOS 15.8.3 RC",
     "24H319": "macOS 15.8.4 RC",
+    "24H322": "macOS 15.8.4 RC 2",
+    "24H326": "macOS 15.8.4 RC 3",
     "25A247b": "macOS 26.0",
     "25A321": "macOS 26.0",
     "25A353": "macOS 26.0 RC",
@@ -4270,6 +4280,8 @@
     "25G342": "macOS 26.7.3",
     "25G416": "macOS 26.7.3 RC",
     "25G422": "macOS 26.7.4 RC",
+    "25G424": "macOS 26.7.4 RC 2",
+    "25G429": "macOS 26.7.4 RC 3",
     "25G5028f": "macOS 26.6 beta",
     "25G5043d": "macOS 26.6 beta 2",
     "25G5052e": "macOS 26.6 beta 3",
@@ -4323,8 +4335,10 @@
     "26B8123": "macOS 27.2",
     "26B8125": "macOS 27.2",
     "26B8132": "macOS 27.2.1",
+    "26C60": "macOS 27.3 RC",
     "26C5035r": "macOS 27.3 beta",
-    "26C5047e": "macOS 27.3 beta 2"
+    "26C5047e": "macOS 27.3 beta 2",
+    "26C5056a": "macOS 27.3 beta 3"
   },
   "tvOS": {
     "8C150": "Apple TV Software 4.1",
@@ -4960,11 +4974,13 @@
     "24K122": "tvOS 27.2",
     "24K154": "tvOS 27.2",
     "24K157": "tvOS 27.2.1",
+    "24K311": "tvOS 27.3 RC",
     "24K5088l": "tvOS 27.2 beta",
     "24K5093g": "tvOS 27.2 beta 2",
     "24K5103f": "tvOS 27.2 beta 3",
     "24K5286g": "tvOS 27.3 beta",
-    "24K5298d": "tvOS 27.3 beta 2"
+    "24K5298d": "tvOS 27.3 beta 2",
+    "24K5307a": "tvOS 27.3 beta 3"
   },
   "visionOS": {
     "21N307": "visionOS 1.0",
@@ -5108,12 +5124,14 @@
     "24N118": "visionOS 27.2 RC",
     "24N120": "visionOS 27.2",
     "24N124": "visionOS 27.2.1",
+    "24N310": "visionOS 27.3 RC",
     "24N5088l": "visionOS 27.2 beta",
     "24N5093f": "visionOS 27.2 beta 2",
     "24N5103f": "visionOS 27.2 beta 3",
     "24N5114a": "visionOS 27.2 beta 4",
     "24N5286r": "visionOS 27.3 beta",
-    "24N5298d": "visionOS 27.3 beta 2"
+    "24N5298d": "visionOS 27.3 beta 2",
+    "24N5307a": "visionOS 27.3 beta 3"
   },
   "watchOS": {
     "12S489": "watchOS 1.0",
@@ -5673,12 +5691,14 @@
     "24S116": "watchOS 27.2 RC",
     "24S118": "watchOS 27.2",
     "24S132": "watchOS 27.2.1",
+    "24S309": "watchOS 27.3 RC",
     "24S5086l": "watchOS 27.2 beta",
     "24S5091f": "watchOS 27.2 beta 2",
     "24S5101f": "watchOS 27.2 beta 3",
     "24S5112a": "watchOS 27.2 beta 4",
     "24S5284h": "watchOS 27.3 beta",
-    "24S5296d": "watchOS 27.3 beta 2"
+    "24S5296d": "watchOS 27.3 beta 2",
+    "24S5304a": "watchOS 27.3 beta 3"
   },
   "Windows": {
     "6002": "Windows Vista",

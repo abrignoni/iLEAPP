@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         'category': 'Cloud & Files',
         'notes': '',
         'paths': ('*/*.resume',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'cloud-download',
         'html_columns': ['Data']
     }

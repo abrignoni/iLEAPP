@@ -50,7 +50,7 @@ __artifacts_v2__ = {
                   "container that also holds Library/Preferences/com.mentionmobile.cyberdust.plist is read."),
         "paths": ('*/Containers/Data/Application/*/Documents/default.realm',
                   '*/Containers/Data/Application/*/Library/Preferences/com.mentionmobile.cyberdust.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
         "sample_data": {
             "hc_ios17_2": "iOS 17.2.1 | Dust 7.3.0 | 1 row",
@@ -76,7 +76,7 @@ __artifacts_v2__ = {
                   "Library/Preferences/com.mentionmobile.cyberdust.plist is read."),
         "paths": ('*/Containers/Data/Application/*/Documents/default.realm',
                   '*/Containers/Data/Application/*/Library/Preferences/com.mentionmobile.cyberdust.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
         "sample_data": {
             "hc_ios17_2": "iOS 17.2.1 | Dust 7.3.0 | 3 rows",
@@ -101,7 +101,7 @@ __artifacts_v2__ = {
                   "read."),
         "paths": ('*/Containers/Data/Application/*/Documents/default.realm',
                   '*/Containers/Data/Application/*/Library/Preferences/com.mentionmobile.cyberdust.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "image",
         "sample_data": {
             "hc_ios17_2": "iOS 17.2.1 | Dust 7.3.0 | 1 row",

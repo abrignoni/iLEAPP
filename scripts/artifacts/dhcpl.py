@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "Network & Connectivity",
         "notes": "LeaseStartDate is a plist date value and is reported as UTC without a zone shift.",
         "paths": ('*/db/dhcpclient/leases/en*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "wifi",
         "sample_data": {
             "felix_ios17": "iOS 17.6.1 | 6 rows",

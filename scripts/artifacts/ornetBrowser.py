@@ -15,7 +15,7 @@ __artifacts_v2__ = {
                  "the tested image; iLEAPP releases up to v2026.3.0 labelled these artifacts "
                  "Onion Browser, which is a different app.",
         "paths": ('*/Library/Preferences/ch.b-eng.tor.plist',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "layers",
         "sample_data": {
             "hc_ios26": "iOS 26.5.2 | OrNET Browser | 2 rows",
@@ -37,7 +37,7 @@ __artifacts_v2__ = {
                  "Info.plist, read from the tested image; iLEAPP releases up to v2026.3.0 "
                  "labelled these artifacts Onion Browser, which is a different app.",
         "paths": ('*/Library/Preferences/ch.b-eng.tor.plist',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
         "sample_data": {
             "hc_ios26": "iOS 26.5.2 | OrNET Browser | 21 rows",
@@ -61,7 +61,7 @@ __artifacts_v2__ = {
                  "releases up to v2026.3.0 labelled these artifacts Onion Browser, which is a "
                  "different app.",
         "paths": ('*/Documents/default.realm*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "bookmark",
         "sample_data": {
             "hc_ios26": "iOS 26.5.2 | OrNET Browser | 1 row",
@@ -83,7 +83,7 @@ __artifacts_v2__ = {
                  "image; iLEAPP releases up to v2026.3.0 labelled these artifacts Onion Browser, "
                  "which is a different app.",
         "paths": ('*/Documents/default.realm*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "star",
         "sample_data": {
             "hc_ios26": "iOS 26.5.2 | OrNET Browser | 7 rows",

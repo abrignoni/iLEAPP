@@ -282,7 +282,7 @@ __artifacts_v2__ = {
             "Store identified by @CyberMike81."
         ),
         "paths": ('*/Documents/release02/accountData/*/PostHistory',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "list-numbers",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | Reddit 2020.10.0 | 250 rows",
@@ -319,7 +319,7 @@ __artifacts_v2__ = {
             "Store found while reviewing the PostHistory work by @CyberMike81."
         ),
         "paths": ('*/Documents/release02/accountData/*/RecentPostCache.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "list-numbers",
         "sample_data": {
             "hexordia_ios1651": "iOS 16.5.1 | Reddit 2023.50.1 | 39 rows",
@@ -367,7 +367,7 @@ __artifacts_v2__ = {
             '*/Documents/release02/accountData/*/SubredditSubscriptions',
             '*/Documents/release02/accountData/*/subreddits/t5_*',
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "history",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | Reddit 2020.10.0 | 105 rows (105 named from subreddits/)",

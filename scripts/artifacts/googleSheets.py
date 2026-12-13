@@ -92,7 +92,7 @@ __artifacts_v2__ = {
         "notes": "One row per distinct tab id declared in the top part of the document_commands table of each localStore/documents/<document id>/<document id>.db; where a tab id is declared more than once, the first declaration in revision order is the one reported. Each serialized_commands value is a JSON array of two-element [integer, payload] entries; the integers are undocumented and are reported as stored in the Command Code column rather than named. The payload is written two ways in real data, a positional array whose index is the field number and an object whose keys are those numbers as strings; both are read, and a reader that accepted only the array form reported no tabs at all for a document written the other way while every other artifact reported that same document. A tab is read only from an entry whose payload matches the fixed shape [null, index, n, tab id, {...}, rows, columns], and only that shape is used. The reading is checked against identity the store records elsewhere: the tab id carried in the payload has to equal the chunk<tab id> value of a part_id row in the same database. In the tested container that held for 21 of 21 tabs, and for 12 of 12 documents the set of declared tab ids equalled the set of chunk part ids exactly, with no tab declared that had no chunk and no chunk that had no tab. The kActiveSheetId Match (existing rendering) column preserves the current comparison: kActiveSheetId is passed through _text before comparison with the accepted nonempty string tab id; a nonempty transformed value renders Yes for equality and No otherwise, and an empty transformed value renders empty. Missing, None and empty strings become empty; numeric zero and False become nonempty strings. Dictionary-shaped settings missing kActiveSheetId can overwrite an earlier value with empty. The active preference map is keyed only by document id across all supplied preference files, so the last encountered dictionary-shaped settings entry wins across containers and accounts. The output does not establish when the preference was written, which tab was last viewed, or whether a document was viewed. The existing Source File cell and artifact source list identify contributing document databases and omit preference paths used by this comparison; that association limitation is unchanged. Row and column counts are the grid extent the store records, not a count of populated cells. Files are accepted only from a container that also holds Library/Preferences/com.google.Sheets.plist. Validated against a single device plus one corpus image (iphone14plus_ios18, 1 row), so the shape check is not corroborated across devices or app versions. A file is attributed to this app only when its container also holds Library/Preferences/com.google.Sheets.plist, which is declared in this artifact's own paths; the check fails closed, so a collection that captured the stores but not that preferences file reports nothing here, and the skip line in the run log is what distinguishes that from an app whose feature was never used. Original artifact contribution/research attribution: @mattiaepi (Mattia Epifani), Claude. Historical single-device and corpus counts above are retained as recorded research and were not revalidated by this header correction.",
         "paths": ('*/Library/Preferences/com.google.Sheets.plist',
                   '*/Documents/*/localStore/documents/*/*.db*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": 'table',
         "sample_data": {
             "iphone14plus_ios18": "iOS 18.0 | 1 row",
@@ -159,7 +159,7 @@ __artifacts_v2__ = {
                  "nothing here and no skip line is logged "
                  "for it.",
         "paths": ('*/Library/Preferences/com.google.Sheets.plist',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": 'eye',
         "sample_data": {
             "iphone14plus_ios18": "iOS 18.0 | 1 row",
@@ -194,7 +194,7 @@ __artifacts_v2__ = {
                  "feature was never used.",
         "paths": ('*/Library/Preferences/com.google.Sheets.plist',
                   '*/Documents/*/localStore/shared/applicationMetadata.db*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": 'settings',
         "sample_data": {
             "iphone14plus_ios18": "iOS 18.0 | 1 row",

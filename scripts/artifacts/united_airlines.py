@@ -13,9 +13,10 @@ __artifacts_v2__ = {
         "description": "MileagePlus account profile from United Core Data.",
         "author": "James Habben",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-17",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Travel & Vehicles",
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (table present, empty)'},
         "notes": "Core Data table: ZUACDUSER.",
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*",
@@ -40,7 +41,7 @@ __artifacts_v2__ = {
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     },
     "united_trips": {
@@ -49,12 +50,21 @@ __artifacts_v2__ = {
                        "tables and their past-reservation counterparts.",
         "author": "James Habben",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Travel & Vehicles",
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (tables present, empty)'},
         "notes": (
             "Core Data tables: ZUACDWALLETRESERVATION, ZUACDWALLETRESERVATIONSEGMENT, "
-            "ZUACDWALLETPASTRESERVATION, ZUACDWALLETPASTRESERVATIONSEGMENT."
+            "ZUACDWALLETPASTRESERVATION, ZUACDWALLETPASTRESERVATIONSEGMENT. Wallet "
+            "Reservation and Active Segment rows come from the wallet reservation tables, and "
+            "Past and Past Segment rows from the past-reservation tables. The Record Type "
+            "labels are assigned by this module from the table a row was read from; whether an "
+            "Active Segment row is a current trip is not established. Flight Date is "
+            "ZFLIGHTDATESTR on reservation rows (ZFLIGHTDATE when that is empty on past rows) "
+            "and ZSCHEDULEDDEPARTUREDATETIMESTR on segment rows, reported without conversion "
+            "(VARCHAR columns in the abe_ios16 schema; a NULL is shown as empty). Sort Flight "
+            "Date is ZSORTFLIGHTDATE on reservation rows and ZSORTDATE on segment rows."
         ),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
@@ -80,19 +90,25 @@ __artifacts_v2__ = {
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     },
     "united_boarding_passes": {
         "name": "United - Boarding Passes",
-        "description": "Mobile boarding passes (MBP) from United wallet Core Data.",
+        "description": "Rows of the ZUACDWALLETMBP table of the United Core Data store, read "
+                       "here as mobile boarding passes.",
         "author": "James Habben",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Travel & Vehicles",
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (table present, empty)'},
         "notes": (
-            "Core Data table: ZUACDWALLETMBP."
+            "Core Data table: ZUACDWALLETMBP. Birth Date is the dob key of ZADDITIONALDATA and "
+            "Cabin / Class is ZCOS, both reported without conversion; Birth Date is the text "
+            "after dob= with surrounding spaces removed. Flight Date and the departure, arrival, "
+            "boarding and boarding end times are VARCHAR columns in the abe_ios16 schema, "
+            "reported without conversion. Their time zone is not established."
         ),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
@@ -102,15 +118,25 @@ __artifacts_v2__ = {
     },
     "united_pnr_documents": {
         "name": "United - PNR Documents",
-        "description": "Cached PNR documents and reservation response summaries from the United app.",
+        "description": "Rows of ZUACDPNRDOCUMENT and the Reservations entries of "
+                       "ZUACDRESERVATIONRESPONSEJSON from the United Core Data store.",
         "author": "James Habben",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-17",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Travel & Vehicles",
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (tables present, empty)'},
         "notes": (
             "Core Data tables: ZUACDPNRDOCUMENT (ZJSONRESPONSE) and "
-            "ZUACDRESERVATIONRESPONSEJSON (ZRESPONSEJSON)."
+            "ZUACDRESERVATIONRESPONSEJSON (ZRESPONSEJSON). Reservation Creation Date is parsed "
+            "from a JSON string in a MM/DD/YYYY or YYYY-MM-DD form, with or without a time, "
+            "whose time zone is not established. In the LAVA database it is stored as if UTC; "
+            "the HTML and TSV show it with no zone. A date-only string is given the time "
+            "00:00:00. A string that matches none of those forms is reported as text in the "
+            "HTML and TSV; in the LAVA database such a string in ISO 8601 form is converted to "
+            "a UTC time, using its own offset when it has one and taking it as UTC when it "
+            "does not. "
+            "Flights lists the JSON flight numbers as written, with no carrier code added."
         ),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
@@ -223,7 +249,7 @@ __artifacts_v2__ = {
         "paths": (
             "*/Library/Preferences/group.com.united.UnitedCustomerFacingIPhone.plist",
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "watch",
     },
     "united_imessage_recipients": {
@@ -256,7 +282,7 @@ __artifacts_v2__ = {
             "MSMessageExtensionBalloonPlugin:*:"
             "com.united.UnitedCustomerFacingIPhone.UnitedCustomerFacingIMessageExtension.plist",
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "message-circle",
     },
 }
@@ -384,6 +410,12 @@ def _parse_mbp_additional(additional):
 def _append_trip_segment_rows(data_list, status_label, segments, record_locator, relative):
     for seg in segments:
         data_list.append((
+            _cocoa_ts(_row_get(seg, "ZLASTREFRESHED", None)),
+            _row_get(seg, "ZSCHEDULEDDEPARTUREDATETIMESTR"),
+            "",
+            _cocoa_ts(_row_get(seg, "ZSORTDATE", None)),
+            _row_get(seg, "ZDISPLAYDEPARTUREDATETIME"),
+            _row_get(seg, "ZDISPLAYARRIVALDATETIME"),
             status_label,
             _row_get(seg, "ZRECORDLOCATOR", record_locator),
             "",
@@ -391,19 +423,13 @@ def _append_trip_segment_rows(data_list, status_label, segments, record_locator,
             "",
             _row_get(seg, "ZDESTINATION"),
             "",
-            _row_get(seg, "ZSCHEDULEDDEPARTUREDATETIMESTR"),
             "",
             "",
             "",
             "",
             "",
-            "",
-            _cocoa_ts(_row_get(seg, "ZSORTDATE", None)),
-            _cocoa_ts(_row_get(seg, "ZLASTREFRESHED", None)),
             _row_get(seg, "ZFLIGHTNUMBER"),
             _row_get(seg, "ZTRIPNUMBER"),
-            _row_get(seg, "ZDISPLAYDEPARTUREDATETIME"),
-            _row_get(seg, "ZDISPLAYARRIVALDATETIME"),
             _row_get(seg, "ZPASSENGERSEATS"),
             relative,
         ))
@@ -527,6 +553,9 @@ def united_account(context):
             if isinstance(saved, dict):
                 owner_ktn = saved.get("ktnNumber") or ""
             data_list.append((
+                _cocoa_ts(row["ZLASTLOGINDATETIME"]) if "ZLASTLOGINDATETIME" in keys else None,
+                _parse_mdy_date(row["ZCLUBEXPIRATIONDATESTR"]) if "ZCLUBEXPIRATIONDATESTR" in keys else None,
+                _parse_mdy_date(row["ZBIRTHDATE"]) if "ZBIRTHDATE" in keys else None,
                 row["ZFIRSTNAME"] if "ZFIRSTNAME" in keys else "",
                 row["ZMIDDLENAME"] if "ZMIDDLENAME" in keys else "",
                 row["ZLASTNAME"] if "ZLASTNAME" in keys else "",
@@ -539,12 +568,9 @@ def united_account(context):
                 row["ZSTARELITEDESCRIPTION"] if "ZSTARELITEDESCRIPTION" in keys else "",
                 row["ZISCLUBMEMBER"] if "ZISCLUBMEMBER" in keys else "",
                 row["ZCLUBDESCRIPTION"] if "ZCLUBDESCRIPTION" in keys else "",
-                _parse_mdy_date(row["ZCLUBEXPIRATIONDATESTR"]) if "ZCLUBEXPIRATIONDATESTR" in keys else None,
                 owner_ktn,
-                _parse_mdy_date(row["ZBIRTHDATE"]) if "ZBIRTHDATE" in keys else None,
                 row["ZCUSTOMERID"] if "ZCUSTOMERID" in keys else "",
                 row["ZBILLINGCOUNTRY"] if "ZBILLINGCOUNTRY" in keys else "",
-                _cocoa_ts(row["ZLASTLOGINDATETIME"]) if "ZLASTLOGINDATETIME" in keys else None,
                 row["ZSESSIONID"] if "ZSESSIONID" in keys else "",
                 context.get_relative_path(db_path),
             ))
@@ -552,6 +578,9 @@ def united_account(context):
         break
 
     data_headers = (
+        ("Last Login", "datetime"),
+        ("Club Expiration", "date"),
+        ("Birth Date", "date"),
         "First Name",
         "Middle Name",
         "Last Name",
@@ -564,12 +593,9 @@ def united_account(context):
         "Star Elite Description",
         "Club Member",
         "Club Description",
-        ("Club Expiration", "date"),
         "Known Traveler Number",
-        ("Birth Date", "date"),
         "Customer ID",
         "Billing Country",
-        ("Last Login", "datetime"),
         "Session ID",
         "Source File",
     )
@@ -650,6 +676,12 @@ def united_trips(context):
             for row in db.execute("SELECT * FROM ZUACDWALLETRESERVATION"):
                 record_locator = _row_get(row, "ZRECORDLOCATOR")
                 data_list.append((
+                    _cocoa_ts(_row_get(row, "ZLASTREFRESHED", None)),
+                    _row_get(row, "ZFLIGHTDATESTR"),
+                    _row_get(row, "ZTRIPDATE"),
+                    _cocoa_ts(_row_get(row, "ZSORTFLIGHTDATE", None)),
+                    "",
+                    "",
                     "Wallet Reservation",
                     record_locator,
                     _row_get(row, "ZFIRSTNAME"),
@@ -657,17 +689,11 @@ def united_trips(context):
                     _row_get(row, "ZORIGINCITY"),
                     _row_get(row, "ZDESTINATION"),
                     _row_get(row, "ZDESTINATIONCITY"),
-                    _row_get(row, "ZFLIGHTDATESTR"),
-                    _row_get(row, "ZTRIPDATE"),
                     _row_get(row, "ZCARRIERCODE"),
                     _row_get(row, "ZNUMBEROFTRAVELERS"),
                     _row_get(row, "ZMILEAGEPLUSACCOUNT"),
                     _row_get(row, "ZCHECKINELIGIBLE"),
                     _row_get(row, "ZIRROPS"),
-                    _cocoa_ts(_row_get(row, "ZSORTFLIGHTDATE", None)),
-                    _cocoa_ts(_row_get(row, "ZLASTREFRESHED", None)),
-                    "",
-                    "",
                     "",
                     "",
                     "",
@@ -686,8 +712,8 @@ def united_trips(context):
                         data_list, "Active Segment", segments, record_locator, relative
                     )
 
-        # Past reservations (in examined extractions, older schemas often have
-        # column data but empty ZJSON)
+        # Past reservations. The columns are read first. ZJSON is used for the record
+        # locator only when ZRECORDLOCATOR is empty.
         if _table_exists(db, "ZUACDWALLETPASTRESERVATION"):
             for row in db.execute("SELECT * FROM ZUACDWALLETPASTRESERVATION"):
                 record_locator = _row_get(row, "ZRECORDLOCATOR")
@@ -701,6 +727,12 @@ def united_trips(context):
                             or ""
                         )
                 data_list.append((
+                    _cocoa_ts(_row_get(row, "ZLASTREFRESHED", None)),
+                    _row_get(row, "ZFLIGHTDATESTR") or _row_get(row, "ZFLIGHTDATE"),
+                    "",
+                    _cocoa_ts(_row_get(row, "ZSORTFLIGHTDATE", None)),
+                    "",
+                    "",
                     "Past",
                     record_locator,
                     " ".join(
@@ -713,17 +745,11 @@ def united_trips(context):
                     _row_get(row, "ZORIGINCITY"),
                     _row_get(row, "ZDESTINATION"),
                     _row_get(row, "ZDESTINATIONCITY"),
-                    _row_get(row, "ZFLIGHTDATESTR") or _row_get(row, "ZFLIGHTDATE"),
-                    "",
                     _row_get(row, "ZCARRIERCODE"),
                     _row_get(row, "ZNUMBEROFTRAVELERS"),
                     _row_get(row, "ZMILEAGEPLUSACCOUNT"),
                     _row_get(row, "ZCHECKINELIGIBLE"),
                     _row_get(row, "ZIRROPS"),
-                    _cocoa_ts(_row_get(row, "ZSORTFLIGHTDATE", None)),
-                    _cocoa_ts(_row_get(row, "ZLASTREFRESHED", None)),
-                    "",
-                    "",
                     "",
                     "",
                     "",
@@ -746,6 +772,12 @@ def united_trips(context):
         break
 
     data_headers = (
+        ("Last Refreshed", "datetime"),
+        "Flight Date",
+        "Trip Dates",
+        ("Sort Flight Date", "datetime"),
+        "Display Departure",
+        "Display Arrival",
         "Record Type",
         "Record Locator",
         "Traveler / Name",
@@ -753,19 +785,13 @@ def united_trips(context):
         "Origin City",
         "Destination",
         "Destination City",
-        "Flight Date",
-        "Trip Dates",
         "Carrier",
         "Travelers",
         "MileagePlus Account",
         "Check-In Eligible",
         "Irrops",
-        ("Sort Flight Date", "datetime"),
-        ("Last Refreshed", "datetime"),
         "Flight Number",
         "Trip Number",
-        "Display Departure",
-        "Display Arrival",
         "Passenger Seats",
         "Source File",
     )
@@ -835,8 +861,8 @@ def united_trip_passengers(context):
                         relative,
                     ))
 
-        # In examined extractions, older app versions often keep passenger identity
-        # on mobile boarding passes instead of wallet reservation JSON.
+        # Mobile boarding pass rows are reported as a second source, whether or not the
+        # reservation JSON held passengers.
         if _table_exists(db, "ZUACDWALLETMBP"):
             for row in db.execute("SELECT * FROM ZUACDWALLETMBP"):
                 extra = _parse_mbp_additional(_row_get(row, "ZADDITIONALDATA"))
@@ -896,62 +922,62 @@ def united_boarding_passes(context):
         for row in db.execute("SELECT * FROM ZUACDWALLETMBP"):
             extra = _parse_mbp_additional(_row_get(row, "ZADDITIONALDATA"))
             data_list.append((
+                _cocoa_ts(_row_get(row, "ZLASTREFRESHED", None)),
+                extra.get("dob", ""),
+                _row_get(row, "ZFLIGHTDATESTR"),
+                _row_get(row, "ZDEPARTURETIME"),
+                _row_get(row, "ZARRIVALTIME"),
+                _row_get(row, "ZBOARDTIME"),
+                _row_get(row, "ZBOARDENDTIME"),
+                _cocoa_ts(_row_get(row, "ZSORTFLIGHTDATE", None)),
                 _row_get(row, "ZPNR"),
                 _row_get(row, "ZCUSTOMERNAME"),
                 _row_get(row, "ZMILEAGEPLUSNUMBER"),
-                extra.get("dob", ""),
                 _row_get(row, "ZFLIGHTINFO"),
                 _row_get(row, "ZORIGIN"),
                 _row_get(row, "ZDEPARTURECITY"),
                 _row_get(row, "ZDESTINATION"),
                 _row_get(row, "ZARRIVALCITY"),
-                _row_get(row, "ZFLIGHTDATESTR"),
-                _row_get(row, "ZDEPARTURETIME"),
-                _row_get(row, "ZARRIVALTIME"),
                 _row_get(row, "ZGATE"),
                 _row_get(row, "ZTERMINAL"),
                 _row_get(row, "ZSEATNO"),
-                _row_get(row, "ZBOARDTIME"),
-                _row_get(row, "ZBOARDENDTIME"),
                 _row_get(row, "ZLEGSTATUS"),
                 _row_get(row, "ZPREMIERSTATUS"),
                 _row_get(row, "ZTSAPRECHECK"),
                 _row_get(row, "ZONEPASS"),
                 _row_get(row, "ZSEQUENCENUMBER"),
                 _row_get(row, "ZCOS"),
-                _cocoa_ts(_row_get(row, "ZSORTFLIGHTDATE", None)),
-                _cocoa_ts(_row_get(row, "ZLASTREFRESHED", None)),
                 relative,
             ))
         db.close()
         break
 
     data_headers = (
+        ("Last Refreshed", "datetime"),
+        "Birth Date",
+        "Flight Date",
+        "Departure Time",
+        "Arrival Time",
+        "Boarding Time",
+        "Boarding End Time",
+        ("Sort Flight Date", "datetime"),
         "Record Locator",
         "Passenger Name",
         "MileagePlus Number",
-        "Birth Date",
         "Flight",
         "Origin",
         "Departure City",
         "Destination",
         "Arrival City",
-        "Flight Date",
-        "Departure Time",
-        "Arrival Time",
         "Gate",
         "Terminal",
         "Seat",
-        "Boarding Time",
-        "Boarding End Time",
         "Leg Status",
         "Premier Status",
         "TSA PreCheck",
         "OnePass",
         "Sequence Number",
         "Cabin / Class",
-        ("Sort Flight Date", "datetime"),
-        ("Last Refreshed", "datetime"),
         "Source File",
     )
     return data_headers, data_list, source_path
@@ -982,22 +1008,22 @@ def united_pnr_documents(context):
                     if payload.get("sequenceNumber") is not None:
                         sequence = payload.get("sequenceNumber")
                 data_list.append((
+                    creation_date,
+                    _row_get(row, "ZCREATEDON"),
+                    _cocoa_ts(_row_get(row, "ZCLIENTTTL", None)),
                     "PNR Document",
                     _row_get(row, "ZRECORDLOCATOR"),
                     _row_get(row, "ZLASTNAME"),
                     _row_get(row, "ZMPNUMBER"),
-                    _row_get(row, "ZCREATEDON"),
-                    creation_date,
                     is_cancelled,
                     sequence,
                     _row_get(row, "ZBUCKETTYPE", None),
-                    _cocoa_ts(_row_get(row, "ZCLIENTTTL", None)),
                     "",
                     "",
                     relative,
                 ))
 
-        # Older / alternate cache of reservation summaries
+        # Second source: ZUACDRESERVATIONRESPONSEJSON
         if _table_exists(db, "ZUACDRESERVATIONRESPONSEJSON"):
             for row in db.execute("SELECT * FROM ZUACDRESERVATIONRESPONSEJSON"):
                 payload = _loads_json(_row_get(row, "ZRESPONSEJSON", None))
@@ -1013,20 +1039,20 @@ def united_pnr_documents(context):
                     arr = reservation.get("CurrentTripArrival") or {}
                     trips = reservation.get("Trips") or []
                     flight_summary = ", ".join(
-                        f"UA {t.get('FlightNumber')}" for t in trips
+                        str(t.get("FlightNumber")) for t in trips
                         if isinstance(t, dict) and t.get("FlightNumber")
                     )
                     data_list.append((
+                        _parse_mdy_datetime(reservation.get("ReservationCreationDate") or ""),
+                        _row_get(row, "ZCREATEDON"),
+                        None,
                         "Reservation Response",
                         reservation.get("RecordLocator") or "",
                         "",
                         reservation.get("MileagePlusNumber") or _row_get(row, "ZMPNUMBER"),
-                        _row_get(row, "ZCREATEDON"),
-                        _parse_mdy_datetime(reservation.get("ReservationCreationDate") or ""),
                         "",
                         "",
                         "",
-                        None,
                         f"{dep.get('Code', '')}-{arr.get('Code', '')}".strip("-"),
                         flight_summary,
                         relative,
@@ -1036,16 +1062,16 @@ def united_pnr_documents(context):
         break
 
     data_headers = (
+        ("Reservation Creation Date", "datetime"),
+        "Created On",
+        ("Client TTL", "datetime"),
         "Source Type",
         "Record Locator",
         "Last Name",
         "MileagePlus Number",
-        "Created On",
-        ("Reservation Creation Date", "datetime"),
         "Cancelled",
         "Sequence Number",
         "Bucket Type",
-        ("Client TTL", "datetime"),
         "Route",
         "Flights",
         "Source File",

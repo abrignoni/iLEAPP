@@ -17,7 +17,7 @@ __artifacts_v2__ = {
                  "exists, so a blank Value can mean the key was not present. No meaning is "
                  "assigned to these keys here.",
         "paths": ('*/Library/Caches/locationd/clients.plist',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "map-pin",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 5 rows",

@@ -1,0 +1,70 @@
+{
+  "case_ios_sanitized": {
+    "description": "SANITIZED fixture: the WeChat file structure of a private sample (schema, table layout, blob formats, folder layout) with every value replaced by invented ones (wxid_example identifiers, 'Contact N' names, 'test message N' bodies, times in January 2024, generated 8x8 images and placeholder voice notes, dictionary-5 zstd frames rebuilt around invented bodies, Moments protobufs with invented fields); it carries no personal data.",
+    "maker": "@G33KF, Claude",
+    "make_data": {
+      "input_data_path": "case_ios_sanitized_fs.zip",
+      "os": "Windows-11-10.0.26300-SP0",
+      "timestamp": "2026-12-03T19:54:16.392832",
+      "last_commit": null
+    },
+    "artifacts": {
+      "weChatMessages": {
+        "search_patterns": [
+          "*/Documents/*/DB/message_*.sqlite*",
+          "*/Documents/*/DB/MM.sqlite*",
+          "*/Documents/*/DB/WCDB_Contact.sqlite*",
+          "*/Documents/*/fts/fts_message.db*",
+          "*/Documents/*/Img/????????????????????????????????/*",
+          "*/Documents/*/Audio/????????????????????????????????/*",
+          "*/Documents/*/Video/????????????????????????????????/*",
+          "*/Documents/*/OpenData/????????????????????????????????/*"
+        ],
+        "file_count": 8,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "weChatMediaFiles": {
+        "search_patterns": [
+          "*/Documents/*/DB/message_*.sqlite*",
+          "*/Documents/*/DB/MM.sqlite*",
+          "*/Documents/*/DB/WCDB_Contact.sqlite*",
+          "*/Documents/*/fts/fts_message.db*",
+          "*/Documents/*/Img/????????????????????????????????/*",
+          "*/Documents/*/Audio/????????????????????????????????/*",
+          "*/Documents/*/Video/????????????????????????????????/*",
+          "*/Documents/*/OpenData/????????????????????????????????/*"
+        ],
+        "file_count": 8,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "weChatContacts": {
+        "search_patterns": [
+          "*/Documents/*/DB/WCDB_Contact.sqlite*"
+        ],
+        "file_count": 1,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      },
+      "weChatMoments": {
+        "search_patterns": [
+          "*/Documents/*/wc/wc*.db*"
+        ],
+        "file_count": 1,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      }
+    },
+    "os_name": "iOS",
+    "os_version": "18.5"
+  }
+}

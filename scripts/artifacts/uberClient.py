@@ -7,7 +7,7 @@ __artifacts_v2__ = {
                        "present. What the coordinates record is not established.",
         "author": "Django Faiola",
         "creation_date": "2024-05-30",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "notes": "",
@@ -55,7 +55,7 @@ __artifacts_v2__ = {
         "paths": (
             '*/Library/Application Support/PersistentStorage/BootstrapStore/RealtimeRider.StreamModelKey/eyeball',
         ),
-        "output_types": "all",
+        "output_types": ['html', 'tsv', 'lava', 'kml'],
         "artifact_icon": "map-pin",
         "sample_data": {
             "felix_ios17": "iOS 17.6.1 | Uber - Request a ride 3.629.10000 | 1 row",
@@ -73,7 +73,7 @@ __artifacts_v2__ = {
         "paths": (
             '*/Library/Application Support/PersistentStorage/Store/PaymentFoundation.PaymentStreamModelKey/profiles',
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "credit-card",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 2 rows",
@@ -112,7 +112,7 @@ __artifacts_v2__ = {
                  "records is not established. Both this artifact and Uber - Places preserve that value without epoch "
                  "conversion because its unit is not established.",
         "paths": ('*/Documents/database.db*',),
-        "output_types": "all",
+        "output_types": ['html', 'tsv', 'lava', 'kml'],
         "artifact_icon": "map",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 2 rows",
@@ -295,16 +295,17 @@ def uber_account(context):
         row[14] = json_data.get('longitude')
 
     if any(row):
-        data_list.append(tuple(row))
+        # row[12], the client status time, leads the output
+        data_list.append((row[12], *row[:12], *row[13:]))
 
     data_headers = (
+        ('Client Status Last Modified', 'datetime'),
         'First name', 'Last name',
         ('Mobile phone', 'phonenumber'),
         'Email', 'Share code',
         'Profile picture url', 'Profile type',
         'Country code', 'City ID', 'City',
         'Currency code', 'Timezone',
-        ('Client Status Last Modified', 'datetime'),
         'Latitude', 'Longitude',
         'Last payment profile ID', 'User ID'
     )

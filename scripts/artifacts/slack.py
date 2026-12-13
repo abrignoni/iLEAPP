@@ -31,7 +31,7 @@ __artifacts_v2__ = {
         "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
         "category": "Messaging", "notes": "Every ModelDatabase/db.sqlite the paths match is read, and Source File names the one a row came from.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/*/ModelDatabase/db.sqlite*',),
-        "output_types": "standard", "artifact_icon": "users",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "users",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | Slack 24.07.40 | 5 rows",
         }
@@ -73,7 +73,7 @@ __artifacts_v2__ = {
         "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
         "category": "Messaging", "notes": "Every main_db the paths match is read, and Source File names the one a row came from.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/Slack/*/*/main_db*',),
-        "output_types": "standard", "artifact_icon": "users",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "users",
         "sample_data": {
             "hickman_ios14": "iOS 14.3 | Slack 21.02.10 | 3 rows",
             "magnet_ios16": "iOS 16.1.1 | Slack 22.12.21 | 0 rows",
@@ -112,7 +112,7 @@ __artifacts_v2__ = {
         "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
         "category": "Messaging", "notes": "Every main_db the paths match is read, and Source File names the one a row came from.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/Slack/*/*/main_db*',),
-        "output_types": "standard", "artifact_icon": "briefcase",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "briefcase",
         "sample_data": {
             "hickman_ios14": "iOS 14.3 | Slack 21.02.10 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | Slack 22.12.21 | 0 rows",

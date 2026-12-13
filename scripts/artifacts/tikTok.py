@@ -167,7 +167,7 @@ __artifacts_v2__ = {
             "(NHAccountManager*, AWEUserStorageCacheUserKey, kDYA*) are not parsed."
         ),
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Preferences/com.zhiliaoapp.musically.plist",),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | TikTok 35.1.0 | 33 rows",

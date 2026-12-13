@@ -10,7 +10,7 @@ __artifacts_v2__ = {
         'category': 'Cloud & Files',
         'notes': '',
         'paths': ('*/*.torrent',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'download',
         'html_columns': ['Data']
     }

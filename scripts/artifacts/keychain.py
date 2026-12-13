@@ -213,6 +213,34 @@ __artifacts_v2__ = {
         },
         "function": "keychain_mail_accounts"
     },
+    "keychain_generic": {
+        "name": "Keychain Record Metadata",
+        "description": "Creation and modification times, service or server, account, access group and "
+                       "tombstone status for generic and internet records returned by the keychain reader.",
+        "author": "@kobo220, @G33KF, Claude, @AlexisBrignoni, Codex",
+        "creation_date": "2026-11-30",
+        "last_update_date": "2026-12-12",
+        "requirements": "none",
+        "category": "Accounts & Credentials",
+        "notes": "Class is genp for generic records and inet for internet records. Service / Server is the "
+                 "service for genp and the server for inet. Created and Modified refer to the record. They "
+                 "do not show when anyone used an account. Tombstoned marks records with the deletion flag. "
+                 "Base64 Fields lists identifiers displayed as base64 because the reader returned binary "
+                 "data. A blank list means no identifier needed this conversion. The table omits item data, "
+                 "labels and descriptions. The case data folder can still contain the original source file. "
+                 "An empty report does not establish that no records exist.",
+        "paths": (
+            '*/keychain-backup.plist',
+            '*/extra/KeychainDump/backup_keychain_v2.plist',
+            '*/Keychains/keychain-2.db*',
+        ),
+        "output_types": "standard",
+        "artifact_icon": "key",
+        "sample_data": {
+            "iphone11_ios17": "iOS 17.3 | contributor count before metadata-only revision | 1,408 rows",
+        },
+        "function": "keychain_generic"
+    },
 }
 
 from scripts.ilapfuncs import (
@@ -1039,6 +1067,39 @@ def keychain_mail_accounts(context):
             svce_type,
             deleted,
         ))
+
+    return data_headers, data_list, source_path
+
+
+def _record_identifiers(record, service):
+    """List each identifier displayed as base64, even when literal text looks identical."""
+    fields = []
+    encoded = []
+    for key, label in ((service, "Service / Server"), ("acct", "Account"), ("agrp", "Access Group")):
+        value = _decode_value(record.get(key, ""))
+        if isinstance(value, bytes):
+            encoded.append(label)
+            value = base64.b64encode(value).decode("ascii")
+        fields.append("" if value is None else value)
+    return (*fields, ", ".join(encoded))
+
+
+@artifact_processor
+def keychain_generic(context):
+    data_headers = (('Created', 'datetime'), ('Modified', 'datetime'), 'Class', 'Service / Server', 'Account',
+                    'Access Group', 'Base64 Fields', 'Tombstoned')
+    data_list = []
+
+    inet_records, genp_records, _, source_path = parse_keychain(context)
+    for kind, service, records in (("genp", "svce", genp_records), ("inet", "srvr", inet_records)):
+        for record in records:
+            data_list.append((
+                _normalize_date(record.get("cdat", "")),
+                _normalize_date(record.get("mdat", "")),
+                kind,
+                *_record_identifiers(record, service),
+                record.get("tomb", 0) in ("1", b"1", 1, True),
+            ))
 
     return data_headers, data_list, source_path
 

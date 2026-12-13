@@ -53,7 +53,7 @@ __artifacts_v2__ = {
                  "is not established. Only the first yap-database.sqlite matched is "
                  "read.",
         "paths": ('**/Documents/yap-database.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | Bumble: Dating & Friends App 5.319.0 | 6 rows",

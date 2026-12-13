@@ -70,7 +70,7 @@ __artifacts_v2__ = {
             '*/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist',
             '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist',
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "database",
         "sample_data": {
             "dexter_ios18": "iOS 18 | 4 rows | 1 empty file, 2 boxes with overwritten frames, 0 boxes with deleted frames",

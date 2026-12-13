@@ -290,7 +290,7 @@ __artifacts_v2__ = {
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/user_scoped/*/DocObjects/primary.docobjects*',
                   '*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.snapchat.picaboo.plist',
                   '*/mobile/Containers/Shared/AppGroup/*/User/*/app_group_plist_storage'),
-        "output_types": "standard", "artifact_icon": "users",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "users",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | 120 rows (4 in the friends list)",
             "otto_ios17": "iOS 17.5.1 | 293 rows (104 in the friends list)",
@@ -381,7 +381,7 @@ __artifacts_v2__ = {
                  "https://github.com/dfjsim/Snapchat_Auto/blob/"
                  "93677d19a70caebb666d89dcb0f40d4693e2aacf/scripts/data/tsaf.py#L55",
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/user.plist',),
-        "output_types": "standard", "artifact_icon": "user",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "user",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | 6 rows",
             "otto_ios17": "iOS 17.5.1 | 6 rows",

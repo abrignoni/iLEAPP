@@ -65,6 +65,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | appleCalculator |
 | appleMapsTrips |
 | applePodcasts |
+| applePush |
 | appleWalletCards |
 | appleWalletTransactions |
 | appleWeather |
@@ -78,6 +79,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | biomeSync |
 | booking |
 | botim |
+| botimPoseidon |
 | box |
 | brave |
 | bumble |
@@ -87,8 +89,10 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | cloudkit_cache |
 | cnn |
 | coinbaseWallet |
+| coreFollowUp |
 | coverMe |
 | craigslist |
+| depop |
 | discordChats |
 | discordServers |
 | discord_a |
@@ -108,6 +112,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | geodApplications |
 | geodPDPlaceCache |
 | gettr |
+| googleAppSearchHistory |
 | googleAppTabs |
 | googleCalendar |
 | googleDocs |
@@ -127,11 +132,13 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | homeKit |
 | iOSCacheLocations |
 | iOSclaude |
+| identityServices |
 | imoHD_Chat |
 | instagramThreads |
 | installHistory |
 | interactionCcontacts |
 | kakaoTalk |
+| keyTransparency |
 | keyboard |
 | keyboardInputContexts |
 | keychain |
@@ -141,6 +148,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | linePrivateStore |
 | locationdCacheEncryptedB |
 | locationdCacheEncryptedC |
+| locationdWalkingBouts |
 | logarchive |
 | mailprotect |
 | mastodon |
@@ -184,6 +192,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | reminders |
 | roblox |
 | routinedParkedCar |
+| routinedSafetyCacheLocations |
 | routinedVisits |
 | safariBookmarks |
 | safariCache |
@@ -194,12 +203,14 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | sbbmobile |
 | screenTimeStore |
 | secretCalculator |
+| sharedAlbums |
 | simplex |
 | skout |
 | slack |
 | sms |
 | splitwise |
 | spotify |
+| statusKit |
 | storeSystem |
 | storeUser |
 | subscriberInfo |
@@ -226,6 +237,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | twitterX |
 | uberClient |
 | uberPlaces |
+| unitedInternetMail |
 | viber |
 | vipps |
 | vippsContacts |
@@ -250,6 +262,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | DataUsage |
 | KeepSafe |
 | ZangiChats |
+| ZangiMessenger |
 | amazonShopping |
 | appleWalletPasses |
 | appleWatchMailRegistry |
@@ -280,6 +293,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | easy4ip |
 | familyHub |
 | foursquareSwarm |
+| freenetMail |
 | geodMapTiles |
 | gmail |
 | googleAppTabs |
@@ -290,6 +304,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | health |
 | intelligencePlatformBehaviors |
 | intelligencePlatformGraph |
+| kakaoTalk |
 | keyboard |
 | keychain |
 | kikGroupadmins |
@@ -306,6 +321,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | netflix |
 | odnoklassniki |
 | photosGraphMoments |
+| safariTabs |
 | serialNumber |
 | shortcutsDatabase |
 | smsAppPayloads |
@@ -327,4 +343,5 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | whatsAppMessageReceipts |
 | widgetEngagements |
 | wifiNetworkStoreModel |
+| wirelessInsightsFederatedMobility |
 <!-- READONLY_END -->

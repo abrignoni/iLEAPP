@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         'category': 'Finance & Payments',
         'notes': '',
         'paths': ('*/Vipps.sqlite*',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'users'
     }
 }

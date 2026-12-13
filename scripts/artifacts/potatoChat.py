@@ -79,7 +79,7 @@ __artifacts_v2__ = {
         'description': 'Extract known users from Potato Chat',
         'author': '@C_Peter',
         'creation_date': '2025-08-21',
-        'last_update_date': '2026-11-01',
+        'last_update_date': '2026-12-07',
         'requirements': 'none',
         'category': 'Messaging',
         'notes': 'Rows are the users table of tgdata.db, as stored. Contact is yes when the same uid '
@@ -186,7 +186,7 @@ _CHATS_HEADERS = (
     'Longitude',
 )
 _USERS_HEADERS = (
-    'User-ID', 'First Name', 'Last Name', 'Access Hash', 'Username', ('Last Seen', 'datetime'), 'Contact')
+    ('Last Seen', 'datetime'), 'User-ID', 'First Name', 'Last Name', 'Access Hash', 'Username', 'Contact')
 _GROUP_CHATS_HEADERS = (
     ('Timestamp', 'datetime'),
     'From Me',
@@ -530,7 +530,7 @@ def potatochat_users(context):
             last_seen = datetime.datetime.fromtimestamp(record['last_seen'], tz=datetime.timezone.utc)
         else:
             last_seen = ''
-        data_list.append((user_id, first_name, last_name, acc_hash, username, last_seen, contact))
+        data_list.append((last_seen, user_id, first_name, last_name, acc_hash, username, contact))
     
     data_headers = _USERS_HEADERS
 

@@ -11,10 +11,9 @@ differently from the directory, zip and tar seekers in one way that changes what
 matches.
 
 `FileSeekerItunes` matches against the **full reconstructed path with no synthetic `root/`
-prefix**. The directory, tar, zip and raw seekers prepend `root/`. Case is handled the
-same way everywhere: `FileSeekerItunes` matches with `fnmatch.filter`, which applies
-`os.path.normcase` to the pattern and, on Windows, to every path, so backup matching is
-case-insensitive on Windows and case-sensitive on macOS and Linux, like the other seekers.
+prefix**. The directory, tar, zip and raw seekers prepend `root/`. Backup matching is
+case-sensitive on every host (`fnmatch.fnmatchcase` on `match_form` of both sides), as iOS
+paths are; the other seekers fold case only on a Windows volume.
 
 A pattern written against a filesystem extraction can therefore behave differently against
 a backup of the same device. Test both input types when the artifact is meant to support

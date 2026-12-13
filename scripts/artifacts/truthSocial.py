@@ -64,7 +64,7 @@ __artifacts_v2__ = {
                  'established by this marker. The existing Verified projection and all other fields are '
                  'unchanged.',
         'paths': ('*/mobile/Containers/Shared/AppGroup/*/chat/v1/*/ChatModel.sqlite*',),
-        'output_types': 'standard',
+        'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'user',
         'sample_data': {
             'iphone11_ios17': 'iOS 17.3 | 3 rows',

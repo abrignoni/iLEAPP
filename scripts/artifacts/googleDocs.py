@@ -99,7 +99,7 @@ __artifacts_v2__ = {
                  "paper supports is not recorded here.",
         "paths": ('*/Documents/*/localStore/documents/*/*.db*',
                   '*/Library/Preferences/com.google.Docs.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "file-description",
         "sample_data": {
             "magnet_ios16": "iOS 16.1.1 | 3 rows",
@@ -142,7 +142,7 @@ __artifacts_v2__ = {
                   '*/Documents/*/fileStore/documents/*/documents/*/image/*',
                   '*/Documents/*/fileStore/documents/*/documents/*/drawing/*',
                   '*/Library/Preferences/com.google.Docs.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "photo",
         "sample_data": {
             "magnet_ios16": "iOS 16.1.1 | 0 rows, no stored document media in the container",
@@ -274,7 +274,7 @@ __artifacts_v2__ = {
                  "establish that the account was signed in at the time of the extraction.",
         "paths": ('*/Library/Preferences/com.google.Docs.plist',
                   '*/Documents/*/localStore/documents/*/*.db*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user-circle",
         "sample_data": {
             "magnet_ios16": "iOS 16.1.1 | 2 rows",
@@ -341,7 +341,7 @@ __artifacts_v2__ = {
                  "paper supports is not recorded here.",
         "paths": ('*/Library/Caches/Contacts_*.db*',
                   '*/Library/Preferences/com.google.Docs.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
         "sample_data": {
             "magnet_ios16": "iOS 16.1.1 | 4 rows",

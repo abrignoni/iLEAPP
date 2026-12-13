@@ -3,13 +3,13 @@
 # and used under terms of the MIT License.
 __artifacts_v2__ = {
     "notes": {
-        "name": "Notes",
+        "name": "Apple Notes",
         "description": "Apple Notes with the note body text decoded and attachment file names and "
                        "metadata; the attachment itself is shown only when its file is present "
                        "beside the staged database",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-04",
         "requirements": "none",
         "category": "Productivity",
         "notes": "Note body text is decompressed and parsed from the protobuf blob. "
@@ -49,12 +49,12 @@ __artifacts_v2__ = {
         }
     },
     "notesParticipants": {
-        "name": "Notes - Shared Note Participants",
+        "name": "Apple Notes - Shared Note Participants",
         "description": "Participants listed in the CloudKit share record held against each note "
                        "invitation; an owner entry in that list is reported like any other",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-07-25",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-04",
         "requirements": "none",
         "category": "Productivity",
         "notes": "Names, email addresses and phone numbers come from the CloudKit share blob in "

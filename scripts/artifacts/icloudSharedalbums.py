@@ -2,7 +2,7 @@ __artifacts_v2__ = {
     "icloudSharedOwnerInfo": {
         "name": "iCloud Shared Albums - Owner Info",
         "description": "iCloud shared album owner info (Info.plist)",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-06-24", "requirements": "none",
+        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-12-07", "requirements": "none",
         "category": "Photos & Media", "notes": "",
         "paths": ('*/mobile/Media/PhotoData/PhotoCloudSharingData/*',),
         "output_types": "standard", "artifact_icon": "users",
@@ -30,7 +30,7 @@ __artifacts_v2__ = {
         "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-07-31", "requirements": "none",
         "category": "Photos & Media", "notes": "",
         "paths": ('*/mobile/Media/PhotoData/PhotoCloudSharingData/*',),
-        "output_types": "standard", "artifact_icon": "photo",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "photo",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 0 rows",
             "dexter_ios18": "iOS 18.3.2 | 0 rows",
@@ -72,7 +72,7 @@ __artifacts_v2__ = {
                  "keys. Multiple-address arrays and other native types were exercised only "
                  "on constructed XML or binary plists.",
         "paths": ('*/mobile/Media/PhotoData/PhotoCloudSharingData/*',),
-        "output_types": "standard", "artifact_icon": "user",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "user",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 1 row",
             "dexter_ios18": "iOS 18.3.2 | 0 rows",
@@ -97,7 +97,7 @@ __artifacts_v2__ = {
         "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-06-24", "requirements": "none",
         "category": "Photos & Media", "notes": "",
         "paths": ('*/mobile/Media/PhotoData/PhotoCloudSharingData/*',),
-        "output_types": "standard", "artifact_icon": "mail",
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "mail",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 0 rows",
             "dexter_ios18": "iOS 18.3.2 | 0 rows",
@@ -130,9 +130,9 @@ from scripts.ilapfuncs import artifact_processor
 
 @artifact_processor
 def icloudSharedOwnerInfo(context):
-    data_headers = ('Album Title', 'Album ID', 'Cloud Owner Email', 'Cloud Owner First Name',
-                    'Cloud Owner Last Name', 'Cloud Public URL Enabled?',
-                    ('Cloud Subscription Date', 'datetime'), 'Cloud Relationship State',
+    data_headers = (('Cloud Subscription Date', 'datetime'), 'Album Title', 'Album ID',
+                    'Cloud Owner Email', 'Cloud Owner First Name', 'Cloud Owner Last Name',
+                    'Cloud Public URL Enabled?', 'Cloud Relationship State',
                     'Cloud Owner Hashed Person ID', 'File Location')
     data_list = []
     sources = []
@@ -144,9 +144,10 @@ def icloudSharedOwnerInfo(context):
         with open(file_found, 'rb') as fp:
             pl = plistlib.load(fp)
         rel = context.get_relative_path(file_found)
-        data_list.append((pl.get('title', ''), album_id, pl.get('cloudOwnerEmail', ''),
+        data_list.append((pl.get('cloudSubscriptionDate', ''),
+                          pl.get('title', ''), album_id, pl.get('cloudOwnerEmail', ''),
                           pl.get('cloudOwnerFirstName', ''), pl.get('cloudOwnerLastName', ''),
-                          pl.get('cloudPublicURLEnabled', ''), pl.get('cloudSubscriptionDate', ''),
+                          pl.get('cloudPublicURLEnabled', ''),
                           pl.get('cloudRelationshipState', ''),
                           pl.get('cloudOwnerHashedPersonID', ''), rel))
         sources.append(rel)

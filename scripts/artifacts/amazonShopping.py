@@ -59,7 +59,7 @@ __artifacts_v2__ = {
             "interpretation."),
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Preferences/com.amazon.Amazon.plist',
                   '*/mobile/Containers/Data/Application/*/Library/Preferences/com.amazon.AmazonUK.plist',),
-        "output_types": ["standard"],
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "shopping-cart",
         "sample_data": {
             "falken_ios26": "iOS 26.2.1 | Amazon Shopping 25.22.0 | 19 rows",

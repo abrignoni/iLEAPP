@@ -558,15 +558,77 @@ class TestAppImage(unittest.TestCase):
                 with self.subTest(arch=arch, tool=tool):
                     self.assertRegex(digests[tool], r'^[0-9a-f]{64}$')
 
-    def test_a_download_with_the_wrong_digest_is_refused(self):
+    @staticmethod
+    def _response(body):
         response = mock.MagicMock()
-        response.__enter__.return_value.read.return_value = b'not the pinned tool'
+        response.__enter__.return_value.read.return_value = body
+        return response
+
+    def _fetch(self, outcomes, sha256):
+        """Run fetch_verified with urlopen giving each outcome in turn and no real pauses.
+
+        Returns the urlopen mock, the sleep mock, the destination's bytes (None when nothing
+        was written) and whether the build stopped.
+        """
+        stopped = False
         with tempfile.TemporaryDirectory() as tmp, \
-                mock.patch.object(self.driver.urllib.request, 'urlopen', return_value=response):
+                mock.patch.object(self.driver.urllib.request, 'urlopen',
+                                  side_effect=outcomes) as urlopen, \
+                mock.patch.object(self.driver.time, 'sleep') as sleep:
             dest = pathlib.Path(tmp) / 'tool'
-            with self.assertRaises(SystemExit):
-                self.driver.fetch_verified('https://example.invalid/tool', dest, '0' * 64)
-            self.assertFalse(dest.exists())
+            try:
+                self.driver.fetch_verified('https://example.invalid/tool', dest, sha256)
+            except SystemExit:
+                stopped = True
+            written = dest.read_bytes() if dest.exists() else None
+        return urlopen, sleep, written, stopped
+
+    def test_a_download_with_the_wrong_digest_is_refused(self):
+        outcomes = [self._response(b'not the pinned tool') for _ in self.driver.DOWNLOAD_PAUSES]
+        outcomes.append(self._response(b'not the pinned tool'))
+        urlopen, sleep, written, stopped = self._fetch(outcomes, '0' * 64)
+        self.assertTrue(stopped)
+        self.assertIsNone(written)
+        self.assertEqual(urlopen.call_count, len(self.driver.DOWNLOAD_PAUSES) + 1)
+        self.assertEqual([c.args[0] for c in sleep.call_args_list],
+                         list(self.driver.DOWNLOAD_PAUSES))
+
+    def test_an_expired_download_link_is_fetched_again(self):
+        # GitHub's release redirect answered HTTP 618 "jwt:expired" in CI.
+        tool = b'the pinned tool'
+        expired = self.driver.urllib.error.HTTPError(
+            'https://example.invalid/tool', 618, 'jwt:expired', {}, None)
+        urlopen, sleep, written, stopped = self._fetch(
+            [expired, self._response(tool)], hashlib.sha256(tool).hexdigest())
+        self.assertFalse(stopped)
+        self.assertEqual(written, tool)
+        self.assertEqual(urlopen.call_count, 2)
+        sleep.assert_called_once_with(self.driver.DOWNLOAD_PAUSES[0])
+
+    def test_a_download_cut_short_is_fetched_again(self):
+        tool = b'the pinned tool'
+        for first in (self._response(tool[:4]),
+                      self.driver.http.client.IncompleteRead(tool[:4], len(tool) - 4)):
+            with self.subTest(first=type(first).__name__):
+                urlopen, sleep, written, stopped = self._fetch(
+                    [first, self._response(tool)], hashlib.sha256(tool).hexdigest())
+                self.assertFalse(stopped)
+                self.assertEqual(written, tool)
+                self.assertEqual(urlopen.call_count, 2)
+                sleep.assert_called_once_with(self.driver.DOWNLOAD_PAUSES[0])
+
+    def test_a_missing_file_or_a_refused_certificate_is_not_tried_again(self):
+        missing = self.driver.urllib.error.HTTPError(
+            'https://example.invalid/tool', 404, 'Not Found', {}, None)
+        refused = self.driver.urllib.error.URLError(
+            self.driver.ssl.SSLCertVerificationError('certificate verify failed'))
+        for error in (missing, refused):
+            with self.subTest(error=str(error)):
+                urlopen, sleep, written, stopped = self._fetch([error], '0' * 64)
+                self.assertTrue(stopped)
+                self.assertIsNone(written)
+                self.assertEqual(urlopen.call_count, 1)
+                sleep.assert_not_called()
 
     def test_a_cached_download_is_checked_and_reused(self):
         with tempfile.TemporaryDirectory() as tmp, \

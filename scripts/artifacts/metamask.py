@@ -16,7 +16,7 @@ __artifacts_v2__ = {
         "author": "@ozaksen", "creation_date": "2026-06-23", "last_update_date": "2026-06-24", "requirements": "none",
         "category": "Finance & Payments", "notes": "",
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/persistStore/persist-root',),
-        "output_types": "standard", "artifact_icon": "users"
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "users"
     },
     "metamaskTransactions": {
         "name": "MetaMask - Transactions",
@@ -35,7 +35,7 @@ __artifacts_v2__ = {
         "author": "@ozaksen", "creation_date": "2026-06-23", "last_update_date": "2026-06-24", "requirements": "none",
         "category": "Finance & Payments", "notes": "",
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/persistStore/persist-root',),
-        "output_types": "standard", "artifact_icon": "globe"
+        "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "globe"
     }
 }
 

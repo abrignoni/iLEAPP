@@ -189,7 +189,7 @@ __artifacts_v2__ = {
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*',
                   '*/mobile/Containers/Data/Application/*/Library/Application Support/Tinder/Tinder2.sqlite*',
                   '*/mobile/Containers/Data/Application/*/Library/Preferences/com.cardify.tinder.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "image",
         "sample_data": {
             "abe_ios16": "iOS 16.4.1 | Tinder 14.9.0 | 79 rows",

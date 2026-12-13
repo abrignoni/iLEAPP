@@ -60,7 +60,7 @@ __artifacts_v2__ = {
                  "Entity Type and Link Type are reported as stored; this artifact reads no "
                  "value list for them.",
         "paths": ('*/DatabaseQ[Tt]/QTMetadata.db*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "share",
     },
     "one_drive_stream_cache": {
@@ -97,7 +97,7 @@ __artifacts_v2__ = {
                  "sidecar; collect OfflineSelection.db-wal and -shm alongside the database.",
         "paths": ('*/DatabaseQ[Tt]/OfflineSelection.db*',
                   '*/DatabaseQ[Tt]/QTMetadata.db*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "cloud-off",
     },
 }

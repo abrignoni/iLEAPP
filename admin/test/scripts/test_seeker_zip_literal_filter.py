@@ -5,7 +5,6 @@ import contextlib
 import fnmatch
 import io
 import ntpath
-import os
 from pathlib import Path
 import random
 import sys
@@ -46,7 +45,7 @@ class RequiredLiteralTests(unittest.TestCase):
                               '?' if rng.random() < .12 else c for c in name)
             pairs.extend([(pattern, name),
                           (pattern, ''.join(rng.choices(chars, k=rng.randrange(40))))])
-        for normalize in (lambda value: value, ntpath.normcase):
+        for normalize in (lambda value: value, ntpath.normcase, str.lower):
             for pattern, name in pairs:
                 pattern, name = normalize(pattern), normalize(name)
                 required = sf._required_literal(pattern)
@@ -85,11 +84,11 @@ class ZipLiteralFilterTests(unittest.TestCase):
                     '*é?.db', '*/MIXED.db', 'root/*/History.db', '*/missing.db', '*/folder/')
         for pattern in patterns:
             with self.subTest(pattern=pattern):
-                normalized = os.path.normcase(pattern)
+                # case kept on every host: nothing in this zip marks a Windows volume
                 expected = [name for name in self.NAMES
                             if not name.startswith('__MACOSX')
-                            and fnmatch.fnmatchcase(os.path.normcase('root/') +
-                                                   os.path.normcase(name), normalized)]
+                            and fnmatch.fnmatchcase('root/' + sf.match_form(name),
+                                                   sf.match_form(pattern))]
                 found = self.seeker.search(pattern, force=True)
                 self.assertEqual(self.sources(found), expected)
                 for path in found:

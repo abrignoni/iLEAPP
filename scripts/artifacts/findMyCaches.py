@@ -79,7 +79,7 @@ __artifacts_v2__ = {
                  " was published in PnutCN/findmy-cache-decryptor. Without the key a file is logged and gives "
                  "no rows, which is not evidence that nothing was recorded.",
         "paths": ('*/Caches/com.apple.findmy.fmipcore/Owner.data',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | 1 row",
@@ -114,7 +114,7 @@ __artifacts_v2__ = {
                  "established. No encrypted FamilyMembers.data file was found on the images run, so reading "
                  "that form of this file is code-present and not exercised on real data.",
         "paths": ('*/Caches/com.apple.findmy.fmipcore/FamilyMembers.data',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
         "sample_data": {
             "hickman_ios15": "iOS 15.3.1 | 5 rows",
@@ -287,7 +287,7 @@ __artifacts_v2__ = {
                  "hc_ios26 and iphone12_ios18. value.pushToken is not reported. Which process writes the file "
                  "is not established.",
         "paths": ('*/Caches/com.apple.siri.findmy.syncdevicedata.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "list",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | 4 rows",

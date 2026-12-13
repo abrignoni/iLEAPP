@@ -26,7 +26,7 @@ __artifacts_v2__ = {
                  "labelled 0 as Disabled and 1 as Enabled without a stated source and left any "
                  "other value blank.",
         "paths": ('*/Documents/database.hik*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "video"
     },
     "hikvisionInfo": {
@@ -39,7 +39,7 @@ __artifacts_v2__ = {
         "category": "Smart Home & Connected Devices",
         "notes": "",
         "paths": ('*/Documents/database.hik*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "info-circle"
     },
     "hikvisionActivity": {
@@ -72,7 +72,7 @@ __artifacts_v2__ = {
                  "digits in the three folder names. No other test ties the file to the Hikvision "
                  "app.",
         "paths": ('*/Documents/*/*/*/*.jpg', '*/Documents/*/*/*/*.mov', '*/Documents/*/*/*/*.mp4'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "movie",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | com.disney.playdisneyparks, com.zhiliaoapp.musically | 0 rows",

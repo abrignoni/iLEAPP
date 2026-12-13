@@ -31,6 +31,7 @@ STORES = {
     'chromeMediaHistorySessions': 'Media History', 'chromeMediaHistoryPlaybacks': 'Media History',
     'chromeMediaHistoryOrigins': 'Media History',
     'chromeNetworkActionPredictor': 'Network Action Predictor',
+    'chromeVisitAnnotations': 'History',
 }
 
 

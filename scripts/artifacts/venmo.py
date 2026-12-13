@@ -22,13 +22,17 @@ __artifacts_v2__ = {
     },
     "venmo_users": {
         "name": "Venmo - Users",
-        "description": "Extracts user information found in Venmo transaction history.",
+        "description": "Users named as actor or target in the stories cached in the Venmo "
+                       "PrivateFeed, PublicFeed and FriendsFeed files. One row per user id. A "
+                       "user listed here need not have transacted with the device's account.",
         "author": "@jfarley248",
         "creation_date": "2021-09-25",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-08",
         "requirements": "none",
         "category": "Finance & Payments",
-        "notes": "",
+        "notes": "Date Joined is the date_joined text of the user record in the feed, read as "
+                 "UTC. It is blank where the stored text is on 0001-01-01; what that value "
+                 "records is not established.",
         "paths": ('*PrivateFeed', '*PublicFeed', '*FriendsFeed'),
         "output_types": "standard",
         "artifact_icon": "users",
@@ -59,11 +63,11 @@ def process_user(users, user_data, source_file):
     joined_str = user_data.get('date_joined')
     joined = convert_ts_human_to_utc(
         joined_str.replace('T', ' ').replace('Z', '')
-    ) if joined_str else ''
+    ) if joined_str and not joined_str.startswith('0001-01-01') else ''
 
     users[user_id] = (
-        user_id,
         joined,
+        user_id,
         user_data.get('display_name', ''),
         user_data.get('first_name', ''),
         user_data.get('last_name', ''),
@@ -186,8 +190,8 @@ def venmo_users(context):
     source_paths = set()
 
     data_headers = (
-        'User ID',
         ('Date Joined', 'datetime'),
+        'User ID',
         'Display Name', 'First Name', 'Last Name',
         'Friend Status', 'Is Blocked', 'Is Active', 'Is Payable',
         'Identity Type', 'Profile Pic URL',

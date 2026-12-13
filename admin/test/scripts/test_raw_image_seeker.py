@@ -500,7 +500,6 @@ class RawImageSeekerTest(unittest.TestCase):
                 found = seeker.search(pattern)
                 self.assertEqual([seeker.file_infos[p].source_path for p in found], [member])
 
-    @unittest.skipIf(os.path.normcase('A') == 'a', 'normcase folds every name on this platform')
     def test_a_pattern_matches_an_apfs_name_only_in_its_own_case(self):
         """The seeker matches an APFS name exactly whatever the volume's own rule, so a pattern in
         another case finds nothing."""

@@ -134,7 +134,7 @@ __artifacts_v2__ = {
                  "eight because every one was found.",
         "paths": ('*/Containers/Data/Application/*/Documents/data/*@xmpp.zoom.us/*.asyn.db*',
                   '*/Containers/Data/Application/*/Documents/data/*@xmpp.zoom.us/*/*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "image",
         "sample_data": {
                            "hickman_ios13": "iOS 13.3.1 | Zoom | 8 rows",

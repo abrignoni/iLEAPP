@@ -2,27 +2,29 @@
 __artifacts_v2__ = {
     "battery_bdc": {
         "name": "Battery Data Collection (BDC)",
-        "description": "Parses battery usage and temps from Battery Data Collection (BDC) logs",
+        "description": "Battery state rows (charge, capacity, charging, temperature, current, voltage) from "
+                       "Battery Data Collection (BDC) SBC logs, one row per CSV row",
         "author": "@stark4n6, @AlexisBrignoni, Codex",
         "creation_date": "2026-03-18",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Temperature scale: the stored Temperature value is centi-Celsius (Celsius x "
-                 "100). Measured on 275 rows across BDC_SBC version 2.9 and 3.0 files from "
-                 "two test images: dividing by 100 yields 21.7-37.2 C, consistent with an "
-                 "operating device and rising while IsCharging is set, while a x1000 scale "
-                 "would imply near-freezing temperatures. The reference below states Celsius "
-                 "x 1000, which does not agree with this measurement. Each file's header row "
-                 "is read: TimeStamp, CurrentCapacity, IsCharging, Temperature, Amperage, "
-                 "Voltage and StateOfCharge are taken from the column carrying that exact "
-                 "name, and from positions 1, 3, 4, 5, 6, 8 and 9 when the header does not "
-                 "carry the name. Watts is read from position 19; the header name of that "
-                 "column is not recorded here. On the abe_ios16 test file the seven names sit "
-                 "at those positions. "
-                 "Data rows too short to hold those columns are skipped with a diagnostic. "
-                 "Reference: Kevin Pagano, 'BDC - More Battery Temps & Charging Stats for "
-                 "iOS', "
+        "notes": "One row per CSV data row of each BDC_SBC file. Temperature scale: the stored "
+                 "Temperature value is read as centi-Celsius (Celsius x 100). On the 29,767 rows of the "
+                 "12 tested images, dividing by 100 gives 3.4 to 48.8 C, while the x 1000 scale the "
+                 "reference below states would give 0.3 to 4.9 C; the scale is this measurement, not a "
+                 "source. Each file's header row is read: TimeStamp, CurrentCapacity, IsCharging, "
+                 "Temperature, Amperage, Voltage and StateOfCharge are taken from the column carrying "
+                 "that exact name, and from positions 1, 3, 4, 5, 6, 8 and 9 (counting from 1) when the "
+                 "header does not carry the name; on the tested images every file carried all seven "
+                 "names. StateOfCharge (as stored) and CurrentCapacity (as stored) are those fields as "
+                 "written; the reference reads them as the capacity the phone shows and the raw "
+                 "capacity, which no Apple source consulted here confirms. Watts is read from the column "
+                 "named Watts, else from position 19; on the tested images only the 19-column files (82 "
+                 "files on 3 images) carried it, and Watts is empty on every row of the 9-, 13-, 16- and "
+                 "18-column files. Timestamp is passed as stored. Data rows too short to hold those "
+                 "columns are skipped and the run log, not the report, records each one; no row was skipped on the tested images. The mA and mV units on Amperage and Voltage are the reference's; no Apple source consulted here confirms them. Reference: "
+                 "Kevin Pagano, 'BDC - More Battery Temps & Charging Stats for iOS', "
                  "https://www.stark4n6.com/2026/03/bdc-more-battery-temps-charging-stats.html",
         "paths": ('*/Battery/BDC/BDC_SBC_*.csv', '*/BatteryBDC/BDC_SBC_*.csv'),
         "output_types": "standard",
@@ -44,46 +46,66 @@ __artifacts_v2__ = {
     },
     "battery_bdc_once": {
         "name": "Battery Data Collection (BDC) - Once",
-        "description": "Battery identity fields (chemistry IDs, EEEE, YWW, design capacity, gas "
-                       "gauge firmware) from BDC_Once logs, one row per file",
+        "description": "ChemID, AlgoChemID, EEEE, YWW, DesignCapacity and GasGaugeFirmwareVersion from BDC_Once logs, one row per CSV row",
         "author": "@stark4n6, @ChrisJr404, @AlexisBrignoni, Codex",
         "creation_date": "2026-08-17",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "One row per BDC_Once file. BatterySerialNumber is not reported by this "
-                 "artifact. When the file is written is not sourced here. "
-                 "GasGaugeFirmwareVersion is present in the files whose header carries it. "
-                 "Columns are read by header name, so older narrower-schema files still parse.",
+        "notes": "One row per CSV data row; each of the 14 BDC_Once files on the 12 tested images held "
+                 "one data row. When the file is written is not sourced here. GasGaugeFirmwareVersion is "
+                 "present in the files whose header carries it. Design Capacity is reported as stored; "
+                 "its unit is not sourced here. Columns are read by header name, so a file without a column still parses and that column is empty (1 of the 14 tested files had no GasGaugeFirmwareVersion).",
         "paths": ('*/Battery/BDC/BDC_Once_*.csv', '*/BatteryBDC/BDC_Once_*.csv'),
         "output_types": "standard",
         "artifact_icon": "battery",
         "sample_data": {
-            "iphone14plus_ios18": "iOS 18.0 | 1 row",
+            "dexter_ios18": "iOS 18.3.2 | 1 row",
+            "felix_ios17": "iOS 17.6.1 | 1 row",
+            "fsfull002_ios17": "iOS 17.1 | 2 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 1 row",
             "iphone11_ios17": "iOS 17.3 | 2 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 1 row"
+            "iphone12_ios18": "iOS 18.7 | 1 row",
+            "iphone14plus_ios18": "iOS 18.0 | 1 row",
+            "otto_ios17": "iOS 17.5.1 | 1 row",
+            "abe_ios16": "iOS 16.5 | 1 row",
+            "felix23_ios16": "iOS 16.5 | 1 row",
+            "jess_ios15": "iOS 15.0.2 | 1 row",
+            "magnet_ios16": "iOS 16.1.1 | 1 row",
         },
     },
     "battery_bdc_daily": {
         "name": "Battery Data Collection (BDC) - Daily",
-        "description": "Daily battery health snapshots (capacity, cycle count) from BDC_Daily logs",
+        "description": "Battery health rows (capacity, cycle count, maximum capacity percent) from BDC_Daily "
+                       "logs, one row per CSV row",
         "author": "@stark4n6, @ChrisJr404, @AlexisBrignoni, Codex",
         "creation_date": "2026-08-17",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "NominalChargeCapacity and "
-                 "DesignCapacity (from BDC_Once) are reported as stored; that their ratio is the "
-                 "Maximum Capacity percentage shown in Settings is not sourced here. "
-                 "TimeAtHighSoc is left as its raw hex token here; its encoding is not "
-                 "established.",
+        "notes": "One row per CSV data row. Despite the file name, rows are not one per day: on the 12 "
+                 "tested images most dates carry two rows and some one. Qmax0, NominalChargeCapacity, "
+                 "MaxCapacityPercent and ChargingVoltage are reported as stored; their units are not "
+                 "sourced here. MaxCapacityPercent is read where the header carries it (files on 7 of "
+                 "the 12 tested images) and is empty in files without it; whether it is the Maximum "
+                 "Capacity shown in Settings is not sourced here. TimeAtHighSoc is left as its raw hex "
+                 "token; its encoding is not established. Columns are read by header name.",
         "paths": ('*/Battery/BDC/BDC_Daily_*.csv', '*/BatteryBDC/BDC_Daily_*.csv'),
         "output_types": "standard",
         "artifact_icon": "battery",
         "sample_data": {
-            "iphone14plus_ios18": "iOS 18.0 | 53 rows",
+            "dexter_ios18": "iOS 18.3.2 | 247 rows",
+            "felix_ios17": "iOS 17.6.1 | 163 rows",
+            "fsfull002_ios17": "iOS 17.1 | 206 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 288 rows",
             "iphone11_ios17": "iOS 17.3 | 601 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 288 rows"
+            "iphone12_ios18": "iOS 18.7 | 51 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 53 rows",
+            "otto_ios17": "iOS 17.5.1 | 132 rows",
+            "abe_ios16": "iOS 16.5 | 260 rows",
+            "felix23_ios16": "iOS 16.5 | 256 rows",
+            "jess_ios15": "iOS 15.0.2 | 60 rows",
+            "magnet_ios16": "iOS 16.1.1 | 96 rows",
         },
     },
     "battery_bdc_weekly": {
@@ -92,41 +114,59 @@ __artifacts_v2__ = {
                        "BDC_Weekly logs, reported as stored",
         "author": "@stark4n6, @ChrisJr404, @AlexisBrignoni, Codex",
         "creation_date": "2026-08-17",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Row cadence in tested files was one per seven days. RaTableRaw0 is left as its "
-                 "raw hex token here; its encoding and meaning are not established.",
+        "notes": "One row per CSV data row. On the 12 tested images 158 of the 190 gaps between consecutive rows were seven calendar days; the others ranged from 0 to 48 calendar days. RaTableRaw0 is left as its raw "
+                 "hex token here; its encoding and meaning are not established.",
         "paths": ('*/Battery/BDC/BDC_Weekly_*.csv', '*/BatteryBDC/BDC_Weekly_*.csv'),
         "output_types": "standard",
         "artifact_icon": "battery",
         "sample_data": {
-            "iphone14plus_ios18": "iOS 18.0 | 6 rows",
+            "dexter_ios18": "iOS 18.3.2 | 20 rows",
+            "felix_ios17": "iOS 17.6.1 | 13 rows",
+            "fsfull002_ios17": "iOS 17.1 | 20 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 26 rows",
             "iphone11_ios17": "iOS 17.3 | 44 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 26 rows"
+            "iphone12_ios18": "iOS 18.7 | 5 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 6 rows",
+            "otto_ios17": "iOS 17.5.1 | 12 rows",
+            "abe_ios16": "iOS 16.5 | 19 rows",
+            "felix23_ios16": "iOS 16.5 | 23 rows",
+            "jess_ios15": "iOS 15.0.2 | 6 rows",
+            "magnet_ios16": "iOS 16.1.1 | 8 rows",
         },
     },
     "battery_bdc_obc": {
         "name": "Battery Data Collection (BDC) - OBC",
-        "description": "External power and charging fields (FamilyCode, "
-                       "ExternalConnected, ChargingOverride, NotChargingReason) from "
-                       "BDC_OBC logs, one row per logged event",
+        "description": "External power and charging fields (FamilyCode, ExternalConnected, ChargingOverride, "
+                       "NotChargingReason) from BDC_OBC logs, one row per CSV row",
         "author": "@stark4n6, @ChrisJr404, @AlexisBrignoni, Codex",
         "creation_date": "2026-08-17",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "One row per logged event. FamilyCode is reported as stored and as a hex value; "
-                 "its correspondence to IOKit adapter family codes is not sourced here. "
-                 "NotChargingReason is reported as stored; the meaning of its values is not "
-                 "established.",
+        "notes": "One row per CSV data row; what writes a row is not sourced here. FamilyCode is reported as stored and as hex. For a negative value, 2^32 is added before the hex is formed (its unsigned 32-bit form). On the 12 tested images FamilyCode "
+                 "was empty on 1,154 of 2,729 rows and negative on the other 1,575. Its correspondence "
+                 "to IOKit adapter family codes is not sourced here. Vac Voltage Limit is reported as "
+                 "stored; its unit is not sourced here. NotChargingReason is reported as stored; the "
+                 "meaning of its values is not established.",
         "paths": ('*/Battery/BDC/BDC_OBC_*.csv', '*/BatteryBDC/BDC_OBC_*.csv'),
         "output_types": "standard",
         "artifact_icon": "plug",
         "sample_data": {
-            "iphone14plus_ios18": "iOS 18.0 | 11 rows",
+            "dexter_ios18": "iOS 18.3.2 | 589 rows",
+            "felix_ios17": "iOS 17.6.1 | 104 rows",
+            "fsfull002_ios17": "iOS 17.1 | 118 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 315 rows",
             "iphone11_ios17": "iOS 17.3 | 228 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 315 rows"
+            "iphone12_ios18": "iOS 18.7 | 102 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 11 rows",
+            "otto_ios17": "iOS 17.5.1 | 305 rows",
+            "abe_ios16": "iOS 16.5 | 753 rows",
+            "felix23_ios16": "iOS 16.5 | 123 rows",
+            "jess_ios15": "iOS 15.0.2 | 52 rows",
+            "magnet_ios16": "iOS 16.1.1 | 29 rows",
         },
     },
     "battery_bdc_smartcharging": {
@@ -135,20 +175,30 @@ __artifacts_v2__ = {
                        "BDC_SmartCharging logs, reported as stored",
         "author": "@stark4n6, @ChrisJr404, @AlexisBrignoni, Codex",
         "creation_date": "2026-08-17",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "One row per logged event. ChargeLimit and ChargingState are reported as "
-                 "stored; their meaning is not sourced here. DecisionMaker was first seen in "
-                 "tested files at schema "
-                 "version 2.6, so columns are read by header name to stay aligned across versions.",
+        "notes": "One row per CSV data row; what writes a row is not sourced here. ChargeLimit and "
+                 "ChargingState are reported as stored; their meaning is not sourced here. Columns are "
+                 "read by header name, so files of different versions stay aligned; DecisionMaker is "
+                 "carried by some files only (on 8 of the 11 tested images with this file) and is empty "
+                 "for files without it.",
         "paths": ('*/Battery/BDC/BDC_SmartCharging_*.csv', '*/BatteryBDC/BDC_SmartCharging_*.csv'),
         "output_types": "standard",
         "artifact_icon": "battery-charging",
         "sample_data": {
-            "iphone14plus_ios18": "iOS 18.0 | 12 rows",
+            "dexter_ios18": "iOS 18.3.2 | 618 rows",
+            "felix_ios17": "iOS 17.6.1 | 64 rows",
+            "fsfull002_ios17": "iOS 17.1 | 75 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 248 rows",
             "iphone11_ios17": "iOS 17.3 | 245 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 248 rows"
+            "iphone12_ios18": "iOS 18.7 | 79 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 12 rows",
+            "otto_ios17": "iOS 17.5.1 | 475 rows",
+            "abe_ios16": "iOS 16.5 | 182 rows",
+            "felix23_ios16": "iOS 16.5 | 30 rows",
+            "jess_ios15": "iOS 15.0.2 | 0 rows (no BDC_SmartCharging file)",
+            "magnet_ios16": "iOS 16.1.1 | 8 rows",
         },
     },
     "battery_bdc_cpmsrc": {
@@ -157,13 +207,11 @@ __artifacts_v2__ = {
                        "exercised on any tested image",
         "author": "@stark4n6, @ChrisJr404, @AlexisBrignoni, Codex",
         "creation_date": "2026-08-17",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Series resistance plus four RC branch columns, reported as stored. The CSV is "
-                 "read as UTF-8. No tested image carries this file, so the cadence and column "
-                 "meanings are not exercised. Parsing is header-driven; the source of the column "
-                 "names is not recorded here.",
+        "notes": "Nine value columns are read by header name: ImpedanceR0PlusRtrace, four ImpedanceR "
+                 "columns and four RCFreq columns, reported as stored. The CSV is read as UTF-8. None of the 5 images this artifact was run on carries this file, so the parsing, cadence and column meanings are not exercised. The source of the column names is not recorded here.",
         "paths": ('*/Battery/BDC/BDC_CPMSRC_*.csv', '*/BatteryBDC/BDC_CPMSRC_*.csv'),
         "output_types": "standard",
         "artifact_icon": "activity",
@@ -174,19 +222,22 @@ __artifacts_v2__ = {
                        "stored",
         "author": "@stark4n6, @ChrisJr404, @AlexisBrignoni, Codex",
         "creation_date": "2026-08-17",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Each row pairs a system time with an RTC tick value as stored; what event "
-                 "writes a row is not sourced here. The zone of the stored times is not "
-                 "established here; they are passed as stored.",
+        "notes": "Each file row holds two system times (reference_system_time and set_system_time) and "
+                 "two RTC tick values (reference_rtc_ticks and current_rtc_ticks); the output shows the "
+                 "two times first, then the two tick values. Which tick value goes with which time, and "
+                 "what writes a row, are not sourced here. The stored times end in a signed four-digit suffix in the form of a UTC offset (zero on all 16 values on the tested images) and are passed as stored; what that suffix records is not sourced here.",
         "paths": ('*/Battery/BDC/BDC_Timestamps_*.csv', '*/BatteryBDC/BDC_Timestamps_*.csv'),
         "output_types": "standard",
         "artifact_icon": "clock",
         "sample_data": {
             "iphone14plus_ios18": "iOS 18.0 | 2 rows",
             "iphone11_ios17": "iOS 17.3 | 1 row",
-            "hc_ios18_7": "iOS 18.7.8 | 1 row"
+            "hc_ios18_7": "iOS 18.7.8 | 1 row",
+            "dexter_ios18": "iOS 18.3.2 | 2 rows",
+            "otto_ios17": "iOS 17.5.1 | 2 rows"
         },
     },
 }
@@ -275,18 +326,10 @@ def battery_bdc(context):
             (i_ts, i_cap, i_chg, i_temp, i_amp, i_volt, i_soc) = [
                 normed.index(name) if name in normed else position
                 for name, position in _SBC_COLUMNS]
-            try:
-                first_row = next(delimited)
-            except StopIteration:
-                continue
-            if len(first_row) < 9:
-                logfunc(
-                    f"Skipping {file_found}: expected at least 9 columns, "
-                    f"found {len(first_row)}"
-                )
-                continue
+            # Watts by header name, else position 19 (the 19-column layout carries it there)
+            i_watts = normed.index('watts') if 'watts' in normed else 18
 
-            for item in (first_row, *delimited):
+            for item in delimited:
                 if len(item) < 9:
                     logfunc(
                         f"Skipping BDC data row: expected at least 9 columns, "
@@ -313,7 +356,7 @@ def battery_bdc(context):
                 amperage = item[i_amp]
                 voltage = item[i_volt]
                 soc = item[i_soc]
-                watts = _col(item, 18)
+                watts = _col(item, i_watts)
 
                 data_list.append((
                     timestamp, soc, current_cap, charging_status, temp, temp2,
@@ -322,8 +365,8 @@ def battery_bdc(context):
 
     data_headers = (
         'Timestamp (as stored, no zone recorded)',
-        'UI Displayed Capacity (%)',
-        'Raw Battery Capacity (%)',
+        'StateOfCharge (as stored)',
+        'CurrentCapacity (as stored)',
         'Is Charging',
         'Temperature (F)',
         'Temperature (C)',
@@ -347,7 +390,7 @@ def battery_bdc_once(context):
         'Algo Chem ID',
         'EEEE (as stored)',
         'YWW (as stored)',
-        'Design Capacity (mAh)',
+        'Design Capacity (as stored)',
         'Gas Gauge Firmware Version',
         'Source File',
     )
@@ -358,16 +401,18 @@ def battery_bdc_once(context):
 def battery_bdc_daily(context):
     """Daily battery health snapshots from BDC_Daily logs"""
     keys = ['TimeStamp', 'WeightedRa', 'Qmax0', 'CycleCount', 'NominalChargeCapacity',
-            'TimeAtHighSoc', 'ChargingVoltage', 'BHServiceFlags', 'BHCalibrationFlags']
+            'MaxCapacityPercent', 'TimeAtHighSoc', 'ChargingVoltage', 'BHServiceFlags',
+            'BHCalibrationFlags']
     data_list = _simple_stream(context, keys)
     data_headers = (
         'Timestamp (as stored, no zone recorded)',
         'Weighted Ra',
-        'Qmax0 (mAh)',
+        'Qmax0 (as stored)',
         'Cycle Count',
-        'Nominal Charge Capacity (mAh)',
+        'Nominal Charge Capacity (as stored)',
+        'Max Capacity Percent (as stored)',
         'Time At High SoC',
-        'Charging Voltage (mV)',
+        'Charging Voltage (as stored)',
         'BH Service Flags',
         'BH Calibration Flags',
         'Source File',
@@ -421,7 +466,7 @@ def battery_bdc_obc(context):
         'Apple Raw External Connected',
         'Charging Override',
         'Not Charging Reason',
-        'Vac Voltage Limit (mV)',
+        'Vac Voltage Limit (as stored)',
         'Source File',
     )
     return data_headers, data_list, _source_dirs(context)
@@ -454,7 +499,7 @@ def battery_bdc_cpmsrc(context):
             'ImpedanceRCFreq3', 'ImpedanceRCFreq4']
     data_list = _simple_stream(context, keys)
     data_headers = (
-        'Timestamp (as stored, no zone recorded)',
+        'Timestamp (as stored)',
         'R0 + Rtrace (as stored)',
         'R1 (as stored)',
         'R2 (as stored)',

@@ -50,7 +50,7 @@ __artifacts_v2__ = {
                        "on iOS devices' (Digital Investigation, 2016), a study of Kik 9.6.0.",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-06-22",
-        "last_update_date": "2026-06-24",
+        "last_update_date": "2026-12-07",
         "requirements": "none",
         "category": "Messaging",
         "notes": "",
@@ -151,8 +151,8 @@ def kikMessages(context):
 
 @artifact_processor
 def kikUsers(context):
-    data_headers = ('PK', 'Display Name', 'User Name', 'Email', 'JID', 'First Name', 'Last Name',
-                    ('Profile Pic Timestamp', 'datetime'), 'Profile Pic URL')
+    data_headers = (('Profile Pic Timestamp', 'datetime'), 'PK', 'Display Name', 'User Name',
+                    'Email', 'JID', 'First Name', 'Last Name', 'Profile Pic URL')
     data_list = []
     source_path = _find_db(context.get_files_found())
     if not source_path:
@@ -167,7 +167,7 @@ def kikUsers(context):
     ''')
 
     for row in cursor.fetchall():
-        data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], _str_to_utc(row[7]),
+        data_list.append((_str_to_utc(row[7]), row[0], row[1], row[2], row[3], row[4], row[5], row[6],
                           row[8]))
     db.close()
 

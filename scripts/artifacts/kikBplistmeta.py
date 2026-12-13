@@ -9,7 +9,7 @@ __artifacts_v2__ = {
         "category": "Messaging",
         "notes": "",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/cores/private/*/attachments/*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "paperclip",
         "sample_data": {
             "felix_ios17": "iOS 17.6.1 | Kik Messaging & Chat App 17.0.0 | 0 rows",

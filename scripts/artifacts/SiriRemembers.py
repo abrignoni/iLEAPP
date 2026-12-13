@@ -101,7 +101,7 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "music",
         "sample_data": {
-            "dexter_ios18": "iOS 18.3.2 | 1 row",
+            "dexter_ios18": "iOS 18.3.2 | 2 rows",
             "felix_ios17": "iOS 17.6.1 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | 0 rows",
             "hc_ios18_7": "iOS 18.7.8 | 0 rows",

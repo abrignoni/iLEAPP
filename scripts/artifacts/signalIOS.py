@@ -64,7 +64,7 @@ __artifacts_v2__ = {
                   # so a keychain the extraction carries is available to decrypt with
                   '*/extra/KeychainDump/backup_keychain_v2.plist',
                   '*/keychain-backup.plist'),
-        "output_types": "standard",
+        "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "users",
         "sample_data": {
             "abe_ios16": "582 rows",

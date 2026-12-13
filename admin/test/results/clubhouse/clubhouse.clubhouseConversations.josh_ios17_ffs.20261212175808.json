@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "module_name": "clubhouse",
+    "artifact_name": "Clubhouse - Conversations",
+    "function_name": "clubhouseConversations",
+    "case_number": "josh_ios17_ffs",
+    "number_of_columns": 3,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 144,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/clubhouse/testdata.clubhouse.clubhouseConversations.josh_ios17_ffs.zip",
+    "start_time": "2026-12-12T17:58:08.815889+00:00",
+    "end_time": "2026-12-12T17:58:08.830852+00:00",
+    "run_time_seconds": 0.00019311904907226562,
+    "last_commit": {
+      "hash": "7289a0ab5e8224888e684f91ad3e44d1e124adea",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-12T12:51:28-05:00",
+      "message": "Clubhouse: show a stored false for In App, use stored names in headers, add notes"
+    }
+  },
+  "headers": [
+    "Name",
+    "Conversation ID",
+    "Image URL"
+  ],
+  "data": [
+    [
+      "ThisIs",
+      "c389031d-a565-4807-9c83-57089e54b0ce",
+      "https://d14u0p1qkech25.cloudfront.net/660948054_9d2091a8-9fae-46a4-8e93-de510812d513_thumbnail_250x250"
+    ]
+  ]
+}

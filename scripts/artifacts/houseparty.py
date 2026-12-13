@@ -322,7 +322,7 @@ __artifacts_v2__ = {
                  "when the row itself carries none. There is no timestamp in these rows.",
         "paths": ('*/Documents/houseparty.rocky.realm',
                   '*/Documents/houseparty.rocky.phonenumbers'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "book",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | 0 rows",

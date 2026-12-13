@@ -65,9 +65,9 @@ __artifacts_v2__ = {
                        "1.2023.159, 1.2023.347, 1.2024.219, 1.2024.233, 1.2026.013 and 1.2026.267 on the "
                        "tested images. 1.2025.261 (dexter_ios18) was run and held no "
                        "conversation files; other versions were not tested.",
-        "author": "Evangelos Dragonas (@theAtropos4n6)",
+        "author": "Evangelos Dragonas (@theAtropos4n6), @G33KF, Claude",
         "creation_date": "2024-07-14",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-12",
         "requirements": "none",
         "category": "AI Assistants",
         "notes": "One row per node of the conversation's message tree, read from the same "
@@ -145,7 +145,11 @@ __artifacts_v2__ = {
                  "empty strings, 7 model_editable_context rows whose model_set_context is an empty "
                  "string, 1 developer_content row that stores only its content_type, and 2 thoughts "
                  "and 2 reasoning_recap rows, which keep their text under thoughts and content keys "
-                 "that are not read. Metadata is blank on 3 rows.",
+                 "that are not read. Metadata is blank on 3 rows. "
+                 "The conversation view groups rows by File Path. Each file holds one conversation. "
+                 "Files with the same Conversation ID appear separately. Author is the stored role. "
+                 "On felix_ios17 the roles were user, assistant, system and tool. The view places user "
+                 "on the sent side. The role does not identify who wrote a message or on which device.",
         "paths": ('**/Containers/Data/Application/*/Library/Application Support/conversations-*/*.json',
                   '**/Containers/Data/Application/*/Library/Application Support/workspace-data/*/conversations-*/*.json',
                   '**/Containers/Data/Application/*/Library/Application Support/conversations/*.json',
@@ -163,7 +167,19 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | ChatGPT 1.2024.233 | 150 rows",
             "hexordia_ios1651": "iOS 16.5.1 | ChatGPT 1.2023.347 | 17 rows",
             "otto_ios17": "iOS 17.5.1 | ChatGPT 1.2024.219 | 172 rows",
-        }
+        },
+        "data_views": {
+            "conversation": {
+                "conversationDiscriminatorColumn": "File Path",
+                "conversationLabelColumn": "Conversation Title",
+                "textColumn": "Content",
+                "mediaColumn": "Attachment",
+                "directionColumn": "Author",
+                "directionSentValue": "user",
+                "timeColumn": "Creation Time",
+                "senderColumn": "Author",
+            }
+        },
     },
     "chatgptDraftConversations": {
         "name": "ChatGPT - Draft Conversations",
@@ -176,7 +192,7 @@ __artifacts_v2__ = {
         "category": "AI Assistants",
         "notes": "",
         "paths": ('**/Containers/Data/Application/*/Library/Application Support/drafts-*/*.json',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "pencil-minus"
     },
     "chatgptPreferences": {
@@ -190,7 +206,7 @@ __artifacts_v2__ = {
         "notes": "",
         "paths": ('**/Containers/Data/Application/*/Library/Preferences/com.openai.chat.StatsigService.plist',
                   '**/Containers/Data/Application/*/Library/Preferences/com.segment.storage.oai.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "settings",
         "sample_data": {
             "hill_iphone15pro_ios26": "iOS 26.3.1 | ChatGPT 1.2026.267 | 2 rows",
@@ -260,7 +276,7 @@ __artifacts_v2__ = {
                   '**/Containers/Data/Application/*/tmp/*/*.m4a',
                   '**/Containers/Data/Application/*/Library/Preferences/com.openai.chat.plist',
                   '**/Containers/Data/Application/*/Library/Preferences/com.openai.chat.StatsigService.plist'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "microphone",
         "sample_data": {
             "hill_iphone15pro_ios26": "iOS 26.3.1 | ChatGPT 1.2026.267 | 0 rows",
@@ -478,8 +494,8 @@ def _attachment(images, container, body):
 @artifact_processor
 def chatgptConversations(context):
     data_headers = (
-        ('Creation Time', 'datetime'), ('Node Created At', 'datetime'), 'Message ID',
-        'Conversation Title', 'Conversation ID', 'Author', 'Content', ('Attachment', 'media'),
+        ('Creation Time', 'datetime'), ('Node Created At', 'datetime'), 'Author',
+        'Conversation Title', 'Content', ('Attachment', 'media'), 'Message ID', 'Conversation ID',
         'Content Type', 'Finish Details', 'Voice Mode Message', 'Metadata', 'File Path')
     data_list = []
     sources = []
@@ -513,8 +529,8 @@ def chatgptConversations(context):
             finish_details = metadata.get('finish_details')
             data_list.append((
                 _unix(content.get('create_time')), _webkit(message_details.get('created_at')),
-                message_id, title, conv_id, author, _message_text(body),
-                _attachment(images, container, body),
+                author, title, _message_text(body), _attachment(images, container, body),
+                message_id, conv_id,
                 body.get('content_type', '') if isinstance(body, dict) else '',
                 finish_details.get('type', '') if isinstance(finish_details, dict) else '',
                 metadata.get('voice_mode_message', ''), _as_json(stored_metadata), rel))

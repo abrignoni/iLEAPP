@@ -1,0 +1,60 @@
+{
+  "metadata": {
+    "module_name": "clubhouse",
+    "artifact_name": "Clubhouse - Account Information",
+    "function_name": "clubhouseAccount",
+    "case_number": "josh_ios17_ffs",
+    "number_of_columns": 15,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 240,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/clubhouse/testdata.clubhouse.clubhouseAccount.josh_ios17_ffs.zip",
+    "start_time": "2026-12-12T17:58:08.768042+00:00",
+    "end_time": "2026-12-12T17:58:08.799238+00:00",
+    "run_time_seconds": 0.0003120899200439453,
+    "last_commit": {
+      "hash": "7289a0ab5e8224888e684f91ad3e44d1e124adea",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-12T12:51:28-05:00",
+      "message": "Clubhouse: show a stored false for In App, use stored names in headers, add notes"
+    }
+  },
+  "headers": [
+    "Last Sync",
+    "Name",
+    "Username",
+    "User Server ID",
+    "Phone Number",
+    "Photo URL",
+    "Device ID",
+    "Is Admin",
+    "Num Invites",
+    "Co-follows",
+    "Blind Invite User",
+    "Upgraded From V1",
+    "Has Seen Onboarding",
+    "Cached Following",
+    "Cached Blocked"
+  ],
+  "data": [
+    [
+      "2024-07-07 18:31:16.576084",
+      "ThisIs Deefer",
+      "thisisdeefer",
+      981982138,
+      "+19195794674",
+      "https://d14u0p1qkech25.cloudfront.net/981982138_c8ec94d7-ed0f-405c-9ec4-bfeedb87d8c8_thumbnail_250x250",
+      "6EC457A6-FD70-410A-AA46-DC0F65E9CBAB",
+      false,
+      10,
+      1,
+      false,
+      true,
+      true,
+      "660948054",
+      ""
+    ]
+  ]
+}

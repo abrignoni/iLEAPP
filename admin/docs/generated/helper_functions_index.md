@@ -19,30 +19,31 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 560 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 393 | `logfunc` | `logfunc(message='')` | (no docstring) |
-| 233 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
+| 587 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 420 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 245 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 126 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
-| 95 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
-| 94 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
-| 91 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
-| 85 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
-| 80 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
-| 77 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
-| 76 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
+| 105 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
+| 103 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
+| 93 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
+| 88 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
+| 85 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
+| 84 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
+| 84 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
+| 44 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
 | 41 | class `iOS` | | (no docstring) |
 | | `iOS.get_version` | `get_version()` | Return the value of the class property. |
 | | `iOS.set_version` | `set_version(os_version)` | Assign a value to the class property once. |
-| 40 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
-| 40 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
-| 38 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
+| 40 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
+| 39 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 32 | `device_info` | `device_info(category, label, value, source_file='')` | Stores device information in the identifiers dictionary |
 | 27 | `get_sysdiagnose_files` | `get_sysdiagnose_files(files_found, target, text_mode=True, encoding='utf-8')` | Yields (file_object, source_path) for target (string or compiled regex) |
-| 21 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
+| 25 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
 | 21 | `is_sqlite_sidecar` | `is_sqlite_sidecar(path)` | True for the -wal, -shm or -journal file SQLite keeps beside a database. |
-| 16 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
+| 18 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
 | 15 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
 | 12 | `attach_sqlite_db_readonly` | `attach_sqlite_db_readonly(path, db_name)` | Return the query to attach a sqlite db in read-only mode. |
+| 9 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
 | 6 | `get_sqlite_db_path` | `get_sqlite_db_path(path)` | (no docstring) |
 | 4 | `convert_human_ts_to_utc` | `convert_human_ts_to_utc(ts)` | (no docstring) |
 | 4 | `convert_time_obj_to_utc` | `convert_time_obj_to_utc(ts)` | (no docstring) |
@@ -52,7 +53,6 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 3 | `get_birthdate` | `get_birthdate(date)` | (no docstring) |
 | 3 | `get_txt_file_content` | `get_txt_file_content(file_path)` | (no docstring) |
 | 2 | `does_view_exist_in_db` | `does_view_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
-| 2 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
 | 1 | `convert_log_ts_to_utc` | `convert_log_ts_to_utc(str_dt)` | (no docstring) |
 | 1 | `get_birthdate_from_unix_ts` | `get_birthdate_from_unix_ts(date)` | (no docstring) |
 | 1 | `get_next_unused_name` | `get_next_unused_name(path)` | Checks if path exists, if it does, finds an unused name by appending -xx |
@@ -123,7 +123,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | ---: | --- | --- | --- |
 | 10 | `esc` | `esc(value)` | HTML-escape a single evidence value for safe use in text or an attribute. |
 | 5 | `safe_join` | `safe_join(values, sep='<br>')` | Escape each evidence value and join with a tool-controlled separator. |
-| 2 | `safe_source` | `safe_source(text)` | Escape an evidence text/document body for display as source on the HTML page. |
+| 3 | `safe_source` | `safe_source(text)` | Escape an evidence text/document body for display as source on the HTML page. |
 | 2 | `safe_url` | `safe_url(url, text=None, target=None)` | Render an evidence URL as escaped text. **Never returns a link.** |
 | 1 | `safe_local_path` | `safe_local_path(path)` | Percent-encode a report-relative path for use in an ``href``/``src`` attribute. |
 | 0 | `safe_local_link` | `safe_local_link(path, text=None)` | Build an ``<a href>`` to a file inside the report folder. |
@@ -134,10 +134,10 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 7 | `active_keychain_path` | `active_keychain_path()` | The keychain to read: the supplied one, else one found in the extraction. |
+| 9 | `active_keychain_path` | `active_keychain_path()` | The keychain to read: the supplied one, else one found in the extraction. |
 | 4 | `get_app_secret` | `get_app_secret(access_group, account=None, service=None, expected_length=None)` | Return one secret for an app from the examiner-supplied keychain, or None. |
-| 2 | `find_keychain_secrets` | `find_keychain_secrets(keychain_path, access_group=None, account=None, service=None)` | Return the raw secrets matching the given access group, account and service. |
-| 1 | `load_keychain_entries` | `load_keychain_entries(keychain_path)` | Return the generic-password entries of a keychain plist, cached per path. |
+| 3 | `find_keychain_secrets` | `find_keychain_secrets(keychain_path, access_group=None, account=None, service=None)` | Return the raw secrets matching the given access group, account and service. |
+| 2 | `load_keychain_entries` | `load_keychain_entries(keychain_path)` | Return the generic-password entries of a keychain plist, cached per path. |
 | 0 | `report_supplied_keychain` | `report_supplied_keychain()` | Record the examiner-supplied keychain in the log at the start of a run. |
 
 ## `scripts.realm_parser`
@@ -240,6 +240,18 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | ---: | --- | --- | --- |
 | 5 | `decrypt_sqlcipher_db` | `decrypt_sqlcipher_db(encrypted_path, passphrase, output_path, page_size=DEFAULT_PAGE_SIZE, kdf_iterations=1, hmac_algorithm='sha1', kdf_algorithm='sha1', raw_key=False, apply_wal=True, plaintext_header_size=0, external_salt=None)` | Decrypt a SQLCipher database to a plaintext SQLite file. |
 
+## `scripts.webkit_helpers`
+
+`scripts/webkit_helpers.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 5 | `evidence_path` | `evidence_path(context, path)` | (no docstring) |
+| 5 | class `WebKitOwnerResolver` | `WebKitOwnerResolver(context, files)` | Resolve owners from acquired metadata without guessing a host application. |
+| | `WebKitOwnerResolver.resolve` | `resolve(self, path)` | (no docstring) |
+| 2 | `unix_timestamp` | `unix_timestamp(value)` | Return UTC for positive, finite Unix seconds; retain sentinels separately. |
+| 0 | `web_data_store` | `web_data_store(path)` | (no docstring) |
+
 ## `scripts.filetype`
 
 `scripts/filetype.py`
@@ -261,6 +273,22 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 0 | `match` | `match(obj, matchers)` | Matches the given input against the available |
 | 0 | `signature` | `signature(array)` | Returns the first 8192 bytes of the given bytearray |
 | 0 | `video_match` | `video_match(obj)` | Matches the given input against the available |
+
+## `scripts.ktx.ios_ktx2png`
+
+`scripts/ktx/ios_ktx2png.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 4 | class `KTX_reader` | `KTX_reader(image_scale=None)` | (no docstring) |
+| | `KTX_reader.validate_header` | `validate_header(self, f)` | Reads header and validates version |
+| | `KTX_reader.parse_aapl_file` | `parse_aapl_file(self, f)` | Returns True if HEAD was found and header items could be read |
+| | `KTX_reader.get_uncompressed_texture_data` | `get_uncompressed_texture_data(self, f)` | Just read the texture data which is lzfse compressed, uncompress and return it. |
+| | `KTX_reader.to_image` | `to_image(self, data)` | Decode ASTC 4x4 data to an RGBA image of the texture's size. |
+| | `KTX_reader.untile_astc_4x4` | `untile_astc_4x4(self, data)` | Return ASTC 4x4 blocks in the raster order the decoder expects. |
+| | `KTX_reader.convert_to_png` | `convert_to_png(self, f, save_to_path)` | Exports KTX as a PNG file |
+| | `KTX_reader.save_uncompressed_texture` | `save_uncompressed_texture(self, f, save_to_path)` | (no docstring) |
+| 0 | `main` | `main()` | (no docstring) |
 
 ## `scripts.life360_common`
 
@@ -287,34 +315,6 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 3 | `read_dict` | `read_dict(path, key=None, aes256=False, recover=False)` | Return {key: decoded value} using the last occurrence of each key. |
 | 3 | `read_entries` | `read_entries(path, key=None, aes256=False, recover=False)` | Return every (key, raw_value_container) entry in file order. |
 | 1 | `carve_slack` | `carve_slack(path)` | Return records carved from the space past the recorded data region. |
-
-## `scripts.webkit_helpers`
-
-`scripts/webkit_helpers.py`
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 4 | `evidence_path` | `evidence_path(context, path)` | (no docstring) |
-| 4 | class `WebKitOwnerResolver` | `WebKitOwnerResolver(context, files)` | Resolve owners from acquired metadata without guessing a host application. |
-| | `WebKitOwnerResolver.resolve` | `resolve(self, path)` | (no docstring) |
-| 2 | `unix_timestamp` | `unix_timestamp(value)` | Return UTC for positive, finite Unix seconds; retain sentinels separately. |
-| 0 | `web_data_store` | `web_data_store(path)` | (no docstring) |
-
-## `scripts.ktx.ios_ktx2png`
-
-`scripts/ktx/ios_ktx2png.py`
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 3 | class `KTX_reader` | `KTX_reader(image_scale=None)` | (no docstring) |
-| | `KTX_reader.validate_header` | `validate_header(self, f)` | Reads header and validates version |
-| | `KTX_reader.parse_aapl_file` | `parse_aapl_file(self, f)` | Returns True if HEAD was found and header items could be read |
-| | `KTX_reader.get_uncompressed_texture_data` | `get_uncompressed_texture_data(self, f)` | Just read the texture data which is lzfse compressed, uncompress and return it. |
-| | `KTX_reader.to_image` | `to_image(self, data)` | Decode ASTC 4x4 data to an RGBA image of the texture's size. |
-| | `KTX_reader.untile_astc_4x4` | `untile_astc_4x4(self, data)` | Return ASTC 4x4 blocks in the raster order the decoder expects. |
-| | `KTX_reader.convert_to_png` | `convert_to_png(self, f, save_to_path)` | Exports KTX as a PNG file |
-| | `KTX_reader.save_uncompressed_texture` | `save_uncompressed_texture(self, f, save_to_path)` | (no docstring) |
-| 0 | `main` | `main()` | (no docstring) |
 
 ## `scripts.artifact_report`
 
@@ -442,6 +442,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | | `FileSeekerTar.cleanup` | `cleanup(self)` | (no docstring) |
 | 0 | `get_itunes_backup_encryption` | `get_itunes_backup_encryption(directory)` | Determines whether an iTunes backup is encrypted. |
 | 0 | `get_itunes_backup_type` | `get_itunes_backup_type(directory)` | Determines the type of iTunes backup present in the specified directory. |
+| 0 | `log_windows_volume_roots` | `log_windows_volume_roots(roots)` | Say in the run log which folders are matched whatever the case of their names. |
+| 0 | `match_form` | `match_form(path)` | ``path`` as artifact patterns are matched against it: case kept, and on Windows |
 | 0 | class `PeekUnsupported` | | This kind of input gives no way to read a file's first bytes without staging it. |
 | 0 | `read_clbx_metadata` | `read_clbx_metadata(zip_file, metadata_member, prefix, records, msgpack)` | Add the (btime, mtime, atime, ctime) of each member a CLBX metadata.msgpack names to records. |
 | 0 | `staged_files_tsv_line` | `staged_files_tsv_line(file_info, kind, digest)` | One row of _TSV Exports/_Staged files SHA-256.tsv (STAGED_FILES_TSV_HEADER). |
@@ -450,6 +452,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 0 | class `StagedTimes` | | The times the evidence records for one staged file, as its seeker read them. |
 | 0 | `tar_member_times` | `tar_member_times(member)` | The StagedTimes a tar member records, all from its headers. |
 | 0 | `utc_text` | `utc_text(seconds)` | Unix seconds as ISO 8601 UTC text, YYYY-MM-DDTHH:MM:SSZ, with microseconds |
+| 0 | `windows_volume_roots` | `windows_volume_roots(paths)` | The folders of a logical input (a zip, a tar, an extraction folder, logical |
 | 0 | `zip_dos_time_text` | `zip_dos_time_text(info)` | A zip member's DOS date and time as text, exactly as zipfile decodes it from the |
 | 0 | `zip_member_reading` | `zip_member_reading(info)` | Everything FileSeekerZip records about a zip member's times, from one reading. |
 | 0 | `zip_member_times` | `zip_member_times(info)` | The times FileSeekerZip records for a zip member, and what it could not read. |
@@ -508,9 +511,9 @@ artifact modules importing any one name from it, or the module itself.
 
 | Used by | Module | Kind |
 | ---: | --- | --- |
-| 95 | `scripts.blackboxprotobuf` | vendored or generated |
-| 74 | `scripts.ccl_segb.ccl_segb_common` | vendored or generated |
-| 72 | `scripts.ccl_segb.ccl_segb` | vendored or generated |
+| 98 | `scripts.blackboxprotobuf` | vendored or generated |
+| 77 | `scripts.ccl_segb.ccl_segb_common` | vendored or generated |
+| 75 | `scripts.ccl_segb.ccl_segb` | vendored or generated |
 | 10 | `scripts.artifacts.Ph126iOS26REFforAssetAnalysis` | artifact module |
 | 4 | `scripts.artifacts.chrome` | artifact module |
 | 4 | `scripts.vendor.ccl.ccl_leveldb` | vendored or generated |
@@ -519,8 +522,11 @@ artifact modules importing any one name from it, or the module itself.
 | 1 | `scripts.artifacts.googleMaps` | artifact module |
 | 1 | `scripts.artifacts.iosDiagnosticReports` | artifact module |
 | 1 | `scripts.artifacts.keychain` | artifact module |
+| 1 | `scripts.artifacts.protonMailInbox` | artifact module |
 | 1 | `scripts.artifacts.snapchat` | artifact module |
 | 1 | `scripts.artifacts.tikTok` | artifact module |
+| 1 | `scripts.artifacts.whatsAppExtended` | artifact module |
 | 1 | `scripts.artifacts.whatsAppLID` | artifact module |
+| 1 | `scripts.blackboxprotobuf.lib.types.varint` | vendored or generated |
 | 1 | `scripts.ccl.ccl_bplist` | vendored or generated |
 | 1 | `scripts.vendor.c2pareader` | vendored or generated |

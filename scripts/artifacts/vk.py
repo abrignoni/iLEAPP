@@ -59,7 +59,7 @@ __artifacts_v2__ = {
                  "and Is Closed are read from the JSON data column, reported as stored. Field mapping "
                  "was done against a private sample; no sample data is recorded for it.",
         "paths": ('*/Library/Application Support/VKM_*/content-store.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
     },
 }

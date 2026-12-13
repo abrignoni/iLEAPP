@@ -13,7 +13,7 @@ __artifacts_v2__ = {
             "artifact."
         ),
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/ch.sbb.coredata.searchhistory.sqlite*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "search"
     },
     "sbb_easyride_trips": {
@@ -36,7 +36,7 @@ __artifacts_v2__ = {
             "is reported as stored; its epoch and unit are not established. No tested image is recorded for this artifact."
         ),
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/ch.sbb.coredata.logs.sqlite*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "map"
     },
     "sbb_purchased_tickets": {
@@ -56,14 +56,13 @@ __artifacts_v2__ = {
             'refunded. The previous COMPLETE-to-Refunded interpretation had no located source and is not '
             'retained. Valid from and Valid until are reported without conversion; their stored representation, '
             "epoch and unit are not established here. Purchase Time is the first value in the ticket HTML's "
-            'ticketinformationen block, taken by position; its event meaning is not independently verified. The '
-            'date-first projection changes the timeline key from Traveler to Valid from without a date '
-            'conversion. Only the first matching SbbMobile.db is selected by the existing helper. No tested iOS '
+            'ticketinformationen block, taken by position; its event meaning is not independently verified. '
+            'Only the first matching SbbMobile.db is selected by the existing helper. No tested iOS '
             'image is recorded for this artifact. Original contribution credited to jonah.osterwalder@vd.ch.'
         )
         ),
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/SbbMobile.db*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "star"
     }
 }

@@ -11,7 +11,7 @@ __artifacts_v2__ = {
                  "checked against files in any extraction, and a row with no vehicle shows "
                  "'None.png', which names no file.",
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/PayByPhone.sqlite*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users"
     },
     "sessionPayByPhone": {

@@ -14,7 +14,7 @@ __artifacts_v2__ = {
         "category": "Shopping & Marketplaces",
         "notes": "",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Preferences/com.ebaykleinanzeigen.ebc.plist', ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user"
     },
     "get_kleinanzeigenmessagecache": {
@@ -82,7 +82,7 @@ __artifacts_v2__ = {
         "category": "Shopping & Marketplaces",
         "notes": "",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Private Documents/.last_search_query', ),
-        "output_types": "all",
+        "output_types": ['html', 'tsv', 'lava', 'kml'],
         "artifact_icon": "search"
     }
 }

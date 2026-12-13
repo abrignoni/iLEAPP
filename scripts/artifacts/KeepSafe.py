@@ -52,7 +52,7 @@ __artifacts_v2__ = {
             "*/mobile/Containers/Data/Application/*/Documents/fake/*/*",
             "*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.com.keepsafe.KeepSafe.plist",
         ),
-        "output_types": "all",
+        "output_types": ['html', 'tsv', 'lava', 'kml'],
         "artifact_icon": "photo",
         "sample_data": {
             "hickman_ios14": (
@@ -90,7 +90,7 @@ __artifacts_v2__ = {
         "paths": (
             "*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.com.keepsafe.KeepSafe.plist",
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "folder",
         "sample_data": {
             "hickman_ios14": "iOS 14.3 | KeepSafe 10.2.4 | 5 rows: Main Album, Videos, Cards & ID, Significant Other, My Private Album",

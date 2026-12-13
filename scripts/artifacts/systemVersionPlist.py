@@ -28,7 +28,7 @@ __artifacts_v2__ = {
         "paths": (
             "*/System/Library/CoreServices/SystemVersion.plist",
             "*/sysdiagnose_*.tar.gz", "*/*_sysdiagnose.tar.gz"),
-        "output_types": ["standard", "tsv", "none"],
+        "output_types": ['html', 'tsv', 'lava', 'none'],
         "artifact_icon": "git-commit",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 6 rows",

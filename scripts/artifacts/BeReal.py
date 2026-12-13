@@ -4,10 +4,17 @@ __artifacts_v2__ = {
         "description": "Parses and extract BeReal Accounts",
         "author": "@djangofaiola, Gear-I",
         "creation_date": "2024-12-20",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Social Media",
-        "notes": "Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
+        "notes": "Birthday is typed as a date. Profile location (as stored) is the account's location "
+                 "value; the key was absent from the account file on iphone11_ios17, so its shape was not "
+                 "seen. Gender and Private are blank where their keys are absent, which is not a stored "
+                 "value. The account file also holds a second timestamp (lastBtsPostAt), currentStreak, a "
+                 "links list and, per device, the platform and language; these are not read. The file also "
+                 "holds customRealmojiEmotion, canUpdateRegion, canPost and freshness, which are not read. "
+                 "Source file (folder/name) is the file's parent folder and its name. Reference: Django "
+                 "Faiola, 'iOS BeReal - Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-ProfileRepository/*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
@@ -19,17 +26,23 @@ __artifacts_v2__ = {
     },
     "bereal_contacts": {
         "name": "BeReal Contacts",
-        "description": "Parses and extract BeReal Contacts",
+        "description": "Address book contacts kept by the BeReal app",
         "author": "@djangofaiola, Gear-I",
         "creation_date": "2024-12-20",
-        "last_update_date": "2026-10-31",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Social Media",
-        "notes": "Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
+        "notes": "The rows are address book entries the app keeps (names, phone numbers, optional photo). "
+                 "On iphone11_ios17 none of the 5 records holds a BeReal user id. A row does not show "
+                 "whether the contact has a BeReal account. phoneNumberHashed and phoneNumbersFormatted "
+                 "are not read. Source file (folder/name) is the file's parent folder and its name. Record "
+                 "path is the record's position in the source: a JSON path in the cache files, a table and "
+                 "Z_PK in the chat database, not a place. Reference: Django Faiola, 'iOS BeReal - Photos & "
+                 "Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-RelationshipsContactsManager-contact/*'),
         "output_types": [ "lava", "html", "tsv" ],
-        "html_columns": [ "Profile picture", "Phone numbers" ],
+        "html_columns": [ "Contact photo", "Phone numbers" ],
         "artifact_icon": "users",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | BeReal. Your friends for real. 2.24.0 | 5 rows",
@@ -40,10 +53,16 @@ __artifacts_v2__ = {
         "description": "Parses and extract BeReal Persons",
         "author": "@djangofaiola, Gear-I",
         "creation_date": "2024-12-20",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Social Media",
-        "notes": "Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
+        "notes": "Relationship status (as stored) is the person's relationship status as written in the "
+                 "file, with no label applied. Profile location (as stored) is the person's location "
+                 "value. The registered image holds no rows, so this was not exercised on real data. "
+                 "Source file (folder/name) is the file's parent folder and its name. Record path is the "
+                 "record's position in the source: a JSON path in the cache files, a table and Z_PK in the "
+                 "chat database, not a place. A user id that is missing is left blank. Reference: Django "
+                 "Faiola, 'iOS BeReal - Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/PersonRepository/*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
@@ -58,11 +77,20 @@ __artifacts_v2__ = {
         "description": "Parses BeReal friends, friend requests sent, friend requests received, following and followers",
         "author": "@djangofaiola, Gear-I",
         "creation_date": "2024-12-20",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Social Media",
-        "notes": "Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
-                 "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
+        "notes": "Status is relabelled from the stored value: accepted, sent, pending, canceled and "
+                 "rejected are shown as Friend, Request Sent, Request Received, Request Canceled and "
+                 "Request Rejected, whatever folder the file came from. Any other stored value is shown in "
+                 "lower case with no label. On iphone11_ios17 only accepted occurred (2 rows). The other "
+                 "labels and the following and followers files were not exercised on real data. For the "
+                 "following and followers files a relationship of following reads Following and any other "
+                 "value, a missing one included, reads Follower. Source file (folder/name) is the file's "
+                 "parent folder and its name. Record path is the record's position in the source: a JSON "
+                 "path in the cache files, a table and Z_PK in the chat database, not a place. A user id "
+                 "that is missing is left blank. Reference: Django Faiola, 'iOS BeReal - Photos & Friends "
+                 "Daily', https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-RelationshipsFriendsListManager/*',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-RelationshipsRequestSentListManager/*',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-RelationshipsRequestReceivedListManager/*',
@@ -80,11 +108,15 @@ __artifacts_v2__ = {
         "description": "Parses and extract BeReal Blocked Users",
         "author": "@djangofaiola, Gear-I",
         "creation_date": "2024-12-20",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Social Media",
-        "notes": "Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
-                 "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
+        "notes": "The blocked users file on iphone11_ios17 holds an empty list. The registered image holds "
+                 "no rows, so this was not exercised on real data. Source file (folder/name) is the file's "
+                 "parent folder and its name. Record path is the record's position in the source: a JSON "
+                 "path in the cache files, a table and Z_PK in the chat database, not a place. A user id "
+                 "that is missing is left blank. Reference: Django Faiola, 'iOS BeReal - Photos & Friends "
+                 "Daily', https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-BlockedUserManager/*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
         "html_columns": [ "Profile picture URL" ],
@@ -98,17 +130,33 @@ __artifacts_v2__ = {
         "description": "Parses and extract BeReal Memories, Person BeReal of the day and Production Feeds",
         "author": "@djangofaiola, Gear-I",
         "creation_date": "2024-12-20",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Social Media",
-        "notes": "Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
+        "notes": "Post type is built, not stored, for PersonRepository and feed posts: late or onTime from "
+                 "isLate, with bonus appended when isMain is not true, so a post without those keys reads "
+                 "onTime bonus. For MemoriesRepository posts the stored postType is used, except that a "
+                 "stored bonus is shown as late bonus or onTime bonus from the memory's isLate. Moment day "
+                 "is the memory's momentAt and is blank for PersonRepository and feed posts. The reference "
+                 "describes the memory's memoryDate as the device calendar day at midnight and shows the "
+                 "same value in momentAt. If momentAt is that day marker, the date shown in UTC can be the "
+                 "day before. Late time is lateInSeconds shown as H:MM:SS, with a day count when it is a "
+                 "day or more. A stored 0 is shown as 0. The thumbnail is read only for MemoriesRepository "
+                 "posts. For MemoriesRepository posts the module reads no author from the post and shows "
+                 "the account id read from group.BeReal.plist. For feed posts the author is the post's "
+                 "user, or the moment's where the post has none. In Tagged friends a tagsV2 tag with no id shows its name alone. A tag with a tagName and no userId is not shown. Post visibility and the post's updatedAt time are not read. The "
+                 "registered image holds no rows, so this was not exercised on real data. Source file "
+                 "(folder/name) is the file's parent folder and its name. Record path is the record's "
+                 "position in the source: a JSON path in the cache files, a table and Z_PK in the chat "
+                 "database, not a place. A user id that is missing is left blank. Reference: Django "
+                 "Faiola, 'iOS BeReal - Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.BeReal.plist',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-MemoriesRepository-subject-key/*',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/PersonRepository/*',
                   '*/mobile/Containers/Shared/AppGroup/*/disk-bereal-Production_postFeedItems/*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
-        "html_columns": [ "Primary URL", "Secondary URL", "Thumbnail URL", "Tagged friends", "Source file name", "Location" ],
+        "html_columns": [ "Primary URL", "Secondary URL", "Thumbnail URL", "Tagged friends", "Source file (folder/name)", "Record path" ],
         "artifact_icon": "calendar",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | BeReal. Your friends for real. 2.24.0, group.BeReal | 0 rows",
@@ -119,15 +167,23 @@ __artifacts_v2__ = {
         "description": "Parses and extract BeReal Pinned Memories",
         "author": "@djangofaiola, Gear-I",
         "creation_date": "2024-12-20",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Social Media",
-        "notes": "Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
+        "notes": "Taken at is the pinned post's takenAt; no pin time is read. Moment day is the momentDay "
+                 "value converted as an instant and shown in UTC; whether it is an instant or a day marker "
+                 "at local midnight is not established, and if it is a day marker the date shown can be "
+                 "the day before. BeReal ID is the pinned object's id; the reference gives the pin's "
+                 "position as the array index. The registered image holds no rows, so this was not "
+                 "exercised on real data. Source file (folder/name) is the file's parent folder and its "
+                 "name. Record path is the record's position in the source: a JSON path in the cache "
+                 "files, a table and Z_PK in the chat database, not a place. Reference: Django Faiola, "
+                 "'iOS BeReal - Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-MemoriesRepository-pinnedMemories-key/*',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-PersonRepository-pinnedMemories-key/*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
-        "html_columns": [ "Primary URL", "Secondary URL", "Source file name", "Location" ],
+        "html_columns": [ "Primary URL", "Secondary URL", "Source file (folder/name)", "Record path" ],
         "artifact_icon": "bookmark",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | BeReal. Your friends for real. 2.24.0 | 0 rows",
@@ -135,20 +191,22 @@ __artifacts_v2__ = {
     },
     "bereal_realmojis": {
         "name": "BeReal RealMojis",
-        "description": "Parses and extract BeReal RealMojis from my memories and Person's memories",
+        "description": "BeReal RealMoji reactions on the account's memories, on posts in a person's BeReal of the day series and on post feed items",
         "author": "@djangofaiola, Gear-I",
         "creation_date": "2024-12-20",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Direction is relative to the account on this device, whose id is read from "
-                 "group.BeReal.plist. For posts read from PersonRepository and the post feed it is "
-                 "Outgoing when the RealMoji author is that account, Incoming when it is another "
-                 "id, and blank when the plist or the author id is missing. Posts read from "
-                 "MemoriesRepository are the account's own, and there the author is compared to "
-                 "the same id. The Owner column names the post's owner. The registered image "
-                 "holds no rows, so this was not exercised on real data. Reference: Django "
-                 "Faiola, 'iOS BeReal - Photos & Friends Daily', "
+                 "group.BeReal.plist: Outgoing when the author is that account, Incoming when it is "
+                 "another id, and blank when the plist or the author id is missing. Owner names the post's "
+                 "owner from the record for PersonRepository and feed posts; for MemoriesRepository posts "
+                 "the module reads no owner from the post and Owner is the same account id. The registered "
+                 "image holds no rows, so this was not exercised on real data. Source file (folder/name) "
+                 "is the file's parent folder and its name. Record path is the record's position in the "
+                 "source: a JSON path in the cache files, a table and Z_PK in the chat database, not a "
+                 "place. A user id that is missing is left blank. Reference: Django Faiola, 'iOS BeReal - "
+                 "Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.BeReal.plist',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-MemoriesRepository-subject-key/*',
@@ -156,14 +214,16 @@ __artifacts_v2__ = {
                   '*/mobile/Containers/Shared/AppGroup/*/disk-bereal-Production_postFeedItems/*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
         "html_columns": [ "RealMoji" ],
-        "chatParams": {
-            "timeColumn": "Created",
-            "threadDiscriminatorColumn": "BeReal ID",
-            "threadLabelColumn": "Owner",
-            "directionColumn": "Direction",
-            "directionSentValue": "Outgoing",
-            "senderColumn": "Author",
-            "textColumn": "Emoji"
+        "data_views": {
+            "conversation": {
+                "conversationDiscriminatorColumn": "BeReal ID",
+                "conversationLabelColumn": "Owner",
+                "textColumn": "Emoji",
+                "directionColumn": "Direction",
+                "directionSentValue": "Outgoing",
+                "timeColumn": "Created",
+                "senderColumn": "Author"
+            }
         },
         "artifact_icon": "thumb-up",
         "sample_data": {
@@ -172,34 +232,38 @@ __artifacts_v2__ = {
     },
     "bereal_comments": {
         "name": "BeReal Comments",
-        "description": "Parses and extract BeReal Comments from my memories, Person's posts, and Production post Feeds",
+        "description": "BeReal comments on the account's memories, on posts in a person's BeReal of the day series and on post feed items",
         "author": "@djangofaiola, Gear-I",
         "creation_date": "2024-12-20",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Direction is relative to the account on this device, whose id is read from "
-                 "group.BeReal.plist. For posts read from PersonRepository and the post feed it is "
-                 "Outgoing when the comment author is that account, Incoming when it is another "
-                 "id, and blank when the plist or the author id is missing. Posts read from "
-                 "MemoriesRepository are the account's own, and there the author is compared to "
-                 "the same id. The Owner column names the post's owner. The registered image "
-                 "holds no rows, so this was not exercised on real data. Reference: Django "
-                 "Faiola, 'iOS BeReal - Photos & Friends Daily', "
+                 "group.BeReal.plist: Outgoing when the author is that account, Incoming when it is "
+                 "another id, and blank when the plist or the author id is missing. Owner names the post's "
+                 "owner from the record for PersonRepository and feed posts; for MemoriesRepository posts "
+                 "the module reads no owner from the post and Owner is the same account id. The registered "
+                 "image holds no rows, so this was not exercised on real data. Source file (folder/name) "
+                 "is the file's parent folder and its name. Record path is the record's position in the "
+                 "source: a JSON path in the cache files, a table and Z_PK in the chat database, not a "
+                 "place. A user id that is missing is left blank. Reference: Django Faiola, 'iOS BeReal - "
+                 "Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.BeReal.plist',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/disk-bereal-MemoriesRepository-subject-key/*',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/PersonRepository/*',
                   '*/mobile/Containers/Shared/AppGroup/*/disk-bereal-Production_postFeedItems/*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
-        "chatParams": {
-            "timeColumn": "Created",
-            "threadDiscriminatorColumn": "BeReal ID",
-            "threadLabelColumn": "Owner",
-            "directionColumn": "Direction",
-            "directionSentValue": "Outgoing",
-            "senderColumn": "Author",
-            "textColumn": "Text"
+        "data_views": {
+            "conversation": {
+                "conversationDiscriminatorColumn": "BeReal ID",
+                "conversationLabelColumn": "Owner",
+                "textColumn": "Text",
+                "directionColumn": "Direction",
+                "directionSentValue": "Outgoing",
+                "timeColumn": "Created",
+                "senderColumn": "Author"
+            }
         },
         "artifact_icon": "message",
         "sample_data": {
@@ -211,23 +275,38 @@ __artifacts_v2__ = {
         "description": "Parses and extract BeReal Messages",
         "author": "@djangofaiola, Gear-I",
         "creation_date": "2024-12-20",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Social Media",
-        "notes": "Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
+        "notes": "Direction is relative to the account on this device, whose id is read from "
+                 "group.BeReal.plist: Outgoing when ZSENDER is that account, Incoming when it is another "
+                 "id, and blank when either is missing. Conversation name is ZCONVERSATIONMO.ZNAME and "
+                 "Owner is its ZOWNER, which the reference describes as the chat owner's id. Message type "
+                 "is a label for ZBODYTYPE taken from the reference: 1 Text, 3 RealMoji, 9 Photo, 10 "
+                 "Deleted. Any other value is shown as N/D and the number. Message is ZBODY decoded as "
+                 "UTF-8, with any undecodable byte shown as a backslash escape. Media source (as stored) "
+                 "is ZMEDIAMO.ZSOURCE. A message with several media rows appears once per media row. "
+                 "ZMESSAGEREACTIONMO, ZUNSENTMESSAGEMO, ZUNSENTMEDIAMO, ZREFERENCEMO and the message's "
+                 "ZSTATUS and ZSEQUENCENUMBER are not read. ZINVITEMO, ZSENTINVITEMO, ZINVITELINKMO, "
+                 "ZCONVERSATIONUSERPREFERENCESMO and ZMEDIAMO.ZINDEX are not read either. The registered "
+                 "image holds no rows, so this was not exercised on real data. Record path names the table "
+                 "rows the record came from (table and Z_PK), not a place. A user id that is missing is "
+                 "left blank. Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.BeReal.plist',
                   '*/mobile/Containers/Shared/AppGroup/*/bereal-chat.sqlite*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
         "html_columns": [ "Media URL" ],
-        "chatParams": {
-            "timeColumn": "Sent",
-            "threadDiscriminatorColumn": "Thread ID",
-            "threadLabelColumn": "Owner",
-            "directionColumn": "Direction",
-            "directionSentValue": "Outgoing",
-            "senderColumn": "Sender",
-            "textColumn": "Message"
+        "data_views": {
+            "conversation": {
+                "conversationDiscriminatorColumn": "Thread ID",
+                "conversationLabelColumn": "Conversation name",
+                "textColumn": "Message",
+                "directionColumn": "Direction",
+                "directionSentValue": "Outgoing",
+                "timeColumn": "Sent",
+                "senderColumn": "Sender"
+            }
         },
         "artifact_icon": "message",
         "sample_data": {
@@ -239,10 +318,17 @@ __artifacts_v2__ = {
         "description": "Parses and extract BeReal Chat List",
         "author": "@djangofaiola, Gear-I",
         "creation_date": "2024-12-20",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-11",
         "requirements": "none",
         "category": "Social Media",
-        "notes": "Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
+        "notes": "Type (as stored) is ZCONVERSATIONMO.ZTYPE; the reference names 1 as a private chat and 2 "
+                 "as a group. Current sequence number (as stored) is ZCURRENTSEQNUM; the reference reads "
+                 "it as the number of messages, which is not established after deletions. Last updated is "
+                 "ZLASTUPDATETIME read as Unix time per the reference. ZINACTIVE, ZISFROZEN, ZEMOJI, "
+                 "ZMOMENTFREQUENCY, ZVERSION and ZINVITELINK are not read. The registered image holds no "
+                 "rows, so this was not exercised on real data. Record path names the table rows the "
+                 "record came from (table and Z_PK), not a place. A user id that is missing is left blank. "
+                 "Reference: Django Faiola, 'iOS BeReal - Photos & Friends Daily', "
                  "https://djangofaiola.blogspot.com/2025/03/ios-bereal-photos-friends-daily.html",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Library/Preferences/group.BeReal.plist',
                   '*/mobile/Containers/Shared/AppGroup/*/bereal-chat.sqlite*'),
@@ -262,7 +348,8 @@ from datetime import timedelta
 from base64 import standard_b64decode
 from urllib.parse import urlparse, urlunparse
 from scripts.ilapfuncs import get_file_path, get_sqlite_db_records, get_plist_content, get_plist_file_content, convert_unix_ts_to_utc, \
-    convert_cocoa_core_data_ts_to_utc, check_in_embedded_media, artifact_processor, logfunc, is_platform_windows
+    convert_cocoa_core_data_ts_to_utc, check_in_embedded_media, artifact_processor, logfunc, is_platform_windows, \
+    null_absent_columns
 from scripts.html_safe import esc, safe_url, safe_join
 
 
@@ -289,6 +376,21 @@ def _account_direction(author_id, account_user_id):
     return 'Outgoing' if author_id == account_user_id else 'Incoming'
 
 
+def _reorder(built_headers, rows, headers):
+    """Rows built in built_headers order, rearranged to headers, matched by name."""
+    if sorted(built_headers) != sorted(headers):
+        raise ValueError('BeReal: header sets differ')
+    index = [built_headers.index(name) for name in headers]
+    return [tuple(row[i] for i in index) for row in rows]
+
+
+def _body_text(value):
+    """ZBODY as text: UTF-8 bytes decoded, undecodable bytes shown as backslash escapes."""
+    if isinstance(value, bytes):
+        return value.decode('utf-8', errors='backslashreplace')
+    return value
+
+
 def format_userid(user_id, name=None, user_map=None):
     if user_id:
         # "id (name)"
@@ -299,7 +401,7 @@ def format_userid(user_id, name=None, user_map=None):
         mapped_name = user_map.get(user_id) if user_map else None
         return f"{user_id} ({mapped_name})" if bool(mapped_name) else user_id
 
-    return "Local User"
+    return ''
 
 
 def get_json_data(file_path):
@@ -378,8 +480,8 @@ def get_profile_type(obj):
 
 # post type (onTime, late, ...)
 def get_post_type(obj, is_late=False):
-    post_type = obj.get('postType', '')
-    if post_type.lower() == 'bonus':
+    post_type = obj.get('postType') or ''
+    if str(post_type).lower() == 'bonus':
         post_type = f"late {post_type}" if is_late else f"onTime {post_type}"
 
     return post_type
@@ -506,15 +608,9 @@ def get_tags(obj, html_format=False, user_map=None):
                 user = format_userid(tag.get('userId'), user_map=user_map)
             # V2
             else:
-                tag_id = tag.get('id')
-                fullname = tag.get('fullname')
-                # userid (fullname)
-                if bool(fullname):
-                    user = f"{tag_id} ({fullname})"
                 # userid (fullname|username)
-                else:
-                    username = tag.get('username')
-                    user = f"{tag_id} ({username})"
+                tag_name = tag.get('fullname') or tag.get('username')
+                user = format_userid(tag.get('id'), tag_name, user_map=user_map) or tag_name
 
             if bool(user):
                 tag_list.append(esc(user) if html_format else user)
@@ -535,7 +631,7 @@ def process_bereal_preferences(plist_path):
         user_id = plist_data.get("bereal-user-id") or plist_data.get("userId") or plist_data.get("myUserID")
 
         if user_id:
-            user_name = plist_data.get("myAccount", {}).get(user_id, {}).get("username") or "Local User"
+            user_name = plist_data.get("myAccount", {}).get(user_id, {}).get("username")
             user_map[user_id] = user_name
             owner_id = user_id
 
@@ -551,9 +647,9 @@ def process_bereal_preferences(plist_path):
 @artifact_processor
 def bereal_accounts(context):
 
-    data_headers = [ 'Created', 'Profile type', 'Full name', 'User name', 'Profile picture URL', 'Gender', 'Birthday', 'Biography', 
-                     'Country code', 'Region', 'Address', 'Timezone', 'Phone number', 'Device UID', 'Device Model and OS', 'App version', 
-                     'Private', 'RealMojis', 'User ID', 'Source file name' ]
+    data_headers = [ 'Created', 'Birthday', 'Profile type', 'Full name', 'User name', 'Profile picture URL', 'Gender', 'Biography',
+                     'Country code', 'Region', 'Profile location (as stored)', 'Timezone', 'Phone number', 'Device UID', 'Device Model and OS', 'App version', 
+                     'Private', 'RealMojis', 'User ID', 'Source file (folder/name)' ]
     data_list = []
     data_list_html = []
 
@@ -652,12 +748,12 @@ def bereal_accounts(context):
             unique_user_id = account.get('id')
 
             # html row
-            data_list_html.append((created, profile_type, fullname, username, pp_url_html, gender, birth_date, biography, 
+            data_list_html.append((created, birth_date, profile_type, fullname, username, pp_url_html, gender, biography,
                                    country_code, region, address, timezone_html, phone_number, dev_uid_html, dev_info_html, app_ver_html, 
                                    is_private, realmojis_html, unique_user_id, file_rel_path))
 
             # lava row
-            data_list.append((created, profile_type, fullname, username, pp_url, gender, birth_date, biography, 
+            data_list.append((created, birth_date, profile_type, fullname, username, pp_url, gender, biography,
                               country_code, region, address, timezone, phone_number, dev_uid, dev_info, app_ver, 
                               is_private, realmojis, unique_user_id, file_rel_path))
 
@@ -666,7 +762,7 @@ def bereal_accounts(context):
 
     # lava types
     data_headers[0] = (data_headers[0], 'datetime')
-    data_headers[6] = (data_headers[6], 'date')
+    data_headers[1] = (data_headers[1], 'date')
     data_headers[12] = (data_headers[12], 'phonenumber')
 
     return data_headers, (data_list, data_list_html), '\n'.join(sorted(source_dirs))
@@ -680,11 +776,11 @@ def bereal_contacts(context):
                     'Family name', 
                     'Middle name', 
                     'Given name', 'Nick name', 
-                    ('Profile picture', 'media', 'height: 80px'), 
+                    ('Contact photo', 'media', 'height: 80px'), 
                     'Organization name', 
                     'Phone numbers', 
-                    'Source file name', 
-                    'Location')
+                    'Source file (folder/name)', 
+                    'Record path')
     data_list = []
     data_list_html = []
 
@@ -760,8 +856,8 @@ def bereal_contacts(context):
 @artifact_processor
 def bereal_persons(context):
 
-    data_headers = [ 'Created', 'Profile type', 'Full name', 'User name', 'Profile picture URL', 'Biography', 'Address',
-                     'Relationship', 'Friended at', 'Urls', 'Streak count', 'Unique ID', 'Source file name', 'Location' ]
+    data_headers = [ 'Created', 'Friended at', 'Profile type', 'Full name', 'User name', 'Profile picture URL', 'Biography',
+                     'Profile location (as stored)', 'Relationship status (as stored)', 'Urls', 'Streak count', 'Unique ID', 'Source file (folder/name)', 'Record path' ]
     data_list = []
     data_list_html = []
 
@@ -806,11 +902,8 @@ def bereal_persons(context):
             # relationship
             relationship = person.get('relationship')
             if bool(relationship):
-                relationship_type = ''
-                # status
-                relationship_status = relationship.get('status')
-                if relationship_status == 'accepted' or relationship_status == 'pending':
-                    relationship_type = 'Friend'
+                # status, as stored
+                relationship_type = relationship.get('status') or ''
                 # friended at
                 relationship_friended_at = convert_cocoa_core_data_ts_to_utc(relationship.get('friendedAt'))
             else:
@@ -828,19 +921,19 @@ def bereal_persons(context):
             location = "[object]"
 
             # html row
-            data_list_html.append((created, profile_type, fullname, username, pp_url_html, biography, address,
-                                   relationship_type, relationship_friended_at, links_html, streak_count, person_id, file_rel_path, location))
+            data_list_html.append((created, relationship_friended_at, profile_type, fullname, username, pp_url_html, biography, address,
+                                   relationship_type, links_html, streak_count, person_id, file_rel_path, location))
 
             # lava row
-            data_list.append((created, profile_type, fullname, username, pp_url, biography, address,
-                              relationship_type, relationship_friended_at, links, streak_count, person_id, file_rel_path, location))
+            data_list.append((created, relationship_friended_at, profile_type, fullname, username, pp_url, biography, address,
+                              relationship_type, links, streak_count, person_id, file_rel_path, location))
 
         except (ValueError, IndexError, TypeError, AttributeError, OverflowError) as e:
             logfunc(f"Error: {str(e)}")
             
     # lava types
     data_headers[0] = (data_headers[0], 'datetime')
-    data_headers[8] = (data_headers[8], 'datetime')
+    data_headers[1] = (data_headers[1], 'datetime')
 
     return data_headers, (data_list, data_list_html), '\n'.join(sorted(source_dirs))
 
@@ -850,7 +943,7 @@ def bereal_persons(context):
 def bereal_friends(context):
 
     data_headers = [ 'Status updated at', 'Status', 'Profile type', 'Full name', 'Username', 'Profile picture URL', 'Mutual friends', 'Unique ID', 
-                     'Source file name', 'Location' ]
+                     'Source file (folder/name)', 'Record path' ]
     data_list = []
     data_list_html = []
 
@@ -976,7 +1069,7 @@ def bereal_friends(context):
 @artifact_processor
 def bereal_blocked_users(context):
 
-    data_headers = [ 'Blocked', 'Full name', 'Username', 'Profile picture URL', 'Unique ID', 'Source file name', 'Location' ]
+    data_headers = [ 'Blocked', 'Full name', 'Username', 'Profile picture URL', 'Unique ID', 'Source file (folder/name)', 'Record path' ]
     data_list = []
     data_list_html = []
 
@@ -1044,7 +1137,7 @@ def bereal_posts(context):
 
     data_headers = [ 'Taken at', 'Moment day', 'Post type', 'Author', 'Primary media type', 'Primary URL', 'Secondary media type', 'Secondary URL',
                      'Thumbnail media type', 'Thumbnail URL', 'Caption', 'Latitude', 'Longitude', 'Retake counter', 'Late time', 'Tagged friends',
-                     'Moment ID', 'BeReal ID', 'Source file name', 'Location' ]
+                     'Moment ID', 'BeReal ID', 'Source file (folder/name)', 'Record path' ]
     data_list = []
     data_list_html = []
     files_found = context.get_files_found()
@@ -1203,7 +1296,7 @@ def bereal_posts(context):
 #                        # late in seconds???
                         if not bool(late_secs):
                             late_secs = data.get('lateInSeconds')
-                            if bool(late_secs): str(timedelta(seconds=late_secs))
+                            if bool(late_secs): late_secs = str(timedelta(seconds=late_secs))
                         # primary
                         p_mt, p_url, _ = get_media(data.get('primary'))
                         p_url_html = generic_url(p_url, html_format = True)
@@ -1215,7 +1308,7 @@ def bereal_posts(context):
                         t_url_html = generic_url(t_url, html_format = True)
 
                         # location
-                        location = f"[object][{i}]"
+                        location = f"[object][{i}][allDetailedPosts][{j}]"
 
                         # html row
                         data_list_html.append((taken_at, moment_at, post_type, author, p_mt, p_url_html, s_mt, s_url_html,
@@ -1240,10 +1333,6 @@ def bereal_posts(context):
                         if not bool(moment):
                             continue
 
-                        # author
-                        author_id, author_user_name = get_user(moment)
-                        author = format_userid(author_id, author_user_name)
-
                         # posts
                         posts = moment.get('posts')
                         if not bool(posts):
@@ -1253,6 +1342,12 @@ def bereal_posts(context):
                             post = posts[p]
                             if not bool(post):
                                 continue
+
+                            # author: the post's user, else the moment's
+                            author_id, author_user_name = get_user(post)
+                            if not author_id:
+                                author_id, author_user_name = get_user(moment)
+                            author = format_userid(author_id, author_user_name)
 
                             # bereal id
                             bereal_id = post.get('id')
@@ -1291,6 +1386,8 @@ def bereal_posts(context):
                             # secondary
                             s_mt, s_url, _ = get_media(post.get('secondaryMedia'))
                             s_url_html = generic_url(s_url, html_format = True)
+                            # no thumbnail is read for feed posts
+                            t_mt = t_url = t_url_html = None
 
                             # location
                             location = f"[object][{i}][{m}][posts][{p}]"
@@ -1318,12 +1415,12 @@ def bereal_posts(context):
 @artifact_processor
 def bereal_pinned_memories(context):
 
-    data_headers = [ 'Pinned at', 'Moment day', 'Post type', 'Author ID', 'Primary media type', 'Primary URL', 'Secondary media type', 'Secondary URL',
-                     'Moment ID', 'Pin ID', 'Source file name', 'Location' ]
+    data_headers = [ 'Taken at', 'Moment day', 'Post type', 'Author ID', 'Primary media type', 'Primary URL', 'Secondary media type', 'Secondary URL',
+                     'Moment ID', 'BeReal ID', 'Source file (folder/name)', 'Record path' ]
     data_list = []
     data_list_html = []
 
-    def append_data(obj, index, from_person):
+    def append_data(obj, index, person_key=None):
         if not bool(obj):
             return
 
@@ -1348,7 +1445,7 @@ def bereal_pinned_memories(context):
 
 
         # location
-        location = f"[object][{author_id}][{index}]" if from_person else f"[object][{index}]"
+        location = f"[object][{person_key}][{index}]" if person_key is not None else f"[object][{index}]"
 
         # html row
         data_list_html.append((taken_at, moment_day, post_type, author_id, p_mt, p_url_html, s_mt, s_url_html,
@@ -1387,20 +1484,20 @@ def bereal_pinned_memories(context):
             if file_rel_path.startswith('disk-bereal-MemoriesRepository-pinnedMemories-key'):
                 # pinned
                 for i in range(0, len(obj_ref)):
-                    append_data(obj_ref[i], i, from_person = False)
+                    append_data(obj_ref[i], i)
 
             # person memories
             # disk-bereal-PersonRepository-pinnedMemories-key
             elif file_rel_path.startswith('disk-bereal-PersonRepository-pinnedMemories-key'):
                 # users
-                for _, val in obj_ref.items():
+                for person_key, val in obj_ref.items():
                     # uids
                     if not bool(val) or not isinstance(val, list):
                         continue
                         
                     # pinned
                     for i in range(0, len(val)):
-                        append_data(val[i], i, from_person = True)
+                        append_data(val[i], i, person_key)
 
             # none
             else:
@@ -1420,7 +1517,10 @@ def bereal_pinned_memories(context):
 @artifact_processor
 def bereal_realmojis(context):
 
-    data_headers = [ 'Created', 'BeReal ID', 'Direction', 'Owner', 'Author', 'Emoji', 'RealMoji', 'Moment ID', 'RealMoji ID', 'Source file name', 'Location' ]
+    # rows are built in this order and rearranged to data_headers at the end
+    built_headers = [ 'Created', 'BeReal ID', 'Direction', 'Owner', 'Author', 'Emoji', 'RealMoji', 'Moment ID', 'RealMoji ID', 'Source file (folder/name)', 'Record path' ]
+    data_headers = [ 'Created', 'Direction', 'Author', 'Owner', 'Emoji', 'RealMoji', 'BeReal ID', 'Moment ID', 'RealMoji ID',
+                     'Source file (folder/name)', 'Record path' ]
     data_list = []
     data_list_html = []
     
@@ -1482,7 +1582,8 @@ def bereal_realmojis(context):
                     moment_id = post.get('momentID')
 
                     # realmojis
-                    realmojis = post['realMojis']
+                    rm_key = 'realMojis' if post.get('realMojis') else 'realmojis'
+                    realmojis = post.get(rm_key)
                     if not bool(realmojis):
                         continue
 
@@ -1509,7 +1610,7 @@ def bereal_realmojis(context):
                         realmoji_id = realmoji.get('id')
 
                         # location
-                        location = f"[object][beRealOfTheDay][series][posts][{i}][realMojis][{r}]"
+                        location = f"[object][beRealOfTheDay][series][posts][{i}][{rm_key}][{r}]"
 
                         # html row
                         data_list_html.append((reaction_date, bereal_id, direction, owner, author, emoji, uri_moji_html, moment_id, realmoji_id, file_rel_path, location))
@@ -1557,7 +1658,8 @@ def bereal_realmojis(context):
                             continue
 
                         # realmojis
-                        realmojis = metadata['realMojis']
+                        rm_key = 'realMojis' if metadata.get('realMojis') else 'realmojis'
+                        realmojis = metadata.get(rm_key)
                         if not bool(realmojis):
                             continue
 
@@ -1575,7 +1677,7 @@ def bereal_realmojis(context):
                             # author
                             author = format_userid(author_id, author_user_name)
                             # direction
-                            direction = 'Outgoing' if author_id == owner_user_id else 'Incoming'
+                            direction = _account_direction(author_id, owner_user_id)
                             # emoji
                             emoji = realmoji.get('emoji')
                             uri_moji = generic_url(realmoji.get('uri'), False)
@@ -1584,7 +1686,7 @@ def bereal_realmojis(context):
                             realmoji_id = realmoji.get('id')
 
                             # location
-                            location = f"[object][{i}][allDetailedPosts][{j}][details][full][metadata][realMojis][{r}]"
+                            location = f"[object][{i}][allDetailedPosts][{j}][details][full][metadata][{rm_key}][{r}]"
 
                             # html row
                             data_list_html.append((reaction_date, bereal_id, direction, owner, author, emoji, uri_moji_html, moment_id, realmoji_id, file_rel_path, location))
@@ -1620,6 +1722,11 @@ def bereal_realmojis(context):
                             # owner
                             owner = format_userid(owner_user_id, owner_user_name, user_map=user_map)
 
+                            # bereal id (thread)
+                            bereal_id = post.get('id')
+                            # moment id
+                            moment_id = post.get('momentID')
+
                             # realmojis
                             realmojis = post.get('realMojis')
                             if not bool(realmojis):
@@ -1648,7 +1755,7 @@ def bereal_realmojis(context):
                                 realmoji_id = realmoji.get('id')
 
                                 # location
-                                location = f"[object][beRealOfTheDay][series][posts][{i}][realMojis][{r}]"
+                                location = f"[object][{i}][{m}][posts][{p}][realMojis][{r}]"
 
                                 # html row
                                 data_list_html.append((reaction_date, bereal_id, direction, owner, author, emoji, uri_moji_html, moment_id, realmoji_id, file_rel_path, location))
@@ -1659,6 +1766,9 @@ def bereal_realmojis(context):
         except (ValueError, AttributeError, IndexError, TypeError, OverflowError, KeyError) as e:
             logfunc(f"Error: {str(e)}")
             
+    data_list_html = _reorder(built_headers, data_list_html, data_headers)
+    data_list = _reorder(built_headers, data_list, data_headers)
+
     # lava types
     data_headers[0] = (data_headers[0], 'datetime')
 
@@ -1669,7 +1779,10 @@ def bereal_realmojis(context):
 @artifact_processor
 def bereal_comments(context):
 
-    data_headers = [ 'Created', 'BeReal ID', 'Direction', 'Owner', 'Author', 'Text', 'Moment ID', 'Comment ID', 'Source file name', 'Location' ]
+    # rows are built in this order and rearranged to data_headers at the end
+    built_headers = [ 'Created', 'BeReal ID', 'Direction', 'Owner', 'Author', 'Text', 'Moment ID', 'Comment ID', 'Source file (folder/name)', 'Record path' ]
+    data_headers = [ 'Created', 'Direction', 'Author', 'Owner', 'Text', 'BeReal ID', 'Moment ID', 'Comment ID',
+                     'Source file (folder/name)', 'Record path' ]
     data_list = []
 
     files_found = context.get_files_found()
@@ -1730,7 +1843,7 @@ def bereal_comments(context):
                     # moment id
                     moment_id = post.get('momentID')
                     # comments
-                    comments = post['comment']
+                    comments = post.get('comment')
                     if not bool(comments):
                         continue
                                 
@@ -1798,7 +1911,7 @@ def bereal_comments(context):
                             continue
 
                         # comments
-                        comments = metadata['comments']
+                        comments = metadata.get('comments')
                         if not bool(comments):
                             continue
                         for c in range(0, len(comments)):
@@ -1815,7 +1928,7 @@ def bereal_comments(context):
                             # author
                             author = format_userid(author_id, author_user_name)
                             # direction
-                            direction = 'Outgoing' if author_id == owner_user_id else 'Incoming'
+                            direction = _account_direction(author_id, owner_user_id)
                             # text
                             text = comment.get('text')
                             # uid
@@ -1891,6 +2004,8 @@ def bereal_comments(context):
         except (ValueError, TypeError, AttributeError, IndexError, OverflowError, KeyError, NameError) as e:
             logfunc(f"Error: {str(e)}")
             
+    data_list = _reorder(built_headers, data_list, data_headers)
+
     # lava types
     data_headers[0] = (data_headers[0], 'datetime')
 
@@ -1901,8 +2016,8 @@ def bereal_comments(context):
 @artifact_processor
 def bereal_messages(context):
 
-    data_headers = [ 'Sent', 'Owner', 'Direction', 'Sender', 'Recipient', 'Message', 'Message type',
-                    'Source', 'Media URL', 'Thread ID', 'Location' ]
+    data_headers = [ 'Sent', 'Direction', 'Sender', 'Conversation name', 'Message', 'Message type',
+                    'Media source (as stored)', 'Media URL', 'Owner', 'Thread ID', 'Record path' ]
     data_list = []
     data_list_html = []
     files_found = context.get_files_found()
@@ -1919,7 +2034,7 @@ def bereal_messages(context):
         ME.Z_PK,        
         M.ZCREATEDAT AS "sent",
         C.ZOWNER,
-        IIF(M.ZSENDER = C.ZOWNER, "Outgoing", "Incoming") AS "direction",
+        C.ZNAME,
         M.ZSENDER AS "sender",
         M.ZBODY,
 	    CASE M.ZBODYTYPE
@@ -1937,30 +2052,23 @@ def bereal_messages(context):
     LEFT JOIN ZMEDIAMO AS "ME" ON (M.Z_PK = ME.ZMESSAGE)
     '''
 
-    db_records = get_sqlite_db_records(source_path, query)
+    db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
     for record in db_records:
         # created
         created = convert_cocoa_core_data_ts_to_utc(record[3])
 
-        # owner
-        owner = record[4]
+        # conversation name
+        conversation_name = record[5]
 
-        # sender
-        sender = record[6]
+        # direction: relative to the account on this device (group.BeReal.plist)
+        direction = _account_direction(record[6], bereal_user_id)
 
-        # recipient
-        if record[5] == 'Outgoing':
-            recipient = bereal_user_id
-        else:
-            recipient = owner
-        
         # "id (fullame|userid)"
-        owner = format_userid(owner, user_map=user_map)
-        sender = format_userid(sender, user_map=user_map)
-        recipient = format_userid(recipient, user_map=user_map)
+        owner = format_userid(record[4], user_map=user_map)
+        sender = format_userid(record[6], user_map=user_map)
 
         # body
-        body = record[7].decode('utf-8') if bool(record[7]) else record[7]
+        body = _body_text(record[7])
 
         # media url
         media_url_html = generic_url(record[10], html_format = True)
@@ -1973,12 +2081,12 @@ def bereal_messages(context):
         location = ', '.join(location)
 
         # html row
-        data_list_html.append((created, owner, record[5], sender, recipient, body, record[8], 
-                               record[9], media_url_html, record[11], location))
+        data_list_html.append((created, direction, sender, conversation_name, body, record[8],
+                               record[9], media_url_html, owner, record[11], location))
 
         # lava row
-        data_list.append((created, owner, record[5], sender, recipient, body, record[8], 
-                          record[9], media_url, record[11], location))
+        data_list.append((created, direction, sender, conversation_name, body, record[8],
+                          record[9], media_url, owner, record[11], location))
 
     # lava types
     data_headers[0] = (data_headers[0], 'datetime')
@@ -1990,8 +2098,8 @@ def bereal_messages(context):
 @artifact_processor
 def bereal_chat_list(context):
 
-    data_headers = [ 'Created', 'Owner', 'Type', 'Administrators', 'Participants', 'Last message', 'Total messages', 'Last updated',
-                     'Unread messages count', 'ID', 'Location' ]
+    data_headers = [ 'Created', 'Last updated', 'Conversation name', 'Owner', 'Type (as stored)', 'Administrators', 'Participants',
+                     'Last message', 'Current sequence number (as stored)', 'Unread messages count', 'ID', 'Record path' ]
     data_list = []
     data_list_html = []
     files_found = context.get_files_found()
@@ -2008,20 +2116,21 @@ def bereal_chat_list(context):
         M.Z_PK,
         C.ZCREATEDAT AS "created",
         C.ZOWNER,
-        CASE C.ZTYPE WHEN 1 THEN "private" ELSE "group" END AS "chat_type",
+        C.ZTYPE AS "chat_type",
         C.ZADMINS,
         C.ZPARTICIPANTS,
         M.ZBODY,
         C.ZCURRENTSEQNUM AS "total_messages",
         C.ZLASTUPDATETIME,
         S.ZUNREADMESSAGECOUNT,
-        C.ZID AS "id"
+        C.ZID AS "id",
+        C.ZNAME
     FROM ZCONVERSATIONMO AS "C"
     LEFT JOIN ZCONVERSATIONSTATUSMO AS "S" ON (C.ZSTATUS = S.Z_PK)
     LEFT JOIN ZMESSAGEMO AS "M" ON (C.ZLASTMESSAGE = M.Z_PK)
     '''
 
-    db_records = get_sqlite_db_records(source_path, query)
+    db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
     for record in db_records:
         # created
         created = convert_cocoa_core_data_ts_to_utc(record[3])
@@ -2033,25 +2142,23 @@ def bereal_chat_list(context):
         last_updated = convert_unix_ts_to_utc(record[10])
 
         # admins (plist)
-        admins = get_plist_content(record[6])
+        admins = get_plist_content(record[6]) or []
         admins_list = []
         for a in admins:
             admins_list.append(format_userid(a, user_map=user_map))
-        if bool(admins_list):
-            admins = '\n'.join(admins_list)
+        admins = '\n'.join(admins_list)
         admins_html = esc(admins).replace('\n', '<br />')
 
         # participants (plist)
-        participants = get_plist_content(record[7])
+        participants = get_plist_content(record[7]) or []
         participants_list = []
         for p in participants:
             participants_list.append(format_userid(p, user_map=user_map))
-        if bool(participants_list):
-            participants = '\n'.join(participants_list)
+        participants = '\n'.join(participants_list)
         participants_html = esc(participants).replace('\n', '<br />')
 
         # body
-        body = record[8].decode('utf-8') if bool(record[8]) else record[8]
+        body = _body_text(record[8])
 
         # location
         location = [ f'ZCONVERSATIONMO (Z_PK: {record[0]})' ]
@@ -2060,15 +2167,15 @@ def bereal_chat_list(context):
         location = ', '.join(location)
 
         # html row
-        data_list_html.append((created, owner, record[5], admins_html, participants_html, body, record[9], last_updated,
-                               record[11], record[12], location))
+        data_list_html.append((created, last_updated, record[13], owner, record[5], admins_html, participants_html, body,
+                               record[9], record[11], record[12], location))
 
         # lava row
-        data_list.append((created, owner, record[5], admins, participants, body, record[9], last_updated,
-                          record[11], record[12], location))
+        data_list.append((created, last_updated, record[13], owner, record[5], admins, participants, body,
+                          record[9], record[11], record[12], location))
 
     # lava types
     data_headers[0] = (data_headers[0], 'datetime')
-    data_headers[10] = (data_headers[10], 'datetime')
+    data_headers[1] = (data_headers[1], 'datetime')
 
     return data_headers, (data_list, data_list_html), source_path

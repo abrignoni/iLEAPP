@@ -50,7 +50,7 @@ __artifacts_v2__ = {
                  "not establish who played it or that it was played on this device.",
         "paths": ('*/Containers/Data/Application/*/Library/Application Support/PersistentCache/Users/*',
                   '*/Containers/Data/Application/*/Library/Caches/genius/*'),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "play-circle",
                          "sample_data": {
                                             "ctf2020_ios12": "iOS 12.4 | Spotify 8.5.49 | 0 rows",
@@ -96,7 +96,7 @@ __artifacts_v2__ = {
                  "than the derived indexes beside them, so an item is counted once "
                  "rather than two or three times.",
         "paths": ('*/Containers/Data/Application/*/Library/Application Support/PersistentCache/Users/*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "download",
                          "sample_data": {
                                             "ctf2020_ios12": "iOS 12.4 | Spotify 8.5.49 | 0 rows",
@@ -305,7 +305,7 @@ __artifacts_v2__ = {
                  "flags this module does not report, because what they mean was not "
                  "established.",
         "paths": ('*/Containers/Data/Application/*/Library/Application Support/PersistentCache/Users/*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "headphones",
                          "sample_data": {
                                             "ctf2020_ios12": "iOS 12.4 | Spotify 8.5.49 | 0 rows",
@@ -398,7 +398,7 @@ __artifacts_v2__ = {
                  "produced it. Nothing else in it is reported here, and the file is "
                  "gone from the three newest tested images.",
         "paths": ('*/Containers/Data/Application/*/Library/Application Support/PersistentCache/mercury.db*',),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user-plus",
                          "sample_data": {
                                             "ctf2020_ios12": "iOS 12.4 | Spotify 8.5.49 | 12 rows",

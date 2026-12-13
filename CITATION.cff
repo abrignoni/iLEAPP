@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If iLEAPP helped your research, training or product, please cite it as below."
+type: software
+title: "iLEAPP: iOS Logs, Events, And Plists Parser"
+authors:
+  - given-names: Alexis
+    family-names: Brignoni
+  - name: "iLEAPP contributors"
+repository-code: "https://github.com/abrignoni/iLEAPP"
+license: MIT
+keywords:
+  - "digital forensics"
+  - "DFIR"
+  - "iOS"
