@@ -46,7 +46,10 @@ __artifacts_v2__ = {
                  "ZHISTORYITEM table has the same columns as the main store and held no rows. "
                  "Journey Waypoints counts field 1 entries in ZROUTEREQUESTSTORAGE. For two or more "
                  "waypoints, From and To use the first and last positions (field 3, doubles 1 and 2). "
-                 "A missing position stays blank. The last value of a repeated coordinate is shown. "
+                 "A missing position stays blank. The last value of a repeated coordinate is shown, also "
+                 "when a waypoint holds its position in more than one part. Two separate positions stored "
+                 "there could be combined into a place neither one names. No waypoint with more than "
+                 "one part was seen on the 22 stores tested. "
                  "Journey Destination Address uses the last waypoint. The log identifies unreadable "
                  "requests and endpoints by item number. On iphone11_ios17, 26 of 48 rows had a "
                  "request with two waypoints. A request does not show that the device travelled that route.",
