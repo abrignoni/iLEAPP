@@ -176,6 +176,20 @@ class KeyTransparencyTests(unittest.TestCase):
         ])
         self.assertEqual(source, db_path)
 
+    def test_unknown_xml_encoding_in_failure_keeps_verification_row(self):
+        unknown = b'<?xml version="1.0" encoding="x-unknown-encoding"?><plist version="1.0"><dict></dict></plist>'
+        db_path = self._db('encoding', [
+            ('CREATE TABLE ZIDSKTVERIFICATION (ZCREATIONTIME REAL, ZIDSRESPONSETIME REAL, ZAPPLICATION TEXT, '
+             'ZURI TEXT, ZVERIFICATIONRESULT INTEGER, ZTYPE INTEGER, ZFAILURE BLOB)', ()),
+            ('INSERT INTO ZIDSKTVERIFICATION VALUES (?, ?, ?, ?, ?, ?, ?)',
+             (700000100, None, 'IDS', 'ids://tel:+15550102', 2, 1, unknown)),
+        ])
+        _, rows, _ = self._run(module.keyTransparencyVerifications, [db_path])
+        self.assertEqual(rows, [
+            (MAC + timedelta(seconds=700000100), '', '', 'ids://tel:+15550102', 'IDS verification', 'IDS',
+             2, 1, '', ''),
+        ])
+
     def test_the_path_patterns(self):
         real = 'x/private/var/mobile/Library/Application Support/com.apple.transparencyd/TransparencyModel.sqlite'
         decoy = real.replace('com.apple.transparencyd', 'com.apple.transparencyd.decoy')

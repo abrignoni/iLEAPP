@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Invitations received, invited users and statuses stored by StatusKit",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-14",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "Reads the statuskit-*.db stores of Library/StatusKit/database (statuskit-cloud.db and "
@@ -19,8 +19,9 @@ __artifacts_v2__ = {
                  "users and statuses, and for an invitation without one, it is the ZSTATUSTYPE of the ZCHANNEL "
                  "row with the same identifier in the row's own store, else in the other stores of its folder "
                  "when they all give the same type (blank when they differ). Raw Payload is the stored plist as "
-                 "JSON (bytes as hex), not interpreted; a payload that is not a plist shows as hex. Not "
-                 "reported: ZSUBSCRIPTIONASSERTION, which names an app subscribed to a status type and holds no "
+                 "JSON (bytes as hex), not interpreted; a payload that is not a plist, or that fails decoding or "
+                 "JSON conversion, shows as hex and the log names the error. Not reported: "
+                 "ZSUBSCRIPTIONASSERTION, which names an app subscribed to a status type and holds no "
                  "handle or time (1 row on iphone11_ios17), and ZPUBLISHEDLOCALSTATUS, which on iphone11_ios17 "
                  "held 2 key-value records of other system domains and no handle, so it does not tell which "
                  "handle is the device's user either. Checked on iphone11_ios17 (11 invitations, 3 invited "
@@ -37,6 +38,7 @@ __artifacts_v2__ = {
 import json
 import os
 import plistlib
+from xml.parsers.expat import ExpatError
 
 from scripts.ilapfuncs import (artifact_processor, convert_cocoa_core_data_ts_to_utc, does_table_exist_in_db,
                                get_sqlite_db_records, logfunc, sqlite_databases)
@@ -56,9 +58,11 @@ def _plist_json(blob):
         return '' if blob is None else str(blob)
     try:
         value = plistlib.loads(bytes(blob))
-    except plistlib.InvalidFileException:
+        return json.dumps(value, default=lambda v: v.hex() if isinstance(v, bytes) else str(v), sort_keys=True)
+    except (plistlib.InvalidFileException, ExpatError, AttributeError, ValueError, TypeError,
+            IndexError, KeyError, OverflowError, RecursionError, LookupError) as error:
+        logfunc(f'StatusKit: payload shown as hex after {type(error).__name__}')
         return bytes(blob).hex()
-    return json.dumps(value, default=lambda v: v.hex() if isinstance(v, bytes) else str(v), sort_keys=True)
 
 
 def _stores(context):

@@ -62,7 +62,7 @@ from scripts.ilapfuncs import (artifact_processor, convert_cocoa_core_data_ts_to
                                get_sqlite_db_records, logfunc, null_absent_columns, sqlite_databases)
 
 PLIST_ERRORS = (plistlib.InvalidFileException, ExpatError, ValueError, TypeError, IndexError, KeyError,
-                OverflowError, RecursionError)
+                OverflowError, RecursionError, LookupError)
 
 
 def _cocoa(value):
