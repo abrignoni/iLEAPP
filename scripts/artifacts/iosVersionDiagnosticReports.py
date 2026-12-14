@@ -48,7 +48,7 @@ __artifacts_v2__ = {
                  ".ips.ca.synced files and 40 analyticsd files. The sample counts below are from runs "
                  "on the diagnostic files alone.",
         "paths": ('*/Library/Logs/CrashReporter/*.ips', '*/mobile/Library/Logs/CrashReporter/*.ips.ca.synced',
-                  '*/var/db/analyticsd/*.ips'),
+                  'mobile/Library/Logs/CrashReporter/*.ips.ca.synced', '*/var/db/analyticsd/*.ips'),
         "sample_data": {
             "falken_ios26": "iOS 26.2.1 | 2 rows",
             "ctf2020_ios12": "iOS 12.4 | 1 row",

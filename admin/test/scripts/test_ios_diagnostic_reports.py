@@ -104,6 +104,7 @@ class IosOsVersionsTest(unittest.TestCase):
             'private/var/mobile/Library/Logs/CrashReporter/a.ips.ca.synced',
             'x/private/var/mobile/Library/Logs/CrashReporter/Retired/b.ips.ca.synced',
             'var/mobile/Library/Logs/CrashReporter/c.ips.ca.synced',
+            'mobile/Library/Logs/CrashReporter/a.ips.ca.synced',
             'filesystem/mobile/Library/Logs/CrashReporter/Retired/d.ips.ca.synced',
         ):
             self.assertTrue(any(fnmatch.fnmatch(valid, p) for p in paths), valid)
