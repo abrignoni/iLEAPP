@@ -37,8 +37,9 @@ the steps.
 The macOS disk images are signed with a Developer ID and notarised by Apple, so they open
 without a warning.
 
-The Windows binaries are not signed yet, so SmartScreen says "Windows protected your PC"
-the first time. Choose More info, then Run anyway.
+`ileapp.exe` on Windows is signed, and Windows shows Alexis Brignoni as its publisher.
+SmartScreen may still say "Windows protected your PC" while a release is new. Check that
+the publisher is that name, then choose More info and Run anyway.
 
 On Linux, make the AppImage executable once (`chmod +x iLEAPP-*.AppImage`). It needs FUSE
 to start; where FUSE is not available, run it with `--appimage-extract-and-run`.

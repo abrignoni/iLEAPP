@@ -37,10 +37,9 @@ Pushing a tag `v` + that version (for example `v2.6.0`) runs
 `.github/workflows/release.yml`, which builds every platform and creates a **draft**
 release. It refuses a tag that does not match the version, so set the release version
 first, tag that commit, then bump to the next `-dev.0`. It also refuses to publish while
-the repository lacks the `MACOS_*` secrets that sign and notarise the macOS disk images.
-Windows is signed by SignPath when `SIGNPATH_API_TOKEN` is set and the signing policy is
-`release-signing`; otherwise a tag builds the Windows downloads unsigned and the run shows
-a warning. `.claude/rules/ileapp-build-and-release.md` lists the secrets and variables.
+the repository lacks the `MACOS_*` secrets that sign and notarise the macOS disk images, or
+the `AZURE_SIGNING_ACCOUNT` variable that turns on Windows signing.
+`.claude/rules/ileapp-build-and-release.md` lists the secrets and variables.
 
 ## Summary Checklist
 - [ ] Update `"version"` in `data/leapp_config.json`

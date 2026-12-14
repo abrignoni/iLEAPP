@@ -160,7 +160,7 @@ jobs:
 
       # Windows ships only the single-file executable, in its portable zip; see release.yml.
       # The folder build above is still made here, for the frozen log filter check, and
-      # costs no signing. Nothing here is signed: signing is release.yml's, with SignPath.
+      # costs no signing. Nothing here is signed: signing is release.yml's.
       - name: Phase 1, the single-file executable (Windows)
         if: runner.os == 'Windows'
         shell: bash
