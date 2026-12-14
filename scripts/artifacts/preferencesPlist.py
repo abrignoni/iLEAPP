@@ -49,11 +49,14 @@ _ROWS = (('Model', ('Model',)),
          ('Host Name', ('System', 'System', 'HostName')))
 
 
+_MISSING = object()
+
+
 def _at(value, keys):
-    """The value under the nested keys, or None when a level is missing or is not a dictionary."""
+    """The value under the nested keys, or _MISSING when a level is missing or is not a dictionary."""
     for key in keys:
         if not isinstance(value, dict) or key not in value:
-            return None
+            return _MISSING
         value = value[key]
     return value
 
@@ -64,11 +67,14 @@ def preferencesPlist(context):
     source_path = str(context.get_files_found()[0])
     with open(source_path, "rb") as fp:
         pl = plistlib.load(fp)
-        # A key the plist lacks gives no row and a log line, instead of a KeyError that loses the other rows
+        # A missing key or stored null gives no row and a separate log line, instead of losing the other rows
         for label, keys in _ROWS:
             value = _at(pl, keys)
-            if value is None:
+            if value is _MISSING:
                 logfunc(f'preferences.plist holds no {"/".join(keys)}: no {label} row')
+                continue
+            if value is None:
+                logfunc(f'preferences.plist holds null {"/".join(keys)}: no {label} row')
                 continue
             data_list.append((label, value))
             device_info("Device Information", label, value, source_path)
