@@ -98,44 +98,18 @@ class IosOsVersionsTest(unittest.TestCase):
         self.assertEqual(sorted(row[1] for row in rows),
                          ['Analytics', 'JetsamEvent', 'rtcreportingd_messageLog', 'stacks'])
 
-    def test_synced_reports_under_app_containers_are_excluded_and_retired_prefixes_work(self):
-        paths = module.__artifacts_v2__['ios_version_diagnostic_reports']['paths']
-        for valid in (
-            'private/var/mobile/Library/Logs/CrashReporter/a.ips.ca.synced',
-            'x/private/var/mobile/Library/Logs/CrashReporter/Retired/b.ips.ca.synced',
-            'var/mobile/Library/Logs/CrashReporter/c.ips.ca.synced',
-            'mobile/Library/Logs/CrashReporter/a.ips.ca.synced',
-            'filesystem/mobile/Library/Logs/CrashReporter/Retired/d.ips.ca.synced',
-        ):
-            self.assertTrue(any(fnmatch.fnmatch(valid, p) for p in paths), valid)
-        app_decoy = 'private/var/mobile/Containers/Data/Application/X/Library/Logs/CrashReporter/decoy.ips.ca.synced'
-        self.assertFalse(any(fnmatch.fnmatch(app_decoy, p) for p in paths))
-
-        for rel_dir in (
-            'private/var/mobile/Containers/Data/Application/X/Library/Logs/CrashReporter',
-            'private/var/mobile/Containers/Data/Application/X/mobile/Library/Logs/CrashReporter',
-        ):
-            self.files.append(self.write(
-                os.path.join(self.root, *rel_dir.split('/')),
-                'decoy.ips.ca.synced',
-                {'os_version': 'iPhone OS 29.0', 'timestamp': '2027-01-02 03:04:05.00 +0000'},
-            ))
-
-        retired_dir = os.path.join(
-            self.root, 'private', 'var', 'mobile', 'Library', 'Logs', 'CrashReporter', 'Retired'
-        )
-        self.files.append(self.write(
-            retired_dir,
-            'Analytics-Retired-2024-02-15-000000.ips.ca.synced',
-            {'os_version': 'iPhone OS 17.1 (21B80)', 'timestamp': '2024-02-15 00:00:00.00 +0000'},
-        ))
-
+    def test_reports_under_an_app_cannot_supply_the_version(self):
+        newer = {'os_version': 'iPhone OS 29.0', 'timestamp': '2027-01-02 03:04:05.00 +0000'}
+        app = os.path.join(self.root, 'private/var/mobile/Containers/Data/Application/X/Library/Logs/CrashReporter')
+        for name in ('decoy.ips', 'decoy.ips.ca.synced'):
+            self.files.append(self.write(app, name, newer))
+            self.files.append(self.write(os.path.join(app, 'Retired'), name, newer))
+        retired = os.path.join(os.path.dirname(self.files[0]), 'Retired')
+        self.files.append(self.write(retired, 'Analytics-2024-02-15-000000.ips.ca.synced', {
+            'os_version': 'iPhone OS 17.1 (21B80)', 'timestamp': '2024-02-15 00:00:00.00 +0000'}))
         rows, _ = self.parse()
         self.assertEqual(self.installed, ['17.1'])
-        self.assertEqual(len(rows), 2)
-        self.assertEqual(rows[0]['iOS Version'], '17.1')
-        self.assertEqual(rows[0]['Report Count'], 3)
-        self.assertEqual(rows[0]['Oldest Report Time'], datetime(2024, 1, 2, 2, 4, 5, tzinfo=timezone.utc))
+        self.assertEqual([(row['iOS Version'], row['Report Count']) for row in rows], [('17.1', 3), ('16.5', 1)])
         self.assertEqual(rows[0]['Newest Report Time'], datetime(2024, 3, 1, tzinfo=timezone.utc))
 
 

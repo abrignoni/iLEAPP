@@ -12,6 +12,7 @@ __artifacts_v2__ = {
                  "version. It runs after them, and only when none of them gave a version; otherwise it "
                  "is not run and the log says so. It reads .ips and .ips.ca.synced files under "
                  "Library/Logs/CrashReporter, including Retired, and .ips files in var/db/analyticsd. "
+                 "Reports under a Containers folder are left out. "
                  "Report Count includes files without a readable timestamp. The oldest and "
                  "newest times are the earliest and latest report timestamps in UTC for each version and "
                  "build. They are blank "
@@ -47,8 +48,8 @@ __artifacts_v2__ = {
                  "including two .ips.ca.synced files. On ctf2020_ios12 the 234 reports included 25 "
                  ".ips.ca.synced files and 40 analyticsd files. The sample counts below are from runs "
                  "on the diagnostic files alone.",
-        "paths": ('*/Library/Logs/CrashReporter/*.ips', '*/mobile/Library/Logs/CrashReporter/*.ips.ca.synced',
-                  'mobile/Library/Logs/CrashReporter/*.ips.ca.synced', '*/var/db/analyticsd/*.ips'),
+        "paths": ('*/Library/Logs/CrashReporter/*.ips', '*/Library/Logs/CrashReporter/*.ips.ca.synced',
+                  '*/var/db/analyticsd/*.ips'),
         "sample_data": {
             "falken_ios26": "iOS 26.2.1 | 2 rows",
             "ctf2020_ios12": "iOS 12.4 | 1 row",
@@ -96,16 +97,11 @@ def ios_version_diagnostic_reports(context):
     unread = 0
     for path, _ in _ips_files(context, include_synced=True):
         relative = '/' + context.get_relative_path(path).replace('\\', '/').lstrip('/').casefold()
+        if '/containers/' in relative:
+            continue
         if '/db/analyticsd/' in relative:
             parent = relative.rsplit('/', 1)[0]
-            if not parent.endswith('/var/db/analyticsd') or '/containers/' in relative:
-                continue
-        if relative.endswith('.ips.ca.synced'):
-            parent = relative.rsplit('/', 1)[0]
-            if '/containers/' in relative or not (
-                parent.endswith('/mobile/library/logs/crashreporter')
-                or parent.endswith('/mobile/library/logs/crashreporter/retired')
-            ):
+            if not parent.endswith('/var/db/analyticsd'):
                 continue
         meta, body = _split(path, log=False)
         found = _report_version(meta, body, path) if meta else None
