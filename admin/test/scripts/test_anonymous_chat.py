@@ -14,8 +14,10 @@ import csv
 import hashlib
 import importlib.util
 import json
+import os
 import plistlib
 import shutil
+import site
 import sqlite3
 import subprocess
 import sys
@@ -193,6 +195,12 @@ class EndToEndTests(unittest.TestCase):
                              'tar': root / 'tree.tar', 'itunes': itunes}
         cls.input_hashes = {input_type: input_hashes(source)
                             for input_type, source in cls.input_sources.items()}
+        # HOME is private so the run cannot touch the examiner's history; the user site folder
+        # is pinned first, since it is found from HOME.
+        home = root / 'home'
+        home.mkdir()
+        environment = dict(os.environ, HOME=str(home),
+                           PYTHONUSERBASE=site.getuserbase())
         for input_type, source in cls.input_sources.items():
             output = root / f'out-{input_type}'
             output.mkdir()
@@ -200,7 +208,7 @@ class EndToEndTests(unittest.TestCase):
                 [sys.executable, 'ileapp.py', '-t', input_type, '-i', str(source),
                  '-o', str(output), '-m', str(profile)],
                 cwd=REPO, stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                check=False, timeout=600)
+                check=False, timeout=600, env=environment)
             if completed.returncode:
                 raise AssertionError(completed.stdout[-2000:] + completed.stderr[-2000:])
             output_base = next(output.glob('iLEAPP_Output_*'))
