@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "and the media file.",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-11-28",
+        "last_update_date": "2026-12-14",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": "Rows are limited to ZKIND = 0 where the column exists (labelled '0-Photo-0' in "
@@ -20,7 +20,11 @@ __artifacts_v2__ = {
                  "skipped for each reason is written to the run log, not to the table. Search "
                  "patterns cover files in DCIM and PhotoCloudSharingData whose names end in .HEIC, "
                  ".HEIF, .JPG, .JPEG or .PNG in any ASCII letter case. Original contribution "
-                 "credited to @abrignoni. DB Created is ZDATECREATED and DB Modified is "
+                 "credited to @abrignoni. Bundle Creator reads ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID "
+                 "and Imported by Bundle ID reads ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER; "
+                 "whichever column a library lacks is reported empty (on jess_ios15, Bundle Creator is "
+                 "empty because ZCREATORBUNDLEID is absent, and 1 of 12 rows carries a value in Imported "
+                 "by Bundle ID). DB Created is ZDATECREATED and DB Modified is "
                  "ZMODIFICATIONDATE from the asset table, read as seconds from 2001-01-01 and "
                  "shown in UTC. What event sets each value is not established here; ZADDEDDATE is "
                  "not read. File DateTime is EXIF tag 306 from the main image IFD and File DateTimeOriginal "
@@ -371,11 +375,13 @@ def get_asset_table_name(db_path):
     return None
 
 
-def _build_query(asset_table, has_additional, has_exif_cache, has_creator, has_zkind):
+def _build_query(asset_table, has_additional, has_exif_cache, has_creator, has_imported, has_zkind):
     exif_cache = ('ZADDITIONALASSETATTRIBUTES.ZEXIFTIMESTAMPSTRING'
                   if has_exif_cache else "''")
     creator = ('ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID'
                if has_creator else "''")
+    imported = ('ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER'
+                if has_imported else "''")
     join = (f'LEFT JOIN ZADDITIONALASSETATTRIBUTES ON '
             f'{asset_table}.ZADDITIONALATTRIBUTES = ZADDITIONALASSETATTRIBUTES.Z_PK'
             if has_additional else '')
@@ -389,7 +395,8 @@ def _build_query(asset_table, has_additional, has_exif_cache, has_creator, has_z
         {asset_table}.ZLATITUDE,
         {asset_table}.ZLONGITUDE,
         {exif_cache},
-        {creator}
+        {creator},
+        {imported}
     FROM {asset_table}
     {join}
     {photo_filter}
@@ -409,6 +416,7 @@ def photosDbexif(context):
         'Directory',
         'Filename',
         'Bundle Creator',
+        'Imported by Bundle ID',
         'DB Modify Lag',
         'DB Modify Drift',
         'File DateTime (no zone recorded)',
@@ -445,11 +453,14 @@ def photosDbexif(context):
         has_creator = (has_additional
                        and does_column_exist_in_db(file_found, 'ZADDITIONALASSETATTRIBUTES',
                                                    'ZCREATORBUNDLEID'))
+        has_imported = (has_additional
+                        and does_column_exist_in_db(file_found, 'ZADDITIONALASSETATTRIBUTES',
+                                                    'ZIMPORTEDBYBUNDLEIDENTIFIER'))
         has_zkind = does_column_exist_in_db(file_found, asset_table, 'ZKIND')
 
         try:
             rows = get_sqlite_db_records(file_found, _build_query(
-                asset_table, has_additional, has_exif_cache, has_creator, has_zkind))
+                asset_table, has_additional, has_exif_cache, has_creator, has_imported, has_zkind))
         except sqlite3.Error as ex:
             logfunc(f'Error processing Photos.sqlite Analysis: {ex}')
             continue
@@ -459,7 +470,7 @@ def photosDbexif(context):
         skipped_no_exif = 0
         for row in rows:
             (zdatecreated, zmodificationdate, zdirectory, zfilename, zlatitude, zlongitude,
-             cache_datetime, zbundlecreator) = row
+             cache_datetime, zbundlecreator, zimportedbybundleid) = row
 
             if zfilename and not _is_exif_image_path(zfilename):
                 skipped_non_image += 1
@@ -501,6 +512,7 @@ def photosDbexif(context):
                 zdirectory,
                 zfilename,
                 zbundlecreator or '',
+                zimportedbybundleid or '',
                 db_modify_lag,
                 db_modify_drift,
                 file_datetime,
@@ -527,7 +539,7 @@ def photosDbexif(context):
 
         sources.append(context.get_relative_path(file_found))
 
-    order = (0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20)
+    order = (0, 1, 9, 10, 11, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21)
     data_headers = tuple(data_headers[i] for i in order)
     data_list = [tuple(row[i] for i in order) for row in data_list]
     return data_headers, data_list, '\n'.join(dict.fromkeys(sources))
