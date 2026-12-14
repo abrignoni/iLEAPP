@@ -11,6 +11,7 @@ import json
 import os
 import pathlib
 import re
+import site
 import sqlite3
 import subprocess
 import sys
@@ -50,7 +51,13 @@ class ChainTest(unittest.TestCase):
         profile.write_text(json.dumps(PROFILE), encoding='utf-8')
         output = root / 'out'
         output.mkdir()
-        environment = dict(os.environ, TZ='UTC')
+        # The home and settings folders are private so the run cannot touch the examiner's
+        # history; the user site folder is pinned first, since it is found from them.
+        home = root / 'home'
+        home.mkdir()
+        environment = dict(os.environ, TZ='UTC', HOME=str(home), USERPROFILE=str(home),
+                           APPDATA=str(home), XDG_CONFIG_HOME=str(home),
+                           PYTHONUSERBASE=site.getuserbase())
         completed = subprocess.run(
             [sys.executable, str(REPO_ROOT / 'ileapp.py'), '-t', 'fs', '-i', str(extraction),
              '-o', str(output), '-m', str(profile)],

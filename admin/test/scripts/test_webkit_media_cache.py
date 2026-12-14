@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import plistlib
+import site
 import sqlite3
 import struct
 import subprocess
@@ -459,11 +460,18 @@ class MediaCacheReportIntegrationTests(unittest.TestCase):
             profile = root / 'profile.ilprofile'
             profile.write_text(json.dumps({'leapp': 'ileapp', 'format_version': 1,
                                            'plugins': ['webkit_media_cache']}))
+            # The home and settings folders are private so the run cannot touch the examiner's
+            # history; the user site folder is pinned first, since it is found from them.
+            home = root / 'home'
+            home.mkdir()
+            environment = dict(os.environ, TZ='UTC', HOME=str(home), USERPROFILE=str(home),
+                               APPDATA=str(home), XDG_CONFIG_HOME=str(home),
+                               PYTHONUSERBASE=site.getuserbase())
             result = subprocess.run([sys.executable, str(REPO / 'ileapp.py'), '-t', 'zip',
                                      '-i', str(archive), '-o', str(root), '-m', str(profile),
                                      '--custom_output_folder', 'report'], cwd=REPO,
                                     capture_output=True, text=True, timeout=120, check=False,
-                                    env={**os.environ, 'TZ': 'UTC'})
+                                    env=environment)
             self.assertEqual(result.returncode, 0, result.stdout[-3500:] + result.stderr[-1500:])
             report = root / 'report'
             with sqlite3.connect(report / '_lava_artifacts.db') as db:
