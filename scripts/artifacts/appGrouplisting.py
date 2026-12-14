@@ -15,7 +15,8 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Installed Apps",
         "notes": "For rows whose Identifier Source is Container metadata plist, the Bundle ID column "
-                 "holds the MCMMetadataIdentifier value as stored, which can be empty. The Bundle ID "
+                 "holds the MCMMetadataIdentifier value as stored, which can be empty; a plist without "
+                 "that key also gives an empty Bundle ID (not seen on the sample images). The Bundle ID "
                  "header is historical: for AppGroup rows the column holds a group identifier. "
                  "Identifier Source says where each identifier came from: the container metadata "
                  "plist, or, for an AppGroup container with no readable metadata plist, the name of "
@@ -30,18 +31,20 @@ __artifacts_v2__ = {
                  "listed, and neither is a PluginKitPlugin container without its metadata plist "
                  "(source-read, not seen missing in either extraction). For AppGroup and "
                  "PluginKitPlugin rows this artifact does not report which app owns a container. "
-                 "Data/Application rows are app data containers and Bundle/Application rows app "
-                 "bundle containers: Bundle ID is the identifier of the app the container was "
-                 "made for, Type is Application for both and Path tells them apart "
-                 "(mobile/Containers/Data/Application or containers/Bundle/Application). A row maps a "
-                 "container folder to the identifier recorded for it; it does not say when the app was "
-                 "installed or used, and a container without the plist is not listed. On "
-                 "iphone11_ios17 all 263 Data/Application and 90 Bundle/Application metadata plists "
-                 "were read, each with an identifier. Application State (applicationStateDB.py) also "
-                 "gives the bundle and sandbox paths of the apps whose compatibilityInfo it reads: on "
-                 "iphone11_ios17 its paths named 134 of the 263 data containers and 89 of the 90 bundle "
-                 "containers, with the same identifier on each; the other 129 data containers and 1 "
-                 "bundle container, all with a com.apple. identifier, are named only here.",
+                 "Data/Application rows come from the folders under mobile/Containers/Data/Application and "
+                 "Bundle/Application rows from those under containers/Bundle/Application; Type is "
+                 "Application for both and Path tells them apart. Bundle ID is the identifier recorded "
+                 "in the container's plist; no source for its meaning was read. A row does not say when "
+                 "an app was installed or used. A container whose metadata plist is missing or cannot "
+                 "be read is not listed (source-read, not seen on the sample images for these two "
+                 "folders). On iphone11_ios17 all 263 Data/Application and 90 Bundle/Application "
+                 "metadata plists were read, each with an identifier. Application State "
+                 "(applicationStateDB.py) also gives the bundle and sandbox paths of the apps whose "
+                 "compatibilityInfo it reads: on iphone11_ios17 its paths named 134 of the 263 data "
+                 "containers and 89 of the 90 bundle containers, with the same identifier on each. The "
+                 "other 129 data containers and 1 bundle container, all with a com.apple. identifier, "
+                 "are not in its paths. On ctf2020_ios12, hickman_ios13 and hickman_ios14 some of the "
+                 "containers not in its paths have an identifier that does not start with com.apple.",
         "paths": (
             '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist', 
             '*/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist',
