@@ -79,6 +79,20 @@ class MapsSyncJourneyTest(unittest.TestCase):
         blob = _delimited(1, _delimited(3, latitude)) + _delimited(1, _delimited(3, longitude))
         self.assertEqual(module._journey_columns(blob), (2, 0.0, None, None, 3.0))  # pylint: disable=protected-access
 
+    def test_split_position_occurrences_combine_in_stored_order(self):
+        split_origin = _delimited(
+            1,
+            _delimited(3, b'\x09' + struct.pack('<d', 12.5))
+            + _delimited(3, b'\x11' + struct.pack('<d', -45.25)),
+        )
+        split_override_zero = _delimited(
+            1,
+            _delimited(3, b'\x09' + struct.pack('<d', 10.0) + b'\x11' + struct.pack('<d', 20.0))
+            + _delimited(3, b'\x09' + struct.pack('<d', 0.0)),
+        )
+        blob = split_origin + split_override_zero
+        self.assertEqual(module._journey_columns(blob), (2, 12.5, -45.25, 0.0, 20.0))  # pylint: disable=protected-access
+
     def test_one_waypoint_gives_only_the_count(self):
         self.assertEqual(module._journey_columns(waypoint(45.5, 9.1)), (1, None, None, None, None))  # pylint: disable=protected-access
 

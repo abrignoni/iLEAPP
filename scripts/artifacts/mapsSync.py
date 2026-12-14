@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "stored placeRequest payloads.",
         "author": '@AlexisBrignoni, @nwish, Codex, Claude, @G33KF',
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-14",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "Journey/Map Item addresses are decoded from protobuf BLOBs. Query courtesy of "
@@ -46,7 +46,10 @@ __artifacts_v2__ = {
                  "ZHISTORYITEM table has the same columns as the main store and held no rows. "
                  "Journey Waypoints counts field 1 entries in ZROUTEREQUESTSTORAGE. For two or more "
                  "waypoints, From and To use the first and last positions (field 3, doubles 1 and 2). "
-                 "A missing position stays blank. The last value of a repeated coordinate is shown. "
+                 "A missing position stays blank. The last value of a repeated coordinate is shown, also "
+                 "when a waypoint holds its position in more than one part. Two separate positions stored "
+                 "there could be combined into a place neither one names. No waypoint with more than "
+                 "one part was seen on the 22 stores tested. "
                  "Journey Destination Address uses the last waypoint. The log identifies unreadable "
                  "requests and endpoints by item number. On iphone11_ios17, 26 of 48 rows had a "
                  "request with two waypoints. A request does not show that the device travelled that route.",
@@ -391,8 +394,15 @@ def _journey_columns(blob, item_number=None):
     def position(raw, endpoint):
         try:
             waypoint, _ = blackboxprotobuf.decode_message(raw, _WAYPOINT_TYPEDEF)
-            place = waypoint.get('3', {})
-            return coordinate(place.get('1')), coordinate(place.get('2'))
+            places = waypoint.get('3', {})
+            if not isinstance(places, list):
+                places = [places]
+            merged = {}
+            for place in places:
+                if not isinstance(place, dict):
+                    raise TypeError('expected message dictionary for waypoint position')
+                merged.update(place)
+            return coordinate(merged.get('1')), coordinate(merged.get('2'))
         except _DECODE_ERRORS:
             logfunc(f'Maps Sync: could not read the {endpoint} waypoint for item {item_number}')
             return None, None
