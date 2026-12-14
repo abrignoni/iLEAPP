@@ -1,8 +1,8 @@
 __artifacts_v2__ = {
     "keyTransparencyVerifications": {
         "name": "Key Transparency Verifications",
-        "description": "Contact key lookups and IDS verifications transparencyd stored in TransparencyModel.sqlite, "
-                       "with the handle, the application and the request and response times",
+        "description": "Key transparency requests and IDS verifications transparencyd stored in "
+                       "TransparencyModel.sqlite, with the handle, the application and the stored times",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
         "last_update_date": "2026-12-14",
@@ -12,12 +12,13 @@ __artifacts_v2__ = {
                  "lookup, with Request, Response and IDS Response times). IDS Response stays blank when the "
                  "request table lacks that field, as seen on iOS 16. ZIDSKTVERIFICATION records IDS "
                  "verification. Request is ZCREATIONTIME and Response is blank. Times are Mac absolute time in UTC. "
-                 "Handle is ZURI as stored (ids://tel:... or ids://mailto:...). Application was IDS or FT on the "
-                 "extractions checked and is reported as stored, as are Verification Result, Type and Error "
+                 "Handle is ZURI as stored (on iphone11_ios17, im:// or ftm:// then tel: or mailto:). "
+                 "Application was IDS or FT on the extractions checked and is reported as stored, as are Verification Result, Type and Error "
                  "Code, their meanings not established. Failure is the domain and code of the NSError archived "
-                 "in ZFAILURE. A lookup records that the device asked for the handle's keys, not that a message "
-                 "or call followed. Loggable data, account keys and query blobs are not reported. Checked on a "
-                 "public iOS 17.3 full file system image (156 lookups, 11 verifications); also seen on a "
+                 "in ZFAILURE, blank when ZFAILURE is empty, is not an NSError archive or cannot be decoded. What "
+                 "causes a ZKTREQUEST row is not established; a row does not show that a message or call "
+                 "followed. Loggable data, account keys and query blobs are not reported. Checked on a "
+                 "public iOS 17.3 full file system image (156 requests, 11 verifications); also seen on a "
                  "private sample.",
         "paths": ('*/Library/Application Support/com.apple.transparencyd/TransparencyModel.sqlite*',),
         "sample_data": {
@@ -30,8 +31,8 @@ __artifacts_v2__ = {
     },
     "keyTransparencyPeers": {
         "name": "Key Transparency Peers",
-        "description": "Handles transparencyd keeps a contact key verification state for, with the stored "
-                       "opt-in flags",
+        "description": "Handles in the peer state table of transparencyd's TransparencyModel.sqlite, with the "
+                       "stored opt-in flags",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
         "last_update_date": "2026-12-14",
@@ -39,9 +40,9 @@ __artifacts_v2__ = {
         "category": "Messaging",
         "notes": "One row per row of ZPEERSTATE of com.apple.transparencyd/TransparencyModel.sqlite. Opted In, "
                  "Ever Opted In and Ever Completed Verification are ZOPTEDIN, ZEVEROPTEDIN and "
-                 "ZEVERCOMPLETEDVERIFICATION as stored (0 or 1 on the extractions checked). ZSEENDATE was empty "
-                 "on every row checked and is not reported. Checked on a public iOS 17.3 full file system image "
-                 "(14 rows); also seen on a private sample.",
+                 "ZEVERCOMPLETEDVERIFICATION as stored (0 or 1 on the extractions checked). ZSEENDATE is "
+                 "not reported (1 of 14 rows holds a value on iphone11_ios17). Checked on a "
+                 "public iOS 17.3 full file system image (14 rows); also seen on a private sample.",
         "paths": ('*/Library/Application Support/com.apple.transparencyd/TransparencyModel.sqlite*',),
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | TransparencyModel.sqlite | 14 rows",
