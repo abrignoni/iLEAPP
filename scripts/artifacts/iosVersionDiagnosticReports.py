@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "reports. Runs only when the version files gave no iOS version.",
         "author": "@AlexisBrignoni, @G33KF, Claude, Codex",
         "creation_date": "2026-11-24",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-14",
         "requirements": "none",
         "category": "Device Information",
         "notes": "A fallback for a run in which last_build and the selected version readers gave no iOS "
@@ -47,7 +47,7 @@ __artifacts_v2__ = {
                  "including two .ips.ca.synced files. On ctf2020_ios12 the 234 reports included 25 "
                  ".ips.ca.synced files and 40 analyticsd files. The sample counts below are from runs "
                  "on the diagnostic files alone.",
-        "paths": ('*/Library/Logs/CrashReporter/*.ips', '*/Library/Logs/CrashReporter/*.ips.ca.synced',
+        "paths": ('*/Library/Logs/CrashReporter/*.ips', '*/mobile/Library/Logs/CrashReporter/*.ips.ca.synced',
                   '*/var/db/analyticsd/*.ips'),
         "sample_data": {
             "falken_ios26": "iOS 26.2.1 | 2 rows",
@@ -99,6 +99,13 @@ def ios_version_diagnostic_reports(context):
         if '/db/analyticsd/' in relative:
             parent = relative.rsplit('/', 1)[0]
             if not parent.endswith('/var/db/analyticsd') or '/containers/' in relative:
+                continue
+        if relative.endswith('.ips.ca.synced'):
+            parent = relative.rsplit('/', 1)[0]
+            if '/containers/' in relative or not (
+                parent.endswith('/mobile/library/logs/crashreporter')
+                or parent.endswith('/mobile/library/logs/crashreporter/retired')
+            ):
                 continue
         meta, body = _split(path, log=False)
         found = _report_version(meta, body, path) if meta else None
