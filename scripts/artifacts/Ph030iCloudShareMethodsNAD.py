@@ -6,7 +6,7 @@ __artifacts_v2__ = {
 'creation_date': '2026-05-28',
 'version': '6.0',
 'date': '2026-05-27',
-'last_update_date': '2026-11-24',
+'last_update_date': '2026-12-14',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': 'Original parser and Photos.sqlite research: Scott Koenig, https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/. Raw enum projections preserve stored NULL and unknown values; per-value interpretations are not emitted.' ' iOS 27.2 is read with the same query as iOS 26. Its iOS 27 output was read from a private iOS 27.2.1 sample with the iOS version supplied by hand, because no version file was read from that extraction and this artifact needs one (field mapped from a private sample). On iOS 27 the participant share entity column (Z66_SHARE on iOS 26) is renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. It is reported raw, and its header keeps the iOS 26 name. The iOS 27.2 store has no ZSHAREPARTICIPANT.ZROLE or ZPERMISSION; those columns are reported empty. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established.' ' In the tested iOS 27.2.1 store the shared album was a ZSHARE row of the CollectionShare entity. This artifact showed it under the same headers as a Shared Photo Library, with its title in the zShare-Title-SPL-18 column. Ph036.1 reports these albums, Ph036.2 their posts and Ph036.3 their comments and reactions.',
@@ -56,7 +56,7 @@ def Ph030iCloudSharedMethodswithNADPhDaPsql(context):
         logfunc("No iOS version had been read when this artifact ran, Photos.sqlite was not queried")
         return (), [], source_path
     if (version.parse(iosversion) <= version.parse("13.7")) or (version.parse(iosversion) >= version.parse("28")):
-        logfunc("Unsupported version for PhotoData-Photos.sqlite iOS " + iosversion)
+        logfunc(f"Ph030 reads iOS 14 to 27. This extraction is iOS {iosversion}, so PhotoData-Photos.sqlite was not queried by this artifact.")
         return (), [], source_path
     if (version.parse(iosversion) >= version.parse("14")) & (version.parse(iosversion) < version.parse("16")):
         source_path = get_file_path(files_found,"Photos.sqlite")

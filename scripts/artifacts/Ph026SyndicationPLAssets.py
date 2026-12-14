@@ -6,7 +6,7 @@ __artifacts_v2__ = {
 'creation_date': '2026-05-28',
 'version': '6.0',
 'date': '2026-05-27',
-'last_update_date': '2026-11-20',
+'last_update_date': '2026-12-14',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': 'Original parser and Photos.sqlite research: Scott Koenig, https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/. Raw enum projections preserve stored NULL and unknown values; per-value interpretations are not emitted.' ' iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen. On iOS 27 the album list join table and its column (Z_32ALBUMLISTS and Z_32ALBUMS on iOS 26) take the GenericAlbum entity number from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers GenericAlbum higher than iOS 26.5.2 does.',
@@ -38,7 +38,7 @@ __artifacts_v2__ = {
 'creation_date': '2026-05-28',
 'version': '6.0',
 'date': '2026-05-27',
-'last_update_date': '2026-11-20',
+'last_update_date': '2026-12-14',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': 'Original parser and Photos.sqlite research: Scott Koenig, https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/. Raw enum projections preserve stored NULL and unknown values; per-value interpretations are not emitted.' ' iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the album list join table and its column (Z_32ALBUMLISTS and Z_32ALBUMS on iOS 26) take the GenericAlbum entity number from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers GenericAlbum higher than iOS 26.5.2 does.',
@@ -85,7 +85,7 @@ def Ph026_1SyndicationIDAssetsPhDaPsql(context):
         logfunc("No iOS version had been read when this artifact ran, Photos.sqlite was not queried")
         return (), [], source_path
     if (version.parse(iosversion) <= version.parse("14.8.1")) or (version.parse(iosversion) >= version.parse("28")):
-        logfunc("Unsupported version from PhotoData-Photos.sqlite for iOS " + iosversion)
+        logfunc(f"Ph026.1 reads iOS 15 to 27. This extraction is iOS {iosversion}, so PhotoData-Photos.sqlite was not queried by this artifact.")
         return (), [], source_path
     if (version.parse(iosversion) >= version.parse("15")) & (version.parse(iosversion) < version.parse("16")):
         source_path = get_file_path(files_found,"Photos.sqlite")
@@ -737,7 +737,7 @@ def Ph026_2SyndicationPLAssetsSyndPL(context):
         logfunc("No iOS version had been read when this artifact ran, Photos.sqlite was not queried")
         return (), [], source_path
     if (version.parse(iosversion) <= version.parse("14.8.1")) or (version.parse(iosversion) >= version.parse("28")):
-        logfunc("Unsupported version from Syndication.photoslibrary for iOS " + iosversion)
+        logfunc(f"Ph026.2 reads iOS 15 to 27. This extraction is iOS {iosversion}, so Syndication.photoslibrary was not queried by this artifact.")
         return (), [], source_path
     if (version.parse(iosversion) >= version.parse("15")) & (version.parse(iosversion) < version.parse("16")):
         source_path = get_file_path(files_found,"Photos.sqlite")

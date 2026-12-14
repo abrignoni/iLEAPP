@@ -10,7 +10,7 @@ __artifacts_v2__ = {
 "https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/",
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-11-20',
+'last_update_date': '2026-12-14',
 'version': '5.0',
 'date': '2026-05-27',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -61,7 +61,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         logfunc("No iOS version had been read when this artifact ran, Photos.sqlite was not queried")
         return (), [], source_path
     if (version.parse(iosversion) < version.parse("16")) or (version.parse(iosversion) >= version.parse("28")):
-        logfunc("Unsupported version PhotoData-Photos.sqlite from iOS " + iosversion)
+        logfunc(f"Ph032 reads iOS 16 to 27. This extraction is iOS {iosversion}, so PhotoData-Photos.sqlite was not queried by this artifact.")
         return (), [], source_path
     if (version.parse(iosversion) >= version.parse("16")) & (version.parse(iosversion) < version.parse("17.6")):
         source_path = get_file_path(files_found,"Photos.sqlite")

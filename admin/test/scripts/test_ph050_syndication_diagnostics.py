@@ -30,7 +30,8 @@ class TestSyndicationDiagnostics(unittest.TestCase):
                     reader.assert_not_called()
                     compiler.assert_not_called()
                     logger.assert_called_once_with(
-                        'Unsupported version for Syndication.photoslibrary from iOS ' + version)
+                        f'Ph050.2 reads iOS 14 to 27. This extraction is iOS {version}, '
+                        'so Syndication.photoslibrary was not queried by this artifact.')
 
     def test_supported_missing_main_preserves_return_and_diagnostic(self):
         with tempfile.TemporaryDirectory() as directory:

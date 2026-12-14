@@ -4,7 +4,7 @@ __artifacts_v2__ = {
 'description': 'Album records with stored ZKIND 1505 in PhotoData/Photos.sqlite, including linked invitation records. Queries cover iOS 11 through 27; an album with several invitations can appear on several rows. No asset records are parsed. Enum fields report raw stored values. The iOS 26 join-table path has returned no rows in the two registered images with no kind 1505 album.',
 'author': '@AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-11-20',
+'last_update_date': '2026-12-14',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -56,7 +56,7 @@ def Ph023SharedAlbumRecordsInviteswithNADPhDaPsql(context):
         logfunc("No iOS version had been read when this artifact ran, Photos.sqlite was not queried")
         return (), [], source_path
     if (version.parse(iosversion) <= version.parse("10.3.4")) or (version.parse(iosversion) >= version.parse("28")):
-        logfunc("Unsupported version for PhotoData-Photos.sqlite iOS " + iosversion)
+        logfunc(f"Ph023 reads iOS 11 to 27. This extraction is iOS {iosversion}, so PhotoData-Photos.sqlite was not queried by this artifact.")
         return (), [], source_path
     if (version.parse(iosversion) >= version.parse("11")) & (version.parse(iosversion) < version.parse("12")):
         source_path = get_file_path(files_found,"Photos.sqlite")
