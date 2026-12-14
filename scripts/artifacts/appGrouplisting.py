@@ -1,20 +1,22 @@
 __artifacts_v2__ = {
     "appGrouplisting": {
-        "name": "Bundle ID by AppGroup & PluginKit IDs",
+        "name": "Bundle ID by Container",
         "description": "Identifier (MCMMetadataIdentifier) recorded in each container's metadata "
-                       "plist under Shared/AppGroup and Data/PluginKitPlugin, with the container "
+                       "plist under Shared/AppGroup, Data/PluginKitPlugin, Data/Application and "
+                       "Bundle/Application, with the container "
                        "directory name and the folder that holds it. Each file is named "
                        ".com.apple.mobile_container_manager.metadata.plist. When an AppGroup "
                        "container has no readable metadata plist but holds "
                        "Library/Preferences/group.<id>.plist, the identifier is that file name "
                        "without the .plist extension.",
-        "author": "@AlexisBrignoni, Claude",
+        "author": "@AlexisBrignoni, Claude, @G33KF",
         "creation_date": "2020-09-22",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-13",
         "requirements": "none",
         "category": "Installed Apps",
         "notes": "For rows whose Identifier Source is Container metadata plist, the Bundle ID column "
-                 "holds the MCMMetadataIdentifier value as stored, which can be empty. The Bundle ID "
+                 "holds the MCMMetadataIdentifier value as stored, which can be empty; a plist without "
+                 "that key also gives an empty Bundle ID (not seen on the sample images). The Bundle ID "
                  "header is historical: for AppGroup rows the column holds a group identifier. "
                  "Identifier Source says where each identifier came from: the container metadata "
                  "plist, or, for an AppGroup container with no readable metadata plist, the name of "
@@ -27,31 +29,47 @@ __artifacts_v2__ = {
                  "plist: on a copy of one of those extractions with all 166 AppGroup metadata plists "
                  "removed, 49 of the 166 were listed. An AppGroup container with neither file is not "
                  "listed, and neither is a PluginKitPlugin container without its metadata plist "
-                 "(source-read, not seen missing in either extraction). This artifact does not "
-                 "report which app owns a container.",
+                 "(source-read, not seen missing in either extraction). For AppGroup and "
+                 "PluginKitPlugin rows this artifact does not report which app owns a container. "
+                 "Data/Application rows come from the folders under mobile/Containers/Data/Application and "
+                 "Bundle/Application rows from those under containers/Bundle/Application; Type is "
+                 "Application for both and Path tells them apart. Bundle ID is the identifier recorded "
+                 "in the container's plist; no source for its meaning was read. A row does not say when "
+                 "an app was installed or used. A container whose metadata plist is missing or cannot "
+                 "be read is not listed (source-read, not seen on the sample images for these two "
+                 "folders). On iphone11_ios17 all 263 Data/Application and 90 Bundle/Application "
+                 "metadata plists were read, each with an identifier. Application State "
+                 "(applicationStateDB.py) also gives the bundle and sandbox paths of the apps whose "
+                 "compatibilityInfo it reads: on iphone11_ios17 its paths named 134 of the 263 data "
+                 "containers and 89 of the 90 bundle containers, with the same identifier on each. The "
+                 "other 129 data containers and 1 bundle container, all with a com.apple. identifier, "
+                 "are not in its paths. On ctf2020_ios12, hickman_ios13 and hickman_ios14 some of the "
+                 "containers not in its paths have an identifier that does not start with com.apple.",
         "paths": (
             '*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist', 
             '*/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist',
-            '*/Containers/Shared/AppGroup/*/Library/Preferences/group.*.plist'),
+            '*/Containers/Shared/AppGroup/*/Library/Preferences/group.*.plist',
+            '*/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
+            '*/[Cc]ontainers/Bundle/Application/*/.com.apple.mobile_container_manager.metadata.plist'),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "package",
         "sample_data": {
-            "ctf2020_ios12": "iOS 12.4 | 439 rows",
-            "dexter_ios18": "iOS 18.3.2 | 1111 rows",
-            "felix_ios17": "iOS 17.6.1 | 829 rows",
-            "fsfull002_ios17": "iOS 17.1 | 780 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 1085 rows",
-            "iphone11_ios17": "iOS 17.3 | 950 rows",
-            "iphone12_ios18": "iOS 18.7 | 1066 rows",
-            "iphone14plus_ios18": "iOS 18.0 | 901 rows",
-            "otto_ios17": "iOS 17.5.1 | 892 rows",
-            "abe_ios16": "iOS 16.5 | 827 rows",
-            "hc_ios26": "iOS 26.5.2 | 1225 rows",
-            "felix23_ios16": "iOS 16.5 | 674 rows",
-            "hickman_ios13": "iOS 13.3.1 | 458 rows",
-            "hickman_ios14": "iOS 14.3 | 521 rows",
-            "jess_ios15": "iOS 15.0.2 | 490 rows",
-            "magnet_ios16": "iOS 16.1.1 | 685 rows",
+            "ctf2020_ios12": "iOS 12.4 | 653 rows",
+            "dexter_ios18": "iOS 18.3.2 | 1467 rows",
+            "felix_ios17": "iOS 17.6.1 | 1120 rows",
+            "fsfull002_ios17": "iOS 17.1 | 1047 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 1398 rows",
+            "iphone11_ios17": "iOS 17.3 | 1303 rows",
+            "iphone12_ios18": "iOS 18.7 | 1409 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 1178 rows",
+            "otto_ios17": "iOS 17.5.1 | 1207 rows",
+            "abe_ios16": "iOS 16.5 | 1123 rows",
+            "hc_ios26": "iOS 26.5.2 | 1575 rows",
+            "felix23_ios16": "iOS 16.5 | 931 rows",
+            "hickman_ios13": "iOS 13.3.1 | 643 rows",
+            "hickman_ios14": "iOS 14.3 | 726 rows",
+            "jess_ios15": "iOS 15.0.2 | 663 rows",
+            "magnet_ios16": "iOS 16.1.1 | 934 rows",
         }
     }
 }
@@ -95,7 +113,7 @@ def appGrouplisting(context):
         if not plist or not isinstance(plist, dict):
             continue
         source_paths.add(file_found)
-        bundleid = plist['MCMMetadataIdentifier']
+        bundleid = plist.get('MCMMetadataIdentifier', '')
 
         p = pathlib.Path(file_found)
         listed.add(p.parent)
