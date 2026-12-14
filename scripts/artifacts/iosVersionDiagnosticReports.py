@@ -5,13 +5,14 @@ __artifacts_v2__ = {
                        "reports. Runs only when the version files gave no iOS version.",
         "author": "@AlexisBrignoni, @G33KF, Claude, Codex",
         "creation_date": "2026-11-24",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-14",
         "requirements": "none",
         "category": "Device Information",
         "notes": "A fallback for a run in which last_build and the selected version readers gave no iOS "
                  "version. It runs after them, and only when none of them gave a version; otherwise it "
                  "is not run and the log says so. It reads .ips and .ips.ca.synced files under "
                  "Library/Logs/CrashReporter, including Retired, and .ips files in var/db/analyticsd. "
+                 "Reports under a Containers folder are left out. "
                  "Report Count includes files without a readable timestamp. The oldest and "
                  "newest times are the earliest and latest report timestamps in UTC for each version and "
                  "build. They are blank "
@@ -96,9 +97,11 @@ def ios_version_diagnostic_reports(context):
     unread = 0
     for path, _ in _ips_files(context, include_synced=True):
         relative = '/' + context.get_relative_path(path).replace('\\', '/').lstrip('/').casefold()
+        if '/containers/' in relative:
+            continue
         if '/db/analyticsd/' in relative:
             parent = relative.rsplit('/', 1)[0]
-            if not parent.endswith('/var/db/analyticsd') or '/containers/' in relative:
+            if not parent.endswith('/var/db/analyticsd'):
                 continue
         meta, body = _split(path, log=False)
         found = _report_version(meta, body, path) if meta else None

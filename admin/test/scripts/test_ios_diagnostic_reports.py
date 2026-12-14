@@ -98,6 +98,20 @@ class IosOsVersionsTest(unittest.TestCase):
         self.assertEqual(sorted(row[1] for row in rows),
                          ['Analytics', 'JetsamEvent', 'rtcreportingd_messageLog', 'stacks'])
 
+    def test_reports_under_an_app_cannot_supply_the_version(self):
+        newer = {'os_version': 'iPhone OS 29.0', 'timestamp': '2027-01-02 03:04:05.00 +0000'}
+        app = os.path.join(self.root, 'private/var/mobile/Containers/Data/Application/X/Library/Logs/CrashReporter')
+        for name in ('decoy.ips', 'decoy.ips.ca.synced'):
+            self.files.append(self.write(app, name, newer))
+            self.files.append(self.write(os.path.join(app, 'Retired'), name, newer))
+        retired = os.path.join(os.path.dirname(self.files[0]), 'Retired')
+        self.files.append(self.write(retired, 'Analytics-2024-02-15-000000.ips.ca.synced', {
+            'os_version': 'iPhone OS 17.1 (21B80)', 'timestamp': '2024-02-15 00:00:00.00 +0000'}))
+        rows, _ = self.parse()
+        self.assertEqual(self.installed, ['17.1'])
+        self.assertEqual([(row['iOS Version'], row['Report Count']) for row in rows], [('17.1', 3), ('16.5', 1)])
+        self.assertEqual(rows[0]['Newest Report Time'], datetime(2024, 3, 1, tzinfo=timezone.utc))
+
 
 if __name__ == '__main__':
     unittest.main()
