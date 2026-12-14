@@ -296,23 +296,20 @@ distribution will not start on older ones; build on Ubuntu 22.04 to match the re
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/).
-
-The Windows builds are not signed yet. iLEAPP is applying to SignPath Foundation's free code
-signing program for open source projects, and this policy applies to every Windows release
-signed under it.
+Windows releases after v2026.5.0 are signed with
+[Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/), Microsoft's
+signing service. The publisher Windows shows is Alexis Brignoni, the maintainer of the LEAPPs.
 
 The Windows executables attached to
 [GitHub Releases](https://github.com/abrignoni/iLEAPP/releases) are built from this
-repository by GitHub Actions, on GitHub-hosted runners
-([`release.yml`](.github/workflows/release.yml)). Under this policy, SignPath signs only
-what that workflow built. The macOS disk images are signed separately, with an Apple
-Developer ID, and notarised by Apple.
+repository by GitHub Actions, on GitHub-hosted runners, and signed in the same run
+([`release.yml`](.github/workflows/release.yml)). In this repository
+only the `signing` environment can use the certificate, from `main` or a version tag. The
+macOS disk images are signed separately, with an Apple Developer ID, and notarised by Apple.
 
-SignPath signs `ileapp.exe`, the single-file program in the portable zip. Third-party files
-packed inside it, such as Mandiant's Unified Log parser (`unifiedlog_iterator.exe`), are
-not signed on their own.
+What is signed is `ileapp.exe`, the single-file program in the portable zip. Third-party
+files packed inside it, such as Mandiant's Unified Log parser (`unifiedlog_iterator.exe`),
+are not signed on their own.
 
 ### Team roles
 
@@ -323,7 +320,7 @@ not signed on their own.
   [@Johann-PLW](https://github.com/Johann-PLW)
 
 Changes proposed by people who are not committers are reviewed by a committer before they
-are merged. Every release signing request is approved by an approver.
+are merged. A release is built as a draft, and an approver publishes it.
 
 ### Privacy policy
 
