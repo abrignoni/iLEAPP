@@ -32,8 +32,11 @@ class DeviceLifecycleTests(unittest.TestCase):
             handle.write(content if isinstance(content, bytes) else plistlib.dumps(content))
         return path
 
+    def _rel(self, path):
+        return os.path.relpath(path, self.root).replace(os.sep, '/')
+
     def _run(self, function, paths):
-        context = SimpleNamespace(get_files_found=lambda: paths)
+        context = SimpleNamespace(get_files_found=lambda: paths, get_relative_path=self._rel)
         return function.__wrapped__(context)
 
     def test_the_path_pattern(self):
@@ -67,9 +70,28 @@ class DeviceLifecycleTests(unittest.TestCase):
         bad = self._write('d', path, b'not a plist')
         with patch('scripts.ilapfuncs.logfunc') as log:
             _, rows, source = self._run(module.softwareUpdateResult, [valid, unrelated, empty, bad])
-        self.assertTrue(any(bad in str(call) for call in log.call_args_list))
+        self.assertTrue(any(bad in arg for call in log.call_args_list for arg in call.args if isinstance(arg, str)))
         self.assertEqual(len(rows), 1)
         self.assertEqual(source, valid)
+
+    def test_unexpected_date_type_is_logged_and_valid_date_is_kept(self):
+        plist = self._write('e', 'private/var/MobileSoftwareUpdate/last_update_result.plist', {
+            'PreviousRestoreDate': datetime(2024, 1, 2, 3, 4, 5),
+            'PreviousUpdateDate': '2024-05-06',
+            'BootUUID': 'B-9',
+        })
+        with patch.object(module, 'logfunc') as log:
+            _, rows, source = self._run(module.softwareUpdateResult, [plist])
+        self.assertEqual(rows, [
+            (datetime(2024, 1, 2, 3, 4, 5, tzinfo=timezone.utc), 'Previous restore', 'B-9', '', ''),
+        ])
+        self.assertEqual(source, plist)
+        self.assertTrue(any(
+            self._rel(plist) in arg and 'PreviousUpdateDate' in arg
+            for call in log.call_args_list
+            for arg in call.args
+            if isinstance(arg, str)
+        ))
 
 
 if __name__ == '__main__':
