@@ -195,11 +195,12 @@ class EndToEndTests(unittest.TestCase):
                              'tar': root / 'tree.tar', 'itunes': itunes}
         cls.input_hashes = {input_type: input_hashes(source)
                             for input_type, source in cls.input_sources.items()}
-        # HOME is private so the run cannot touch the examiner's history; the user site folder
-        # is pinned first, since it is found from HOME.
+        # The home and settings folders are private so the run cannot touch the examiner's
+        # history; the user site folder is pinned first, since it is found from them.
         home = root / 'home'
         home.mkdir()
-        environment = dict(os.environ, HOME=str(home),
+        environment = dict(os.environ, HOME=str(home), USERPROFILE=str(home),
+                           APPDATA=str(home), XDG_CONFIG_HOME=str(home),
                            PYTHONUSERBASE=site.getuserbase())
         for input_type, source in cls.input_sources.items():
             output = root / f'out-{input_type}'
