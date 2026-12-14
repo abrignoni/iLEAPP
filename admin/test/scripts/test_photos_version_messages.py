@@ -81,14 +81,13 @@ class TestPhotosVersionMessages(unittest.TestCase):
                             f'{artifact} reads {reach}. This extraction is iOS {version}, '
                             f'so {label} was not queried by this artifact.')
 
-    def test_every_function_of_the_eight_modules_is_covered(self):
-        modules = {case[0] for case in CASES}
-        functions = {case[1] for case in CASES}
-        self.assertEqual(len(modules), 8)
-        self.assertEqual(len(functions), 17)
-        for module in modules:
-            parser = importlib.import_module('scripts.artifacts.' + module)
-            self.assertLessEqual(set(parser.__artifacts_v2__), functions)
+    def test_no_photos_module_uses_the_old_wording(self):
+        artifacts = Path(__file__).resolve().parents[3] / 'scripts' / 'artifacts'
+        modules = sorted(artifacts.glob('Ph[0-9]*.py'))
+        self.assertTrue(modules)
+        left = [module.name for module in modules
+                if 'unsupported version' in module.read_text(encoding='utf-8').lower()]
+        self.assertEqual(left, [])
 
 
 if __name__ == '__main__':

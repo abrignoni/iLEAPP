@@ -14,7 +14,7 @@ __artifacts_v2__ = {
 'creation_date': '2026-05-28',
 'version': '6.0',
 'date': '2026-05-27',
-'last_update_date': '2026-11-20',
+'last_update_date': '2026-12-14',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen. On iOS 27 the join table and column names of the AlbumList, Asset, GenericAlbum and Album entities (Z_<n>ASSETS, Z_<n>ALBUMS, Z_<n>ALBUMLISTS) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers GenericAlbum and Album higher than iOS 26.5.2 does. This happens after the query has the iOS 26 table names swapped in. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number.',
@@ -64,7 +64,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         logfunc("No iOS version had been read when this artifact ran, Photos.sqlite was not queried")
         return (), [], source_path
     if (version.parse(iosversion) <= version.parse("10.3.4")) or (version.parse(iosversion) >= version.parse("28")):
-        logfunc("Unsupported version for PhotoData-Photos.sqlite iOS " + iosversion)
+        logfunc(f"Ph024 reads iOS 11 to 27. This extraction is iOS {iosversion}, so PhotoData-Photos.sqlite was not queried by this artifact.")
         return (), [], source_path
     if (version.parse(iosversion) >= version.parse("11")) & (version.parse(iosversion) < version.parse("12")):
         source_path = get_file_path(files_found,"Photos.sqlite")

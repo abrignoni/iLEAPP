@@ -4,7 +4,7 @@ __artifacts_v2__ = {
 'description': 'Share and participant records from PhotoData/Photos.sqlite with stored ZSHARE.ZSCOPETYPE 2. A share with multiple participants appears on multiple rows; no asset data is parsed. Queries run on iOS 14 through 27. Other versions return no rows. Enum fields report raw stored values. Registered real samples have returned no qualifying rows.',
 'author': '@AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-11-20',
+'last_update_date': '2026-12-14',
 'version': '6.0',
 'date': '2026-05-27',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -56,7 +56,7 @@ def Ph034iCloudSharedLinkRecordswithNADPhDaPsql(context):
         logfunc("No iOS version had been read when this artifact ran, Photos.sqlite was not queried")
         return (), [], source_path
     if (version.parse(iosversion) < version.parse("14")) or (version.parse(iosversion) >= version.parse("28")):
-        logfunc("Unsupported version for PhotoData-Photos.sqlite from iOS " + iosversion)
+        logfunc(f"Ph034 reads iOS 14 to 27. This extraction is iOS {iosversion}, so PhotoData-Photos.sqlite was not queried by this artifact.")
         return (), [], source_path
     if (version.parse(iosversion) >= version.parse("14")) & (version.parse(iosversion) < version.parse("16")):
         source_path = get_file_path(files_found,"Photos.sqlite")
