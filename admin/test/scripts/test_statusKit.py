@@ -3,8 +3,8 @@
 The databases are synthetic, written here, so no value comes from an extraction; the handles use
 reserved example numbers. The cases are an invitation received, an invited user without a time, a
 status whose type comes from the channel of the other store, a statuskit-*.db file that is not a
-database and a store without the tables (both listed as sources, no rows), blank zero or negative
-times, and the path patterns (fnmatch, with a decoy).
+database and a store without the tables (both listed as sources, no rows), damaged payloads (shown as
+hex, the other rows kept), blank zero or negative times, and the path patterns (fnmatch, with a decoy).
 """
 import fnmatch
 import os
@@ -15,6 +15,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from scripts.artifacts import statusKit as module
 
@@ -93,6 +94,24 @@ class StatusKitTests(unittest.TestCase):
         path = self._db('statuskit-other.db', [('CREATE TABLE ZOTHER (Z_PK INTEGER PRIMARY KEY)', ())])
         _, rows, source = self._run([path])
         self.assertEqual((rows, source), ([], path))
+
+    def test_damaged_payloads_show_as_hex_and_keep_the_other_rows(self):
+        good = plistlib.dumps({'k': 1}, fmt=plistlib.PlistFormat.FMT_BINARY)
+        cut_short = b'<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>'
+        encoding = b'<?xml version="1.0" encoding="x-unknown-encoding"?><plist version="1.0"><dict></dict></plist>'
+        # a binary plist whose second key is the integer 7, which JSON cannot sort beside 'a'
+        mixed = plistlib.dumps({'a': 1, 'b': 2}, fmt=plistlib.PlistFormat.FMT_BINARY).replace(b'\x51b', b'\x10\x07')
+        path = self._db('statuskit-local-v1.db', [
+            ('CREATE TABLE ZSTATUS (ZDATECREATED REAL, ZDATEEXPIRED REAL, ZDATEPUBLISHED REAL, ZDATERECEIVED REAL, '
+             'ZCHANNELIDENTIFIER TEXT, ZUNIQUEIDENTIFIER TEXT, ZRAWDATA BLOB)', ()),
+            *[('INSERT INTO ZSTATUS VALUES (?, ?, ?, ?, ?, ?, ?)', (700000100, None, None, None, 'CH1', 'S', blob))
+              for blob in (cut_short, encoding, mixed, good)],
+        ])
+        with patch.object(module, 'logfunc') as log:
+            _, rows, _ = self._run([path])
+        self.assertEqual([row[-1] for row in rows], [cut_short.hex(), encoding.hex(), mixed.hex(), '{"k": 1}'])
+        self.assertEqual([call.args[0].split()[-1] for call in log.call_args_list],
+                         ['ExpatError', 'LookupError', 'TypeError'])
 
     def test_zero_and_negative_times_are_blank(self):
         self.assertEqual([module._mac(v) for v in (0, -1, None, 'x')], ['', '', '', ''])  # pylint: disable=protected-access
