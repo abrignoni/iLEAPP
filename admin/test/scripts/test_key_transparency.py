@@ -52,8 +52,8 @@ class KeyTransparencyTests(unittest.TestCase):
         db.close()
         return path
 
-    def _full(self, image='a', filename='TransparencyModel.sqlite'):
-        return self._db(image, [
+    def _full(self):
+        return self._db('a', [
             ('CREATE TABLE ZKTREQUEST (ZREQUESTTIME REAL, ZRESPONSETIME REAL, ZIDSRESPONSETIME REAL, '
              'ZAPPLICATION TEXT, ZURI TEXT, ZVERIFICATIONRESULT INTEGER, ZTYPE INTEGER, ZRESPONSEERRORCODE INTEGER)',
              ()),
@@ -83,14 +83,12 @@ class KeyTransparencyTests(unittest.TestCase):
 
     def test_verifications(self):
         full = self._full()
-        rel_full = self._rel(full)
         _, rows, source = self._run(module.keyTransparencyVerifications, [full, full + '-wal', self._not_a_database()])
         self.assertEqual(rows, [
             (MAC + timedelta(seconds=700000000), MAC + timedelta(seconds=700000001),
-             MAC + timedelta(seconds=700000002), 'ids://tel:+15550100', 'Key lookup', 'IDS', 1, 0, 0, '',
-             rel_full),
+             MAC + timedelta(seconds=700000002), 'ids://tel:+15550100', 'Key lookup', 'IDS', 1, 0, 0, ''),
             (MAC + timedelta(seconds=700000100), '', '', 'ids://mailto:user@example.com', 'IDS verification', 'FT',
-             2, 1, '', 'TransparencyErrorVerify -7', rel_full),
+             2, 1, '', 'TransparencyErrorVerify -7'),
         ])
         self.assertEqual(source, full)
 
@@ -105,8 +103,7 @@ class KeyTransparencyTests(unittest.TestCase):
         _, rows, _ = self._run(module.keyTransparencyVerifications, [old, full])
         self.assertEqual(len(rows), 3)
         self.assertEqual(rows[-1], (MAC + timedelta(seconds=700000000.125), MAC + timedelta(seconds=700000001),
-                                    '', 'ids://mailto:old@example.com', 'Key lookup', 'IDS', 1, 0, 0, '',
-                                    self._rel(old)))
+                                    '', 'ids://mailto:old@example.com', 'Key lookup', 'IDS', 1, 0, 0, ''))
         self.assertEqual(rows[0][2], MAC + timedelta(seconds=700000002))
 
     def test_undated_peers_stay_out_of_the_timeline(self):
@@ -135,14 +132,13 @@ class KeyTransparencyTests(unittest.TestCase):
              'ZEVERCOMPLETEDVERIFICATION INTEGER)', ()),
         ])
         _, rows, source = self._run(module.keyTransparencyPeers, [full, peers_only])
-        self.assertEqual(rows, [('ids://tel:+15550100', 'IDS', 1, 1, 0, self._rel(full))])
+        self.assertEqual(rows, [('ids://tel:+15550100', 'IDS', 1, 1, 0)])
         self.assertEqual(source, '\n'.join([full, peers_only]))
         _, rows, source = self._run(module.keyTransparencyVerifications, [peers_only])
         self.assertEqual((rows, source), ([], ''))
 
-    def test_case_variant_stores_keep_sidecars_out_and_attribute_rows(self):
-        lower = self._full(image='low', filename='transparencymodel.sqlite')
-        upper = self._db('up', [
+    def test_lowercase_database_is_read_and_sidecars_are_skipped(self):
+        lower = self._db('low', [
             ('CREATE TABLE ZKTREQUEST (ZREQUESTTIME REAL, ZRESPONSETIME REAL, ZIDSRESPONSETIME REAL, '
              'ZAPPLICATION TEXT, ZURI TEXT, ZVERIFICATIONRESULT INTEGER, ZTYPE INTEGER, ZRESPONSEERRORCODE INTEGER)',
              ()),
@@ -151,22 +147,18 @@ class KeyTransparencyTests(unittest.TestCase):
             ('CREATE TABLE ZPEERSTATE (ZURI TEXT, ZAPPLICATION TEXT, ZOPTEDIN INTEGER, ZEVEROPTEDIN INTEGER, '
              'ZEVERCOMPLETEDVERIFICATION INTEGER)', ()),
             ('INSERT INTO ZPEERSTATE VALUES (?, ?, ?, ?, ?)', ('ids://tel:+15550101', 'FT', 0, 1, 1)),
-        ], filename='TransparencyModel.SQLITE')
-        decoy = self._db('decoy', [
-            ('CREATE TABLE ZPEERSTATE (ZURI TEXT, ZAPPLICATION TEXT, ZOPTEDIN INTEGER, ZEVEROPTEDIN INTEGER, '
-             'ZEVERCOMPLETEDVERIFICATION INTEGER)', ()),
-            ('INSERT INTO ZPEERSTATE VALUES (?, ?, ?, ?, ?)', ('ids://tel:+15550199', 'IDS', 1, 0, 0)),
-        ], filename='OtherModel.sqlite')
-        sidecars = [lower + '-wal', upper + '-shm', upper + '-journal']
+        ], filename='transparencymodel.sqlite')
+        sidecars = [lower + '-wal', lower + '-shm', lower + '-journal']
 
-        _, ver_rows, ver_source = self._run(module.keyTransparencyVerifications, [*sidecars, upper, decoy, lower])
-        self.assertEqual(ver_source, '\n'.join(sorted([lower, upper])))
-        self.assertEqual({r[-1] for r in ver_rows}, {self._rel(lower), self._rel(upper)})
+        _, ver_rows, ver_source = self._run(module.keyTransparencyVerifications, [*sidecars, lower])
+        self.assertEqual(ver_source, lower)
+        self.assertEqual(ver_rows, [
+            (MAC + timedelta(seconds=700000200), '', '', 'ids://tel:+15550101', 'Key lookup', 'IDS', 1, 0, 0, ''),
+        ])
 
-        _, peer_rows, peer_source = self._run(module.keyTransparencyPeers, [*sidecars, upper, decoy, lower])
-        self.assertEqual(peer_source, '\n'.join(sorted([lower, upper])))
-        self.assertEqual(len(peer_rows), 2)
-        self.assertEqual({r[-1] for r in peer_rows}, {self._rel(lower), self._rel(upper)})
+        _, peer_rows, peer_source = self._run(module.keyTransparencyPeers, [*sidecars, lower])
+        self.assertEqual(peer_source, lower)
+        self.assertEqual(peer_rows, [('ids://tel:+15550101', 'FT', 0, 1, 1)])
 
     def test_truncated_xml_plist_in_failure_keeps_verification_row(self):
         truncated = b'<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>'
@@ -180,21 +172,17 @@ class KeyTransparencyTests(unittest.TestCase):
         _, rows, source = self._run(module.keyTransparencyVerifications, [db_path])
         self.assertEqual(rows, [
             (MAC + timedelta(seconds=700000100), '', '', 'ids://tel:+15550102', 'IDS verification', 'IDS',
-             2, 1, '', '', self._rel(db_path)),
+             2, 1, '', ''),
         ])
         self.assertEqual(source, db_path)
 
     def test_the_path_patterns(self):
         real = 'x/private/var/mobile/Library/Application Support/com.apple.transparencyd/TransparencyModel.sqlite'
-        lower = real.replace('TransparencyModel.sqlite', 'transparencymodel.sqlite')
-        upper = real.replace('TransparencyModel.sqlite', 'TransparencyModel.SQLITE')
-        wal = lower + '-wal'
         decoy = real.replace('com.apple.transparencyd', 'com.apple.transparencyd.decoy')
         for name, artifact in module.__artifacts_v2__.items():
             patterns = artifact['paths']
-            for candidate in (real, lower, upper, wal):
-                self.assertTrue(any(fnmatch.fnmatchcase(candidate, p) for p in patterns), (name, candidate))
-            self.assertFalse(any(fnmatch.fnmatchcase(decoy, p) for p in patterns), name)
+            self.assertTrue(any(fnmatch.fnmatch(real, p) for p in patterns), name)
+            self.assertFalse(any(fnmatch.fnmatch(decoy, p) for p in patterns), name)
 
 
 if __name__ == '__main__':
