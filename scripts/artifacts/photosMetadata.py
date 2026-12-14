@@ -2,13 +2,14 @@ __artifacts_v2__ = {
     "photosMetadata": {
         "name": "Photos.sqlite Metadata",
         "description": 'Asset metadata from Photos.sqlite: timestamps, location/reverse-geocode, faces, '
-                       'moments and fingerprints. Supported schemas: iOS 12-14 queries; on iOS 14 and later '
-                       'the iOS 14 query is run with columns the database lacks read as empty, and columns '
-                       'added after iOS 14 are not read (see the Ph* artifact series for current schemas). A '
-                       'row is one asset, detected face and album combination, not one asset.',
+                       'moments and fingerprints. Supported schemas: iOS 12-14 queries plus '
+                       'ZIMPORTEDBYBUNDLEIDENTIFIER from iOS 15 onward; on iOS 14 and later the iOS 14 '
+                       'query is run with columns the database lacks read as empty, and other columns '
+                       'added after iOS 14 are not read (see the Ph* artifact series for current schemas). '
+                       'A row is one asset, detected face and album combination, not one asset.',
         "author": "@abrignoni",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-10",
+        "last_update_date": "2026-12-14",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": 'Supported schemas: iOS 12-14 queries; on iOS 14 and later the iOS 14 query is run, '
@@ -29,16 +30,15 @@ __artifacts_v2__ = {
                  'images the row count equalled a separate count of asset, face and album combinations '
                  'made directly on the tables. Faces linked only through ZASSETFORTORSO or '
                  'ZASSETFORTEMPORALDETECTEDFACES are not joined. Creator Bundle ID reads '
-                 'ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID where the table has that column, and '
-                 'ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER where ZCREATORBUNDLEID is '
-                 'absent and ZIMPORTEDBYBUNDLEIDENTIFIER is present (coalescing both if both '
-                 'columns exist); on jess_ios15, 1 of 13 rows carries a value from '
-                 'ZIMPORTEDBYBUNDLEIDENTIFIER. On the twelve images listed above Baldness is empty '
-                 'because ZBALDTYPE is absent; on the four iOS 18 images Has Adjustments?, Master '
-                 'Fingerprint and Adjusted Fingerprint are also empty because ZHASADJUSTMENTS, '
-                 'ZMASTERFINGERPRINT and ZADJUSTEDFINGERPRINT are absent. Other columns added after '
-                 'iOS 14 are not read here (see the Ph* artifact series for current schemas). '
-                 'Reverse-location bplists are written to the report folder. '
+                 'ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID and Imported by Bundle ID reads '
+                 'ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER; whichever column a library '
+                 'lacks is reported empty (on jess_ios15, 1 of 13 rows carries a value in Imported by '
+                 'Bundle ID). On all twelve images Creator Bundle ID and Baldness are empty because '
+                 'ZCREATORBUNDLEID and ZBALDTYPE are absent; on the four iOS 18 images Has '
+                 'Adjustments?, Master Fingerprint and Adjusted Fingerprint are also empty because '
+                 'ZHASADJUSTMENTS, ZMASTERFINGERPRINT and ZADJUSTEDFINGERPRINT are absent. Other '
+                 'columns added after iOS 14 are not read here (see the Ph* artifact series for '
+                 'current schemas). Reverse-location bplists are written to the report folder. '
                  'Saved Asset Type, Visibility State, Age Type Estimate, Gender, Glasses Type, Facial '
                  'Hair Type and Baldness hold the integers stored in ZSAVEDASSETTYPE, '
                  'ZVISIBILITYSTATE, ZAGETYPE, ZGENDERTYPE, ZGLASSESTYPE, ZFACIALHAIRTYPE and '
@@ -111,6 +111,7 @@ _QUERY_IOS12 = """
                         ZADDITIONALASSETATTRIBUTES.ZORIGINALFILENAME AS 'OriginalFilename',
          ZGENERICALBUM.ZTITLE AS 'AlbumTitle',
                         ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID AS 'CreatorBundleID',
+                        ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'ImportedByBundleID',
                         ZADDITIONALASSETATTRIBUTES.ZEDITORBUNDLEID AS 'EditorBundleID',
                         ZGENERICASSET.ZDIRECTORY AS 'Directory',
                         ZGENERICASSET.ZUNIFORMTYPEIDENTIFIER AS 'UniformID',
@@ -290,6 +291,7 @@ _QUERY_IOS13 = """
                         ZADDITIONALASSETATTRIBUTES.ZORIGINALFILENAME AS 'OriginalFilename',
         ZGENERICALBUM.ZTITLE AS 'AlbumTitle',
                         ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID AS 'CreatorBundleID',
+                        ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'ImportedByBundleID',
                         ZADDITIONALASSETATTRIBUTES.ZEDITORBUNDLEID AS 'EditorBundleID',
                         ZGENERICASSET.ZDIRECTORY AS 'Directory',
                         ZGENERICASSET.ZUNIFORMTYPEIDENTIFIER AS 'UniformID',
@@ -471,6 +473,7 @@ _QUERY_IOS14 = """
                         ZADDITIONALASSETATTRIBUTES.ZORIGINALFILENAME AS 'OriginalFilename',
         ZGENERICALBUM.ZTITLE AS 'AlbumTitle',
                         ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID AS 'CreatorBundleID',
+                        ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'ImportedByBundleID',
                         ZADDITIONALASSETATTRIBUTES.ZEDITORBUNDLEID AS 'EditorBundleID',
                         ZASSET.ZDIRECTORY AS 'Directory',
                         ZASSET.ZUNIFORMTYPEIDENTIFIER AS 'UniformID',
@@ -641,6 +644,7 @@ _HEADERS_IOS12 = (
     'Generic Asset ZPK', 'Add Attributes Key', 'Detected Face Asset', 'Kind', 'EXIF Timestamp',
     'Scene Analysis Timestamp', 'Add Date', 'Filename', 'Original Filename', 'Album Title',
     'Creator Bundle ID',
+    'Imported by Bundle ID',
     'Editor Bundle ID', 'Directory', 'Uniform ID', 'Saved Asset Type', 'Face Detected in Photo',
     'Display Name',
     'Full Name', 'Face Count', 'Person', 'Contact Blob', 'Person UUID', 'Detected Face Quality',
@@ -664,7 +668,7 @@ _HEADERS_IOS13 = (
     'Postal Sublocality',
     'Generic Asset ZPK', 'Add Attributes Key', 'Detected Face Asset', 'Kind', 'EXIF Timestamp',
     'Scene Analysis Timestamp', 'Analysis State Modified Date', 'Add Date', 'Filename', 'Original Filename',
-    'Album Title', 'Creator Bundle ID', 'Editor Bundle ID', 'Directory', 'Uniform ID', 'Saved Asset Type',
+    'Album Title', 'Creator Bundle ID', 'Imported by Bundle ID', 'Editor Bundle ID', 'Directory', 'Uniform ID', 'Saved Asset Type',
     'Face Detected in Photo', 'Display Name', 'Full Name', 'Face Count', 'Person', 'Contact Blob',
     'Person UUID', 'Detected Face Quality', 'Age Type Estimate', 'Gender', 'Glasses Type',
     'Facial Hair Type',
@@ -685,7 +689,7 @@ _HEADERS_IOS14 = (
     'Asset ZPK',
     'Add Attributes Key', 'Detected Face Asset', 'Kind', 'EXIF Timestamp', 'Scene Analysis Timestamp',
     'Analysis State Modified Date', 'Add Date', 'Filename', 'Original Filename', 'Album Title',
-    'Creator Bundle ID', 'Editor Bundle ID', 'Directory', 'Uniform ID', 'Saved Asset Type',
+    'Creator Bundle ID', 'Imported by Bundle ID', 'Editor Bundle ID', 'Directory', 'Uniform ID', 'Saved Asset Type',
     'Face Detected in Photo', 'Display Name', 'Full Name', 'Face Count', 'Person', 'Contact Blob',
     'Person UUID', 'Detected Face Quality', 'Age Type Estimate', 'Gender', 'Glasses Type',
     'Facial Hair Type',
@@ -783,33 +787,6 @@ def _retarget_face_join(query, source_file):
     return query
 
 
-def _retarget_creator_bundle(query, source_file):
-    """Point ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID at ZIMPORTEDBYBUNDLEIDENTIFIER on iOS 15+.
-
-    Photos.sqlite on iOS 12-14 stores the bundle identifier in
-    ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID; on iOS 15 and later that column
-    is absent and ZIMPORTEDBYBUNDLEIDENTIFIER is present instead. Swap to
-    ZIMPORTEDBYBUNDLEIDENTIFIER when ZCREATORBUNDLEID is absent, or coalesce both
-    if a library has both columns.
-    """
-    try:
-        columns = {record[1] for record in
-                   get_sqlite_db_records(source_file,
-                                         'PRAGMA table_info("ZADDITIONALASSETATTRIBUTES")')}
-    except sqlite3.Error:
-        return query
-    has_creator = 'ZCREATORBUNDLEID' in columns
-    has_imported = 'ZIMPORTEDBYBUNDLEIDENTIFIER' in columns
-    if not has_creator and has_imported:
-        replacement = 'ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER'
-    elif has_creator and has_imported:
-        replacement = ("COALESCE(NULLIF(ZADDITIONALASSETATTRIBUTES.ZCREATORBUNDLEID, ''), "
-                       "ZADDITIONALASSETATTRIBUTES.ZIMPORTEDBYBUNDLEIDENTIFIER)")
-    else:
-        return query
-    return re.sub(r'ZADDITIONALASSETATTRIBUTES\.ZCREATORBUNDLEID\b', replacement, query)
-
-
 
 def _postal(blob, report_folder, counter):
     """Write a reverse-location bplist and return (formatted, subadmin, sublocality)."""
@@ -861,18 +838,17 @@ def photosMetadata(context):
         return _HEADERS_IOS14, data_list, context.get_relative_path(source_file)
 
     if version.parse(ios_version) >= version.parse("14"):
-        headers, query, postal_idx, thumb_idx = _HEADERS_IOS14, _QUERY_IOS14, 61, None
+        headers, query, postal_idx, thumb_idx = _HEADERS_IOS14, _QUERY_IOS14, 62, None
     elif version.parse(ios_version) >= version.parse("13"):
-        headers, query, postal_idx, thumb_idx = _HEADERS_IOS13, _QUERY_IOS13, 61, (14, 9)
+        headers, query, postal_idx, thumb_idx = _HEADERS_IOS13, _QUERY_IOS13, 62, (15, 9)
     elif version.parse(ios_version) >= version.parse("12"):
-        headers, query, postal_idx, thumb_idx = _HEADERS_IOS12, _QUERY_IOS12, 59, (13, 8)
+        headers, query, postal_idx, thumb_idx = _HEADERS_IOS12, _QUERY_IOS12, 60, (14, 8)
     else:
         logfunc(f"Unsupported iOS version for Photos.sqlite metadata: {ios_version}")
         return _HEADERS_IOS14, data_list, context.get_relative_path(source_file)
 
     query = _retarget_album_join(query, source_file)
     query = _retarget_face_join(query, source_file)
-    query = _retarget_creator_bundle(query, source_file)
     query = null_absent_columns(source_file, query)
 
     try:
