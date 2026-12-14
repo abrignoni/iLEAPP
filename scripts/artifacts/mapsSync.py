@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "stored placeRequest payloads.",
         "author": '@AlexisBrignoni, @nwish, Codex, Claude, @G33KF',
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-14",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "Journey/Map Item addresses are decoded from protobuf BLOBs. Query courtesy of "
@@ -391,8 +391,15 @@ def _journey_columns(blob, item_number=None):
     def position(raw, endpoint):
         try:
             waypoint, _ = blackboxprotobuf.decode_message(raw, _WAYPOINT_TYPEDEF)
-            place = waypoint.get('3', {})
-            return coordinate(place.get('1')), coordinate(place.get('2'))
+            places = waypoint.get('3', {})
+            if not isinstance(places, list):
+                places = [places]
+            merged = {}
+            for place in places:
+                if not isinstance(place, dict):
+                    raise TypeError('expected message dictionary for waypoint position')
+                merged.update(place)
+            return coordinate(merged.get('1')), coordinate(merged.get('2'))
         except _DECODE_ERRORS:
             logfunc(f'Maps Sync: could not read the {endpoint} waypoint for item {item_number}')
             return None, None
