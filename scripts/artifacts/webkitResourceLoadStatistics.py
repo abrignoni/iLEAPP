@@ -315,8 +315,9 @@ def webkit_operating_dates(context):
         for entry in dates:
             seconds, converted = entry.get('date'), None
             try:
-                if isinstance(seconds, (int, float)) and not isinstance(seconds, bool):
-                    converted = (date(1970, 1, 1) + timedelta(days=seconds // 86400)).isoformat()
+                if (isinstance(seconds, (int, float)) and not isinstance(seconds, bool)
+                        and math.isfinite(seconds) and seconds % 86400 == 0):
+                    converted = (date(1970, 1, 1) + timedelta(days=int(seconds // 86400))).isoformat()
             except (OverflowError, ValueError):
                 pass
             result.add_row((converted, None, None, None, 'Valid' if converted else 'Invalid stored date')
