@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "last_update_result.plist, with the update state and result stored beside them",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-14",
         "requirements": "none",
         "category": "Device Information",
         "notes": "One row per date of last_update_result.plist: PreviousRestoreDate (Previous restore) and "
@@ -26,7 +26,7 @@ __artifacts_v2__ = {
 
 from datetime import datetime
 
-from scripts.ilapfuncs import artifact_processor, convert_plist_date_to_utc, get_plist_file_content
+from scripts.ilapfuncs import artifact_processor, convert_plist_date_to_utc, get_plist_file_content, logfunc
 
 
 def _plist(context):
@@ -53,6 +53,9 @@ def softwareUpdateResult(context):
                 data_list.append((convert_plist_date_to_utc(when), event,
                                   _text(content.get('BootUUID')), _text(content.get('PreviousUpdateState')),
                                   _text(content.get('ota-result'))))
+            elif when is not None:
+                logfunc(f'last_update_result.plist: {key} in {context.get_relative_path(found)} is '
+                        f'{type(when).__name__}, expected datetime; skipped')
         if len(data_list) > start:
             sources.append(found)
     return data_headers, data_list, '\n'.join(sources)
