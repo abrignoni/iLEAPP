@@ -1,4 +1,4 @@
-"""Bundle ID by Container reads the metadata plists of the app data and app bundle containers.
+"""Bundle ID by Container lists the app data and app bundle containers from their metadata plists.
 
 The plists copy the keys and value types of the .com.apple.mobile_container_manager.metadata.plist files of
 the public iphone11_ios17 image (a Data/Application and a Bundle/Application container); every value is
@@ -9,6 +9,7 @@ import plistlib
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from scripts.artifacts import appGrouplisting as module
 
@@ -46,6 +47,30 @@ class AppContainersTest(unittest.TestCase):
             self.assertTrue(any(fnmatch.fnmatchcase(found.as_posix(), p) for p in paths), found)
         decoy = self.root / 'private/var/mobile/Containers/Data/InternalDaemon/D1' / META
         self.assertFalse(any(fnmatch.fnmatchcase(decoy.as_posix(), p) for p in paths))
+
+    def rows(self, *files):
+        result = mock.Mock()
+        context = mock.Mock()
+        context.get_files_found.return_value = [str(path) for path in files]
+        context.get_relative_path.side_effect = lambda path: Path(path).relative_to(self.root).as_posix()
+        context.create_artifact_result.return_value = result
+        module.appGrouplisting.__wrapped__(context)
+        headers = context.create_artifact_result.call_args.kwargs['headers']
+        self.assertEqual(headers, ('Bundle ID', 'Type', 'Directory GUID', 'Path', 'Identifier Source'))
+        return [call.args[0] for call in result.add_row.call_args_list]
+
+    def test_a_row_for_each_container(self):
+        self.assertEqual(self.rows(self.data, self.bundle), [
+            ('com.example.app', 'Application', 'A1',
+             'private/var/mobile/Containers/Data/Application', 'Container metadata plist'),
+            ('com.example.app', 'Application', 'B1',
+             'private/var/containers/Bundle/Application', 'Container metadata plist')])
+
+    def test_a_plist_without_an_identifier_keeps_the_other_rows(self):
+        unnamed = {key: value for key, value in DATA.items() if key != 'MCMMetadataIdentifier'}
+        other = self.write('private/var/mobile/Containers/Data/Application/A2', unnamed)
+        rows = self.rows(other, self.bundle)
+        self.assertEqual([row[0] for row in rows], ['', 'com.example.app'])
 
 
 if __name__ == '__main__':
