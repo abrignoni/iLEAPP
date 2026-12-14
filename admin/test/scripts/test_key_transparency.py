@@ -38,13 +38,13 @@ class KeyTransparencyTests(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.root, ignore_errors=True)
 
-    def _path(self, image):
+    def _path(self, image, filename='TransparencyModel.sqlite'):
         folder = os.path.join(self.root, image, STORE)
         os.makedirs(folder)
-        return os.path.join(folder, 'TransparencyModel.sqlite')
+        return os.path.join(folder, filename)
 
-    def _db(self, image, statements):
-        path = self._path(image)
+    def _db(self, image, statements, filename='TransparencyModel.sqlite'):
+        path = self._path(image, filename=filename)
         db = sqlite3.connect(path)
         for statement, values in statements:
             db.execute(statement, values)
@@ -136,6 +136,45 @@ class KeyTransparencyTests(unittest.TestCase):
         self.assertEqual(source, '\n'.join([full, peers_only]))
         _, rows, source = self._run(module.keyTransparencyVerifications, [peers_only])
         self.assertEqual((rows, source), ([], ''))
+
+    def test_lowercase_database_is_read_and_sidecars_are_skipped(self):
+        lower = self._db('low', [
+            ('CREATE TABLE ZKTREQUEST (ZREQUESTTIME REAL, ZRESPONSETIME REAL, ZIDSRESPONSETIME REAL, '
+             'ZAPPLICATION TEXT, ZURI TEXT, ZVERIFICATIONRESULT INTEGER, ZTYPE INTEGER, ZRESPONSEERRORCODE INTEGER)',
+             ()),
+            ('INSERT INTO ZKTREQUEST VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+             (700000200, None, None, 'IDS', 'ids://tel:+15550101', 1, 0, 0)),
+            ('CREATE TABLE ZPEERSTATE (ZURI TEXT, ZAPPLICATION TEXT, ZOPTEDIN INTEGER, ZEVEROPTEDIN INTEGER, '
+             'ZEVERCOMPLETEDVERIFICATION INTEGER)', ()),
+            ('INSERT INTO ZPEERSTATE VALUES (?, ?, ?, ?, ?)', ('ids://tel:+15550101', 'FT', 0, 1, 1)),
+        ], filename='transparencymodel.sqlite')
+        sidecars = [lower + '-wal', lower + '-shm', lower + '-journal']
+
+        _, ver_rows, ver_source = self._run(module.keyTransparencyVerifications, [*sidecars, lower])
+        self.assertEqual(ver_source, lower)
+        self.assertEqual(ver_rows, [
+            (MAC + timedelta(seconds=700000200), '', '', 'ids://tel:+15550101', 'Key lookup', 'IDS', 1, 0, 0, ''),
+        ])
+
+        _, peer_rows, peer_source = self._run(module.keyTransparencyPeers, [*sidecars, lower])
+        self.assertEqual(peer_source, lower)
+        self.assertEqual(peer_rows, [('ids://tel:+15550101', 'FT', 0, 1, 1)])
+
+    def test_truncated_xml_plist_in_failure_keeps_verification_row(self):
+        truncated = b'<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>'
+        self.assertEqual(module._ns_error(truncated), '')  # pylint: disable=protected-access
+        db_path = self._db('xmlerr', [
+            ('CREATE TABLE ZIDSKTVERIFICATION (ZCREATIONTIME REAL, ZIDSRESPONSETIME REAL, ZAPPLICATION TEXT, '
+             'ZURI TEXT, ZVERIFICATIONRESULT INTEGER, ZTYPE INTEGER, ZFAILURE BLOB)', ()),
+            ('INSERT INTO ZIDSKTVERIFICATION VALUES (?, ?, ?, ?, ?, ?, ?)',
+             (700000100, None, 'IDS', 'ids://tel:+15550102', 2, 1, truncated)),
+        ])
+        _, rows, source = self._run(module.keyTransparencyVerifications, [db_path])
+        self.assertEqual(rows, [
+            (MAC + timedelta(seconds=700000100), '', '', 'ids://tel:+15550102', 'IDS verification', 'IDS',
+             2, 1, '', ''),
+        ])
+        self.assertEqual(source, db_path)
 
     def test_the_path_patterns(self):
         real = 'x/private/var/mobile/Library/Application Support/com.apple.transparencyd/TransparencyModel.sqlite'

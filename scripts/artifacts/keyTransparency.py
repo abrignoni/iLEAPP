@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "with the handle, the application and the request and response times",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-14",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Rows from two tables of com.apple.transparencyd/TransparencyModel.sqlite: ZKTREQUEST (Key "
@@ -34,7 +34,7 @@ __artifacts_v2__ = {
                        "opt-in flags",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-14",
         "requirements": "none",
         "category": "Messaging",
         "notes": "One row per row of ZPEERSTATE of com.apple.transparencyd/TransparencyModel.sqlite. Opted In, "
@@ -56,12 +56,13 @@ __artifacts_v2__ = {
 import os
 import plistlib
 from datetime import timedelta
+from xml.parsers.expat import ExpatError
 
 from scripts.ilapfuncs import (artifact_processor, convert_cocoa_core_data_ts_to_utc, does_table_exist_in_db,
                                get_sqlite_db_records, logfunc, null_absent_columns, sqlite_databases)
 
-PLIST_ERRORS = (plistlib.InvalidFileException, ValueError, TypeError, IndexError, KeyError, OverflowError,
-                RecursionError)
+PLIST_ERRORS = (plistlib.InvalidFileException, ExpatError, ValueError, TypeError, IndexError, KeyError,
+                OverflowError, RecursionError)
 
 
 def _cocoa(value):
@@ -113,7 +114,7 @@ def _rows(found, query):
 
 def _stores(context, tables):
     for found in sorted(sqlite_databases(context.get_files_found())):
-        if os.path.basename(found) != 'TransparencyModel.sqlite':
+        if os.path.basename(found).lower() != 'transparencymodel.sqlite':
             continue
         present = [table for table in tables if does_table_exist_in_db(found, table)]
         if present:
