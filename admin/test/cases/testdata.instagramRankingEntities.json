@@ -1,0 +1,30 @@
+{
+  "case1": {
+    "description": "Tests extraction of Instagram ranking entity IDs, user profiles, ranking scores, and additional user information from an NSKeyedArchiver plist.",
+    "maker": "Team19",
+    "make_data": {
+      "input_data_path": "ig_ranking_extraction.zip",
+      "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+      "timestamp": "2026-12-13T11:38:33.147037",
+      "last_commit": {
+        "hash": "Uncommitted",
+        "author_name": "N/A",
+        "author_email": "N/A",
+        "date": "2026-12-13T11:38:33.141686",
+        "message": "File not yet committed to git"
+      }
+    },
+    "artifacts": {
+      "instagram_ranking_entities": {
+        "search_patterns": [
+          "*/Library/Caches/*/ig-ranking-data/ig-ranking-data-ig-ranking-entity-ids-to-entities-and-additional-user-info.plist"
+        ],
+        "file_count": 1,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      }
+    }
+  }
+}
