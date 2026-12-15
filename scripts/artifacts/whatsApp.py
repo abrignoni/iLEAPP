@@ -133,11 +133,11 @@ __artifacts_v2__ = {
                  "distinct ZPHONENUMBER value is stored for it across the two tables; no number is chosen. The "
                  "address book name and push name columns can still have a value then, from the contact whose "
                  "ZLID is the LID and from the push name stored for the LID JID. Whose names these are is not "
-                 "established. Field mapped from a private sample, which is not in sample_data. Values in these "
-                 "columns have been produced only from synthetic databases; the committed josh_ios15_ffs test "
-                 "case holds no LID.sqlite and no @lid JID, so every LID column is blank there. No image listed "
-                 "here was checked for @lid message senders, and none occurred as a sender in the earlier "
-                 "notes on the tested images. Whether a stored mapping is the number the LID belonged to when "
+                 "established. Field mapped from a private sample. On hill_iphone15pro_ios26, 100 of 171 rows have "
+                 "a Sender ID ending in @lid and 70 a Chat ID ending in @lid, and every one of them has a phone "
+                 "number in the matching LID column; on wilkerson_iphone16_ios26 the counts are 83 and 38 of "
+                 "135 rows, all resolved. The committed josh_ios15_ffs test case holds no LID.sqlite and no "
+                 "@lid JID, so every LID column is blank there. Whether a stored mapping is the number the LID belonged to when "
                  "the message was sent is not established. Apart from the Sender ID fallback to From ID and the "
                  "Local User literal described above, no name or ownership is inferred. Direction is "
                  "Outgoing where ZISFROMME is 1 and Incoming for every other value; on otto_ios17 and "
@@ -196,6 +196,8 @@ __artifacts_v2__ = {
             'hickman_ios14': 'iOS 14.3 | WhatsApp Messenger 2.21.20 | 17 rows',
             'hickman_ios15': 'iOS 15.3.1 | 32 rows',
             'magnet_ios16': 'iOS 16.1.1 | WhatsApp Messenger 22.23.77 | 0 rows',
+            'hill_iphone15pro_ios26': 'iOS 26.3.1 | WhatsApp Messenger 26.38.74 | 171 rows',
+            'wilkerson_iphone16_ios26': 'iOS 26.5.2 | WhatsApp Messenger 26.39.75 | 135 rows',
         },
         'data_views': {
             'conversation': {
