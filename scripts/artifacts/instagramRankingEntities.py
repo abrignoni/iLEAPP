@@ -33,6 +33,9 @@ __artifacts_v2__ = {
         ),
         "output_types": "standard",
         "artifact_icon": "brand-instagram",
+        "sample_data": {
+           "instagram_ranking_case1": "Instagram 409.1.0 | 13 rows",
+        },
     }
 }
 
