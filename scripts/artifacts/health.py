@@ -454,6 +454,39 @@ __artifacts_v2__ = {
             "iphone14plus_ios18": "iOS 18.0 | 2 rows",
         }
     },
+    "health_quantity_samples_type_9": {
+        "name": "Health - Quantity Samples (data type 9)",
+        "description": "Quantity samples of data type 9 from the samples table of "
+                       "healthdb_secure.sqlite, with start and end, the stored value, "
+                       "duration and the origin product type recorded in the sample's "
+                       "provenance and the model it maps to. The type is reported by its "
+                       "code because its name and unit are not established.",
+        "author": "@Slicezer, @obisagituya",
+        "creation_date": "2026-12-15",
+        "last_update_date": "2026-12-15",
+        "requirements": "none",
+        "category": "Health & Fitness",
+        "notes": "Reads samples whose data_type is 9 and that have a row in "
+                 "quantity_samples, an objects row and a data_provenances record, the "
+                 "same joins as Health - Steps and Health - Flights Climbed. Value (as "
+                 "stored) is quantity_samples.quantity without conversion. The name of "
+                 "type 9 and the unit of the stored value are not established here, so "
+                 "neither is given. On the one image tested, unit_strings held no rows, "
+                 "so no original unit was stored to read a unit from. On that image all "
+                 "451 type 9 samples had a quantity_samples row, an objects row and a "
+                 "data_provenances record, so none was left out, and every objects.type "
+                 "was 1. A sample missing any of those rows is not reported. Start Time "
+                 "and End Time are read as Cocoa seconds (from 2001-01-01 UTC), which "
+                 "rests on their range, and are shown in UTC. Duration is end minus start "
+                 "in seconds. Device ID is the origin product type from data_provenances "
+                 "and Device Model is the model it maps to. Rows are ordered by start "
+                 "time, then data_id.",
+        "paths": ("*Health/healthdb_secure.sqlite*",),
+        "output_types": "standard",
+        "artifact_icon": "activity",
+        "sample_data": {}
+    },
+
     "health_distance_walking_running": {
         "name": "Health - Walking + Running Distance",
         "description": "Walking and running distance samples from the samples table of "
@@ -1162,13 +1195,13 @@ def _health_sample_records(con, data_type):
                    'status': '', 'series_location': None}
 
 # ---------------------------------------------------------------------------
-# A1: shared helpers for decoding Health samples by data_type.
+# Shared helpers for decoding Health samples by data_type.
 #
 # It reuses helpers already in that file (_health_has_table, _health_columns)
 # and the imports already at its top (get_sqlite_db_records, convert_cocoa_core_data_ts_to_utc). No new imports.
 #
 # Rules followed here:
-#   - No data_type is given a name. Names come after B1 proves them.
+#   - No data_type is given a name.
 #   - Stored units are listed only for types whose unit health.py already
 #     documents in its artifact notes.
 #   - Every function tolerates missing tables or columns.
@@ -1179,7 +1212,6 @@ def _health_sample_records(con, data_type):
 # Type 7 is left out because those notes do not state its unit.
 _HEALTH_STORED_UNITS = {8: 'm', 12: 'count'}
 
-
 def _health_type_counts(con):
     """Row count per data_type in samples: {data_type: count}.
 
@@ -1189,7 +1221,6 @@ def _health_type_counts(con):
         return {}
     return {data_type: number for data_type, number in con.execute(
         'SELECT data_type, COUNT(*) FROM samples GROUP BY data_type')}
-
 
 def _health_unit_lookup(con):
     """unit_strings as {ROWID: unit_string}, empty when the table or column is absent."""
@@ -1890,6 +1921,19 @@ def health_distance_walking_running(context):
         miles = round(meters / 1609.344, 3) if meters is not None else None
         data_list.append((start, end, meters, kilometers, miles, duration,
                           device_id, device_model))
+
+    return data_headers, data_list, data_source
+
+@artifact_processor
+def health_quantity_samples_type_9(context):
+    """ See artifact description """
+    data_source = context.get_source_file_path('healthdb_secure.sqlite')
+
+    data_headers = (
+        ('Start Time', 'datetime'), ('End Time', 'datetime'), 'Value (as stored)',
+        'Duration (Seconds)', 'Device ID', 'Device Model')
+
+    data_list = _health_quantity_rows(context, data_source, 9, ordered=True)
 
     return data_headers, data_list, data_source
 
