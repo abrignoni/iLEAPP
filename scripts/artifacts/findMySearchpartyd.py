@@ -124,7 +124,7 @@ __artifacts_v2__ = {
         "description": "Beacon names, emoji and role IDs recorded by searchpartyd",
         "author": "@G33KF, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-15",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "One row per BeaconNamingRecord file the searchpartyd reader opened. The source list includes "
@@ -132,9 +132,10 @@ __artifacts_v2__ = {
                  "report can be empty even when naming records exist. Find My Owned Beacons shows names linked to "
                  "owned beacons. This report also includes names with no matching beacon. Beacon Record shows "
                  "whether associatedBeacon matched an OwnedBeacons or SharedBeacons identifier in the same store. "
-                 "It stays blank if neither matched. The meaning of roleId is unknown. A name alone does not "
-                 "establish location. Of the fields in the 12 naming records checked on iOS 17.3, only "
-                 "cloudKitMetadata is omitted.",
+                 "It stays blank if neither matched. When more than one searchpartyd folder yields opened naming "
+                 "records, a Source File column is appended so each row identifies its folder. The meaning of roleId "
+                 "is unknown. A name alone does not establish location. Of the fields in the 12 naming records "
+                 "checked on iOS 17.3, only cloudKitMetadata is omitted.",
         "paths": ('*/mobile/Library/com.apple.icloud.searchpartyd/BeaconNamingRecord/*.record',
                   '*/mobile/Library/com.apple.icloud.searchpartyd/OwnedBeacons/*.record',
                   '*/mobile/Library/com.apple.icloud.searchpartyd/SharedBeacons/*.record'),
@@ -870,16 +871,22 @@ def findMyBeaconNames(context):
     if not naming_roots:
         return data_headers, [], ''
 
-    data_list, sources = [], []
+    data_list, sources, row_sources = [], [], []
+    opened_roots = set()
     files = [path for root, paths in stores.items() if root in naming_roots for path in paths]
-    for records in _read_store(files).values():
+    for root, records in _read_store(files).items():
         owned = _identifiers(records, 'OwnedBeacons')
         shared = _identifiers(records, 'SharedBeacons')
         for file_found, record in records.get('BeaconNamingRecord', []):
+            opened_roots.add(root)
             sources.append(file_found)
+            row_sources.append(file_found)
             beacon = _text(record.get('associatedBeacon'))
             data_list.append((_text(record.get('name')), _text(record.get('emoji')), _value(record.get('roleId')),
                               beacon, _beacon_kind(beacon, owned, shared), _text(record.get('identifier'))))
+    if len(opened_roots) > 1:
+        data_headers += ('Source File',)
+        data_list = [row + (path,) for row, path in zip(data_list, row_sources)]
     return data_headers, data_list, '\n'.join(sources)
 
 
