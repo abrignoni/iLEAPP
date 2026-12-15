@@ -6,12 +6,12 @@ __artifacts_v2__ = {
                        "deletion reason and trashed date where a delete kept them.",
         "author": "@DapuntaRatya",
         "creation_date": "2026-12-13",
-        "last_update_date": "2026-12-13",
+        "last_update_date": "2026-12-15",
         "requirements": "none",
         "category": "Photos.sqlite",
         "notes": "One row per ACHANGE row that inserted or deleted an Asset (Z_PRIMARYKEY.Z_NAME, on ZENTITY). "
                  "Updates are left out: on dexter_ios18 they were 56,014 of the 57,307 Asset rows in ACHANGE. On "
-                 "the ten images in sample_data ZCOLUMNS held a value on every Asset update and on no insert or "
+                 "the images in sample_data ZCOLUMNS held a value on every Asset update and on no insert or "
                  "delete, and its format is not established here. Timestamp is the ZTIMESTAMP of the change's "
                  "transaction as a Core Data date (UTC), cut to the whole second. Change Type is ZCHANGETYPE "
                  "read as NSPersistentHistoryChangeType (insert 0, delete 2); any other value is shown as "
@@ -24,13 +24,12 @@ __artifacts_v2__ = {
                  "the whole second. Core Data keeps the attributes the data model marks for it, in alphabetical "
                  "order: seen in a made-up store written by Core Data on macOS 27. The sets of three, four and "
                  "seven marked attributes were read from the Photos models on that Mac. No model there has the "
-                 "set of six, which is read as the set of seven without savedAssetType: five deletes held in "
-                 "both hc_ios26 (six) and hc_ios27 (seven), which hold the same change rows, had the same values "
-                 "in that order. The layouts with six (iOS 17, 18 and 26) and seven (iOS 27) kept attributes "
-                 "were seen on the images in sample_data, where every delete gave a UUID. The layouts with three "
-                 "and four were seen on no image. One delete on hc_ios27 gave the UUID the same asset row had in "
-                 "hc_ios26. Deletion Reason is as stored. On the 34 deletes with a Trashed Date, the delete came "
-                 "from under 2 seconds to just under 61 days after it. Tombstone Values lists every kept value "
+                 "set of six. It is read as the set of seven without savedAssetType. No model was read for that, "
+                 "so on those rows Deletion Reason and Trashed Date are named by position. The layout with six kept "
+                 "attributes (iOS 17, 18 and 26) was seen on the images in sample_data, where every delete gave a "
+                 "UUID. The layouts with three, four and seven were seen on none of them. Deletion Reason is as "
+                 "stored. On the 29 deletes with a Trashed Date on the images in sample_data, the delete came "
+                 "from about 2 seconds to just under 61 days after it. Tombstone Values lists every kept value "
                  "that is not empty as 'position: value', text and numbers as stored and binary as hexadecimal. "
                  "Transaction Row is ZTRANSACTIONID and Change Row is the Z_PK of the ACHANGE row. Context Name "
                  "is the string the transaction's ZCONTEXTNAMETS points at in ATRANSACTIONSTRING, as stored. "
@@ -41,7 +40,7 @@ __artifacts_v2__ = {
                  "database, not what a person did. On the Main library of dexter_ios18, 1,167 of 1,180 inserts "
                  "still had their asset row, and the Timestamp of 768 of them was more than a day from the "
                  "asset's ZADDEDDATE. Core Data can trim history, so the absence of a delete does not mean no "
-                 "asset was deleted. On the ten images in sample_data every row matched a separate SQL query of "
+                 "asset was deleted. On the images in sample_data every row matched a separate SQL query of "
                  "the same databases. On jess_ios15 every row was an insert in the Main library, so Library, "
                  "Change Type and Directory held one value, File Name and Original File Name were identical, and "
                  "Trashed Date, Deletion Reason and Tombstone Values were blank on all 13 rows. Not reported: "
@@ -62,7 +61,6 @@ __artifacts_v2__ = {
             "hc_ios18_7": "iOS 18.7.8 | 50 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 283 rows",
             "hc_ios26": "iOS 26.5.2 | 67 rows",
-            "hc_ios27": "iOS 27.2 | 108 rows",
         },
     },
 }
