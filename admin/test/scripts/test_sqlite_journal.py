@@ -171,6 +171,23 @@ class ReadDatabaseWithJournal(unittest.TestCase):
             read_sqlite_with_rollback(self.path, _read_values, 'Favicons')
         self.assertEqual((_digest(self.path), _digest(self.journal)), before)
 
+    def test_unsound_file_with_a_super_journal_names_the_skipped_playback(self):
+        db = _build(self.source)
+        _capture_interrupted_write(db, self.source, self.path)
+        db.close()
+        with open(self.path, 'r+b') as handle:
+            handle.seek(4096)
+            handle.write(b'\xff' * 8192)
+        name = os.path.join(tempfile.gettempdir(), 'no-such-super-journal').encode()
+        with open(self.journal, 'ab') as handle:
+            handle.write(struct.pack('>I', 0) + name + struct.pack('>II', len(name), sum(name)))
+            handle.write(bytes.fromhex('d9d505f920a163d7'))
+        before = _digest(self.path), _digest(self.journal)
+        with self.assertRaisesRegex(sqlite3.DatabaseError, 'names a super-journal, so it was not '
+                                    'played back'):
+            read_sqlite_with_rollback(self.path, _read_values, 'Favicons')
+        self.assertEqual((_digest(self.path), _digest(self.journal)), before)
+
     def test_database_without_a_journal_is_read_in_place(self):
         _build(self.path, rows=3).close()
         with mock.patch(_LOG) as log:

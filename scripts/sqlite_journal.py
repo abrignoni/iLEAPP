@@ -149,6 +149,10 @@ def read_sqlite_with_rollback(path, reader, label):
         db = sqlite3.connect(as_found)
         try:
             if not integrity_ok(db):
+                if super_journal:
+                    raise UnsoundDatabaseError('the rollback journal names a super-journal, so it '
+                                               'was not played back, and the file as found did '
+                                               'not pass the integrity check')
                 raise UnsoundDatabaseError('neither the rolled-back copy nor the file as found '
                                            'passed the integrity check')
             result = reader(db)
