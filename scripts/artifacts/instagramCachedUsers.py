@@ -1,12 +1,12 @@
-"""Instagram users stored in ranking and bootstrap caches."""
+"""Instagram and Threads users stored in ranking and bootstrap caches."""
 
 __artifacts_v2__ = {
     "instagram_cached_users": {
         "name": "Instagram - Cached Users",
         "description": (
-            "Instagram account records stored in ranking entity caches and shared bootstrap "
-            "plists. Cache entries may be synchronized from Instagram services and can change "
-            "when cache data is refreshed."
+            "Instagram and Threads account records stored in ranking entity caches and shared "
+            "bootstrap plists. Cache entries may be synchronized from platform services and can "
+            "change when cache data is refreshed."
         ),
         "author": "Bibiing",
         "creation_date": "2026-12-07",
@@ -14,18 +14,22 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Social Media",
         "notes": (
-            "Cache contents can be volatile. Owner/Account ID identifies the container path "
-            "and is not necessarily the logged-in account; Owner/Account ID held one value "
-            "across all 26 rows on the tested image because only one Instagram account cache "
-            "held user entries (the Threads bootstrap plist held 0 users). Source Type and "
-            "Source File preserve each occurrence so duplicate users across files are retained, "
-            "and Source File distinguishes which plist file each row came from on multi-account "
-            "devices even where Source Type separates the two files on the tested image."
+            "Cache contents can be volatile. App (bundle ID) is read from each container's "
+            ".com.apple.mobile_container_manager.metadata.plist (MCMMetadataIdentifier) or, "
+            "for iTunes backups, from a non-UUID container folder name; inside "
+            "group.com.burbn.instagram, a barcelona subfolder holds Threads bootstrap data. "
+            "Folder ID holds the numeric directory name immediately preceding ig-ranking-data "
+            "or user_bootstrap and is not verified as an account ID; Folder ID held one value "
+            "across all 26 rows on the tested image because only one cache directory held "
+            "user entries (the Threads bootstrap plist held 0 users). Duplicate users across "
+            "files are intentionally retained."
         ),
         "paths": (
-            "*/mobile/Containers/Data/Application/*/Library/Caches/*/ig-ranking-data/"
+            "*/Containers/Data/Application/*/Library/Caches/*/ig-ranking-data/"
             "ig-ranking-data-ig-ranking-entity-ids-to-entities-and-additional-user-info.plist",
-            "*/mobile/Containers/Shared/AppGroup/*/*/user_bootstrap/shared_bootstraps.plist",
+            "*/Containers/Shared/AppGroup/*/*/user_bootstrap/shared_bootstraps.plist",
+            "*/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist",
+            "*/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist",
         ),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "brand-instagram",
@@ -38,90 +42,54 @@ __artifacts_v2__ = {
     },
 }
 
-import os
-import plistlib
+import posixpath
+import re
 
 from scripts.ilapfuncs import artifact_processor, get_plist_file_content
 
+_MCM_PLIST = ".com.apple.mobile_container_manager.metadata.plist"
+_CONTAINER_RE = re.compile(
+    r"^(.*?/containers/(?:data/application|shared/appgroup)/([^/]+))/",
+    re.IGNORECASE,
+)
+_UUID_RE = re.compile(
+    r"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}"
+)
 
-def _resolve(value, objects, active=None):
-    """Resolve NSKeyedArchiver values, including collection proxy objects."""
-    active = set() if active is None else active
-    if isinstance(value, plistlib.UID):
-        index = value.data
-        if index in active or index < 0 or index >= len(objects):
-            return None
-        active.add(index)
-        result = _resolve(objects[index], objects, active)
-        active.remove(index)
-        return result
+
+def _walk(value):
+    """Yield every dictionary inside a decoded plist structure."""
     if isinstance(value, dict):
-        keys = value.get("NS.keys")
-        values = value.get("NS.objects")
-        if isinstance(keys, list) and isinstance(values, list):
-            resolved_keys = [_resolve(item, objects, active) for item in keys]
-            resolved_values = [_resolve(item, objects, active) for item in values]
-            return {str(key): item for key, item in zip(resolved_keys, resolved_values)
-                    if key is not None}
-        return {key: _resolve(item, objects, active) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_resolve(item, objects, active) for item in value]
-    return value
-
-
-def _walk(value, objects=None, active=None):
-    """Yield dictionaries in decoded data and, as fallback, raw archive objects."""
-    if isinstance(value, plistlib.UID) and objects is not None:
-        active = set() if active is None else active
-        if value.data in active or value.data >= len(objects):
-            return
-        active.add(value.data)
-        yield from _walk(objects[value.data], objects, active)
-        active.remove(value.data)
-    elif isinstance(value, dict):
         yield value
         for child in value.values():
-            yield from _walk(child, objects, active)
+            yield from _walk(child)
     elif isinstance(value, (list, tuple)):
         for child in value:
-            yield from _walk(child, objects, active)
+            yield from _walk(child)
 
 
 def _users(plist):
-    """Return user records from decoded archives, falling back to $objects."""
-    candidates = list(_walk(plist))
-    objects = plist.get("$objects", []) if isinstance(plist, dict) else []
-    if objects:
-        candidates.extend(_walk(plist.get("$top", {}), objects))
-        candidates.extend(_walk(objects))
-
+    """Return distinct (pk, username, full_name) tuples from a decoded plist."""
     seen = set()
-    for candidate in candidates:
+    for candidate in _walk(plist):
         user_data = candidate.get("NSDictionary<NSString *, id>*userDict")
-        if objects:
-            user_data = _resolve(user_data, objects)
         if not isinstance(user_data, dict):
             user_data = candidate
         pk = user_data.get("pk", candidate.get("pk"))
         username = user_data.get("userName", user_data.get("username"))
-        if objects:
-            pk = _resolve(pk, objects)
-            username = _resolve(username, objects)
         if pk is None or not username or isinstance(username, (dict, list)):
             continue
         pk, username = str(pk), str(username)
-        full_name = user_data.get("fullName", user_data.get("full_name"))
-        if objects:
-            full_name = _resolve(full_name, objects)
-        key = (pk, username, str(full_name or ""))
+        full_name = str(user_data.get("fullName", user_data.get("full_name")) or "")
+        key = (pk, username, full_name)
         if key in seen:
             continue
         seen.add(key)
-        yield pk, username, str(full_name or "")
+        yield pk, username, full_name
 
 
-def _owner_id(path):
-    """Extract the account or container marker immediately before cache data."""
+def _folder_id(path):
+    """Return the directory name immediately before ig-ranking-data or user_bootstrap."""
     normalized = path.replace("\\", "/")
     for marker in ("/ig-ranking-data/", "/user_bootstrap/"):
         if marker in normalized:
@@ -129,56 +97,60 @@ def _owner_id(path):
     return ""
 
 
-def _read_users(file_found, plist):
-    """Read users from the decoded plist, then retry from its raw archive."""
-    users = list(_users(plist))
-    if users:
-        return users
-    try:
-        path = str(file_found)
-        if os.name == "nt" and not path.startswith("\\\\?\\"):
-            path = "\\\\?\\" + os.path.abspath(path)
-        with open(path, "rb") as source:
-            raw_plist = plistlib.load(source)
-        return list(_users(raw_plist))
-    except (OSError, ValueError, TypeError, plistlib.InvalidFileException):
-        return []
+def _container_info(relative_path):
+    """Return (container_key, container_folder_name) for a container-relative path."""
+    normalized = "/" + relative_path.replace("\\", "/").lstrip("/")
+    match = _CONTAINER_RE.match(normalized)
+    if not match:
+        return None, ""
+    return match.group(1).lower(), match.group(2)
 
 
 @artifact_processor
 def instagram_cached_users(context):
-    """Parse Instagram ranking and shared bootstrap user caches."""
-    rows = []
-    sources = []
-    for file_found in context.get_files_found():
-        relative_path = context.get_relative_path(file_found)
+    """Parse Instagram and Threads ranking and shared bootstrap user caches."""
+    metadata_paths = {}
+    cache_files = []
+    for file_found in sorted(context.get_files_found(), key=str):
+        relative_path = context.get_relative_path(str(file_found))
         if not relative_path:
             continue
-        sources.append(relative_path)
-        try:
-            plist = get_plist_file_content(file_found)
-        except (OSError, ValueError, TypeError, plistlib.InvalidFileException):
+        container_key, container_name = _container_info(relative_path)
+        name = posixpath.basename(relative_path.replace("\\", "/"))
+        if name == _MCM_PLIST:
+            if container_key:
+                metadata_paths[container_key] = file_found
+        else:
+            cache_files.append((file_found, relative_path, container_key, container_name))
+
+    bundles = {}
+    for container_key in {item[2] for item in cache_files if item[2]}:
+        meta_file = metadata_paths.get(container_key)
+        if not meta_file:
             continue
+        content = get_plist_file_content(meta_file)
+        if isinstance(content, dict) and isinstance(content.get("MCMMetadataIdentifier"), str):
+            bundles[container_key] = content["MCMMetadataIdentifier"]
+
+    rows = []
+    sources = []
+    for file_found, relative_path, container_key, container_name in cache_files:
+        sources.append(relative_path)
+        plist = get_plist_file_content(file_found)
         if not isinstance(plist, dict):
             continue
-        users = _read_users(file_found, plist)
+        app_id = bundles.get(container_key, "")
+        if not app_id and container_name and not _UUID_RE.fullmatch(container_name):
+            app_id = container_name
         normalized_path = relative_path.replace("\\", "/")
         source_type = (
             "Ranking Cache"
             if "/ig-ranking-data/" in normalized_path
             else "Shared Bootstrap"
         )
-        for user_id, username, full_name in users:
-            rows.append(
-                (
-                    user_id,
-                    username,
-                    full_name,
-                    _owner_id(relative_path),
-                    source_type,
-                    relative_path,
-                )
-            )
+        folder_id = _folder_id(relative_path)
+        for user_id, username, full_name in _users(plist):
+            rows.append((user_id, username, full_name, folder_id, app_id, source_type))
 
-    headers = ("User ID", "Username", "Full Name", "Owner/Account ID", "Source Type", "Source File")
+    headers = ("User ID", "Username", "Full Name", "Folder ID", "App (bundle ID)", "Source Type")
     return headers, rows, "\n".join(sources)
