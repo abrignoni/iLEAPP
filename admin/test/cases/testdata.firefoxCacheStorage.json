@@ -1,0 +1,32 @@
+{
+  "case1": {
+    "description": "BelkaCTF 6 'Bogus Bill' (NIST CFReDS, public): Windows Firefox profile, origin https+++web.telegram.org. caches.sqlite plus 353 Snappy-framed morgue bodies; 353 rows, 20 images (14 jpg, 3 png, 3 webp).",
+    "maker": "Alif Nurrohman (@alifnurrohmans)",
+    "os_name": "Windows",
+    "make_data": {
+      "input_data_path": "BelkaCTF6_BogusBill_firefox_tgweb_cache.zip",
+      "os": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+      "timestamp": "2026-12-15T06:05:08.763362",
+      "last_commit": {
+        "hash": "Uncommitted",
+        "author_name": "N/A",
+        "author_email": "N/A",
+        "date": "2026-12-15T06:05:08.761372",
+        "message": "File not yet committed to git"
+      }
+    },
+    "artifacts": {
+      "firefoxCacheStorage": {
+        "search_patterns": [
+          "*/storage/default/*/cache/caches.sqlite*",
+          "*/storage/default/*/cache/morgue/*/*.final"
+        ],
+        "file_count": 355,
+        "expected_output": {
+          "headers": [],
+          "data": []
+        }
+      }
+    }
+  }
+}
