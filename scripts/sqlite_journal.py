@@ -11,7 +11,14 @@ evidence. The database and its journal are copied to a temporary folder and
 SQLite rolls the copy back there. A stale journal can damage a sound database,
 so the rolled-back copy is used only if it passes SQLite's integrity check;
 otherwise the file as found is used if it passes, and the read is refused if
-neither does. The run log says which state was read.
+neither does. The run log says which state was read. An error the reader
+raises on a sound rolled-back copy is passed to the caller, not taken as a
+reason to read the file as found.
+
+A journal can end with the path of a super-journal (a multi-database commit),
+and SQLite opens and can delete that file while it rolls the journal back,
+wherever it is. A journal that names one is never played back here: the file
+as found is read instead, and the run log says so.
 
 A rolled-back read shows the database with the journal's pages restored. That
 is the state before the unfinished write only when the journal belongs to the
@@ -25,12 +32,16 @@ import filecmp
 import os
 import shutil
 import sqlite3
+import struct
 import tempfile
 
 from scripts.ilapfuncs import logfunc, open_sqlite_db_readonly
 
 # https://www.sqlite.org/rescode.html#readonly_rollback
 SQLITE_READONLY_ROLLBACK = 776
+
+# aJournalMagic in SQLite's src/pager.c, which readSuperJournal() checks.
+_JOURNAL_MAGIC = bytes.fromhex('d9d505f920a163d7')
 
 
 class UnsoundDatabaseError(sqlite3.DatabaseError):
@@ -57,22 +68,46 @@ def integrity_ok(db):
     return bool(row) and row[0] == 'ok'
 
 
+def names_super_journal(journal):
+    """True when the journal ends with a super-journal name SQLite would read.
+
+    The checks follow readSuperJournal() in SQLite's src/pager.c (version-3.50.4,
+    https://github.com/sqlite/sqlite/blob/8ed5e7365e6f12f427910188bbf6b254daad2ef6/src/pager.c#L1297-L1336):
+    the last 16 bytes are the name's length and checksum as big-endian 32-bit
+    values and the journal magic, and the name sits before them. Its limit on the
+    name's length is left out, and the checksum is accepted with the name's bytes
+    read as signed or unsigned, so this says yes wherever SQLite might.
+    """
+    size = os.path.getsize(journal)
+    if size < 16:
+        return False
+    with open(journal, 'rb') as handle:
+        handle.seek(size - 16)
+        length, checksum = struct.unpack('>II', handle.read(8))
+        if handle.read(8) != _JOURNAL_MAGIC or length == 0 or length > size - 16:
+            return False
+        handle.seek(size - 16 - length)
+        name = handle.read(length)
+    unsigned = sum(name) % 2 ** 32
+    signed = sum(b - 256 if b > 127 else b for b in name) % 2 ** 32
+    return checksum in (unsigned, signed)
+
+
 def _read_rolled_back(copy, path, reader):
     """(True, reader(db)) when SQLite restored pages to the copy and the result is sound.
 
-    SQLite can delete a journal it decides not to play back, so a rollback is
-    established by the copy's bytes differing from the evidence file after the read.
+    The integrity check is the copy's first read, so SQLite rolls the journal back
+    there. SQLite can delete a journal it decides not to play back, so a rollback is
+    established by the copy's bytes differing from the evidence file. Only then is
+    reader called, and its errors reach the caller.
     """
     db = sqlite3.connect(copy)
     try:
-        if not integrity_ok(db):
+        if not integrity_ok(db) or filecmp.cmp(copy, path, shallow=False):
             return False, None
-        result = reader(db)
-    except sqlite3.DatabaseError:
-        return False, None
+        return True, reader(db)
     finally:
         db.close()
-    return not filecmp.cmp(copy, path, shallow=False), result
 
 
 def read_sqlite_with_rollback(path, reader, label):
@@ -98,15 +133,17 @@ def read_sqlite_with_rollback(path, reader, label):
             raise
     finally:
         db.close()
+    super_journal = names_super_journal(journal)
     with tempfile.TemporaryDirectory() as folder:
-        copy = os.path.join(folder, 'database')
-        shutil.copyfile(path, copy)
-        shutil.copyfile(journal, f'{copy}-journal')
-        rolled_back, result = _read_rolled_back(copy, path, reader)
-        if rolled_back:
-            logfunc(f'{label} had a pending rollback journal; read from a '
-                    'temporary copy after SQLite rolled it back')
-            return result, journal
+        if not super_journal:
+            copy = os.path.join(folder, 'database')
+            shutil.copyfile(path, copy)
+            shutil.copyfile(journal, f'{copy}-journal')
+            rolled_back, result = _read_rolled_back(copy, path, reader)
+            if rolled_back:
+                logfunc(f'{label} had a pending rollback journal; read from a '
+                        'temporary copy after SQLite rolled it back')
+                return result, journal
         as_found = os.path.join(folder, 'as_found')
         shutil.copyfile(path, as_found)
         db = sqlite3.connect(as_found)
@@ -117,6 +154,10 @@ def read_sqlite_with_rollback(path, reader, label):
             result = reader(db)
         finally:
             db.close()
-    logfunc(f'{label} had a rollback journal that SQLite did not roll back to a sound '
-            'database; read as found, with the journal ignored')
+    if super_journal:
+        logfunc(f'{label} had a rollback journal that names a super-journal, so it was not '
+                'played back; read as found, with the journal ignored')
+    else:
+        logfunc(f'{label} had a rollback journal that SQLite did not roll back to a sound '
+                'database; read as found, with the journal ignored')
     return result, None
