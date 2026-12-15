@@ -98,6 +98,13 @@ Get these right, because they are the ones most often wrong:
   and leapps.org/artifacts filters DLEAPP by it. The other cores do not use the key.
 - **Column order**: most relevant event timestamp first, any other timestamps immediately
   after, then identifiers, then descriptive fields.
+- **Name what separates the stores, not the path.** When rows can come from more than one
+  store, give the thing that tells them apart its own column: the user, profile, account or
+  app. The report's located-at line and the LAVA manifest already list every file read, so a
+  full Source File path on every row repeats them and buries the useful part. Keep a source
+  column only when nothing else on the row tells the stores apart, and then keep the part of
+  the path that does (the user or profile folder, for example). Passing
+  `check_source_file_column.py` does not mean the column is needed.
 - **Never write to evidence.** Use `open_sqlite_db_readonly()`, and
   `attach_sqlite_db_readonly()` if you attach. See the `leapp-evidence-readonly` rule.
 - **Use the helpers that already exist.** `admin/docs/generated/helper_functions_index.md`
