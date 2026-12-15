@@ -5,17 +5,21 @@ __artifacts_v2__ = {
                        "(passed with --keychain, found in the extraction, or placed in scripts/keychain/)",
         "author": "@abrignoni, @G33KF, Claude",
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-11-30",
-        "requirements": "pgpy, pycryptodome, ccl_bplist; a decrypted keychain",
+        "last_update_date": "2026-12-15",
+        "requirements": "pgpy, pycryptodome, ccl_bplist, nska_deserialize; a decrypted keychain",
         "category": "Email",
         "notes": "Decryption requires a decrypted device keychain: the one passed with --keychain or "
                  "found in the extraction (scripts/ios_keychain.py), else a plist placed in "
                  "scripts/keychain/; its Proton Mail entries are the NoneProtection main key and "
                  "authKeychainStoreKeyProtectedWithMainKey. Without a keychain holding them the "
-                 "artifact reports no rows regardless of the data present. No registered test "
-                 "image came with a decrypted keychain, so the decryption path is code present and "
-                 "was not exercised on them. Columns absent from a store's schema generation "
-                 "(for example ZISENCRYPTED, which some tested stores lack) are read as "
+                 "artifact reports no rows regardless of the data present. On iphone11_ios17 the "
+                 "keychain found in the extraction holds the main key, the application plist holds "
+                 "authKeychainStoreKeyProtectedWithMainKey, and the decryption path ran; no other "
+                 "registered test image came with a decrypted keychain. There no "
+                 "attachment row has ZLOCALURL, so Attachment is empty on every row, and the store "
+                 "has no ZISENCRYPTED, so Is encrypted? is empty on every row too. Columns absent "
+                 "from a store's schema generation (for example ZISENCRYPTED, which some tested "
+                 "stores lack) are read as "
                  "empty instead of failing the whole query. Current Proton Mail versions observed "
                  "on iOS 18.7 and 26 test images no longer use group.ch.protonmail.protonmail or "
                  "ProtonMail.sqlite; they store mail under the group.me.proton.mail app group, "
@@ -35,7 +39,7 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 0 rows (store present; no decrypted keychain available)",
             "abe_ios16": "iOS 16.5 | 0 rows (store holds 2 messages, reachable only with the WAL; no decrypted keychain available)",
             "felix23_ios16": "iOS 16.5 | 0 rows (store present; no decrypted keychain available)",
-            "iphone11_ios17": "iOS 17.3 | 0 rows (store holds 16 messages; no decrypted keychain available)",
+            "iphone11_ios17": "iOS 17.3 | 24 rows (16 messages, one row per attachment; keychain found in the extraction)",
             "felix_ios17": "iOS 17.6.1 | 0 rows (store present and empty)",
         }
     }
@@ -50,6 +54,7 @@ from io import BytesIO
 from pathlib import Path
 
 import ccl_bplist
+import nska_deserialize
 import pgpy
 from Crypto.Cipher import AES
 
@@ -154,19 +159,20 @@ def protonMail(context):
         return data_headers, data_list, context.get_relative_path(db_name)
 
     keychain_store_plist1 = ccl_bplist.load(BytesIO(decrypt_with_main_key(enc_val)))
-    keychain_store_plist = ccl_bplist.load(BytesIO(keychain_store_plist1[0]))
-    keychain_store = ccl_bplist.deserialise_NsKeyedArchiver(keychain_store_plist,
-                                                            parse_whole_structure=True)
-    private_key = keychain_store['root']['NS.objects'][0]['privateKeyCoderKey']
-    key, _ = pgpy.PGPKey.from_blob(private_key)
-    pwd_key = keychain_store['root']['NS.objects'][0]['AuthCredential.Password']
+    # The archive's root is an NSArray of AuthCredential.
+    credential = nska_deserialize.deserialize_plist_from_string(keychain_store_plist1[0])[0]
+    key, _ = pgpy.PGPKey.from_blob(credential['privateKeyCoderKey'])
+    pwd_key = credential['AuthCredential.Password']
 
     def decrypt_message(encm):
         if '-----BEGIN PGP MESSAGE-----' in encm:
             with key.unlock(pwd_key):
                 assert key.is_unlocked
                 decm = key.decrypt(pgpy.PGPMessage.from_blob(encm)).message
-                return html.unescape(decm.encode('cp1252', errors='ignore').decode('utf8', errors='ignore'))
+                if isinstance(decm, str):
+                    decm = decm.encode('cp1252', errors='ignore')
+                # pgpy returns a binary literal as a bytearray
+                return html.unescape(bytes(decm).decode('utf8', errors='ignore'))
         return encm
 
     def decrypt_attachment_bytes(proton_path, key_packet, encfilename):
