@@ -24,12 +24,12 @@ class BatteryBDCLaterRowWidthTest(unittest.TestCase):
             with patch.object(batteryBDC, 'logfunc') as log:
                 headers, rows, source = batteryBDC.battery_bdc.__wrapped__(context)
             expected = [
-                ('raw-first', '80', '4200', 'Yes', 77.0, 25.0, '-100', '4000',
+                ('', 'raw-first', '80', '4200', 'Yes', 77.0, 25.0, '-100', '4000',
                  '4.2', path.name),
-                ('raw-last', '79', '4100', 2, 86.0, 30.0, '-200', '4100',
+                ('', 'raw-last', '79', '4100', 2, 86.0, 30.0, '-200', '4100',
                  '', path.name),
             ]
-            self.assertEqual(len(headers), 10)
+            self.assertEqual(len(headers), 11)
             self.assertEqual(rows, expected)
             self.assertEqual([[type(cell) for cell in row] for row in rows],
                              [[type(cell) for cell in row] for row in expected])

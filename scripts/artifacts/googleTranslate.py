@@ -1,20 +1,25 @@
 __artifacts_v2__ = {
     "googleTranslateHistory": {
         "name": "Google Translate History",
-        "description": "Rows of the history table of Google Translate's translate.db. The first "
-                       "column is the row's stored timestamp value, without an assumed epoch or unit; what event "
-                       "it marks is not established",
-        "author": "Django Faiola (djangofaiola.blogspot.com), @AlexisBrignoni, Codex",
+        "description": "Rows of the history table of Google Translate's translate.db, with the "
+                       "row's stored timestamp value converted to a date and time",
+        "author": "Django Faiola (djangofaiola.blogspot.com), @AlexisBrignoni, Codex, Claude",
         "creation_date": "2024-05-30",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-15",
         "requirements": "none",
         "category": "Productivity",
-        "notes": "",
+        "notes": "Timestamp is history.timestamp read as seconds since 1970 (UTC), and timestamp "
+                 "(as stored) keeps the stored value. The unit is measured: on the 3 tested images "
+                 "every value is a 10-digit integer, and on falken_ios26 the newest value equals "
+                 "the modification time of translate.db to the second. What event the value "
+                 "marks is not established.",
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/translate.db*'),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "typography",
         "sample_data": {
             "otto_ios17": "iOS 17.5.1 | Google Translate 8.14.691 | 1 row",
+            "adams_iphone12mini": "iOS 17.1.1 | 5 rows",
+            "falken_ios26": "iOS 26.2.1 | 2 rows",
         }
     },
     "googleTranslateStarred": {
@@ -53,6 +58,7 @@ __artifacts_v2__ = {
 }
 
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from scripts.filetype import audio_match
 from scripts.html_safe import safe_local_path
@@ -76,6 +82,7 @@ def googleTranslateHistory(context):
     '''
 
     data_headers = (
+        ('Timestamp', 'datetime'),
         'timestamp (as stored)',
         'Language', 
         'Source text', 
@@ -87,11 +94,17 @@ def googleTranslateHistory(context):
     db_records = get_sqlite_db_records(source_path, query)
 
     for record in db_records:
-        timestamp = '' if record[1] is None else str(record[1])  # preserve an unsourced unit
+        timestamp = '' if record[1] is None else str(record[1])
+        converted = ''
+        if isinstance(record[1], int) and not isinstance(record[1], bool):
+            try:
+                converted = datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=record[1])
+            except OverflowError:
+                converted = ''
         starred = record[5] == 1  # starred
         location = f'history (ROWID: {record[0]})'  # location
 
-        data_list.append((timestamp, record[2], record[3], record[4], starred, record[6], location))
+        data_list.append((converted, timestamp, record[2], record[3], record[4], starred, record[6], location))
     
     return data_headers, data_list, source_path
 

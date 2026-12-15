@@ -4,25 +4,26 @@
     "artifact_name": "Battery Data Collection (BDC) - SmartCharging",
     "function_name": "battery_bdc_smartcharging",
     "case_number": "abe_ios16",
-    "number_of_columns": 8,
+    "number_of_columns": 9,
     "number_of_rows": 182,
-    "total_data_size_bytes": 19125,
+    "total_data_size_bytes": 20945,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/batteryBDC/testdata.batteryBDC.battery_bdc_smartcharging.abe_ios16.zip",
-    "start_time": "2026-11-17T13:08:40.802115+00:00",
-    "end_time": "2026-11-17T13:08:40.836983+00:00",
-    "run_time_seconds": 0.0009620189666748047,
+    "start_time": "2026-12-15T16:29:45.894678+00:00",
+    "end_time": "2026-12-15T16:29:45.935028+00:00",
+    "run_time_seconds": 0.004113912582397461,
     "last_commit": {
-      "hash": "0b8125f79f111bd779eb313b2e8be5aa46443023",
+      "hash": "a9350ceb3df734a91bc7e3e12394d854bce1a83e",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-10-09T07:38:01-04:00",
-      "message": "Report stored values and keep dropped rows in audited artifacts"
+      "date": "2026-12-11T04:36:58-05:00",
+      "message": "batteryBDC: notes from audit"
     }
   },
   "headers": [
-    "Timestamp (as stored, no zone recorded)",
+    "Timestamp",
+    "TimeStamp (as stored)",
     "Charging State",
     "Inflow State",
     "Charge Limit (as stored)",
@@ -33,6 +34,7 @@
   ],
   "data": [
     [
+      1678140260,
       "2023-03-06 22:04:20",
       "1",
       "1",
@@ -43,6 +45,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-03-06_22:04:20.csv"
     ],
     [
+      1678430096,
       "2023-03-10 06:34:56",
       "0",
       "1",
@@ -53,6 +56,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-03-06_22:04:20.csv"
     ],
     [
+      1678442779,
       "2023-03-10 10:06:19",
       "1",
       "1",
@@ -63,6 +67,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-03-06_22:04:20.csv"
     ],
     [
+      1678607951,
       "2023-03-12 07:59:11",
       "0",
       "1",
@@ -73,6 +78,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-03-06_22:04:20.csv"
     ],
     [
+      1678622972,
       "2023-03-12 12:09:32",
       "1",
       "1",
@@ -83,6 +89,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-03-06_22:04:20.csv"
     ],
     [
+      1678718663,
       "2023-03-13 14:44:23",
       "1",
       "1",
@@ -93,6 +100,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-03-13_14:44:23.csv"
     ],
     [
+      1678805549,
       "2023-03-14 14:52:29",
       "1",
       "1",
@@ -103,6 +111,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-03-14_14:52:29.csv"
     ],
     [
+      1679251721,
       "2023-03-19 18:48:41",
       "1",
       "1",
@@ -113,6 +122,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-03-19_18:48:41.csv"
     ],
     [
+      1679809247,
       "2023-03-26 05:40:47",
       "0",
       "1",
@@ -123,6 +133,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-03-19_18:48:41.csv"
     ],
     [
+      1679824837,
       "2023-03-26 10:00:37",
       "1",
       "1",
@@ -133,6 +144,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-03-19_18:48:41.csv"
     ],
     [
+      1679962498,
       "2023-03-28 00:14:58",
       "1",
       "1",
@@ -143,6 +155,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-03-28_00:14:59.csv"
     ],
     [
+      1680619474,
       "2023-04-04 14:44:34",
       "1",
       "1",
@@ -153,6 +166,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-04_14:44:34.csv"
     ],
     [
+      1680811695,
       "2023-04-06 20:08:15",
       "1",
       "1",
@@ -163,6 +177,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-06_20:08:15.csv"
     ],
     [
+      1680933742,
       "2023-04-08 06:02:22",
       "1",
       "1",
@@ -173,6 +188,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-08_06:02:23.csv"
     ],
     [
+      1681093910,
       "2023-04-10 02:31:50",
       "1",
       "1",
@@ -183,6 +199,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-10_02:31:51.csv"
     ],
     [
+      1681170470,
       "2023-04-10 23:47:50",
       "1",
       "1",
@@ -193,6 +210,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-10_23:47:50.csv"
     ],
     [
+      1681279083,
       "2023-04-12 05:58:03",
       "0",
       "1",
@@ -203,6 +221,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-10_23:47:50.csv"
     ],
     [
+      1681303352,
       "2023-04-12 12:42:32",
       "1",
       "1",
@@ -213,6 +232,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-10_23:47:50.csv"
     ],
     [
+      1681365321,
       "2023-04-13 05:55:21",
       "0",
       "1",
@@ -223,6 +243,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-10_23:47:50.csv"
     ],
     [
+      1681389267,
       "2023-04-13 12:34:27",
       "1",
       "1",
@@ -233,6 +254,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-10_23:47:50.csv"
     ],
     [
+      1681450040,
       "2023-04-14 05:27:20",
       "0",
       "1",
@@ -243,6 +265,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-10_23:47:50.csv"
     ],
     [
+      1681473716,
       "2023-04-14 12:01:56",
       "1",
       "1",
@@ -253,6 +276,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-10_23:47:50.csv"
     ],
     [
+      1681538072,
       "2023-04-15 05:54:32",
       "0",
       "1",
@@ -263,6 +287,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-10_23:47:50.csv"
     ],
     [
+      1681559298,
       "2023-04-15 11:48:18",
       "1",
       "1",
@@ -273,6 +298,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-10_23:47:50.csv"
     ],
     [
+      1681613528,
       "2023-04-16 02:52:08",
       "1",
       "1",
@@ -283,6 +309,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-16_02:52:09.csv"
     ],
     [
+      1681796281,
       "2023-04-18 05:38:01",
       "0",
       "1",
@@ -293,6 +320,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-16_02:52:09.csv"
     ],
     [
+      1681820988,
       "2023-04-18 12:29:48",
       "1",
       "1",
@@ -303,6 +331,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-16_02:52:09.csv"
     ],
     [
+      1681965579,
       "2023-04-20 04:39:39",
       "0",
       "1",
@@ -313,6 +342,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-16_02:52:09.csv"
     ],
     [
+      1681992568,
       "2023-04-20 12:09:28",
       "1",
       "1",
@@ -323,6 +353,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-16_02:52:09.csv"
     ],
     [
+      1682747742,
       "2023-04-29 05:55:42",
       "0",
       "1",
@@ -333,6 +364,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-16_02:52:09.csv"
     ],
     [
+      1682767555,
       "2023-04-29 11:25:55",
       "1",
       "1",
@@ -343,6 +375,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-16_02:52:09.csv"
     ],
     [
+      1682830605,
       "2023-04-30 04:56:45",
       "0",
       "1",
@@ -353,6 +386,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-16_02:52:09.csv"
     ],
     [
+      1682852693,
       "2023-04-30 11:04:53",
       "1",
       "1",
@@ -363,6 +397,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-04-16_02:52:09.csv"
     ],
     [
+      1683248876,
       "2023-05-05 01:07:56",
       "1",
       "1",
@@ -373,6 +408,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-05_01:07:57.csv"
     ],
     [
+      1684560496,
       "2023-05-20 05:28:16",
       "0",
       "1",
@@ -383,6 +419,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-05_01:07:57.csv"
     ],
     [
+      1684573160,
       "2023-05-20 08:59:20",
       "1",
       "1",
@@ -393,6 +430,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-05_01:07:57.csv"
     ],
     [
+      1684573920,
       "2023-05-20 09:12:00",
       "0",
       "1",
@@ -403,6 +441,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-05_01:07:57.csv"
     ],
     [
+      1684579485,
       "2023-05-20 10:44:45",
       "1",
       "1",
@@ -413,6 +452,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-05_01:07:57.csv"
     ],
     [
+      1684908487,
       "2023-05-24 06:08:07",
       "0",
       "1",
@@ -423,6 +463,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-05_01:07:57.csv"
     ],
     [
+      1684927507,
       "2023-05-24 11:25:07",
       "1",
       "1",
@@ -433,6 +474,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-05_01:07:57.csv"
     ],
     [
+      1685179022,
       "2023-05-27 09:17:02",
       "0",
       "1",
@@ -443,6 +485,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-05_01:07:57.csv"
     ],
     [
+      1685187460,
       "2023-05-27 11:37:40",
       "1",
       "1",
@@ -453,6 +496,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-05_01:07:57.csv"
     ],
     [
+      1685343282,
       "2023-05-29 06:54:42",
       "0",
       "1",
@@ -463,6 +507,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-05_01:07:57.csv"
     ],
     [
+      1685359629,
       "2023-05-29 11:27:09",
       "1",
       "1",
@@ -473,6 +518,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-05_01:07:57.csv"
     ],
     [
+      1685386545,
       "2023-05-29 18:55:45",
       "1",
       "1",
@@ -483,6 +529,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686352057,
       "2023-06-09 23:07:37",
       "1",
       "1",
@@ -493,6 +540,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686368308,
       "2023-06-10 03:38:28",
       "1",
       "1",
@@ -503,6 +551,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686368632,
       "2023-06-10 03:43:52",
       "1",
       "1",
@@ -513,6 +562,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686368634,
       "2023-06-10 03:43:54",
       "1",
       "1",
@@ -523,6 +573,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686387137,
       "2023-06-10 08:52:17",
       "1",
       "1",
@@ -533,6 +584,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686390216,
       "2023-06-10 09:43:36",
       "0",
       "1",
@@ -543,6 +595,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686394783,
       "2023-06-10 10:59:43",
       "1",
       "1",
@@ -553,6 +606,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686399831,
       "2023-06-10 12:23:51",
       "1",
       "1",
@@ -563,6 +617,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686417173,
       "2023-06-10 17:12:53",
       "1",
       "1",
@@ -573,6 +628,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686417175,
       "2023-06-10 17:12:55",
       "1",
       "1",
@@ -583,6 +639,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686417177,
       "2023-06-10 17:12:57",
       "1",
       "1",
@@ -593,6 +650,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686451809,
       "2023-06-11 02:50:09",
       "1",
       "1",
@@ -603,6 +661,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686456841,
       "2023-06-11 04:14:01",
       "1",
       "1",
@@ -613,6 +672,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686546582,
       "2023-06-12 05:09:42",
       "1",
       "1",
@@ -623,6 +683,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686546584,
       "2023-06-12 05:09:44",
       "1",
       "1",
@@ -633,6 +694,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686546585,
       "2023-06-12 05:09:45",
       "1",
       "1",
@@ -643,6 +705,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-05-29_18:55:46.csv"
     ],
     [
+      1686567291,
       "2023-06-12 10:54:51",
       "1",
       "1",
@@ -653,6 +716,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686628621,
       "2023-06-13 03:57:01",
       "1",
       "1",
@@ -663,6 +727,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686631168,
       "2023-06-13 04:39:28",
       "1",
       "1",
@@ -673,6 +738,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686637798,
       "2023-06-13 06:29:58",
       "1",
       "1",
@@ -683,6 +749,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686656599,
       "2023-06-13 11:43:19",
       "1",
       "1",
@@ -693,6 +760,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686656600,
       "2023-06-13 11:43:20",
       "1",
       "1",
@@ -703,6 +771,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686656600,
       "2023-06-13 11:43:20",
       "1",
       "1",
@@ -713,6 +782,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686658851,
       "2023-06-13 12:20:51",
       "1",
       "1",
@@ -723,6 +793,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686658852,
       "2023-06-13 12:20:52",
       "1",
       "1",
@@ -733,6 +804,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686665619,
       "2023-06-13 14:13:39",
       "1",
       "1",
@@ -743,6 +815,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686665620,
       "2023-06-13 14:13:40",
       "1",
       "1",
@@ -753,6 +826,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686668403,
       "2023-06-13 15:00:03",
       "1",
       "1",
@@ -763,6 +837,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686668403,
       "2023-06-13 15:00:03",
       "1",
       "1",
@@ -773,6 +848,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686670417,
       "2023-06-13 15:33:37",
       "1",
       "1",
@@ -783,6 +859,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686670417,
       "2023-06-13 15:33:37",
       "1",
       "1",
@@ -793,6 +870,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686671332,
       "2023-06-13 15:48:52",
       "1",
       "1",
@@ -803,6 +881,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686671334,
       "2023-06-13 15:48:54",
       "1",
       "1",
@@ -813,6 +892,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686716633,
       "2023-06-14 04:23:53",
       "1",
       "1",
@@ -823,6 +903,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686723377,
       "2023-06-14 06:16:17",
       "1",
       "1",
@@ -833,6 +914,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686742497,
       "2023-06-14 11:34:57",
       "1",
       "1",
@@ -843,6 +925,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686742502,
       "2023-06-14 11:35:02",
       "1",
       "1",
@@ -853,6 +936,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686742505,
       "2023-06-14 11:35:05",
       "1",
       "1",
@@ -863,6 +947,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-12_10:54:52.csv"
     ],
     [
+      1686753452,
       "2023-06-14 14:37:32",
       "1",
       "1",
@@ -873,6 +958,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686769547,
       "2023-06-14 19:05:47",
       "1",
       "1",
@@ -883,6 +969,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686796357,
       "2023-06-15 02:32:37",
       "1",
       "1",
@@ -893,6 +980,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686798805,
       "2023-06-15 03:13:25",
       "1",
       "1",
@@ -903,6 +991,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686804670,
       "2023-06-15 04:51:10",
       "1",
       "1",
@@ -913,6 +1002,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686827786,
       "2023-06-15 11:16:26",
       "1",
       "1",
@@ -923,6 +1013,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686827787,
       "2023-06-15 11:16:27",
       "1",
       "1",
@@ -933,6 +1024,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686827788,
       "2023-06-15 11:16:28",
       "1",
       "1",
@@ -943,6 +1035,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686862986,
       "2023-06-15 21:03:06",
       "1",
       "1",
@@ -953,6 +1046,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686862987,
       "2023-06-15 21:03:07",
       "1",
       "1",
@@ -963,6 +1057,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686880016,
       "2023-06-16 01:46:56",
       "1",
       "1",
@@ -973,6 +1068,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686880017,
       "2023-06-16 01:46:57",
       "1",
       "1",
@@ -983,6 +1079,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686881137,
       "2023-06-16 02:05:37",
       "1",
       "1",
@@ -993,6 +1090,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686888088,
       "2023-06-16 04:01:28",
       "1",
       "1",
@@ -1003,6 +1101,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686910248,
       "2023-06-16 10:10:48",
       "1",
       "1",
@@ -1013,6 +1112,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686910256,
       "2023-06-16 10:10:56",
       "1",
       "1",
@@ -1023,6 +1123,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686910257,
       "2023-06-16 10:10:57",
       "1",
       "1",
@@ -1033,6 +1134,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686944188,
       "2023-06-16 19:36:28",
       "1",
       "1",
@@ -1043,6 +1145,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686945618,
       "2023-06-16 20:00:18",
       "1",
       "1",
@@ -1053,6 +1156,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686945619,
       "2023-06-16 20:00:19",
       "1",
       "1",
@@ -1063,6 +1167,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686945620,
       "2023-06-16 20:00:20",
       "1",
       "1",
@@ -1073,6 +1178,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686947577,
       "2023-06-16 20:32:57",
       "1",
       "1",
@@ -1083,6 +1189,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686948845,
       "2023-06-16 20:54:05",
       "1",
       "1",
@@ -1093,6 +1200,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686948846,
       "2023-06-16 20:54:06",
       "1",
       "1",
@@ -1103,6 +1211,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686948847,
       "2023-06-16 20:54:07",
       "1",
       "1",
@@ -1113,6 +1222,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686958325,
       "2023-06-16 23:32:05",
       "1",
       "1",
@@ -1123,6 +1233,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686959541,
       "2023-06-16 23:52:21",
       "1",
       "1",
@@ -1133,6 +1244,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686962338,
       "2023-06-17 00:38:58",
       "1",
       "1",
@@ -1143,6 +1255,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686962341,
       "2023-06-17 00:39:01",
       "1",
       "1",
@@ -1153,6 +1266,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1686962342,
       "2023-06-17 00:39:02",
       "1",
       "1",
@@ -1163,6 +1277,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-14_14:37:32.csv"
     ],
     [
+      1687014617,
       "2023-06-17 15:10:17",
       "1",
       "1",
@@ -1173,6 +1288,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687057879,
       "2023-06-18 03:11:19",
       "1",
       "1",
@@ -1183,6 +1299,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687059029,
       "2023-06-18 03:30:29",
       "1",
       "1",
@@ -1193,6 +1310,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687065240,
       "2023-06-18 05:14:00",
       "1",
       "1",
@@ -1203,6 +1321,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687096957,
       "2023-06-18 14:02:37",
       "1",
       "1",
@@ -1213,6 +1332,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687096958,
       "2023-06-18 14:02:38",
       "1",
       "1",
@@ -1223,6 +1343,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687096959,
       "2023-06-18 14:02:39",
       "1",
       "1",
@@ -1233,6 +1354,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687123512,
       "2023-06-18 21:25:12",
       "1",
       "1",
@@ -1243,6 +1365,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687183485,
       "2023-06-19 14:04:45",
       "1",
       "1",
@@ -1253,6 +1376,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687184157,
       "2023-06-19 14:15:57",
       "1",
       "1",
@@ -1263,6 +1387,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687191494,
       "2023-06-19 16:18:14",
       "1",
       "1",
@@ -1273,6 +1398,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687193378,
       "2023-06-19 16:49:38",
       "1",
       "1",
@@ -1283,6 +1409,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687193378,
       "2023-06-19 16:49:38",
       "1",
       "1",
@@ -1293,6 +1420,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687193380,
       "2023-06-19 16:49:40",
       "1",
       "1",
@@ -1303,6 +1431,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687237053,
       "2023-06-20 04:57:33",
       "1",
       "1",
@@ -1313,6 +1442,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687238109,
       "2023-06-20 05:15:09",
       "1",
       "1",
@@ -1323,6 +1453,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687245004,
       "2023-06-20 07:10:04",
       "1",
       "1",
@@ -1333,6 +1464,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687268247,
       "2023-06-20 13:37:27",
       "1",
       "1",
@@ -1343,6 +1475,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687268249,
       "2023-06-20 13:37:29",
       "1",
       "1",
@@ -1353,6 +1486,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687268250,
       "2023-06-20 13:37:30",
       "1",
       "1",
@@ -1363,6 +1497,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687284888,
       "2023-06-20 18:14:48",
       "1",
       "1",
@@ -1373,6 +1508,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-17_15:10:17.csv"
     ],
     [
+      1687308636,
       "2023-06-21 00:50:36",
       "1",
       "1",
@@ -1383,6 +1519,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687323556,
       "2023-06-21 04:59:16",
       "1",
       "1",
@@ -1393,6 +1530,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687326017,
       "2023-06-21 05:40:17",
       "1",
       "1",
@@ -1403,6 +1541,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687332252,
       "2023-06-21 07:24:12",
       "1",
       "1",
@@ -1413,6 +1552,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687358085,
       "2023-06-21 14:34:45",
       "1",
       "1",
@@ -1423,6 +1563,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687358085,
       "2023-06-21 14:34:45",
       "1",
       "1",
@@ -1433,6 +1574,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687358086,
       "2023-06-21 14:34:46",
       "1",
       "1",
@@ -1443,6 +1585,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687485247,
       "2023-06-23 01:54:07",
       "1",
       "1",
@@ -1453,6 +1596,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687490682,
       "2023-06-23 03:24:42",
       "1",
       "1",
@@ -1463,6 +1607,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687495665,
       "2023-06-23 04:47:45",
       "1",
       "1",
@@ -1473,6 +1618,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687557005,
       "2023-06-23 21:50:05",
       "1",
       "1",
@@ -1483,6 +1629,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687557005,
       "2023-06-23 21:50:05",
       "1",
       "1",
@@ -1493,6 +1640,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687557006,
       "2023-06-23 21:50:06",
       "1",
       "1",
@@ -1503,6 +1651,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687588010,
       "2023-06-24 06:26:50",
       "1",
       "1",
@@ -1513,6 +1662,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687592720,
       "2023-06-24 07:45:20",
       "1",
       "1",
@@ -1523,6 +1673,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687623347,
       "2023-06-24 16:15:47",
       "1",
       "1",
@@ -1533,6 +1684,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687623347,
       "2023-06-24 16:15:47",
       "1",
       "1",
@@ -1543,6 +1695,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687623349,
       "2023-06-24 16:15:49",
       "1",
       "1",
@@ -1553,6 +1706,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687716381,
       "2023-06-25 18:06:21",
       "1",
       "1",
@@ -1563,6 +1717,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687717069,
       "2023-06-25 18:17:49",
       "1",
       "1",
@@ -1573,6 +1728,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687717070,
       "2023-06-25 18:17:50",
       "1",
       "1",
@@ -1583,6 +1739,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687753410,
       "2023-06-26 04:23:30",
       "1",
       "1",
@@ -1593,6 +1750,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687757257,
       "2023-06-26 05:27:37",
       "1",
       "1",
@@ -1603,6 +1761,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687764100,
       "2023-06-26 07:21:40",
       "1",
       "1",
@@ -1613,6 +1772,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687790067,
       "2023-06-26 14:34:27",
       "1",
       "1",
@@ -1623,6 +1783,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687790069,
       "2023-06-26 14:34:29",
       "1",
       "1",
@@ -1633,6 +1794,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687790070,
       "2023-06-26 14:34:30",
       "1",
       "1",
@@ -1643,6 +1805,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687799427,
       "2023-06-26 17:10:27",
       "1",
       "1",
@@ -1653,6 +1816,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687799428,
       "2023-06-26 17:10:28",
       "1",
       "1",
@@ -1663,6 +1827,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687807603,
       "2023-06-26 19:26:43",
       "1",
       "1",
@@ -1673,6 +1838,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687807605,
       "2023-06-26 19:26:45",
       "1",
       "1",
@@ -1683,6 +1849,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687819360,
       "2023-06-26 22:42:40",
       "1",
       "1",
@@ -1693,6 +1860,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687819361,
       "2023-06-26 22:42:41",
       "1",
       "1",
@@ -1703,6 +1871,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687837263,
       "2023-06-27 03:41:03",
       "1",
       "1",
@@ -1713,6 +1882,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687842540,
       "2023-06-27 05:09:00",
       "1",
       "1",
@@ -1723,6 +1893,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687873700,
       "2023-06-27 13:48:20",
       "1",
       "1",
@@ -1733,6 +1904,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687873703,
       "2023-06-27 13:48:23",
       "1",
       "1",
@@ -1743,6 +1915,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687873703,
       "2023-06-27 13:48:23",
       "1",
       "1",
@@ -1753,6 +1926,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687911725,
       "2023-06-28 00:22:05",
       "1",
       "1",
@@ -1763,6 +1937,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687911884,
       "2023-06-28 00:24:44",
       "1",
       "1",
@@ -1773,6 +1948,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687911885,
       "2023-06-28 00:24:45",
       "1",
       "1",
@@ -1783,6 +1959,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687923007,
       "2023-06-28 03:30:07",
       "1",
       "1",
@@ -1793,6 +1970,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687929080,
       "2023-06-28 05:11:20",
       "1",
       "1",
@@ -1803,6 +1981,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687968066,
       "2023-06-28 16:01:06",
       "1",
       "1",
@@ -1813,6 +1992,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687968068,
       "2023-06-28 16:01:08",
       "1",
       "1",
@@ -1823,6 +2003,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1687968068,
       "2023-06-28 16:01:08",
       "1",
       "1",
@@ -1833,6 +2014,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1688026121,
       "2023-06-29 08:08:41",
       "1",
       "1",
@@ -1843,6 +2025,7 @@
       "filesystem2/db/Battery/BDC/BDC_SmartCharging_version2.0_2023-06-21_00:50:37.csv"
     ],
     [
+      1688056087,
       "2023-06-29 16:28:07",
       "1",
       "1",
