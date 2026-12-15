@@ -99,6 +99,29 @@ class ResourceLogTest(unittest.TestCase):
         self.assertEqual([(r['Operating Date'], r['Year'], r['Date Status']) for r in rows],
                          [('2023-11-14', None, 'Valid'), (None, None, 'Invalid stored date')])
 
+    def test_off_midnight_and_non_finite_operating_dates_are_invalid(self):
+        path = self.plist({
+            'operatingDates': [
+                {'date': 1699920000.0},
+                {'date': 1699920000.0 + 3600},
+                {'date': 1699920000.5},
+                {'date': float('inf')},
+                {'date': True},
+            ]
+        })
+        rows, _ = self.run_artifact('webkit_operating_dates', [path])
+        self.assertEqual([(r['Operating Date'], r['Date Status']) for r in rows], [
+            ('2023-11-14', 'Valid'),
+            (None, 'Invalid stored date'),
+            (None, 'Invalid stored date'),
+            (None, 'Invalid stored date'),
+            (None, 'Invalid stored date'),
+        ])
+        self.assertEqual(json.loads(rows[1]['Stored Values'])['date'], 1699923600.0)
+        self.assertEqual(json.loads(rows[2]['Stored Values'])['date'], 1699920000.5)
+        self.assertEqual(json.loads(rows[3]['Stored Values'])['date'], 'inf')
+        self.assertIs(json.loads(rows[4]['Stored Values'])['date'], True)
+
     def test_authors_keep_the_original_credit(self):
         for name, artifact in module.__artifacts_v2__.items():
             self.assertEqual(artifact['author'], '@ForensikITGmbH, @G33KF, Claude', name)
