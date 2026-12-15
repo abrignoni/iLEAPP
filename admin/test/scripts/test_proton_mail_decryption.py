@@ -48,20 +48,24 @@ def wrapped(value):
     return with_main_key(plistlib.dumps([value], fmt=plistlib.PlistFormat.FMT_BINARY))
 
 
-def credential_archive(armored_key):
-    """NSKeyedArchiver archive whose root is an NSArray of one ProtonCoreNetworking.AuthCredential."""
+def credential_archive(*armored_keys):
+    """NSKeyedArchiver archive whose root is an NSArray of ProtonCoreNetworking.AuthCredential, one per key."""
     uid = plistlib.UID
-    fields = {'privateKeyCoderKey': armored_key, 'AuthCredential.Password': PASSWORD,
-              'AuthCredential.UserID': 'example-user-id', 'AuthCredential.UserName': 'example',
-              'accessTokenCoderKey': 'example-access', 'refreshTokenCoderKey': 'example-refresh',
-              'userIDCoderKey': 'example-user-id', 'passwordKeySalt': 'example-salt'}
-    objects = ['$null', {'NS.objects': [uid(2)], '$class': uid(3)}, {'$class': uid(4)},
+    objects = ['$null', {'NS.objects': [], '$class': uid(2)},
                {'$classname': 'NSArray', '$classes': ['NSArray', 'NSObject']},
                {'$classname': 'ProtonCoreNetworking.AuthCredential',
                 '$classes': ['ProtonCoreNetworking.AuthCredential', 'NSObject']}]
-    for name, value in fields.items():
-        objects[2][name] = uid(len(objects))
-        objects.append(value)
+    for armored_key in armored_keys:
+        fields = {'privateKeyCoderKey': armored_key, 'AuthCredential.Password': PASSWORD,
+                  'AuthCredential.UserID': 'example-user-id', 'AuthCredential.UserName': 'example',
+                  'accessTokenCoderKey': 'example-access', 'refreshTokenCoderKey': 'example-refresh',
+                  'userIDCoderKey': 'example-user-id', 'passwordKeySalt': 'example-salt'}
+        credential = {'$class': uid(3)}
+        objects[1]['NS.objects'].append(uid(len(objects)))
+        objects.append(credential)
+        for name, value in fields.items():
+            credential[name] = uid(len(objects))
+            objects.append(value)
     return plistlib.dumps({'$archiver': 'NSKeyedArchiver', '$version': 100000, '$top': {'root': uid(1)},
                            '$objects': objects}, fmt=plistlib.PlistFormat.FMT_BINARY)
 
@@ -86,9 +90,10 @@ class ProtonMailDecryptionTest(unittest.TestCase):
         self.addCleanup(setattr, ccl_bplist, '_object_converter',
                         ccl_bplist._object_converter)  # pylint: disable=protected-access
 
-    def store(self, folder, bodies):
+    def store(self, folder, bodies, keys=None):
         plist, db = os.path.join(folder, 'group.ch.protonmail.protonmail.plist'), os.path.join(folder, 'ProtonMail.sqlite')
-        archive = plistlib.dumps([credential_archive(str(self.key))], fmt=plistlib.PlistFormat.FMT_BINARY)
+        archive = plistlib.dumps([credential_archive(*(str(k) for k in (keys or [self.key])))],
+                                 fmt=plistlib.PlistFormat.FMT_BINARY)
         with open(plist, 'wb') as f:
             plistlib.dump({'authKeychainStoreKeyProtectedWithMainKey': with_main_key(archive)}, f)
         con = sqlite3.connect(db)
@@ -99,17 +104,18 @@ class ProtonMailDecryptionTest(unittest.TestCase):
                     'ZFILENAME BLOB, ZMIMETYPE BLOB, ZHEADERINFO BLOB, ZLOCALURL BLOB, ZKEYPACKET VARCHAR)')
         person = json.dumps({'Address': 'a@example.com', 'Name': 'A'})
         for pk, body in enumerate(bodies, 1):
+            body, recipient = body if isinstance(body, tuple) else (body, self.key)
             con.execute('INSERT INTO ZMESSAGE VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)',
-                        (pk, 700000000.0 + pk, str(self.key.pubkey.encrypt(body)), 'text/html',
+                        (pk, 700000000.0 + pk, str(recipient.pubkey.encrypt(body)), 'text/html',
                          wrapped(json.dumps([{'Address': 'b@example.com', 'Name': 'B'}])), None,
                          wrapped(person), wrapped(f'Subject {pk}')))
         con.commit()
         con.close()
         return [plist, db]
 
-    def run_on(self, bodies, log=None):
+    def run_on(self, bodies, log=None, keys=None):
         with tempfile.TemporaryDirectory() as folder:
-            files = self.store(folder, bodies)
+            files = self.store(folder, bodies, keys)
             with mock.patch.object(module, '_keychain_values', return_value={b'NoneProtection': MAIN}), \
                     mock.patch.object(module, 'logfunc') as logfunc:
                 _, rows, _ = module.protonMail.__wrapped__(Context(files))
@@ -145,6 +151,18 @@ class ProtonMailDecryptionTest(unittest.TestCase):
         self.assertEqual(len(rows[0][5]), len(raw))
         self.assertEqual(log, ['Proton Mail: a message body is not valid UTF-8; reported with each byte as '
                                'one Latin-1 character'])
+
+    def test_every_stored_credential_key_is_tried(self):
+        other = protected_key()
+        rows = self.run_on([pgpy.PGPMessage.new('First'), (pgpy.PGPMessage.new('Second'), other)],
+                           keys=[self.key, other])
+        self.assertEqual([r[5] for r in rows], ['First', 'Second'])
+
+    def test_a_body_no_key_opens_keeps_its_row(self):
+        log = []
+        rows = self.run_on([(pgpy.PGPMessage.new('Hidden'), protected_key()), pgpy.PGPMessage.new('Shown')], log)
+        self.assertEqual([(r[4], r[5]) for r in rows], [('Subject 1', '<Not Decrypted>'), ('Subject 2', 'Shown')])
+        self.assertEqual(log, ['Proton Mail: a message body could not be decrypted with any stored credential key'])
 
     def test_after_nska_deserialize_ran(self):
         nska_deserialize.deserialize_plist_from_string(credential_archive('x'))

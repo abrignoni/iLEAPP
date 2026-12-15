@@ -25,8 +25,12 @@ __artifacts_v2__ = {
                  "on iOS 18.7 and 26 test images no longer use group.ch.protonmail.protonmail or "
                  "ProtonMail.sqlite; they store mail under the group.me.proton.mail app group, "
                  "which this artifact does not parse yet. A body holding a PGP message, and "
-                 "attachments, are decrypted with the account's PGP key; a body with no PGP header "
-                 "is reported as stored. Sender, recipients, title and attachment names are "
+                 "attachments, are decrypted with the PGP keys of the credentials in the credential "
+                 "store, each tried in turn. A body none of them decrypts is reported as "
+                 "<Not Decrypted>, the log says so, and the row's other columns are kept; on "
+                 "abe_ios16 no stored key decrypted any of the 13 bodies. A decrypted body that is "
+                 "not valid UTF-8 is shown with each byte as one Latin-1 character, and the log says "
+                 "so. A body with no PGP header is reported as stored. Sender, recipients, title and attachment names are "
                  "decrypted with the main key from the keychain. A message with more than one "
                  "attachment appears once per attachment. Timestamp is ZMESSAGE.ZTIME read as "
                  "seconds since 2001 in UTC; that reading is not confirmed against a test image "
@@ -38,10 +42,10 @@ __artifacts_v2__ = {
         "sample_data": {
             "hickman_ios13": "iOS 13.3.1 | 0 rows (store holds 7 messages, reachable only with the WAL; no decrypted keychain available)",
             "hickman_ios14": "iOS 14.3 | 0 rows (store present; no decrypted keychain available)",
-            "abe_ios16": "iOS 16.5 | 0 rows (store holds 2 messages, reachable only with the WAL; no decrypted keychain available)",
+            "abe_ios16": "iOS 16.5 | 13 rows (keychain found in the extraction; every body reported as <Not Decrypted>)",
             "felix23_ios16": "iOS 16.5 | 0 rows (store present; no decrypted keychain available)",
-            "iphone11_ios17": "iOS 17.3 | 24 rows (16 messages, one row per attachment; keychain found in the extraction)",
-            "felix_ios17": "iOS 17.6.1 | 0 rows (store present and empty)",
+            "iphone11_ios17": "iOS 17.3 | 24 rows (16 messages, one row per attachment and one for a message without; keychain found in the extraction)",
+            "felix_ios17": "iOS 17.6.1 | 0 rows (keychain found in the extraction; no message rows)",
         }
     }
 }
@@ -170,17 +174,28 @@ def protonMail(context):
         logfunc('Decryption key not found in the keychain or the application plist.')
         return data_headers, data_list, context.get_relative_path(db_name)
 
-    # The archive's root is an NSArray of AuthCredential.
-    credential = nska_deserialize.deserialize_plist_from_string(
-        plistlib.loads(decrypt_with_main_key(enc_val))[0])[0]
-    key, _ = pgpy.PGPKey.from_blob(credential['privateKeyCoderKey'])
-    pwd_key = credential['AuthCredential.Password']
+    # The archive's root is an NSArray of AuthCredential; each one carries a key and its password.
+    credentials = nska_deserialize.deserialize_plist_from_string(
+        plistlib.loads(decrypt_with_main_key(enc_val))[0])
+    keys = [(pgpy.PGPKey.from_blob(credential['privateKeyCoderKey'])[0], credential['AuthCredential.Password'])
+            for credential in credentials]
+
+    def decrypt_with_keys(message):
+        for key, pwd_key in keys:
+            try:
+                with key.unlock(pwd_key):
+                    return key.decrypt(message)
+            except pgpy.errors.PGPError:
+                continue
+        return None
 
     def decrypt_message(encm):
         if '-----BEGIN PGP MESSAGE-----' in encm:
-            with key.unlock(pwd_key):
-                assert key.is_unlocked
-                return html.unescape(_body_text(key.decrypt(pgpy.PGPMessage.from_blob(encm))))
+            decrypted = decrypt_with_keys(pgpy.PGPMessage.from_blob(encm))
+            if decrypted is None:
+                logfunc('Proton Mail: a message body could not be decrypted with any stored credential key')
+                return '<Not Decrypted>'
+            return html.unescape(_body_text(decrypted))
         return encm
 
     def decrypt_attachment_bytes(proton_path, key_packet, encfilename):
@@ -194,11 +209,13 @@ def protonMail(context):
                 break
         if not att:
             return None
-        with key.unlock(pwd_key):
-            assert key.is_unlocked
-            with open(att, 'rb') as attfh:
-                buf = b64decode(key_packet) + attfh.read()
-                return key.decrypt(pgpy.PGPMessage.from_blob(buf)).message
+        with open(att, 'rb') as attfh:
+            buf = b64decode(key_packet) + attfh.read()
+        decrypted = decrypt_with_keys(pgpy.PGPMessage.from_blob(buf))
+        if decrypted is None:
+            logfunc('Proton Mail: an attachment could not be decrypted with any stored credential key')
+            return None
+        return decrypted.message
 
     for row in get_sqlite_db_records(db_name, null_absent_columns(db_name, _QUERY)):
         aggregatorto = aggregatorfor = ''
