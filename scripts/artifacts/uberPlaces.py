@@ -40,7 +40,10 @@ def _unix_seconds_to_utc(value):
     """place.timestamp_ms holds whole seconds since 1970 despite its name (measured)."""
     if isinstance(value, bool) or not isinstance(value, int):
         return ''
-    return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=value)
+    try:
+        return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=value)
+    except OverflowError:
+        return ''
 
 
 def _iso_utc_to_datetime(value):

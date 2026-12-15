@@ -230,7 +230,10 @@ def _unix_seconds_to_utc(value):
     is kept in the as-stored column where the artifact has one."""
     if isinstance(value, bool) or not isinstance(value, int):
         return ''
-    return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=value)
+    try:
+        return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=value)
+    except OverflowError:
+        return ''
 
 
 def format_location(location, values, item, key,

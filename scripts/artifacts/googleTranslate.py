@@ -97,7 +97,10 @@ def googleTranslateHistory(context):
         timestamp = '' if record[1] is None else str(record[1])
         converted = ''
         if isinstance(record[1], int) and not isinstance(record[1], bool):
-            converted = datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=record[1])
+            try:
+                converted = datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=record[1])
+            except OverflowError:
+                converted = ''
         starred = record[5] == 1  # starred
         location = f'history (ROWID: {record[0]})'  # location
 
