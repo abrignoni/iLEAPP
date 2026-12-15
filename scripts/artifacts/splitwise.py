@@ -114,6 +114,22 @@ __artifacts_v2__ = {
         "sample_data": {
             "belkactf6_tar": "iOS 16.3 | Splitwise 24.4.1 | 5 rows",
         }
+    },
+    "splitwiseGroupMemberBalances": {
+        "name": "Splitwise - Group Member Balances",
+        "description": "Parses the balance of each member in each group from Splitwise app",
+        "author": "@loveuntold",
+        "creation_date": "2026-12-15",
+        "last_update_date": "2026-12-15",
+        "requirements": "none",
+        "category": "Finance & Payments",
+        "notes": "",
+        "paths": ('*/Library/Application Support/database.sqlite*',),
+        "output_types": "standard",
+        "artifact_icon": "scale",
+        "sample_data": {
+            "belkactf6_tar": "iOS 16.3 | Splitwise 24.4.1 | 6 rows",
+        }
     }
 }
 
@@ -461,5 +477,49 @@ def splitwisePayments(context):
         if notification:
             notification = notification.replace('<strong>', '').replace('</strong>', '')
         data_list.append((*timestamps, *record[4:11], notification, record[12]))
+
+    return data_headers, data_list, source_path
+
+@artifact_processor
+def splitwiseGroupMemberBalances(context):
+    source_path = _splitwise_db(context.get_files_found())
+    data_list = []
+
+    query = '''
+    SELECT
+        SWGroupMemberBalance.createdAt,
+        SWGroupMemberBalance.updatedAt,
+        SWGroup.groupName,
+        trim(coalesce(SWPerson.firstName,'') || ' ' || coalesce(SWPerson.lastName,'')),
+        SWPerson.email,
+        SWGroupMemberBalance.amount,
+        SWGroupMemberBalance.currencyCode,
+        SWGroupMember.personId,
+        SWGroup.groupId
+    FROM SWGroupMember
+    LEFT JOIN SWGroupMemberBalance ON SWGroupMemberBalance.sWGroupMemberId = SWGroupMember.id
+    LEFT JOIN SWGroup ON SWGroup.id = SWGroupMember.sWGroupId
+    LEFT JOIN SWPerson ON SWPerson.personId = SWGroupMember.personId
+    WHERE SWGroup.groupId IS NOT 0
+    ORDER BY SWGroup.groupName, SWGroupMember.id
+    '''
+
+    data_headers = (
+        ('Created Timestamp', 'datetime'),
+        ('Updated Timestamp', 'datetime'),
+        'Group Name',
+        'Member Name',
+        'Email',
+        'Balance',
+        'Currency',
+        'Person ID',
+        'Group ID')
+
+    db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+
+    for record in db_records:
+        created_ts = convert_unix_ts_to_utc(record[0])
+        updated_ts = convert_unix_ts_to_utc(record[1])
+        data_list.append((created_ts, updated_ts, *record[2:9]))
 
     return data_headers, data_list, source_path
