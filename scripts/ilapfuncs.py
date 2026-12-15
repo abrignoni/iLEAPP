@@ -1699,6 +1699,19 @@ def timeline(report_folder, tlactivity, data_list, data_headers):
     db.commit()
     db.close()
 
+def _kml_zero(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and value == 0
+
+
+def _kml_has_point(lat, lon):
+    '''Whether a row is plotted: both coordinates set, or one of them a numeric 0, which is
+    a point on the equator or the prime meridian. A numeric 0, 0 is left out, as apps
+    commonly write it when they have no fix; blank and None coordinates are left out.'''
+    if lat and lon:
+        return True
+    return bool((lat and _kml_zero(lon)) or (lon and _kml_zero(lat)))
+
+
 def kmlgen(report_folder, kmlactivity, data_list, data_headers):
     if 'Longitude' not in data_headers or 'Latitude' not in data_headers:
         return
@@ -1710,7 +1723,7 @@ def kmlgen(report_folder, kmlactivity, data_list, data_headers):
         lon = modifiedDict['Longitude']
         lat = modifiedDict['Latitude']
         times_header = "Timestamp"
-        if lat and lon:
+        if _kml_has_point(lat, lon):
             pnt = kml.newpoint()
             times = modifiedDict.get('Timestamp','N/A')
             if times == 'N/A':
