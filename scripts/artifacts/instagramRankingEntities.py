@@ -25,7 +25,17 @@ __artifacts_v2__ = {
         "category": "Social Media",
         "notes": (
             "Values are reported as stored in the source plist. Ranking scores "
-            "are not interpreted as proof of user behavior or account ownership."
+            "are not interpreted as proof of user behavior or account ownership. "
+            "In the tested extraction, Verified was uniform (True) across all 13 rows. "
+            "In the tested extraction, Following (raw) was uniform (1) across all 13 rows. "
+            "In the tested extraction, Followed By was uniform (False) across all 13 rows. "
+            "In the tested extraction, Message Request Eligible was uniform (False) "
+            "across all 13 rows. "
+            "In the tested extraction, Ranking 1 Score was uniform (0.385) across all 13 rows. "
+            "In the tested extraction, Ranking 3 Score was uniform (51.385) across all 13 rows. "
+            "In the tested extraction, Ranking 4 Score was uniform (51.385) across all 13 rows. "
+            "Ranking 5 Score had no values in the tested extraction because Ranking ID 5's "
+            "entityIdsToScores mapping was empty."
         ),
         "paths": (
             "*/Library/Caches/*/ig-ranking-data/"
@@ -176,7 +186,7 @@ def instagram_ranking_entities(context):
         if Path(str(file_found)).name != PLIST_NAME:
             continue
 
-        source_paths.append(context.get_relative_path(file_found))
+        source_paths.append(str(file_found))
         decoded = get_plist_file_content(file_found)
         if not isinstance(decoded, dict) or not decoded:
             continue

@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/instagramRankingEntities/testdata.instagramRankingEntities.instagram_ranking_entities.case1.zip",
-    "start_time": "2026-12-15T07:35:28.618584+00:00",
-    "end_time": "2026-12-15T07:35:28.680260+00:00",
-    "run_time_seconds": 0.045693397521972656,
+    "start_time": "2026-12-15T08:47:21.562810+00:00",
+    "end_time": "2026-12-15T08:47:21.614204+00:00",
+    "run_time_seconds": 0.04251694679260254,
     "last_commit": {
-      "hash": "d224dc485f49a514ed08567f359d4832de897b37",
+      "hash": "00cbfab595b27cf9bdcd7a750136a1842c8f5ec5",
       "author_name": "Sunny",
       "author_email": "Sanieghanda01@gmail.com",
-      "date": "2026-12-15T07:10:16+00:00",
-      "message": "Add Instagram Ranking Entities parser"
+      "date": "2026-12-15T07:39:03+00:00",
+      "message": "Update Instagram ranking entities sample data and test results"
     }
   },
   "headers": [
