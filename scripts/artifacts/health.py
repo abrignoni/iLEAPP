@@ -375,7 +375,7 @@ __artifacts_v2__ = {
                        "sample's provenance and the model it maps to.",
         "author": "@KevinPagano3",
         "creation_date": "2023-10-06",
-        "last_update_date": "2025-10-13",
+        "last_update_date": "2026-12-15",
         "requirements": "none",
         "category": "Health & Fitness",
         "notes": "",
@@ -484,7 +484,9 @@ __artifacts_v2__ = {
         "paths": ("*Health/healthdb_secure.sqlite*",),
         "output_types": "standard",
         "artifact_icon": "activity",
-        "sample_data": {}
+        "sample_data": {
+            "iphone14plus_ios18": "ios18.0 | 451 rows"
+        }
     },
 
     "health_distance_walking_running": {
@@ -494,7 +496,7 @@ __artifacts_v2__ = {
                        "kilometers and miles, duration and the writing device's id and model.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-25",
-        "last_update_date": "2026-11-21",
+        "last_update_date": "2026-12-15",
         "requirements": "none",
         "category": "Health & Fitness",
         "notes": "The type code, unit and joins were derived independently from the store's schema, "
