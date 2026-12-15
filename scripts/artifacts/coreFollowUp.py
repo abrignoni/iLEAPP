@@ -50,7 +50,14 @@ def coreFollowUps(context):
                     'Item Title', 'Item Body', 'Notification Title', 'Notification Body')
     data_list, sources = [], []
     for found in sorted(sqlite_databases(context.get_files_found())):
-        if os.path.basename(found) != 'items.db' or os.path.basename(os.path.dirname(found)) != 'CoreFollowUp':
+        if os.path.basename(found) != 'items.db':
+            continue
+        # A file given on its own is staged without its folders, so the parent
+        # folder test applies only when a folder path is available.
+        if context.get_relative_path(found) != 'items.db' and \
+                os.path.basename(os.path.dirname(found)) != 'CoreFollowUp':
+            logfunc(f'items.db: not directly under a CoreFollowUp folder, skipped: '
+                    f'{context.get_relative_path(found)}')
             continue
         if not does_table_exist_in_db(found, 'items'):
             logfunc(f'items.db: no items table in {context.get_relative_path(found)}. File skipped.')
