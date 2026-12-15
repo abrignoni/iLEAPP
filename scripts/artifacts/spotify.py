@@ -293,25 +293,30 @@ __artifacts_v2__ = {
     "spotify_ios_podcast_playback": {
         "name": "Spotify - Podcast Playback",
         "description": "Podcast episodes the Spotify app recorded a playback position "
-                       "for, with the time each record stores.",
+                       "for, with a candidate time read from each record.",
         "author": '@AlexisBrignoni, Codex, Claude',
         "creation_date": "2026-09-07",
-        "last_update_date": '2026-10-04',
+        "last_update_date": '2026-12-15',
         "requirements": "none",
         "category": "Music, Video & News",
         "notes": "One row per record in Library/Application "
                  "Support/PersistentCache/Users/<account>-user/played-state-storage, "
-                 "which the module reads as a protobuf. Field 4 is reported as raw text "
-                 "without an assumed time unit or event meaning. "
-                 "Fields 3 and 8 are reported as stored without asserted roles or units. The roles of "
-                 "these fields and the seconds unit are this module's reading of the "
-                 "stored values; no source for the format is cited, and what field 4 "
-                 "marks is not established. Field 3 / Field 8 is the ratio of those integers, which is a calculation here and not a stored value. The "
+                 "which the module reads as a protobuf. Field 4 is reported as raw text. "
+                 "Candidate Time reads it as seconds since 1970 (UTC) when it is an integer. This "
+                 "reading is not sourced. On hickman_ios15 and iphone11_ios17 each record's field 4 "
+                 "is one integer of 10 digits; read as Unix seconds every value is earlier than the "
+                 "modification time the extraction records for the file, and read as seconds since "
+                 "2001 the values would fall in 2053. This comparison fits the 1970 epoch and the "
+                 "seconds scale; it does not test the zone. "
+                 "Fields 3 and 8 are reported as stored without asserted roles or units. The seconds "
+                 "reading behind Candidate Time is this module's reading of field 4. No source for "
+                 "the format is cited. What field 4 marks is not established, so Candidate Time is "
+                 "not named as a play time. Field 3 / Field 8 is the ratio of those integers, which is a calculation here and not a stored value. The "
                  "file is two bytes long and holds nothing on the three oldest tested "
                  "images, holds records on two of the newer ones, and is absent from "
                  "the newest, so it is worth opening on any image rather than being "
                  "judged by the older layout. Across those two images it holds the same "
-                 "2 episodes with the same positions and the same times, one at 99.3% "
+                 "2 episodes with the same field 3 and field 4 values, one at 99.3% "
                  "of its length and one at 14.7%. Show URI is blank on 1 of 4 rows "
                  "because that record does not carry it. The record also holds three "
                  "flags this module does not report, because what they mean was not "
@@ -387,19 +392,30 @@ __artifacts_v2__ = {
     "spotify_ios_followed_artists": {
         "name": "Spotify - Followed Artists",
         "description": "Artists the subscription list the Spotify app cached names the "
-                       "account as following, with the integer each entry carries.",
+                       "account as following, with a candidate time read from the integer each "
+                       "entry carries.",
         "author": '@AlexisBrignoni, Codex, Claude',
         "creation_date": "2026-09-07",
-        "last_update_date": '2026-10-04',
+        "last_update_date": '2026-12-15',
         "requirements": "none",
         "category": "Music, Video & News",
         "notes": "One row per entry of the subscription list the app cached in "
                  "Library/Application Support/PersistentCache/mercury.db. The row that "
                  "holds it records the request it answered, which names the account, so "
                  "the account each entry belongs to is recorded rather than assumed. "
-                 "Subscription Integer is the value the entry carries, reported as raw text. This "
-                 "is the list as the cache row holds it. What the time in each entry "
-                 "marks and its unit are not established by a source. The times cluster: on "
+                 "Subscription Integer is the value the entry carries, reported as raw text. "
+                 "Candidate Time reads it as seconds since 1970 (UTC). This reading is not sourced. "
+                 "Every entry on the tested images is an integer of 10 digits. Read as Unix seconds, "
+                 "every value on hickman_ios13 and hickman_ios14 is earlier than the modification time "
+                 "the extraction records for mercury.db. This comparison fits the 1970 epoch and the "
+                 "seconds scale; it does not test the zone. Read as seconds since 2001 the values "
+                 "would fall in 2049 on hickman_ios13 and hickman_ios14 and in 2051 on ctf2020_ios12. "
+                 "The !col# entries for the same account (see Spotify - Saved and Offline Items) "
+                 "include the same 14 artist addresses on hickman_ios15 and iphone11_ios17, each with "
+                 "the same integer as here on hickman_ios13 and hickman_ios14. That artifact reads the "
+                 "integer the same way, so the match does not test the reading. The rows here are "
+                 "the list as the cache row holds it. What each entry's integer "
+                 "marks and its unit are not established by a source. The candidate times cluster: on "
                  "each "
                  "of the 3 images that carry the list all of its entries fall inside "
                  "four minutes of one day. "
@@ -1041,7 +1057,7 @@ def spotify_ios_lyrics_cache(context):
 
 @artifact_processor
 def spotify_ios_podcast_playback(context):
-    '''Podcast episodes the account has played, and how far into each it got.'''
+    '''Records of played-state-storage, with field 4 read as a candidate time.'''
     files_found = context.get_files_found()
     data_list, sources = [], []
 
@@ -1075,8 +1091,10 @@ def spotify_ios_podcast_playback(context):
             through = ''
             if isinstance(position, int) and isinstance(duration, int) and duration:
                 through = f'{position / duration:.1%}'
+            stamp = one(4)
             data_list.append((
-                _text(one(4)),
+                _unix_to_utc(stamp) if isinstance(stamp, int) else '',
+                _text(stamp),
                 _text(one(2)),
                 _text(one(1)),
                 _text(position),
@@ -1086,7 +1104,8 @@ def spotify_ios_podcast_playback(context):
             ))
 
     data_headers = (
-        'Field 4 (as stored)', 'Episode URI', 'Show URI', 'Field 3 (as stored)',
+        ('Candidate Time', 'datetime'), 'Field 4 (as stored)', 'Episode URI', 'Show URI',
+        'Field 3 (as stored)',
         'Field 8 (as stored)', 'Field 3 / Field 8 (calculated)', 'Account')
     return data_headers, data_list, '\n'.join(sources)
 
@@ -1126,7 +1145,7 @@ def spotify_ios_account(context):
 
 @artifact_processor
 def spotify_ios_followed_artists(context):
-    '''Artists the account follows, with the time each was followed.'''
+    '''Entries of the cached subscription list, with each integer read as a candidate time.'''
     files_found = context.get_files_found()
     data_list, sources = [], []
 
@@ -1138,10 +1157,12 @@ def spotify_ios_followed_artists(context):
         for artist, stamp in _SUBSCRIPTION_ENTRY.findall(value):
             number, _ = _varint(stamp, 0)
             data_list.append((
+                _unix_to_utc(number),
                 _text(number),
                 f'spotify:artist:{artist.decode()}',
                 owner.group(1).decode(),
             ))
 
-    data_headers = ('Subscription Integer (as stored)', 'Artist URI', 'Account')
+    data_headers = (('Candidate Time', 'datetime'), 'Subscription Integer (as stored)', 'Artist URI',
+                    'Account')
     return data_headers, data_list, '\n'.join(sources)
