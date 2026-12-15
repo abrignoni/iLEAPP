@@ -1863,34 +1863,12 @@ def health_achievements(context):
 def health_steps(context):
     """ See artifact description """
     data_source = context.get_source_file_path('healthdb_secure.sqlite')
-    data_list = []
-
-    query = '''
-    SELECT
-        samples.start_date AS "Start Date",
-        samples.end_date AS "End Date",
-        quantity_samples.quantity AS "Steps",
-        (samples.end_date - samples.start_date) AS "Duration (Seconds)",
-        data_provenances.origin_product_type AS "Device"
-    FROM samples, quantity_samples, data_provenances, objects
-    WHERE samples.data_type = 7
-    AND samples.data_id = quantity_samples.data_id
-    AND samples.data_id = objects.data_id
-    AND objects.provenance = data_provenances.rowid
-    '''
 
     data_headers = (
         ('Start Time', 'datetime'), ('End Time', 'datetime'), 'Steps',
         'Duration (Seconds)', 'Device ID', 'Device Model')
 
-    db_records = get_sqlite_db_records(data_source, query)
-
-    for record in db_records:
-        start_timestamp = convert_cocoa_core_data_ts_to_utc(record[0])
-        end_timestamp = convert_cocoa_core_data_ts_to_utc(record[1])
-        hardware = context.lookup_metadata('apple_device_id_to_model', record[4])
-        data_list.append((start_timestamp, end_timestamp, record[2], record[3],
-                          record[4], hardware))
+    data_list = _health_quantity_rows(context, data_source, 7)
 
     return data_headers, data_list, data_source
 
@@ -1901,37 +1879,17 @@ def health_distance_walking_running(context):
     data_source = context.get_source_file_path('healthdb_secure.sqlite')
     data_list = []
 
-    query = '''
-    SELECT
-        samples.start_date,
-        samples.end_date,
-        quantity_samples.quantity,
-        samples.end_date - samples.start_date,
-        data_provenances.origin_product_type
-    FROM samples
-    JOIN quantity_samples ON quantity_samples.data_id = samples.data_id
-    JOIN objects ON objects.data_id = samples.data_id
-    JOIN data_provenances ON data_provenances.ROWID = objects.provenance
-    WHERE samples.data_type = 8
-    ORDER BY samples.start_date, samples.data_id
-    '''
-
     data_headers = (
         ('Start Time', 'datetime'), ('End Time', 'datetime'), 'Distance (Meters)',
         'Distance (Kilometers)', 'Distance (Miles)', 'Duration (Seconds)',
         'Device ID', 'Device Model')
 
-    db_records = get_sqlite_db_records(data_source, query)
-
-    for record in db_records:
-        start_timestamp = convert_cocoa_core_data_ts_to_utc(record[0])
-        end_timestamp = convert_cocoa_core_data_ts_to_utc(record[1])
-        meters = record[2]
+    for start, end, meters, duration, device_id, device_model in _health_quantity_rows(
+            context, data_source, 8, ordered=True):
         kilometers = round(meters / 1000, 3) if meters is not None else None
         miles = round(meters / 1609.344, 3) if meters is not None else None
-        hardware = context.lookup_metadata('apple_device_id_to_model', record[4])
-        data_list.append((start_timestamp, end_timestamp, meters, kilometers, miles,
-                          record[3], record[4], hardware))
+        data_list.append((start, end, meters, kilometers, miles, duration,
+                          device_id, device_model))
 
     return data_headers, data_list, data_source
 
