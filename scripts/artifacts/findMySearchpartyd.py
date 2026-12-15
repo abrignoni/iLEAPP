@@ -886,7 +886,7 @@ def findMyBeaconNames(context):
                               beacon, _beacon_kind(beacon, owned, shared), _text(record.get('identifier'))))
     if len(opened_roots) > 1:
         data_headers += ('Source File',)
-        data_list = [row + (path,) for row, path in zip(data_list, row_sources)]
+        data_list = [row + (context.get_relative_path(path),) for row, path in zip(data_list, row_sources)]
     return data_headers, data_list, '\n'.join(sources)
 
 
