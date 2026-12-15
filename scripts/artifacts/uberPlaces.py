@@ -2,15 +2,15 @@
 __artifacts_v2__ = {
     "uber_places": {
         "name": "Uber - Places",
-        "description": "Parses the place table of the Uber database.db. timestamp_ms is "
-                       "place.timestamp_ms passed through as stored; its unit and what it records "
-                       "are not established.",
+        "description": "Parses the place table of the Uber database.db. place.timestamp_ms is "
+                       "converted to UTC. Despite its name it can hold 10-digit Unix seconds, so the "
+                       "unit is detected from the magnitude of the value.",
         "author": 'Heather Charpentier, @JamesHabben, @AlexisBrignoni, Codex',
         "creation_date": "2024-04-10",
-        "last_update_date": '2026-10-04',
+        "last_update_date": '2026-12-15',
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": "lastUsedTimeMillis is also reported as stored text without imposing a time zone or epoch.",
+        "notes": "timestamp_ms and lastUsedTimeMillis are converted with a unit auto-detect (seconds, ms, us, ns). In the BelkaCTF6 Bogus Bill extraction timestamp_ms holds 10-digit Unix seconds. Last Used was empty in that extraction because place_result has no personalPreferencesPayload. Distance To Target, Usage and Trip Count were also empty on all 4 rows there. Tag was set only on the Home row. Historical was 1 on all 4 rows there. Provider was google_places on all 4 rows there.",
         "paths": ('*/Documents/database.db*',), # shorter path for itunes backups also
         "output_types": ['html', 'tsv', 'lava', 'kml'],
         "artifact_icon": "map-pin",
@@ -18,11 +18,12 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 2 rows",
             "felix_ios17": "iOS 17.6.1 | Uber - Request a ride 3.629.10000 | 1 row",
             "otto_ios17": "iOS 17.5.1 | Uber - Request a ride 3.627.10000 | 1 row",
+            "belkactf6_bogus_bill": "iPhone | 4 rows; timestamp_ms holds 10-digit Unix seconds; Last Used empty",
         }
     }
 }
 
-from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, open_sqlite_db_readonly
+from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, open_sqlite_db_readonly, convert_unix_ts_to_utc
 
 @artifact_processor
 def uber_places(context):
@@ -68,9 +69,11 @@ def uber_places(context):
 
             db_records = get_sqlite_db_records(file_found, query)
             for row in db_records:
-                timestamp = str(row[0]) if row[0] is not None else ''
+                # The column is named timestamp_ms but may hold 10-digit Unix seconds;
+                # convert_unix_ts_to_utc detects the unit from the magnitude.
+                timestamp = convert_unix_ts_to_utc(row[0])
 
-                last_used = str(row[1]) if row[1] is not None else ''
+                last_used = convert_unix_ts_to_utc(row[1])
 
                 data_list.append((
                     timestamp,
@@ -92,8 +95,8 @@ def uber_places(context):
                 ))
 
     data_headers = (
-        'timestamp_ms (as stored)',
-        'lastUsedTimeMillis (as stored)',
+        ('Timestamp', 'datetime'),
+        ('Last Used', 'datetime'),
         'Personal ID',
         'Title',
         'Subtitle',
