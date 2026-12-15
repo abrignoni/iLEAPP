@@ -1161,6 +1161,132 @@ def _health_sample_records(con, data_type):
                    'series_min': None, 'series_max': None, 'declared': '', 'points_read': '',
                    'status': '', 'series_location': None}
 
+# ---------------------------------------------------------------------------
+# A1: shared helpers for decoding Health samples by data_type.
+#
+# It reuses helpers already in that file (_health_has_table, _health_columns)
+# and the imports already at its top (get_sqlite_db_records, convert_cocoa_core_data_ts_to_utc). No new imports.
+#
+# Rules followed here:
+#   - No data_type is given a name. Names come after B1 proves them.
+#   - Stored units are listed only for types whose unit health.py already
+#     documents in its artifact notes.
+#   - Every function tolerates missing tables or columns.
+# ---------------------------------------------------------------------------
+
+# Unit of quantity_samples.quantity (the stored value), only where health.py's
+# artifact notes establish it: type 8 stores meters, type 12 is count.
+# Type 7 is left out because those notes do not state its unit.
+_HEALTH_STORED_UNITS = {8: 'm', 12: 'count'}
+
+
+def _health_type_counts(con):
+    """Row count per data_type in samples: {data_type: count}.
+
+    Used to check that the decoded rows add up to the database total.
+    """
+    if not _health_has_table(con, 'samples'):
+        return {}
+    return {data_type: number for data_type, number in con.execute(
+        'SELECT data_type, COUNT(*) FROM samples GROUP BY data_type')}
+
+
+def _health_unit_lookup(con):
+    """unit_strings as {ROWID: unit_string}, empty when the table or column is absent."""
+    if not _health_has_table(con, 'unit_strings'):
+        return {}
+    if 'unit_string' not in _health_columns(con, 'unit_strings'):
+        return {}
+    return {rowid: text or '' for rowid, text in con.execute(
+        'SELECT ROWID, unit_string FROM unit_strings')}
+
+
+def _health_original_unit(original_unit_id, unit_lookup):
+    """Unit of quantity_samples.original_quantity, or '' when none is stored.
+
+    This describes the original value only. The stored quantity can be in a
+    different unit (type 8 stores meters even when the original unit is km),
+    so never use this for the stored value.
+    """
+    if original_unit_id is None:
+        return ''
+    return unit_lookup.get(original_unit_id, '')
+
+
+def _health_stored_unit(data_type):
+    """Unit of quantity_samples.quantity, or '' when it is not established."""
+    return _HEALTH_STORED_UNITS.get(data_type, '')
+
+
+def _health_model(context, cache, product_type):
+    """Device model for an origin product type, looked up once per distinct value."""
+    if product_type not in cache:
+        cache[product_type] = context.lookup_metadata('apple_device_id_to_model', product_type)
+    return cache[product_type]
+
+
+def _health_quantity_query(data_type, ordered=False):
+    """Query for the samples of one data_type that have a quantity row.
+
+    Columns: start_date, end_date, quantity, duration (seconds), origin_product_type.
+    A sample needs a quantity_samples row, an objects row and a data_provenances
+    record to appear. Set ordered=True only for an artifact whose existing query
+    already has an ORDER BY, so that refactoring it keeps its row order.
+    """
+    order = ' ORDER BY samples.start_date, samples.data_id' if ordered else ''
+    return f'''
+    SELECT
+        samples.start_date,
+        samples.end_date,
+        quantity_samples.quantity,
+        samples.end_date - samples.start_date,
+        data_provenances.origin_product_type
+    FROM samples
+    JOIN quantity_samples ON quantity_samples.data_id = samples.data_id
+    JOIN objects ON objects.data_id = samples.data_id
+    JOIN data_provenances ON data_provenances.ROWID = objects.provenance
+    WHERE samples.data_type = {int(data_type)}{order}
+    '''
+
+
+def _health_quantity_rows(context, data_source, data_type, ordered=False):
+    """Decoded rows of one quantity data_type, one tuple per sample:
+    (start UTC, end UTC, quantity as stored, duration in seconds, device id, device model).
+
+    The query runs once. The model lookup is cached per distinct device id.
+    """
+    models = {}
+    rows = []
+    for record in get_sqlite_db_records(data_source, _health_quantity_query(data_type, ordered)):
+        rows.append((
+            convert_cocoa_core_data_ts_to_utc(record[0]),
+            convert_cocoa_core_data_ts_to_utc(record[1]),
+            record[2], record[3], record[4],
+            _health_model(context, models, record[4])))
+    return rows
+
+
+def _health_coverage(con, data_type):
+    """How many samples of a data_type survive each join of _health_quantity_query.
+
+    Returns {'samples', 'with_quantity', 'with_object', 'with_provenance', 'reported'},
+    or None when a needed table is missing. 'reported' is what the query returns,
+    and samples - reported is how many rows are silently dropped.
+    """
+    needed = ('samples', 'quantity_samples', 'objects', 'data_provenances')
+    if not all(_health_has_table(con, table) for table in needed):
+        return None
+    row = con.execute('''
+        SELECT COUNT(*), COUNT(q.data_id), COUNT(o.data_id), COUNT(p.ROWID),
+            SUM(CASE WHEN q.data_id IS NOT NULL AND o.data_id IS NOT NULL
+                AND p.ROWID IS NOT NULL THEN 1 ELSE 0 END)
+        FROM samples s
+        LEFT JOIN quantity_samples q ON q.data_id = s.data_id
+        LEFT JOIN objects o ON o.data_id = s.data_id
+        LEFT JOIN data_provenances p ON p.ROWID = o.provenance
+        WHERE s.data_type = ?''', (int(data_type),)).fetchone()
+    return {'samples': row[0], 'with_quantity': row[1], 'with_object': row[2],
+            'with_provenance': row[3], 'reported': row[4] or 0}
 
 @artifact_processor
 def health_workouts(context):
