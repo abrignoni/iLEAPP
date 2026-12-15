@@ -114,19 +114,12 @@ def _keychain_values():
     return active
 
 
-def _body_text(decm):
-    """The text of a decrypted body, with nothing dropped. pgpy returns a text ('t') literal as a str decoded as
-    Latin-1, a UTF-8 ('u') literal as a str decoded as UTF-8, and any other literal as a bytearray (PGPy 0.6.0,
-    LiteralData.contents). Get back the bytes the sender wrote and read them as UTF-8; a str that has characters
-    beyond Latin-1 was already read as UTF-8 by pgpy and is kept. Bytes that are not valid UTF-8 are shown one
-    Latin-1 character per byte."""
-    if isinstance(decm, str):
-        try:
-            raw = decm.encode('latin-1')
-        except UnicodeEncodeError:
-            return decm
-    else:
-        raw = bytes(decm)
+def _body_text(message):
+    """The text of a decrypted body, with nothing dropped or rewritten. pgpy's .message decodes a text ('t') literal
+    as Latin-1 and a UTF-8 ('u') literal as UTF-8, and returns any other literal as bytes (PGPy 0.6.0,
+    LiteralData.contents), so the literal's own bytes are read instead and decoded as UTF-8 whatever the format
+    says. Bytes that are not valid UTF-8 are shown one Latin-1 character per byte."""
+    raw = bytes(message._message._contents)  # pylint: disable=protected-access
     try:
         return raw.decode('utf-8')
     except UnicodeDecodeError:
@@ -187,8 +180,7 @@ def protonMail(context):
         if '-----BEGIN PGP MESSAGE-----' in encm:
             with key.unlock(pwd_key):
                 assert key.is_unlocked
-                decm = key.decrypt(pgpy.PGPMessage.from_blob(encm)).message
-                return html.unescape(_body_text(decm))
+                return html.unescape(_body_text(key.decrypt(pgpy.PGPMessage.from_blob(encm))))
         return encm
 
     def decrypt_attachment_bytes(proton_path, key_packet, encfilename):

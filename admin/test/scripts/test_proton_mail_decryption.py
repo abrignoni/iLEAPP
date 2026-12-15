@@ -132,10 +132,10 @@ class ProtonMailDecryptionTest(unittest.TestCase):
         rows = self.run_on([pgpy.PGPMessage.new(text, format='t'),
                             pgpy.PGPMessage.new(text, format='u'),
                             pgpy.PGPMessage.new('Caff\u00e8 &amp; t\u00e8', format='u'),
+                            pgpy.PGPMessage.new('\u00c3\u00a9', format='u'),
                             pgpy.PGPMessage.new(bytearray(text.encode('utf-8')), format='b')], log)
-        self.assertEqual([r[5] for r in rows], [text, text, 'Caff\u00e8 & t\u00e8', text])
-        self.assertEqual(log, ['Proton Mail: a message body is not valid UTF-8; reported with each byte as '
-                               'one Latin-1 character'])
+        self.assertEqual([r[5] for r in rows], [text, text, 'Caff\u00e8 & t\u00e8', '\u00c3\u00a9', text])
+        self.assertEqual(log, [])
 
     def test_binary_body_that_is_not_utf8_keeps_every_byte(self):
         raw = b'Caff\xe8 \xd6l \x81\x9d end'
