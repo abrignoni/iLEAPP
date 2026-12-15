@@ -1,40 +1,45 @@
 __artifacts_v2__ = {
     "protonMail": {
         "name": "Proton Mail - Decrypted Emails",
-        "description": "Proton Mail emails and attachments, decrypted with the device keychain "
-                       "(passed with --keychain, found in the extraction, or placed in scripts/keychain/)",
+        "description": "Proton Mail emails, decrypted with keys unlocked by the device keychain (passed with "
+                       "--keychain, found in the extraction, or placed in scripts/keychain/). Attachment decryption "
+                       "is code present and was not exercised on the tested images.",
         "author": "@abrignoni, @G33KF, Claude",
         "creation_date": "2026-06-23",
         "last_update_date": "2026-12-15",
         "requirements": "pgpy, pycryptodome, nska_deserialize; a decrypted keychain",
         "category": "Email",
-        "notes": "Decryption requires a decrypted device keychain holding the Proton Mail main key "
-                 "(account NoneProtection): the keychain passed with --keychain or found in the "
-                 "extraction (scripts/ios_keychain.py), else a plist placed in scripts/keychain/. "
-                 "Without the main key the artifact reports no rows regardless of the data present. "
-                 "The encrypted credential store (authKeychainStoreKeyProtectedWithMainKey) is read "
-                 "from the application plist group.ch.protonmail.protonmail.plist, else from the "
-                 "same keychain; with neither the artifact reports no rows. On iphone11_ios17 the "
-                 "keychain found in the extraction holds the main key, the application plist holds "
-                 "authKeychainStoreKeyProtectedWithMainKey, and the decryption path ran. There no "
-                 "attachment row has ZLOCALURL, so Attachment is empty on every row, and the store "
-                 "has no ZISENCRYPTED, so Is encrypted? is empty on every row too. Columns absent "
-                 "from a store's schema generation (for example ZISENCRYPTED, which some tested "
-                 "stores lack) are read as "
-                 "empty instead of failing the whole query. Current Proton Mail versions observed "
-                 "on iOS 18.7 and 26 test images no longer use group.ch.protonmail.protonmail or "
-                 "ProtonMail.sqlite; they store mail under the group.me.proton.mail app group, "
-                 "which this artifact does not parse yet. A body holding a PGP message, and "
-                 "attachments, are decrypted with the PGP keys of the credentials in the credential "
-                 "store, each tried in turn. A body none of them decrypts is reported as "
-                 "<Not Decrypted>, the log says so, and the row's other columns are kept; on "
-                 "abe_ios16 no stored key decrypted any of the 13 bodies. A decrypted body that is "
-                 "not valid UTF-8 is shown with each byte as one Latin-1 character, and the log says "
-                 "so. A body with no PGP header is reported as stored. Sender, recipients, title and attachment names are "
-                 "decrypted with the main key from the keychain. A message with more than one "
-                 "attachment appears once per attachment. Timestamp is ZMESSAGE.ZTIME read as "
-                 "seconds since 2001 in UTC; that reading is not confirmed against a test image "
-                 "here.",
+        "notes": "Decryption requires a decrypted device keychain holding the Proton Mail main key (account "
+                 "NoneProtection): the keychain passed with --keychain or found in the extraction "
+                 "(scripts/ios_keychain.py), else the first plist by name in scripts/keychain/. That plist is "
+                 "also used when it holds both keys and the other keychain holds only the main key. Without "
+                 "the main key the artifact reports no rows regardless of the data present. The encrypted "
+                 "credential store (authKeychainStoreKeyProtectedWithMainKey) is read from the application "
+                 "plist group.ch.protonmail.protonmail.plist. When that plist is present and lacks the key, it "
+                 "is read from the same keychain (not exercised on the tested images). When the plist file or "
+                 "ProtonMail.sqlite is absent, or neither holds the key, the artifact reports no rows. On "
+                 "iphone11_ios17 the keychain found in the extraction holds the main key, the application "
+                 "plist holds authKeychainStoreKeyProtectedWithMainKey, and the main-key and PGP body "
+                 "decryption ran (5 PGP bodies decrypted). There no attachment row has ZLOCALURL, so "
+                 "Attachment is empty on every row; files under tmp/attachments are present in that extraction "
+                 "and are not linked to a row, and the same holds on abe_ios16. The store has no ZISENCRYPTED, "
+                 "so Is encrypted? is empty on every row too. Columns absent from a store's schema generation "
+                 "(for example ZISENCRYPTED, which some tested stores lack) are read as empty instead of "
+                 "failing the whole query. Mail kept under the group.me.proton.mail app group is not parsed by "
+                 "this artifact. A body holding a PGP message, and attachments, are decrypted with the PGP "
+                 "keys of the credentials in the credential store, each tried in turn. A body none of them "
+                 "decrypts is reported as <Not Decrypted>, the log says so, and the row's other columns are "
+                 "kept; on abe_ios16 no stored key decrypted either of the 2 message bodies (13 rows). HTML "
+                 "character references in a decrypted body are converted to their characters. A decrypted body "
+                 "that is not valid UTF-8 is shown with each byte as one Latin-1 character, and the log says "
+                 "so; that was not seen on the tested images. A body with no PGP header is reported as stored. "
+                 "Sender, recipients, reply-to, title, attachment names and attachment MIME types are "
+                 "decrypted with the main key from the keychain. A message with more than one attachment "
+                 "appears once per attachment. Timestamp is ZMESSAGE.ZTIME, a Core Data Date attribute in the "
+                 "app's data model (ProtonMail ios-mail 4.22.1, "
+                 "https://github.com/ProtonMail/ios-mail/blob/86a2208dc8bbdb7d1aa35a32520ab61713ee18e3/ProtonMail/ProtonMail/Models/APP_share/CoreData/ProtonMail.xcdatamodeld/2.0.15.xcdatamodel/contents), "
+                 "read as seconds since 2001-01-01 UTC. Which event the time marks is not established. The "
+                 "reading was not checked against known data.",
         "paths": ('*/group.ch.protonmail.protonmail.plist', '*/ProtonMail.sqlite*',
                   '*/Containers/Data/Application/*/tmp/attachments/*'),
         "output_types": "standard",
@@ -42,10 +47,10 @@ __artifacts_v2__ = {
         "sample_data": {
             "hickman_ios13": "iOS 13.3.1 | 0 rows (store holds 7 messages, reachable only with the WAL; no decrypted keychain available)",
             "hickman_ios14": "iOS 14.3 | 0 rows (store present; no decrypted keychain available)",
-            "abe_ios16": "iOS 16.5 | 13 rows (keychain found in the extraction; every body reported as <Not Decrypted>)",
+            "abe_ios16": "iOS 16.5 | 13 rows (2 messages, reachable only with the WAL; keychain found in the extraction; both bodies reported as <Not Decrypted>)",
             "felix23_ios16": "iOS 16.5 | 0 rows (store present; no decrypted keychain available)",
-            "iphone11_ios17": "iOS 17.3 | 24 rows (16 messages, one row per attachment and one for a message without; keychain found in the extraction)",
-            "felix_ios17": "iOS 17.6.1 | 0 rows (keychain found in the extraction; no message rows)",
+            "iphone11_ios17": "iOS 17.3 | 24 rows (16 messages: 11 attachment rows from 3 messages, 13 messages without an attachment; keychain found in the extraction)",
+            "felix_ios17": "iOS 17.6.1 | 0 rows (keychain found in the extraction; ZMESSAGE is empty)",
         }
     }
 }
@@ -119,7 +124,7 @@ def _keychain_values():
 
 
 def _body_text(message):
-    """The text of a decrypted body, with nothing dropped or rewritten. pgpy's .message decodes a text ('t') literal
+    """The text of a decrypted body, with no bytes dropped. pgpy's .message decodes a text ('t') literal
     as Latin-1 and a UTF-8 ('u') literal as UTF-8, and returns any other literal as bytes (PGPy 0.6.0,
     LiteralData.contents), so the literal's own bytes are read instead and decoded as UTF-8 whatever the format
     says. Bytes that are not valid UTF-8 are shown one Latin-1 character per byte."""
@@ -134,8 +139,8 @@ def _body_text(message):
 @artifact_processor
 def protonMail(context):
     data_headers = (('Timestamp', 'datetime'), 'Sender', 'To Recipients', 'Reply To', 'Title',
-                    'Body', 'Mime', 'Is encrypted?', 'File Size', ('Attachment', 'media'),
-                    'Decrypted Attachment Filename', 'Type')
+                    'Body', 'Message MIME Type', 'Is encrypted?', 'Attachment File Size (as stored)',
+                    ('Attachment', 'media'), 'Decrypted Attachment Filename', 'Attachment MIME Type')
     data_list = []
 
     plist_name = db_name = ''
