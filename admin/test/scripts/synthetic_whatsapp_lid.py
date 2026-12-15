@@ -10,11 +10,11 @@ import pathlib
 import sqlite3
 import sys
 
-L_RESOLVED, L_UNRESOLVED, L_CHAT, L_BOOKONLY = ('1000000000000%02d@lid' % n for n in (1, 2, 3, 4))
-PHONE_RESOLVED, PHONE_CHAT = '5550101', '5550103'
+L_RESOLVED, L_UNRESOLVED, L_CHAT, L_BOOKONLY, L_TWO = ('1000000000000%02d@lid' % n for n in (1, 2, 3, 4, 5))
+PHONE_RESOLVED, PHONE_CHAT, PHONE_TWO_A, PHONE_TWO_B = '5550101', '5550103', '5550106', '5550107'
 
-# mapping each LID to a phone number; L_UNRESOLVED and L_BOOKONLY have none
-MAPPING = {L_RESOLVED: PHONE_RESOLVED, L_CHAT: PHONE_CHAT}
+# (LID, phone number) rows; L_UNRESOLVED and L_BOOKONLY have none, L_TWO has two different numbers
+MAPPING = ((L_RESOLVED, PHONE_RESOLVED), (L_CHAT, PHONE_CHAT), (L_TWO, PHONE_TWO_A), (L_TWO, PHONE_TWO_B))
 
 
 def build(folder, mode='account'):
@@ -38,9 +38,13 @@ def build(folder, mode='account'):
         INSERT INTO ZWAGROUPMEMBER VALUES (1, 1, '{L_RESOLVED}');
         INSERT INTO ZWAGROUPMEMBER VALUES (2, 1, '{L_UNRESOLVED}');
         INSERT INTO ZWAGROUPMEMBER VALUES (3, 1, '5550105@s.whatsapp.net');
+        INSERT INTO ZWAGROUPMEMBER VALUES (4, 1, '{L_BOOKONLY}');
+        INSERT INTO ZWAGROUPMEMBER VALUES (5, 1, '{L_TWO}');
         INSERT INTO ZWAPROFILEPUSHNAME VALUES (1, '{PHONE_RESOLVED}@s.whatsapp.net', 'Push Phone');
         INSERT INTO ZWAPROFILEPUSHNAME VALUES (2, '{L_CHAT}', 'Push Lid');
         INSERT INTO ZWAPROFILEPUSHNAME VALUES (3, '{L_UNRESOLVED}', 'Push Unresolved');
+        INSERT INTO ZWAPROFILEPUSHNAME VALUES (4, '{PHONE_TWO_A}@s.whatsapp.net', 'Push Two Phone');
+        INSERT INTO ZWAPROFILEPUSHNAME VALUES (5, '{L_TWO}', 'Push Two Lid');
         INSERT INTO ZWAMESSAGE VALUES (1, 100, 0, '1-2@g.us', NULL, NULL, 'group resolved', 0, 0, 1, 1);
         INSERT INTO ZWAMESSAGE VALUES (2, 200, 0, '1-2@g.us', NULL, NULL, 'group unresolved', 0, 0, 1, 2);
         INSERT INTO ZWAMESSAGE VALUES (3, 300, 0, '5550104@s.whatsapp.net', NULL, NULL, 'phone one to one', 0, 0, 2,
@@ -48,6 +52,8 @@ def build(folder, mode='account'):
         INSERT INTO ZWAMESSAGE VALUES (4, 400, 0, '{L_CHAT}', NULL, NULL, 'lid one to one', 0, 0, 3, NULL);
         INSERT INTO ZWAMESSAGE VALUES (5, 500, 1, NULL, '{L_CHAT}', NULL, 'lid outgoing', 0, 0, 3, NULL);
         INSERT INTO ZWAMESSAGE VALUES (6, 600, 0, '5550105@s.whatsapp.net', NULL, NULL, 'group phone', 0, 0, 1, 3);
+        INSERT INTO ZWAMESSAGE VALUES (7, 700, 0, '1-2@g.us', NULL, NULL, 'group book only', 0, 0, 1, 4);
+        INSERT INTO ZWAMESSAGE VALUES (8, 800, 0, '1-2@g.us', NULL, NULL, 'group two numbers', 0, 0, 1, 5);
     ''')
     chat.commit()
     chat.close()
@@ -55,9 +61,14 @@ def build(folder, mode='account'):
     book.executescript(f'''
         CREATE TABLE ZWAADDRESSBOOKCONTACT (Z_PK INTEGER PRIMARY KEY, ZWHATSAPPID VARCHAR, ZFULLNAME VARCHAR,
             ZPHONENUMBER VARCHAR, ZLID VARCHAR);
-        INSERT INTO ZWAADDRESSBOOKCONTACT VALUES (1, '{PHONE_RESOLVED}@s.whatsapp.net', 'Book Resolved', '{PHONE_RESOLVED}',
-            '{L_RESOLVED}');
-        INSERT INTO ZWAADDRESSBOOKCONTACT VALUES (2, NULL, 'Book By Lid Only', NULL, '{L_BOOKONLY}');
+        INSERT INTO ZWAADDRESSBOOKCONTACT VALUES (1, '{PHONE_RESOLVED}@s.whatsapp.net', 'Book By Phone',
+            '{PHONE_RESOLVED}', NULL);
+        INSERT INTO ZWAADDRESSBOOKCONTACT VALUES (2, NULL, 'Book By Lid', NULL, '{L_RESOLVED}');
+        INSERT INTO ZWAADDRESSBOOKCONTACT VALUES (3, NULL, 'Book By Lid Only', NULL, '{L_BOOKONLY}');
+        INSERT INTO ZWAADDRESSBOOKCONTACT VALUES (4, NULL, 'Book Lid Chat', NULL, '{L_CHAT}');
+        INSERT INTO ZWAADDRESSBOOKCONTACT VALUES (5, '{PHONE_TWO_A}@s.whatsapp.net', 'Book Two Phone', '{PHONE_TWO_A}',
+            NULL);
+        INSERT INTO ZWAADDRESSBOOKCONTACT VALUES (6, NULL, 'Book Two Lid', NULL, '{L_TWO}');
     ''')
     book.commit()
     book.close()
@@ -72,7 +83,7 @@ def build(folder, mode='account'):
         CREATE TABLE ZWALIDPROPERTIES (Z_PK INTEGER PRIMARY KEY, ZDISPLAYNAME VARCHAR, ZLID VARCHAR);
     ''')
     if mode in ('account', 'pair'):
-        for number, (key, phone) in enumerate(MAPPING.items(), 1):
+        for number, (key, phone) in enumerate(MAPPING, 1):
             if mode == 'account':
                 lid.execute('INSERT INTO ZWAZACCOUNT VALUES (?, NULL, ?, ?)', (number, key, phone))
             else:
