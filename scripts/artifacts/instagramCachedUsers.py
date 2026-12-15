@@ -10,24 +10,29 @@ __artifacts_v2__ = {
         ),
         "author": "Bibiing",
         "creation_date": "2026-12-07",
-        "last_update_date": "2026-12-07",
-        "requirements": "",
+        "last_update_date": "2026-12-15",
+        "requirements": "none",
         "category": "Social Media",
         "notes": (
             "Cache contents can be volatile. Owner/Account ID identifies the container path "
-            "and is not necessarily the logged-in account. Source Type and Source File preserve "
-            "each occurrence; duplicate users across files are intentionally retained."
+            "and is not necessarily the logged-in account; Owner/Account ID held one value "
+            "across all 26 rows on the tested image because only one Instagram account cache "
+            "held user entries (the Threads bootstrap plist held 0 users). Source Type and "
+            "Source File preserve each occurrence so duplicate users across files are retained, "
+            "and Source File distinguishes which plist file each row came from on multi-account "
+            "devices even where Source Type separates the two files on the tested image."
         ),
         "paths": (
             "*/mobile/Containers/Data/Application/*/Library/Caches/*/ig-ranking-data/"
             "ig-ranking-data-ig-ranking-entity-ids-to-entities-and-additional-user-info.plist",
             "*/mobile/Containers/Shared/AppGroup/*/*/user_bootstrap/shared_bootstraps.plist",
         ),
-        "output_types": "standard",
+        "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "brand-instagram",
         "sample_data": {
             "iphone14plus_ios18": (
-                "iOS 18.0 | 13 cached users in ranking and bootstrap plists"
+                "iOS 18.0 | Instagram 409.1.0 | 26 rows (13 Ranking Cache, 13 Shared "
+                "Bootstrap; 0 from Threads bootstrap)"
             ),
         },
     },
