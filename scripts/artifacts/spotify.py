@@ -2,8 +2,8 @@ __artifacts_v2__ = {
     "spotify_ios_recently_played": {
         "name": "Spotify - Recently Played",
         "description": "Tracks, playlists, albums and artists the Spotify app's own "
-                       "store lists as recently played, with the times it records "
-                       "against them.",
+                       "store lists as recently played, with a candidate time read "
+                       "from each record.",
         "author": '@AlexisBrignoni, Codex, Claude',
         "creation_date": "2026-09-07",
         "last_update_date": '2026-12-15',
@@ -25,14 +25,15 @@ __artifacts_v2__ = {
                  "produce them is not established. Candidate Time Integer "
                  "is the first integer in the record that falls in the range of Unix "
                  "seconds from 2008 to 2036, found by value and not by field number, "
-                 "reported as stored; Timestamp reads it as seconds since 1970 (UTC). The unit "
-                 "is measured, not sourced: on hickman_ios14, hickman_ios15 and iphone11_ios17 "
+                 "reported as stored; Candidate Time reads it as seconds since 1970 (UTC). This "
+                 "reading is not sourced. On hickman_ios14, hickman_ios15 and iphone11_ios17 "
                  "each live recently played record carries exactly one integer, of 10 digits, in "
                  "field 2 for !rp# keys and field 1 for !yl#rpp# keys. Read as "
-                 "Unix seconds, the newest value on each image falls before the newest store "
-                 "file was written, except on hickman_ios15, where it is 41 minutes after it; "
+                 "Unix seconds, every value on hickman_ios14 and iphone11_ios17 is earlier than the newest "
+                 "modification time the extraction records for the store files. On hickman_ios15, 27 of 109 "
+                 "rows are later than it, by up to 41 minutes, and that difference is not explained; "
                  "read as seconds since 2001 the values would fall in 2052 to 2055. What the app records in it is not established by a source. Candidate "
-                 "Time Integer and Timestamp are blank on 1 row, the deleted one. The module reads keys that begin !rp#trk#, "
+                 "Time Integer and Candidate Time are blank on 1 row, the deleted one. The module reads keys that begin !rp#trk#, "
                  "!rp#ctx# or !yl#rpp#. Reading them as recently played comes from the "
                  "key names; no source for these keys is cited here. On "
                  "the newest tested image, iOS 18.7, none of them is present and the "
@@ -89,11 +90,12 @@ __artifacts_v2__ = {
                  "!col# row is live. Candidate Time Integer is the first integer in the "
                  "collection record that falls in the range of Unix seconds from 2008 "
                  "to 2036, found by value and not by field number, reported as stored; "
-                 "Timestamp reads it as seconds since 1970 (UTC). The unit is measured, not "
-                 "sourced, as in the Spotify - Recently Played notes: on the four images with "
+                 "Candidate Time reads it as seconds since 1970 (UTC). This reading is not "
+                 "sourced. On the four images with "
                  "collection rows, each collection record the module reads carries one such "
-                 "integer, of 10 digits, in field 2. What the app records in it is not "
-                 "established by a source. Candidate Time Integer and Timestamp are "
+                 "integer, of 10 digits, in field 2. Read as Unix seconds, every value is earlier than "
+                 "the newest modification time the extraction records for the store files on its image. What the app records in it is not "
+                 "established by a source. Candidate Time Integer and Candidate Time are "
                  "blank on the !xmeta#offlkeys# rows because the module reads "
                  "no time from those records. Item "
                  "Type comes from the address: 93 tracks, 31 artists, and 4 rows whose "
@@ -879,7 +881,7 @@ def spotify_ios_recently_played(context):
             ))
 
     data_headers = (
-        ('Timestamp', 'datetime'), 'Candidate Time Integer (as stored)', 'Item Type', 'Artist',
+        ('Candidate Time', 'datetime'), 'Candidate Time Integer (as stored)', 'Item Type', 'Artist',
         'Title', 'Item URI', 'Account', 'Record State')
     return data_headers, data_list, '\n'.join(sources)
 
@@ -916,7 +918,7 @@ def spotify_ios_saved_items(context):
             ))
 
     data_headers = (
-        ('Timestamp', 'datetime'), 'Candidate Time Integer (as stored)', 'Key Prefix (as stored)',
+        ('Candidate Time', 'datetime'), 'Candidate Time Integer (as stored)', 'Key Prefix (as stored)',
         'Item Type', 'Item URI', 'Account', 'Record State')
     return data_headers, data_list, '\n'.join(sources)
 
