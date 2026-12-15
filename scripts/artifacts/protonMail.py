@@ -6,16 +6,17 @@ __artifacts_v2__ = {
         "author": "@abrignoni, @G33KF, Claude",
         "creation_date": "2026-06-23",
         "last_update_date": "2026-12-15",
-        "requirements": "pgpy, pycryptodome, ccl_bplist, nska_deserialize; a decrypted keychain",
+        "requirements": "pgpy, pycryptodome, nska_deserialize; a decrypted keychain",
         "category": "Email",
-        "notes": "Decryption requires a decrypted device keychain: the one passed with --keychain or "
-                 "found in the extraction (scripts/ios_keychain.py), else a plist placed in "
-                 "scripts/keychain/; its Proton Mail entries are the NoneProtection main key and "
-                 "authKeychainStoreKeyProtectedWithMainKey. Without a keychain holding them the "
-                 "artifact reports no rows regardless of the data present. On iphone11_ios17 the "
+        "notes": "Decryption requires a decrypted device keychain holding the Proton Mail main key "
+                 "(account NoneProtection): the keychain passed with --keychain or found in the "
+                 "extraction (scripts/ios_keychain.py), else a plist placed in scripts/keychain/. "
+                 "Without the main key the artifact reports no rows regardless of the data present. "
+                 "The encrypted credential store (authKeychainStoreKeyProtectedWithMainKey) is read "
+                 "from the application plist group.ch.protonmail.protonmail.plist, else from the "
+                 "same keychain; with neither the artifact reports no rows. On iphone11_ios17 the "
                  "keychain found in the extraction holds the main key, the application plist holds "
-                 "authKeychainStoreKeyProtectedWithMainKey, and the decryption path ran; no other "
-                 "registered test image came with a decrypted keychain. There no "
+                 "authKeychainStoreKeyProtectedWithMainKey, and the decryption path ran. There no "
                  "attachment row has ZLOCALURL, so Attachment is empty on every row, and the store "
                  "has no ZISENCRYPTED, so Is encrypted? is empty on every row too. Columns absent "
                  "from a store's schema generation (for example ZISENCRYPTED, which some tested "
@@ -50,10 +51,8 @@ import json
 import os
 import plistlib
 from base64 import b64decode
-from io import BytesIO
 from pathlib import Path
 
-import ccl_bplist
 import nska_deserialize
 import pgpy
 from Crypto.Cipher import AES
@@ -115,6 +114,26 @@ def _keychain_values():
     return active
 
 
+def _body_text(decm):
+    """The text of a decrypted body, with nothing dropped. pgpy returns a text ('t') literal as a str decoded as
+    Latin-1, a UTF-8 ('u') literal as a str decoded as UTF-8, and any other literal as a bytearray (PGPy 0.6.0,
+    LiteralData.contents). Get back the bytes the sender wrote and read them as UTF-8; a str that has characters
+    beyond Latin-1 was already read as UTF-8 by pgpy and is kept. Bytes that are not valid UTF-8 are shown one
+    Latin-1 character per byte."""
+    if isinstance(decm, str):
+        try:
+            raw = decm.encode('latin-1')
+        except UnicodeEncodeError:
+            return decm
+    else:
+        raw = bytes(decm)
+    try:
+        return raw.decode('utf-8')
+    except UnicodeDecodeError:
+        logfunc('Proton Mail: a message body is not valid UTF-8; reported with each byte as one Latin-1 character')
+        return raw.decode('latin-1')
+
+
 @artifact_processor
 def protonMail(context):
     data_headers = (('Timestamp', 'datetime'), 'Sender', 'To Recipients', 'Reply To', 'Title',
@@ -158,9 +177,9 @@ def protonMail(context):
         logfunc('Decryption key not found in the keychain or the application plist.')
         return data_headers, data_list, context.get_relative_path(db_name)
 
-    keychain_store_plist1 = ccl_bplist.load(BytesIO(decrypt_with_main_key(enc_val)))
     # The archive's root is an NSArray of AuthCredential.
-    credential = nska_deserialize.deserialize_plist_from_string(keychain_store_plist1[0])[0]
+    credential = nska_deserialize.deserialize_plist_from_string(
+        plistlib.loads(decrypt_with_main_key(enc_val))[0])[0]
     key, _ = pgpy.PGPKey.from_blob(credential['privateKeyCoderKey'])
     pwd_key = credential['AuthCredential.Password']
 
@@ -169,10 +188,7 @@ def protonMail(context):
             with key.unlock(pwd_key):
                 assert key.is_unlocked
                 decm = key.decrypt(pgpy.PGPMessage.from_blob(encm)).message
-                if isinstance(decm, str):
-                    decm = decm.encode('cp1252', errors='ignore')
-                # pgpy returns a binary literal as a bytearray
-                return html.unescape(bytes(decm).decode('utf8', errors='ignore'))
+                return html.unescape(_body_text(decm))
         return encm
 
     def decrypt_attachment_bytes(proton_path, key_packet, encfilename):
