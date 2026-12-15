@@ -195,6 +195,20 @@ class WhatsAppTests(unittest.TestCase):
     def test_a_call_duration_past_a_day_is_elapsed_time(self):
         self.assertEqual(module._calls_by_id(self.calls)['CALL3'][1], '25:00:00')
 
+    def test_calls_by_id_without_aggregate_link_column(self):
+        no_link_calls = _db(self.root / 'nolink' / 'CallHistory.sqlite', '''
+            CREATE TABLE ZWAAGGREGATECALLEVENT (Z_PK INTEGER PRIMARY KEY, ZVIDEO INTEGER);
+            CREATE TABLE ZWACDCALLEVENT (Z_PK INTEGER PRIMARY KEY, ZCALLIDSTRING VARCHAR, ZOUTCOME INTEGER,
+                ZDURATION FLOAT);
+            INSERT INTO ZWAAGGREGATECALLEVENT VALUES (1, 1);
+            INSERT INTO ZWACDCALLEVENT VALUES (1, 'CALL1', 1, 5);
+        ''')
+        self.assertEqual(module._calls_by_id(no_link_calls), {'CALL1': (1, '00:00:05', None)})
+        self.assertEqual(
+            module._call_text(module._calls_by_id(no_link_calls)['CALL1'], from_me=True),
+            'Outgoing call · Not answered (outcome 1) · 00:00:05',
+        )
+
     def test_undated_profile_photos_stay_out_of_the_timeline(self):
         output_types = module.__artifacts_v2__['whatsAppProfilePhotos']['output_types']
         self.assertFalse(check_output_types('timeline', output_types))
