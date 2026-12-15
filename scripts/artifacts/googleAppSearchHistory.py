@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Searches recorded by the Google app for iOS in its local search history",
         "author": "@G33KF, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2026-10-09",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-15",
         "requirements": "none",
         "category": "Browsers",
         "notes": "Reads search_history in Library/GoogleMobile/searchhistory.db. A stored query "
@@ -30,7 +30,6 @@ __artifacts_v2__ = {
             "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 0 rows",
-            "hc_ios27": "iOS 27.2 | 0 rows",
         },
         "output_types": "standard",
         "artifact_icon": "search"
@@ -40,7 +39,7 @@ __artifacts_v2__ = {
         "description": "Web pages recorded by the Google app for iOS in its local browse history",
         "author": "@G33KF, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2026-10-09",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-15",
         "requirements": "none",
         "category": "Browsers",
         "notes": "Reads browse_history_v2 in Library/GoogleMobile/searchhistory.db. The URL combines "
@@ -67,7 +66,6 @@ __artifacts_v2__ = {
             "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 0 rows",
-            "hc_ios27": "iOS 27.2 | 0 rows",
         },
         "output_types": "standard",
         "artifact_icon": "globe"
