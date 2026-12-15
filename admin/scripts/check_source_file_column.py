@@ -12,8 +12,16 @@ information modal. So when an artifact reads exactly one file, a per-row
 same string the modal already shows. It costs width in a table an examiner reads
 under time pressure and tells them nothing the modal did not.
 
-The column earns its place only when the source can differ between rows. That is
-the case whenever the artifact's declared `paths` can match more than one file:
+When the source can differ between rows, the examiner needs to know what
+separates them: the user, profile, account or app each row belongs to. Give that
+its own column. A full path on every row buries it, and the located-at line
+already lists every file read. Keep a source column only when nothing else on
+the row tells the stores apart, and then keep the part of the path that does.
+
+That is a judgement this check cannot make, so it flags only the clear case: a
+`Source File` column on an artifact whose paths are a single, system-anchored,
+fixed file name. It leaves the column alone whenever the declared `paths` can
+match more than one file:
 
   * a wildcard in the file name (`*.evtx`, `*.lnk`, `*.pf`, `$I*`),
   * a wildcard directory segment, so the pattern matches per-instance folders,
@@ -21,8 +29,7 @@ the case whenever the artifact's declared `paths` can match more than one file:
     once per user profile on the image,
   * several patterns naming genuinely different files.
 
-This check flags the opposite: a `Source File` column on an artifact whose paths
-are a single, system-anchored, fixed file name.
+Passing this check does not mean the column is needed.
 
 Deliberately NOT flagged, because "one source on the images we happen to hold" is
 not the same claim as "one source":
