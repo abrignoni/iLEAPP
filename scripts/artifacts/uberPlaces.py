@@ -2,15 +2,24 @@
 __artifacts_v2__ = {
     "uber_places": {
         "name": "Uber - Places",
-        "description": "Parses the place table of the Uber database.db. timestamp_ms is "
-                       "place.timestamp_ms passed through as stored; its unit and what it records "
-                       "are not established.",
-        "author": 'Heather Charpentier, @JamesHabben, @AlexisBrignoni, Codex',
+        "description": "Parses the place table of the Uber database.db.",
+        "author": 'Heather Charpentier, @JamesHabben, @AlexisBrignoni, Codex, Claude',
         "creation_date": "2024-04-10",
-        "last_update_date": '2026-10-04',
+        "last_update_date": '2026-12-15',
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": "lastUsedTimeMillis is also reported as stored text without imposing a time zone or epoch.",
+        "notes": "Timestamp is place.timestamp_ms read as seconds since 1970 (UTC), despite the "
+                 "column name, and timestamp_ms (as stored) keeps the stored value. On the 8 rows "
+                 "of the 4 tested images every value has 10 digits, and on the 3 images whose "
+                 "accelerator table has rows it falls within two minutes of that table's "
+                 "update_timestamp_ms and last_modified_ms in the same database (the Uber - "
+                 "Cached Locations notes give the detail). What event it "
+                 "records is not established. Last Used is lastUsedTimeMillis of the first "
+                 "preferred vehicle in place_result, converted only when it is ISO 8601 text "
+                 "ending in Z (UTC); lastUsedTimeMillis (as stored) keeps the value as written. "
+                 "lastUsedTimeMillis and Last Used are empty on 7 of the 8 tested rows; the one "
+                 "value (otto_ios17) is in that text form. A numeric value was not seen and "
+                 "would be left as stored.",
         "paths": ('*/Documents/database.db*',), # shorter path for itunes backups also
         "output_types": ['html', 'tsv', 'lava', 'kml'],
         "artifact_icon": "map-pin",
@@ -18,11 +27,30 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 2 rows",
             "felix_ios17": "iOS 17.6.1 | Uber - Request a ride 3.629.10000 | 1 row",
             "otto_ios17": "iOS 17.5.1 | Uber - Request a ride 3.627.10000 | 1 row",
+            "belkactf6_tar": "iOS 16.3 | 4 rows",
         }
     }
 }
 
+from datetime import datetime, timedelta, timezone
 from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, open_sqlite_db_readonly
+
+
+def _unix_seconds_to_utc(value):
+    """place.timestamp_ms holds whole seconds since 1970 despite its name (measured)."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return ''
+    return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=value)
+
+
+def _iso_utc_to_datetime(value):
+    """ISO 8601 text that ends in Z as a UTC datetime; anything else stays blank."""
+    if not isinstance(value, str) or not value.endswith('Z'):
+        return ''
+    try:
+        return datetime.fromisoformat(value[:-1] + '+00:00')
+    except ValueError:
+        return ''
 
 @artifact_processor
 def uber_places(context):
@@ -73,7 +101,9 @@ def uber_places(context):
                 last_used = str(row[1]) if row[1] is not None else ''
 
                 data_list.append((
+                    _unix_seconds_to_utc(row[0]),
                     timestamp,
+                    _iso_utc_to_datetime(row[1]),
                     last_used,
                     row[2], # Personal ID
                     row[3], # Title
@@ -92,7 +122,9 @@ def uber_places(context):
                 ))
 
     data_headers = (
+        ('Timestamp', 'datetime'),
         'timestamp_ms (as stored)',
+        ('Last Used', 'datetime'),
         'lastUsedTimeMillis (as stored)',
         'Personal ID',
         'Title',

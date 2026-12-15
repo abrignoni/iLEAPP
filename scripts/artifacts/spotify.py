@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "against them.",
         "author": '@AlexisBrignoni, Codex, Claude',
         "creation_date": "2026-09-07",
-        "last_update_date": '2026-10-04',
+        "last_update_date": '2026-12-15',
         "requirements": "none",
         "category": "Music, Video & News",
         "notes": "One row per distinct key, time and record state in the recently "
@@ -21,12 +21,18 @@ __artifacts_v2__ = {
                  "drop them. Records that repeat a key, a time and "
                  "a state are counted once. Record State says whether the record the "
                  "row came from is a value or a deletion, and it reads Deleted on 1 of "
-                 "258 rows, which is an entry the app had dropped from the list. Candidate Time Integer "
+                 "258 rows, a key whose records in the store are deletion records; what the app did to "
+                 "produce them is not established. Candidate Time Integer "
                  "is the first integer in the record that falls in the range of Unix "
                  "seconds from 2008 to 2036, found by value and not by field number, "
-                 "reported as raw text without epoch conversion. What the app records in it "
-                 "is not established by a source. Candidate Time Integer is blank on "
-                 "1 row, the deleted one. The module reads keys that begin !rp#trk#, "
+                 "reported as stored; Timestamp reads it as seconds since 1970 (UTC). The unit "
+                 "is measured, not sourced: on hickman_ios14, hickman_ios15 and iphone11_ios17 "
+                 "each live recently played record carries exactly one integer, of 10 digits, in "
+                 "field 2 for !rp# keys and field 1 for !yl#rpp# keys. Read as "
+                 "Unix seconds, the newest value on each image falls before the newest store "
+                 "file was written, except on hickman_ios15, where it is 41 minutes after it; "
+                 "read as seconds since 2001 the values would fall in 2052 to 2055. What the app records in it is not established by a source. Candidate "
+                 "Time Integer and Timestamp are blank on 1 row, the deleted one. The module reads keys that begin !rp#trk#, "
                  "!rp#ctx# or !yl#rpp#. Reading them as recently played comes from the "
                  "key names; no source for these keys is cited here. On "
                  "the newest tested image, iOS 18.7, none of them is present and the "
@@ -68,7 +74,7 @@ __artifacts_v2__ = {
                        "with the key prefix as stored.",
         "author": '@AlexisBrignoni, Codex, Claude',
         "creation_date": "2026-09-07",
-        "last_update_date": '2026-10-09',
+        "last_update_date": '2026-12-15',
         "requirements": "none",
         "category": "Music, Video & News",
         "notes": "One row per collection or offline key in the same LevelDB the "
@@ -82,8 +88,12 @@ __artifacts_v2__ = {
                  "keys record is not established either. On the tested images every "
                  "!col# row is live. Candidate Time Integer is the first integer in the "
                  "collection record that falls in the range of Unix seconds from 2008 "
-                 "to 2036, found by value and not by field number, reported as raw text. "
-                 "What the app records in it is not established by a source. Candidate Time Integer is "
+                 "to 2036, found by value and not by field number, reported as stored; "
+                 "Timestamp reads it as seconds since 1970 (UTC). The unit is measured, not "
+                 "sourced, as in the Spotify - Recently Played notes: on the four images with "
+                 "collection rows, each collection record the module reads carries one such "
+                 "integer, of 10 digits, in field 2. What the app records in it is not "
+                 "established by a source. Candidate Time Integer and Timestamp are "
                  "blank on the !xmeta#offlkeys# rows because the module reads "
                  "no time from those records. Item "
                  "Type comes from the address: 93 tracks, 31 artists, and 4 rows whose "
@@ -858,6 +868,7 @@ def spotify_ios_recently_played(context):
             track = uri.split(':')[-1] if uri.startswith('spotify:track:') else ''
             named = lyrics.get((container, track), {})
             data_list.append((
+                _unix_to_utc(stamp),
                 _text(stamp),
                 _item_type(uri),
                 named.get('artist', ''),
@@ -868,8 +879,8 @@ def spotify_ios_recently_played(context):
             ))
 
     data_headers = (
-        'Candidate Time Integer (as stored)', 'Item Type', 'Artist', 'Title', 'Item URI', 'Account',
-        'Record State')
+        ('Timestamp', 'datetime'), 'Candidate Time Integer (as stored)', 'Item Type', 'Artist',
+        'Title', 'Item URI', 'Account', 'Record State')
     return data_headers, data_list, '\n'.join(sources)
 
 
@@ -895,6 +906,7 @@ def spotify_ios_saved_items(context):
             if not uri:
                 continue
             data_list.append((
+                _unix_to_utc(stamp),
                 _text(stamp),
                 kind,
                 _item_type(uri),
@@ -904,8 +916,8 @@ def spotify_ios_saved_items(context):
             ))
 
     data_headers = (
-        'Candidate Time Integer (as stored)', 'Key Prefix (as stored)', 'Item Type', 'Item URI',
-        'Account', 'Record State')
+        ('Timestamp', 'datetime'), 'Candidate Time Integer (as stored)', 'Key Prefix (as stored)',
+        'Item Type', 'Item URI', 'Account', 'Record State')
     return data_headers, data_list, '\n'.join(sources)
 
 

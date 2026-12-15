@@ -83,12 +83,15 @@ __artifacts_v2__ = {
     "uber_searched_rides": {
         "name": "Uber - Place Search Hits",
         "description": "Parses the hits table of database.db joined to its place rows.",
-        "author": "Django Faiola",
+        "author": "Django Faiola, @AlexisBrignoni, Claude",
         "creation_date": "2024-05-30",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-15",
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": "",
+        "notes": "Timestamp is hits.timestamp_ms read as seconds since 1970 (UTC), despite the "
+                 "column name: on the one tested row (felix_ios17) the stored value has 10 "
+                 "digits and equals place.timestamp_ms of the joined place row. What event it "
+                 "records is not established. timestamp_ms (as stored) keeps the value.",
         "paths": ('*/Documents/database.db*',),
         "output_types": "all",
         "artifact_icon": "search",
@@ -96,21 +99,27 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 0 rows",
             "felix_ios17": "iOS 17.6.1 | Uber - Request a ride 3.629.10000 | 1 row",
             "otto_ios17": "iOS 17.5.1 | Uber - Request a ride 3.627.10000 | 0 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
         }
     },
     "uber_cached_locations": {
         "name": "Uber - Cached Locations",
         "description": "Parses cached locations from database.db.",
-        "author": 'Django Faiola, @AlexisBrignoni, Codex',
+        "author": 'Django Faiola, @AlexisBrignoni, Codex, Claude',
         "creation_date": "2024-05-30",
-        "last_update_date": '2026-10-04',
+        "last_update_date": '2026-12-15',
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": "timestamp_ms is place.timestamp_ms reported as raw text, Type is "
-                 "payload.personalPayload.labelType, Name is location.addressLine1 and Address is "
-                 "location.fullAddress from the place_result JSON. What event timestamp_ms "
-                 "records is not established. Both this artifact and Uber - Places preserve that value without epoch "
-                 "conversion because its unit is not established.",
+        "notes": "Timestamp is place.timestamp_ms read as seconds since 1970 (UTC), despite the "
+                 "column name, and timestamp_ms (as stored) keeps the stored value beside it. On "
+                 "the 8 place rows of the 4 tested images that hold this database every value has "
+                 "10 digits. On the 3 of them whose accelerator table has rows (dexter_ios18, "
+                 "felix_ios17, otto_ios17) it falls within two minutes of that table's "
+                 "update_timestamp_ms (10 digits) and last_modified_ms (13 digits, milliseconds), "
+                 "and on felix_ios17 it equals hits.timestamp_ms. What event timestamp_ms records "
+                 "is not established. Type is payload.personalPayload.labelType, Name is "
+                 "location.addressLine1 and Address is location.fullAddress from the "
+                 "place_result JSON.",
         "paths": ('*/Documents/database.db*',),
         "output_types": ['html', 'tsv', 'lava', 'kml'],
         "artifact_icon": "map",
@@ -118,6 +127,7 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 2 rows",
             "felix_ios17": "iOS 17.6.1 | Uber - Request a ride 3.629.10000 | 1 row",
             "otto_ios17": "iOS 17.5.1 | Uber - Request a ride 3.627.10000 | 1 row",
+            "belkactf6_tar": "iOS 16.3 | 4 rows",
         }
     },
     "uber_ur_locations": {
@@ -163,6 +173,7 @@ __artifacts_v2__ = {
 
 import os
 import json
+from datetime import datetime, timedelta, timezone
 import scripts.vendor.ccl.ccl_leveldb
 from scripts.ilapfuncs import (
     logfunc,
@@ -213,6 +224,15 @@ def _first_sqlite_db_with_table(context, table_name):
 
 
 # --- Helper Functions ---
+def _unix_seconds_to_utc(value):
+    """database.db timestamp_ms columns hold whole seconds since 1970 despite their name
+    (measured on every tested image). Anything that is not an integer stays blank here and
+    is kept in the as-stored column where the artifact has one."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return ''
+    return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=value)
+
+
 def format_location(location, values, item, key,
                     sep_split: str = chr(29), sep_item=' ', sep_key=': ', sep_val=', ', sep_items='; ',
                     group_kv=True, brackets='()') -> str:
@@ -431,14 +451,14 @@ def uber_searched_rides(context):
     db_records = get_sqlite_db_records(source_path, query)
     data_list = []
     for row in db_records:
-        ts = convert_unix_ts_to_utc(int(row[2]) / 1000) if row[2] else ''
+        ts = _unix_seconds_to_utc(row[2])
 
         location = format_location('', row[0], 'hits', '_id')
         location = format_location(location, row[1], 'place', '_id')
 
-        data_list.append((ts, row[3], row[4], row[5], row[6], row[7], location))
+        data_list.append((ts, row[2], row[3], row[4], row[5], row[6], row[7], location))
 
-    data_headers = (('Timestamp', 'datetime'), 'Tag', 'Title', 'Address', 'Latitude', 'Longitude', 'Location')
+    data_headers = (('Timestamp', 'datetime'), 'timestamp_ms (as stored)', 'Tag', 'Title', 'Address', 'Latitude', 'Longitude', 'Location')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 # --- Artefacto 6: Cached Locations ---
@@ -468,12 +488,12 @@ def uber_cached_locations(context):
     data_list = []
 
     for row in db_records:
-        ts = str(row[1]) if row[1] is not None else ''
+        stored = str(row[1]) if row[1] is not None else ''
         location = format_location('', row[0], 'place', '_id')
 
-        data_list.append((ts, row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9], location))
+        data_list.append((_unix_seconds_to_utc(row[1]), stored, row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9], location))
 
-    data_headers = ('timestamp_ms (as stored)', 'Type', 'Tag', 'Name', 'Address', 'Latitude', 'Longitude', 'Categories', 'Uber ID', 'Location')
+    data_headers = (('Timestamp', 'datetime'), 'timestamp_ms (as stored)', 'Type', 'Tag', 'Name', 'Address', 'Latitude', 'Longitude', 'Categories', 'Uber ID', 'Location')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 
