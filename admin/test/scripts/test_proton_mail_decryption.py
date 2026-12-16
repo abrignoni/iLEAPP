@@ -60,6 +60,8 @@ def credential_archive(*armored_keys):
                   'AuthCredential.UserID': 'example-user-id', 'AuthCredential.UserName': 'example',
                   'accessTokenCoderKey': 'example-access', 'refreshTokenCoderKey': 'example-refresh',
                   'userIDCoderKey': 'example-user-id', 'passwordKeySalt': 'example-salt'}
+        if armored_key is None:
+            del fields['privateKeyCoderKey']
         credential = {'$class': uid(3)}
         objects[1]['NS.objects'].append(uid(len(objects)))
         objects.append(credential)
@@ -92,7 +94,7 @@ class ProtonMailDecryptionTest(unittest.TestCase):
 
     def store(self, folder, bodies, keys=None):
         plist, db = os.path.join(folder, 'group.ch.protonmail.protonmail.plist'), os.path.join(folder, 'ProtonMail.sqlite')
-        archive = plistlib.dumps([credential_archive(*(str(k) for k in (keys or [self.key])))],
+        archive = plistlib.dumps([credential_archive(*(k if k is None or isinstance(k, str) else str(k) for k in (keys or [self.key])))],
                                  fmt=plistlib.PlistFormat.FMT_BINARY)
         with open(plist, 'wb') as f:
             plistlib.dump({'authKeychainStoreKeyProtectedWithMainKey': with_main_key(archive)}, f)
@@ -157,6 +159,13 @@ class ProtonMailDecryptionTest(unittest.TestCase):
         rows = self.run_on([pgpy.PGPMessage.new('First'), (pgpy.PGPMessage.new('Second'), other)],
                            keys=[self.key, other])
         self.assertEqual([r[5] for r in rows], ['First', 'Second'])
+
+    def test_a_credential_without_a_usable_key_is_skipped(self):
+        log = []
+        rows = self.run_on([pgpy.PGPMessage.new('Kept')], log, keys=[None, 'not a key', self.key])
+        self.assertEqual([r[5] for r in rows], ['Kept'])
+        self.assertEqual(log, ['Proton Mail: a stored credential has no private key; skipped',
+                               'Proton Mail: a stored credential key could not be read; skipped'])
 
     def test_a_body_no_key_opens_keeps_its_row(self):
         log = []

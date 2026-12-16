@@ -27,7 +27,8 @@ __artifacts_v2__ = {
                  "(for example ZISENCRYPTED, which some tested stores lack) are read as empty instead of "
                  "failing the whole query. Mail kept under the group.me.proton.mail app group is not parsed by "
                  "this artifact. A body holding a PGP message, and attachments, are decrypted with the PGP "
-                 "keys of the credentials in the credential store, each tried in turn. A body none of them "
+                 "keys of the credentials in the credential store, each tried in turn; a credential with no private key, "
+                 "or whose key cannot be read, is skipped and logged. A body none of them "
                  "decrypts is reported as <Not Decrypted>, the log says so, and the row's other columns are "
                  "kept; on abe_ios16 no stored key decrypted either of the 2 message bodies (13 rows). HTML "
                  "character references in a decrypted body are converted to their characters. A decrypted body "
@@ -182,8 +183,17 @@ def protonMail(context):
     # The archive's root is an NSArray of AuthCredential; each one carries a key and its password.
     credentials = nska_deserialize.deserialize_plist_from_string(
         plistlib.loads(decrypt_with_main_key(enc_val))[0])
-    keys = [(pgpy.PGPKey.from_blob(credential['privateKeyCoderKey'])[0], credential['AuthCredential.Password'])
-            for credential in credentials]
+    # The app writes credentials without a private key too, so a credential is skipped, never fatal.
+    keys = []
+    for credential in credentials:
+        armored = credential.get('privateKeyCoderKey') if isinstance(credential, dict) else None
+        if not isinstance(armored, str) or not armored:
+            logfunc('Proton Mail: a stored credential has no private key; skipped')
+            continue
+        try:
+            keys.append((pgpy.PGPKey.from_blob(armored)[0], credential.get('AuthCredential.Password')))
+        except _DECODE_ERRORS + (pgpy.errors.PGPError,):
+            logfunc('Proton Mail: a stored credential key could not be read; skipped')
 
     def decrypt_with_keys(message):
         for key, pwd_key in keys:
