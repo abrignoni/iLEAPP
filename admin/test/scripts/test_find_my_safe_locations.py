@@ -165,7 +165,7 @@ class SafeLocations(unittest.TestCase):
             'Example place',
             'Keys, car; House keys',
             TAG_A,
-            'BeaconNamingRecord (NAME-1); BeaconNamingRecord (NAME-2); BeaconNamingRecord (NAME-3)',
+            'Keys, car: BeaconNamingRecord (NAME-1, NAME-2); House keys: BeaconNamingRecord (NAME-3)',
             PLACE,
         )])
         sources = source.split('\n')

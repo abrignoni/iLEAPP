@@ -559,7 +559,7 @@ __artifacts_v2__ = {
                        "items each place names",
         "author": "@G33KF, Claude",
         "creation_date": "2026-12-03",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-16",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "One row per configured place. A place does not establish a visit. The record has no time. "
@@ -602,17 +602,16 @@ __artifacts_v2__ = {
         "name": "Find My Safe Location Items",
         "description": "Items linked to configured places in the encrypted SafeLocations records of searchpartyd, "
                        "paired with each item's resolved name and supplying record",
-        "author": "@G33KF, Claude",
+        "author": "@inanitynoupcase",
         "creation_date": "2026-12-16",
         "last_update_date": "2026-12-16",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "One row per item identifier listed in associatedBeacons of an opened SafeLocations record. "
-                 "Keep one row per configured place in Find My Safe Locations for the map view. "
-                 "Unnamed items remain visible with a blank name, repeated names across distinct items stay separate per row, "
-                 "and item names containing commas stay intact in one cell. "
-                 "Where multiple BeaconNamingRecord entries reference the same beacon in a store, distinct names and "
-                 "record identifiers are joined with '; '. "
+                 "Items with no name in this store stay visible with a blank Beacon Name and Name Source. "
+                 "A BeaconNamingRecord name takes precedence over BeaconAttributes in ItemSharingKeys.db. "
+                 "Where multiple BeaconNamingRecord entries name the same beacon in a store, each distinct name "
+                 "keeps its own record identifier or file name in Name Source. "
                  "Name Source identifies the BeaconNamingRecord (by identifier or file name) or "
                  "ItemSharingKeys.db (BeaconAttributes) table that supplied the name. "
                  "When more than one searchpartyd folder yields rows, a Source File column is appended so each row "
@@ -624,6 +623,9 @@ __artifacts_v2__ = {
         ),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "map-pin",
+        "sample_data": {
+            "iphone11_ios17": "iOS 17.3 | 8 rows",
+        },
     },
 }
 
@@ -1654,18 +1656,28 @@ def _beacon_name_sources(records, attributes, attr_paths):
         beacon = _text(record.get('associatedBeacon')).upper()
         name = _text(record.get('name'))
         if beacon and name:
-            label = f"BeaconNamingRecord ({_text(record.get('identifier')) or os.path.basename(file_found)})"
-            key = (beacon, name, label)
+            rec_id = _text(record.get('identifier')) or os.path.basename(file_found)
+            key = (beacon, name, rec_id)
             if key not in seen:
                 seen[key] = True
-                naming.setdefault(beacon, []).append((name, label, file_found))
+                naming.setdefault(beacon, {}).setdefault(name, []).append((rec_id, file_found))
 
     resolved = {}
-    for beacon, entries in naming.items():
-        distinct_names = '; '.join(dict.fromkeys(name for name, _label, _path in entries))
-        distinct_labels = '; '.join(dict.fromkeys(label for _name, label, _path in entries))
-        paths = tuple(dict.fromkeys(path for _name, _label, path in entries if path))
-        resolved[beacon] = (distinct_names, distinct_labels, paths)
+    for beacon, by_name in naming.items():
+        distinct_names = '; '.join(by_name.keys())
+        if len(by_name) == 1:
+            rec_items = next(iter(by_name.values()))
+            rec_ids = ', '.join(dict.fromkeys(rec_id for rec_id, _path in rec_items))
+            source_label = f'BeaconNamingRecord ({rec_ids})'
+        else:
+            source_label = '; '.join(
+                f"{name}: BeaconNamingRecord ({', '.join(dict.fromkeys(rec_id for rec_id, _path in rec_items))})"
+                for name, rec_items in by_name.items()
+            )
+        paths = tuple(dict.fromkeys(
+            path for rec_items in by_name.values() for _rec_id, path in rec_items if path
+        ))
+        resolved[beacon] = (distinct_names, source_label, paths)
     for beacon, (attr_name, _emoji) in attributes.items():
         if attr_name and beacon not in resolved:
             attr_path = (attr_paths[0],) if attr_paths else ()
