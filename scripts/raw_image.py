@@ -117,11 +117,9 @@ import os
 import re
 import sys
 import time as timex
-from fnmatch import _compile_pattern
-
 from scripts.ilapfuncs import logfunc, sanitize_file_path
 from scripts.search_files import (FileInfo, FileSeekerBase, PEEK_SIZE, PeekedFile, TIME_SOURCE_EXFAT,
-                                  TIME_SOURCE_FAT, TIME_SOURCE_FILE_SYSTEM, _required_literal,
+                                  TIME_SOURCE_FAT, TIME_SOURCE_FILE_SYSTEM, _IndexedNames, _PathPattern,
                                   log_windows_volume_roots, match_form, staged_times,
                                   windows_volume_roots)
 
@@ -1672,7 +1670,7 @@ def directory_entry_readings(walker, recorded):
     return dict(readings, utc_offsets=offsets or None, no_zone_source=source)
 
 
-class FileSeekerRaw(FileSeekerBase):
+class FileSeekerRaw(_IndexedNames, FileSeekerBase):
     """Search a raw disk image or an acquisition and stage the files that match.
 
     Built the way FileSeekerZip is, and used the same way by the run: ``search``
@@ -1756,7 +1754,6 @@ class FileSeekerRaw(FileSeekerBase):
         # the "<volume>/" prefixes of the volumes whose names are matched whatever their case
         self._folding_prefixes = ()
         # member: its match target lowercased, built on first search and reused by the next
-        self._folded_targets = {}
         self._too_deep = 0
         self._renamed = 0
         # staged path: zero bytes read in place of acquisition data that ran out
@@ -2431,52 +2428,48 @@ class FileSeekerRaw(FileSeekerBase):
 
     # ---- searching and staging ----------------------------------------------
 
+    def _match_entries(self):
+        """(target, folds) for each member of ``name_list``, for the name index.
+
+        A member is matched by its path in the evidence, which a renamed member
+        keeps (``_member_source``), and compared whatever its case when the member
+        itself sits under one of ``_folding_prefixes``: the roots of logical evidence
+        are in match form, and an AD1 or L01 name can hold a \\ (a folder label such
+        as C:\\). The lists this reads are complete once the image is open."""
+        prefixes = self._folding_prefixes
+        source = self._member_source
+        for member in self.name_list:
+            folds = bool(prefixes) and match_form(member).startswith(prefixes)
+            yield 'root/' + match_form(source.get(member, member)), folds
+
     def _matching_members(self, filepattern):
         """The members ``filepattern`` matches, in listing order. search() and peek()
         both match through here, so the two can never disagree on what a pattern names.
 
-        Every member is tried against every pattern, and a volume holds hundreds of
-        thousands of names, so a name that cannot match is set aside before the pattern
-        runs: the longest literal piece of the pattern (``_required_literal``, the test
-        the zip seeker makes) has to occur in the name, both lowercased. That is a
-        necessary condition for either match below. The case-folded match runs on the
-        lowercased name itself, and an ASCII piece found case for case in a name is found
-        again once both are lowercased. A piece holding any other character is not used,
-        since Unicode lowercasing can depend on the letters around it."""
-        pat = _compile_pattern(match_form(filepattern))
-        folded = _compile_pattern(match_form(filepattern).lower())
-        required = _required_literal(match_form(filepattern).lower())
-        if not required.isascii():
-            required = ''
-        folded_targets = self._folded_targets
-        root = "root/"
-        members = self.name_list
+        ``name_list`` is matched through the name index (search_files' _NameIndex),
+        which finds the members holding the pattern's longest literal piece with one
+        string search and matches only those, as _PathPattern.matches does. The
+        streams, directory indexes, free space and deleted files are added only for
+        a pattern that names them, after ``name_list``, and are matched one by one."""
+        pattern = _PathPattern(filepattern)
+        for position in self._matching_positions(pattern):
+            yield self.name_list[position]
+        extra = []
         if self.stream_list and names_a_stream(filepattern):
-            members = self.name_list + self.stream_list
+            extra += self.stream_list
         if self.index_list and names_a_directory_index(filepattern):
-            members = members + self.index_list
+            extra += self.index_list
         if self.free_list and names_free_space(filepattern):
-            members = members + self.free_list
+            extra += self.free_list
         if names_deleted(filepattern):
             if self.deleted_list is None:
                 self._list_deleted()
-            members = members + self.deleted_list
-        for member in members:
-            # matched by its path in the evidence, which a renamed member keeps
-            lowered = folded_targets.get(member)
-            if lowered is None:
-                lowered = folded_targets[member] = (
-                    root + match_form(self._member_source.get(member, member))).lower()
-            if required and required not in lowered:
-                continue
-            # the roots of logical evidence are in match form, and an AD1 or L01
-            # name can hold a \ (a folder label such as C:\)
-            if self._folding_prefixes and match_form(member).startswith(self._folding_prefixes):
-                if folded(lowered) is None:
-                    continue
-            elif pat(root + match_form(self._member_source.get(member, member))) is None:
-                continue
-            yield member
+            extra += self.deleted_list
+        prefixes = self._folding_prefixes
+        for member in extra:
+            folds = bool(prefixes) and match_form(member).startswith(prefixes)
+            if pattern.matches('root/' + match_form(self._member_source.get(member, member)), folds):
+                yield member
 
     def search(self, filepattern, return_on_first_hit=False, force=False):
         if filepattern in self.searched and not force:
