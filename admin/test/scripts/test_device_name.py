@@ -63,9 +63,9 @@ class DeviceNameTests(unittest.TestCase):
         info.assert_called_once_with('Device Information', 'Device Name', 'Test Phone', ark)
 
     def test_dates_and_nested_values_in_xml_and_binary(self):
-        for image, fmt in (('xml', plistlib.FMT_XML), ('binary', plistlib.FMT_BINARY)):
+        for image, fmt in (('xml', plistlib.PlistFormat.FMT_XML), ('binary', plistlib.PlistFormat.FMT_BINARY)):
             with self.subTest(image=image):
-                date = datetime.datetime(2025, 3, 4, 12, 30, 15, 125000 if fmt == plistlib.FMT_BINARY else 0)
+                date = datetime.datetime(2025, 3, 4, 12, 30, 15, 125000 if fmt == plistlib.PlistFormat.FMT_BINARY else 0)
                 utc = date.isoformat() + '+00:00'
                 ark = self._write(image, plistlib.dumps({
                     'Date': date,
