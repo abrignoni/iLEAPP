@@ -1694,12 +1694,12 @@ def findMySafeLocationItems(context):
         attr_paths = [path for path in attribute_sources if _store_root(path) == root]
         resolved = _beacon_name_records(records, attributes.get(root, {}), attr_paths)
         for file_found, record in records.get('SafeLocations', []):
+            sources.append(file_found)
             beacons = record.get('associatedBeacons')
-            beacons = [beacon for beacon in beacons if isinstance(beacon, str)] if isinstance(beacons, list) else []
+            beacons = [text for beacon in beacons if (text := _text(beacon))] if isinstance(beacons, list) else []
             if not beacons:
                 continue
             opened_roots.add(root)
-            sources.append(file_found)
             place_name = _text(record.get('name'))
             place_id = _text(record.get('identifier'))
             for beacon in beacons:

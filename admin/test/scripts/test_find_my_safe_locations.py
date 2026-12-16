@@ -195,6 +195,25 @@ class SafeLocations(unittest.TestCase):
              os.path.relpath(safe_b, self.tmp)),
         ])
 
+    def test_item_rows_skip_empty_and_null_text_beacons_without_triggering_source_file(self):
+        safe_a = self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_A,))))
+        safe_b = self.write('b', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=('', '$null'))))
+        with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=({}, []))):
+            headers, rows, source = spd.findMySafeLocationItems.__wrapped__(Context([safe_a, safe_b], self.tmp))
+        self.assertEqual(headers, ('Place Name', 'Beacon Name', 'Beacon Identifier',
+                                   'Name Record', 'Name Record Identifier', 'Place Identifier'))
+        self.assertEqual(rows, [('Example place', '', TAG_A, '', '', PLACE)])
+        sources = source.split('\n')
+        self.assertIn(safe_a, sources)
+        self.assertIn(safe_b, sources)
+
+    def test_authenticated_empty_safe_location_preserves_source_provenance(self):
+        safe = self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=())))
+        with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=({}, []))):
+            _headers, rows, source = spd.findMySafeLocationItems.__wrapped__(Context([safe], self.tmp))
+        self.assertEqual(rows, [])
+        self.assertEqual(source.split('\n'), [safe])
+
 
 if __name__ == '__main__':
     unittest.main()
