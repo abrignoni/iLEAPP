@@ -520,6 +520,7 @@ artifact modules importing any one name from it, or the module itself.
 | 4 | `scripts.artifacts.chrome` | artifact module |
 | 4 | `scripts.vendor.ccl.ccl_leveldb` | vendored or generated |
 | 2 | `scripts.artifacts.discordServers` | artifact module |
+| 2 | `scripts.artifacts.whatsAppLID` | artifact module |
 | 1 | `scripts.artifacts.applicationStateDB` | artifact module |
 | 1 | `scripts.artifacts.googleMaps` | artifact module |
 | 1 | `scripts.artifacts.iosDiagnosticReports` | artifact module |
@@ -528,7 +529,6 @@ artifact modules importing any one name from it, or the module itself.
 | 1 | `scripts.artifacts.snapchat` | artifact module |
 | 1 | `scripts.artifacts.tikTok` | artifact module |
 | 1 | `scripts.artifacts.whatsAppExtended` | artifact module |
-| 1 | `scripts.artifacts.whatsAppLID` | artifact module |
 | 1 | `scripts.blackboxprotobuf.lib.types.varint` | vendored or generated |
 | 1 | `scripts.ccl.ccl_bplist` | vendored or generated |
 | 1 | `scripts.vendor.c2pareader` | vendored or generated |
