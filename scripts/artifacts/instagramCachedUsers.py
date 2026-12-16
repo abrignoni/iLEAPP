@@ -10,14 +10,15 @@ __artifacts_v2__ = {
         ),
         "author": "Bibiing",
         "creation_date": "2026-12-07",
-        "last_update_date": "2026-12-15",
+        "last_update_date": "2026-12-16",
         "requirements": "none",
         "category": "Social Media",
         "notes": (
             "Cache contents can be volatile. App (bundle ID) is read from each container's "
             ".com.apple.mobile_container_manager.metadata.plist (MCMMetadataIdentifier) or, "
             "for iTunes backups, from a non-UUID container folder name; inside "
-            "group.com.burbn.instagram, a barcelona subfolder holds Threads bootstrap data. "
+            "group.com.burbn.instagram, rows from a barcelona subfolder are labeled "
+            "Shared Bootstrap (Threads, barcelona) in Source Type. "
             "Folder ID holds the numeric directory name immediately preceding ig-ranking-data "
             "or user_bootstrap and is not verified as an account ID; Folder ID held one value "
             "across all 26 rows on the tested image because only one cache directory held "
@@ -106,6 +107,15 @@ def _container_info(relative_path):
     return match.group(1).lower(), match.group(2)
 
 
+def _source_type(normalized_path):
+    """Classify a cache plist by its path segment."""
+    if "/ig-ranking-data/" in normalized_path:
+        return "Ranking Cache"
+    if "/barcelona/" in normalized_path.lower():
+        return "Shared Bootstrap (Threads, barcelona)"
+    return "Shared Bootstrap"
+
+
 @artifact_processor
 def instagram_cached_users(context):
     """Parse Instagram and Threads ranking and shared bootstrap user caches."""
@@ -143,11 +153,7 @@ def instagram_cached_users(context):
         if not app_id and container_name and not _UUID_RE.fullmatch(container_name):
             app_id = container_name
         normalized_path = relative_path.replace("\\", "/")
-        source_type = (
-            "Ranking Cache"
-            if "/ig-ranking-data/" in normalized_path
-            else "Shared Bootstrap"
-        )
+        source_type = _source_type(normalized_path)
         folder_id = _folder_id(relative_path)
         for user_id, username, full_name in _users(plist):
             rows.append((user_id, username, full_name, folder_id, app_id, source_type))

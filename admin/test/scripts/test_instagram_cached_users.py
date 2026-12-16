@@ -144,6 +144,15 @@ class InstagramCachedUsersTests(unittest.TestCase):
         itunes_bootstrap.write_bytes(_archive_bootstrap_plist("99", "carol", ""))
         files.append(str(itunes_bootstrap))
 
+        barcelona_bootstrap = (
+            tmp / "private" / "var" / "mobile" / "Containers" / "Shared" / "AppGroup"
+            / "group.com.burbn.instagram" / "barcelona" / "3003" / "user_bootstrap"
+            / "shared_bootstraps.plist"
+        )
+        barcelona_bootstrap.parent.mkdir(parents=True)
+        barcelona_bootstrap.write_bytes(_archive_bootstrap_plist("99", "carol", ""))
+        files.append(str(barcelona_bootstrap))
+
         Context.clear()
         Context.set_data_folder(str(tmp))
         Context.set_files_found(files)
@@ -167,10 +176,18 @@ class InstagramCachedUsersTests(unittest.TestCase):
                 ("42", "alice", "Alice Example", "1001", "com.burbn.instagram", "Ranking Cache"),
                 ("84", "bob", "Bob Example", "2002", "group.com.burbn.barcelona", "Shared Bootstrap"),
                 ("99", "carol", "", "3003", "group.com.burbn.instagram", "Shared Bootstrap"),
+                (
+                    "99",
+                    "carol",
+                    "",
+                    "3003",
+                    "group.com.burbn.instagram",
+                    "Shared Bootstrap (Threads, barcelona)",
+                ),
             },
         )
         self.assertNotIn(".com.apple.mobile_container_manager.metadata.plist", source_path)
-        self.assertEqual(len(source_path.splitlines()), 3)
+        self.assertEqual(len(source_path.splitlines()), 4)
 
 
 if __name__ == "__main__":
