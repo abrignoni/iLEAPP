@@ -196,16 +196,32 @@ class SafeLocations(unittest.TestCase):
         ])
 
     def test_item_rows_skip_empty_and_null_text_beacons_without_triggering_source_file(self):
-        safe_a = self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_A,))))
+        safe_a = self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_A, '', '$null'))))
         safe_b = self.write('b', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=('', '$null'))))
         with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=({}, []))):
             headers, rows, source = spd.findMySafeLocationItems.__wrapped__(Context([safe_a, safe_b], self.tmp))
+            _ph, place_rows, _ps = spd.findMySafeLocations.__wrapped__(Context([safe_a, safe_b], self.tmp))
         self.assertEqual(headers, ('Place Name', 'Beacon Name', 'Beacon Identifier',
                                    'Name Record', 'Name Record Identifier', 'Place Identifier'))
         self.assertEqual(rows, [('Example place', '', TAG_A, '', '', PLACE)])
+        self.assertEqual([row[7] for row in place_rows], [TAG_A, ''])
         sources = source.split('\n')
         self.assertIn(safe_a, sources)
         self.assertIn(safe_b, sources)
+
+    def test_missing_naming_record_identifier_is_blank_without_filename_fallback(self):
+        safe = self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_A, TAG_B))))
+        naming_missing = self.write('a', 'BeaconNamingRecord/n1/n1.record',
+                                    record_bytes({'associatedBeacon': TAG_A, 'name': 'Keys'}))
+        naming_null = self.write('a', 'BeaconNamingRecord/n2/n2.record',
+                                 record_bytes({'associatedBeacon': TAG_B, 'name': 'Wallet', 'identifier': '$null'}))
+        with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=({}, []))):
+            _headers, rows, _source = spd.findMySafeLocationItems.__wrapped__(
+                Context([safe, naming_missing, naming_null], self.tmp))
+        self.assertEqual(rows, [
+            ('Example place', 'Keys', TAG_A, 'BeaconNamingRecord', '', PLACE),
+            ('Example place', 'Wallet', TAG_B, 'BeaconNamingRecord', '', PLACE),
+        ])
 
     def test_authenticated_empty_safe_location_preserves_source_provenance(self):
         safe = self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=())))

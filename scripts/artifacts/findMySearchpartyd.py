@@ -616,10 +616,10 @@ __artifacts_v2__ = {
                  "Names come from BeaconNamingRecord or the BeaconAttributes table of ItemSharingKeys.db in the same "
                  "store, with BeaconNamingRecord taking precedence. "
                  "Name Record holds BeaconNamingRecord or BeaconAttributes, and Name Record Identifier holds the "
-                 "BeaconNamingRecord identifier (or file name when no identifier is stored), blank for "
-                 "BeaconAttributes. "
-                 "Multiple distinct names or naming-record identifiers for one beacon in a store are joined with "
-                 "commas. "
+                 "Identifier of the Find My Beacon Names row (blank when absent, including for BeaconAttributes). "
+                 "When one item has several naming records, their distinct names and distinct identifiers are each "
+                 "joined with commas, so the names and identifiers cannot be paired by position; no image read had "
+                 "more than one. "
                  "When more than one searchpartyd folder yields rows, a Source File column is appended so each row "
                  "identifies its folder.",
         "paths": (
@@ -630,7 +630,16 @@ __artifacts_v2__ = {
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "map-pin",
         "sample_data": {
+            "hickman_ios15": "iOS 15.3.1 | files found",
+            "abe_ios16": "iOS 16.5 | files found",
+            "felix23_ios16": "iOS 16.5 | files found",
+            "adams_iphone12mini": "iOS 17.1.1 | files found",
             "iphone11_ios17": "iOS 17.3 | 8 rows",
+            "otto_ios17": "iOS 17.5.1 | files found",
+            "felix_ios17": "iOS 17.6.1 | files found",
+            "dexter_ios18": "iOS 18.3.2 | files found",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | files found",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | files found",
         },
     },
 }
@@ -811,7 +820,7 @@ def _naming_records(records):
         if beacon and name:
             names, rec_ids, paths = found.setdefault(beacon, ([], [], []))
             names.append(name)
-            rec_id = _text(record.get('identifier')) or os.path.basename(file_found)
+            rec_id = _text(record.get('identifier'))
             if rec_id:
                 rec_ids.append(rec_id)
             if file_found:
@@ -989,6 +998,11 @@ def _wild_mode_records(files_found):
 def _locations(record):
     locations = record.get('locations')
     return [entry for entry in locations if isinstance(entry, dict)] if isinstance(locations, list) else []
+
+
+def _associated_beacons(record):
+    beacons = record.get('associatedBeacons')
+    return [text for beacon in beacons if (text := _text(beacon))] if isinstance(beacons, list) else []
 
 
 def _advertisement(record):
@@ -1695,8 +1709,7 @@ def findMySafeLocationItems(context):
         resolved = _beacon_name_records(records, attributes.get(root, {}), attr_paths)
         for file_found, record in records.get('SafeLocations', []):
             sources.append(file_found)
-            beacons = record.get('associatedBeacons')
-            beacons = [text for beacon in beacons if (text := _text(beacon))] if isinstance(beacons, list) else []
+            beacons = _associated_beacons(record)
             if not beacons:
                 continue
             opened_roots.add(root)
@@ -1726,8 +1739,7 @@ def findMySafeLocations(context):
     for root, records in _read_store(context.get_files_found()).items():
         names = _beacon_names(records, attributes.get(root, {}))
         for file_found, record in records.get('SafeLocations', []):
-            beacons = record.get('associatedBeacons')
-            beacons = [beacon for beacon in beacons if isinstance(beacon, str)] if isinstance(beacons, list) else []
+            beacons = _associated_beacons(record)
             named = ', '.join(dict.fromkeys(names[beacon.upper()] for beacon in beacons if names.get(beacon.upper())))
             sources.append(file_found)
             data_list.append((_text(record.get('name')), _value(record.get('latitude')),
