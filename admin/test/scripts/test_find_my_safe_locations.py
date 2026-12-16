@@ -122,11 +122,12 @@ class SafeLocations(unittest.TestCase):
         attributes = {spd._store_root(safe): {}}
         with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=(attributes, []))):
             headers, rows, source = spd.findMySafeLocationItems.__wrapped__(Context(files))
-        self.assertEqual(headers, ('Place Name', 'Beacon Name', 'Beacon Identifier', 'Name Source', 'Place Identifier'))
+        self.assertEqual(headers, ('Place Name', 'Beacon Name', 'Beacon Identifier',
+                                   'Name Record', 'Name Record Identifier', 'Place Identifier'))
         self.assertEqual(rows, [
-            ('Example place', 'Keys, car', TAG_A, 'BeaconNamingRecord (NAME-1)', PLACE),
-            ('Example place', '', TAG_B, '', PLACE),
-            ('Example place', 'Keys, car', TAG_C, 'BeaconNamingRecord (NAME-2)', PLACE),
+            ('Example place', 'Keys, car', TAG_A, 'BeaconNamingRecord', 'NAME-1', PLACE),
+            ('Example place', '', TAG_B, '', '', PLACE),
+            ('Example place', 'Keys, car', TAG_C, 'BeaconNamingRecord', 'NAME-2', PLACE),
         ])
         sources = source.split('\n')
         self.assertIn(safe, sources)
@@ -140,8 +141,8 @@ class SafeLocations(unittest.TestCase):
         with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=(attributes, [attr_db]))):
             _h, item_rows, item_source = spd.findMySafeLocationItems.__wrapped__(Context([safe]))
         self.assertEqual(item_rows, [
-            ('Example place', '', TAG_A, '', PLACE),
-            ('Example place', 'Shared Bag', TAG_B, 'ItemSharingKeys.db (BeaconAttributes)', PLACE),
+            ('Example place', '', TAG_A, '', '', PLACE),
+            ('Example place', 'Shared Bag', TAG_B, 'BeaconAttributes', '', PLACE),
         ])
         self.assertIn(attr_db, item_source.split('\n'))
         self.assertIn('kml', spd.__artifacts_v2__['findMySafeLocations']['output_types'])
@@ -161,13 +162,16 @@ class SafeLocations(unittest.TestCase):
         attributes = {spd._store_root(safe): {}}
         with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=(attributes, []))):
             _h, rows, source = spd.findMySafeLocationItems.__wrapped__(Context(files, self.tmp))
+            _ph, place_rows, _ps = spd.findMySafeLocations.__wrapped__(Context(files, self.tmp))
         self.assertEqual(rows, [(
             'Example place',
-            'Keys, car; House keys',
+            'Keys, car, House keys',
             TAG_A,
-            'Keys, car: BeaconNamingRecord (NAME-1, NAME-2); House keys: BeaconNamingRecord (NAME-3)',
+            'BeaconNamingRecord',
+            'NAME-1, NAME-2, NAME-3',
             PLACE,
         )])
+        self.assertEqual(place_rows[0][6], 'Keys, car, House keys')
         sources = source.split('\n')
         for path in (safe, naming_1, naming_2, naming_3):
             self.assertIn(path, sources)
@@ -183,11 +187,11 @@ class SafeLocations(unittest.TestCase):
         with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=({}, []))):
             headers, rows, _ = spd.findMySafeLocationItems.__wrapped__(Context(files, self.tmp))
         self.assertEqual(headers, ('Place Name', 'Beacon Name', 'Beacon Identifier',
-                                   'Name Source', 'Place Identifier', 'Source File'))
+                                   'Name Record', 'Name Record Identifier', 'Place Identifier', 'Source File'))
         self.assertEqual(rows, [
-            ('Example place', 'Store A Keys', TAG_A, 'BeaconNamingRecord (NA-1)', PLACE,
+            ('Example place', 'Store A Keys', TAG_A, 'BeaconNamingRecord', 'NA-1', PLACE,
              os.path.relpath(safe_a, self.tmp)),
-            ('Example place', 'Store B Keys', TAG_A, 'BeaconNamingRecord (NB-1)', PLACE,
+            ('Example place', 'Store B Keys', TAG_A, 'BeaconNamingRecord', 'NB-1', PLACE,
              os.path.relpath(safe_b, self.tmp)),
         ])
 

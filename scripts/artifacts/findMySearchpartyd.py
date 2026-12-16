@@ -608,12 +608,18 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "One row per item identifier listed in associatedBeacons of an opened SafeLocations record. "
-                 "Items with no name in this store stay visible with a blank Beacon Name and Name Source. "
-                 "A BeaconNamingRecord name takes precedence over BeaconAttributes in ItemSharingKeys.db. "
-                 "Where multiple BeaconNamingRecord entries name the same beacon in a store, each distinct name "
-                 "keeps its own record identifier or file name in Name Source. "
-                 "Name Source identifies the BeaconNamingRecord (by identifier or file name) or "
-                 "ItemSharingKeys.db (BeaconAttributes) table that supplied the name. "
+                 "Place Identifier is the Identifier of the Find My Safe Locations row. "
+                 "Find My Beacon Estimated Locations describes how the records open. A missing keychain or a failed "
+                 "authentication check produces a log entry and no row. An empty report cannot rule out a place. "
+                 "Items with no name in this store stay visible with blank Beacon Name, Name Record and Name Record "
+                 "Identifier columns. "
+                 "Names come from BeaconNamingRecord or the BeaconAttributes table of ItemSharingKeys.db in the same "
+                 "store, with BeaconNamingRecord taking precedence. "
+                 "Name Record holds BeaconNamingRecord or BeaconAttributes, and Name Record Identifier holds the "
+                 "BeaconNamingRecord identifier (or file name when no identifier is stored), blank for "
+                 "BeaconAttributes. "
+                 "Multiple distinct names or naming-record identifiers for one beacon in a store are joined with "
+                 "commas. "
                  "When more than one searchpartyd folder yields rows, a Source File column is appended so each row "
                  "identifies its folder.",
         "paths": (
@@ -796,14 +802,30 @@ def _text(value):
     return value if isinstance(value, str) and value != NULL_TEXT else ''
 
 
-def _names(records):
-    names = {}
-    for _file_found, record in records.get('BeaconNamingRecord', []):
+def _naming_records(records):
+    """Beacon names from BeaconNamingRecord: {beacon_upper: (names, record_ids, paths)}."""
+    found = {}
+    for file_found, record in records.get('BeaconNamingRecord', []):
         beacon = _text(record.get('associatedBeacon')).upper()
         name = _text(record.get('name'))
         if beacon and name:
-            names.setdefault(beacon, []).append(name)
-    return {beacon: ', '.join(dict.fromkeys(found)) for beacon, found in names.items()}
+            names, rec_ids, paths = found.setdefault(beacon, ([], [], []))
+            names.append(name)
+            rec_id = _text(record.get('identifier')) or os.path.basename(file_found)
+            if rec_id:
+                rec_ids.append(rec_id)
+            if file_found:
+                paths.append(file_found)
+    return {
+        beacon: (', '.join(dict.fromkeys(names)),
+                 ', '.join(dict.fromkeys(rec_ids)),
+                 tuple(dict.fromkeys(paths)))
+        for beacon, (names, rec_ids, paths) in found.items()
+    }
+
+
+def _names(records):
+    return {beacon: name for beacon, (name, _rec_ids, _paths) in _naming_records(records).items()}
 
 
 def _identifiers(records, record_type):
@@ -1245,11 +1267,22 @@ def _beacon_attributes(context, files_found):
     return found, read
 
 
+def _beacon_name_records(records, attributes, attr_paths=()):
+    """A beacon's name and source: BeaconNamingRecord, else BeaconAttributes in ItemSharingKeys.db."""
+    attr_tuple = tuple(dict.fromkeys(path for path in attr_paths if path))
+    resolved = {
+        beacon: (name, 'BeaconAttributes', '', attr_tuple)
+        for beacon, (name, _emoji) in attributes.items() if name
+    }
+    for beacon, (name, rec_ids, paths) in _naming_records(records).items():
+        resolved[beacon] = (name, 'BeaconNamingRecord', rec_ids, paths)
+    return resolved
+
+
 def _beacon_names(records, attributes):
     """A beacon's name: from its BeaconNamingRecord, else from BeaconAttributes in ItemSharingKeys.db."""
-    names = {beacon: name for beacon, (name, _emoji) in attributes.items() if name}
-    names.update(_names(records))
-    return names
+    return {beacon: name for beacon, (name, _kind, _rec_id, _paths) in
+            _beacon_name_records(records, attributes).items()}
 
 
 _WAL_KINDS = (KIND_COMMITTED, KIND_EARLIER, KIND_UNCOMMITTED)
@@ -1648,46 +1681,10 @@ def findMyBeaconDailyAddresses(context):
     return data_headers, data_list, '\n'.join(sources)
 
 
-def _beacon_name_sources(records, attributes, attr_paths):
-    """Per-beacon single resolved (name, source_label, source_paths) entry within one store."""
-    naming = {}
-    seen = {}
-    for file_found, record in records.get('BeaconNamingRecord', []):
-        beacon = _text(record.get('associatedBeacon')).upper()
-        name = _text(record.get('name'))
-        if beacon and name:
-            rec_id = _text(record.get('identifier')) or os.path.basename(file_found)
-            key = (beacon, name, rec_id)
-            if key not in seen:
-                seen[key] = True
-                naming.setdefault(beacon, {}).setdefault(name, []).append((rec_id, file_found))
-
-    resolved = {}
-    for beacon, by_name in naming.items():
-        distinct_names = '; '.join(by_name.keys())
-        if len(by_name) == 1:
-            rec_items = next(iter(by_name.values()))
-            rec_ids = ', '.join(dict.fromkeys(rec_id for rec_id, _path in rec_items))
-            source_label = f'BeaconNamingRecord ({rec_ids})'
-        else:
-            source_label = '; '.join(
-                f"{name}: BeaconNamingRecord ({', '.join(dict.fromkeys(rec_id for rec_id, _path in rec_items))})"
-                for name, rec_items in by_name.items()
-            )
-        paths = tuple(dict.fromkeys(
-            path for rec_items in by_name.values() for _rec_id, path in rec_items if path
-        ))
-        resolved[beacon] = (distinct_names, source_label, paths)
-    for beacon, (attr_name, _emoji) in attributes.items():
-        if attr_name and beacon not in resolved:
-            attr_path = (attr_paths[0],) if attr_paths else ()
-            resolved[beacon] = (attr_name, 'ItemSharingKeys.db (BeaconAttributes)', attr_path)
-    return resolved
-
-
 @artifact_processor
 def findMySafeLocationItems(context):
-    data_headers = ('Place Name', 'Beacon Name', 'Beacon Identifier', 'Name Source', 'Place Identifier')
+    data_headers = ('Place Name', 'Beacon Name', 'Beacon Identifier', 'Name Record',
+                    'Name Record Identifier', 'Place Identifier')
     data_list = []
     sources = []
     row_sources = []
@@ -1695,7 +1692,7 @@ def findMySafeLocationItems(context):
     attributes, attribute_sources = _beacon_attributes(context, context.get_files_found())
     for root, records in _read_store(context.get_files_found()).items():
         attr_paths = [path for path in attribute_sources if _store_root(path) == root]
-        resolved = _beacon_name_sources(records, attributes.get(root, {}), attr_paths)
+        resolved = _beacon_name_records(records, attributes.get(root, {}), attr_paths)
         for file_found, record in records.get('SafeLocations', []):
             beacons = record.get('associatedBeacons')
             beacons = [beacon for beacon in beacons if isinstance(beacon, str)] if isinstance(beacons, list) else []
@@ -1706,8 +1703,10 @@ def findMySafeLocationItems(context):
             place_name = _text(record.get('name'))
             place_id = _text(record.get('identifier'))
             for beacon in beacons:
-                item_name, source_label, source_paths = resolved.get(beacon.upper()) or ('', '', ())
-                data_list.append((place_name, item_name, beacon, source_label, place_id))
+                item_name, name_record, name_record_id, source_paths = (
+                    resolved.get(beacon.upper()) or ('', '', '', ())
+                )
+                data_list.append((place_name, item_name, beacon, name_record, name_record_id, place_id))
                 row_sources.append(file_found)
                 sources.extend(source_paths)
     if len(opened_roots) > 1:
