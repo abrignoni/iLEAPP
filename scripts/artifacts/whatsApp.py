@@ -71,7 +71,7 @@ __artifacts_v2__ = {
         'description': 'Extract WhatsApp messages',
         'author': '@AlexisBrignoni, Codex, @G33KF, Claude',
         'creation_date': '2021-03-26',
-        'last_update_date': '2026-12-07',
+        'last_update_date': '2026-12-15',
         'requirements': '',
         'category': 'Messaging',
         'notes': "Metadata Field 17, Metadata Field 21 and field 5 (see Quoted Message below) are read "
@@ -94,10 +94,12 @@ __artifacts_v2__ = {
                  "Incoming row of a group chat it is the name of the chat and not the member who sent "
                  "the message. From ID is the stored ZFROMJID, including NULL. On the tested images From "
                  "ID on an Incoming row of a group chat was a JID ending in @g.us. It equalled Chat ID "
-                 "on 1,445 of 1,454 such rows and was a different @g.us JID on 9 rows of otto_ios17. "
+                 "on 1,445 of 1,454 such rows and was a different @g.us JID on 9 rows of otto_ios17. On "
+                 "hill_iphone15pro_ios26 it equalled Chat ID on all 65 such rows, and on "
+                 "wilkerson_iphone16_ios26 on 61 of 62, the other being a different @g.us JID. "
                  "Sender ID is the ZMEMBERJID of the ZWAGROUPMEMBER row whose Z_PK equals the message's "
                  "ZGROUPMEMBER, and From ID where there is no such row or it holds no JID. That join was "
-                 "not read from the Core Data model. On all 1,416 linked rows of the tested images the "
+                 "not read from the Core Data model. On all 1,416 linked rows of otto_ios17 and abe_ios16 the "
                  "member row's ZCHATSESSION equals the message's. That the linked member is the sender "
                  "has no vendor source. On the tested images every linked row is Incoming and in a group "
                  "chat. Sender ID is the conversation view's sender column. On otto_ios17 1,414 of the "
@@ -112,10 +114,37 @@ __artifacts_v2__ = {
                  "that ID the first one read is used. On the tested images that did not change a value. "
                  "Whose names these are is not established. On otto_ios17 Group Sender Push Name had a "
                  "value on 1,381 rows and Group Sender Address Book Name on 4, and on abe_ios16 both had "
-                 "a value on 2 rows. Group Sender Push Name and Group Sender Address Book Name have no "
-                 "value on any row of the other images. A member JID ending in @lid would be shown as "
-                 "stored, without resolving it (see WhatsApp - LID Phone Numbers), and none occurred as "
-                 "a sender on the tested images. Apart from the Sender ID fallback to From ID and the "
+                 "a value on 2 rows. On hill_iphone15pro_ios26 Group Sender Push Name had a value on 63 rows "
+                 "and on wilkerson_iphone16_ios26 on 60, and Group Sender Address Book Name on none of "
+                 "either. Neither has a value on any row of the other images. Sender ID, Chat ID and From ID show the JID as stored "
+                 "on every row, including one ending in @lid. LID columns (added 2026-12-15; the last five "
+                 "columns): where the Sender ID ends in @lid, Sender Phone Number (from LID) is the one phone "
+                 "number LID.sqlite stores for that LID in ZWAPHONENUMBERLIDPAIR or ZWAZACCOUNT, read as "
+                 "WhatsApp - LID Phone Numbers reads them, from the LID.sqlite in the same folder as "
+                 "ChatStorage.sqlite. Sender Address Book Name (from LID) is the ZFULLNAME of the ContactsV2 "
+                 "contact whose ZWHATSAPPID, up to the @, is that phone number. Where no phone number is "
+                 "resolved, no contact has that ZWHATSAPPID, or that contact's ZFULLNAME is empty, it is the "
+                 "ZFULLNAME of the contact whose ZLID is the LID. Where several contacts share that "
+                 "ZWHATSAPPID or that ZLID, the last one read is used (Group Sender Address Book Name keeps "
+                 "the first). Only the ContactsV2.sqlite in the same folder as ChatStorage.sqlite is read for "
+                 "these columns; where that folder has none, both address book name columns are blank. Sender "
+                 "Push Name (from LID) is the ChatStorage ZWAPROFILEPUSHNAME ZPUSHNAME stored for the JID "
+                 "<phone number>@s.whatsapp.net, or for the LID JID where that has none. Where the Chat ID "
+                 "ends in @lid, Chat Phone Number (from LID) and Chat Address "
+                 "Book Name (from LID) are resolved the same way. The two phone number columns are blank where "
+                 "that folder holds no LID.sqlite, the LID is on no row of either table, its only stored "
+                 "ZPHONENUMBER is NULL or empty, or more than one distinct ZPHONENUMBER value is stored for it "
+                 "across the two tables. A NULL or empty value beside a number counts as a second value. No "
+                 "number is chosen. The "
+                 "address book name and push name columns can still have a value then, from the contact whose "
+                 "ZLID is the LID and from the push name stored for the LID JID. Whose names these are is not "
+                 "established. Field mapped from a private sample. On hill_iphone15pro_ios26, 100 of 171 rows have "
+                 "a Sender ID ending in @lid and 70 a Chat ID ending in @lid, and every one of them has a phone "
+                 "number in the matching LID column; on wilkerson_iphone16_ios26 the counts are 83 and 38 of "
+                 "135 rows, all resolved. The committed josh_ios15_ffs test case holds no LID.sqlite, and no "
+                 "message row has a Sender ID or Chat ID ending in @lid, so every LID column is blank there. "
+                 "Whether a stored mapping is the number the LID belonged to when "
+                 "the message was sent is not established. Apart from the Sender ID fallback to From ID and the "
                  "Local User literal described above, no name or ownership is inferred. Direction is "
                  "Outgoing where ZISFROMME is 1 and Incoming for every other value; on otto_ios17 and "
                  "dexter_ios18 ZISFROMME held only 0 or 1. "
@@ -155,6 +184,7 @@ __artifacts_v2__ = {
             '*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/CallHistory.sqlite*',
+            '*/mobile/Containers/Shared/AppGroup/*/LID.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/Message/Media/*/*/*/*'),
         'output_types': 'all',
         'artifact_icon': 'message',
@@ -172,6 +202,8 @@ __artifacts_v2__ = {
             'hickman_ios14': 'iOS 14.3 | WhatsApp Messenger 2.21.20 | 17 rows',
             'hickman_ios15': 'iOS 15.3.1 | 32 rows',
             'magnet_ios16': 'iOS 16.1.1 | WhatsApp Messenger 22.23.77 | 0 rows',
+            'hill_iphone15pro_ios26': 'iOS 26.3.1 | WhatsApp Messenger 26.38.74 | 171 rows',
+            'wilkerson_iphone16_ios26': 'iOS 26.5.2 | WhatsApp Messenger 26.39.75 | 135 rows',
         },
         'data_views': {
             'conversation': {
@@ -263,6 +295,8 @@ from scripts.ilapfuncs import (
 )
 # the ZRECEIPTINFO reader of WhatsApp - Message Reactions, so both artifacts read the blob the same way
 from scripts.artifacts.whatsAppExtended import _entries, _iter_field7, _text as _receipt_text, _ts_ms
+# the LID.sqlite and ContactsV2 reader of WhatsApp - LID Phone Numbers, so both artifacts read the mapping alike
+from scripts.artifacts.whatsAppLID import _Lid, _text as _lid_text
 
 # ZABOUTTIMESTAMP value that reads as Unix time 0 (1970-01-01 00:00:00 UTC) in seconds from
 # 2001-01-01. On the 8 sample_data images that store it (21 rows), ZABOUTTEXT is NULL on each.
@@ -366,6 +400,22 @@ def _push_names(chat_db):
         return {}
     return {jid: name or '' for jid, name in
             get_sqlite_db_records(chat_db, 'SELECT ZJID, ZPUSHNAME FROM ZWAPROFILEPUSHNAME') if jid}
+
+
+def _resolve_lid(lid, push_names, jid):
+    """(phone number, address book name, push name) for a JID ending in @lid, else three blanks.
+
+    The phone number is the one LID.sqlite stores for the LID. The address book name is the contact whose
+    ZWHATSAPPID is that number, else the contact whose ZLID is the LID. The push name is the one stored for the
+    number's JID, else for the LID's own JID. A JID stored as something other than text is read as text."""
+    jid = _lid_text(jid)
+    bare, _, domain = jid.partition('@')
+    if domain != 'lid' or not bare:
+        return '', '', ''
+    phone, _ = lid.phone(bare)
+    book = (lid.book_by_phone.get(phone) if phone else '') or lid.book_by_lid.get(bare, '') or ''
+    push = (push_names.get(f'{phone}@s.whatsapp.net') if phone else '') or push_names.get(jid, '') or ''
+    return phone, book, push
 
 
 def _stored(value):
@@ -650,6 +700,9 @@ def whatsAppMessages(context):
         member_join='LEFT JOIN ZWAGROUPMEMBER ON ZWAGROUPMEMBER.Z_PK = ZWAMESSAGE.ZGROUPMEMBER'
         if has_members else '')
     push_names = _push_names(source_path)
+    # both from ChatStorage.sqlite's own folder; another container's address book is never read for these columns
+    lid = _Lid({'LID.sqlite': _beside(files_found, source_path, 'LID.sqlite'),
+                'ContactsV2.sqlite': _beside(files_found, source_path, 'ContactsV2.sqlite')})
     reactions = _reactions(source_path) if source_path and \
         does_table_exist_in_db(source_path, 'ZWAMESSAGEINFO') else {}
 
@@ -681,6 +734,11 @@ def whatsAppMessages(context):
         'Quoted Sender',
         'Quoted Message',
         'Reactions',
+        ('Sender Phone Number (from LID)', 'phonenumber'),
+        'Sender Address Book Name (from LID)',
+        'Sender Push Name (from LID)',
+        ('Chat Phone Number (from LID)', 'phonenumber'),
+        'Chat Address Book Name (from LID)',
         )
 
     # a list, read twice: a reply can quote a message that comes after it
@@ -739,10 +797,14 @@ def whatsAppMessages(context):
         elif stanza:
             quoted_text = f'[no match in this chat: stanza id {stanza}]'
 
+        sender_id = member_jid or record['ZFROMJID']
+        sender_lid = _resolve_lid(lid, push_names, sender_id)
+        chat_lid = _resolve_lid(lid, push_names, record['ZCONTACTJID'])
+
         data_list.append((
             message_date,
             direction,
-            member_jid or record['ZFROMJID'],
+            sender_id,
             record['ZPARTNERNAME'],
             record['ZTEXT'],
             attach_file,
@@ -767,6 +829,11 @@ def whatsAppMessages(context):
             quoted_sender,
             quoted_text,
             reactions.get(record['ZMESSAGEINFO'], ''),
+            sender_lid[0],
+            sender_lid[1],
+            sender_lid[2],
+            chat_lid[0],
+            chat_lid[1],
         ))
 
     # CallHistory.sqlite is a source only where a message took a call from it

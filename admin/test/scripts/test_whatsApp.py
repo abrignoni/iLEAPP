@@ -137,7 +137,10 @@ class WhatsAppTests(unittest.TestCase):
                                       'Metadata Field 21 (forwarder, observed)', 'Latitude', 'Longitude', 'Chat ID'])
         added = ('Message Type (as stored)', 'Call ID', 'Call Result', 'System Event', 'Local Path To Media',
                  'Quoted Sender', 'Quoted Message', 'Reactions')
-        self.assertEqual(tuple(names[19:]), added)
+        lid_added = ('Sender Phone Number (from LID)', 'Sender Address Book Name (from LID)',
+                     'Sender Push Name (from LID)', 'Chat Phone Number (from LID)',
+                     'Chat Address Book Name (from LID)')
+        self.assertEqual(tuple(names[19:]), added + lid_added)
         self.assertEqual(source, f'{self.chat}\n{self.calls}')
         by_date = {row[0]: dict(zip(names, row)) for row in rows}
         by_pk = {pk: by_date[convert_cocoa_core_data_ts_to_utc(pk * 100)] for pk in range(1, 7)}
