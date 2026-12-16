@@ -454,26 +454,33 @@ __artifacts_v2__ = {
             "iphone14plus_ios18": "iOS 18.0 | 2 rows",
         }
     },
-    "health_quantity_samples_type_9": {
-        "name": "Health - Quantity Samples (data type 9)",
-        "description": "Quantity samples of data type 9 from the samples table of "
+"health_basal_energy_burned": {
+        "name": "Health - Basal Energy Burned",
+        "description": "Basal energy burned samples (data type 9) from the samples table of "
                        "healthdb_secure.sqlite, with start and end, the stored value, "
                        "duration and the origin product type recorded in the sample's "
-                       "provenance and the model it maps to. The type is reported by its "
-                       "code because its name and unit are not established.",
-        "author": "@Slicezer, @obisagituya",
+                       "provenance and the model it maps to. The unit of the stored value "
+                       "is not established.",
+        "author": "@GITHUB_USER_A, @GITHUB_USER_B",
         "creation_date": "2026-12-15",
-        "last_update_date": "2026-12-15",
+        "last_update_date": "2026-12-16",
         "requirements": "none",
         "category": "Health & Fitness",
         "notes": "Reads samples whose data_type is 9 and that have a row in "
                  "quantity_samples, an objects row and a data_provenances record, the "
-                 "same joins as Health - Steps and Health - Flights Climbed. Value (as "
-                 "stored) is quantity_samples.quantity without conversion. The name of "
-                 "type 9 and the unit of the stored value are not established here, so "
-                 "neither is given. On the one image tested, unit_strings held no rows, "
-                 "so no original unit was stored to read a unit from. On that image all "
-                 "451 type 9 samples had a quantity_samples row, an objects row and a "
+                 "same joins as Health - Steps and Health - Flights Climbed. The name was "
+                 "taken from the database itself: the summaries in shared_summaries whose "
+                 "names contain HKQuantityTypeIdentifierBasalEnergyBurned are linked in "
+                 "shared_summary_object_types to object_type 9, and no other summary is "
+                 "linked to type 9. The link is one-to-one on the image tested, and it "
+                 "resolves types 7, 8 and 12 to HKQuantityTypeIdentifierStepCount, "
+                 "HKQuantityTypeIdentifierDistanceWalkingRunning and "
+                 "HKQuantityTypeIdentifierFlightsClimbed, as documented for the Health "
+                 "artifacts above. Value (as stored) is quantity_samples.quantity without "
+                 "conversion. The unit of the stored value is not established here, so none "
+                 "is given. On the one image tested, unit_strings held no rows, so no "
+                 "original unit was stored to read a unit from. On that image all 451 "
+                 "type 9 samples had a quantity_samples row, an objects row and a "
                  "data_provenances record, so none was left out, and every objects.type "
                  "was 1. A sample missing any of those rows is not reported. Start Time "
                  "and End Time are read as Cocoa seconds (from 2001-01-01 UTC), which "
@@ -485,7 +492,7 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "activity",
         "sample_data": {
-            "iphone14plus_ios18": "ios18.0 | 451 rows"
+            "iphone14plus_ios18": "iOS 18.0 | 0 rows"
         }
     },
 
@@ -2100,7 +2107,7 @@ def health_distance_walking_running(context):
     return data_headers, data_list, data_source
 
 @artifact_processor
-def health_quantity_samples_type_9(context):
+def health_basal_energy_burned(context):
     """ See artifact description """
     data_source = context.get_source_file_path('healthdb_secure.sqlite')
 
@@ -2111,7 +2118,6 @@ def health_quantity_samples_type_9(context):
     data_list = _health_quantity_rows(context, data_source, 9, ordered=True)
 
     return data_headers, data_list, data_source
-
 
 @artifact_processor
 def health_height(context):
