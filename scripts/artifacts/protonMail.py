@@ -48,7 +48,7 @@ __artifacts_v2__ = {
             "hickman_ios13": "iOS 13.3.1 | 0 rows (store holds 7 messages, reachable only with the WAL; no decrypted keychain available)",
             "hickman_ios14": "iOS 14.3 | 0 rows (store present; no decrypted keychain available)",
             "abe_ios16": "iOS 16.5 | 13 rows (2 messages, reachable only with the WAL; keychain found in the extraction; both bodies reported as <Not Decrypted>)",
-            "felix23_ios16": "iOS 16.5 | 0 rows (store present; no decrypted keychain available)",
+            "felix23_ios16": "iOS 16.5 | 0 rows (keychain found in the extraction; authKeychainStoreKeyProtectedWithMainKey in neither the application plist nor the keychain)",
             "iphone11_ios17": "iOS 17.3 | 24 rows (16 messages: 11 attachment rows from 3 messages, 13 messages without an attachment; keychain found in the extraction)",
             "felix_ios17": "iOS 17.6.1 | 0 rows (keychain found in the extraction; ZMESSAGE is empty)",
         }
