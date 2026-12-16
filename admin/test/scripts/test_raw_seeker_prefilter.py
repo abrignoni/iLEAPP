@@ -1,7 +1,8 @@
-"""The raw seeker's pattern prefilter changes how fast members are matched, never which.
+"""The raw seeker's name index and pattern prefilter change how fast members are matched,
+never which.
 
-FileSeekerRaw._matching_members sets aside a member whose lowercased name lacks the
-pattern's longest literal piece before running the pattern. These tests compare it
+FileSeekerRaw._matching_members finds the members holding the pattern's longest literal
+piece through search_files' _NameIndex before running the pattern. These tests compare it
 with the matching it replaced, kept below as the reference, on names that exercise
 what the filter has to respect: case-folding and case-sensitive volumes, a member
 staged under another name than its path in the evidence, wildcards, bracket classes,
@@ -45,7 +46,6 @@ def make_seeker(names, folding=(), sources=None):
     seeker.deleted_list = []
     seeker._member_source = dict(sources or {})  # pylint: disable=protected-access
     seeker._folding_prefixes = tuple(folding)  # pylint: disable=protected-access
-    seeker._folded_targets = {}  # pylint: disable=protected-access
     return seeker
 
 
@@ -121,17 +121,43 @@ class PrefilterMatchesLikeTheReference(unittest.TestCase):
             self.assertEqual(list(seeker._matching_members('*/Windows/Prefetch/*.pf')),  # pylint: disable=protected-access
                              [names[1]])
 
-    def test_lowered_names_are_built_once_and_reused(self):
+    def test_the_name_index_is_built_once_and_reused(self):
         seeker = make_seeker(NAMES, FOLDING, SOURCES)
         list(seeker._matching_members('*/Prefetch/*.pf'))  # pylint: disable=protected-access
-        cached = dict(seeker._folded_targets)  # pylint: disable=protected-access
-        self.assertEqual(len(cached), len(NAMES))
+        index = seeker._name_index  # pylint: disable=protected-access
+        self.assertIsNotNone(index)
         list(seeker._matching_members('*Report.docx'))  # pylint: disable=protected-access
-        self.assertEqual(seeker._folded_targets, cached)  # pylint: disable=protected-access
-        for member, lowered in cached.items():
-            # the same string objects, not rebuilt copies with the same text
-            self.assertIs(seeker._folded_targets[member], lowered)  # pylint: disable=protected-access
+        self.assertIs(seeker._name_index, index)  # pylint: disable=protected-access
 
+    def test_the_extra_lists_follow_name_list_in_order(self):
+        seeker = make_seeker(['ntfs/a.txt', 'ntfs/b.txt'], FOLDING)
+        seeker.stream_list = ['ntfs/a.txt:Zone.Identifier']
+        seeker.deleted_list = ['ntfs/c.txt']
+        with mock.patch.object(raw_image, 'names_a_stream', return_value=True), \
+                mock.patch.object(raw_image, 'names_deleted', return_value=True):
+            found = list(seeker._matching_members('*'))  # pylint: disable=protected-access
+        self.assertEqual(found, ['ntfs/a.txt', 'ntfs/b.txt', 'ntfs/a.txt:Zone.Identifier', 'ntfs/c.txt'])
+        self.assertEqual(list(seeker._matching_members('*')),  # pylint: disable=protected-access
+                         ['ntfs/a.txt', 'ntfs/b.txt'])
+
+    def test_a_first_hit_stops_at_the_first_member(self):
+        names = ['ext4/[a].jpg'] + [f'ext4/other/{number}.txt' for number in range(500)]
+        seeker = make_seeker(names)
+        calls = []
+        original = search_files._compile_pattern  # pylint: disable=protected-access
+
+        def compile_counted(text):
+            match = original(text)
+
+            def counted(name):
+                calls.append(name)
+                return match(name)
+            return counted
+
+        with mock.patch.object(search_files, '_compile_pattern', side_effect=compile_counted):
+            first = next(iter(seeker._matching_members('*/[[]a].jpg')))  # pylint: disable=protected-access
+        self.assertEqual(first, names[0])
+        self.assertEqual(len(calls), 1)
 
 if __name__ == '__main__':
     unittest.main()
