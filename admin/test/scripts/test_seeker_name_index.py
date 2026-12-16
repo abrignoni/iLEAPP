@@ -161,6 +161,24 @@ class FirstHitTests(unittest.TestCase):
         self.assertEqual(Path(found).read_bytes(), b'first')
         self.assertEqual(len(calls), 1)
 
+    def test_mixed_groups_first_hit_matches_only_the_first_name(self):
+        class Counting:  # a pattern with no literal that matches only the first name
+            required = ''
+            folded_required = ''
+            calls = 0
+
+            def matches(self, target, _folds):
+                Counting.calls += 1
+                return target == 'root/first'
+
+        for first_folds in (False, True):
+            Counting.calls = 0
+            entries = [('root/first', first_folds)]
+            entries += [(f'root/{number}', number % 2 == 0) for number in range(500)]
+            index = sf._NameIndex(entries)
+            self.assertEqual(next(iter(index.positions(Counting()))), 0)
+            self.assertEqual(Counting.calls, 1)
+
 
 if __name__ == '__main__':
     unittest.main()

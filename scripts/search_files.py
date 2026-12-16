@@ -251,7 +251,22 @@ class _NameIndex:
         folded = self._folded.matching(pattern, pattern.folded_required, True)
         if not self._exact.positions:
             return folded
-        return heapq.merge(exact, folded)
+        return self._mixed(pattern)
+
+    def _mixed(self, pattern):
+        """positions() for a seeker holding both kinds of names. The candidates of
+        both groups are put in order first and each is matched as it comes, so a
+        first-hit search stops at its first usable name without matching every
+        candidate of the other group (merging the two groups' matches would)."""
+        groups = ((self._exact, False), (self._folded, True))
+        candidates = heapq.merge(
+            ((self._exact.positions[k], 0, k) for k in self._exact.slots(pattern.required)),
+            ((self._folded.positions[k], 1, k)
+             for k in self._folded.slots(pattern.folded_required)))
+        for position, which, k in candidates:
+            group, folds = groups[which]
+            if pattern.matches(group.target(k), folds):
+                yield position
 
 
 # A damaged or unsupported member of an otherwise readable zip (bad CRC-32,
