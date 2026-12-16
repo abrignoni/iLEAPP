@@ -573,6 +573,8 @@ __artifacts_v2__ = {
                  "The report omits referenceFrame and cloudKitMetadata. Associated Beacons lists the identifiers. "
                  "Associated Beacon Names lists distinct available names separated by commas. It omits missing "
                  "names. The positions in the two lists cannot establish which name belongs to an identifier. "
+                 "Find My Safe Location Items lists one row per linked item identifier alongside its resolved name "
+                 "and supplying record. "
                  "Names come from BeaconNamingRecord or the BeaconAttributes table of ItemSharingKeys.db in "
                  "the same store. Find My Safe Locations Cache reads the separate SafeLocations.data cache. "
                  "Seen on a private sample.",
@@ -595,6 +597,29 @@ __artifacts_v2__ = {
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 8 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 2 rows",
         },
+    },
+    "findMySafeLocationItems": {
+        "name": "Find My Safe Location Items",
+        "description": "Items linked to configured places in the encrypted SafeLocations records of searchpartyd, "
+                       "paired with each item's resolved name and supplying record",
+        "author": "@G33KF, Claude",
+        "creation_date": "2026-12-16",
+        "last_update_date": "2026-12-16",
+        "requirements": "none",
+        "category": "Locations & Maps",
+        "notes": "One row per item identifier listed in associatedBeacons of an opened SafeLocations record. "
+                 "Keep one row per configured place in Find My Safe Locations for the map view. "
+                 "Unnamed items remain visible with a blank name, repeated names stay separate per item, "
+                 "and item names containing commas stay intact in one cell. "
+                 "Name Source identifies the BeaconNamingRecord (by identifier or file name) or "
+                 "ItemSharingKeys.db (BeaconAttributes) table that supplied the name.",
+        "paths": (
+            '*/mobile/Library/com.apple.icloud.searchpartyd/SafeLocations/*.record',
+            '*/mobile/Library/com.apple.icloud.searchpartyd/BeaconNamingRecord/*.record',
+            '*/mobile/Library/com.apple.icloud.searchpartyd/ItemSharingKeys.db*',
+        ),
+        "output_types": ["html", "tsv", "lava"],
+        "artifact_icon": "map-pin",
     },
 }
 
@@ -1615,6 +1640,54 @@ def findMyBeaconDailyAddresses(context):
     sources += [path for path in files_found if os.path.basename(path) == 'Observations.db'
                 and _store_root(path) in {_store_root(source) for source in sources}]
     return data_headers, data_list, '\n'.join(sources)
+
+
+def _beacon_name_sources(records, attributes, attr_paths):
+    """Per-beacon resolved (name, source_label, source_path) entries within one store."""
+    naming = {}
+    seen = {}
+    for file_found, record in records.get('BeaconNamingRecord', []):
+        beacon = _text(record.get('associatedBeacon')).upper()
+        name = _text(record.get('name'))
+        if beacon and name:
+            label = f"BeaconNamingRecord ({_text(record.get('identifier')) or os.path.basename(file_found)})"
+            key = (beacon, name, label)
+            if key not in seen:
+                seen[key] = True
+                naming.setdefault(beacon, []).append((name, label, file_found))
+
+    resolved = {beacon: entries for beacon, entries in naming.items()}
+    for beacon, (attr_name, _emoji) in attributes.items():
+        if attr_name and beacon not in resolved:
+            attr_path = attr_paths[0] if attr_paths else None
+            resolved[beacon] = [(attr_name, 'ItemSharingKeys.db (BeaconAttributes)', attr_path)]
+    return resolved
+
+
+@artifact_processor
+def findMySafeLocationItems(context):
+    data_headers = ('Place Name', 'Beacon Name', 'Beacon Identifier', 'Name Source', 'Place Identifier')
+    data_list = []
+    sources = []
+    attributes, attribute_sources = _beacon_attributes(context, context.get_files_found())
+    for root, records in _read_store(context.get_files_found()).items():
+        attr_paths = [path for path in attribute_sources if _store_root(path) == root]
+        resolved = _beacon_name_sources(records, attributes.get(root, {}), attr_paths)
+        for file_found, record in records.get('SafeLocations', []):
+            beacons = record.get('associatedBeacons')
+            beacons = [beacon for beacon in beacons if isinstance(beacon, str)] if isinstance(beacons, list) else []
+            if not beacons:
+                continue
+            sources.append(file_found)
+            place_name = _text(record.get('name'))
+            place_id = _text(record.get('identifier'))
+            for beacon in beacons:
+                entries = resolved.get(beacon.upper()) or [('', '', None)]
+                for item_name, source_label, source_path in entries:
+                    data_list.append((place_name, item_name, beacon, source_label, place_id))
+                    if source_path:
+                        sources.append(source_path)
+    return data_headers, data_list, '\n'.join(dict.fromkeys(sources))
 
 
 @artifact_processor

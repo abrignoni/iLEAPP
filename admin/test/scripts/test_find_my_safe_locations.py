@@ -108,6 +108,43 @@ class SafeLocations(unittest.TestCase):
         self.assertNotIn(bad, source.split('\n'))
         self.assertIn('did not verify', ' '.join(str(c.args[0]) for c in spd.logfunc.call_args_list))
 
+    def test_item_rows_preserve_unnamed_repeated_and_comma_names_with_source(self):
+        naming_a = self.write('a', 'BeaconNamingRecord/n1/n1.record',
+                              record_bytes({'associatedBeacon': TAG_A.lower(), 'name': 'Keys, car', 'identifier': 'NAME-1'}))
+        naming_c = self.write('a', 'BeaconNamingRecord/n2/n2.record',
+                              record_bytes({'associatedBeacon': TAG_C.lower(), 'name': 'Keys, car', 'identifier': 'NAME-2'}))
+        safe = self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_A, TAG_B, TAG_C))))
+        files = [safe, naming_a, naming_c]
+        attributes = {spd._store_root(safe): {}}
+        with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=(attributes, []))):
+            headers, rows, source = spd.findMySafeLocationItems.__wrapped__(Context(files))
+        self.assertEqual(headers, ('Place Name', 'Beacon Name', 'Beacon Identifier', 'Name Source', 'Place Identifier'))
+        self.assertEqual(rows, [
+            ('Example place', 'Keys, car', TAG_A, 'BeaconNamingRecord (NAME-1)', PLACE),
+            ('Example place', '', TAG_B, '', PLACE),
+            ('Example place', 'Keys, car', TAG_C, 'BeaconNamingRecord (NAME-2)', PLACE),
+        ])
+        sources = source.split('\n')
+        self.assertIn(safe, sources)
+        self.assertIn(naming_a, sources)
+        self.assertIn(naming_c, sources)
+
+    def test_item_rows_trace_item_sharing_keys_and_keep_kml_one_row_per_place(self):
+        safe = self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_A, TAG_B))))
+        attr_db = os.path.join(self.tmp, 'a', 'mobile', 'Library', spd.STORE_DIR, 'ItemSharingKeys.db')
+        attributes = {spd._store_root(safe): {TAG_B.upper(): ('Shared Bag', '')}}
+        with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=(attributes, [attr_db]))):
+            _h, item_rows, item_source = spd.findMySafeLocationItems.__wrapped__(Context([safe]))
+        self.assertEqual(item_rows, [
+            ('Example place', '', TAG_A, '', PLACE),
+            ('Example place', 'Shared Bag', TAG_B, 'ItemSharingKeys.db (BeaconAttributes)', PLACE),
+        ])
+        self.assertIn(attr_db, item_source.split('\n'))
+        self.assertIn('kml', spd.__artifacts_v2__['findMySafeLocations']['output_types'])
+        self.assertNotIn('kml', spd.__artifacts_v2__['findMySafeLocationItems']['output_types'])
+        _ph, place_rows, _ps = self.run_artifact([safe], attributes)
+        self.assertEqual(len(place_rows), 1)
+
 
 if __name__ == '__main__':
     unittest.main()
