@@ -40,11 +40,15 @@ def place(identifier=PLACE, name='Example place', beacons=(TAG_A, TAG_B, TAG_C),
 
 
 class Context:
-    def __init__(self, files):
+    def __init__(self, files, root=''):
         self.files = files
+        self.root = root
 
     def get_files_found(self):
         return self.files
+
+    def get_relative_path(self, path):
+        return os.path.relpath(path, self.root) if self.root else os.path.basename(path)
 
 
 class SafeLocations(unittest.TestCase):
@@ -144,6 +148,48 @@ class SafeLocations(unittest.TestCase):
         self.assertNotIn('kml', spd.__artifacts_v2__['findMySafeLocationItems']['output_types'])
         _ph, place_rows, _ps = self.run_artifact([safe], attributes)
         self.assertEqual(len(place_rows), 1)
+
+    def test_multiple_naming_records_for_same_beacon_keep_one_item_row(self):
+        naming_1 = self.write('a', 'BeaconNamingRecord/n1/n1.record',
+                              record_bytes({'associatedBeacon': TAG_A, 'name': 'Keys, car', 'identifier': 'NAME-1'}))
+        naming_2 = self.write('a', 'BeaconNamingRecord/n2/n2.record',
+                              record_bytes({'associatedBeacon': TAG_A, 'name': 'Keys, car', 'identifier': 'NAME-2'}))
+        naming_3 = self.write('a', 'BeaconNamingRecord/n3/n3.record',
+                              record_bytes({'associatedBeacon': TAG_A, 'name': 'House keys', 'identifier': 'NAME-3'}))
+        safe = self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_A,))))
+        files = [safe, naming_1, naming_2, naming_3]
+        attributes = {spd._store_root(safe): {}}
+        with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=(attributes, []))):
+            _h, rows, source = spd.findMySafeLocationItems.__wrapped__(Context(files, self.tmp))
+        self.assertEqual(rows, [(
+            'Example place',
+            'Keys, car; House keys',
+            TAG_A,
+            'BeaconNamingRecord (NAME-1); BeaconNamingRecord (NAME-2); BeaconNamingRecord (NAME-3)',
+            PLACE,
+        )])
+        sources = source.split('\n')
+        for path in (safe, naming_1, naming_2, naming_3):
+            self.assertIn(path, sources)
+
+    def test_multiple_stores_append_source_file_column(self):
+        safe_a = self.write('a', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_A,))))
+        safe_b = self.write('b', f'SafeLocations/{PLACE}.record', record_bytes(place(beacons=(TAG_A,))))
+        naming_a = self.write('a', 'BeaconNamingRecord/n1/n1.record',
+                              record_bytes({'associatedBeacon': TAG_A, 'name': 'Store A Keys', 'identifier': 'NA-1'}))
+        naming_b = self.write('b', 'BeaconNamingRecord/n2/n2.record',
+                              record_bytes({'associatedBeacon': TAG_A, 'name': 'Store B Keys', 'identifier': 'NB-1'}))
+        files = [safe_a, naming_a, safe_b, naming_b]
+        with mock.patch.object(spd, '_beacon_attributes', mock.Mock(return_value=({}, []))):
+            headers, rows, _ = spd.findMySafeLocationItems.__wrapped__(Context(files, self.tmp))
+        self.assertEqual(headers, ('Place Name', 'Beacon Name', 'Beacon Identifier',
+                                   'Name Source', 'Place Identifier', 'Source File'))
+        self.assertEqual(rows, [
+            ('Example place', 'Store A Keys', TAG_A, 'BeaconNamingRecord (NA-1)', PLACE,
+             os.path.relpath(safe_a, self.tmp)),
+            ('Example place', 'Store B Keys', TAG_A, 'BeaconNamingRecord (NB-1)', PLACE,
+             os.path.relpath(safe_b, self.tmp)),
+        ])
 
 
 if __name__ == '__main__':

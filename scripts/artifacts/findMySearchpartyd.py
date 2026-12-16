@@ -609,10 +609,14 @@ __artifacts_v2__ = {
         "category": "Locations & Maps",
         "notes": "One row per item identifier listed in associatedBeacons of an opened SafeLocations record. "
                  "Keep one row per configured place in Find My Safe Locations for the map view. "
-                 "Unnamed items remain visible with a blank name, repeated names stay separate per item, "
+                 "Unnamed items remain visible with a blank name, repeated names across distinct items stay separate per row, "
                  "and item names containing commas stay intact in one cell. "
+                 "Where multiple BeaconNamingRecord entries reference the same beacon in a store, distinct names and "
+                 "record identifiers are joined with '; '. "
                  "Name Source identifies the BeaconNamingRecord (by identifier or file name) or "
-                 "ItemSharingKeys.db (BeaconAttributes) table that supplied the name.",
+                 "ItemSharingKeys.db (BeaconAttributes) table that supplied the name. "
+                 "When more than one searchpartyd folder yields rows, a Source File column is appended so each row "
+                 "identifies its folder.",
         "paths": (
             '*/mobile/Library/com.apple.icloud.searchpartyd/SafeLocations/*.record',
             '*/mobile/Library/com.apple.icloud.searchpartyd/BeaconNamingRecord/*.record',
@@ -1643,7 +1647,7 @@ def findMyBeaconDailyAddresses(context):
 
 
 def _beacon_name_sources(records, attributes, attr_paths):
-    """Per-beacon resolved (name, source_label, source_path) entries within one store."""
+    """Per-beacon single resolved (name, source_label, source_paths) entry within one store."""
     naming = {}
     seen = {}
     for file_found, record in records.get('BeaconNamingRecord', []):
@@ -1656,11 +1660,16 @@ def _beacon_name_sources(records, attributes, attr_paths):
                 seen[key] = True
                 naming.setdefault(beacon, []).append((name, label, file_found))
 
-    resolved = {beacon: entries for beacon, entries in naming.items()}
+    resolved = {}
+    for beacon, entries in naming.items():
+        distinct_names = '; '.join(dict.fromkeys(name for name, _label, _path in entries))
+        distinct_labels = '; '.join(dict.fromkeys(label for _name, label, _path in entries))
+        paths = tuple(dict.fromkeys(path for _name, _label, path in entries if path))
+        resolved[beacon] = (distinct_names, distinct_labels, paths)
     for beacon, (attr_name, _emoji) in attributes.items():
         if attr_name and beacon not in resolved:
-            attr_path = attr_paths[0] if attr_paths else None
-            resolved[beacon] = [(attr_name, 'ItemSharingKeys.db (BeaconAttributes)', attr_path)]
+            attr_path = (attr_paths[0],) if attr_paths else ()
+            resolved[beacon] = (attr_name, 'ItemSharingKeys.db (BeaconAttributes)', attr_path)
     return resolved
 
 
@@ -1669,6 +1678,8 @@ def findMySafeLocationItems(context):
     data_headers = ('Place Name', 'Beacon Name', 'Beacon Identifier', 'Name Source', 'Place Identifier')
     data_list = []
     sources = []
+    row_sources = []
+    opened_roots = set()
     attributes, attribute_sources = _beacon_attributes(context, context.get_files_found())
     for root, records in _read_store(context.get_files_found()).items():
         attr_paths = [path for path in attribute_sources if _store_root(path) == root]
@@ -1678,15 +1689,18 @@ def findMySafeLocationItems(context):
             beacons = [beacon for beacon in beacons if isinstance(beacon, str)] if isinstance(beacons, list) else []
             if not beacons:
                 continue
+            opened_roots.add(root)
             sources.append(file_found)
             place_name = _text(record.get('name'))
             place_id = _text(record.get('identifier'))
             for beacon in beacons:
-                entries = resolved.get(beacon.upper()) or [('', '', None)]
-                for item_name, source_label, source_path in entries:
-                    data_list.append((place_name, item_name, beacon, source_label, place_id))
-                    if source_path:
-                        sources.append(source_path)
+                item_name, source_label, source_paths = resolved.get(beacon.upper()) or ('', '', ())
+                data_list.append((place_name, item_name, beacon, source_label, place_id))
+                row_sources.append(file_found)
+                sources.extend(source_paths)
+    if len(opened_roots) > 1:
+        data_headers += ('Source File',)
+        data_list = [row + (context.get_relative_path(path),) for row, path in zip(data_list, row_sources)]
     return data_headers, data_list, '\n'.join(dict.fromkeys(sources))
 
 
