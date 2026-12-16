@@ -109,6 +109,23 @@ class CoreFollowUpTests(unittest.TestCase):
         _, rows, source = self._run([self._not_a_database()])
         self.assertEqual((rows, source), ([], ''))
 
+    def test_nested_copy_under_subdirectory_is_skipped(self):
+        store = self._store()
+        nested = os.path.join(self.root, 'a', STORE, 'items.db.backup', 'items.db')
+        os.makedirs(os.path.dirname(nested))
+        shutil.copy2(store, nested)
+        _, rows, source = self._run([store, nested])
+        self.assertCountEqual([row[3] for row in rows], ['U1', 'U2'])
+        self.assertEqual(source, store)
+
+    def test_a_file_given_on_its_own_is_read(self):
+        store = self._store()
+        alone = os.path.join(self.root, 'items.db')
+        shutil.copy2(store, alone)
+        _, rows, source = self._run([alone])
+        self.assertCountEqual([row[3] for row in rows], ['U1', 'U2'])
+        self.assertEqual(source, alone)
+
     def test_the_path_patterns(self):
         real = 'x/private/var/mobile/Library/CoreFollowUp/items.db'
         decoy = 'x/private/var/mobile/Library/CoreFollowUp/items.decoy'
