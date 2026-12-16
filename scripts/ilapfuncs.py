@@ -1699,6 +1699,45 @@ def timeline(report_folder, tlactivity, data_list, data_headers):
     db.commit()
     db.close()
 
+def _kml_zero(value):
+    '''Whether a coordinate is zero: a number equal to 0, or text that reads as one.'''
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, (int, float)):
+        return value == 0
+    if isinstance(value, str):
+        try:
+            return float(value) == 0
+        except ValueError:
+            return False
+    return False
+
+
+def _kml_number(value):
+    '''Whether a coordinate is a number from -180 to 180, or text that reads as one.'''
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return False
+    try:
+        return -180 <= float(value) <= 180
+    except ValueError:
+        return False
+
+
+def _kml_has_point(lat, lon):
+    '''Whether a row is plotted. A zero coordinate is a point on the equator or the prime
+    meridian, plotted when the other coordinate is a number (or text that reads as one) and
+    not also zero: apps commonly write 0, 0, as numbers or as text, when they have no fix.
+    Other rows are plotted when both coordinates are set, as before. Blank, None and
+    boolean coordinates are left out.'''
+    if isinstance(lat, bool) or isinstance(lon, bool):
+        return False
+    if _kml_zero(lat):
+        return _kml_number(lon) and not _kml_zero(lon)
+    if _kml_zero(lon):
+        return _kml_number(lat)
+    return bool(lat and lon)
+
+
 def kmlgen(report_folder, kmlactivity, data_list, data_headers):
     if 'Longitude' not in data_headers or 'Latitude' not in data_headers:
         return
@@ -1710,7 +1749,7 @@ def kmlgen(report_folder, kmlactivity, data_list, data_headers):
         lon = modifiedDict['Longitude']
         lat = modifiedDict['Latitude']
         times_header = "Timestamp"
-        if lat and lon:
+        if _kml_has_point(lat, lon):
             pnt = kml.newpoint()
             times = modifiedDict.get('Timestamp','N/A')
             if times == 'N/A':
