@@ -399,7 +399,10 @@ def _calls_by_id(call_db):
     if not call_db or not does_column_exist_in_db(call_db, 'ZWACDCALLEVENT', 'ZCALLIDSTRING'):
         return {}
     video, join = 'NULL', ''
-    if does_column_exist_in_db(call_db, 'ZWAAGGREGATECALLEVENT', 'ZVIDEO'):
+    if (
+        does_column_exist_in_db(call_db, 'ZWAAGGREGATECALLEVENT', 'ZVIDEO')
+        and does_column_exist_in_db(call_db, 'ZWACDCALLEVENT', 'Z1CALLEVENTS')
+    ):
         video, join = 'a.ZVIDEO', 'LEFT JOIN ZWAAGGREGATECALLEVENT a ON a.Z_PK = e.Z1CALLEVENTS'
     # elapsed H:M:S whose hours go past 23; time(..., 'unixepoch') would wrap at a day
     seconds = 'CAST(e.ZDURATION AS INTEGER)'
