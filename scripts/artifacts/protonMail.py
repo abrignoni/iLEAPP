@@ -191,7 +191,8 @@ def protonMail(context):
             logfunc('Proton Mail: a stored credential has no private key; skipped')
             continue
         try:
-            keys.append((pgpy.PGPKey.from_blob(armored)[0], credential.get('AuthCredential.Password')))
+            password = credential.get('AuthCredential.Password')
+            keys.append((pgpy.PGPKey.from_blob(armored)[0], password if isinstance(password, str) else ''))
         except _DECODE_ERRORS + (pgpy.errors.PGPError,):
             logfunc('Proton Mail: a stored credential key could not be read; skipped')
 
@@ -200,7 +201,8 @@ def protonMail(context):
             try:
                 with key.unlock(pwd_key):
                     return key.decrypt(message)
-            except pgpy.errors.PGPError:
+            # PGPDecryptionError (a password that does not open the key) is not a PGPError subclass.
+            except (pgpy.errors.PGPError, pgpy.errors.PGPDecryptionError):
                 continue
         return None
 
