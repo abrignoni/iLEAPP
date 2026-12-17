@@ -106,7 +106,9 @@ __artifacts_v2__ = {
                  "DuckDuckGo's own WebExtensions folders held State.plist files and no LocalStorage.db, and no "
                  "tested public image held a LocalStorage.db, so every column of this artifact is measured only "
                  "on the simulator image. DeclarativeNetRequestRules.db and DeclarativeNetRequestContentRuleList"
-                 ".data, seen in one hc_ios26 extension folder, hold content-blocking rules and are not read.",
+                 ".data, seen in one hc_ios26 extension folder, hold the extension's declarativeNetRequest rules "
+                 "as WebKit names them (WebExtensionDeclarativeNetRequestSQLiteStore.cpp and "
+                 "WebExtensionContextCocoa.mm, same commit); they were not opened and are not read.",
         "paths": ("*/Library/WebKit/*WebExtensions/*/LocalStorage.db*",
                   "*/Library/WebKit/*WebExtensions/*/SyncStorage.db*",
                   "*/Library/WebKit/*WebExtensions/*/State.plist"),
