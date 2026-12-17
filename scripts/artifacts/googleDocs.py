@@ -210,7 +210,7 @@ __artifacts_v2__ = {
                        "and the next sync date as stored",
         "author": "@AlexisBrignoni, @mattiaepi (Mattia Epifani), Claude",
         "creation_date": "2026-08-19",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-17",
         "requirements": "none",
         "category": "Productivity",
         "notes": "The localStore and fileStore layouts are not specific to Google Docs: a Google "
@@ -229,16 +229,20 @@ __artifacts_v2__ = {
                  "store in the same container holds a title. last_modified_date is converted as "
                  "Unix seconds. next_sync_date is an ISO 8601 string carrying its own zone "
                  "designator and is reported as stored rather than converted. The comments table in "
-                 "the same database, which holds comment text, was empty on both tested samples "
-                 "while comment_items held rows, so a row here shows the store held a comment_items "
+                 "the same database, which holds comment text, was empty on every tested store that "
+                 "held comment_items rows (4 stores on 3 images), so a row here shows the store held a comment_items "
                  "entry for that document and does not carry the comment content. What causes the "
-                 "app to write an entry was not established. The resource key column was empty on "
-                 "every "
-                 "tested row and is kept so its absence is visible; the stored comment item "
-                 "version held the same value on every tested row and is not reported. Comment text from this database is covered by "
+                 "app to write an entry was not established. The stored resource_key was NULL on every "
+                 "tested row of a store that has the column, and the Resource Key column is kept so "
+                 "that is visible. On mvs2021_ios14 (iOS 14.4) the comment_items table has no "
+                 "resource_key column; for such a store the Resource Key column is left blank and the "
+                 "run log names the absent column, so a blank in the report does not show which of "
+                 "the two cases applies. The stored comment item version held the same value on every "
+                 "tested row and is not reported. Comment text from this database is covered by "
                  "the Google Drive comments artifact, whose path pattern also matches this file. "
-                 "The whole table sat in the write ahead log on both tested samples, with a 4096 "
-                 "byte main database file, so the sidecars must travel with the database.",
+                 "On 3 of the 4 tested stores that held rows the main database file was 4096 bytes "
+                 "and the table was in the write ahead log, so the sidecars must travel with the "
+                 "database; on the fourth the rows were in a 24576 byte main file with an empty log.",
         "paths": ('*/Documents/*/comments_snapshot_*.db*',
                   '*/Documents/*/localStore/documents/*/*.db*',
                   '*/Library/Preferences/com.google.Docs.plist'),
@@ -248,6 +252,7 @@ __artifacts_v2__ = {
             "magnet_ios16": "iOS 16.1.1 | 4 rows",
             "hc_ios18_7": "iOS 18.7.8 | 1 row",
             "hc_ios26": "iOS 26.5.2 | 0 rows, no document stores in the container",
+            "mvs2021_ios14": "iOS 14.4 | 1 row",
         },
     },
     "googleDocsAccounts": {
@@ -870,12 +875,16 @@ def googleDocsCommentSync(context):
         source_files.add(file_found)
         container = _container_root(file_found, '/Documents/')
         account = _ACCOUNT_DIR_RE.search(str(file_found).replace('\\', '/'))
+        # resource_key is absent from comment_items on the oldest tested image; resolve the
+        # query against the file's own schema so it reports empty instead of losing the rows.
+        query = '''
+            SELECT item_identifier, last_modified_date, next_sync_date,
+                   resource_key
+            FROM comment_items
+        '''
         try:
-            records = list(get_sqlite_db_records(file_found, '''
-                SELECT item_identifier, last_modified_date, next_sync_date,
-                       resource_key
-                FROM comment_items
-            '''))
+            records = list(get_sqlite_db_records(
+                file_found, null_absent_columns(file_found, query)))
         except sqlite3.Error as error:
             logfunc('Google Docs: could not read '
                     f'{context.get_relative_path(file_found)}: {error}')
