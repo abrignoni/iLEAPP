@@ -100,7 +100,9 @@ __artifacts_v2__ = {
                  "Extensions artifact); for the app on hc_ios18_7 and hc_ios26 it was UUID-shaped, which WebKit "
                  "generates unless the app sets its own. Name and Version are LastSeenDisplayName and "
                  "LastSeenVersion from the State.plist in the same folder, blank when it or the key is absent. "
-                 "Value is reported as stored, the JSON text of what the extension saved under that key. Any "
+                 "Source File is the database's path in the extraction, kept because App and Extension Folder "
+                 "do not separate two stores of one app (WebExtensions/Default and a store named by a UUID) or "
+                 "rows whose app is unknown. Value is reported as stored, the JSON text of what the extension saved under that key. Any "
                  "times inside a value are the extension's own. In the known-data run (iPhone 16 simulator, iOS "
                  "27.2, one unsigned test extension that saved each page it saw) they were when the extension's "
                  "script ran: two matched the page requests to the second, one carried the time the site was "
@@ -286,11 +288,12 @@ def webkitWebExtensionStorage(context):
             if not database:
                 continue
             sources.append(database)
+            source_file = context.get_relative_path(database)
             for row in get_sqlite_db_records(database, 'SELECT key, value FROM extension_storage'):
                 value = row['value']
                 if isinstance(value, bytes):
                     value = value.decode('utf-8', 'replace')
-                data_list.append((app, ext_folder, display_name, version, area, row['key'], value))
+                data_list.append((app, ext_folder, display_name, version, area, row['key'], value, source_file))
 
-    data_headers = ('App', 'Extension Folder', 'Name', 'Version', 'Area', 'Key', 'Value')
+    data_headers = ('App', 'Extension Folder', 'Name', 'Version', 'Area', 'Key', 'Value', 'Source File')
     return data_headers, data_list, '\n'.join(sources)
