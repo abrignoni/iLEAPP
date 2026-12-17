@@ -50,7 +50,7 @@ This document outlines the various device information collected by LEAPP modules
 | Vehicle | CalibrationUDID | carCD |
 | Vehicle | Last Connected | carCD |
 | Vehicle | Last Disconnected | carCD |
-| Vehicle | Type | carCD |
+| Vehicle | Vehicle Name | carCD |
 | WiFi | Keep Wifi Powered Airplane Mode | appleWifiPlist |
 | com.apple.mobileslideshow.plist | PhotosSharedLibrarySyncingIsActive | Ph080comappleMobileSlideShowPlist |
 | com.apple.mobileslideshow.plist | downloadAndKeepOriginals | Ph080comappleMobileSlideShowPlist |
