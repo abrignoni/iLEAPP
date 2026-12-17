@@ -128,17 +128,38 @@ def _destinations(blob):
     return ', '.join(dict.fromkeys(found))
 
 
+_OUTGOING_COLUMNS = (
+    'date', 'enqueued_date', 'expiration_date', 'guid', 'account_guid',
+    'local_destination_device_uuid', 'queue_one_identifier', 'destinations',
+    'is_sent', 'command',
+)
+_OUTGOING_IDENTIFYING_COLUMNS = frozenset({
+    'date', 'enqueued_date', 'expiration_date', 'guid', 'destinations',
+})
+
+
 def _stores(context, name):
+    target_name = name.lower()
     for found in sorted(sqlite_databases(context.get_files_found())):
-        if os.path.basename(found) == name:
+        if (
+            os.path.basename(found).lower() == target_name
+            and os.path.basename(os.path.dirname(found)).lower() == 'identityservices'
+        ):
             yield found
+
+
+def _with_source_file(context, headers, rows, row_sources, sources):
+    if len(sources) > 1:
+        headers = (*headers, 'Source File')
+        rows = [(*row, context.get_relative_path(path)) for row, path in zip(rows, row_sources)]
+    return headers, rows, '\n'.join(sources)
 
 
 @artifact_processor
 def idsFirewallHandles(context):
     data_headers = (('Last Seen', 'datetime'), ('Last Modified', 'datetime'), 'Handle', 'Service', 'Merge ID',
                     'Category (as stored)', 'Donated (as stored)')
-    data_list, sources = [], []
+    data_list, row_sources, sources = [], [], []
     for found in _stores(context, 'ids-firewall-identityservicesd.db'):
         before = len(data_list)
         for row in get_sqlite_db_records(found, '''
@@ -146,9 +167,10 @@ def idsFirewallHandles(context):
                 FROM firewall_record'''):
             data_list.append((_timestamp(row[0], convert_unix_ts_to_utc),
                               _timestamp(row[1], convert_unix_ts_to_utc), *tuple(row)[2:]))
+            row_sources.append(found)
         if len(data_list) > before:
             sources.append(found)
-    return data_headers, data_list, '\n'.join(sources)
+    return _with_source_file(context, data_headers, data_list, row_sources, sources)
 
 
 @artifact_processor
@@ -163,16 +185,17 @@ def idsQueryHandles(context):
         ('Off-grid donated handle',
          'SELECT NULL, ZFROMURI, NULL, ZTOURI, NULL, ZPRIORITY FROM ZIDSOFFGRIDDELIVERYDONATEDHANDLE'),
     )
-    data_list, sources = [], []
+    data_list, row_sources, sources = [], [], []
     for found in _stores(context, 'ids-query.db'):
         before = len(data_list)
         for record, query in queries:
             for row in get_sqlite_db_records(found, query):
                 data_list.append((_timestamp(row[0], convert_cocoa_core_data_ts_to_utc), record,
                                   *('' if v is None else v for v in tuple(row)[1:])))
+                row_sources.append(found)
         if len(data_list) > before:
             sources.append(found)
-    return data_headers, data_list, '\n'.join(sources)
+    return _with_source_file(context, data_headers, data_list, row_sources, sources)
 
 
 @artifact_processor
@@ -180,16 +203,29 @@ def idsOutgoingQueue(context):
     data_headers = (('Created', 'datetime'), ('Enqueued', 'datetime'), ('Expires', 'datetime'), 'Message GUID',
                     'Account', 'Local Destination Device', 'Queue', 'Destinations', 'Sent (as stored)',
                     'Command (as stored)')
-    data_list, sources = [], []
+    data_list, row_sources, sources = [], [], []
     for found in _stores(context, 'ids.db'):
+        cols = {
+            str(col[1]).lower()
+            for col in get_sqlite_db_records(found, 'PRAGMA table_info(outgoing_message)')
+            if len(col) > 1 and col[1]
+        }
+        if not (cols & _OUTGOING_IDENTIFYING_COLUMNS):
+            continue
+        select_exprs = [col if col in cols else 'NULL' for col in _OUTGOING_COLUMNS]
         before = len(data_list)
-        for row in get_sqlite_db_records(found, '''
-                SELECT date, enqueued_date, expiration_date, guid, account_guid, local_destination_device_uuid,
-                       queue_one_identifier, destinations, is_sent, command
-                FROM outgoing_message'''):
-            data_list.append((*(_timestamp(v, convert_cocoa_core_data_ts_to_utc) for v in row[:3]),
-                              row[3], row[4], row[5], row[6],
-                              _destinations(row[7]), row[8], row[9]))
+        for row in get_sqlite_db_records(found, f'SELECT {", ".join(select_exprs)} FROM outgoing_message'):
+            data_list.append((
+                *(_timestamp(v, convert_cocoa_core_data_ts_to_utc) for v in row[:3]),
+                row[3] if 'guid' in cols else '',
+                row[4] if 'account_guid' in cols else '',
+                row[5] if 'local_destination_device_uuid' in cols else '',
+                row[6] if 'queue_one_identifier' in cols else '',
+                _destinations(row[7]),
+                row[8] if 'is_sent' in cols else '',
+                row[9] if 'command' in cols else '',
+            ))
+            row_sources.append(found)
         if len(data_list) > before:
             sources.append(found)
-    return data_headers, data_list, '\n'.join(sources)
+    return _with_source_file(context, data_headers, data_list, row_sources, sources)

@@ -150,6 +150,100 @@ class IdentityServicesTests(unittest.TestCase):
             self.assertTrue(any(fnmatch.fnmatch(real, p) for p in patterns), name)
             self.assertFalse(any(fnmatch.fnmatch(decoy, p) for p in patterns), name)
 
+    def test_nested_backup_folder_is_skipped(self):
+        real_fw = self._db('a', 'ids-firewall-identityservicesd.db', [
+            ('CREATE TABLE firewall_record (last_seen_date REAL, last_modified_date REAL, handle TEXT, '
+             'service TEXT, category INTEGER, is_donated INTEGER, merge_id TEXT)', ()),
+            ('INSERT INTO firewall_record VALUES (?, ?, ?, ?, ?, ?, ?)',
+             (1700000000, None, 'tel:+15550100', 'com.example.service', 1, 0, 'M1')),
+        ])
+        backup_fw = os.path.join(self.root, 'a', STORE, 'ids-firewall-identityservicesd.db.backup', 'ids-firewall-identityservicesd.db')
+        os.makedirs(os.path.dirname(backup_fw), exist_ok=True)
+        shutil.copy2(real_fw, backup_fw)
+        _, rows_fw, src_fw = self._run(module.idsFirewallHandles, [real_fw, real_fw + '-wal', backup_fw])
+        self.assertEqual(len(rows_fw), 1)
+        self.assertEqual(src_fw, real_fw)
+
+        real_ids = self._db('a', 'ids.db', [
+            ('CREATE TABLE outgoing_message (date REAL, enqueued_date REAL, expiration_date REAL, '
+             'queue_one_identifier TEXT, destinations BLOB, is_sent INTEGER, command INTEGER, '
+             'local_destination_device_uuid TEXT, account_guid TEXT, guid TEXT)', ()),
+            ('INSERT INTO outgoing_message VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+             (700000000, None, None, None, b'\x00', 0, 100, None, 'A1', 'G1')),
+        ])
+        backup_ids = os.path.join(self.root, 'a', STORE, 'ids.db.backup', 'ids.db')
+        os.makedirs(os.path.dirname(backup_ids), exist_ok=True)
+        shutil.copy2(real_ids, backup_ids)
+        _, rows_ids, src_ids = self._run(module.idsOutgoingQueue, [real_ids, real_ids + '-shm', backup_ids])
+        self.assertEqual(len(rows_ids), 1)
+        self.assertEqual(src_ids, real_ids)
+
+    def test_case_insensitive_store_names_and_sidecars(self):
+        fw_path = self._db('case', 'IDS-Firewall-IdentityServicesD.DB', [
+            ('CREATE TABLE firewall_record (last_seen_date REAL, last_modified_date REAL, handle TEXT, '
+             'service TEXT, category INTEGER, is_donated INTEGER, merge_id TEXT)', ()),
+            ('INSERT INTO firewall_record VALUES (?, ?, ?, ?, ?, ?, ?)',
+             (1700000000, None, 'tel:+15550100', 'com.example.service', 1, 0, 'M1')),
+        ])
+        q_path = self._db('case', 'IDS-QUERY.DB', [
+            ('CREATE TABLE ZIDSQUERYSDPUBLICIDENTITY (ZPERSISTEDDATE REAL, ZURI TEXT, ZSERVICE TEXT)', ()),
+            ('INSERT INTO ZIDSQUERYSDPUBLICIDENTITY VALUES (?, ?, ?)',
+             (700000000.0, 'mailto:user@example.com', 'com.example.service')),
+            ('CREATE TABLE ZIDSQUERYSDSHORTHANDLE (ZPERSISTEDDATE REAL, ZURI TEXT, ZSHORTHANDLE TEXT)', ()),
+            ('CREATE TABLE ZIDSOFFGRIDDELIVERYDONATEDHANDLE (ZFROMURI TEXT, ZTOURI TEXT, ZPRIORITY INTEGER)', ()),
+        ])
+        ids_path = self._db('case', 'IDS.DB', [
+            ('CREATE TABLE outgoing_message (date REAL, enqueued_date REAL, expiration_date REAL, '
+             'queue_one_identifier TEXT, destinations BLOB, is_sent INTEGER, command INTEGER, '
+             'local_destination_device_uuid TEXT, account_guid TEXT, guid TEXT)', ()),
+            ('INSERT INTO outgoing_message VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+             (700000000, None, None, None, b'\x00', 0, 100, None, 'A1', 'G1')),
+        ])
+        _, rows_fw, _ = self._run(module.idsFirewallHandles, [fw_path, fw_path + '-WAL'])
+        _, rows_q, _ = self._run(module.idsQueryHandles, [q_path, q_path + '-SHM'])
+        _, rows_ids, _ = self._run(module.idsOutgoingQueue, [ids_path, ids_path + '-WAL', ids_path + '-JOURNAL'])
+        self.assertEqual(len(rows_fw), 1)
+        self.assertEqual(len(rows_q), 1)
+        self.assertEqual(len(rows_ids), 1)
+
+    def test_multi_store_adds_source_file_column(self):
+        p1 = self._db('img1', 'ids.db', [
+            ('CREATE TABLE outgoing_message (date REAL, enqueued_date REAL, expiration_date REAL, '
+             'queue_one_identifier TEXT, destinations BLOB, is_sent INTEGER, command INTEGER, '
+             'local_destination_device_uuid TEXT, account_guid TEXT, guid TEXT)', ()),
+            ('INSERT INTO outgoing_message VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+             (700000000, None, None, None, b'\x00', 0, 100, None, 'A1', 'G1')),
+        ])
+        p2 = self._db('img2', 'ids.db', [
+            ('CREATE TABLE outgoing_message (date REAL, enqueued_date REAL, expiration_date REAL, '
+             'queue_one_identifier TEXT, destinations BLOB, is_sent INTEGER, command INTEGER, '
+             'local_destination_device_uuid TEXT, account_guid TEXT, guid TEXT)', ()),
+            ('INSERT INTO outgoing_message VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+             (700000010, None, None, None, b'\x00', 1, 100, None, 'A2', 'G2')),
+        ])
+        headers, rows, source = self._run(module.idsOutgoingQueue, [p1, p2])
+        self.assertEqual(headers[-1], 'Source File')
+        self.assertEqual([r[-1] for r in rows], [
+            'img1/private/var/mobile/Library/IdentityServices/ids.db',
+            'img2/private/var/mobile/Library/IdentityServices/ids.db',
+        ])
+        self.assertEqual(source, f'{p1}\n{p2}')
+
+    def test_legacy_outgoing_message_missing_optional_columns(self):
+        path = self._db('legacy', 'ids.db', [
+            ('CREATE TABLE outgoing_message (date REAL, guid TEXT, account_guid TEXT, '
+             'destinations BLOB, is_sent INTEGER, command INTEGER)', ()),
+            ('INSERT INTO outgoing_message VALUES (?, ?, ?, ?, ?, ?)',
+             (700000000, 'G1', 'A1', archive(), 1, 100)),
+        ])
+        headers, rows, source = self._run(module.idsOutgoingQueue, [path])
+        self.assertNotIn('Source File', headers)
+        self.assertEqual(rows, [
+            (MAC + timedelta(seconds=700000000), '', '', 'G1', 'A1', '', '',
+             'tel:+15550100, mailto:user@example.com', 1, 100),
+        ])
+        self.assertEqual(source, path)
+
 
 if __name__ == '__main__':
     unittest.main()
