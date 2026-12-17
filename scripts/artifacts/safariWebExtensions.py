@@ -27,8 +27,8 @@ __artifacts_v2__ = {
                  "reinstalling cleared Removed and kept Added and the grants. Last Interaction first appeared "
                  "after a site was granted from Safari's page menu, with the time of that grant; Deny and Allow "
                  "in Settings did not change it, and other actions were not tested. The date stored beside each "
-                 "granted or denied permission or site is when that grant or denial ends (WebKit "
-                 "WKWebExtensionContext.h, commit 1a329f36): Allow for One Day from the page menu stored the grant "
+                 "granted or denied permission or site is when that grant or denial ends "
+                 "(https://github.com/WebKit/WebKit/blob/1a329f367bc46baf79c8bfc185bf8095299a5e76/Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionContext.h#L253-L290): Allow for One Day from the page menu stored the grant "
                  "time plus 24 hours, and Allow or Deny chosen in Settings stored 4001-01-01, which is NSDate "
                  "distantFuture and is shown as no end date. No capture or tested image held a denied permission, "
                  "so Denied Permissions is unexercised. Enabled, Enabled by User, Enabled Changed, Removed and "
@@ -38,11 +38,13 @@ __artifacts_v2__ = {
                  "RequestsTracking are not reported because their meaning is not established. On those four "
                  "images each list held one extension; Denied Permissions, Denied Sites and Granted Sites held "
                  "no value on any of their rows, and Granted Permissions was empty on adams_iphone12mini. The "
-                 "extension's own stored data is in the Safari Browser - Web Extension Storage artifact; in the "
+                 "extension's own stored data is in the WebKit - Web Extension Storage artifact; in the "
                  "known-data run it was kept after the app was deleted.",
         "paths": ("*/Library/Safari/WebExtensions/Extensions.plist",
                   "*/Library/Safari/Profiles/*/WebExtensions/Extensions.plist"),
         "output_types": "standard",
+        "multiline_columns": ("Requested Permissions", "Requested Sites", "Granted Permissions",
+                              "Granted Sites", "Denied Permissions", "Denied Sites"),
         "artifact_icon": "package",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | 0 rows",
@@ -58,6 +60,7 @@ __artifacts_v2__ = {
             "hc_ios26": "iOS 26.5.2 | 0 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
+            "ios27_sim_safari_webext_known_20261217": "iOS 27.2 | 1 row",
             "iphone11_ios17": "iOS 17.3 | 0 rows",
             "iphone14plus_ios18": "iOS 18.0 | 0 rows",
             "iphone14plus_ios18_mvs2025": "iOS 18.0 | 0 rows",
@@ -67,12 +70,12 @@ __artifacts_v2__ = {
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 0 rows",
         },
     },
-    "safariWebExtensionStorage": {
-        "name": "Safari Browser - Web Extension Storage",
-        "description": "Keys and values that web extensions saved with browser.storage.local or "
-                       "browser.storage.sync, read from LocalStorage.db and SyncStorage.db in each extension's "
-                       "WebKit WebExtensions folder, with the extension name "
-                       "and version from the State.plist beside it.",
+    "webkitWebExtensionStorage": {
+        "name": "WebKit - Web Extension Storage",
+        "description": "Keys and values that web extensions run by Safari or by another app through WebKit saved "
+                       "with browser.storage.local or browser.storage.sync, read from LocalStorage.db and "
+                       "SyncStorage.db in each extension's WebKit WebExtensions folder, with the app whose "
+                       "container holds the store and the extension name and version from the State.plist beside it.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-17",
         "last_update_date": "2026-12-17",
@@ -80,11 +83,15 @@ __artifacts_v2__ = {
         "category": "Browsers",
         "notes": "One row per row of the extension_storage table (key, value) in LocalStorage.db "
                  "(browser.storage.local) or SyncStorage.db (browser.storage.sync), as WebKit names them "
-                 "(WebExtensionStorageSQLiteStore.cpp, commit 1a329f36); Area says which. No SyncStorage.db was "
+                 "(https://github.com/WebKit/WebKit/blob/1a329f367bc46baf79c8bfc185bf8095299a5e76/Source/WebKit/UIProcess/Extensions/WebExtensionStorageSQLiteStore.cpp#L420-L425, "
+                 "table at L368); Area says which. App is the bundle identifier recorded in the container's "
+                 ".com.apple.mobile_container_manager.metadata.plist, blank when that file is absent; on the "
+                 "simulator image it was com.apple.mobilesafari. No SyncStorage.db was "
                  "seen on any tested image, so that file is read with the same query and is unexercised. WebKit "
                  "keeps an extension's folder under Library/WebKit/WebExtensions/<store>/ or "
                  "Library/WebKit/<bundle identifier>/WebExtensions/<store>/, choosing by whether the process has "
-                 "a container (WebExtensionControllerConfigurationCocoa.mm, same commit); both are read. On the "
+                 "a container (https://github.com/WebKit/WebKit/blob/1a329f367bc46baf79c8bfc185bf8095299a5e76/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerConfigurationCocoa.mm#L42-L54); "
+                 "both are read. On the "
                  "simulator Safari kept these under WebKit/com.apple.mobilesafari/WebExtensions/Default. On "
                  "hc_ios18_7 and hc_ios26 an app's own extensions were under WebKit/WebExtensions/Default. Where "
                  "Safari keeps them on a real device is not established. Extension Folder is the extension's "
@@ -107,11 +114,13 @@ __artifacts_v2__ = {
                  "tested public image held a LocalStorage.db, so every column of this artifact is measured only "
                  "on the simulator image. DeclarativeNetRequestRules.db and DeclarativeNetRequestContentRuleList"
                  ".data, seen in one hc_ios26 extension folder, hold the extension's declarativeNetRequest rules "
-                 "as WebKit names them (WebExtensionDeclarativeNetRequestSQLiteStore.cpp and "
-                 "WebExtensionContextCocoa.mm, same commit); they were not opened and are not read.",
+                 "as WebKit names them (https://github.com/WebKit/WebKit/blob/1a329f367bc46baf79c8bfc185bf8095299a5e76/Source/WebKit/UIProcess/Extensions/WebExtensionDeclarativeNetRequestSQLiteStore.cpp#L300 "
+                 "and https://github.com/WebKit/WebKit/blob/1a329f367bc46baf79c8bfc185bf8095299a5e76/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm#L3678); they were not opened and are not read.",
         "paths": ("*/Library/WebKit/*WebExtensions/*/LocalStorage.db*",
                   "*/Library/WebKit/*WebExtensions/*/SyncStorage.db*",
-                  "*/Library/WebKit/*WebExtensions/*/State.plist"),
+                  "*/Library/WebKit/*WebExtensions/*/State.plist",
+                  "*/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist",
+                  "*/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist"),
         "output_types": "standard",
         "artifact_icon": "database",
         "sample_data": {
@@ -128,6 +137,7 @@ __artifacts_v2__ = {
             "hc_ios26": "iOS 26.5.2 | 0 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows",
+            "ios27_sim_safari_webext_known_20261217": "iOS 27.2 | 2 rows",
             "iphone11_ios17": "iOS 17.3 | 0 rows",
             "iphone14plus_ios18": "iOS 18.0 | 0 rows",
             "iphone14plus_ios18_mvs2025": "iOS 18.0 | 0 rows",
@@ -232,15 +242,20 @@ def safariWebExtensions(context):
 
 
 AREAS = (('LocalStorage.db', 'local'), ('SyncStorage.db', 'sync'))
+CONTAINER_RE = re.compile(r'/Containers/Data/(?:Application|PluginKitPlugin)/([^/]+)/')
+METADATA = '.com.apple.mobile_container_manager.metadata.plist'
 
 
 @artifact_processor
-def safariWebExtensionStorage(context):
+def webkitWebExtensionStorage(context):
     folders = {}
+    metadata = {}
     for file_found in sorted(str(f) for f in context.get_files_found()):
         folder, name = os.path.split(file_found)
         if name in ('LocalStorage.db', 'SyncStorage.db', 'State.plist'):
             folders.setdefault(folder, {})[name] = file_found
+        elif name == METADATA:
+            metadata[os.path.basename(folder)] = file_found
 
     data_list = []
     sources = []
@@ -249,6 +264,15 @@ def safariWebExtensionStorage(context):
         if not any(files.get(db_name) for db_name, _ in AREAS):
             continue
         ext_folder = os.path.basename(folder)
+        app = ''
+        container = CONTAINER_RE.search(folder.replace('\\', '/'))
+        if container and container.group(1) in metadata:
+            meta_path = metadata[container.group(1)]
+            meta = get_plist_file_content(meta_path)
+            if isinstance(meta, dict):
+                app = str(meta.get('MCMMetadataIdentifier') or '')
+            if meta_path not in sources:
+                sources.append(meta_path)
         display_name = version = ''
         state_path = files.get('State.plist')
         if state_path:
@@ -266,7 +290,7 @@ def safariWebExtensionStorage(context):
                 value = row['value']
                 if isinstance(value, bytes):
                     value = value.decode('utf-8', 'replace')
-                data_list.append((ext_folder, display_name, version, area, row['key'], value))
+                data_list.append((app, ext_folder, display_name, version, area, row['key'], value))
 
-    data_headers = ('Extension Folder', 'Name', 'Version', 'Area', 'Key', 'Value')
+    data_headers = ('App', 'Extension Folder', 'Name', 'Version', 'Area', 'Key', 'Value')
     return data_headers, data_list, '\n'.join(sources)
