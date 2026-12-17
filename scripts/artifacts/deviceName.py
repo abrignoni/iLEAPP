@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "The device name and the keys and values of root/Library/Lockdown/data_ark.plist",
         "author": "@AlexisBrignoni, @G33KF, Claude",
         "creation_date": "2023-10-02",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-15",
         "version": "1.1",
         "date": "2024-10-29",
         "requirements": "none",
@@ -19,7 +19,9 @@ __artifacts_v2__ = {
                  "-ActivationStateAcknowledged, -BootSessionID, -HasSiDP, -PairRecordProtectionClass, "
                  "-ProtocolVersion and -UseRaptorCerts, lockdownd bookkeeping that answers none of these "
                  "questions. Keys are shown as stored. Data is shown as hex, dictionaries and lists as JSON, "
-                 "other values as text. -TimeIntervalSince1970 is shown as stored and not converted, so it is "
+                 "native plist dates in UTC and other values as text. JSON uses strings for NaN, Infinity and "
+                 "-Infinity. If a value cannot be rendered, its row shows [unreadable] and the source and key "
+                 "are logged. -TimeIntervalSince1970 is shown as stored and not converted, so it is "
                  "not on the timeline: what lockdownd records there is not established. A file that cannot be "
                  "read, is empty or is not a plist dictionary is logged and gives no row. Checked on "
                  "iphone11_ios17; also seen on a private sample.",
@@ -34,7 +36,9 @@ __artifacts_v2__ = {
     }
 }
 
+import datetime
 import json
+import math
 
 from scripts.ilapfuncs import artifact_processor, device_info, get_plist_file_content, logfunc
 
@@ -42,11 +46,33 @@ BOOKKEEPING = {'-ActivationStateAcknowledged', '-BootSessionID', '-HasSiDP', '-P
                '-ProtocolVersion', '-UseRaptorCerts'}
 
 
-def _text(value):
+def _recorded_value(value, ancestors=frozenset()):
+    if isinstance(value, datetime.datetime):
+        # plistlib reads dates as naive UTC by default.
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=datetime.timezone.utc)
+        return value.astimezone(datetime.timezone.utc).isoformat()
     if isinstance(value, (bytes, bytearray)):
         return bytes(value).hex()
     if isinstance(value, (dict, list)):
-        return json.dumps(value, default=lambda v: v.hex() if isinstance(v, bytes) else str(v), sort_keys=True)
+        # A shared list can appear more than once without referring back to itself.
+        if id(value) in ancestors:
+            raise ValueError('Circular reference')
+        path = ancestors | {id(value)}
+        if isinstance(value, dict):
+            return {key: _recorded_value(item, path) for key, item in value.items()}
+        return [_recorded_value(item, path) for item in value]
+    if ancestors and isinstance(value, float) and not math.isfinite(value):
+        if math.isnan(value):
+            return 'NaN'
+        return 'Infinity' if value > 0 else '-Infinity'
+    return value
+
+
+def _text(value):
+    value = _recorded_value(value)
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, default=str, sort_keys=True, allow_nan=False)
     return '' if value is None else str(value)
 
 
@@ -65,5 +91,11 @@ def deviceName(context):
             device_info("Device Information", "Device Name", content['-DeviceName'], found)
         for key, value in sorted(content.items(), key=lambda item: str(item[0])):
             if str(key) not in BOOKKEEPING:
-                data_list.append((str(key), _text(value)))
+                try:
+                    recorded = _text(value)
+                except (TypeError, ValueError, RecursionError, OverflowError) as exc:
+                    logfunc(f'Device Name: {context.get_relative_path(found)} key {key!r} '
+                            f'could not be rendered ({type(exc).__name__})')
+                    recorded = '[unreadable]'
+                data_list.append((str(key), recorded))
     return data_headers, data_list, '\n'.join(sources)
