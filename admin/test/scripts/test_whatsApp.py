@@ -140,7 +140,8 @@ class WhatsAppTests(unittest.TestCase):
         lid_added = ('Sender Phone Number (from LID)', 'Sender Address Book Name (from LID)',
                      'Sender Push Name (from LID)', 'Chat Phone Number (from LID)',
                      'Chat Address Book Name (from LID)')
-        self.assertEqual(tuple(names[19:]), added + lid_added)
+        template_added = ('Template Buttons (built from metadata field 24, observed)',)
+        self.assertEqual(tuple(names[19:]), added + lid_added + template_added)
         self.assertEqual(source, f'{self.chat}\n{self.calls}')
         by_date = {row[0]: dict(zip(names, row)) for row in rows}
         by_pk = {pk: by_date[convert_cocoa_core_data_ts_to_utc(pk * 100)] for pk in range(1, 7)}

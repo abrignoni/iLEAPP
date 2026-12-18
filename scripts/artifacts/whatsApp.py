@@ -69,9 +69,9 @@ __artifacts_v2__ = {
     'whatsAppMessages': {
         'name': 'WhatsApp - Messages',
         'description': 'Extract WhatsApp messages',
-        'author': '@AlexisBrignoni, Codex, @G33KF, Claude',
+        'author': '@AlexisBrignoni, Codex, @G33KF, Claude, @Maxitelmo',
         'creation_date': '2021-03-26',
-        'last_update_date': '2026-12-15',
+        'last_update_date': '2026-12-17',
         'requirements': '',
         'category': 'Messaging',
         'notes': "Metadata Field 17, Metadata Field 21 and field 5 (see Quoted Message below) are read "
@@ -169,8 +169,8 @@ __artifacts_v2__ = {
                  "combinations are reported as stored. ZGROUPEVENTTYPE alone is not an event marker "
                  "(seen on a private sample). Quoted "
                  "Message and Quoted Sender use the same chat and match ZSTANZAID to field 5 of the reply's "
-                 "ZWAMEDIAITEM.ZMETADATA (the reading of Whatsapp-Chat-Exporter). The report shows ZTEXT or [message "
-                 "type N] when it has none, and Local User when it is from the device, else its Sender ID "
+                 "ZWAMEDIAITEM.ZMETADATA (the reading of Whatsapp-Chat-Exporter). The report shows the quoted row's text, read as Message "
+                 "reads it, or [message type N] when it has none, and Local User when it is from the device, else its Sender ID "
                  "or ZFROMJID. An unresolved quote shows the stanza id when the reply has no match "
                  "in that chat. Reactions: field 7 of the message's "
                  "ZWAMESSAGEINFO.ZRECEIPTINFO, read as WhatsApp - Message Reactions reads it, in reaction "
@@ -179,7 +179,22 @@ __artifacts_v2__ = {
                  "hickman_ios15) 5 rows have a System Event, 1 a quoted message, 1 reactions and 2 a "
                  "Local Path To Media, and no row matched a call; on iphone11_ios17 4 rows took a call "
                  "from CallHistory.sqlite. The other branches of these columns are exercised by synthetic "
-                 "databases.",
+                 "databases. Message on a row of ZMESSAGETYPE 19 that has no ZTEXT is the template body, read "
+                 "as stored from ZWAMEDIAITEM.ZMETADATA field 24 -> 1, field 6. Field mapped from a private "
+                 "sample, with no vendor source: on those rows ZTEXT was empty, field 6 held the body and each "
+                 "field 8 a button, 8 -> 1 a quick reply (1 its text) and 8 -> 2 a URL button (1 its text, 2 "
+                 "the URL); the rows read were notices from business accounts. Template Buttons (built from "
+                 "metadata field 24, observed) is built by this artifact and is not text the app stored: one "
+                 "line per button on those same rows, '[Button: text]' plus the URL for a URL button "
+                 "('[Button]' when it has no text); the quick reply id is not shown, and a line break inside "
+                 "a button text or URL is shown as \\n. Where the template ends inside a field, Template "
+                 "Buttons shows what was read before that point and then '[metadata ends inside a field; "
+                 "buttons may be missing]'; the body is kept, as stored. The title (field 2) was "
+                 "empty on the rows read and is not read, and footers and call buttons were not seen, so "
+                 "neither is read. A type 19 row whose blob lacks that layout keeps an empty Message and "
+                 "Template Buttons. Quoted Message reads a quoted type 19 row the same way, so it shows the "
+                 "template body rather than [message type 19]. Of the sample_data images only "
+                 "josh_ios15_ffs (sample_data key hickman_ios15) was checked; it has no type 19 rows.",
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',
@@ -303,25 +318,22 @@ from scripts.artifacts.whatsAppLID import _Lid, _text as _lid_text
 ABOUT_TS_UNIX_EPOCH = -978307200
 
 
-def _read_metadata_fields(blob):
-    """Read fields 17, 21 and 5 off a ZMETADATA blob's protobuf wire format.
+def _fields(blob, cut=None):
+    """Yield (field number, wire type, value) for each top-level field of a protobuf blob.
 
-    Only the three fields the artifact reports are decoded; every other field is
-    skipped by the length its wire type gives, so the cost is one pass over the
-    blob and nothing is guessed. Field 17 is taken as a varint and fields 21 and 5
-    as UTF-8 strings, the shapes observed on the tested images. A blob that ends
-    inside a field, or that reaches a wire type this reader does not walk
-    (groups, or an invalid value), yields whatever was read before that point.
-    A value that is not a blob yields nothing: SQLite does not enforce column
-    types, so ZMETADATA can hold text or a number, and the row keeps blank
-    forward columns instead of the artifact stopping.
+    A varint value is the decoded integer and a length-delimited value is its bytes;
+    fixed 64 and 32 bit values are skipped by their length and yield None. A blob that
+    ends inside a field, or that reaches a wire type this reader does not walk
+    (groups, or an invalid value), stops the walk after the fields read before that
+    point. A value that is not a blob yields nothing: SQLite does not enforce column
+    types, so ZMETADATA can hold text or a number. Where the walk stops before the end
+    of a blob, True is appended to cut, if given, so a caller can tell a cut blob from
+    one read to its end.
     Wire format: https://protobuf.dev/programming-guides/encoding/
     """
-    count = ''
-    forwarder = ''
-    quoted = ''
     if not isinstance(blob, (bytes, bytearray)):
-        return count, forwarder, quoted
+        return
+    stopped = cut.append if cut is not None else lambda _flag: None
     pos = 0
     end = len(blob)
     try:
@@ -330,36 +342,141 @@ def _read_metadata_fields(blob):
             field, wire = tag >> 3, tag & 7
             if wire == 0:
                 value, pos = decode_varint(blob, pos)
-                if field == 17:
-                    count = str(value)
             elif wire == 1:
-                pos += 8
+                value, pos = None, pos + 8
+                if pos > end:
+                    stopped(True)
+                    return
             elif wire == 2:
                 length, pos = decode_varint(blob, pos)
                 if length < 0 or pos + length > end:
-                    break
-                if field in (21, 5):
-                    try:
-                        text = blob[pos:pos + length].decode('utf-8')
-                    except UnicodeDecodeError:
-                        text = ''
-                    if field == 21:
-                        forwarder = text
-                    else:
-                        quoted = text
-                pos += length
+                    stopped(True)
+                    return
+                value, pos = bytes(blob[pos:pos + length]), pos + length
             elif wire == 5:
-                pos += 4
+                value, pos = None, pos + 4
+                if pos > end:
+                    stopped(True)
+                    return
             else:
-                break
+                stopped(True)
+                return
+            yield field, wire, value
     except (DecodeError, IndexError):
-        pass  # Keep complete fields preceding an unreadable varint.
+        stopped(True)  # Keep complete fields preceding an unreadable varint.
+
+
+def _read_metadata_fields(blob):
+    """Read fields 17, 21 and 5 off a ZMETADATA blob's protobuf wire format.
+
+    Only the three fields the artifact reports are decoded; every other field is
+    skipped by the length its wire type gives (see _fields), so the cost is one pass
+    over the blob and nothing is guessed. Field 17 is taken as a varint and fields
+    21 and 5 as UTF-8 strings, the shapes observed on the tested images. A blob that
+    cannot be walked to its end yields whatever was read before that point, and a
+    value that is not a blob yields nothing, so the row keeps blank forward columns
+    instead of the artifact stopping.
+    """
+    count = ''
+    forwarder = ''
+    quoted = ''
+    for field, wire, value in _fields(blob):
+        if wire == 0 and field == 17:
+            count = str(value)
+        elif wire == 2 and field in (21, 5):
+            try:
+                text = value.decode('utf-8')
+            except UnicodeDecodeError:
+                text = ''
+            if field == 21:
+                forwarder = text
+            else:
+                quoted = text
     return count, forwarder, quoted
 
 
 def _read_forward_fields(blob):
     """(field 17, field 21) of a ZMETADATA blob."""
     return _read_metadata_fields(blob)[:2]
+
+
+def _utf8(value):
+    try:
+        return value.decode('utf-8')
+    except UnicodeDecodeError:
+        return ''
+
+
+# Template Buttons line for a template blob that ends inside a field: what was read before
+# that point is shown, and this says that more may have been stored.
+_TEMPLATE_CUT = '[metadata ends inside a field; buttons may be missing]'
+
+
+def _one_line(text):
+    """A button text or URL on one line: a stored line break is shown as \\n or \\r, so each
+    line of Template Buttons stays one button."""
+    return text.replace('\r', '\\r').replace('\n', '\\n')
+
+
+def _template(blob):
+    """(body, buttons) of a ZMESSAGETYPE 19 row from ZMETADATA field 24 -> 1.
+
+    Read as observed on a private sample (no vendor source): field 6 holds the body
+    and each field 8 one button, where 8 -> 1 is a quick reply button (1 = text) and
+    8 -> 2 a URL button (1 = text, 2 = URL). The body is returned as stored. The
+    buttons are built by this artifact, one line per button: '[Button: text]', plus
+    the URL for a URL button ('[Button]' when it has no text); the quick reply id is
+    not shown. Other fields of the template, the title (2) among them, are not read:
+    the title was empty on every observed row. The first field 24 that has a field 1
+    is read, and in it the first field 6. A blob without that layout, or one that
+    cannot be walked, yields ('', '').
+    """
+    template = None
+    for field, wire, value in _fields(blob):
+        if field == 24 and wire == 2:
+            container_cut = []
+            template = next((v for f, w, v in _fields(value, container_cut) if f == 1 and w == 2), None)
+            if template is not None:
+                break
+    if template is None:
+        return '', ''
+    cut = container_cut
+    body = None
+    buttons = []
+    for field, wire, value in _fields(template, cut):
+        if wire != 2:
+            continue
+        if field == 6 and body is None:
+            body = _utf8(value)
+        elif field == 8:
+            for kind, kind_wire, button in _fields(value, cut):
+                if kind not in (1, 2) or kind_wire != 2:
+                    continue
+                parts = {}
+                for f, w, v in _fields(button, cut):
+                    if w == 2 and f in (1, 2) and f not in parts:
+                        parts[f] = _one_line(_utf8(v))
+                label = parts.get(1, '')
+                url = parts.get(2, '') if kind == 2 else ''
+                if label or url:
+                    line = f'[Button: {label}]' if label else '[Button]'
+                    buttons.append(f'{line} {url}' if url else line)
+    if cut:
+        buttons.append(_TEMPLATE_CUT)
+    return body or '', '\n'.join(buttons)
+
+
+def _is_template(message_type, text):
+    """True for a row whose text is read from field 24: ZMESSAGETYPE 19 with no ZTEXT."""
+    return message_type == 19 and not text
+
+
+def _message_text(text, message_type, metadata):
+    """ZTEXT, or on a ZMESSAGETYPE 19 row without ZTEXT the template body from ZMETADATA
+    field 24 (see _template). Used for Message and for Quoted Message."""
+    if not _is_template(message_type, text):
+        return text
+    return _template(metadata)[0] or text
 
 
 def _reactions(chat_db):
@@ -739,6 +856,7 @@ def whatsAppMessages(context):
         'Sender Push Name (from LID)',
         ('Chat Phone Number (from LID)', 'phonenumber'),
         'Chat Address Book Name (from LID)',
+        'Template Buttons (built from metadata field 24, observed)',
         )
 
     # a list, read twice: a reply can quote a message that comes after it
@@ -793,9 +911,14 @@ def whatsAppMessages(context):
         if quoted:
             quoted_sender = 'Local User' if quoted['ZISFROMME'] == 1 else \
                 (quoted['MEMBERJID'] or quoted['ZFROMJID'] or '')
-            quoted_text = quoted['ZTEXT'] or f"[message type {quoted['ZMESSAGETYPE']}]"
+            quoted_text = _message_text(quoted['ZTEXT'], quoted['ZMESSAGETYPE'], quoted['ZMETADATA']) \
+                or f"[message type {quoted['ZMESSAGETYPE']}]"
         elif stanza:
             quoted_text = f'[no match in this chat: stanza id {stanza}]'
+
+        message_text = _message_text(record['ZTEXT'], record['ZMESSAGETYPE'], record['ZMETADATA'])
+        buttons = _template(record['ZMETADATA'])[1] \
+            if _is_template(record['ZMESSAGETYPE'], record['ZTEXT']) else ''
 
         sender_id = member_jid or record['ZFROMJID']
         sender_lid = _resolve_lid(lid, push_names, sender_id)
@@ -806,7 +929,7 @@ def whatsAppMessages(context):
             direction,
             sender_id,
             record['ZPARTNERNAME'],
-            record['ZTEXT'],
+            message_text,
             attach_file,
             record['ZFROMJID'],
             push_name,
@@ -834,6 +957,7 @@ def whatsAppMessages(context):
             sender_lid[2],
             chat_lid[0],
             chat_lid[1],
+            buttons,
         ))
 
     # CallHistory.sqlite is a source only where a message took a call from it
