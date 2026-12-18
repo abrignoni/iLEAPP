@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "biome stream. The purpose of the stream is not established.",
         "author": "@abrignoni, @mattiaepi (Mattia Epifani)",
         "creation_date": "2026-07-25",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Biome",
         "notes": "Field names are those of the BMAutonamingMessageIds class, read from "
@@ -20,7 +20,20 @@ __artifacts_v2__ = {
                  "differ on 20 rows. Is Deletion is field 8 (isDeletion), True for 1 and False "
                  "for 0; it was not reported before. On the tested images it held True on "
                  "72 of the 327 written rows and False on 255. What a deletion record marks is not "
-                 "established.",
+                 "established. Fields 1 (protoVersion) and 9 (containsImageAttachment), named in "
+                 "the framework reference, and field 4 (spotlightId) are present in the one "
+                 "written record on hc_ios18_7 and are not reported. SEGB Timestamp is the time stored with the "
+                 "record in the SEGB file, in seconds since 2001-01-01 shown as UTC. Which event it "
+                 "marks is not established. On the one written row of hc_ios18_7 it is about 6.9 "
+                 "days later than Message Timestamp, so on that row it is not the message time. Message Timestamp "
+                 "is field 10 (messageTimestamp), read as seconds since 1970-01-01 UTC. Rows with "
+                 "SEGB State Deleted show only the SEGB Timestamp, the file name and the offset; "
+                 "their fields are not decoded. On hc_ios18_7 53 of the 54 rows are Deleted and 1 "
+                 "is Written. SEGB State is the record state in the file and is a different value "
+                 "from Is Deletion. On hc_ios18_7 the data of all 53 Deleted records is zero bytes. "
+                 "Records in a state other than Written or Deleted are not reported. A Written "
+                 "record that does not decode is logged and skipped. Files in the tombstone folder "
+                 "of the stream are not read.",
         "paths": ('*/streams/*/Autonaming.Messages.MessageIds/local/*',),
         "output_types": "standard",
         "artifact_icon": "message-square",
