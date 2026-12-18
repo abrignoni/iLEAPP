@@ -38,6 +38,8 @@ BODY_WITH_ZTEXT = 'template body that must not replace ZTEXT'
 ZTEXT_KEPT = 'type 19 row that has its own ZTEXT'
 BODY_NOT_TYPE_19 = 'field 24 on a type 0 row'
 ORDINARY_TEXT = 'ordinary message'
+REPLY_TEXT = 'reply quoting the code template'
+BUTTON_ONLY_TEXT = 'Open link'
 PERSONAL_BODY = 'Synthetic notice in WhatsApp, not Business.'
 
 
@@ -61,10 +63,15 @@ def _field(number, wire, payload):
     return tag + payload
 
 
+def quote_metadata(stanza):
+    """ZMETADATA of a reply: field 5 holds the quoted message's ZSTANZAID."""
+    return _field(5, 2, stanza)
+
+
 def template_metadata(body, buttons=(), extra_top_fields=False):
     """ZMETADATA blob of a business template row, in the observed layout.
-    buttons: ('url', text, url) or ('reply', text, id)."""
-    template = _field(2, 2, b'') + _field(6, 2, body)
+    buttons: ('url', text, url) or ('reply', text, id). body None leaves field 6 out (not observed)."""
+    template = _field(2, 2, b'') + (_field(6, 2, body) if body is not None else b'')
     for kind, text, target in buttons:
         if kind == 'url':
             inner = _field(2, 2, _field(1, 2, text) + _field(2, 2, target) + _field(5, 0, _varint(1)))
@@ -87,7 +94,7 @@ SCHEMA = '''
         ZXMPPTHUMBPATH VARCHAR, ZMETADATA BLOB, ZLATITUDE FLOAT, ZLONGITUDE FLOAT);
     CREATE TABLE ZWAMESSAGE (Z_PK INTEGER PRIMARY KEY, ZMESSAGEDATE TIMESTAMP, ZISFROMME INTEGER,
         ZFROMJID VARCHAR, ZTOJID VARCHAR, ZMEDIAITEM INTEGER, ZTEXT VARCHAR, ZSTARRED INTEGER,
-        ZMESSAGETYPE INTEGER, ZCHATSESSION INTEGER);
+        ZMESSAGETYPE INTEGER, ZCHATSESSION INTEGER, ZSTANZAID VARCHAR);
 '''
 
 BUSINESS = (
@@ -101,7 +108,10 @@ BUSINESS = (
      (4, 400, 3, '5550004@s.whatsapp.net', ORDINARY_TEXT, 0, None),
      (5, 500, 3, '5550004@s.whatsapp.net', None, 0, template_metadata(BODY_NOT_TYPE_19)),
      (6, 600, 1, '5550002@s.whatsapp.net', None, 19, b'\xc2\x01\x10\x01'),   # field 24 cut short
-     (7, 700, 1, '5550002@s.whatsapp.net', None, 19, None)])                # no media item at all
+     (7, 700, 1, '5550002@s.whatsapp.net', None, 19, None),                 # no media item at all
+     (8, 800, 1, '5550002@s.whatsapp.net', REPLY_TEXT, 0, quote_metadata('synthetic-stanza-1')),
+     (9, 900, 1, '5550002@s.whatsapp.net', None, 19,                         # buttons, no body
+      template_metadata(None, (('url', BUTTON_ONLY_TEXT, BUTTON_URL),)))])
 
 PERSONAL = (
     [(1, 'Person', '5550001@s.whatsapp.net'), (2, 'Example Notices', '5550009@s.whatsapp.net')],
@@ -125,8 +135,8 @@ def build(folder, app='business'):
         if meta is not None:
             media = pk
             db.execute('INSERT INTO ZWAMEDIAITEM (Z_PK, ZMESSAGE, ZMETADATA) VALUES (?, ?, ?)', (pk, pk, meta))
-        db.execute('INSERT INTO ZWAMESSAGE VALUES (?, ?, 0, ?, NULL, ?, ?, 0, ?, ?)',
-                   (pk, date, from_jid, media, text, mtype, chat))
+        db.execute('INSERT INTO ZWAMESSAGE VALUES (?, ?, 0, ?, NULL, ?, ?, 0, ?, ?, ?)',
+                   (pk, date, from_jid, media, text, mtype, chat, f'synthetic-stanza-{pk}'))
     db.commit()
     db.close()
     return path

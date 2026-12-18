@@ -169,8 +169,8 @@ __artifacts_v2__ = {
                  "combinations are reported as stored. ZGROUPEVENTTYPE alone is not an event marker "
                  "(seen on a private sample). Quoted "
                  "Message and Quoted Sender use the same chat and match ZSTANZAID to field 5 of the reply's "
-                 "ZWAMEDIAITEM.ZMETADATA (the reading of Whatsapp-Chat-Exporter). The report shows ZTEXT or [message "
-                 "type N] when it has none, and Local User when it is from the device, else its Sender ID "
+                 "ZWAMEDIAITEM.ZMETADATA (the reading of Whatsapp-Chat-Exporter). The report shows the quoted row's text, read as Message "
+                 "reads it, or [message type N] when it has none, and Local User when it is from the device, else its Sender ID "
                  "or ZFROMJID. An unresolved quote shows the stanza id when the reply has no match "
                  "in that chat. Reactions: field 7 of the message's "
                  "ZWAMESSAGEINFO.ZRECEIPTINFO, read as WhatsApp - Message Reactions reads it, in reaction "
@@ -179,21 +179,19 @@ __artifacts_v2__ = {
                  "hickman_ios15) 5 rows have a System Event, 1 a quoted message, 1 reactions and 2 a "
                  "Local Path To Media, and no row matched a call; on iphone11_ios17 4 rows took a call "
                  "from CallHistory.sqlite. The other branches of these columns are exercised by synthetic "
-                 "databases. Message on a row of ZMESSAGETYPE 19 that has no ZTEXT is read from "
-                 "ZWAMEDIAITEM.ZMETADATA field 24 -> 1. This is the layout observed on private test databases, "
-                 "with no vendor source: all 20 type 19 rows in 5 chats, from WhatsApp Business and WhatsApp "
-                 "Messenger on two devices (iOS 18.7.7 with both apps at 26.14.76; iOS 26.6, app version not "
-                 "recorded), had an empty ZTEXT, field 6 held the body text and each field 8 a button, "
-                 "8 -> 1 a quick reply (1 its text) and 8 -> 2 a URL button (1 its text, 2 the URL). On those "
-                 "rows the body came alone 8 times, with a URL button 6 times and with a URL button and a "
-                 "quick reply 6 times; on the rows read, they were notices from business accounts. Message "
-                 "shows the body as stored followed by one line per button, '[Button: text]' plus the URL "
-                 "for a URL button ('[Button]' when it has no text); the quick reply id is not shown. The "
-                 "title (field 2) was empty on those 20 rows and is not read, and footers and call buttons "
-                 "were not seen, so neither is read. A type 19 row whose blob lacks that layout keeps an "
-                 "empty Message, and a reply quoting a type 19 row still shows [message type 19] in Quoted "
-                 "Message. Of the sample_data images only josh_ios15_ffs (sample_data key hickman_ios15) "
-                 "was checked; it has no type 19 rows.",
+                 "databases. Message on a row of ZMESSAGETYPE 19 that has no ZTEXT is the template body, read "
+                 "as stored from ZWAMEDIAITEM.ZMETADATA field 24 -> 1, field 6. Field mapped from a private "
+                 "sample, with no vendor source: on those rows ZTEXT was empty, field 6 held the body and each "
+                 "field 8 a button, 8 -> 1 a quick reply (1 its text) and 8 -> 2 a URL button (1 its text, 2 "
+                 "the URL); the rows read were notices from business accounts. Template Buttons (built from "
+                 "metadata field 24, observed) is built by this artifact and is not text the app stored: one "
+                 "line per button on those same rows, '[Button: text]' plus the URL for a URL button "
+                 "('[Button]' when it has no text); the quick reply id is not shown. The title (field 2) was "
+                 "empty on the rows read and is not read, and footers and call buttons were not seen, so "
+                 "neither is read. A type 19 row whose blob lacks that layout keeps an empty Message and "
+                 "Template Buttons. Quoted Message reads a quoted type 19 row the same way, so it shows the "
+                 "template body rather than [message type 19]. Of the sample_data images only "
+                 "josh_ios15_ffs (sample_data key hickman_ios15) was checked; it has no type 19 rows.",
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',
@@ -399,16 +397,18 @@ def _utf8(value):
         return ''
 
 
-def _template_text(blob):
-    """Text of a ZMESSAGETYPE 19 row from ZMETADATA field 24 -> 1.
+def _template(blob):
+    """(body, buttons) of a ZMESSAGETYPE 19 row from ZMETADATA field 24 -> 1.
 
-    Read as observed on tested devices (no vendor source): field 6 holds the body
+    Read as observed on a private sample (no vendor source): field 6 holds the body
     and each field 8 one button, where 8 -> 1 is a quick reply button (1 = text) and
-    8 -> 2 a URL button (1 = text, 2 = URL). The body comes first, as stored, then
-    one line per button. Other fields of the template, the title (2) among them, are
-    not read: the title was empty on every observed row. The first field 24 that has
-    a field 1 is read, and in it the first field 6. A blob without that layout, or
-    one that cannot be walked, yields ''.
+    8 -> 2 a URL button (1 = text, 2 = URL). The body is returned as stored. The
+    buttons are built by this artifact, one line per button: '[Button: text]', plus
+    the URL for a URL button ('[Button]' when it has no text); the quick reply id is
+    not shown. Other fields of the template, the title (2) among them, are not read:
+    the title was empty on every observed row. The first field 24 that has a field 1
+    is read, and in it the first field 6. A blob without that layout, or one that
+    cannot be walked, yields ('', '').
     """
     template = None
     for field, wire, value in _fields(blob):
@@ -417,7 +417,7 @@ def _template_text(blob):
             if template is not None:
                 break
     if template is None:
-        return ''
+        return '', ''
     body = None
     buttons = []
     for field, wire, value in _fields(template):
@@ -438,7 +438,20 @@ def _template_text(blob):
                 if label or url:
                     line = f'[Button: {label}]' if label else '[Button]'
                     buttons.append(f'{line} {url}' if url else line)
-    return '\n'.join(line for line in [body or ''] + buttons if line)
+    return body or '', '\n'.join(buttons)
+
+
+def _is_template(message_type, text):
+    """True for a row whose text is read from field 24: ZMESSAGETYPE 19 with no ZTEXT."""
+    return message_type == 19 and not text
+
+
+def _message_text(text, message_type, metadata):
+    """ZTEXT, or on a ZMESSAGETYPE 19 row without ZTEXT the template body from ZMETADATA
+    field 24 (see _template). Used for Message and for Quoted Message."""
+    if not _is_template(message_type, text):
+        return text
+    return _template(metadata)[0] or text
 
 
 def _reactions(chat_db):
@@ -818,6 +831,7 @@ def whatsAppMessages(context):
         'Sender Push Name (from LID)',
         ('Chat Phone Number (from LID)', 'phonenumber'),
         'Chat Address Book Name (from LID)',
+        'Template Buttons (built from metadata field 24, observed)',
         )
 
     # a list, read twice: a reply can quote a message that comes after it
@@ -872,13 +886,14 @@ def whatsAppMessages(context):
         if quoted:
             quoted_sender = 'Local User' if quoted['ZISFROMME'] == 1 else \
                 (quoted['MEMBERJID'] or quoted['ZFROMJID'] or '')
-            quoted_text = quoted['ZTEXT'] or f"[message type {quoted['ZMESSAGETYPE']}]"
+            quoted_text = _message_text(quoted['ZTEXT'], quoted['ZMESSAGETYPE'], quoted['ZMETADATA']) \
+                or f"[message type {quoted['ZMESSAGETYPE']}]"
         elif stanza:
             quoted_text = f'[no match in this chat: stanza id {stanza}]'
 
-        message_text = record['ZTEXT']
-        if record['ZMESSAGETYPE'] == 19 and not message_text:
-            message_text = _template_text(record['ZMETADATA']) or message_text
+        message_text = _message_text(record['ZTEXT'], record['ZMESSAGETYPE'], record['ZMETADATA'])
+        buttons = _template(record['ZMETADATA'])[1] \
+            if _is_template(record['ZMESSAGETYPE'], record['ZTEXT']) else ''
 
         sender_id = member_jid or record['ZFROMJID']
         sender_lid = _resolve_lid(lid, push_names, sender_id)
@@ -917,6 +932,7 @@ def whatsAppMessages(context):
             sender_lid[2],
             chat_lid[0],
             chat_lid[1],
+            buttons,
         ))
 
     # CallHistory.sqlite is a source only where a message took a call from it
