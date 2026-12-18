@@ -1,14 +1,23 @@
 __artifacts_v2__ = {
     "web_clips": {
-        "name": "iOS Screens",
+        "name": "Web Clips",
         "description": "Parses the Title and URL of each Info.plist and the icon.png found in the "
-                       ".webclip folders of the WebClips directory.",
+                       ".webclip folders of the WebClips directory. A .webclip folder can also hold "
+                       "other files (cookie, database and cache files on dexter_ios18). This "
+                       "artifact does not parse those files.",
         "author": "@AlexisBrignoni",
         "creation_date": "2020-04-20",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "",
+        "notes": "One row per .webclip folder under WebClips. Title and URL are the Info.plist keys of "
+                 "those names, as stored. Icon is the folder's icon.png. A folder with no Info.plist or "
+                 "no icon.png still gets a row with those cells empty (from the code; not seen on "
+                 "dexter_ios18). Web Clip Folder Name is the folder's name without its .webclip "
+                 "extension. Other Info.plist keys are not reported (15 other keys per file on "
+                 "dexter_ios18, including FullScreen, IsAppClip, ConfigurationIsManaged, "
+                 "PlaceholderBundleIdentifier and TrustedClientBundleIdentifiers). No time is reported: "
+                 "the artifact does not show when a web clip was added or used.",
         "paths": ('*WebClips/*.webclip/*',),
         "output_types": ["html","lava","tsv"],
         "artifact_icon": "bookmark",
@@ -79,12 +88,11 @@ def web_clips(context):
                 data["Icon_path"],
                 f"{unique_id}_icon.png"
                 )
-        data_list.append((icon_ref, title, url, unique_id, data["Info"]))
+        data_list.append((icon_ref, title, url, unique_id))
     data_headers = (
         ('Icon', 'media'),
         'Title',
         'URL',
-        'Unique Identifier',
-        'Source File'
+        'Web Clip Folder Name',
     )
     return data_headers, data_list, '\n'.join(sorted(source_dirs))
