@@ -729,6 +729,21 @@ class RequestedIOSDatabasesTest(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][3], "LTE")
 
+    def test_locationd_cell_locations_nr_local(self):
+        """NrCellLocationLocal rows are read and labelled as Local 5G NR."""
+        path = self._locationd_database([
+            (self.LTE_CELL_SCHEMA.replace("LteCellLocation", "NrCellLocationLocal")
+             .replace("UARFCN", "NRARFCN"), ()),
+            ("INSERT INTO NrCellLocationLocal (MCC, MNC, TAC, CI, NRARFCN, PID, Timestamp, "
+             "Latitude, Longitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+             (311, 480, 18176, 18254852, 520110, 7, self.COCOA_TS, 42.687908, -73.809982)),
+        ])
+        _, rows, _ = locationdCellLocations.__wrapped__(_Context(path))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][3], "5G NR (Local)")
+        self.assertEqual(rows[0][8], 520110)
+        self.assertEqual(rows[0][9], 7)
+
     def test_locationd_wifi_tiles(self):
         path = self._locationd_database([
             (self.WIFI_TILE_SCHEMA, ()),

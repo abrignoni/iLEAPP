@@ -379,7 +379,8 @@ class LocationdCacheLocalTest(LocalCorpusTestCase):
             self.skipTest('no cell table holds rows in this image')
         self._assert_coordinates(rows)
         known_radios = {'GSM/UMTS', 'GSM/UMTS (Local)', 'LTE', 'LTE (Local)', '5G NR',
-                        'TD-SCDMA', 'CDMA', 'CDMA (Local)'}
+                        '5G NR (Local)', 'TD-SCDMA', 'TD-SCDMA (Local)', 'CDMA',
+                        'CDMA (Local)'}
         for row in rows:
             self.assert_plausible_timestamp(row[0])
             self.assertIn(row[3], known_radios)
