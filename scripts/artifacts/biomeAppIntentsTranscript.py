@@ -6,13 +6,19 @@ __artifacts_v2__ = {
                        "and the display titles of the parameter values and of the predictions.",
         "author": "@abrignoni, @mattiaepi (Mattia Epifani)",
         "creation_date": "2026-07-25",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Biome",
         "notes": ("Field names are those of the BMAppIntentInvocation class, read from "
                  "BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was "
-                 "read. Intent Class is the identifier of action (field 5), or of resolvedAction "
-                 "(field 6) when the record holds no action. Before, a record with no field 5 was reported with Intent Class, Parameters, Entity Types, the titles and the URL blank: on the tested images 72 of the 479 "
+                 "read. Action Identifier is the identifier of action (field 5), or of resolvedAction "
+                 "(field 6) when the record holds no action; it was reported before as Intent Class. "
+                 "When a record holds both action and resolvedAction, only action is read and the "
+                 "parameters of resolvedAction are not reported. On hc_ios18_7 all 40 written records "
+                 "held both, and on 9 of them resolvedAction listed more parameter identifiers than "
+                 "action. Entity Types is the identifier of parameters[].value.valueType.entity "
+                 "(field 5.7.2.1.3.1, or 6.7.2.1.3.1 when the row reads resolvedAction). "
+                 "Before, a record with no field 5 was reported with the identifier, Parameters, Entity Types, the titles and the URL blank: on the tested images 72 of the 479 "
                  "written records held field 6 only, and they now carry it. "
                  "A display title is a StaticDeferredLocalizedString with a key (field 1) and a "
                  "defaultValue (field 2). Parameter Display Titles is the defaultValue of "
@@ -20,7 +26,16 @@ __artifacts_v2__ = {
                  "is the defaultValue of predictions[].displayRepresentation.title. They were "
                  "reported before as Entity Titles and Phrase Template, read from the key. On "
                  "the tested images the key and defaultValue held the same text on each of the 312 parameter titles reported (572 counting action and resolvedAction together) and on 264 of 264 prediction titles, so the key is not reported. "
-                 "Title Bundle URL is the bundleURL of the parameter title (field 4), reported before as App URL; on the tested images it was set on 288 of the 479 written rows, and each held a file URL. Source and Source (raw) are field 2 (source), not reported before: of the 479 written records, on the 12 of 21 tested images that held written records of this stream, 267 read 1 (App), 209 read 0 (Unknown) and 3 read 4 (Shortcuts). Parameter Values is parameters[].value.value (field 5.7.2.2, or 6.7.2.2 when the row reads resolvedAction, NSData), not reported before. It is decoded as a keyed archive and shows a scalar value, or the scalar and URL properties of an entity. List and nested properties and empty values are left out. settingsHostApplicationBundleIdentifier is left out too: it held one value on the 264 tested entities. On the tested images it was filled on 302 of the 479 written rows: 264 with a SettingsNavigationLocationEntity and 38 with scalar values. Across those 264 entities navigationLink held 45 distinct values, while Parameter Display Titles held one and the same text. A value that is not a binary plist is left out (14 of the 349 parameter values on the reported action). A parameter value is what the record holds and does not establish that the action completed. Intent Timestamp is executionDate (field 4), which the class reads as seconds since 1970-01-01 UTC."),
+                 "Title Bundle URL is the bundleURL of the parameter title (field 4), reported before as App URL; on the tested images it was set on 288 of the 479 written rows, and each held a file URL. Source and Source (raw) are field 2 (source), not reported before: of the 479 written records, on the 12 of 21 tested images that held written records of this stream, 267 read 1 (App), 209 read 0 (Unknown) and 3 read 4 (Shortcuts). Parameter Values is parameters[].value.value (field 5.7.2.2, or 6.7.2.2 when the row reads resolvedAction, NSData), not reported before. It is decoded as a keyed archive and shows a scalar value, or the scalar and URL properties of an entity. List and nested properties and empty values are left out. settingsHostApplicationBundleIdentifier is left out too: it held one value on the 264 tested entities. On the tested images it was filled on 302 of the 479 written rows: 264 with a SettingsNavigationLocationEntity and 38 with scalar values. Across those 264 entities navigationLink held 45 distinct values, while Parameter Display Titles held one and the same text. A value that is not a binary plist is left out (14 of the 349 parameter values on the reported action). A parameter value is what the record holds and does not establish that the action completed. Intent Timestamp is executionDate (field 4), which the class reads as seconds since 1970-01-01 UTC. "
+                 "For an entity only its properties are shown. The entity's own identifier (instance "
+                 "and type) and its other top-level keys are not reported. Field 3 (executionUUID, 16 "
+                 "bytes on each of the 40 written records on hc_ios18_7) and field 7 (actionOutput, a "
+                 "message on 15 of those 40) are not reported. "
+                 "SEGB Timestamp is the time stored with the record in the SEGB file, decoded as "
+                 "seconds since 2001-01-01 UTC. What event it marks is not established. On hc_ios18_7 "
+                 "it was 0.001 to 0.31 seconds after Intent Timestamp on each of the 40 written rows. A "
+                 "Deleted row holds only this time, the state, the file name and the offset. Records in any other "
+                 "state are not reported. Files in the tombstone folder are not read."),
         "paths": ('*/streams/*/App.Intents.Transcript/local/*',),
         "output_types": "standard",
         "artifact_icon": "bolt",
@@ -246,7 +261,7 @@ def get_biomeAppIntentsTranscript(context):
                                   None, None, None, None, None, filename, record.data_start_offset))
 
     data_headers = (('SEGB Timestamp', 'datetime'), ('Intent Timestamp', 'datetime'),
-                    'SEGB State', 'Source', 'Source (raw)', 'Bundle ID', 'Intent Class',
+                    'SEGB State', 'Source', 'Source (raw)', 'Bundle ID', 'Action Identifier',
                     'Parameters', 'Parameter Values', 'Entity Types',
                     'Parameter Display Titles', 'Prediction Display Titles',
                     'Title Bundle URL', 'Filename', 'Offset')
