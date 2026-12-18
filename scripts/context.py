@@ -478,11 +478,12 @@ class Context:
             for candidate in candidate_paths:
                 if Path(candidate).match(partial_path):
                     return candidate
-            norm = partial_path.replace('\\', '/')
-            for candidate in candidate_paths:
-                cand_norm = candidate.replace('\\', '/')
-                if cand_norm == norm or cand_norm.endswith('/' + norm):
-                    return candidate
+            norm = partial_path.replace('\\', '/').lstrip('/')
+            if norm:
+                for candidate in candidate_paths:
+                    cand_norm = candidate.replace('\\', '/').lstrip('/')
+                    if cand_norm == norm or cand_norm.endswith('/' + norm):
+                        return candidate
 
         return None
 
