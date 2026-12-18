@@ -80,7 +80,8 @@ __artifacts_v2__ = {
                  "text can be the same line: count lines after removing the tel: prefix and the plus "
                  "sign.",
         "paths": ('*/Library/SMS/sms.db*',
-                  '*/Library/SMS/Attachments/*'),
+                  '*/Library/SMS/Attachments/*',
+                  '*/Library/SMS/StickerCache/*'),
         "output_types": "standard",
         "artifact_icon": "message",
         "sample_data": {
