@@ -6,6 +6,8 @@ search one after another, so a compressed tar read in place rewinds over and ove
 against 33 s for the plain tar), and about two hours projected as a .tar.xz. The seeker
 now decompresses a compressed tar once into the report folder, reads that copy, and deletes
 it in cleanup(). When the copy cannot be written it reads the archive in place as before.
+The compression is taken from the archive's bytes, not its name, so a plain tar named
+.tar.gz opens.
 
 The archives are built here with tarfile, in every compressed format this Python can
 write. Every expected value is one of the member contents defined below. The same file
@@ -101,6 +103,24 @@ class TestCompressedTarIsReadOnce(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(report, SPOOL_NAME)))
         self.assertEqual(self._read(seeker.search('*/last.txt', return_on_first_hit=True)), b'LAST')
         seeker.cleanup()
+
+    def test_the_compression_is_read_from_the_bytes_not_the_name(self):
+        # (mode written, file name, decompressed once): the name says gzip or nothing,
+        # the bytes say otherwise
+        cases = [('w', 'plain.tar.gz', False), ('w', 'plain.TGZ', False),
+                 ('w:xz', 'xz.tar.gz', True), ('w:bz2', 'bz2.tgz', True),
+                 ('w:gz', 'gzip.tar', True)]
+        for mode, name, decompressed in cases:
+            with self.subTest(name=name, mode=mode):
+                path = self._archive(mode, name)
+                report, data = self._report(f'report_{name}')
+                seeker = FileSeekerTar(path, data)
+                self.assertEqual(seeker.is_gzip, mode == 'w:gz')
+                self.assertEqual(os.path.exists(os.path.join(report, SPOOL_NAME)), decompressed)
+                self.assertEqual(self._read(seeker.search('*/last.txt', return_on_first_hit=True)), b'LAST')
+                self.assertEqual(self._read(seeker.search('*/first.txt', return_on_first_hit=True)), b'FIRST')
+                seeker.cleanup()
+                self.assertEqual(sorted(os.listdir(report)), ['data'])
 
     def test_the_archive_is_read_in_place_when_the_copy_cannot_be_written(self):
         path = self._archive('w:xz', 'full.tar.xz')
