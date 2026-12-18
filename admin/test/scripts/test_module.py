@@ -794,7 +794,9 @@ def get_last_commit_info(file_path):
         # Get the last commit hash
         git_log = subprocess.check_output(
             ['git', 'log', '-n', '1', '--pretty=format:%H%x00%an%x00%ae%x00%ad%x00%s', '--', file_path],
-            universal_newlines=True).strip()
+            # git writes UTF-8; the locale default (cp1252 on Windows) fails on a
+            # name or subject outside it.
+            encoding='utf-8', errors='replace').strip()
         if not git_log:
             # File is not yet in git history
             return {

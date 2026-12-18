@@ -78,6 +78,11 @@ jobs:
       - name: Open a database the test harness staged
         run: python admin/test/scripts/test_harness_absolute_temp.py
 
+      # git writes UTF-8, and the Windows code page cannot decode every
+      # author name a pull request's merge commit carries.
+      - name: Read commit info with a non-ASCII author name
+        run: python -m unittest admin.test.scripts.test_harness_commit_info
+
       - name: Open SQLite on a relative path
         run: python admin/test/scripts/test_sqlite_relative_path.py
 
