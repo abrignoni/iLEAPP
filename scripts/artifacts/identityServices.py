@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "an Apple service, with when each was last seen",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Accounts & Credentials",
         "notes": "One row per row of the firewall_record table of "
@@ -14,7 +14,9 @@ __artifacts_v2__ = {
                  "stored (for example com.apple.madrid or a com.apple.private.alloy name). Category and Donated "
                  "are reported as stored, their meanings not established. A handle here records that the "
                  "device's IDS kept it for that service, not that a call or message took place. Checked on a "
-                 "public iOS 17.3 full file system image (26 rows); also seen on a private sample.",
+                 "public iOS 17.3 full file system image (26 rows); also seen on a private sample. "
+                 "Missing columns are reported blank and logged. When more than one store contributes rows, "
+                 "a Source File column names the file each row came from.",
         "paths": ('*/mobile/Library/IdentityServices/ids-firewall-identityservicesd.db*',),
         "sample_data": {
             "falken_ios26": "iOS 26 | 9 rows",
@@ -31,7 +33,7 @@ __artifacts_v2__ = {
                        "with its short form. Off-grid donated handle pairs have no service or timestamp.",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Accounts & Credentials",
         "notes": "Rows from three tables of Library/IdentityServices/ids-query.db: ZIDSQUERYSDPUBLICIDENTITY "
@@ -41,7 +43,9 @@ __artifacts_v2__ = {
                  "keys and tokens of a public identity are not reported. Only public identity rows record "
                  "a service lookup. No row establishes that a message was sent. Checked on dexter_ios18. "
                  "Other tables outside this report include ZIDSQUERYSDADDRESSABLE, ZIDSQUERYSDDEVICE, "
-                 "ZIDSQUERYSDSENDERKEYDISTRIBUTION, ZIDSQUERYSDSESSION and ZIDSQUERYSDSTATUS.",
+                 "ZIDSQUERYSDSENDERKEYDISTRIBUTION, ZIDSQUERYSDSESSION and ZIDSQUERYSDSTATUS. "
+                 "Missing columns are reported blank and logged. When more than one store contributes rows, "
+                 "a Source File column names the file each row came from.",
         "paths": ('*/mobile/Library/IdentityServices/ids-query.db*',),
         "output_types": "standard",
         "sample_data": {
@@ -57,7 +61,7 @@ __artifacts_v2__ = {
                        "on which queue, to which destinations, and the stored sent flag",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Accounts & Credentials",
         "notes": "One row per row of the outgoing_message table of Library/IdentityServices/ids.db. Created, "
@@ -68,7 +72,10 @@ __artifacts_v2__ = {
                  "their meanings not established. The report skips incoming_message and "
                  "outgoing_messages_to_delete. The message payload is not decoded. A queued row records "
                  "that the device prepared a delivery to those destinations, not that it reached them. "
-                 "Checked on a public iOS 17.3 full file system image (127 rows); also seen on a private sample.",
+                 "Checked on a public iOS 17.3 full file system image (127 rows); also seen on a private sample. "
+                 "Stores without an outgoing_message table or guid column are skipped and logged; other absent "
+                 "columns are reported blank and logged. When more than one store contributes rows, a Source "
+                 "File column names the file each row came from.",
         "paths": ('*/mobile/Library/IdentityServices/ids.db*',),
         "sample_data": {
             "falken_ios26": "iOS 26 | 0 rows",
@@ -88,7 +95,8 @@ import os
 from datetime import timedelta
 
 from scripts.ilapfuncs import (artifact_processor, convert_cocoa_core_data_ts_to_utc, convert_unix_ts_to_utc,
-                               get_plist_content, get_sqlite_db_records, sqlite_databases)
+                               does_column_exist_in_db, does_table_exist_in_db, get_plist_content,
+                               get_sqlite_db_records, logfunc, null_absent_columns, sqlite_databases)
 
 
 def _timestamp(value, convert):
@@ -134,21 +142,30 @@ def _stores(context, name):
             yield found
 
 
+def _with_source_file(context, headers, rows, row_sources, sources):
+    if len(sources) > 1:
+        headers = (*headers, 'Source File')
+        rows = [(*row, context.get_relative_path(path)) for row, path in zip(rows, row_sources)]
+    return headers, rows, '\n'.join(sources)
+
+
 @artifact_processor
 def idsFirewallHandles(context):
     data_headers = (('Last Seen', 'datetime'), ('Last Modified', 'datetime'), 'Handle', 'Service', 'Merge ID',
                     'Category (as stored)', 'Donated (as stored)')
-    data_list, sources = [], []
+    query = '''
+            SELECT last_seen_date, last_modified_date, handle, service, merge_id, category, is_donated
+            FROM firewall_record'''
+    data_list, row_sources, sources = [], [], []
     for found in _stores(context, 'ids-firewall-identityservicesd.db'):
         before = len(data_list)
-        for row in get_sqlite_db_records(found, '''
-                SELECT last_seen_date, last_modified_date, handle, service, merge_id, category, is_donated
-                FROM firewall_record'''):
+        for row in get_sqlite_db_records(found, null_absent_columns(found, query)):
             data_list.append((_timestamp(row[0], convert_unix_ts_to_utc),
                               _timestamp(row[1], convert_unix_ts_to_utc), *tuple(row)[2:]))
+            row_sources.append(found)
         if len(data_list) > before:
             sources.append(found)
-    return data_headers, data_list, '\n'.join(sources)
+    return _with_source_file(context, data_headers, data_list, row_sources, sources)
 
 
 @artifact_processor
@@ -163,16 +180,17 @@ def idsQueryHandles(context):
         ('Off-grid donated handle',
          'SELECT NULL, ZFROMURI, NULL, ZTOURI, NULL, ZPRIORITY FROM ZIDSOFFGRIDDELIVERYDONATEDHANDLE'),
     )
-    data_list, sources = [], []
+    data_list, row_sources, sources = [], [], []
     for found in _stores(context, 'ids-query.db'):
         before = len(data_list)
         for record, query in queries:
-            for row in get_sqlite_db_records(found, query):
+            for row in get_sqlite_db_records(found, null_absent_columns(found, query)):
                 data_list.append((_timestamp(row[0], convert_cocoa_core_data_ts_to_utc), record,
                                   *('' if v is None else v for v in tuple(row)[1:])))
+                row_sources.append(found)
         if len(data_list) > before:
             sources.append(found)
-    return data_headers, data_list, '\n'.join(sources)
+    return _with_source_file(context, data_headers, data_list, row_sources, sources)
 
 
 @artifact_processor
@@ -180,16 +198,23 @@ def idsOutgoingQueue(context):
     data_headers = (('Created', 'datetime'), ('Enqueued', 'datetime'), ('Expires', 'datetime'), 'Message GUID',
                     'Account', 'Local Destination Device', 'Queue', 'Destinations', 'Sent (as stored)',
                     'Command (as stored)')
-    data_list, sources = [], []
+    query = '''
+            SELECT date, enqueued_date, expiration_date, guid, account_guid,
+                   local_destination_device_uuid, queue_one_identifier, destinations, is_sent, command
+            FROM outgoing_message'''
+    data_list, row_sources, sources = [], [], []
     for found in _stores(context, 'ids.db'):
+        if not does_table_exist_in_db(found, 'outgoing_message'):
+            logfunc(f'ids.db: no outgoing_message table in {context.get_relative_path(found)}; not read')
+            continue
+        if not does_column_exist_in_db(found, 'outgoing_message', 'guid'):
+            logfunc(f'ids.db: outgoing_message lacks guid in {context.get_relative_path(found)}; not read')
+            continue
         before = len(data_list)
-        for row in get_sqlite_db_records(found, '''
-                SELECT date, enqueued_date, expiration_date, guid, account_guid, local_destination_device_uuid,
-                       queue_one_identifier, destinations, is_sent, command
-                FROM outgoing_message'''):
+        for row in get_sqlite_db_records(found, null_absent_columns(found, query)):
             data_list.append((*(_timestamp(v, convert_cocoa_core_data_ts_to_utc) for v in row[:3]),
-                              row[3], row[4], row[5], row[6],
-                              _destinations(row[7]), row[8], row[9]))
+                              *tuple(row)[3:7], _destinations(row[7]), *tuple(row)[8:]))
+            row_sources.append(found)
         if len(data_list) > before:
             sources.append(found)
-    return data_headers, data_list, '\n'.join(sources)
+    return _with_source_file(context, data_headers, data_list, row_sources, sources)
