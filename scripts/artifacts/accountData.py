@@ -1,13 +1,27 @@
 __artifacts_v2__ = {
     'accountData': {
         'name': 'Account Data',
-        'description': 'Configured user accounts',
+        'description': 'Account records from the ZACCOUNT table of Accounts3.sqlite, each with the '
+                       'description of its account type, with no filter on the account state.',
         'author': '@AlexisBrignoni',
         'creation_date': '2020-04-30',
-        "last_update_date": "2025-10-03",
+        "last_update_date": "2026-12-18",
         'requirements': 'none',
         'category': 'Accounts & Credentials',
-        'notes': '',
+        'notes': 'Each ZACCOUNT row that matches a ZACCOUNTTYPE row is listed, with no filter on '
+                 'account state. On dexter_ios18 and hickman_ios14 that was every ZACCOUNT row (20 '
+                 'and 19). Rows with a parent account, rows stored as not active, not visible or not '
+                 'authenticated, and rows with no username are all included. The active, visible and authenticated flags stored with each '
+                 'account are not reported. Timestamp is the ZDATE value of the account record, '
+                 'stored as seconds since 1 January 2001 UTC and shown in UTC. Which event it marks '
+                 'is not established. Fractional seconds in the stored value are not shown. On '
+                 'dexter_ios18 and hickman_ios14 every stored ZDATE value was distinct; several '
+                 'rows show the same Timestamp because fractional seconds are not shown. Account Type Description is the description of '
+                 'the account type (ZACCOUNTTYPE.ZACCOUNTTYPEDESCRIPTION), so several accounts can '
+                 'share it; Account Description is the account\'s own ZACCOUNTDESCRIPTION and was '
+                 'empty on most rows of dexter_ios18 and hickman_ios14. Owning Bundle ID is ZACCOUNT.ZOWNINGBUNDLEID as stored; some '
+                 'values are a single word rather than a dotted bundle identifier, and the account '
+                 'type\'s own owning bundle is not reported.',
         'paths': ('*/mobile/Library/Accounts/Accounts3.sqlite*',),
         'output_types': 'standard',
         'artifact_icon': 'user',
@@ -55,11 +69,11 @@ def accountData(context):
 
     data_headers = (
         ('Timestamp', 'datetime'),
-        'Account Desc.',
+        'Account Type Description',
         'Username',
-        'Description',
+        'Account Description',
         'Identifier',
-        'Bundle ID'
+        'Owning Bundle ID'
     )
 
     db_records = get_sqlite_db_records(source_path, query)
