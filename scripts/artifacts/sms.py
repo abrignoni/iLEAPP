@@ -12,29 +12,36 @@ __artifacts_v2__ = {
                  "outnumber messages. An attachment row that no message_attachment_join row links to a "
                  "message is not reported. Message is message.text, or the text decoded from "
                  "attributedBody where text is empty. Message Timestamp, Read Timestamp and Delivered "
-                 "Timestamp are message.date, date_read and date_delivered, stored in nanoseconds "
-                 "(seconds on older databases) since 2001-01-01 UTC and shown in UTC; imessage-exporter "
-                 "documents them as when the message was written to the database, when it was read and "
-                 "when it was delivered (imessage-database/src/tables/messages/message.rs at commit "
-                 "4d90fc8d, lines 196-201). A stored 0 is shown as blank. Attachment Created Date is "
-                 "attachment.created_date, converted the same way; which event it marks is not "
-                 "established. Is Sent, Is Delivered and Is Read are message.is_sent, is_delivered and "
-                 "is_read as stored, shown as Yes for 1 and blank for 0. Is Delivered is set on most "
-                 "received rows, where its meaning is not established. On a sent row Is Read does not "
-                 "show that the recipient read the message: most sent rows with the flag set carry no "
-                 "Read Timestamp, so use Read Timestamp for that. Service is message.service as stored "
-                 "(SMS, iMessage and RCS were seen on the tested images). Sender is the handle joined "
-                 "to a received row through message.handle_id, which imessage-exporter documents as the "
-                 "sender handle row ID (message.rs at commit 4d90fc8d, line 190). It is left blank on "
-                 "sent rows and on received rows that record no handle. Account is message.account as "
-                 "stored and can be empty on a sent row (69 of 115 sent messages on dexter_ios18). "
-                 "On the eight images checked for this change (abe_ios16, dexter_ios18, "
-                 "fsfull002_ios17, hc_ios18_7, hickman_ios14, hill_iphone15pro_ios26, iphone11_ios17, "
-                 "wilkerson_iphone16_ios26) the received messages that record no handle were 37 "
-                 "announcement rows: 28 group changes (item_type 1 to 3 with group_action_type, "
+                 "Timestamp are message.date, date_read and date_delivered, stored in nanoseconds since "
+                 "2001-01-01 UTC and shown in UTC (imessage-database/src/util/dates.rs at commit "
+                 "4d90fc8d, lines 4 and 25). That file says older databases store seconds (lines "
+                 "54-55). None of the eight images held a value in seconds. imessage-exporter documents "
+                 "them as when the message was written to the database, when it was read and when it "
+                 "was delivered (imessage-database/src/tables/messages/message.rs at commit 4d90fc8d, "
+                 "lines 196-201). A stored 0 is shown as blank. Attachment Created Date is "
+                 "attachment.created_date, stored in seconds since 2001-01-01 on the eight images and "
+                 "shown in UTC. Which event it marks is not established. Is Sent, Is Delivered and Is "
+                 "Read are message.is_sent, is_delivered and is_read as stored, shown as Yes for 1 and "
+                 "blank for 0. Is Delivered is set on most received rows, where its meaning is not "
+                 "established. On a sent message Is Read can be set with no Read Timestamp: 110 of 275 "
+                 "sent messages with the flag set on the eight images, all on dexter_ios18, "
+                 "fsfull002_ios17 and hickman_ios14. imessage-exporter documents is_read as true when "
+                 "the message was read by the recipient (message.rs at commit 4d90fc8d, lines 204-205). "
+                 "What the flag means on a sent message with no Read Timestamp is not established. "
+                 "Service is message.service as stored (SMS, iMessage and RCS were seen on the tested "
+                 "images). Sender is the handle joined to a received row through message.handle_id, "
+                 "which imessage-exporter documents as the sender handle row ID (message.rs at commit "
+                 "4d90fc8d, line 190). It is left blank on sent rows and on received rows that record "
+                 "no handle. Account is message.account as stored and can be empty on a sent row (69 "
+                 "of 115 sent messages on dexter_ios18). On the eight images checked for this change "
+                 "(abe_ios16, dexter_ios18, fsfull002_ios17, hc_ios18_7, hickman_ios14, "
+                 "hill_iphone15pro_ios26, iphone11_ios17, wilkerson_iphone16_ios26) the received "
+                 "messages that record no handle were 37 rows with item_type 1 to 4: 23 group changes "
+                 "(participant removed or name change, "
                  "https://github.com/ReagentX/imessage-exporter/blob/"
                  "4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/tables/messages/models/"
-                 "group_action.rs#L41-L51) and 9 shared location starts or stops (item_type 4, "
+                 "group_action.rs#L41-L51), 5 with item_type 3 and group_action_type 3, which that code does not name, and 9 "
+                 "shared location starts or stops (item_type 4, "
                  "https://github.com/ReagentX/imessage-exporter/blob/"
                  "4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/tables/messages/"
                  "message.rs#L819-L828). Chat Participants lists the handles joined to the message's "
@@ -46,19 +53,23 @@ __artifacts_v2__ = {
                  "When a message has no chat_message_join row, its chat is read from "
                  "chat_recoverable_message_join, which imessage-exporter documents as the recently "
                  "deleted messages table (imessage-database/src/tables/table.rs at commit 4d90fc8d, "
-                 "lines 269-270), and Delete Date is that row's delete_date (nanoseconds since "
-                 "2001-01-01, shown in UTC). Delete Date is blank on every other row. Which event "
-                 "delete_date marks is not established: on dexter_ios18 (25 messages) and "
-                 "hill_iphone15pro_ios26 (34) it equals message.date on every such message, and on "
-                 "the other images it is 1 to 108 seconds after it. On the "
+                 "lines 269-270), and Recoverable delete_date (as stored) is that row's delete_date (nanoseconds since 2001-01-01, "
+                 "shown in UTC). It is blank on every other row. If a message had more than one such "
+                 "row, the one with the latest delete_date is used. This was not seen on the eight "
+                 "images. Which event delete_date marks is not established: on dexter_ios18 (25 "
+                 "messages) and hill_iphone15pro_ios26 (34) it equals message.date on every such "
+                 "message, and on the three other images that hold such messages (abe_ios16, "
+                 "hc_ios18_7, iphone11_ios17, 7 messages) it is 1.6 to 107 seconds after it. On the "
                  "eight images, every message with a chat_recoverable_message_join row had no "
                  "chat_message_join row and had one chat_recoverable_message_join row (66 messages); "
                  "the same messages are listed in SMS & iMessage - Recently Deleted Messages. A "
-                 "message in neither table has blank chat columns, and Sender still resolves for it "
-                 "where a handle is recorded (2 messages on dexter_ios18). Attachment Stored Path is "
-                 "attachment.filename as stored. Attachment File is filled only where that path "
-                 "matches a file in the extraction; where it does not, the stored path still says "
-                 "where the file was kept. Destination Caller ID is message.destination_caller_id as "
+                 "message in neither table has blank chat columns (2 messages on dexter_ios18). Sender "
+                 "still resolves for it where a handle is recorded (the one received message of the "
+                 "two). Attachment Stored Path is attachment.filename as stored. Attachment File is "
+                 "filled only where that path matches a file in the extraction; where it does not, the "
+                 "stored path is still shown. imessage-exporter documents it as the path to the file on "
+                 "disk (imessage-database/src/tables/attachment.rs at commit 4d90fc8d, lines 161-162). "
+                 "Destination Caller ID is message.destination_caller_id as "
                  "stored, documented by Josh Hickman as the number of the account used to send or "
                  "receive the message, which is what separates the lines on a dual SIM device "
                  "(thebinaryhick.blog, Mo' SIMs, Mo' Problems: Examining Phones with Dual SIMs, 6 "
@@ -200,7 +211,7 @@ def sms(context):
          where chat_handle_join.chat_id = chat.ROWID
          order by id)) as "Chat Participants",
     message.destination_caller_id as "Destination Caller ID",
-    {rec_delete} as "Delete Date"
+    {rec_delete} as "Recoverable delete_date"
     from message
     left join handle on message.handle_id = handle.ROWID
     left join message_attachment_join on message.ROWID = message_attachment_join.message_id
@@ -233,7 +244,7 @@ def sms(context):
         ('Read Timestamp', 'datetime'),
         ('Delivered Timestamp', 'datetime'),
         ('Attachment Created Date', 'datetime'),
-        ('Delete Date', 'datetime'),
+        ('Recoverable delete_date (as stored)', 'datetime'),
         'From Me',
         'Sender',
         'Chat Contact ID',
@@ -340,7 +351,7 @@ def sms(context):
                                        'Read Timestamp',
                                        'Delivered Timestamp',
                                        'Attachment Created Date',
-                                       'Delete Date',
+                                       'Recoverable delete_date (as stored)',
                                        'from_me',
                                        'Sender',
                                        'data-name',

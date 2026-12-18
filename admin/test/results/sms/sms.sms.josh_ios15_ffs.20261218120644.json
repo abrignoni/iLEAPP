@@ -10,15 +10,15 @@
     "media_checkins": 11,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/sms/testdata.sms.sms.josh_ios15_ffs.zip",
-    "start_time": "2026-12-18T11:47:16.446643+00:00",
-    "end_time": "2026-12-18T11:47:16.562854+00:00",
-    "run_time_seconds": 0.019968032836914062,
+    "start_time": "2026-12-18T12:06:44.564283+00:00",
+    "end_time": "2026-12-18T12:06:44.622891+00:00",
+    "run_time_seconds": 0.018720149993896484,
     "last_commit": {
-      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
+      "hash": "bedd44e7862215cf70939d41efca88a25d3b60c1",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-11-24T18:01:00-05:00",
-      "message": "Group artifacts into 31 categories"
+      "date": "2026-12-18T06:53:13-05:00",
+      "message": "sms: show the stored attachment path and the chat of recently deleted messages"
     }
   },
   "headers": [
@@ -26,7 +26,7 @@
     "Read Timestamp",
     "Delivered Timestamp",
     "Attachment Created Date",
-    "Delete Date",
+    "Recoverable delete_date (as stored)",
     "From Me",
     "Sender",
     "Chat Contact ID",
