@@ -641,6 +641,43 @@ class RequestedIOSDatabasesTest(unittest.TestCase):
         self.assertEqual(rows[0][5], -49)
         self.assertLess(rows[0][1], rows[0][0])   # scan precedes the harvest record
 
+    def test_locationd_wifi_harvest_older_table_name(self):
+        """iOS 17 keeps the rows in WifiAssociatedApHarvestTable only."""
+        path = self._locationd_database([
+            (self.WIFI_HARVEST_SCHEMA.replace(
+                "WifiAssociatedApWifiHarvestTable", "WifiAssociatedApHarvestTable"), ()),
+            ("INSERT INTO WifiAssociatedApHarvestTable (MAC, Rssi, Timestamp, Latitude, "
+             "Longitude) VALUES (?, ?, ?, ?, ?)",
+             (44616141971906, -49, self.COCOA_TS, 42.684352, -73.817619)),
+        ])
+        headers, rows, _ = locationdWifiHarvest.__wrapped__(_Context(path))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(len(headers), len(rows[0]))
+        self.assertEqual(rows[0][4], "28:94:01:4b:21:c2")
+        self.assertEqual(rows[0][-1], "WifiAssociatedApHarvestTable")
+
+    def test_locationd_wifi_harvest_both_tables(self):
+        """Rows from both tables are reported, each naming its table, in time order."""
+        path = self._locationd_database([
+            (self.WIFI_HARVEST_SCHEMA, ()),
+            (self.WIFI_HARVEST_SCHEMA.replace(
+                "WifiAssociatedApWifiHarvestTable", "WifiAssociatedApHarvestTable"), ()),
+            ("INSERT INTO WifiAssociatedApWifiHarvestTable (MAC, Rssi, Timestamp, Latitude, "
+             "Longitude) VALUES (?, ?, ?, ?, ?)",
+             (44616141971906, -49, self.COCOA_TS + 60, 42.684352, -73.817619)),
+            ("INSERT INTO WifiAssociatedApWifiHarvestTable (MAC, Rssi, Timestamp, Latitude, "
+             "Longitude) VALUES (?, ?, ?, ?, ?)",
+             (44616141971906, -50, self.COCOA_TS + 180, 42.684352, -73.817619)),
+            ("INSERT INTO WifiAssociatedApHarvestTable (MAC, Rssi, Timestamp, Latitude, "
+             "Longitude) VALUES (?, ?, ?, ?, ?)",
+             (44616141971907, -60, self.COCOA_TS + 120, 42.684352, -73.817619)),
+        ])
+        _, rows, _ = locationdWifiHarvest.__wrapped__(_Context(path))
+        self.assertEqual([row[5] for row in rows], [-49, -60, -50])
+        self.assertEqual([row[-1] for row in rows],
+                         ["WifiAssociatedApWifiHarvestTable", "WifiAssociatedApHarvestTable",
+                          "WifiAssociatedApWifiHarvestTable"])
+
     def test_locationd_wifi_harvest_sentinel_scan_timestamp(self):
         """A -1 scan timestamp is no value, not a date in 2000."""
         path = self._locationd_database([
@@ -691,6 +728,21 @@ class RequestedIOSDatabasesTest(unittest.TestCase):
         _, rows, _ = locationdCellLocations.__wrapped__(_Context(path))
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][3], "LTE")
+
+    def test_locationd_cell_locations_nr_local(self):
+        """NrCellLocationLocal rows are read and labelled as Local 5G NR."""
+        path = self._locationd_database([
+            (self.LTE_CELL_SCHEMA.replace("LteCellLocation", "NrCellLocationLocal")
+             .replace("UARFCN", "NRARFCN"), ()),
+            ("INSERT INTO NrCellLocationLocal (MCC, MNC, TAC, CI, NRARFCN, PID, Timestamp, "
+             "Latitude, Longitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+             (311, 480, 18176, 18254852, 520110, 7, self.COCOA_TS, 42.687908, -73.809982)),
+        ])
+        _, rows, _ = locationdCellLocations.__wrapped__(_Context(path))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][3], "5G NR (Local)")
+        self.assertEqual(rows[0][8], 520110)
+        self.assertEqual(rows[0][9], 7)
 
     def test_locationd_wifi_tiles(self):
         path = self._locationd_database([
