@@ -186,7 +186,10 @@ __artifacts_v2__ = {
                  "the URL); the rows read were notices from business accounts. Template Buttons (built from "
                  "metadata field 24, observed) is built by this artifact and is not text the app stored: one "
                  "line per button on those same rows, '[Button: text]' plus the URL for a URL button "
-                 "('[Button]' when it has no text); the quick reply id is not shown. The title (field 2) was "
+                 "('[Button]' when it has no text); the quick reply id is not shown, and a line break inside "
+                 "a button text or URL is shown as \\n. Where the template ends inside a field, Template "
+                 "Buttons shows what was read before that point and then '[metadata ends inside a field; "
+                 "buttons may be missing]'; the body is kept, as stored. The title (field 2) was "
                  "empty on the rows read and is not read, and footers and call buttons were not seen, so "
                  "neither is read. A type 19 row whose blob lacks that layout keeps an empty Message and "
                  "Template Buttons. Quoted Message reads a quoted type 19 row the same way, so it shows the "
@@ -315,7 +318,7 @@ from scripts.artifacts.whatsAppLID import _Lid, _text as _lid_text
 ABOUT_TS_UNIX_EPOCH = -978307200
 
 
-def _fields(blob):
+def _fields(blob, cut=None):
     """Yield (field number, wire type, value) for each top-level field of a protobuf blob.
 
     A varint value is the decoded integer and a length-delimited value is its bytes;
@@ -323,11 +326,14 @@ def _fields(blob):
     ends inside a field, or that reaches a wire type this reader does not walk
     (groups, or an invalid value), stops the walk after the fields read before that
     point. A value that is not a blob yields nothing: SQLite does not enforce column
-    types, so ZMETADATA can hold text or a number.
+    types, so ZMETADATA can hold text or a number. Where the walk stops before the end
+    of a blob, True is appended to cut, if given, so a caller can tell a cut blob from
+    one read to its end.
     Wire format: https://protobuf.dev/programming-guides/encoding/
     """
     if not isinstance(blob, (bytes, bytearray)):
         return
+    stopped = cut.append if cut is not None else lambda _flag: None
     pos = 0
     end = len(blob)
     try:
@@ -339,21 +345,25 @@ def _fields(blob):
             elif wire == 1:
                 value, pos = None, pos + 8
                 if pos > end:
+                    stopped(True)
                     return
             elif wire == 2:
                 length, pos = decode_varint(blob, pos)
                 if length < 0 or pos + length > end:
+                    stopped(True)
                     return
                 value, pos = bytes(blob[pos:pos + length]), pos + length
             elif wire == 5:
                 value, pos = None, pos + 4
                 if pos > end:
+                    stopped(True)
                     return
             else:
+                stopped(True)
                 return
             yield field, wire, value
     except (DecodeError, IndexError):
-        return  # Keep complete fields preceding an unreadable varint.
+        stopped(True)  # Keep complete fields preceding an unreadable varint.
 
 
 def _read_metadata_fields(blob):
@@ -397,6 +407,17 @@ def _utf8(value):
         return ''
 
 
+# Template Buttons line for a template blob that ends inside a field: what was read before
+# that point is shown, and this says that more may have been stored.
+_TEMPLATE_CUT = '[metadata ends inside a field; buttons may be missing]'
+
+
+def _one_line(text):
+    """A button text or URL on one line: a stored line break is shown as \\n or \\r, so each
+    line of Template Buttons stays one button."""
+    return text.replace('\r', '\\r').replace('\n', '\\n')
+
+
 def _template(blob):
     """(body, buttons) of a ZMESSAGETYPE 19 row from ZMETADATA field 24 -> 1.
 
@@ -413,31 +434,35 @@ def _template(blob):
     template = None
     for field, wire, value in _fields(blob):
         if field == 24 and wire == 2:
-            template = next((v for f, w, v in _fields(value) if f == 1 and w == 2), None)
+            container_cut = []
+            template = next((v for f, w, v in _fields(value, container_cut) if f == 1 and w == 2), None)
             if template is not None:
                 break
     if template is None:
         return '', ''
+    cut = container_cut
     body = None
     buttons = []
-    for field, wire, value in _fields(template):
+    for field, wire, value in _fields(template, cut):
         if wire != 2:
             continue
         if field == 6 and body is None:
             body = _utf8(value)
         elif field == 8:
-            for kind, kind_wire, button in _fields(value):
+            for kind, kind_wire, button in _fields(value, cut):
                 if kind not in (1, 2) or kind_wire != 2:
                     continue
                 parts = {}
-                for f, w, v in _fields(button):
+                for f, w, v in _fields(button, cut):
                     if w == 2 and f in (1, 2) and f not in parts:
-                        parts[f] = _utf8(v)
+                        parts[f] = _one_line(_utf8(v))
                 label = parts.get(1, '')
                 url = parts.get(2, '') if kind == 2 else ''
                 if label or url:
                     line = f'[Button: {label}]' if label else '[Button]'
                     buttons.append(f'{line} {url}' if url else line)
+    if cut:
+        buttons.append(_TEMPLATE_CUT)
     return body or '', '\n'.join(buttons)
 
 
