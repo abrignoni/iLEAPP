@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Parses airplane mode entries from biomes",
         "author": "@JohnHyla",
         "creation_date": "2020-04-30",
-        "last_update_date": "2026-11-26",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Biome",
         "notes": ("Field names come from CoreDuet's _DKPREvent class, read from CoreDuet.framework on macOS 27.2.1 "
@@ -45,7 +45,28 @@ __artifacts_v2__ = {
                   " lowercase hex digits, and the bytes that decode are shown as text. A backslash already in the "
                   "stored text is not changed, so this pattern in a value does not by itself show that the stored bytes"
                   " were invalid. The same synthetic test checks this with one 0xFF byte after ASCII text. No "
-                  "Identifier on those 4 images contained a backslash, so the escape was not exercised on corpus data."),
+                  "Identifier on those 4 images contained a backslash, so the escape was not exercised on corpus data. "
+                  "An Identifier can appear on more than one written row. On the 6 corpus images run for this check "
+                  "(abe_ios16, dexter_ios18, hc_ios18_7, hill_iphone15pro_ios26, iphone11_ios17, "
+                  "wilkerson_iphone16_ios26), 5 identifiers each appeared on two written rows. The two rows shared "
+                  "Start Date and Airplane Mode (raw) and their End Dates were 1 to 3 seconds apart. Why the stream "
+                  "holds two records for one identifier is not established, so two rows with the same Identifier should "
+                  "not be counted as two intervals. SEGB Timestamp, SEGB State, Filename and Offset come from the SEGB "
+                  "file that holds the record, not from the record's protobuf. SEGB Timestamp is the first of the two "
+                  "times stored in the record's SEGB v1 header, or the time in the record's SEGB v2 trailer entry. On "
+                  "the 2 SEGB v1 images of those 6 (abe_ios16, iphone11_ios17) the two header times were equal on every "
+                  "record read from the staged files. It is stored as seconds since 2001-01-01 and shown as UTC, as are "
+                  "Start Date and End Date. Which event SEGB Timestamp marks is not established. On the 66 written rows "
+                  "of those 6 images it was less than 4 seconds after End Date on 62 rows and 22 to 33 seconds after it "
+                  "on 4. A row whose SEGB State is Deleted is not decoded and has only SEGB Timestamp, SEGB State, "
+                  "Filename and Offset. On those 6 images 257 of the 323 rows were Deleted rows. What the SEGB "
+                  "Timestamp of a Deleted row marks is not established. A record in SEGB state 4 (Unknown) gets no row "
+                  "and no log line. No record on those 6 images was in a state other than Written or Deleted, so this "
+                  "was not exercised on corpus data. Offset is the record's offset in the file as the SEGB reader "
+                  "reports it: the start of the payload in a SEGB v1 file and the start of the 8-byte entry header in a "
+                  "SEGB v2 file. Files in the stream's tombstone folder are not read. On 2 of those 6 images "
+                  "(abe_ios16, iphone11_ios17) that folder held a SEGB file with records, and they are not in the "
+                  "counts above."),
         "paths": ('*/Biome/streams/restricted/_DKEvent.System.AirplaneMode/local/*'),
         "output_types": "standard",
         "artifact_icon": "plane",
