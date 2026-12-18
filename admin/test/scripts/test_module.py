@@ -793,7 +793,7 @@ def get_last_commit_info(file_path):
     try:
         # Get the last commit hash
         git_log = subprocess.check_output(
-            ['git', 'log', '-n', '1', '--pretty=format:%H|%an|%ae|%ad|%s', '--', file_path],
+            ['git', 'log', '-n', '1', '--pretty=format:%H%x00%an%x00%ae%x00%ad%x00%s', '--', file_path],
             universal_newlines=True).strip()
         if not git_log:
             # File is not yet in git history
@@ -804,7 +804,10 @@ def get_last_commit_info(file_path):
                 'date': datetime.now().isoformat(),
                 'message': 'File not yet committed to git'
             }
-        commit_hash, author_name, author_email, commit_date, commit_message = git_log.split('|')
+        # NUL separates the fields: a name or subject can hold '|', and GitHub's
+        # merge commit for a pull request carries the author's display name.
+        commit_hash, author_name, author_email, commit_date, commit_message = \
+            git_log.split('\x00', 4)
 
         # Convert the commit date to ISO format
         commit_date = datetime.strptime(
