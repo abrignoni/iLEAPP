@@ -34,6 +34,8 @@ ATTACH = 'private/var/mobile/Library/SMS/Attachments/0a/10/AB-CD/'
 UTF8_NAME = ATTACH + '写真とメモ.jpg'
 QMARK_NAME = ATTACH + 'what?.jpg'
 UNDERSCORE_NAME = ATTACH.replace('AB-CD', 'EF-GH') + 'what_.jpg'
+COLON_A = ATTACH.replace('AB-CD', 'C1') + 'voice:note.m4a'
+COLON_B = ATTACH.replace('AB-CD', 'C2') + 'voice:note.m4a'
 SHARED_A = 'private/var/mobile/Library/Recordings/a/same.m4a'
 SHARED_B = 'private/var/mobile/Library/Recordings/b/same.m4a'
 
@@ -75,6 +77,8 @@ def _build_zip(path):
         patches.append((info.filename.encode(), raw))
         zf.writestr(QMARK_NAME, b'question mark')
         zf.writestr(UNDERSCORE_NAME, b'real underscore')
+        zf.writestr(COLON_A, b'colon a')
+        zf.writestr(COLON_B, b'colon b')
         zf.writestr(SHARED_A, b'recording a')
         zf.writestr(SHARED_B, b'recording b')
     with open(path, 'rb') as f:
@@ -139,7 +143,14 @@ class SourceLookupNamesTest(unittest.TestCase):
         names = {i.source_path for i in self.seeker.file_infos.values()}
         self.assertIn(ATTACH + 'flagged-ü.jpg', names)
         self.assertIn('café.txt', names)  # cp437 0x82
-        self.assertIn('from-extra-field.txt', names)
+        # Python 3.12 and later take the name from the Unicode Path extra field, and
+        # that name is left as zipfile read it. Python 3.11 ignores the field, so the
+        # raw name, which is UTF-8, is read as UTF-8.
+        raw = 'r\u00e9sum\u00e9.txt'.encode('utf-8')
+        with zipfile.ZipFile(self.zip_path) as plain:
+            info = next(i for i in plain.infolist() if i.orig_filename == raw.decode('cp437'))
+            honours_extra_field = info.filename != info.orig_filename
+        self.assertIn('from-extra-field.txt' if honours_extra_field else 'r\u00e9sum\u00e9.txt', names)
 
     def test_utf8_name_is_found_by_the_name_the_database_stores(self):
         found = Context.get_source_file_path('*/' + UTF8_NAME.replace('private/var/mobile/', ''))
@@ -151,6 +162,13 @@ class SourceLookupNamesTest(unittest.TestCase):
         found = Context.get_source_file_path('*/Library/SMS/Attachments/0a/10/AB-CD/what?.jpg')
         self.assertEqual(found, self._staged(QMARK_NAME))
         self.assertEqual(self._read(found), b'question mark')
+
+    def test_shared_name_with_replaced_character_is_found_through_a_wildcard(self):
+        for member, content in ((COLON_A, b'colon a'), (COLON_B, b'colon b')):
+            partial = '*/' + member.replace('private/var/mobile/', '')
+            found = Context.get_source_file_path(partial)
+            self.assertEqual(found, self._staged(member), partial)
+            self.assertEqual(self._read(found), content)
 
     def test_a_real_underscore_name_is_not_returned_for_a_replaced_character(self):
         os.remove(self._staged(QMARK_NAME))

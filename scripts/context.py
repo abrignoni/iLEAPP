@@ -478,16 +478,22 @@ class Context:
         found = Context._match_staged_path(partial_path, partial_path, lookup_map)
         if found is not None:
             return found
-        staged_partial = sanitize_file_path(os.fspath(partial_path))
-        if staged_partial == os.fspath(partial_path):
+        given = os.fspath(partial_path)
+        staged_partial = sanitize_file_path(given)
+        if staged_partial == given:
             return None
+        # A '*' the caller wrote stays a wildcard for the glob match; every other
+        # character takes the spelling the seeker stages.
+        staged_glob = '*'.join(sanitize_file_path(piece) for piece in given.split('*'))
         return Context._match_staged_path(
-            partial_path, staged_partial, lookup_map,
-            evidence_name=basename(os.fspath(partial_path)))
+            staged_glob, staged_partial, lookup_map, evidence_name=basename(given))
 
     @staticmethod
     def _match_staged_path(partial_path, staged_partial, lookup_map, evidence_name=None):
         """The staged path for partial_path, looked up by staged_partial's file name.
+
+        partial_path is the pattern for the glob match and staged_partial the path
+        for the file name lookup and the suffix comparison.
 
         When evidence_name is given, only staged files whose evidence file name the
         seeker recorded as evidence_name are candidates.
