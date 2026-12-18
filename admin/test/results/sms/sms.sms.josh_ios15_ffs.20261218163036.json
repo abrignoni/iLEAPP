@@ -10,15 +10,15 @@
     "media_checkins": 11,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/sms/testdata.sms.sms.josh_ios15_ffs.zip",
-    "start_time": "2026-12-18T12:06:44.564283+00:00",
-    "end_time": "2026-12-18T12:06:44.622891+00:00",
-    "run_time_seconds": 0.018720149993896484,
+    "start_time": "2026-12-18T16:30:36.532247+00:00",
+    "end_time": "2026-12-18T16:30:36.605772+00:00",
+    "run_time_seconds": 0.026140928268432617,
     "last_commit": {
-      "hash": "bedd44e7862215cf70939d41efca88a25d3b60c1",
+      "hash": "bbaefc1516ccba127ddd7bdbc41474cc9e772ef2",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-12-18T06:53:13-05:00",
-      "message": "sms: show the stored attachment path and the chat of recently deleted messages"
+      "date": "2026-12-18T11:25:39-05:00",
+      "message": "sms: read Library/SMS/StickerCache so sticker attachments get media"
     }
   },
   "headers": [
@@ -26,7 +26,7 @@
     "Read Timestamp",
     "Delivered Timestamp",
     "Attachment Created Date",
-    "Recoverable delete_date (as stored)",
+    "Recoverable delete_date",
     "From Me",
     "Sender",
     "Chat Contact ID",

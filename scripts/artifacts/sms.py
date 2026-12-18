@@ -33,7 +33,7 @@ __artifacts_v2__ = {
                  "which imessage-exporter documents as the sender handle row ID (message.rs at commit "
                  "4d90fc8d, line 190). It is left blank on sent rows and on received rows that record "
                  "no handle. Account is message.account as stored and can be empty on a sent row (69 "
-                 "of 115 sent messages on dexter_ios18). On the eight images checked for this change "
+                 "of 115 sent messages on dexter_ios18). On eight images "
                  "(abe_ios16, dexter_ios18, fsfull002_ios17, hc_ios18_7, hickman_ios14, "
                  "hill_iphone15pro_ios26, iphone11_ios17, wilkerson_iphone16_ios26) the received "
                  "messages that record no handle were 37 rows with item_type 1 to 4: 23 group changes "
@@ -53,7 +53,7 @@ __artifacts_v2__ = {
                  "When a message has no chat_message_join row, its chat is read from "
                  "chat_recoverable_message_join, which imessage-exporter documents as the recently "
                  "deleted messages table (imessage-database/src/tables/table.rs at commit 4d90fc8d, "
-                 "lines 269-270), and Recoverable delete_date (as stored) is that row's delete_date (nanoseconds since 2001-01-01, "
+                 "lines 269-270), and Recoverable delete_date is that row's delete_date (nanoseconds since 2001-01-01, "
                  "shown in UTC). It is blank on every other row. If a message had more than one such "
                  "row, the one with the latest delete_date is used. This was not seen on the eight "
                  "images. Which event delete_date marks is not established: on dexter_ios18 (25 "
@@ -66,9 +66,12 @@ __artifacts_v2__ = {
                  "message in neither table has blank chat columns (2 messages on dexter_ios18). Sender "
                  "still resolves for it where a handle is recorded (the one received message of the "
                  "two). Attachment Stored Path is attachment.filename as stored. Attachment File is "
-                 "filled only where that path matches a file in the extraction; where it does not, the "
-                 "stored path is still shown. imessage-exporter documents it as the path to the file on "
-                 "disk (imessage-database/src/tables/attachment.rs at commit 4d90fc8d, lines 161-162). "
+                 "filled only where the stored path names a file found under Library/SMS/Attachments "
+                 "or Library/SMS/StickerCache. Where it does not, the stored path is still shown. "
+                 "imessage-exporter documents attachment.filename as the path to the file on disk "
+                 "(imessage-database/src/tables/attachment.rs at commit 4d90fc8d, lines 161-162). An "
+                 "HEIC attachment is shown as a JPEG or PNG copy, and the media source path still names "
+                 "the stored file. "
                  "Destination Caller ID is message.destination_caller_id as "
                  "stored, documented by Josh Hickman as the number of the account used to send or "
                  "receive the message, which is what separates the lines on a dual SIM device "
@@ -245,7 +248,7 @@ def sms(context):
         ('Read Timestamp', 'datetime'),
         ('Delivered Timestamp', 'datetime'),
         ('Attachment Created Date', 'datetime'),
-        ('Recoverable delete_date (as stored)', 'datetime'),
+        ('Recoverable delete_date', 'datetime'),
         'From Me',
         'Sender',
         'Chat Contact ID',
@@ -352,7 +355,7 @@ def sms(context):
                                        'Read Timestamp',
                                        'Delivered Timestamp',
                                        'Attachment Created Date',
-                                       'Recoverable delete_date (as stored)',
+                                       'Recoverable delete_date',
                                        'from_me',
                                        'Sender',
                                        'data-name',
