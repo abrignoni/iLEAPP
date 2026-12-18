@@ -1,41 +1,84 @@
 __artifacts_v2__ = {
     "sms": {
         "name": "SMS",
-        "description": "Parses SMS and iMessage chats",
+        "description": "Messages from the message table in sms.db with their chat, handle and "
+                       "attachments, with no filter on the service (SMS, iMessage, RCS).",
         "author": "@AlexisBrignoni, @XperyLab, @ydkhatri, @tobraha, @snoop168",
         "creation_date": "2020-04-30",
-        "last_update_date": "2026-09-07",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Messaging",
         "notes": "A message with more than one attachment is reported once per attachment, so rows can "
-                 "outnumber messages. Message is message.text, or the text decoded from attributedBody "
-                 "where text is empty. Sender is the handle joined to a received row through "
-                 "message.handle_id, which imessage-exporter documents as the sender handle row ID "
-                 "(imessage-database/src/tables/messages/message.rs at commit 4d90fc8d, line 190); it "
-                 "is left blank on sent rows, whose local account is in the Account column, and on "
-                 "received rows that record no handle. Across the tested images those were announcement "
-                 "rows, most often a shared location start or stop (item_type 4, "
+                 "outnumber messages. An attachment row that no message_attachment_join row links to a "
+                 "message is not reported. Message is message.text, or the text decoded from "
+                 "attributedBody where text is empty. Message Timestamp, Read Timestamp and Delivered "
+                 "Timestamp are message.date, date_read and date_delivered, stored in nanoseconds since "
+                 "2001-01-01 UTC and shown in UTC (imessage-database/src/util/dates.rs at commit "
+                 "4d90fc8d, lines 4 and 25). That file says older databases store seconds (lines "
+                 "54-55). None of the eight images held a value in seconds. imessage-exporter documents "
+                 "them as when the message was written to the database, when it was read and when it "
+                 "was delivered (imessage-database/src/tables/messages/message.rs at commit 4d90fc8d, "
+                 "lines 196-201). A stored 0 is shown as blank. Attachment Created Date is "
+                 "attachment.created_date, stored in seconds since 2001-01-01 on the eight images and "
+                 "shown in UTC. Which event it marks is not established. Is Sent, Is Delivered and Is "
+                 "Read are message.is_sent, is_delivered and is_read as stored, shown as Yes for 1 and "
+                 "blank for 0. Is Delivered is set on most received rows, where its meaning is not "
+                 "established. On a sent message Is Read can be set with no Read Timestamp: 110 of 275 "
+                 "sent messages with the flag set on the eight images, all on dexter_ios18, "
+                 "fsfull002_ios17 and hickman_ios14. imessage-exporter documents is_read as true when "
+                 "the message was read by the recipient (message.rs at commit 4d90fc8d, lines 204-205). "
+                 "What the flag means on a sent message with no Read Timestamp is not established. "
+                 "Service is message.service as stored (SMS, iMessage and RCS were seen on the tested "
+                 "images). Sender is the handle joined to a received row through message.handle_id, "
+                 "which imessage-exporter documents as the sender handle row ID (message.rs at commit "
+                 "4d90fc8d, line 190). It is left blank on sent rows and on received rows that record "
+                 "no handle. Account is message.account as stored and can be empty on a sent row (69 "
+                 "of 115 sent messages on dexter_ios18). On the eight images checked for this change "
+                 "(abe_ios16, dexter_ios18, fsfull002_ios17, hc_ios18_7, hickman_ios14, "
+                 "hill_iphone15pro_ios26, iphone11_ios17, wilkerson_iphone16_ios26) the received "
+                 "messages that record no handle were 37 rows with item_type 1 to 4: 23 group changes "
+                 "(participant removed or name change, "
+                 "https://github.com/ReagentX/imessage-exporter/blob/"
+                 "4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/tables/messages/models/"
+                 "group_action.rs#L41-L51), 5 with item_type 3 and group_action_type 3, which that code does not name, and 9 "
+                 "shared location starts or stops (item_type 4, "
                  "https://github.com/ReagentX/imessage-exporter/blob/"
                  "4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/tables/messages/"
-                 "message.rs#L819-L828) and less often a group participant or name change (item_type "
-                 "and group_action_type, https://github.com/ReagentX/imessage-exporter/blob/"
-                 "4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/tables/messages/models/"
-                 "group_action.rs#L41-L51). Chat Participants lists the handles joined to the message's "
+                 "message.rs#L819-L828). Chat Participants lists the handles joined to the message's "
                  "chat through chat_handle_join, comma separated. Chat Contact ID is "
                  "chat.chat_identifier as stored, read from a different table, and the query does not "
                  "compare the two. In a group chat, Chat Contact ID holds the chat identifier as stored "
                  "and Chat Participants is where a phone number or email is found. Chat Name is "
-                 "chat.display_name as stored. A message with no chat_message_join row has blank chat "
-                 "columns, and Sender still resolves for it where a handle is recorded. Destination "
-                 "Caller ID is message.destination_caller_id as stored, documented by Josh Hickman as "
-                 "the number of the account used to send or receive the message, which is what separates "
-                 "the lines on a dual SIM device (thebinaryhick.blog, Mo' SIMs, Mo' Problems: Examining "
-                 "Phones with Dual SIMs, 6 December 2022). It was filled on all 737 sent rows and on "
-                 "1,257 of 1,281 received rows across the tested images, and 7 of the 18 that hold "
-                 "messages carried more than one identity in it. It is not always a phone number: one "
-                 "image stores an email address and another a UUID. One line can appear in more than one "
+                 "chat.display_name as stored. The chat of a message is read from chat_message_join. "
+                 "When a message has no chat_message_join row, its chat is read from "
+                 "chat_recoverable_message_join, which imessage-exporter documents as the recently "
+                 "deleted messages table (imessage-database/src/tables/table.rs at commit 4d90fc8d, "
+                 "lines 269-270), and Recoverable delete_date (as stored) is that row's delete_date (nanoseconds since 2001-01-01, "
+                 "shown in UTC). It is blank on every other row. If a message had more than one such "
+                 "row, the one with the latest delete_date is used. This was not seen on the eight "
+                 "images. Which event delete_date marks is not established: on dexter_ios18 (25 "
+                 "messages) and hill_iphone15pro_ios26 (34) it equals message.date on every such "
+                 "message, and on the three other images that hold such messages (abe_ios16, "
+                 "hc_ios18_7, iphone11_ios17, 7 messages) it is 1.6 to 107 seconds after it. On the "
+                 "eight images, every message with a chat_recoverable_message_join row had no "
+                 "chat_message_join row and had one chat_recoverable_message_join row (66 messages); "
+                 "the same messages are listed in SMS & iMessage - Recently Deleted Messages. A "
+                 "message in neither table has blank chat columns (2 messages on dexter_ios18). Sender "
+                 "still resolves for it where a handle is recorded (the one received message of the "
+                 "two). Attachment Stored Path is attachment.filename as stored. Attachment File is "
+                 "filled only where that path matches a file in the extraction; where it does not, the "
+                 "stored path is still shown. imessage-exporter documents it as the path to the file on "
+                 "disk (imessage-database/src/tables/attachment.rs at commit 4d90fc8d, lines 161-162). "
+                 "Destination Caller ID is message.destination_caller_id as "
+                 "stored, documented by Josh Hickman as the number of the account used to send or "
+                 "receive the message, which is what separates the lines on a dual SIM device "
+                 "(thebinaryhick.blog, Mo' SIMs, Mo' Problems: Examining Phones with Dual SIMs, 6 "
+                 "December 2022). On the eight images it was filled on all 495 sent messages and on 966 "
+                 "of 995 received messages. An image can hold more than one line in this column "
+                 "(dexter_ios18 and hickman_ios14 hold two). One line can appear in more than one "
                  "spelling, as bare digits, +E.164, or with a tel: prefix, so two values that differ as "
-                 "text can be the same line.",
+                 "text can be the same line: count lines after removing the tel: prefix and the plus "
+                 "sign.",
         "paths": ('*/Library/SMS/sms.db*',
                   '*/Library/SMS/Attachments/*'),
         "output_types": "standard",
@@ -56,6 +99,8 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 106 rows",
             "jess_ios15": "iOS 15.0.2 | 13 rows",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 185 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 245 rows",
         },
         "data_views": {
             "conversation": {
@@ -153,7 +198,7 @@ def sms(context):
     attachment.mime_type as "Attachment Mimetype",
     attachment.total_bytes as "Attachment Size",
     message.rowid as "Message Row ID",
-    chat_message_join.chat_id as "Chat ID",
+    coalesce(chat_message_join.chat_id, {rec_chat}) as "Chat ID",
     message.is_from_me as "From Me",
     message.attributedBody,
     message.date_delivered,
@@ -165,20 +210,41 @@ def sms(context):
          join handle on handle.ROWID = chat_handle_join.handle_id
          where chat_handle_join.chat_id = chat.ROWID
          order by id)) as "Chat Participants",
-    message.destination_caller_id as "Destination Caller ID"
+    message.destination_caller_id as "Destination Caller ID",
+    {rec_delete} as "Recoverable delete_date"
     from message
     left join handle on message.handle_id = handle.ROWID
     left join message_attachment_join on message.ROWID = message_attachment_join.message_id
     left join attachment on message_attachment_join.attachment_id = attachment.ROWID
     left join chat_message_join on message.ROWID = chat_message_join.message_id
-    left join chat on chat_message_join.chat_id = chat.ROWID 
+    {rec_join}
+    left join chat on chat.ROWID = coalesce(chat_message_join.chat_id, {rec_chat})
     '''
+
+    # A message whose chat_message_join row is gone can still name its chat in
+    # chat_recoverable_message_join (recently deleted). Read it only for such a
+    # message, and pick one row per message so a message never gets two rows.
+    rec_table = list(get_sqlite_db_records(
+        source_path,
+        "select name from sqlite_master where type = 'table' "
+        "and name = 'chat_recoverable_message_join'"))
+    if rec_table:
+        query = query.format(
+            rec_chat='rec.chat_id', rec_delete='rec.delete_date',
+            rec_join='''left join chat_recoverable_message_join rec
+        on chat_message_join.message_id is null
+        and rec.ROWID = (select r2.ROWID from chat_recoverable_message_join r2
+                         where r2.message_id = message.ROWID
+                         order by r2.delete_date desc, r2.chat_id limit 1)''')
+    else:
+        query = query.format(rec_chat='NULL', rec_delete='NULL', rec_join='')
 
     data_headers = (
         ('Message Timestamp', 'datetime'),
         ('Read Timestamp', 'datetime'),
         ('Delivered Timestamp', 'datetime'),
-        ('Attachment Timestamp', 'datetime'),
+        ('Attachment Created Date', 'datetime'),
+        ('Recoverable delete_date (as stored)', 'datetime'),
         'From Me',
         'Sender',
         'Chat Contact ID',
@@ -188,17 +254,18 @@ def sms(context):
         'Chat Participants',
         'Service',
         'Message Direction',
-        'Message Sent',
-        'Message Delivered',
-        'Message Read',
+        'Is Sent',
+        'Is Delivered',
+        'Is Read',
         'Account',
         'Account Login',
         'Destination Caller ID',
         'Attachment Name',
+        'Attachment Stored Path',
         'Attachment Mimetype',
         'Attachment Size (Bytes)',
         'Message Row ID',
-        ('Message GUID', 'hash'),
+        'Message GUID',
         'Chat ID',
     )
 
@@ -219,6 +286,7 @@ def sms(context):
         read_timestamp = fix_cocoa_date(record[1])
         attachment_timestamp = fix_cocoa_date(record[13])
         delivered_timestamp = fix_cocoa_date(record[20])
+        delete_date = fix_cocoa_date(record[26])
         
         # Use message.text if available, otherwise try to parse from attributedBody
         message_text = record[2]
@@ -242,6 +310,7 @@ def sms(context):
             read_timestamp,
             delivered_timestamp,
             attachment_timestamp,
+            delete_date,
             record[18],
             record[22],
             record[10],
@@ -258,6 +327,7 @@ def sms(context):
             record[9],
             record[25],
             record[11],
+            record[12],
             record[14],
             record[15],
             record[16],
@@ -280,7 +350,8 @@ def sms(context):
                               columns=['data-time',
                                        'Read Timestamp',
                                        'Delivered Timestamp',
-                                       'Attachment Timestamp',
+                                       'Attachment Created Date',
+                                       'Recoverable delete_date (as stored)',
                                        'from_me',
                                        'Sender',
                                        'data-name',
@@ -290,13 +361,14 @@ def sms(context):
                                        'Chat Participants',
                                        'Service',
                                        'Message Direction',
-                                       'Message Sent',
-                                       'Message Delivered',
-                                       'Message Read',
+                                       'Is Sent',
+                                       'Is Delivered',
+                                       'Is Read',
                                        'Account',
                                        'Account Login',
                                        'Destination Caller ID',
                                        'Attachment Name',
+                                       'Attachment Stored Path',
                                        'content-type',
                                        'Attachment Size (Bytes)',
                                        'message-id',
