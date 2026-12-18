@@ -69,9 +69,9 @@ __artifacts_v2__ = {
     'whatsAppMessages': {
         'name': 'WhatsApp - Messages',
         'description': 'Extract WhatsApp messages',
-        'author': '@AlexisBrignoni, Codex, @G33KF, Claude',
+        'author': '@AlexisBrignoni, Codex, @G33KF, Claude, @Maxitelmo',
         'creation_date': '2021-03-26',
-        'last_update_date': '2026-12-15',
+        'last_update_date': '2026-12-17',
         'requirements': '',
         'category': 'Messaging',
         'notes': "Metadata Field 17, Metadata Field 21 and field 5 (see Quoted Message below) are read "
@@ -179,7 +179,21 @@ __artifacts_v2__ = {
                  "hickman_ios15) 5 rows have a System Event, 1 a quoted message, 1 reactions and 2 a "
                  "Local Path To Media, and no row matched a call; on iphone11_ios17 4 rows took a call "
                  "from CallHistory.sqlite. The other branches of these columns are exercised by synthetic "
-                 "databases.",
+                 "databases. Message on a row of ZMESSAGETYPE 19 that has no ZTEXT is read from "
+                 "ZWAMEDIAITEM.ZMETADATA field 24 -> 1. This is the layout observed on private test databases, "
+                 "with no vendor source: all 20 type 19 rows in 5 chats, from WhatsApp Business and WhatsApp "
+                 "Messenger on two devices (iOS 18.7.7 with both apps at 26.14.76; iOS 26.6, app version not "
+                 "recorded), had an empty ZTEXT, field 6 held the body text and each field 8 a button, "
+                 "8 -> 1 a quick reply (1 its text) and 8 -> 2 a URL button (1 its text, 2 the URL). On those "
+                 "rows the body came alone 8 times, with a URL button 6 times and with a URL button and a "
+                 "quick reply 6 times; on the rows read, they were notices from business accounts. Message "
+                 "shows the body as stored followed by one line per button, '[Button: text]' plus the URL "
+                 "for a URL button ('[Button]' when it has no text); the quick reply id is not shown. The "
+                 "title (field 2) was empty on those 20 rows and is not read, and footers and call buttons "
+                 "were not seen, so neither is read. A type 19 row whose blob lacks that layout keeps an "
+                 "empty Message, and a reply quoting a type 19 row still shows [message type 19] in Quoted "
+                 "Message. Of the sample_data images only josh_ios15_ffs (sample_data key hickman_ios15) "
+                 "was checked; it has no type 19 rows.",
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',
@@ -326,6 +340,8 @@ def _fields(blob):
                 value, pos = decode_varint(blob, pos)
             elif wire == 1:
                 value, pos = None, pos + 8
+                if pos > end:
+                    return
             elif wire == 2:
                 length, pos = decode_varint(blob, pos)
                 if length < 0 or pos + length > end:
@@ -333,6 +349,8 @@ def _fields(blob):
                 value, pos = bytes(blob[pos:pos + length]), pos + length
             elif wire == 5:
                 value, pos = None, pos + 4
+                if pos > end:
+                    return
             else:
                 return
             yield field, wire, value
@@ -372,6 +390,55 @@ def _read_metadata_fields(blob):
 def _read_forward_fields(blob):
     """(field 17, field 21) of a ZMETADATA blob."""
     return _read_metadata_fields(blob)[:2]
+
+
+def _utf8(value):
+    try:
+        return value.decode('utf-8')
+    except UnicodeDecodeError:
+        return ''
+
+
+def _template_text(blob):
+    """Text of a ZMESSAGETYPE 19 row from ZMETADATA field 24 -> 1.
+
+    Read as observed on tested devices (no vendor source): field 6 holds the body
+    and each field 8 one button, where 8 -> 1 is a quick reply button (1 = text) and
+    8 -> 2 a URL button (1 = text, 2 = URL). The body comes first, as stored, then
+    one line per button. Other fields of the template, the title (2) among them, are
+    not read: the title was empty on every observed row. The first field 24 that has
+    a field 1 is read, and in it the first field 6. A blob without that layout, or
+    one that cannot be walked, yields ''.
+    """
+    template = None
+    for field, wire, value in _fields(blob):
+        if field == 24 and wire == 2:
+            template = next((v for f, w, v in _fields(value) if f == 1 and w == 2), None)
+            if template is not None:
+                break
+    if template is None:
+        return ''
+    body = None
+    buttons = []
+    for field, wire, value in _fields(template):
+        if wire != 2:
+            continue
+        if field == 6 and body is None:
+            body = _utf8(value)
+        elif field == 8:
+            for kind, kind_wire, button in _fields(value):
+                if kind not in (1, 2) or kind_wire != 2:
+                    continue
+                parts = {}
+                for f, w, v in _fields(button):
+                    if w == 2 and f in (1, 2) and f not in parts:
+                        parts[f] = _utf8(v)
+                label = parts.get(1, '')
+                url = parts.get(2, '') if kind == 2 else ''
+                if label or url:
+                    line = f'[Button: {label}]' if label else '[Button]'
+                    buttons.append(f'{line} {url}' if url else line)
+    return '\n'.join(line for line in [body or ''] + buttons if line)
 
 
 def _reactions(chat_db):
@@ -809,6 +876,10 @@ def whatsAppMessages(context):
         elif stanza:
             quoted_text = f'[no match in this chat: stanza id {stanza}]'
 
+        message_text = record['ZTEXT']
+        if record['ZMESSAGETYPE'] == 19 and not message_text:
+            message_text = _template_text(record['ZMETADATA']) or message_text
+
         sender_id = member_jid or record['ZFROMJID']
         sender_lid = _resolve_lid(lid, push_names, sender_id)
         chat_lid = _resolve_lid(lid, push_names, record['ZCONTACTJID'])
@@ -818,7 +889,7 @@ def whatsAppMessages(context):
             direction,
             sender_id,
             record['ZPARTNERNAME'],
-            record['ZTEXT'],
+            message_text,
             attach_file,
             record['ZFROMJID'],
             push_name,
