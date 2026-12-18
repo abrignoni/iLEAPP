@@ -303,25 +303,19 @@ from scripts.artifacts.whatsAppLID import _Lid, _text as _lid_text
 ABOUT_TS_UNIX_EPOCH = -978307200
 
 
-def _read_metadata_fields(blob):
-    """Read fields 17, 21 and 5 off a ZMETADATA blob's protobuf wire format.
+def _fields(blob):
+    """Yield (field number, wire type, value) for each top-level field of a protobuf blob.
 
-    Only the three fields the artifact reports are decoded; every other field is
-    skipped by the length its wire type gives, so the cost is one pass over the
-    blob and nothing is guessed. Field 17 is taken as a varint and fields 21 and 5
-    as UTF-8 strings, the shapes observed on the tested images. A blob that ends
-    inside a field, or that reaches a wire type this reader does not walk
-    (groups, or an invalid value), yields whatever was read before that point.
-    A value that is not a blob yields nothing: SQLite does not enforce column
-    types, so ZMETADATA can hold text or a number, and the row keeps blank
-    forward columns instead of the artifact stopping.
+    A varint value is the decoded integer and a length-delimited value is its bytes;
+    fixed 64 and 32 bit values are skipped by their length and yield None. A blob that
+    ends inside a field, or that reaches a wire type this reader does not walk
+    (groups, or an invalid value), stops the walk after the fields read before that
+    point. A value that is not a blob yields nothing: SQLite does not enforce column
+    types, so ZMETADATA can hold text or a number.
     Wire format: https://protobuf.dev/programming-guides/encoding/
     """
-    count = ''
-    forwarder = ''
-    quoted = ''
     if not isinstance(blob, (bytes, bytearray)):
-        return count, forwarder, quoted
+        return
     pos = 0
     end = len(blob)
     try:
@@ -330,30 +324,48 @@ def _read_metadata_fields(blob):
             field, wire = tag >> 3, tag & 7
             if wire == 0:
                 value, pos = decode_varint(blob, pos)
-                if field == 17:
-                    count = str(value)
             elif wire == 1:
-                pos += 8
+                value, pos = None, pos + 8
             elif wire == 2:
                 length, pos = decode_varint(blob, pos)
                 if length < 0 or pos + length > end:
-                    break
-                if field in (21, 5):
-                    try:
-                        text = blob[pos:pos + length].decode('utf-8')
-                    except UnicodeDecodeError:
-                        text = ''
-                    if field == 21:
-                        forwarder = text
-                    else:
-                        quoted = text
-                pos += length
+                    return
+                value, pos = bytes(blob[pos:pos + length]), pos + length
             elif wire == 5:
-                pos += 4
+                value, pos = None, pos + 4
             else:
-                break
+                return
+            yield field, wire, value
     except (DecodeError, IndexError):
-        pass  # Keep complete fields preceding an unreadable varint.
+        return  # Keep complete fields preceding an unreadable varint.
+
+
+def _read_metadata_fields(blob):
+    """Read fields 17, 21 and 5 off a ZMETADATA blob's protobuf wire format.
+
+    Only the three fields the artifact reports are decoded; every other field is
+    skipped by the length its wire type gives (see _fields), so the cost is one pass
+    over the blob and nothing is guessed. Field 17 is taken as a varint and fields
+    21 and 5 as UTF-8 strings, the shapes observed on the tested images. A blob that
+    cannot be walked to its end yields whatever was read before that point, and a
+    value that is not a blob yields nothing, so the row keeps blank forward columns
+    instead of the artifact stopping.
+    """
+    count = ''
+    forwarder = ''
+    quoted = ''
+    for field, wire, value in _fields(blob):
+        if wire == 0 and field == 17:
+            count = str(value)
+        elif wire == 2 and field in (21, 5):
+            try:
+                text = value.decode('utf-8')
+            except UnicodeDecodeError:
+                text = ''
+            if field == 21:
+                forwarder = text
+            else:
+                quoted = text
     return count, forwarder, quoted
 
 
