@@ -28,6 +28,7 @@ import importlib
 import fnmatch
 import os
 import tarfile
+import gzip
 import hashlib
 import stat
 import collections
@@ -1478,7 +1479,7 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
     Attributes:
         tar_file_path (str): The path to the tar file.
         data_folder (str): The directory where extracted files will be stored.
-        is_gzip (bool): Indicates if the tar file is gzipped.
+        is_gzip (bool): Indicates if the tar file is gzipped (read from its bytes, not its name).
         tar_file (tarfile.TarFile): The opened tar file object.
         searched (dict): A dictionary to keep track of searched file patterns and their results.
         copied (dict): A dictionary to keep track of files that have been copied.
@@ -1504,9 +1505,11 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
 
     def __init__(self, tar_file_path, data_folder):
         FileSeekerBase.__init__(self)
-        self.is_gzip = tar_file_path.lower().endswith('gz')
-        mode = 'r:gz' if self.is_gzip else 'r'
+        # 'r' lets tarfile tell the compression from the archive's own bytes, so a plain
+        # tar named .tar.gz, or an xz tar named .tgz, opens as what it is.
+        mode = 'r'
         self.tar_file = tarfile.open(tar_file_path, mode, tarinfo=_GnuTimesTarInfo)
+        self.is_gzip = isinstance(self.tar_file.fileobj, gzip.GzipFile)
         self.data_folder = data_folder
         self._spool_path = None
         if isinstance(self.tar_file.fileobj, _compressed_tar_streams()):
