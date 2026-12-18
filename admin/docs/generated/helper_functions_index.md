@@ -448,6 +448,7 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 0 | `match_form` | `match_form(path)` | ``path`` as artifact patterns are matched against it: case kept, and on Windows |
 | 0 | class `PeekUnsupported` | | This kind of input gives no way to read a file's first bytes without staging it. |
 | 0 | `read_clbx_metadata` | `read_clbx_metadata(zip_file, metadata_member, prefix, records, msgpack)` | Add the (btime, mtime, atime, ctime) of each member a CLBX metadata.msgpack names to records. |
+| 0 | `read_zip_utf8_member_names` | `read_zip_utf8_member_names(zip_file)` | Give each member with a UTF-8 name stored without the UTF-8 flag its UTF-8 name. |
 | 0 | `staged_files_tsv_line` | `staged_files_tsv_line(file_info, kind, digest)` | One row of _TSV Exports/_Staged files SHA-256.tsv (STAGED_FILES_TSV_HEADER). |
 | 0 | `staged_time_values` | `staged_time_values(file_info)` | {_file_path_list column: value} for a staged file's times. |
 | 0 | `staged_times` | `staged_times(modified=None, accessed=None, changed=None, created=None, sources=(), modified_no_zone=None, created_no_zone=None, accessed_no_zone=None, utc_offsets=None, no_zone_source=None, zero_is_unset=True)` | A StagedTimes, with each time stored as 0 read as none when zero_is_unset. |
