@@ -8,10 +8,18 @@ __artifacts_v2__ = {
                        "present. The source file read is shown with the artifact.",
         "author": "@AlexisBrignoni - @ydkhatri - @stark4n6",
         "creation_date": "2020-04-30",
-        "last_update_date": "2025-03-28",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "",
+        "notes": "Each row is one top-level key of the plist and its value. A text value is "
+                 "shown as stored. A value of another type is shown as text. The "
+                 "ProductVersion value is also used as the report's iOS version. The module does "
+                 "not establish when the file was written or whether its values describe the "
+                 "build installed at acquisition time. The fallback file is read only when "
+                 "LastBuildInfo.plist is absent. A LastBuildInfo.plist that is present but "
+                 "that the plist reader cannot read gives no rows, and SystemVersion.plist is "
+                 "then not tried. When more than one LastBuildInfo.plist is found, one is read, "
+                 "and it is the source file shown.",
         "paths": (
             '*/installd/Library/MobileInstallation/LastBuildInfo.plist',
             '*/logs/SystemVersion/SystemVersion.plist'),
