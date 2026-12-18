@@ -88,7 +88,7 @@ import os
 from datetime import timedelta
 
 from scripts.ilapfuncs import (artifact_processor, convert_cocoa_core_data_ts_to_utc, convert_unix_ts_to_utc,
-                               get_plist_content, get_sqlite_db_records, sqlite_databases)
+                               get_plist_content, get_sqlite_db_records, logfunc, sqlite_databases)
 
 
 def _timestamp(value, convert):
@@ -133,17 +133,21 @@ _OUTGOING_COLUMNS = (
     'local_destination_device_uuid', 'queue_one_identifier', 'destinations',
     'is_sent', 'command',
 )
-_OUTGOING_IDENTIFYING_COLUMNS = frozenset({
-    'date', 'enqueued_date', 'expiration_date', 'guid', 'destinations',
-})
+_OUTGOING_COLUMNS_SET = frozenset(_OUTGOING_COLUMNS)
 
 
 def _stores(context, name):
     target_name = name.lower()
     for found in sorted(sqlite_databases(context.get_files_found())):
+        parts = [part.lower() for part in os.path.normpath(found).replace('\\', '/').split('/') if part]
         if (
-            os.path.basename(found).lower() == target_name
-            and os.path.basename(os.path.dirname(found)).lower() == 'identityservices'
+            len(parts) >= 3
+            and parts[-1] == target_name
+            and parts[-3:-1] == ['library', 'identityservices']
+            and not any(
+                parts[i:i + 2] == ['library', 'identityservices']
+                for i in range(len(parts) - 3)
+            )
         ):
             yield found
 
@@ -210,7 +214,13 @@ def idsOutgoingQueue(context):
             for col in get_sqlite_db_records(found, 'PRAGMA table_info(outgoing_message)')
             if len(col) > 1 and col[1]
         }
-        if not (cols & _OUTGOING_IDENTIFYING_COLUMNS):
+        if not cols:
+            continue
+        if not (cols & _OUTGOING_COLUMNS_SET):
+            logfunc(
+                f'IDS Outgoing Queue: skipping {context.get_relative_path(found)} '
+                '(outgoing_message has no recognized columns)'
+            )
             continue
         select_exprs = [col if col in cols else 'NULL' for col in _OUTGOING_COLUMNS]
         before = len(data_list)

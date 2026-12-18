@@ -14,6 +14,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from plistlib import UID
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from scripts.artifacts import identityServices as module
 
@@ -174,9 +175,26 @@ class IdentityServicesTests(unittest.TestCase):
         backup_ids = os.path.join(self.root, 'a', STORE, 'ids.db.backup', 'ids.db')
         os.makedirs(os.path.dirname(backup_ids), exist_ok=True)
         shutil.copy2(real_ids, backup_ids)
-        _, rows_ids, src_ids = self._run(module.idsOutgoingQueue, [real_ids, real_ids + '-shm', backup_ids])
+        nested_dir = os.path.join(self.root, 'a', STORE, 'ids.db.backup', 'IdentityServices', 'ids.db')
+        os.makedirs(os.path.dirname(nested_dir), exist_ok=True)
+        shutil.copy2(real_ids, nested_dir)
+        nested_lib = os.path.join(self.root, 'a', STORE, 'ids.db.backup', 'Library', 'IdentityServices', 'ids.db')
+        os.makedirs(os.path.dirname(nested_lib), exist_ok=True)
+        shutil.copy2(real_ids, nested_lib)
+        _, rows_ids, src_ids = self._run(
+            module.idsOutgoingQueue,
+            [real_ids, real_ids + '-shm', backup_ids, nested_dir, nested_lib],
+        )
         self.assertEqual(len(rows_ids), 1)
         self.assertEqual(src_ids, real_ids)
+
+        case_named = self._db('IdentityServices', 'ids.db', [
+            ('CREATE TABLE outgoing_message (date REAL, guid TEXT, destinations BLOB)', ()),
+            ('INSERT INTO outgoing_message VALUES (?, ?, ?)', (700000000, 'G-CASE', b'\x00')),
+        ])
+        _, rows_case, src_case = self._run(module.idsOutgoingQueue, [case_named])
+        self.assertEqual(len(rows_case), 1)
+        self.assertEqual(src_case, case_named)
 
     def test_case_insensitive_store_names_and_sidecars(self):
         fw_path = self._db('case', 'IDS-Firewall-IdentityServicesD.DB', [
@@ -243,6 +261,29 @@ class IdentityServicesTests(unittest.TestCase):
              'tel:+15550100, mailto:user@example.com', 1, 100),
         ])
         self.assertEqual(source, path)
+
+    def test_outgoing_queue_accepts_any_supported_column(self):
+        path = self._db('subset', 'ids.db', [
+            ('CREATE TABLE outgoing_message (account_guid TEXT, queue_one_identifier TEXT, '
+             'local_destination_device_uuid TEXT, is_sent INTEGER, command INTEGER)', ()),
+            ('INSERT INTO outgoing_message VALUES (?, ?, ?, ?, ?)',
+             ('A1', 'Q1', 'D1', 1, 100)),
+        ])
+        _, rows, source = self._run(module.idsOutgoingQueue, [path])
+        self.assertEqual(rows, [('', '', '', '', 'A1', 'D1', 'Q1', '', 1, 100)])
+        self.assertEqual(source, path)
+
+    def test_outgoing_queue_logs_unrecognized_schema(self):
+        path = self._db('unknown', 'ids.db', [
+            ('CREATE TABLE outgoing_message (unknown_col TEXT)', ()),
+            ('INSERT INTO outgoing_message VALUES (?)', ('x',)),
+        ])
+        with patch.object(module, 'logfunc') as mock_log:
+            _, rows, source = self._run(module.idsOutgoingQueue, [path])
+        self.assertEqual(rows, [])
+        self.assertEqual(source, '')
+        mock_log.assert_called_once()
+        self.assertIn('outgoing_message', mock_log.call_args[0][0])
 
 
 if __name__ == '__main__':
