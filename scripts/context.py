@@ -1,6 +1,7 @@
 """Context class"""
 
 import json
+import os
 import re
 from os.path import basename
 from pathlib import Path
@@ -447,6 +448,18 @@ class Context:
         It first finds candidate paths based on the filename and then verifies
         the match using the full partial path provided.
 
+        A partial path that starts with a slash, such as '/private/var/...', is
+        compared as a suffix of the staged path without its leading slashes.
+        When one staged file has the file name, it is returned without
+        comparing the rest of the path.
+
+        The seeker stages a file whose evidence name holds a character it
+        replaces (':', '|', '?', a control character) under the replaced name.
+        When the partial path as given finds nothing, it is looked up again as
+        sanitize_file_path writes it, and a staged file found that way is
+        returned only when the seeker recorded its evidence file name as the
+        one asked for, so a real 'a_b.jpg' is never returned for 'a?b.jpg'.
+
         Args:
             partial_path (str): The partial or relative path of the file
                                  to find.
@@ -462,28 +475,54 @@ class Context:
         if lookup_map is None:
             return None
 
-        filename = basename(partial_path)
+        found = Context._match_staged_path(partial_path, partial_path, lookup_map)
+        if found is not None:
+            return found
+        staged_partial = sanitize_file_path(os.fspath(partial_path))
+        if staged_partial == os.fspath(partial_path):
+            return None
+        return Context._match_staged_path(
+            partial_path, staged_partial, lookup_map,
+            evidence_name=basename(os.fspath(partial_path)))
 
-        if filename in lookup_map:
-            candidate_paths = lookup_map[filename]
-            # The filename map already keyed on the exact basename, so a single
-            # candidate is unambiguous — return it without a pattern match.
-            if len(candidate_paths) == 1:
-                return candidate_paths[0]
-            # Multiple files share this basename; disambiguate by the fuller
-            # path. Path.match treats glob metacharacters ('[', ']', '*', '?')
-            # in the pattern as wildcards, so it fails for real filenames that
-            # contain them (e.g. "IMG_0347[1].jpg"). Try it first for backward
-            # compatibility, then fall back to an exact path-suffix comparison.
-            for candidate in candidate_paths:
-                if Path(candidate).match(partial_path):
-                    return candidate
-            norm = partial_path.replace('\\', '/')
-            for candidate in candidate_paths:
-                cand_norm = candidate.replace('\\', '/')
-                if cand_norm == norm or cand_norm.endswith('/' + norm):
-                    return candidate
+    @staticmethod
+    def _match_staged_path(partial_path, staged_partial, lookup_map, evidence_name=None):
+        """The staged path for partial_path, looked up by staged_partial's file name.
 
+        When evidence_name is given, only staged files whose evidence file name the
+        seeker recorded as evidence_name are candidates.
+        """
+        candidate_paths = lookup_map.get(basename(staged_partial))
+        if not candidate_paths:
+            return None
+        if evidence_name is not None:
+            candidate_paths = [
+                c for c in candidate_paths
+                if basename(str(getattr(Context._staged_file_info(c), 'source_path', None) or '')
+                            .replace('\\', '/')) == evidence_name]
+            if not candidate_paths:
+                return None
+        # The filename map already keyed on the exact basename, so a single
+        # candidate is unambiguous — return it without a pattern match.
+        if len(candidate_paths) == 1:
+            return candidate_paths[0]
+        # Multiple files share this basename; disambiguate by the fuller
+        # path. Path.match treats glob metacharacters ('[', ']', '*', '?')
+        # in the pattern as wildcards, so it fails for real filenames that
+        # contain them (e.g. "IMG_0347[1].jpg"). Try it first for backward
+        # compatibility, then fall back to an exact path-suffix comparison.
+        # Callers pass patterns such as '*/...', so the glob match keeps the
+        # partial path as given.
+        for candidate in candidate_paths:
+            if Path(candidate).match(partial_path):
+                return candidate
+        # An absolute partial path ('/private/var/...') is compared without its
+        # leading slashes, or the suffix test would look for '//private/...'.
+        norm = staged_partial.replace('\\', '/').lstrip('/')
+        for candidate in candidate_paths:
+            cand_norm = candidate.replace('\\', '/')
+            if cand_norm == norm or cand_norm.endswith('/' + norm):
+                return candidate
         return None
 
     @staticmethod
