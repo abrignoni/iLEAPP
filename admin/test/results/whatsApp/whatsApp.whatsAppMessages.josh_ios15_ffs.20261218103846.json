@@ -4,25 +4,27 @@
     "artifact_name": "WhatsApp - Messages",
     "function_name": "whatsAppMessages",
     "case_number": "josh_ios15_ffs",
-    "number_of_columns": 33,
+    "number_of_columns": 36,
     "number_of_rows": 32,
     "total_data_size_bytes": 6145,
     "media_checkins": 8,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin\\test\\cases\\data\\whatsApp\\testdata.whatsApp.whatsAppMessages.josh_ios15_ffs.zip",
-    "start_time": "2026-12-18T10:26:07.835934+00:00",
-    "end_time": "2026-12-18T10:26:07.884616+00:00",
-    "run_time_seconds": 0.006946086883544922,
+    "start_time": "2026-12-18T10:38:46.544117+00:00",
+    "end_time": "2026-12-18T10:38:46.593584+00:00",
+    "run_time_seconds": 0.006952047348022461,
     "last_commit": {
-      "hash": "3aca88e5706ccc0c4047fa879215b1947711a93f",
+      "hash": "49adb9c6aaa980397833b5c52baf8b2441590db4",
       "author_name": "Maximiliano Telmo",
       "author_email": "maximilianotelmofg@gmail.com",
-      "date": "2026-12-17T23:12:31-03:00",
-      "message": "WhatsApp - Messages: show the text of type 19 rows from ZMETADATA field 24"
+      "date": "2026-12-18T07:28:36-03:00",
+      "message": "WhatsApp - Messages: template buttons in their own column, quoted templates read the same way"
     }
   },
   "headers": [
     "Timestamp",
+    "Metadata Field 226 (scheduled time, observed)",
+    "Push Name Field 1 (written time, observed)",
     "Direction",
     "Sender ID",
     "Chat Name",
@@ -54,11 +56,14 @@
     "Sender Push Name (from LID)",
     "Chat Phone Number (from LID)",
     "Chat Address Book Name (from LID)",
-    "Template Buttons (built from metadata field 24, observed)"
+    "Template Buttons (built from metadata field 24, observed)",
+    "Scheduled (observed)"
   ],
   "data": [
     [
       1654390010,
+      "",
+      "",
       "Incoming",
       "120363044520422953@g.us",
       "Med Report Review",
@@ -90,10 +95,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1648316646,
+      "",
+      "",
       "Incoming",
       "120363023356659014@g.us",
       "Our Test Group",
@@ -113,6 +121,7 @@
       "",
       "120363023356659014@g.us",
       6,
+      "",
       "",
       "",
       "",
@@ -129,6 +138,8 @@
     ],
     [
       1654390010,
+      "",
+      "",
       "Incoming",
       "120363044520422953@g.us",
       "Med Report Review",
@@ -160,10 +171,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1648316646,
+      "",
+      "",
       "Incoming",
       "120363023356659014@g.us",
       "Our Test Group",
@@ -183,6 +197,7 @@
       "",
       "120363023356659014@g.us",
       6,
+      "",
       "",
       "",
       "",
@@ -199,6 +214,8 @@
     ],
     [
       1658927513,
+      "",
+      "",
       "Incoming",
       "120363024323946819@g.us",
       "Working Group",
@@ -230,10 +247,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1648316646,
+      "",
+      "",
       "Incoming",
       "120363023356659014@g.us",
       "Our Test Group",
@@ -256,6 +276,7 @@
       "",
       "",
       "End-to-end encryption notice",
+      "",
       "",
       "",
       "",
@@ -269,6 +290,8 @@
     ],
     [
       1657739445,
+      "",
+      "",
       "Incoming",
       "120363043672417929@g.us",
       "Med Report 2",
@@ -291,6 +314,7 @@
       "",
       "",
       "End-to-end encryption notice",
+      "",
       "",
       "",
       "",
@@ -304,6 +328,8 @@
     ],
     [
       1658927513,
+      "",
+      "",
       "Incoming",
       "120363024323946819@g.us",
       "Working Group",
@@ -326,6 +352,7 @@
       "",
       "",
       "End-to-end encryption notice",
+      "",
       "",
       "",
       "",
@@ -339,6 +366,8 @@
     ],
     [
       1657739445,
+      "",
+      "",
       "Incoming",
       "120363043672417929@g.us",
       "Med Report 2",
@@ -358,6 +387,7 @@
       "",
       "120363043672417929@g.us",
       6,
+      "",
       "",
       "",
       "",
@@ -374,6 +404,8 @@
     ],
     [
       1658927513,
+      "",
+      "",
       "Incoming",
       "120363024323946819@g.us",
       "Working Group",
@@ -393,6 +425,7 @@
       "",
       "120363024323946819@g.us",
       6,
+      "",
       "",
       "",
       "",
@@ -409,6 +442,8 @@
     ],
     [
       1683043007,
+      "",
+      "",
       "Incoming",
       "19198887386@s.whatsapp.net",
       "This Is DFIR Two",
@@ -440,10 +475,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043007,
+      "",
+      "",
       "Outgoing",
       null,
       "This Is DFIR Two",
@@ -475,10 +513,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043050,
+      "",
+      "",
       "Incoming",
       "19198887386@s.whatsapp.net",
       "This Is DFIR Two",
@@ -510,10 +551,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043104,
+      "",
+      "",
       "Outgoing",
       null,
       "This Is DFIR Two",
@@ -545,10 +589,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043181,
+      "",
+      "",
       "Incoming",
       "19198887386@s.whatsapp.net",
       "This Is DFIR Two",
@@ -580,10 +627,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043276,
+      "",
+      "",
       "Outgoing",
       null,
       "This Is DFIR Two",
@@ -615,10 +665,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043325,
+      "",
+      "",
       "Incoming",
       "19198887386@s.whatsapp.net",
       "This Is DFIR Two",
@@ -650,10 +703,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043383,
+      "",
+      "",
       "Outgoing",
       null,
       "This Is DFIR Two",
@@ -685,10 +741,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043450,
+      "",
+      "",
       "Incoming",
       "19198887386@s.whatsapp.net",
       "This Is DFIR Two",
@@ -720,10 +779,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043508,
+      "",
+      "",
       "Outgoing",
       null,
       "This Is DFIR Two",
@@ -755,10 +817,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043582,
+      "",
+      "",
       "Outgoing",
       null,
       "This Is DFIR Two",
@@ -790,10 +855,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043667,
+      "",
+      "",
       "Incoming",
       "19198887386@s.whatsapp.net",
       "This Is DFIR Two",
@@ -825,10 +893,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043754,
+      "",
+      "",
       "Incoming",
       "19198887386@s.whatsapp.net",
       "This Is DFIR Two",
@@ -860,10 +931,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683043861,
+      "",
+      "",
       "Outgoing",
       null,
       "This Is DFIR Two",
@@ -895,10 +969,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683044069,
+      "",
+      "",
       "Incoming",
       "19198887386@s.whatsapp.net",
       "This Is DFIR Two",
@@ -930,10 +1007,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683044347,
+      "",
+      "",
       "Outgoing",
       null,
       "This Is DFIR Two",
@@ -965,10 +1045,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683044586,
+      "",
+      "",
       "Incoming",
       "19198887386@s.whatsapp.net",
       "This Is DFIR Two",
@@ -1000,10 +1083,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1683045066,
+      "",
+      "",
       "Outgoing",
       null,
       "This Is DFIR Two",
@@ -1035,10 +1121,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1684333336,
+      "",
+      "",
       "Outgoing",
       null,
       "This Is DFIR Two",
@@ -1070,10 +1159,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1684333714,
+      "",
+      "",
       "Incoming",
       "19198887386@s.whatsapp.net",
       "This Is DFIR Two",
@@ -1105,10 +1197,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1684334106,
+      "",
+      "",
       "Outgoing",
       null,
       "This Is DFIR Two",
@@ -1140,10 +1235,13 @@
       "",
       "",
       "",
+      "",
       ""
     ],
     [
       1684334200,
+      "",
+      "",
       "Incoming",
       "19198887386@s.whatsapp.net",
       "This Is DFIR Two",
@@ -1163,6 +1261,7 @@
       -78.85267639160156,
       "19198887386@s.whatsapp.net",
       5,
+      "",
       "",
       "",
       "",

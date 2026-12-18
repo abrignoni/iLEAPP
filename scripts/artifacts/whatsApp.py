@@ -165,8 +165,8 @@ __artifacts_v2__ = {
                  "no ZCALLIDSTRING column (fsfull002_ios17 and hickman_ios14). System Event is filled on "
                  "rows of ZMESSAGETYPE 10 and 28. Message retains any stored text. ZMESSAGETYPE 10 with "
                  "ZGROUPEVENTTYPE 2 reads End-to-end encryption notice, the event another tool showed for "
-                 "such rows on a private sample. There is no vendor source for that label, and other "
-                 "combinations are reported as stored. ZGROUPEVENTTYPE alone is not an event marker "
+                 "such rows on a private sample. There is no vendor source for that label; ZGROUPEVENTTYPE "
+                 "121 is labelled as described below, and other combinations are reported as stored. ZGROUPEVENTTYPE alone is not an event marker "
                  "(seen on a private sample). Quoted "
                  "Message and Quoted Sender use the same chat and match ZSTANZAID to field 5 of the reply's "
                  "ZWAMEDIAITEM.ZMETADATA (the reading of Whatsapp-Chat-Exporter). The report shows the quoted row's text, read as Message "
@@ -194,7 +194,32 @@ __artifacts_v2__ = {
                  "neither is read. A type 19 row whose blob lacks that layout keeps an empty Message and "
                  "Template Buttons. Quoted Message reads a quoted type 19 row the same way, so it shows the "
                  "template body rather than [message type 19]. Of the sample_data images only "
-                 "josh_ios15_ffs (sample_data key hickman_ios15) was checked; it has no type 19 rows.",
+                 "josh_ios15_ffs (sample_data key hickman_ios15) was checked; it has no type 19 rows. Metadata Field 226 (scheduled time, observed), "
+                 "Push Name Field 1 (written time, observed) and Scheduled (observed) are filled only on outgoing rows that "
+                 "are not system rows. Field mapped from a private sample, with no vendor source: while a "
+                 "message scheduled on the device was pending, field 226 of its ZWAMEDIAITEM.ZMETADATA held the "
+                 "scheduled time in Unix seconds and ZMESSAGEDATE the time it was written; once sent, field 226 "
+                 "was 0 and ZMESSAGEDATE the scheduled time. On the scheduled rows, field 1 of the base64 "
+                 "protobuf in ZWAMESSAGE.ZPUSHNAME matched the time the message was written; on ordinary "
+                 "outgoing rows ZMESSAGEDATE could be earlier than field 1, and on the 21 incoming rows of "
+                 "josh_ios15_ffs field 1 differed from ZMESSAGEDATE by up to about 400 days, so it is read only "
+                 "on outgoing rows and shown only on rows marked Yes. Each scheduled message, also one deleted "
+                 "before it was due that left no row of its own, had a row of ZMESSAGETYPE 10 and "
+                 "ZGROUPEVENTTYPE 121 in the same chat, a few seconds from field 1; System Event labels those "
+                 "rows 'Message scheduled (observed)'. Their ZISFROMME was 0, so Direction reads Incoming "
+                 "although they recorded a message scheduled on the device. A row is marked Yes when field 226 "
+                 "is present, or when ZMESSAGEDATE is more than 60 s and at most 15 days later than field 1 and "
+                 "the same chat has a 10/121 row within 10 s of field 1; these margins are chosen over the "
+                 "observed values. The 10/121 condition is there because in a private sample outgoing rows of "
+                 "ZMESSAGETYPE 14 had ZMESSAGEDATE about a day later than field 1, with no 10/121 row. On "
+                 "josh_ios15_ffs Metadata Field 226 (scheduled time, observed), Push Name Field 1 (written time, observed) and "
+                 "Scheduled (observed) are blank on all 32 rows. A blank is not a finding that a message was "
+                 "not scheduled: a pending message is recognised only by field 226, so one whose media item was "
+                 "lost is not; a sent one is recognised by field 226 or by field 1 with a 10/121 row, so it is "
+                 "missed without both, without ZPUSHNAME, or outside those margins. Not tested: the receiving "
+                 "side, groups, video, audio and documents, scheduling on WhatsApp Business, the per-account "
+                 "container layout, a message due while the phone is offline, and which app versions write "
+                 "field 226.",
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',
@@ -295,6 +320,8 @@ __artifacts_v2__ = {
 }
 
 
+import base64
+import binascii
 import os
 import re
 from pathlib import Path
@@ -306,7 +333,7 @@ from scripts.ilapfuncs import (
     get_sqlite_db_records, null_absent_columns,
     attach_sqlite_db_readonly, does_column_exist_in_db, does_table_exist_in_db,
     check_in_media,
-    convert_cocoa_core_data_ts_to_utc
+    convert_cocoa_core_data_ts_to_utc, convert_unix_ts_to_utc
 )
 # the ZRECEIPTINFO reader of WhatsApp - Message Reactions, so both artifacts read the blob the same way
 from scripts.artifacts.whatsAppExtended import _entries, _iter_field7, _text as _receipt_text, _ts_ms
@@ -479,6 +506,80 @@ def _message_text(text, message_type, metadata):
     return _template(metadata)[0] or text
 
 
+def _varint_field(blob, number):
+    """The last varint value of a top-level field of a protobuf blob, None where it is absent."""
+    found = None
+    for field, wire, value in _fields(blob):
+        if field == number and wire == 0:
+            found = value
+    return found
+
+
+# Scheduled messages, mapped from a private sample with no vendor source: while a message
+# scheduled on the device was
+# pending, field 226 of its ZWAMEDIAITEM.ZMETADATA held the scheduled time in Unix seconds, and 0
+# once it was sent; on the scheduled rows, ZWAMESSAGE.ZPUSHNAME held a base64 protobuf whose field
+# 1 matched the time the message was written. After sending, ZMESSAGEDATE was the scheduled time.
+_SCHEDULED_FIELD = 226
+_UNIX_FROM_COCOA = 978307200
+_SCHEDULED_MIN_LEAD = 60               # seconds; no ordinary outgoing row of the sample was later
+_SCHEDULED_MAX_LEAD = 15 * 86400       # the app offered up to 14 days ahead in the sample
+_SCHEDULED_EVENT_GAP = 10              # seconds; the 10/121 row was a few seconds from field 1 in the sample
+_WRITTEN_AT_FLOOR = 10 ** 9            # 2001-09-09; a smaller field 1 is not read as a time
+
+
+def _written_at(push_name):
+    """Field 1 of a base64 protobuf ZPUSHNAME, in Unix seconds; None where it is not one, or where
+    it is too small to be a time (a short plain name can decode as base64)."""
+    if not isinstance(push_name, str) or not push_name:
+        return None
+    try:
+        raw = base64.b64decode(push_name, validate=True)
+    except (binascii.Error, ValueError):
+        return None
+    value = _varint_field(raw, 1)
+    return value if value is not None and value > _WRITTEN_AT_FLOOR else None
+
+
+def _scheduling_rows(records):
+    """{ZCHATSESSION: [Unix time of each 10/121 row]} of a store."""
+    times = {}
+    for record in records:
+        if (record['ZMESSAGETYPE'], record['ZGROUPEVENTTYPE']) == (10, 121) and \
+                record['ZCHATSESSION'] is not None and isinstance(record['ZMESSAGEDATE'], (int, float)):
+            times.setdefault(record['ZCHATSESSION'], []).append(record['ZMESSAGEDATE'] + _UNIX_FROM_COCOA)
+    return times
+
+
+def _scheduled(record, scheduling_rows):
+    """(Scheduled (observed), field 226 time, field 1 time) of a row. Filled only on outgoing rows
+    that are not system rows; blank where nothing marks the row as scheduled.
+
+    A row is marked when field 226 is present and not negative, or when ZMESSAGEDATE is later than
+    field 1 of ZPUSHNAME by more than _SCHEDULED_MIN_LEAD and at most _SCHEDULED_MAX_LEAD and the
+    same chat has a 10/121 row within _SCHEDULED_EVENT_GAP of field 1. The 10/121 row is required
+    because in a private sample outgoing rows of ZMESSAGETYPE 14 had ZMESSAGEDATE about a day
+    later than field 1, with no 10/121 row."""
+    if record['ZISFROMME'] != 1 or record['ZMESSAGETYPE'] in _SYSTEM_TYPES:
+        return '', '', ''
+    field_226 = _varint_field(record['ZMETADATA'], _SCHEDULED_FIELD)
+    if field_226 is not None and field_226 < 0:
+        field_226 = None  # a value past 2**63, read as signed: not a time
+    if record['ZCHATSESSION'] is None:
+        scheduling_rows = {}
+    written = _written_at(record['MESSAGEPUSHNAME'])
+    late = False
+    if written is not None and isinstance(record['ZMESSAGEDATE'], (int, float)):
+        lead = record['ZMESSAGEDATE'] + _UNIX_FROM_COCOA - written
+        late = _SCHEDULED_MIN_LEAD < lead <= _SCHEDULED_MAX_LEAD and any(
+            abs(event - written) <= _SCHEDULED_EVENT_GAP
+            for event in scheduling_rows.get(record['ZCHATSESSION'], ()))
+    if field_226 is None and not late:
+        return '', '', ''
+    pending = convert_unix_ts_to_utc(field_226) if field_226 else ''
+    return 'Yes', pending, convert_unix_ts_to_utc(written) if written is not None else ''
+
+
 def _reactions(chat_db):
     """{ZWAMESSAGEINFO.Z_PK: 'reaction jid; reaction'} from field 7 of ZRECEIPTINFO, in reaction time
     order. Field 7.1 entries carry a JID, written as stored; 7.2 entries carry none. An empty one is not
@@ -599,7 +700,10 @@ def _call_text(call, from_me):
 # the one another tool showed for the same rows (matched by ZSTANZAID) on a private sample.
 # No vendor source.
 _SYSTEM_TYPES = (10, 28)
-_SYSTEM_EVENTS = {(10, 2): 'End-to-end encryption notice'}
+_SYSTEM_EVENTS = {(10, 2): 'End-to-end encryption notice',
+                  # one row per message scheduled on the device, at the time it was written, in
+                  # testing (see _SCHEDULED_FIELD); also left by one deleted before it was due
+                  (10, 121): 'Message scheduled (observed)'}
 
 
 def _system_event(message_type, event_type):
@@ -804,6 +908,7 @@ def whatsAppMessages(context):
         ZWAMESSAGE.ZCHATSESSION,
         ZWAMESSAGE.ZGROUPEVENTTYPE,
         ZWAMESSAGE.ZMESSAGEINFO,
+        ZWAMESSAGE.ZPUSHNAME AS MESSAGEPUSHNAME,
         {member_jid} AS MEMBERJID
     FROM ZWAMESSAGE
     LEFT JOIN ZWAMEDIAITEM ON ZWAMESSAGE.Z_PK = ZWAMEDIAITEM.ZMESSAGE
@@ -825,6 +930,8 @@ def whatsAppMessages(context):
 
     data_headers = (
         ('Timestamp', 'datetime'),
+        ('Metadata Field 226 (scheduled time, observed)', 'datetime'),
+        ('Push Name Field 1 (written time, observed)', 'datetime'),
         'Direction',
         'Sender ID',
         'Chat Name',
@@ -857,10 +964,12 @@ def whatsAppMessages(context):
         ('Chat Phone Number (from LID)', 'phonenumber'),
         'Chat Address Book Name (from LID)',
         'Template Buttons (built from metadata field 24, observed)',
+        'Scheduled (observed)',
         )
 
     # a list, read twice: a reply can quote a message that comes after it
     db_records = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, query)))
+    scheduling_rows = _scheduling_rows(db_records)
     by_stanza = {(row['ZCHATSESSION'], row['ZSTANZAID']): row for row in db_records
                  if row['ZCHATSESSION'] is not None and row['ZSTANZAID']}
 
@@ -896,6 +1005,7 @@ def whatsAppMessages(context):
         lat = record['ZLATITUDE'] if record['ZMESSAGETYPE'] == 5 else ''
 
         direction = 'Outgoing' if record['ZISFROMME'] == 1 else 'Incoming'
+        scheduled, scheduled_for, written_at = _scheduled(record, scheduling_rows)
         call_id = record['ZSTANZAID'] if record['ZSTANZAID'] in calls else ''
         used_calls = used_calls or bool(call_id)
         member_jid = record['MEMBERJID']
@@ -926,6 +1036,8 @@ def whatsAppMessages(context):
 
         data_list.append((
             message_date,
+            scheduled_for,
+            written_at,
             direction,
             sender_id,
             record['ZPARTNERNAME'],
@@ -958,6 +1070,7 @@ def whatsAppMessages(context):
             chat_lid[0],
             chat_lid[1],
             buttons,
+            scheduled,
         ))
 
     # CallHistory.sqlite is a source only where a message took a call from it
