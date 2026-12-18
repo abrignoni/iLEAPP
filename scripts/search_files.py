@@ -1968,6 +1968,67 @@ def zip_member_times(info):
     return created, modified, staged, problems
 
 
+_ZIP_UTF8_FLAG = 0x800
+
+
+def _zip_utf8_member_name(info):
+    """The name of a zip member whose name is UTF-8 stored without the UTF-8 flag, else None.
+
+    A member without the UTF-8 flag (general purpose bit 11) has its name read by
+    zipfile as cp437, as the zip specification says. Some writers store UTF-8 names
+    without setting the flag, so a name such as an iOS attachment's CJK file name
+    comes out garbled and an artifact asking for the name its database stores never
+    finds it. When the flag is not set, the name zipfile read is the cp437 one (no
+    Unicode Path extra field replaced it), and its bytes are valid UTF-8 holding a
+    character outside ASCII, the UTF-8 name is returned. A name that is not valid
+    UTF-8 keeps its cp437 reading. A real cp437 name whose bytes also form valid
+    UTF-8 would be read as UTF-8.
+    """
+    if info.flag_bits & _ZIP_UTF8_FLAG:
+        return None
+    orig = info.orig_filename
+    if not isinstance(orig, str) or orig.isascii():
+        return None
+    # zipfile cuts the name at a NUL and turns os.sep into '/'; the same is done here.
+    def normalised(name):
+        name = name.split('\x00', 1)[0]
+        return name.replace(os.sep, '/') if os.sep != '/' else name
+    if info.filename != normalised(orig):
+        return None
+    try:
+        name = orig.encode('cp437').decode('utf-8')
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return None
+    if name.isascii():
+        return None
+    return normalised(name)
+
+
+def read_zip_utf8_member_names(zip_file):
+    """Give each member with a UTF-8 name stored without the UTF-8 flag its UTF-8 name.
+
+    Only ZipInfo.filename changes, so each member still opens by its ZipInfo:
+    zipfile checks the local header against orig_filename, which is left as read.
+    NameToInfo is rebuilt from the member list as zipfile builds it (a later entry
+    of a name wins), so a member also opens by its new name. Returns how many names
+    changed. The member list is read in place (filelist, the list infolist()
+    returns) and nothing is kept per member, so this pass adds no memory on an
+    archive where no name changes.
+    """
+    members = getattr(zip_file, 'filelist', None)
+    if members is None:
+        members = zip_file.infolist()
+    changed = 0
+    for info in members:
+        name = _zip_utf8_member_name(info)
+        if name is not None and name != info.filename:
+            info.filename = name
+            changed += 1
+    if changed:
+        zip_file.NameToInfo = {info.filename: info for info in members}
+    return changed
+
+
 def clbx_metadata_members(zip_file):
     """{filesystem<suffix>/: metadata<suffix>/metadata.msgpack} for a CLBX zip, else None.
 
@@ -2099,6 +2160,10 @@ class FileSeekerZip(_IndexedNames, FileSeekerBase):
     def __init__(self, zip_file_path, data_folder):
         FileSeekerBase.__init__(self)
         self.zip_file = ZipFile(zip_file_path)
+        renamed = read_zip_utf8_member_names(self.zip_file)
+        if renamed:
+            logfunc(f'INFO: {renamed:,} member name(s) are UTF-8 stored without the UTF-8 flag; '
+                    f'they are read as UTF-8, not cp437.')
         self.name_list = self.zip_file.namelist()
         self.data_folder = data_folder
         self.searched = {}
