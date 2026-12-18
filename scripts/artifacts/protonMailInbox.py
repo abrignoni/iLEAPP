@@ -31,12 +31,11 @@ __artifacts_v2__ = {
         "notes": "Reads any .db file under an app group support/ folder that has a messages table and "
                  "a labels table; the row query also needs the message_body and conversations "
                  "tables. The module does not check the app group identifier or the app "
-                 "version. In the tested "
-                 "image the cached subject, body, sender and recipient values are stored in clear "
+                 "version. On hc_ios18_7 the cached subject, body, sender and recipient values are stored in clear "
                  "text. On hc_ios18_7 one of the 2 messages had a message_body row, with mime_type "
                  "text/html, and the other had none, so its Body is empty. Body is text extracted from"
                  " a text/html body. A body with no mime_type is also read as HTML. A body of another "
-                 "mime_type is reported as stored; the tested image held none. Tags, comments and the "
+                 "mime_type is reported as stored; hc_ios18_7 held none. Tags, comments and the "
                  "text of closed style and script elements are removed, and line breaks are placed at "
                  "br and block tags. Malformed HTML that the parser refuses is reported as stored. Malformed HTML can leave markup or style text in Body, and the "
                  "result can differ between Python versions. Text the message hides with styling is "
@@ -46,7 +45,7 @@ __artifacts_v2__ = {
                  "The parser decodes character references, so a target can differ from the stored "
                  "href (&amp; becomes &). A repeated target keeps its first"
                  " number. An empty or short Body does not show the message had no text. Check the "
-                 "stored HTML in message_body when the row exists. The cache also has a "
+                 "stored HTML in message_body when the row exists. On hc_ios18_7 the cache also has a "
                  "message_bodies table with header and parsed_headers columns. This artifact does "
                  "not report them. On hc_ios18_7 both messages had a message_bodies "
                  "row, including the one with no message_body row. "
@@ -59,9 +58,10 @@ __artifacts_v2__ = {
                  "name is a folder or a label is not distinguished. On hc_ios18_7 all 24 labels "
                  "rows stored label_type 4, each of the 2 messages was linked to 4 labels rows, and "
                  "2 of those rows shared one name, so each Labels cell lists 3 names. What a "
-                 "label_type value means is not established here. From Me is derived by comparing "
-                 "the message sender to the account's "
-                 "own addresses. The Attachment column shows a staged file from the cache folder numbered "
+                 "label_type value means is not established here. From Me is Yes when the first sender "
+                 "address equals an email value in the cache's addresses table. No also covers a "
+                 "sender that did not decode and a cache with no addresses rows. On hc_ios18_7 the "
+                 "one addresses row matched users.email. The Attachment column shows a staged file from the cache folder numbered "
                  "with the message's lowest attachments.local_id that has one. The match is by that "
                  "folder number, not by the stored cache path, and it has not been run on an image "
                  "with more than one mail cache database. The Inbox Attachments artifact lists "
@@ -72,7 +72,7 @@ __artifacts_v2__ = {
                  "messages.size integer; its unit and what it covers are not established here. "
                  "Time is messages.time read as Unix seconds in UTC; which event it marks is not "
                  "established here. Deleted Flag is Yes when the stored messages.deleted value is not zero. What sets "
-                 "that value is not established here; the tested image held only 0. A row is what the cache held when the extraction was made. It "
+                 "that value is not established here; hc_ios18_7 held only 0. A row is what the cache held when the extraction was made. It "
                  "does not establish the contents of the full mailbox.",
         "paths": ('*/Shared/AppGroup/*/support/*.db*',
                   '*/Shared/AppGroup/*/cache/mail-cache/attachments/*'),
@@ -132,13 +132,15 @@ __artifacts_v2__ = {
         "description": "Contact email addresses in the local mail cache of the Proton Mail iOS app",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Email",
-        "notes": "Contact email rows from the Inbox cache. A uid beginning proton-autosave is "
+        "notes": "Contact email rows from the mail cache's contact_emails table. A uid beginning proton-autosave is "
                  "reported as stored; what distinguishes those rows from other contact rows is "
                  "not established here. Last Used is contact_emails.last_used_time read as Unix "
-                 "seconds in UTC; what updates it is not established here.",
+                 "seconds in UTC; what updates it is not established here. On "
+                 "hc_ios18_7 the one value was 12 seconds before the Date header of the message "
+                 "sent to that address.",
         "paths": ('*/Shared/AppGroup/*/support/*.db*',),
         "output_types": "standard",
         "artifact_icon": "user",
@@ -155,14 +157,20 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Email",
-        "notes": "Account and user rows from support/account.db and the mail cache. Used Space and "
+        "notes": "User rows from the mail cache and account rows from any support/ .db that has a "
+                 "core_accounts table (account.db on hc_ios18_7). Used Space and "
                  "Max Space are the stored integers. The unit is not established here. For "
                  "account.db rows, Email is core_accounts.primary_addr and Display Name is "
                  "core_accounts.display_name. Login Name Or Address is the stored "
                  "core_accounts.name_or_addr, which the table's schema comment describes as the "
                  "username or email address used for login; on hc_ios18_7 it held a username, not an "
                  "address. Mail cache rows leave Login Name Or Address and Ready "
-                 "empty. Account database rows leave Create Time, Used Space and Max Space empty.",
+                 "empty. Account database rows leave Create Time, Used Space and Max Space empty. "
+                 "Create Time is users.create_time read as Unix seconds in UTC. That reading is not "
+                 "sourced here. On hc_ios18_7 it gave a time 8 minutes before the first cached "
+                 "message. Which event it marks is not established here. Ready is Yes when "
+                 "core_accounts.is_ready is not zero. The table's schema comment describes it as "
+                 "the login flow being completed.",
         "paths": ('*/Shared/AppGroup/*/support/*.db*',),
         "output_types": "standard",
         "artifact_icon": "user-check",
