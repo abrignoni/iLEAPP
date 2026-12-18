@@ -20,15 +20,17 @@ Address columns hold JSON, decoded here to
 __artifacts_v2__ = {
     "protonMailInboxMessages": {
         "name": "Proton Mail - Inbox Messages",
-        "description": "Messages cached by the Proton Mail iOS Inbox app, with the cached subject, the "
-                       "sender and recipients decoded from the cached JSON, and the body as readable text",
+        "description": "Messages in the local mail cache of the Proton Mail iOS app, read with no filter "
+                       "on folder or label: the cached subject, the sender and recipients "
+                       "decoded from the cached JSON, and the body as readable text",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-11-22",
+        "last_update_date": "2026-12-18",
         "requirements": "BeautifulSoup",
         "category": "Email",
-        "notes": "Reads the group.me.proton.mail cache (Proton Mail Inbox); the tested image ran "
-                 "Proton Mail 7.9.2. In the tested "
+        "notes": "Reads any app group database under support/ that has both a messages table and a "
+                 "labels table. The module does not check the app group identifier or the app "
+                 "version. In the tested "
                  "image the cached subject, body, sender and recipient values are stored in clear "
                  "text. On hc_ios18_7 one of the 2 messages had a message_body row, with mime_type "
                  "text/html, and the other had none, so its Body is empty. Body is text extracted from"
@@ -38,11 +40,15 @@ __artifacts_v2__ = {
                  "br and block tags. Malformed HTML that the parser refuses is reported as stored. Malformed HTML can leave markup or style text in Body, and the "
                  "result can differ between Python versions. Text the message hides with styling is "
                  "still reported, and soft hyphens and the zero-width characters U+034F, U+200B to "
-                 "U+200D and U+FEFF show as a space. Each link is marked [n], and Links lists the link"
-                 " targets by those numbers as the HTML parser returns them, so on some Python "
-                 "versions a target can differ from the stored href. A repeated target keeps its first"
-                 " number. An empty or short Body does not show the message had no text: check the "
-                 "stored HTML. "
+                 "U+200D and U+FEFF show as a space. Each link with a non-empty href is marked [n], and"
+                 " Links lists the link targets by those numbers as the HTML parser returns them. "
+                 "The parser decodes character references, so a target can differ from the stored "
+                 "href (&amp; becomes &). A repeated target keeps its first"
+                 " number. An empty or short Body does not show the message had no text. Check the "
+                 "stored HTML in message_body when the row exists. The cache also keeps each "
+                 "message's headers in the message_bodies table (header and parsed_headers); this "
+                 "artifact does not report them. On hc_ios18_7 both messages had a message_bodies "
+                 "row, including the one with no message_body row. "
                  "A link with no "
                  "words of its own, such as a linked image, still gets a marker, so the words just "
                  "before a marker are not always the link's text. The unmodified "
@@ -56,7 +62,13 @@ __artifacts_v2__ = {
                  "the message sender to the account's "
                  "own addresses. The Attachment column shows the first cached attachment file for the "
                  "message when it is present in the extraction; the Inbox Attachments artifact lists "
-                 "every attachment. A row is what the cache held when the extraction was made. It "
+                 "every attachment. Stored Attachment Count is the stored messages.num_attachments. It "
+                 "is not a count of the attachments rows linked to the message: on hc_ios18_7 one "
+                 "message stored 0 and had 2 attachments rows, and the other stored 1 and had 2. "
+                 "What the app counts in it is not established here. Size is the stored "
+                 "messages.size integer; its unit and what it covers are not established here. "
+                 "Deleted Flag is Yes when the stored messages.deleted value is not zero. What sets "
+                 "that value is not established here; the tested image held only 0. A row is what the cache held when the extraction was made. It "
                  "does not establish the contents of the full mailbox.",
         "paths": ('*/Shared/AppGroup/*/support/*.db*',
                   '*/Shared/AppGroup/*/cache/mail-cache/attachments/*'),
@@ -85,12 +97,19 @@ __artifacts_v2__ = {
         "description": "Attachments cached on disk by the Proton Mail iOS Inbox app",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-08-14",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Email",
-        "notes": "Attachment metadata from the Inbox cache joined to the files the app wrote under "
-                 "cache/mail-cache/attachments/. The media column shows a file only when it is "
-                 "present in the extraction.",
+        "notes": "Attachment metadata from the cache's attachments table, joined through "
+                 "attachment_cache to the files the app wrote under cache/mail-cache/attachments/. "
+                 "The media column shows the staged file found at the stored cache path "
+                 "(Cached Path). An empty cell means the run did not find a staged file at that path, "
+                 "so check Cached Path against the extraction. On hc_ios18_7 all 4 rows had media. Stored Size is attachments.size. It is not the "
+                 "size of the cached file: on hc_ios18_7 it was 59 more than the cached file's size "
+                 "on all 4 rows. What it measures is not established here. attachment_cache also "
+                 "stores atime, ctime and hit_count for each cached file. This artifact does not "
+                 "report them, and which event each time marks, and what hit_count counts, is not "
+                 "established here.",
         "paths": ('*/Shared/AppGroup/*/support/*.db*',
                   '*/Shared/AppGroup/*/cache/mail-cache/attachments/*'),
         "output_types": ['html', 'tsv', 'lava'],
@@ -122,11 +141,16 @@ __artifacts_v2__ = {
         "description": "Proton account and user records cached by the Proton Mail iOS Inbox app",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Email",
         "notes": "Account and user rows from support/account.db and the mail cache. Used Space and "
-                 "Max Space are the stored integers. The unit is not established here.",
+                 "Max Space are the stored integers. The unit is not established here. For "
+                 "account.db rows, Email is core_accounts.primary_addr and Display Name is "
+                 "core_accounts.display_name. Login Name Or Address is the stored "
+                 "core_accounts.name_or_addr, which the table's schema comment describes as the "
+                 "username or email address used for login; on hc_ios18_7 it held a username, not an "
+                 "address. Mail cache rows leave Login Name Or Address empty.",
         "paths": ('*/Shared/AppGroup/*/support/*.db*',),
         "output_types": "standard",
         "artifact_icon": "user-check",
@@ -334,9 +358,9 @@ def protonMailInboxMessages(context):
         'Read',
         'Replied',
         'Forwarded',
-        'Attachments',
+        'Stored Attachment Count',
         'Size',
-        'Deleted',
+        'Deleted Flag',
         'Source File',
     )
     data_list = []
@@ -425,7 +449,7 @@ def protonMailInboxAttachments(context):
     data_headers = (
         'Filename',
         ('Attachment', 'media'),
-        'Size',
+        'Stored Size',
         'MIME Type',
         'Cached Path',
         'Remote Message ID',
@@ -454,7 +478,9 @@ def protonMailInboxAttachments(context):
             cached_path = cache_paths.get(local_id, '')
             media_ref = ''
             if cached_path:
-                media_ref = check_in_media(cached_path, filename) or ''
+                # The stored path is absolute on the device. Two cached files can share a
+                # name, and the staged-file lookup tells them apart only by a relative path.
+                media_ref = check_in_media(cached_path.lstrip('/'), filename) or ''
             data_list.append((filename, media_ref, size, mime_type, cached_path,
                               remote_message_id, rel_path))
             rows_seen = True
@@ -514,6 +540,7 @@ def protonMailInboxAccount(context):
         'Used Space',
         'Max Space',
         'Ready',
+        'Login Name Or Address',
         'Source File')
     data_list = []
     sources = []
@@ -533,16 +560,21 @@ def protonMailInboxAccount(context):
                 name, display_name, email, create_time, used_space, max_space = row
                 data_list.append((convert_unix_ts_to_utc(create_time),
                                   name, display_name, email,
-                                  used_space, max_space, '', rel_path))
+                                  used_space, max_space, '', '', rel_path))
             if data_list:
                 sources.append(rel_path)
         elif _is_account_db(file_found):
+            columns = {column[1] for column in
+                       get_sqlite_db_records(file_found, 'PRAGMA table_info(core_accounts)')}
+            display_col = 'display_name' if 'display_name' in columns else 'NULL'
+            address_col = 'primary_addr' if 'primary_addr' in columns else 'NULL'
             for row in get_sqlite_db_records(
                     file_found,
-                    'SELECT username, name_or_addr, is_ready FROM core_accounts'):
-                username, name_or_addr, is_ready = row
-                data_list.append(('', username, '', name_or_addr, '', '',
-                                  'Yes' if is_ready else 'No', rel_path))
+                    f'SELECT username, name_or_addr, is_ready, {display_col}, {address_col} '
+                    'FROM core_accounts'):
+                username, name_or_addr, is_ready, display_name, primary_addr = row
+                data_list.append(('', username, display_name or '', primary_addr or '', '', '',
+                                  'Yes' if is_ready else 'No', name_or_addr, rel_path))
             if data_list:
                 sources.append(rel_path)
 
