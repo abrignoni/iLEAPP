@@ -142,23 +142,130 @@ class WhatsAppScheduledTests(unittest.TestCase):
         deleted = [r for r in rows if r['Message Type (as stored)'] == 14]
         self.assertEqual([r['Scheduled (observed)'] for r in deleted], ['', ''])
 
+    def test_a_10_121_row_near_a_field_226_row_does_not_mark_another(self):
+        # the ordinary message is written 5 s after the pending text and sent 10 minutes later
+        self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ?, ZMESSAGEDATE = ? WHERE Z_PK = 1',
+                     fx.push_name(fx.BASE + 125), fx.BASE + 725 - fx.COCOA)
+        self.assertEqual(self._row('Scheduled text, pending')['Scheduled (observed)'], 'Yes')
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], '')
+        # with the pending text written away from that 10/121 row, it is left to the ordinary message
+        self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ? WHERE Z_PK = 4', fx.push_name(fx.BASE + 200))
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Yes')
+
+    def test_a_message_sent_at_once_near_the_10_121_row_leaves_a_late_row_blank(self):
+        self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ?, ZMESSAGEDATE = ? WHERE Z_PK = 1',
+                     fx.push_name(fx.BASE + 300), fx.BASE + 900 - fx.COCOA)
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Yes')
+        self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ?, ZMESSAGEDATE = ? WHERE Z_PK = 12',
+                     fx.push_name(fx.BASE + 305), fx.BASE + 305 - fx.COCOA)
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], '')
+
+    def test_a_field_226_row_without_field_1_leaves_late_rows_of_its_chat_blank(self):
+        self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ?, ZMESSAGEDATE = ? WHERE Z_PK = 1',
+                     fx.push_name(fx.BASE + 300), fx.BASE + 900 - fx.COCOA)
+        self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = NULL WHERE Z_PK = 4')
+        self.assertEqual(self._row('Scheduled text, pending')['Scheduled (observed)'], 'Yes')
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], '')
+        # also when that field 226 is not read as a time
+        self._update('UPDATE ZWAMEDIAITEM SET ZMETADATA = ? WHERE ZMESSAGE = 4', fx.metadata(5))
+        self.assertEqual(self._row('Scheduled text, pending')['Scheduled (observed)'], '')
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], '')
+
+    def test_two_messages_near_one_10_121_row_are_both_left_blank(self):
+        # the row left by the message deleted before it was due (BASE + 300) is near both
+        self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ?, ZMESSAGEDATE = ? WHERE Z_PK = 1',
+                     fx.push_name(fx.BASE + 300), fx.BASE + 900 - fx.COCOA)
+        self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ?, ZMESSAGEDATE = ? WHERE Z_PK = 12',
+                     fx.push_name(fx.BASE + 302), fx.BASE + 902 - fx.COCOA)
+        rows = self._rows()
+        for message in ('Ordinary message', 'Ordinary message, status 6'):
+            row = next(r for r in rows if r['Message'] == message)
+            self.assertEqual((row['Scheduled (observed)'], row[WRITTEN_AT]), ('', ''), message)
+        self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ? WHERE Z_PK = 12', fx.push_name(fx.BASE + 320))
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Yes')
+
+    def test_a_message_near_two_10_121_rows_is_left_blank(self):
+        self._event_at(fx.BASE + 305)
+        self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ?, ZMESSAGEDATE = ? WHERE Z_PK = 1',
+                     fx.push_name(fx.BASE + 302), fx.BASE + 902 - fx.COCOA)
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], '')
+
+    def test_an_implausible_field_226_is_not_a_marker(self):
+        for value in (1, fx.COCOA, 2 ** 40):
+            with self.subTest(value=value):
+                self._update('UPDATE ZWAMEDIAITEM SET ZMETADATA = ? WHERE ZMESSAGE = 4', fx.metadata(value))
+                row = self._row('Scheduled text, pending')
+                self.assertEqual((row['Scheduled (observed)'], row[SCHEDULED_FOR]), ('', ''))
+
 
 class ScheduledHelperTests(unittest.TestCase):
 
     def test_a_small_field_1_is_not_a_time(self):
         self.assertIsNone(parser._written_at('CAFE'))  # field 1 = 1  # pylint: disable=protected-access
 
+    def test_a_field_1_past_2100_is_not_a_time(self):
+        self.assertIsNone(parser._written_at(fx.push_name(2 ** 40)))  # pylint: disable=protected-access
+
+    def test_field_226_keeps_zero_and_plausible_times_only(self):
+        field_226 = parser._field_226  # pylint: disable=protected-access
+        self.assertEqual(field_226(0), 0)
+        self.assertEqual(field_226(fx.BASE), fx.BASE)
+        self.assertEqual(field_226(4102444800), 4102444800)
+        for value in (None, 1, 10 ** 9, 4102444801, 2 ** 40):
+            with self.subTest(value=value):
+                self.assertIsNone(field_226(value))
+
     def test_negative_field_226_is_not_a_marker(self):
-        record = {'ZISFROMME': 1, 'ZMESSAGETYPE': 0, 'ZMETADATA': fx._vi(226, 2 ** 64 - 1),  # pylint: disable=protected-access
+        record = {'Z_PK': 1, 'ZISFROMME': 1, 'ZMESSAGETYPE': 0, 'ZGROUPEVENTTYPE': None,
+                  'ZMETADATA': fx._vi(226, 2 ** 64 - 1),  # pylint: disable=protected-access
                   'MESSAGEPUSHNAME': None, 'ZMESSAGEDATE': 0, 'ZCHATSESSION': 1}
-        self.assertEqual(parser._scheduled(record, {}), ('', '', ''))  # pylint: disable=protected-access
+        self.assertEqual(parser._scheduled_marks([record]), [('', '', '')])  # pylint: disable=protected-access
 
     def test_rows_without_a_chat_are_not_matched_to_each_other(self):
-        event = {'ZMESSAGETYPE': 10, 'ZGROUPEVENTTYPE': 121, 'ZCHATSESSION': None, 'ZMESSAGEDATE': fx.BASE - fx.COCOA}
-        self.assertEqual(parser._scheduling_rows([event]), {})  # pylint: disable=protected-access
-        record = {'ZISFROMME': 1, 'ZMESSAGETYPE': 0, 'ZMETADATA': None, 'MESSAGEPUSHNAME': fx.push_name(fx.BASE),
-                  'ZMESSAGEDATE': fx.BASE + 600 - fx.COCOA, 'ZCHATSESSION': None}
-        self.assertEqual(parser._scheduled(record, {None: [fx.BASE]})[0], '')  # pylint: disable=protected-access
+        event = {'Z_PK': 1, 'ZISFROMME': 0, 'ZMESSAGETYPE': 10, 'ZGROUPEVENTTYPE': 121, 'ZCHATSESSION': None,
+                 'ZMETADATA': None, 'MESSAGEPUSHNAME': None, 'ZMESSAGEDATE': fx.BASE - fx.COCOA}
+        record = {'Z_PK': 2, 'ZISFROMME': 1, 'ZMESSAGETYPE': 0, 'ZGROUPEVENTTYPE': None, 'ZMETADATA': None,
+                  'MESSAGEPUSHNAME': fx.push_name(fx.BASE), 'ZMESSAGEDATE': fx.BASE + 600 - fx.COCOA,
+                  'ZCHATSESSION': None}
+        self.assertEqual([m[0] for m in parser._scheduled_marks([event, record])], ['', ''])  # pylint: disable=protected-access
+
+    def test_a_message_listed_twice_is_not_its_own_rival(self):
+        event = {'Z_PK': 1, 'ZISFROMME': 0, 'ZMESSAGETYPE': 10, 'ZGROUPEVENTTYPE': 121, 'ZCHATSESSION': 1,
+                 'ZMETADATA': None, 'MESSAGEPUSHNAME': None, 'ZMESSAGEDATE': fx.BASE - fx.COCOA}
+        record = {'Z_PK': 2, 'ZISFROMME': 1, 'ZMESSAGETYPE': 0, 'ZGROUPEVENTTYPE': None, 'ZMETADATA': None,
+                  'MESSAGEPUSHNAME': fx.push_name(fx.BASE), 'ZMESSAGEDATE': fx.BASE + 600 - fx.COCOA,
+                  'ZCHATSESSION': 1}
+        marks = parser._scheduled_marks([event, record, dict(record)])  # pylint: disable=protected-access
+        self.assertEqual([m[0] for m in marks], ['', 'Yes', 'Yes'])
+
+    @staticmethod
+    def _message(pk, written, date, field_226=None, chat=1):
+        return {'Z_PK': pk, 'ZISFROMME': 1, 'ZMESSAGETYPE': 0, 'ZGROUPEVENTTYPE': None, 'ZCHATSESSION': chat,
+                'ZMETADATA': fx.metadata(field_226), 'MESSAGEPUSHNAME': fx.push_name(written),
+                'ZMESSAGEDATE': date - fx.COCOA}
+
+    @staticmethod
+    def _event(pk, at, chat=1):
+        return {'Z_PK': pk, 'ZISFROMME': 0, 'ZMESSAGETYPE': 10, 'ZGROUPEVENTTYPE': 121, 'ZCHATSESSION': chat,
+                'ZMETADATA': None, 'MESSAGEPUSHNAME': None, 'ZMESSAGEDATE': at - fx.COCOA}
+
+    def test_two_field_226_rows_near_one_10_121_row_do_not_free_another_for_a_late_row(self):
+        base = fx.BASE
+        records = [self._event(10, base + 1), self._event(11, base + 5),
+                   self._message(1, base, base, base + 3600), self._message(2, base + 2, base + 2, base + 3600),
+                   self._message(3, base + 8, base + 900)]
+        marks = parser._scheduled_marks(records)  # pylint: disable=protected-access
+        self.assertEqual([m[0] for m in marks], ['', '', 'Yes', 'Yes', ''])
+
+    def test_the_order_of_the_rows_does_not_change_the_marks(self):
+        base = fx.BASE
+        records = [self._event(10, base - 3), self._event(11, base + 3),
+                   self._message(1, base, base, base + 3600), self._message(3, base + 11, base + 900)]
+        for ordered in (records, records[1::-1] + records[2:], records[::-1]):
+            with self.subTest(order=[r['Z_PK'] for r in ordered]):
+                marks = parser._scheduled_marks(ordered)  # pylint: disable=protected-access
+                self.assertEqual({r['Z_PK']: m[0] for r, m in zip(ordered, marks)},
+                                 {10: '', 11: '', 1: 'Yes', 3: ''})
 
     def test_written_at_needs_strict_base64_and_a_positive_field_1(self):
         for value in (None, '', 'not base64!', 7, fx.push_name(0)):

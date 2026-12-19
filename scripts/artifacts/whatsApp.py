@@ -208,15 +208,24 @@ __artifacts_v2__ = {
                  "ZGROUPEVENTTYPE 121 in the same chat, a few seconds from field 1; System Event labels those "
                  "rows 'Message scheduled (observed)'. Their ZISFROMME was 0, so Direction reads Incoming "
                  "although they recorded a message scheduled on the device. A row is marked Yes when field 226 "
-                 "is present, or when ZMESSAGEDATE is more than 60 s and at most 15 days later than field 1 and "
-                 "the same chat has a 10/121 row within 10 s of field 1; these margins are chosen over the "
-                 "observed values. The 10/121 condition is there because in a private sample outgoing rows of "
+                 "is 0 or a Unix time above 10^9 (2001-09-09) and at most 4102444800 (2100-01-01); any other "
+                 "value, like a field 1 outside that range, is not read as a time. It is also marked when "
+                 "ZMESSAGEDATE is more than 60 s and at most 15 days later than field 1, exactly one 10/121 row "
+                 "of the same chat is within 10 s of field 1, no other outgoing message of the chat has a field 1 "
+                 "within 10 s of that 10/121 row, and no outgoing message of the chat that holds a field 226, "
+                 "whatever its value, lacks a field 1; the margins are chosen over the observed values. A "
+                 "10/121 row whose own message left no row (deleted before it was due) cannot be told from "
+                 "one that belongs to another message: an unrelated outgoing row written within 10 s of it and "
+                 "dated later for another reason, such as a type 14 row, is then marked Yes. "
+                 "The 10/121 condition is there because in a private sample outgoing rows of "
                  "ZMESSAGETYPE 14 had ZMESSAGEDATE about a day later than field 1, with no 10/121 row. On "
                  "josh_ios15_ffs Metadata Field 226 (scheduled time, observed), Push Name Field 1 (written time, observed) and "
                  "Scheduled (observed) are blank on all 32 rows. A blank is not a finding that a message was "
                  "not scheduled: a pending message is recognised only by field 226, so one whose media item was "
                  "lost is not; a sent one is recognised by field 226 or by field 1 with a 10/121 row, so it is "
-                 "missed without both, without ZPUSHNAME, or outside those margins. Not tested: the receiving "
+                 "missed without both, without ZPUSHNAME, outside those margins, where no 10/121 row "
+                 "or more than one is within 10 s of its field 1, or where another message competes for that "
+                 "10/121 row as described. Not tested: the receiving "
                  "side, groups, video, audio and documents, scheduling on WhatsApp Business, the per-account "
                  "container layout, a message due while the phone is offline, and which app versions write "
                  "field 226.",
@@ -516,21 +525,27 @@ def _varint_field(blob, number):
 
 
 # Scheduled messages, mapped from a private sample with no vendor source: while a message
-# scheduled on the device was
-# pending, field 226 of its ZWAMEDIAITEM.ZMETADATA held the scheduled time in Unix seconds, and 0
-# once it was sent; on the scheduled rows, ZWAMESSAGE.ZPUSHNAME held a base64 protobuf whose field
-# 1 matched the time the message was written. After sending, ZMESSAGEDATE was the scheduled time.
+# scheduled on the device was pending, field 226 of its ZWAMEDIAITEM.ZMETADATA held the scheduled
+# time in Unix seconds, and 0 once it was sent; on the scheduled rows, ZWAMESSAGE.ZPUSHNAME held a
+# base64 protobuf whose field 1 matched the time the message was written. After sending,
+# ZMESSAGEDATE was the scheduled time.
 _SCHEDULED_FIELD = 226
 _UNIX_FROM_COCOA = 978307200
 _SCHEDULED_MIN_LEAD = 60               # seconds; no ordinary outgoing row of the sample was later
 _SCHEDULED_MAX_LEAD = 15 * 86400       # the app offered up to 14 days ahead in the sample
 _SCHEDULED_EVENT_GAP = 10              # seconds; the 10/121 row was a few seconds from field 1 in the sample
-_WRITTEN_AT_FLOOR = 10 ** 9            # 2001-09-09; a smaller field 1 is not read as a time
+_UNIX_TIME_FLOOR = 10 ** 9             # 2001-09-09; a field 1 or 226 at or below it is not read as a time
+_UNIX_TIME_CEILING = 4102444800        # 2100-01-01, the largest value read as a time
+
+
+def _plausible_time(value):
+    """True for a Unix time above _UNIX_TIME_FLOOR and at most _UNIX_TIME_CEILING."""
+    return value is not None and _UNIX_TIME_FLOOR < value <= _UNIX_TIME_CEILING
 
 
 def _written_at(push_name):
     """Field 1 of a base64 protobuf ZPUSHNAME, in Unix seconds; None where it is not one, or where
-    it is too small to be a time (a short plain name can decode as base64)."""
+    it is not a plausible time (a short plain name can decode as base64)."""
     if not isinstance(push_name, str) or not push_name:
         return None
     try:
@@ -538,46 +553,68 @@ def _written_at(push_name):
     except (binascii.Error, ValueError):
         return None
     value = _varint_field(raw, 1)
-    return value if value is not None and value > _WRITTEN_AT_FLOOR else None
+    return value if _plausible_time(value) else None
 
 
-def _scheduling_rows(records):
-    """{ZCHATSESSION: [Unix time of each 10/121 row]} of a store."""
-    times = {}
-    for record in records:
-        if (record['ZMESSAGETYPE'], record['ZGROUPEVENTTYPE']) == (10, 121) and \
-                record['ZCHATSESSION'] is not None and isinstance(record['ZMESSAGEDATE'], (int, float)):
-            times.setdefault(record['ZCHATSESSION'], []).append(record['ZMESSAGEDATE'] + _UNIX_FROM_COCOA)
-    return times
+def _field_226(value):
+    """A field 226 value read as a marker: 0 (observed once the message was sent) or a plausible
+    Unix time; None where it is absent or holds any other value."""
+    return value if value == 0 or _plausible_time(value) else None
 
 
-def _scheduled(record, scheduling_rows):
-    """(Scheduled (observed), field 226 time, field 1 time) of a row. Filled only on outgoing rows
-    that are not system rows; blank where nothing marks the row as scheduled.
+def _scheduled_marks(records):
+    """(Scheduled (observed), field 226 time, field 1 time) for each of records, in order. Filled
+    only on outgoing rows that are not system rows; blank where nothing marks the row as scheduled.
 
-    A row is marked when field 226 is present and not negative, or when ZMESSAGEDATE is later than
-    field 1 of ZPUSHNAME by more than _SCHEDULED_MIN_LEAD and at most _SCHEDULED_MAX_LEAD and the
-    same chat has a 10/121 row within _SCHEDULED_EVENT_GAP of field 1. The 10/121 row is required
-    because in a private sample outgoing rows of ZMESSAGETYPE 14 had ZMESSAGEDATE about a day
-    later than field 1, with no 10/121 row."""
-    if record['ZISFROMME'] != 1 or record['ZMESSAGETYPE'] in _SYSTEM_TYPES:
-        return '', '', ''
-    field_226 = _varint_field(record['ZMETADATA'], _SCHEDULED_FIELD)
-    if field_226 is not None and field_226 < 0:
-        field_226 = None  # a value past 2**63, read as signed: not a time
-    if record['ZCHATSESSION'] is None:
-        scheduling_rows = {}
-    written = _written_at(record['MESSAGEPUSHNAME'])
-    late = False
-    if written is not None and isinstance(record['ZMESSAGEDATE'], (int, float)):
-        lead = record['ZMESSAGEDATE'] + _UNIX_FROM_COCOA - written
-        late = _SCHEDULED_MIN_LEAD < lead <= _SCHEDULED_MAX_LEAD and any(
-            abs(event - written) <= _SCHEDULED_EVENT_GAP
-            for event in scheduling_rows.get(record['ZCHATSESSION'], ()))
-    if field_226 is None and not late:
-        return '', '', ''
-    pending = convert_unix_ts_to_utc(field_226) if field_226 else ''
-    return 'Yes', pending, convert_unix_ts_to_utc(written) if written is not None else ''
+    A row is marked when its field 226 is read as a marker (see _field_226). A row without it is marked when
+    ZMESSAGEDATE is later than field 1 of ZPUSHNAME by more than _SCHEDULED_MIN_LEAD and at most
+    _SCHEDULED_MAX_LEAD, exactly one 10/121 row of its chat is within _SCHEDULED_EVENT_GAP of its
+    field 1, and no other row present in the store competes for that 10/121 row: no other outgoing
+    message of the chat has a field 1 within _SCHEDULED_EVENT_GAP of it, and no outgoing message of
+    the chat that holds a field 226, whatever its value, lacks a field 1. A 10/121 row whose own
+    message left no row (deleted before it was due) cannot be told from one that belongs to the
+    late row. The 10/121 row is required because in a private
+    sample outgoing rows of ZMESSAGETYPE 14 had ZMESSAGEDATE about a day later than field 1, with
+    no 10/121 row. The result does not depend on the order of the rows."""
+    events = {}
+    outgoing = []
+    for index, record in enumerate(records):
+        chat = record['ZCHATSESSION']
+        if (record['ZMESSAGETYPE'], record['ZGROUPEVENTTYPE']) == (10, 121):
+            if chat is not None and isinstance(record['ZMESSAGEDATE'], (int, float)):
+                events.setdefault(chat, []).append(record['ZMESSAGEDATE'] + _UNIX_FROM_COCOA)
+        elif record['ZISFROMME'] == 1 and record['ZMESSAGETYPE'] not in _SYSTEM_TYPES:
+            outgoing.append((index, record, _varint_field(record['ZMETADATA'], _SCHEDULED_FIELD),
+                             _written_at(record['MESSAGEPUSHNAME'])))
+    writers = {}
+    untimed = set()
+    for _, record, raw_226, written in outgoing:
+        chat = record['ZCHATSESSION']
+        if chat is None:
+            continue
+        if written is not None:
+            writers.setdefault(chat, []).append((record['Z_PK'], written))
+        elif raw_226 is not None:
+            untimed.add(chat)
+    marks = [('', '', '')] * len(records)
+    for index, record, raw_226, written in outgoing:
+        field_226 = _field_226(raw_226)
+        written_text = convert_unix_ts_to_utc(written) if written is not None else ''
+        if field_226 is not None:
+            marks[index] = ('Yes', convert_unix_ts_to_utc(field_226) if field_226 else '', written_text)
+            continue
+        chat = record['ZCHATSESSION']
+        if written is None or chat is None or chat in untimed or \
+                not isinstance(record['ZMESSAGEDATE'], (int, float)):
+            continue
+        if not _SCHEDULED_MIN_LEAD < record['ZMESSAGEDATE'] + _UNIX_FROM_COCOA - written <= _SCHEDULED_MAX_LEAD:
+            continue
+        near = [event for event in events.get(chat, ()) if abs(event - written) <= _SCHEDULED_EVENT_GAP]
+        if len(near) != 1 or any(message != record['Z_PK'] and abs(near[0] - at) <= _SCHEDULED_EVENT_GAP
+                                 for message, at in writers[chat]):
+            continue
+        marks[index] = ('Yes', '', written_text)
+    return marks
 
 
 def _reactions(chat_db):
@@ -969,11 +1006,11 @@ def whatsAppMessages(context):
 
     # a list, read twice: a reply can quote a message that comes after it
     db_records = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, query)))
-    scheduling_rows = _scheduling_rows(db_records)
+    scheduled_marks = _scheduled_marks(db_records)
     by_stanza = {(row['ZCHATSESSION'], row['ZSTANZAID']): row for row in db_records
                  if row['ZCHATSESSION'] is not None and row['ZSTANZAID']}
 
-    for record in db_records:
+    for index, record in enumerate(db_records):
         message_date = convert_cocoa_core_data_ts_to_utc(
             record['ZMESSAGEDATE'])
 
@@ -1005,7 +1042,7 @@ def whatsAppMessages(context):
         lat = record['ZLATITUDE'] if record['ZMESSAGETYPE'] == 5 else ''
 
         direction = 'Outgoing' if record['ZISFROMME'] == 1 else 'Incoming'
-        scheduled, scheduled_for, written_at = _scheduled(record, scheduling_rows)
+        scheduled, scheduled_for, written_at = scheduled_marks[index]
         call_id = record['ZSTANZAID'] if record['ZSTANZAID'] in calls else ''
         used_calls = used_calls or bool(call_id)
         member_jid = record['MEMBERJID']
