@@ -77,7 +77,9 @@ section is only the order of operations for clearing that bar with the extractio
      - an artifact that repeats another one;
      - dead code;
      - wrappers around one call;
-     - guards for input no device writes;
+     - guards for input only someone building it on purpose would produce (keep a guard that
+       stops one damaged or truncated record, from a broken database or a partial
+       extraction, from ending the artifact);
      - notes that retell the code.
 
      A long run of review rounds is a warning sign. When each round adds handling for a
