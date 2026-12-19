@@ -20,8 +20,9 @@ it is the command line. On macOS the command line is inside the app:
 /Applications/iLEAPP.app/Contents/MacOS/ileapp --help
 ```
 
-**For tools that run iLEAPP themselves.** The options, output and exit codes of `ileapp`
-are those of earlier releases, but there is no `ileappGUI` any more, since `ileapp`
+**For tools that run iLEAPP themselves.** The options and output of `ileapp`
+are those of earlier releases. From v2026.5.1 it exits 1 when it refuses to run or a
+run fails, where it exited 0 before. There is no `ileappGUI` any more, since `ileapp`
 without arguments opens the window. On Windows the zip holds the whole program as one
 file, `ileapp.exe`, which can be put wherever the tool expects it; there is no installer.
 The executable inside the macOS app needs the folder it came in; on Linux the AppImage is
