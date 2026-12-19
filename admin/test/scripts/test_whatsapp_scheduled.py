@@ -58,7 +58,7 @@ class WhatsAppScheduledTests(unittest.TestCase):
                 if item['kind'] == 'event':
                     row = next(r for r in candidates if r['Message Type (as stored)'] == 10)
                     self.assertEqual(row['System Event'], 'Message scheduled (observed)')
-                    self.assertEqual(row['Direction'], 'Incoming')  # ZISFROMME 0, as stored
+                    self.assertEqual(row['Direction'], '')  # system row, although ZISFROMME is 0
                     self.assertEqual((row['Scheduled (observed)'], row[SCHEDULED_FOR], row[WRITTEN_AT]),
                                      ('', '', ''))
                     continue
