@@ -7,6 +7,7 @@
 #     crush.parsers.base); the RealmParser class is kept verbatim but iLEAPP
 #     calls the module-level parse_realm_file() helper appended at the end
 #     instead, which reads a plain file path and returns decoded tables.
+#   * explicit cluster object keys are decoded as unsigned for link resolution.
 # The upstream author's copyright and SPDX header above are preserved.
 #
 # This is vendored third-party code kept faithful to upstream, so it is not
@@ -594,10 +595,14 @@ def _read_cluster_key_info(
     if hdr is None or hdr["has_refs"]:
         return None, None
     count = hdr["Element count (size)"]
-    values = _read_scalar_leaf(data, raw, file_size)
-    if values is None:
+    if hdr["width_scheme"] == 0 and hdr["width"] == 0:
+        return count, [0] * count
+    # Explicit cluster keys are ArrayUnsigned. An 8-bit key such as 202
+    # would become -54 if read as an ordinary signed integer column.
+    values = _read_uint_array(data, raw)
+    if len(values) != count:
         return count, None
-    return count, [v if v is not None else 0 for v in values]
+    return count, values
 
 
 def _derive_row_count(
@@ -3335,8 +3340,10 @@ def parse_realm_file(path):
 
     Returns a dict with 'active' and 'inactive' (deleted/older schema) sections,
     each mapping a table name to {'column_names', 'column_types', 'columns',
-    'row_count', 'unsupported_columns'}. 'columns' is keyed by positional index;
-    column_names[i] gives the property name for column i.
+    'row_count', 'unsupported_columns', 'column_target_tables', 'obj_keys'}.
+    'columns' is keyed by positional index; column_names[i] gives the property
+    name and column_target_tables[i] gives the link target (if any).
+    'obj_keys' holds each row's link key in row order.
 
     Also returns 'pre_cluster_format' (the file format byte when the store uses
     the pre-Cluster layout Realm used before file format 10, else None) and
@@ -3410,6 +3417,8 @@ def parse_realm_file(path):
                 "columns": table.get("columns", {}),
                 "row_count": table.get("row_count", 0),
                 "unsupported_columns": table.get("unsupported_columns", []),
+                "column_target_tables": table.get("column_target_tables", []),
+                "obj_keys": table.get("obj_keys", []),
             }
     if reasons:
         result["reason"] = "; ".join(reasons)
@@ -3430,6 +3439,11 @@ def realm_rows(path, class_name, section="active"):
     table = parse_realm_file(path).get(section, {}).get(class_name)
     if not table:
         return
+    yield from realm_table_rows(table)
+
+
+def realm_table_rows(table):
+    """Yield row dictionaries from a table returned by parse_realm_file()."""
     names = table["column_names"]
     columns = table["columns"]
     row_count = table["row_count"]
