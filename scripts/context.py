@@ -4,7 +4,7 @@ import json
 import os
 import re
 from os.path import basename
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from leapp_functions.app.artifact_result import ArtifactResult
 from leapp_functions.app.platform import sanitize_file_path
@@ -30,6 +30,7 @@ class Context:
     _artifact_result = None
     _files_found = []
     _filename_lookup_map = {}
+    _evidence_lookup_map = None
     _data_folder = None
     _output_folder_base = None
     _metadata = {}
@@ -92,6 +93,7 @@ class Context:
         """
 
         Context._seeker = seeker
+        Context._evidence_lookup_map = None
 
     @staticmethod
     def set_artifact_info(artifact_info):
@@ -160,6 +162,8 @@ class Context:
         """
 
         Context._files_found = files_found
+        Context._filename_lookup_map = {}
+        Context._evidence_lookup_map = None
 
     @staticmethod
     def get_metadata(collection):
@@ -453,12 +457,9 @@ class Context:
         When one staged file has the file name, it is returned without
         comparing the rest of the path.
 
-        The seeker stages a file whose evidence name holds a character it
-        replaces (':', '|', '?', a control character) under the replaced name.
-        When the partial path as given finds nothing, it is looked up again as
-        sanitize_file_path writes it, and a staged file found that way is
-        returned only when the seeker recorded its evidence file name as the
-        one asked for, so a real 'a_b.jpg' is never returned for 'a?b.jpg'.
+        If that lookup misses, compare the partial path with the original
+        paths recorded by the seeker. Staging can change a directory name,
+        replace characters or rename a file to avoid a collision.
 
         Args:
             partial_path (str): The partial or relative path of the file
@@ -475,39 +476,41 @@ class Context:
         if lookup_map is None:
             return None
 
-        found = Context._match_staged_path(partial_path, partial_path, lookup_map)
+        found = Context._match_staged_path(partial_path, lookup_map)
         if found is not None:
             return found
-        given = os.fspath(partial_path)
-        staged_partial = sanitize_file_path(given)
-        if staged_partial == given:
-            return None
-        # A '*' the caller wrote stays a wildcard for the glob match; every other
-        # character takes the spelling the seeker stages.
-        staged_glob = '*'.join(sanitize_file_path(piece) for piece in given.split('*'))
-        return Context._match_staged_path(
-            staged_glob, staged_partial, lookup_map, evidence_name=basename(given))
+        return Context._match_evidence_path(partial_path)
 
     @staticmethod
-    def _match_staged_path(partial_path, staged_partial, lookup_map, evidence_name=None):
-        """The staged path for partial_path, looked up by staged_partial's file name.
+    def _match_evidence_path(partial_path):
+        """Retry a miss using the names recorded by the seeker, before staging."""
+        if Context._evidence_lookup_map is None:
+            # A collision can put the file in a different staged-name bucket.
+            # Build this second index only if the ordinary lookup misses.
+            by_name = {}
+            for staged in Context._files_found:
+                info = Context._staged_file_info(staged)
+                source = getattr(info, 'source_path', None)
+                if source:
+                    path = PurePosixPath(str(source).replace('\\', '/'))
+                    by_name.setdefault(path.name, []).append((path, staged))
+            Context._evidence_lookup_map = by_name
 
-        partial_path is the pattern for the glob match and staged_partial the path
-        for the file name lookup and the suffix comparison.
+        given = os.fspath(partial_path).replace('\\', '/').lstrip('/').removeprefix('*/')
+        # The caller's '*' is a wildcard, but '?' and brackets are evidence
+        # characters. Check the directory even for a single recorded name.
+        pattern = given.replace('[', '[[]').replace('?', '[?]')
+        for source, staged in Context._evidence_lookup_map.get(given.rsplit('/', 1)[-1], ()):
+            if source.match(pattern):
+                return staged
+        return None
 
-        When evidence_name is given, only staged files whose evidence file name the
-        seeker recorded as evidence_name are candidates.
-        """
-        candidate_paths = lookup_map.get(basename(staged_partial))
+    @staticmethod
+    def _match_staged_path(partial_path, lookup_map):
+        """Find a staged file by its name and, for shared names, its path."""
+        candidate_paths = lookup_map.get(basename(partial_path))
         if not candidate_paths:
             return None
-        if evidence_name is not None:
-            candidate_paths = [
-                c for c in candidate_paths
-                if basename(str(getattr(Context._staged_file_info(c), 'source_path', None) or '')
-                            .replace('\\', '/')) == evidence_name]
-            if not candidate_paths:
-                return None
         # The filename map already keyed on the exact basename, so a single
         # candidate is unambiguous — return it without a pattern match.
         if len(candidate_paths) == 1:
@@ -524,7 +527,7 @@ class Context:
                 return candidate
         # An absolute partial path ('/private/var/...') is compared without its
         # leading slashes, or the suffix test would look for '//private/...'.
-        norm = staged_partial.replace('\\', '/').lstrip('/')
+        norm = os.fspath(partial_path).replace('\\', '/').lstrip('/')
         for candidate in candidate_paths:
             cand_norm = candidate.replace('\\', '/')
             if cand_norm == norm or cand_norm.endswith('/' + norm):
@@ -789,3 +792,4 @@ class Context:
         Context._artifact_result = None
         Context._files_found = []
         Context._filename_lookup_map = {}
+        Context._evidence_lookup_map = None

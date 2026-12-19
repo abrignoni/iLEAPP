@@ -81,6 +81,12 @@ def _build_zip(path):
         zf.writestr(COLON_B, b'colon b')
         zf.writestr(SHARED_A, b'recording a')
         zf.writestr(SHARED_B, b'recording b')
+        zf.writestr('retry/a_b/photo.jpg', b'underscore folder')
+        zf.writestr('retry/c:d/photo.jpg', b'colon folder')
+        zf.writestr('retry/pair/clip_.jpg', b'underscore')
+        zf.writestr('retry/pair/clip?.jpg', b'question')
+        zf.writestr('retry/one/frame[1].jpg', b'first')
+        zf.writestr('retry/two/frame[1].jpg', b'second')
     with open(path, 'rb') as f:
         blob = f.read()
     for placeholder, raw in patches:
@@ -185,6 +191,31 @@ class SourceLookupNamesTest(unittest.TestCase):
         # One staged file with the name: returned whatever the rest of the path says.
         found = Context.get_source_file_path('/var/mobile/elsewhere/' + os.path.basename(UTF8_NAME))
         self.assertEqual(found, self._staged(UTF8_NAME))
+
+    def test_retry_checks_the_directory_as_recorded(self):
+        self.assertIsNone(Context.get_source_file_path('a:b/photo.jpg'))
+        self.assertEqual(Context.get_source_file_path('a_b/photo.jpg'),
+                         self._staged('retry/a_b/photo.jpg'))
+        self.assertEqual(Context.get_source_file_path('*/c:d/photo.jpg'),
+                         self._staged('retry/c:d/photo.jpg'))
+
+    def test_retry_finds_the_copy_renamed_for_a_collision(self):
+        path = Context.get_source_file_path('pair/clip?.jpg')
+        self.assertEqual(path, self._staged('retry/pair/clip?.jpg'))
+        self.assertEqual(self._read(path), b'question')
+        self.assertEqual(self._read(Context.get_source_file_path('pair/clip_.jpg')),
+                         b'underscore')
+
+    def test_retry_takes_brackets_literally_after_a_wildcard(self):
+        path = Context.get_source_file_path('*/one/frame[1].jpg')
+        self.assertEqual(path, self._staged('retry/one/frame[1].jpg'))
+        self.assertEqual(self._read(path), b'first')
+
+    def test_retry_forgets_files_outside_the_current_selection(self):
+        member = 'retry/pair/clip?.jpg'
+        self.assertEqual(Context.get_source_file_path(member), self._staged(member))
+        Context.set_files_found([self._staged('retry/pair/clip_.jpg')])
+        self.assertIsNone(Context.get_source_file_path(member))
 
     def test_unknown_name_is_none(self):
         self.assertIsNone(Context.get_source_file_path('/private/var/none?.jpg'))
