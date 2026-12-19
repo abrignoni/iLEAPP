@@ -334,6 +334,8 @@ from scripts.ilapfuncs import (
 )
 # the ZRECEIPTINFO reader of WhatsApp - Message Reactions, so both artifacts read the blob the same way
 from scripts.artifacts.whatsAppExtended import _entries, _iter_field7, _text as _receipt_text, _ts_ms
+# the System Event labels, shared with WhatsApp - Group Events
+from scripts.artifacts.whatsAppExtended import _SYSTEM_EVENTS
 # the LID.sqlite and ContactsV2 reader of WhatsApp - LID Phone Numbers, so both artifacts read the mapping alike
 from scripts.artifacts.whatsAppLID import _Lid, _text as _lid_text
 
@@ -676,14 +678,7 @@ def _call_text(call, from_me):
     return ' · '.join(p for p in parts if p)
 
 
-# The event label here is
-# the one another tool showed for the same rows (matched by ZSTANZAID) on a private sample.
-# No vendor source.
 _SYSTEM_TYPES = (10, 28)
-_SYSTEM_EVENTS = {(10, 2): 'End-to-end encryption notice',
-                  # one row per message scheduled on the device, at the time it was written, in
-                  # testing (see _SCHEDULED_FIELD); also left by one deleted before it was due
-                  (10, 121): 'Message scheduled (observed)'}
 
 
 def _system_event(message_type, event_type):
