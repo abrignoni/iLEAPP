@@ -130,7 +130,9 @@ class WhatsAppTests(unittest.TestCase):
     def test_messages_added_columns(self):
         headers, rows, source = self._run(module.whatsAppMessages, [self.other_calls, self.chat, self.calls])
         names = [h[0] if isinstance(h, tuple) else h for h in headers]
-        self.assertEqual(names[:19], ['Timestamp', 'Direction', 'Sender ID', 'Chat Name', 'Message',
+        self.assertEqual(names[:21], ['Timestamp', 'Metadata Field 226 (scheduled time, observed)',
+                                      'Push Name Field 1 (written time, observed)', 'Direction', 'Sender ID',
+                                      'Chat Name', 'Message',
                                       'Attachment File', 'From ID', 'Group Sender Push Name',
                                       'Group Sender Address Book Name', 'Local User or Chat Name', 'Receiver',
                                       'To ID', 'Thumb', 'Starred?', 'Metadata Field 17 (forward count, observed)',
@@ -141,7 +143,7 @@ class WhatsAppTests(unittest.TestCase):
                      'Sender Push Name (from LID)', 'Chat Phone Number (from LID)',
                      'Chat Address Book Name (from LID)')
         template_added = ('Template Buttons (built from metadata field 24, observed)',)
-        self.assertEqual(tuple(names[19:]), added + lid_added + template_added)
+        self.assertEqual(tuple(names[21:]), added + lid_added + template_added + ('Scheduled (observed)',))
         self.assertEqual(source, f'{self.chat}\n{self.calls}')
         by_date = {row[0]: dict(zip(names, row)) for row in rows}
         by_pk = {pk: by_date[convert_cocoa_core_data_ts_to_utc(pk * 100)] for pk in range(1, 7)}
@@ -170,18 +172,18 @@ class WhatsAppTests(unittest.TestCase):
                        (8, 800, 0, 'other@lid', 0, 'unrelated', 2, 'GONE');
             """)
         _, rows, _ = self._run(module.whatsAppMessages, [self.chat])
-        quotes = {row[4]: row[24:26] for row in rows}
+        quotes = {row[6]: row[26:28] for row in rows}
         self.assertEqual(quotes['reply'], ('Local User', 'hello'))
         self.assertEqual(quotes['orphan'], ('', '[no match in this chat: stanza id GONE]'))
 
     def test_messages_without_call_history(self):
         _, rows, source = self._run(module.whatsAppMessages, [self.chat])
-        self.assertEqual([row[20:22] for row in rows if row[19] == 59], [('', '')])
+        self.assertEqual([row[22:24] for row in rows if row[21] == 59], [('', '')])
         self.assertEqual(source, self.chat)
 
     def test_call_history_of_another_container_is_not_read(self):
         _, rows, source = self._run(module.whatsAppMessages, [self.chat, self.other_calls])
-        self.assertEqual([row[20:22] for row in rows if row[19] == 59], [('', '')])
+        self.assertEqual([row[22:24] for row in rows if row[21] == 59], [('', '')])
         self.assertEqual(source, self.chat)
 
     def test_metadata_fields(self):
