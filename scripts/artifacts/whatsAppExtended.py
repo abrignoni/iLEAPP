@@ -104,15 +104,23 @@ __artifacts_v2__ = {
     },
     "whatsAppGroupEvents": {
         "name": "WhatsApp - Group Events",
-        "description": "WhatsApp message rows carrying a group event type (ChatStorage.sqlite ZWAMESSAGE)",
+        "description": "WhatsApp message rows whose ZGROUPEVENTTYPE is non-zero (ChatStorage.sqlite ZWAMESSAGE)",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-08-14",
+        "last_update_date": "2026-12-18",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Rows in ZWAMESSAGE whose ZGROUPEVENTTYPE is set and non-zero. The value "
-                 "is an integer with no lookup table in the database and is reported as "
-                 "stored. ZTEXT on these rows is reported verbatim where present.",
+                 "is an integer, reported as stored; no lookup table for it is cited. "
+                 "System Event is filled for the two combinations of ZMESSAGETYPE and "
+                 "ZGROUPEVENTTYPE that WhatsApp - Messages names, from the same list of labels "
+                 "in the code: 10 with 2 reads End-to-end encryption notice, the event another "
+                 "tool showed for such rows on a private sample, and 10 with 121 reads Message "
+                 "scheduled (observed), seen on a private sample when a message was scheduled on "
+                 "the device. There is no vendor source for either. System Event is blank on "
+                 "every other row; on such rows of ZMESSAGETYPE 10 or 28, WhatsApp - Messages "
+                 "shows the two stored values in its System Event column instead, so the two "
+                 "columns differ there. ZTEXT on these rows is reported verbatim where present.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "activity",
@@ -171,6 +179,16 @@ from scripts import blackboxprotobuf
 from scripts.ilapfuncs import (artifact_processor,
                                convert_cocoa_core_data_ts_to_utc,
                                get_file_path, get_sqlite_db_records, logfunc)
+
+
+# System Event labels of WhatsApp - Messages and WhatsApp - Group Events, keyed by
+# (ZMESSAGETYPE, ZGROUPEVENTTYPE). The 10/2 label is the one another tool showed for the
+# same rows (matched by ZSTANZAID) on a private sample. No vendor source.
+_SYSTEM_EVENTS = {(10, 2): 'End-to-end encryption notice',
+                  # one row per message scheduled on the device, at the time it was written, in
+                  # testing (see _SCHEDULED_FIELD in whatsApp.py); also left by one deleted before
+                  # it was due
+                  (10, 121): 'Message scheduled (observed)'}
 
 
 def _entries(value):
@@ -298,12 +316,13 @@ def whatsAppGroupEvents(context):
             data_list.append((
                 convert_cocoa_core_data_ts_to_utc(record['ZMESSAGEDATE']),
                 record['ZGROUPEVENTTYPE'], record['ZMESSAGETYPE'],
+                _SYSTEM_EVENTS.get((record['ZMESSAGETYPE'], record['ZGROUPEVENTTYPE']), ''),
                 record['ZTEXT'], record['ZFROMJID'],
                 record['ZCONTACTJID'], record['ZPARTNERNAME']))
 
     data_headers = (('Event Timestamp', 'datetime'),
                     'Group Event Type (as stored)', 'Message Type (as stored)',
-                    'Text', 'From JID', 'Chat JID', 'Chat Name')
+                    'System Event', 'Text', 'From JID', 'Chat JID', 'Chat Name')
     return data_headers, data_list, source_path
 
 
