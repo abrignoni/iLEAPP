@@ -70,7 +70,9 @@ section is only the order of operations for clearing that bar with the extractio
      for it to be replaced when one exists.
    - **Bloat**: what the module adds has to be in proportion to what an examiner gets from it.
      Ask for these to be cut:
-     - columns that repeat on every row;
+     - columns that repeat a value the report already gives, or that hold one value and are not
+       clear evidence (the column rule under "List the columns the artifact leaves unread" in
+       step 5 decides; a constant that keeps rows apart stays);
      - Source File paths the report already gives;
      - an artifact that repeats another one;
      - dead code;
