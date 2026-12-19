@@ -217,6 +217,21 @@ class SourceLookupNamesTest(unittest.TestCase):
         Context.set_files_found([self._staged('retry/pair/clip_.jpg')])
         self.assertIsNone(Context.get_source_file_path(member))
 
+    def test_retry_keeps_a_backslash_in_a_member_name(self):
+        # Supply the recorded spelling directly. zipfile on Windows can
+        # convert a backslash to a separator when building a test ZIP.
+        staged = self._staged('retry/pair/clip?.jpg')
+        member = r'photos/a\b.jpg'
+        self.seeker.file_infos[staged].source_path = member
+        Context.set_files_found([staged])
+        self.assertIsNone(Context.get_source_file_path('b.jpg'))
+        self.assertIsNone(Context.get_source_file_path('photos/a/b.jpg'))
+        self.assertEqual(Context.get_source_file_path(member), staged)
+
+    def test_retry_accepts_windows_separators_in_the_request(self):
+        self.assertEqual(Context.get_source_file_path(r'retry\pair\clip?.jpg'),
+                         self._staged('retry/pair/clip?.jpg'))
+
     def test_unknown_name_is_none(self):
         self.assertIsNone(Context.get_source_file_path('/private/var/none?.jpg'))
 

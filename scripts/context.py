@@ -492,17 +492,20 @@ class Context:
                 info = Context._staged_file_info(staged)
                 source = getattr(info, 'source_path', None)
                 if source:
-                    path = PurePosixPath(str(source).replace('\\', '/'))
+                    # In archive names a backslash can be part of the name.
+                    path = PurePosixPath(source)
                     by_name.setdefault(path.name, []).append((path, staged))
             Context._evidence_lookup_map = by_name
 
-        given = os.fspath(partial_path).replace('\\', '/').lstrip('/').removeprefix('*/')
-        # The caller's '*' is a wildcard, but '?' and brackets are evidence
-        # characters. Check the directory even for a single recorded name.
-        pattern = given.replace('[', '[[]').replace('?', '[?]')
-        for source, staged in Context._evidence_lookup_map.get(given.rsplit('/', 1)[-1], ()):
-            if source.match(pattern):
-                return staged
+        # Try the request as written before interpreting Windows separators.
+        request = os.fspath(partial_path)
+        for spelling in dict.fromkeys((request, request.replace('\\', '/'))):
+            given = spelling.lstrip('/').removeprefix('*/')
+            # Only '*' is a wildcard. '?' and brackets are evidence characters.
+            pattern = given.replace('[', '[[]').replace('?', '[?]')
+            for source, staged in Context._evidence_lookup_map.get(given.rsplit('/', 1)[-1], ()):
+                if source.match(pattern):
+                    return staged
         return None
 
     @staticmethod
