@@ -59,6 +59,28 @@ section is only the order of operations for clearing that bar with the extractio
    entry with a row that answers it, or "seen on a private sample" when the only row is on
    one (no device, counts or values), or, when no image has rows, the checked absence step 6
    asks for. Without that line the PR is not ready.
+8. **A review checks four things, every time**, and the verdict says where each stands:
+   - **Usefulness**: the question-and-row line above.
+   - **House style**: the module reads like the recent merged modules in the same core. That means
+     `@artifact_processor`, the headers and rows it returns, `logfunc` instead of `print`,
+     `context.get_relative_path`, the house error tuple in place of a broad `except`, and
+     the column order and naming in step 4.
+   - **Helper reuse**: for each function the diff adds, look for one that already does the job in
+     `admin/docs/generated/helper_functions_index.md`, `scripts/` and the vendored readers. Ask
+     for it to be replaced when one exists.
+   - **Bloat**: what the module adds has to be in proportion to what an examiner gets from it.
+     Ask for these to be cut:
+     - columns that repeat on every row;
+     - Source File paths the report already gives;
+     - an artifact that repeats another one;
+     - dead code;
+     - wrappers around one call;
+     - guards for input no device writes;
+     - notes that retell the code.
+
+     A long run of review rounds is a warning sign. When each round adds handling for a
+     narrower case, judge the findings against the merge bar instead of letting the module
+     grow.
 
 ## 3. Check the siblings first
 
@@ -124,6 +146,9 @@ Get these right, because they are the ones most often wrong:
   exists, and then from the format's published source. ALEAPP #1758 read a WebView Local
   Storage value with a regex over the `.log` bytes while `scripts/ccl/ccl_leveldb.py` sat
   vendored in the same repo.
+- **Match the house style and keep it small.** Copy the shape of a recent merged module in the
+  same core rather than inventing one. Every column, artifact, helper and guard has to answer to
+  an examiner's question or to input a real device writes. Step 2's review list is the same test.
 
 If the app has attachments, surface the media itself rather than its filename. See the
 `lava-media` rule. Link media by something the extraction **records** — a content hash, a
