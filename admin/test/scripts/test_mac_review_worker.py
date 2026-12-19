@@ -1,4 +1,5 @@
 """Check pickup across updates, offline periods and retries without a model or GitHub."""
+import json
 import os
 import sqlite3
 import subprocess
@@ -275,6 +276,62 @@ class WorkflowFilterTest(unittest.TestCase):
 
         with patch.object(worker.pilot, "api", side_effect=contents), patch.object(worker.pilot, "checked_pr"):
             self.assertEqual(worker.expected_workflows(pr), {"PR review pilot tests"})
+
+
+@unittest.skipIf(sys.platform == "win32", "macOS worker uses system Ruby for YAML")
+class RenamedWorkflowTest(unittest.TestCase):
+    """A PR that changes a workflow's name: GitHub labels its checks with the base name."""
+    HEAD, BASE, MERGE = "a" * 40, "b" * 40, "c" * 40
+    YAML = "name: {}\non:\n  pull_request:\njobs:\n  b:\n    runs-on: ubuntu-latest\n"
+
+    def setUp(self):
+        self.pr = {"number": 25, "head": {"sha": self.HEAD}, "merge_commit_sha": self.MERGE,
+                   "base": {"ref": "main", "sha": self.BASE}}
+        self.files = [{"filename": ".github/workflows/build.yml", "status": "modified"}]
+        self.runs = [("Windows", "SUCCESS", "unsigned builds",
+                      f"https://github.com/{worker.pilot.REPO.removeprefix('repos/')}/actions/runs/9/job/1")]
+        self.enterContext(patch.object(worker.pilot, "api", side_effect=self.api))
+        self.enterContext(patch.object(worker.pilot, "checked_pr"))
+        self.enterContext(patch.object(worker, "ci_skipped", return_value=False))
+        self.enterContext(patch.object(worker, "notify"))
+        self.db = sqlite3.connect(":memory:")
+        self.addCleanup(self.db.close)
+        self.db.execute("CREATE TABLE ci_plan (pr INTEGER, head TEXT, names TEXT,"
+                        " first_seen INTEGER, warned INTEGER, PRIMARY KEY(pr,head))")
+
+    def api(self, url, **_kwargs):
+        if "/pulls/25/files?" in url:
+            return self.files
+        if "/contents/.github/workflows?" in url:
+            return [{"name": "build.yml"}]
+        if "/contents/.github/workflows/build.yml?ref=" + self.MERGE in url:
+            return self.YAML.format("builds")
+        if "/contents/.github/workflows/build.yml?ref=" + self.BASE in url:
+            return self.YAML.format("unsigned builds")
+        if "/actions/runs/9" in url:
+            return {"status": "completed"}
+        raise AssertionError(url)
+
+    def test_checks_under_the_base_name_complete_the_plan(self):
+        self.assertEqual(worker.expected_workflows(self.pr), {("builds", "unsigned builds")})
+        self.assertTrue(worker.workflows_complete(self.db, self.pr, self.runs))
+
+    def test_checks_under_the_new_name_also_complete_the_plan(self):
+        runs = [(n, s, "builds", u) for n, s, _, u in self.runs]
+        self.assertTrue(worker.workflows_complete(self.db, self.pr, runs))
+
+    def test_an_unrelated_check_does_not_complete_the_plan(self):
+        runs = [(n, s, "lint", u) for n, s, _, u in self.runs]
+        self.assertFalse(worker.workflows_complete(self.db, self.pr, runs))
+
+    def test_unchanged_name_stays_a_plain_name(self):
+        self.files[0]["status"] = "added"
+        self.assertEqual(worker.expected_workflows(self.pr), {"builds"})
+
+    def test_a_stored_plan_of_plain_names_still_loads(self):
+        self.db.execute("INSERT INTO ci_plan VALUES(25, ?, ?, 0, 0)",
+                        (self.HEAD, json.dumps(["unsigned builds"])))
+        self.assertTrue(worker.workflows_complete(self.db, self.pr, self.runs))
 
 
 if __name__ == "__main__":
