@@ -90,10 +90,10 @@ __artifacts_v2__ = {
                  "matching contact's full name and phone number are shown beside the ID. Coordinates are "
                  "emitted only for rows whose ZMESSAGETYPE is 5; the ZMESSAGETYPE value mapping is not "
                  "sourced. Local User or Chat Name is the literal Local User where ZISFROMME is 1 and "
-                 "otherwise the chat's ZPARTNERNAME, the same value shown as Chat Name, so on an "
-                 "Incoming row of a group chat it is the name of the chat and not the member who sent "
+                 "otherwise the chat's ZPARTNERNAME, the same value shown as Chat Name, so on a "
+                 "row of a group chat whose ZISFROMME is not 1 it is the name of the chat and not the member who sent "
                  "the message. From ID is the stored ZFROMJID, including NULL. On the tested images From "
-                 "ID on an Incoming row of a group chat was a JID ending in @g.us. It equalled Chat ID "
+                 "ID on a row of a group chat whose ZISFROMME is not 1 was a JID ending in @g.us. It equalled Chat ID "
                  "on 1,445 of 1,454 such rows and was a different @g.us JID on 9 rows of otto_ios17. On "
                  "hill_iphone15pro_ios26 it equalled Chat ID on all 65 such rows, and on "
                  "wilkerson_iphone16_ios26 on 61 of 62, the other being a different @g.us JID. "
@@ -103,8 +103,8 @@ __artifacts_v2__ = {
                  "member row's ZCHATSESSION equals the message's. That the linked member is the sender "
                  "has no vendor source. On the tested images every linked row is Incoming and in a group "
                  "chat. Sender ID is the conversation view's sender column. On otto_ios17 1,414 of the "
-                 "1,440 Incoming rows of its 11 group chats point to a member, all with a JID ending in "
-                 "@s.whatsapp.net, and on abe_ios16 2 of 4 do. None of the 10 Incoming group rows on "
+                 "1,440 rows of its 11 group chats whose ZISFROMME is not 1 point to a member, all with a JID ending in "
+                 "@s.whatsapp.net, and on abe_ios16 2 of 4 do. None of the 10 group rows whose ZISFROMME is not 1 on "
                  "iphone11_ios17 points to a member, so Sender ID shows the group's JID there. Sender ID "
                  "and From ID are identical on all rows of dexter_ios18, felix23_ios16, felix_ios17, "
                  "fsfull002_ios17, hc_ios18_7, hickman_ios13, hickman_ios14 and iphone11_ios17, where "
@@ -146,8 +146,15 @@ __artifacts_v2__ = {
                  "Whether a stored mapping is the number the LID belonged to when "
                  "the message was sent is not established. Apart from the Sender ID fallback to From ID and the "
                  "Local User literal described above, no name or ownership is inferred. Direction is "
-                 "Outgoing where ZISFROMME is 1 and Incoming for every other value; on otto_ios17 and "
-                 "dexter_ios18 ZISFROMME held only 0 or 1. "
+                 "Outgoing where ZISFROMME is 1 and Incoming where it is 0. It is blank on rows of "
+                 "ZMESSAGETYPE 10 and 28, the rows System Event is filled on, whatever ZISFROMME holds: this "
+                 "artifact treats those rows as events and not as messages sent or received, and there is no "
+                 "vendor source for that. Rows of other types, including ZMESSAGETYPE 6, follow ZISFROMME. "
+                 "No row of ZMESSAGETYPE 28 is on otto_ios17, dexter_ios18, hill_iphone15pro_ios26 or "
+                 "josh_ios15_ffs, so that case is exercised by a unit test only. Direction is also blank where "
+                 "ZISFROMME holds any other value; on otto_ios17 and dexter_ios18 ZISFROMME held only 0 or 1 "
+                 "on the rows not of ZMESSAGETYPE 10 or 28. LAVA's conversation view shows every row that is "
+                 "not Outgoing on the received side, blank rows included. "
                  "Message Type (as stored) is ZMESSAGETYPE; no source for its values is cited here. Local "
                  "Path To Media is ZMEDIALOCALPATH as stored, written whether or not the file was found in "
                  "the extraction, so a message whose attachment is missing still names it. Call ID is the "
@@ -204,12 +211,12 @@ __artifacts_v2__ = {
                  "(2001-09-09) and at most 4102444800 (2100-01-01); any other value is not read, and Metadata "
                  "Field 226 shows the time only where it is above 0. On those rows field 1 of the base64 "
                  "protobuf in ZWAMESSAGE.ZPUSHNAME matched the time the message was written, and Push Name "
-                 "Field 1 shows it where it is in the same range; on the 21 incoming rows of josh_ios15_ffs "
+                 "Field 1 shows it where it is in the same range; on the 21 rows of josh_ios15_ffs whose ZISFROMME is not 1 "
                  "field 1 differed from ZMESSAGEDATE by up to about 400 days, so it is not read on other rows. "
                  "Each scheduled message, also one deleted before it was due that left no row of its own, had "
                  "a row of ZMESSAGETYPE 10 and ZGROUPEVENTTYPE 121 in the same chat, a few seconds from field "
-                 "1; System Event labels those rows 'Message scheduled (observed)'. Their ZISFROMME was 0, so "
-                 "Direction reads Incoming although they recorded a message scheduled on the device. On "
+                 "1; System Event labels those rows 'Message scheduled (observed)'. Their ZISFROMME was 0; "
+                 "Direction is blank on them, as on every row of ZMESSAGETYPE 10 or 28. On "
                  "josh_ios15_ffs Metadata Field 226 (scheduled time, observed), Push Name Field 1 (written "
                  "time, observed) and Scheduled (observed) are blank on all 32 rows. A blank is not a finding "
                  "that a message was not scheduled: only field 226 is read, so a scheduled message whose media "
@@ -681,6 +688,14 @@ def _call_text(call, from_me):
 _SYSTEM_TYPES = (10, 28)
 
 
+def _direction(is_from_me, message_type):
+    """Outgoing where ZISFROMME is 1, Incoming where it is 0. Blank on a row of a system type (treated
+    as an event, not a message sent or received) and on any other ZISFROMME value."""
+    if message_type in _SYSTEM_TYPES:
+        return ''
+    return {1: 'Outgoing', 0: 'Incoming'}.get(is_from_me, '')
+
+
 def _system_event(message_type, event_type):
     if message_type not in _SYSTEM_TYPES:
         return ''
@@ -978,7 +993,7 @@ def whatsAppMessages(context):
         lon = record['ZLONGITUDE'] if record['ZMESSAGETYPE'] == 5 else ''
         lat = record['ZLATITUDE'] if record['ZMESSAGETYPE'] == 5 else ''
 
-        direction = 'Outgoing' if record['ZISFROMME'] == 1 else 'Incoming'
+        direction = _direction(record['ZISFROMME'], record['ZMESSAGETYPE'])
         scheduled, scheduled_for, written_at = _scheduled(record)
         call_id = record['ZSTANZAID'] if record['ZSTANZAID'] in calls else ''
         used_calls = used_calls or bool(call_id)
