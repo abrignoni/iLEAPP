@@ -203,20 +203,24 @@ __artifacts_v2__ = {
                  "protobuf in ZWAMESSAGE.ZPUSHNAME matched the time the message was written; on ordinary "
                  "outgoing rows ZMESSAGEDATE could be earlier than field 1, and on the 21 incoming rows of "
                  "josh_ios15_ffs field 1 differed from ZMESSAGEDATE by up to about 400 days, so it is read only "
-                 "on outgoing rows and shown only on rows marked Yes. Each scheduled message, also one deleted "
+                 "on outgoing rows and shown only on rows marked Yes or Inferred. Each scheduled message, also one deleted "
                  "before it was due that left no row of its own, had a row of ZMESSAGETYPE 10 and "
                  "ZGROUPEVENTTYPE 121 in the same chat, a few seconds from field 1; System Event labels those "
                  "rows 'Message scheduled (observed)'. Their ZISFROMME was 0, so Direction reads Incoming "
                  "although they recorded a message scheduled on the device. A row is marked Yes when field 226 "
                  "is 0 or a Unix time above 10^9 (2001-09-09) and at most 4102444800 (2100-01-01); any other "
-                 "value, like a field 1 outside that range, is not read as a time. It is also marked when "
+                 "value, like a field 1 outside that range, is not read as a time. Yes means the store holds "
+                 "that marker. A row without it is marked Inferred, a correlation and not a stored marker, when "
                  "ZMESSAGEDATE is more than 60 s and at most 15 days later than field 1, exactly one 10/121 row "
                  "of the same chat is within 10 s of field 1, no other outgoing message of the chat has a field 1 "
                  "within 10 s of that 10/121 row, and no outgoing message of the chat that holds a field 226, "
                  "whatever its value, lacks a field 1; the margins are chosen over the observed values. A "
                  "10/121 row whose own message left no row (deleted before it was due) cannot be told from "
                  "one that belongs to another message: an unrelated outgoing row written within 10 s of it and "
-                 "dated later for another reason, such as a type 14 row, is then marked Yes. "
+                 "dated later for another reason, such as a type 14 row, is then marked Inferred. Each 10/121 "
+                 "row is counted once, by Z_PK, even where the media join lists it twice, and a message listed "
+                 "twice reads the same on each row. As in the other column names, (observed) in Scheduled "
+                 "(observed) refers to the field mapping; the value says which kind of evidence marks the row. "
                  "The 10/121 condition is there because in a private sample outgoing rows of "
                  "ZMESSAGETYPE 14 had ZMESSAGEDATE about a day later than field 1, with no 10/121 row. On "
                  "josh_ios15_ffs Metadata Field 226 (scheduled time, observed), Push Name Field 1 (written time, observed) and "
@@ -566,15 +570,17 @@ def _scheduled_marks(records):
     """(Scheduled (observed), field 226 time, field 1 time) for each of records, in order. Filled
     only on outgoing rows that are not system rows; blank where nothing marks the row as scheduled.
 
-    A row is marked when its field 226 is read as a marker (see _field_226). A row without it is marked when
-    ZMESSAGEDATE is later than field 1 of ZPUSHNAME by more than _SCHEDULED_MIN_LEAD and at most
+    A row is marked 'Yes' when its field 226 is read as a marker (see _field_226), a value the
+    store holds on the row. A row without it is marked 'Inferred', a correlation and not a stored
+    marker, when ZMESSAGEDATE is later than field 1 of ZPUSHNAME by more than _SCHEDULED_MIN_LEAD and at most
     _SCHEDULED_MAX_LEAD, exactly one 10/121 row of its chat is within _SCHEDULED_EVENT_GAP of its
     field 1, and no other row present in the store competes for that 10/121 row: no other outgoing
     message of the chat has a field 1 within _SCHEDULED_EVENT_GAP of it, and no outgoing message of
     the chat that holds a field 226, whatever its value, lacks a field 1. A 10/121 row whose own
     message left no row (deleted before it was due) cannot be told from one that belongs to the
-    late row. The 10/121 row is required because in a private
-    sample outgoing rows of ZMESSAGETYPE 14 had ZMESSAGEDATE about a day later than field 1, with
+    late row. 10/121 rows are counted once each, by Z_PK, as the media join can list a row twice,
+    and a message listed twice takes field 226 from whichever copy holds it.
+    The 10/121 row is required because in a private sample outgoing rows of ZMESSAGETYPE 14 had ZMESSAGEDATE about a day later than field 1, with
     no 10/121 row. The result does not depend on the order of the rows."""
     events = {}
     outgoing = []
@@ -582,10 +588,14 @@ def _scheduled_marks(records):
         chat = record['ZCHATSESSION']
         if (record['ZMESSAGETYPE'], record['ZGROUPEVENTTYPE']) == (10, 121):
             if chat is not None and isinstance(record['ZMESSAGEDATE'], (int, float)):
-                events.setdefault(chat, []).append(record['ZMESSAGEDATE'] + _UNIX_FROM_COCOA)
+                events.setdefault(chat, {})[record['Z_PK']] = record['ZMESSAGEDATE'] + _UNIX_FROM_COCOA
         elif record['ZISFROMME'] == 1 and record['ZMESSAGETYPE'] not in _SYSTEM_TYPES:
             outgoing.append((index, record, _varint_field(record['ZMETADATA'], _SCHEDULED_FIELD),
                              _written_at(record['MESSAGEPUSHNAME'])))
+    markers = {}
+    for _, record, raw_226, _ in outgoing:
+        if _field_226(raw_226) is not None:
+            markers[record['Z_PK']] = max(markers.get(record['Z_PK'], 0), raw_226)
     writers = {}
     untimed = set()
     for _, record, raw_226, written in outgoing:
@@ -598,7 +608,7 @@ def _scheduled_marks(records):
             untimed.add(chat)
     marks = [('', '', '')] * len(records)
     for index, record, raw_226, written in outgoing:
-        field_226 = _field_226(raw_226)
+        field_226 = markers.get(record['Z_PK'])
         written_text = convert_unix_ts_to_utc(written) if written is not None else ''
         if field_226 is not None:
             marks[index] = ('Yes', convert_unix_ts_to_utc(field_226) if field_226 else '', written_text)
@@ -609,11 +619,12 @@ def _scheduled_marks(records):
             continue
         if not _SCHEDULED_MIN_LEAD < record['ZMESSAGEDATE'] + _UNIX_FROM_COCOA - written <= _SCHEDULED_MAX_LEAD:
             continue
-        near = [event for event in events.get(chat, ()) if abs(event - written) <= _SCHEDULED_EVENT_GAP]
+        near = [event for event in events.get(chat, {}).values()
+                if abs(event - written) <= _SCHEDULED_EVENT_GAP]
         if len(near) != 1 or any(message != record['Z_PK'] and abs(near[0] - at) <= _SCHEDULED_EVENT_GAP
                                  for message, at in writers[chat]):
             continue
-        marks[index] = ('Yes', '', written_text)
+        marks[index] = ('Inferred', '', written_text)
     return marks
 
 

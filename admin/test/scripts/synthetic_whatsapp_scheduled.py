@@ -159,6 +159,7 @@ def build_database(path: Path) -> list[dict]:
                 'scheduled_for_utc': f226 if f226 else None,
                 'scheduled': scheduled if kind != 'event' else None,
                 'pending_at_acquisition': kind == 'scheduled_pending',
+                'by_field_226': f226 is not None,
             })
         db.commit()
     return expected

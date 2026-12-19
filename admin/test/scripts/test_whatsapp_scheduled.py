@@ -67,7 +67,7 @@ class WhatsAppScheduledTests(unittest.TestCase):
                     self.assertEqual((row['Scheduled (observed)'], row[SCHEDULED_FOR], row[WRITTEN_AT]),
                                      ('', '', ''))
                     continue
-                self.assertEqual(row['Scheduled (observed)'], 'Yes')
+                self.assertEqual(row['Scheduled (observed)'], 'Yes' if item['by_field_226'] else 'Inferred')
                 self.assertEqual(row[SCHEDULED_FOR], convert_unix_ts_to_utc(item['scheduled_for_utc'])
                                  if item['pending_at_acquisition'] else '')
                 self.assertEqual(row[WRITTEN_AT], convert_unix_ts_to_utc(item['written_utc']))
@@ -92,7 +92,7 @@ class WhatsAppScheduledTests(unittest.TestCase):
         self._update('UPDATE ZWAMESSAGE SET ZMESSAGEDATE = ZMESSAGEDATE + 60 WHERE Z_PK = 1')
         self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], '')
         self._update('UPDATE ZWAMESSAGE SET ZMESSAGEDATE = ZMESSAGEDATE + 1 WHERE Z_PK = 1')
-        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Yes')
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Inferred')
 
     def test_late_needs_a_10_121_row_in_the_same_chat_near_field_1(self):
         self._update('UPDATE ZWAMESSAGE SET ZMESSAGEDATE = ZMESSAGEDATE + 600 WHERE Z_PK = 1')
@@ -104,7 +104,7 @@ class WhatsAppScheduledTests(unittest.TestCase):
         self._update('UPDATE ZWAMESSAGE SET ZCHATSESSION = 2 WHERE Z_PK = 91')
         self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], '')
         self._update('UPDATE ZWAMESSAGE SET ZCHATSESSION = 1 WHERE Z_PK = 91')
-        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Yes')
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Inferred')
 
     def test_deleted_for_everyone_a_day_later_without_10_121_is_not_marked(self):
         row = next(r for r in self._rows() if r['Message Type (as stored)'] == 14 and r['Direction'] == 'Outgoing'
@@ -150,12 +150,12 @@ class WhatsAppScheduledTests(unittest.TestCase):
         self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], '')
         # with the pending text written away from that 10/121 row, it is left to the ordinary message
         self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ? WHERE Z_PK = 4', fx.push_name(fx.BASE + 200))
-        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Yes')
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Inferred')
 
     def test_a_message_sent_at_once_near_the_10_121_row_leaves_a_late_row_blank(self):
         self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ?, ZMESSAGEDATE = ? WHERE Z_PK = 1',
                      fx.push_name(fx.BASE + 300), fx.BASE + 900 - fx.COCOA)
-        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Yes')
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Inferred')
         self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ?, ZMESSAGEDATE = ? WHERE Z_PK = 12',
                      fx.push_name(fx.BASE + 305), fx.BASE + 305 - fx.COCOA)
         self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], '')
@@ -182,7 +182,7 @@ class WhatsAppScheduledTests(unittest.TestCase):
             row = next(r for r in rows if r['Message'] == message)
             self.assertEqual((row['Scheduled (observed)'], row[WRITTEN_AT]), ('', ''), message)
         self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ? WHERE Z_PK = 12', fx.push_name(fx.BASE + 320))
-        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Yes')
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Inferred')
 
     def test_a_message_near_two_10_121_rows_is_left_blank(self):
         self._event_at(fx.BASE + 305)
@@ -196,6 +196,21 @@ class WhatsAppScheduledTests(unittest.TestCase):
                 self._update('UPDATE ZWAMEDIAITEM SET ZMETADATA = ? WHERE ZMESSAGE = 4', fx.metadata(value))
                 row = self._row('Scheduled text, pending')
                 self.assertEqual((row['Scheduled (observed)'], row[SCHEDULED_FOR]), ('', ''))
+
+    def test_a_10_121_row_listed_twice_by_the_media_join_counts_once(self):
+        self._update('UPDATE ZWAMESSAGE SET ZPUSHNAME = ?, ZMESSAGEDATE = ? WHERE Z_PK = 1',
+                     fx.push_name(fx.BASE + 300), fx.BASE + 900 - fx.COCOA)
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Inferred')
+        for media in (201, 202):
+            self._update('INSERT INTO ZWAMEDIAITEM (Z_PK, ZMESSAGE) VALUES (?, 11)', media)
+        self.assertEqual(self._row('Ordinary message')['Scheduled (observed)'], 'Inferred')
+
+    def test_a_stored_marker_and_an_inferred_one_read_differently(self):
+        rows = self._rows()
+        sent = next(r for r in rows if r['Message'] == 'Scheduled text, sent')
+        deleted = next(r for r in rows if r['Message Type (as stored)'] == 14 and r[WRITTEN_AT])
+        self.assertEqual((sent['Scheduled (observed)'], sent[SCHEDULED_FOR]), ('Yes', ''))
+        self.assertEqual((deleted['Scheduled (observed)'], deleted[SCHEDULED_FOR]), ('Inferred', ''))
 
 
 class ScheduledHelperTests(unittest.TestCase):
@@ -236,7 +251,18 @@ class ScheduledHelperTests(unittest.TestCase):
                   'MESSAGEPUSHNAME': fx.push_name(fx.BASE), 'ZMESSAGEDATE': fx.BASE + 600 - fx.COCOA,
                   'ZCHATSESSION': 1}
         marks = parser._scheduled_marks([event, record, dict(record)])  # pylint: disable=protected-access
-        self.assertEqual([m[0] for m in marks], ['', 'Yes', 'Yes'])
+        self.assertEqual([m[0] for m in marks], ['', 'Inferred', 'Inferred'])
+
+    def test_a_message_listed_twice_reads_the_same_when_one_copy_holds_field_226(self):
+        event = {'Z_PK': 1, 'ZISFROMME': 0, 'ZMESSAGETYPE': 10, 'ZGROUPEVENTTYPE': 121, 'ZCHATSESSION': 1,
+                 'ZMETADATA': None, 'MESSAGEPUSHNAME': None, 'ZMESSAGEDATE': fx.BASE - fx.COCOA}
+        record = {'Z_PK': 2, 'ZISFROMME': 1, 'ZMESSAGETYPE': 0, 'ZGROUPEVENTTYPE': None, 'ZMETADATA': fx.metadata(0),
+                  'MESSAGEPUSHNAME': fx.push_name(fx.BASE), 'ZMESSAGEDATE': fx.BASE + 600 - fx.COCOA,
+                  'ZCHATSESSION': 1}
+        for copies in ([record, dict(record, ZMETADATA=None)], [dict(record, ZMETADATA=None), record]):
+            with self.subTest(first=copies[0]['ZMETADATA']):
+                marks = parser._scheduled_marks([event] + copies)  # pylint: disable=protected-access
+                self.assertEqual([m[0] for m in marks], ['', 'Yes', 'Yes'])
 
     @staticmethod
     def _message(pk, written, date, field_226=None, chat=1):
