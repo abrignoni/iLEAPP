@@ -225,16 +225,21 @@ def expected_workflows(pr):
     names = [f["name"] for f in directory if f["name"].endswith((".yml", ".yaml"))]
     sources = {name: pilot.api(f"{pilot.REPO}/contents/.github/workflows/{quote(name)}?ref={ref}",
                                raw=True) for name in names}
-    # macOS ships Psych with system Ruby. Only parse data and return the trigger sections.
-    reader = """require 'yaml'; require 'json'
-puts JSON.generate(JSON.parse(STDIN.read).map {|file, text|
-  doc = YAML.safe_load(text)
-  [doc['name'] || file, doc['on'] || doc[true]]
-})"""
-    decoded = subprocess.run(["/usr/bin/ruby", "-e", reader], input=json.dumps(sources),
-                             text=True, check=True, capture_output=True, timeout=30)
+    # GitHub labels a PR's checks with the workflow name registered from the default branch,
+    # so a PR that changes a workflow's name: shows the old name. Accept the base name too.
+    base_sources = {}
+    for change in files:
+        if change.get("status") not in ("modified", "renamed", "changed"):
+            continue
+        name = change["filename"].rsplit("/", 1)[-1]
+        old = change.get("previous_filename") or change["filename"]
+        if (name in sources and re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml", change["filename"])
+                and re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml", old)):
+            base_sources[name] = pilot.api(
+                f"{pilot.REPO}/contents/{quote(old)}?ref={pr['base']['sha']}", raw=True)
+    base_names = {file: workflow for file, workflow, _ in parse_workflows(base_sources)}
     expected = set()
-    for workflow, events in json.loads(decoded.stdout):
+    for file, workflow, events in parse_workflows(sources):
         if isinstance(events, str):
             events = [events]
         if not events or "pull_request" not in events:
@@ -253,9 +258,33 @@ puts JSON.generate(JSON.parse(STDIN.read).map {|file, text|
                 continue
             if "paths-ignore" in rule and all(path_match(p, rule["paths-ignore"]) for p in paths):
                 continue
-        expected.add(workflow)
+        alias = base_names.get(file)
+        expected.add(tuple(sorted({workflow, alias})) if alias and alias != workflow else workflow)
     pilot.checked_pr(number, pilot.revision(pr))
     return expected
+
+
+def parse_workflows(sources):
+    """[file, name, triggers] for each {file: YAML text}, read as data, never as code."""
+    if not sources:
+        return []
+    # macOS ships Psych with system Ruby. Only parse data and return the trigger sections.
+    reader = """require 'yaml'; require 'json'
+puts JSON.generate(JSON.parse(STDIN.read).map {|file, text|
+  doc = YAML.safe_load(text)
+  [file, doc['name'] || file, doc['on'] || doc[true]]
+})"""
+    decoded = subprocess.run(["/usr/bin/ruby", "-e", reader], input=json.dumps(sources),
+                             text=True, check=True, capture_output=True, timeout=30)
+    return json.loads(decoded.stdout)
+
+
+def workflow_groups(stored):
+    """Each expected workflow as the set of names its checks may carry.
+
+    An entry is a name, or a list of names for a workflow the PR renamed.
+    """
+    return [frozenset([e]) if isinstance(e, str) else frozenset(e) for e in stored]
 
 
 def workflows_complete(db, pr, runs):
@@ -263,13 +292,13 @@ def workflows_complete(db, pr, runs):
     row = db.execute("SELECT names, first_seen, warned FROM ci_plan WHERE pr=? AND head=?",
                      (number, head)).fetchone()
     if row is None:
-        names = sorted(expected_workflows(pr))
+        names = sorted(expected_workflows(pr), key=json.dumps)
         row = (json.dumps(names), int(time.time()), 0)
         with db:
             db.execute("INSERT INTO ci_plan VALUES(?,?,?,?,?)", (number, head, *row))
-    expected = set(json.loads(row[0]))
+    expected = workflow_groups(json.loads(row[0]))
     observed = {workflow for _, _, workflow, _ in runs}
-    ready = bool(runs) and expected <= observed
+    ready = bool(runs) and all(group & observed for group in expected)
     if not ready and not row[2] and time.time() - row[1] > 900:
         notify(f"PR #{number} is waiting for GitHub to register its CI workflows.")
         with db:
@@ -282,12 +311,14 @@ def workflows_complete(db, pr, runs):
     # pull_requests array, and a shared head SHA does not identify one PR.
     ids = {}
     for _, _, name, url in runs:
-        if name in expected:
+        for group in expected:
+            if name not in group:
+                continue
             match = re.match(r"https://github\.com/abrignoni/ileapp/actions/runs/(\d+)(?:/|$)",
                              url or "", re.IGNORECASE)
             if match:
-                ids[name] = max(ids.get(name, 0), int(match[1]))
-    return expected <= ids.keys() and all(
+                ids[group] = max(ids.get(group, 0), int(match[1]))
+    return all(group in ids for group in expected) and all(
         pilot.api(f"{pilot.REPO}/actions/runs/{run_id}")["status"] == "completed"
         for run_id in ids.values())
 
