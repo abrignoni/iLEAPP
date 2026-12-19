@@ -98,6 +98,38 @@ __artifacts_v2__ = {
             "iphone12_ios18": "iOS 18.7 | Proton VPN: Fast & Secure 6.6.5 | 0 rows",
         },
         "html_columns": ['Notification']
+    },
+    "splitwisePayments": {
+        "name": "Splitwise - Payments",
+        "description": "Parses Splitwise payments: who paid whom",
+        "author": "@loveuntold",
+        "creation_date": "2026-12-14",
+        "last_update_date": "2026-12-14",
+        "requirements": "none",
+        "category": "Finance & Payments",
+        "notes": "",
+        "paths": ('*/Library/Application Support/database.sqlite*',),
+        "output_types": "standard",
+        "artifact_icon": "cash",
+        "sample_data": {
+            "belkactf6_tar": "iOS 16.3 | Splitwise 24.4.1 | 5 rows",
+        }
+    },
+    "splitwiseGroupMemberBalances": {
+        "name": "Splitwise - Group Member Balances",
+        "description": "Parses the balance of each member in each group from Splitwise app",
+        "author": "@loveuntold",
+        "creation_date": "2026-12-15",
+        "last_update_date": "2026-12-15",
+        "requirements": "none",
+        "category": "Finance & Payments",
+        "notes": "",
+        "paths": ('*/Library/Application Support/database.sqlite*',),
+        "output_types": "standard",
+        "artifact_icon": "scale",
+        "sample_data": {
+            "belkactf6_tar": "iOS 16.3 | Splitwise 24.4.1 | 6 rows",
+        }
     }
 }
 
@@ -384,3 +416,110 @@ def splitwiseNotifications(context):
         data_list.append((created_ts, remove_html, record[2], record[3]))
 
     return data_headers, (data_list, data_list_html), source_path
+
+
+@artifact_processor
+def splitwisePayments(context):
+    source_path = _splitwise_db(context.get_files_found())
+    data_list = []
+
+    query = '''
+    SELECT
+        SWExpense.date,
+        SWExpense.createdAtDate,
+        SWExpense.updatedAtDate,
+        SWExpense.deletedAtDate,
+        (SELECT group_concat(trim(coalesce(p.firstName,'') || ' ' || coalesce(p.lastName,''))
+                             || ' (' || coalesce(p.email,'') || ')', '; ')
+            FROM SWExpenseMember AS m
+            JOIN SWPerson AS p ON p.id = m.sWPersonId
+            WHERE m.sWExpenseId = SWExpense.id AND m.paidShare > 0),
+        (SELECT group_concat(trim(coalesce(p.firstName,'') || ' ' || coalesce(p.lastName,''))
+                             || ' (' || coalesce(p.email,'') || ')', '; ')
+            FROM SWExpenseMember AS m
+            JOIN SWPerson AS p ON p.id = m.sWPersonId
+            WHERE m.sWExpenseId = SWExpense.id AND m.owedShare > 0),
+        SWExpense.cost,
+        SWExpense.currencyCode,
+        SWGroup.groupName,
+        SWExpense.transactionMethod,
+        SWExpense.description,
+        (SELECT group_concat(n.content, '; ')
+            FROM SWNotification AS n
+            WHERE n.sourceId = SWExpense.expenseId AND n.sourceType = 'Expense'),
+        SWExpense.expenseId
+    FROM SWExpense
+    LEFT JOIN SWGroup ON SWGroup.groupId = SWExpense.groupId
+    WHERE SWExpense.isPayment = 1
+    ORDER BY SWExpense.date
+    '''
+
+    data_headers = (
+        ('Payment Date', 'datetime'),
+        ('Created Timestamp', 'datetime'),
+        ('Updated Timestamp', 'datetime'),
+        ('Deleted Timestamp', 'datetime'),
+        'Paid By',
+        'Paid To',
+        'Amount',
+        'Currency',
+        'Group Name',
+        'Method',
+        'Description',
+        'Notification',
+        'Expense ID')
+
+    db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+
+    for record in db_records:
+        timestamps = [convert_unix_ts_to_utc(value) for value in record[0:4]]
+        notification = record[11]
+        if notification:
+            notification = notification.replace('<strong>', '').replace('</strong>', '')
+        data_list.append((*timestamps, *record[4:11], notification, record[12]))
+
+    return data_headers, data_list, source_path
+
+@artifact_processor
+def splitwiseGroupMemberBalances(context):
+    source_path = _splitwise_db(context.get_files_found())
+    data_list = []
+
+    query = '''
+    SELECT
+        SWGroupMemberBalance.createdAt,
+        SWGroupMemberBalance.updatedAt,
+        SWGroup.groupName,
+        trim(coalesce(SWPerson.firstName,'') || ' ' || coalesce(SWPerson.lastName,'')),
+        SWPerson.email,
+        SWGroupMemberBalance.amount,
+        SWGroupMemberBalance.currencyCode,
+        SWGroupMember.personId,
+        SWGroup.groupId
+    FROM SWGroupMember
+    LEFT JOIN SWGroupMemberBalance ON SWGroupMemberBalance.sWGroupMemberId = SWGroupMember.id
+    LEFT JOIN SWGroup ON SWGroup.id = SWGroupMember.sWGroupId
+    LEFT JOIN SWPerson ON SWPerson.personId = SWGroupMember.personId
+    WHERE SWGroup.groupId IS NOT 0
+    ORDER BY SWGroup.groupName, SWGroupMember.id
+    '''
+
+    data_headers = (
+        ('Created Timestamp', 'datetime'),
+        ('Updated Timestamp', 'datetime'),
+        'Group Name',
+        'Member Name',
+        'Email',
+        'Balance',
+        'Currency',
+        'Person ID',
+        'Group ID')
+
+    db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+
+    for record in db_records:
+        created_ts = convert_unix_ts_to_utc(record[0])
+        updated_ts = convert_unix_ts_to_utc(record[1])
+        data_list.append((created_ts, updated_ts, *record[2:9]))
+
+    return data_headers, data_list, source_path
