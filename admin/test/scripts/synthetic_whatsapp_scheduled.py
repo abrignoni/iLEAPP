@@ -15,10 +15,8 @@ fields reproduce what a private sample showed (no vendor source):
   message, at the time it was written, also for one deleted before it was due.
 - A message sent and then deleted for everyone: ZMESSAGETYPE 14, new stanza id, empty media
   item (no ZMETADATA), ZMESSAGEDATE at the scheduled time.
-- In a private sample, outgoing rows of ZMESSAGETYPE 14 had ZMESSAGEDATE
-  about a day later than field 1, and no 10/121 row.
-
-The fixture is acquired at ACQUIRED_AT: the pending messages are due after it.
+- Rows without field 226 are not marked, whatever their dates: the image sent and deleted
+  for everyone, and decoys such as a type 14 row about a day later than field 1.
 
     python synthetic_whatsapp_scheduled.py <output folder>
 
@@ -38,7 +36,6 @@ from pathlib import Path
 GROUP = 'private/var/mobile/Containers/Shared/AppGroup/33333333-3333-4333-8333-333333333333'
 COCOA = 978307200                      # 2001-01-01 in Unix seconds
 BASE = 1770724800                      # 2026-02-10 12:00:00 UTC, invented
-ACQUIRED_AT = BASE + 3600              # the extraction is made one hour later
 OWNER = '5550000@s.whatsapp.net'
 PEER = '5550001@s.whatsapp.net'
 DAY = 86400
@@ -98,14 +95,14 @@ MESSAGES = [
     # ordinary outgoing message with status 6: status alone is not a marker
     (12, 'ordinary', 'Ordinary message, status 6', 0, 1, 6, BASE + 400, BASE + 400, BASE + 400, None,
      'SYN0000000000000012', None),
-    # ordinary outgoing message whose ZMESSAGEDATE is earlier than the time written
+    # ordinary outgoing message whose ZMESSAGEDATE is earlier than the time written; no field 226
     (13, 'ordinary', 'Ordinary message, date earlier', 0, 1, 8, BASE + 500, BASE + 380, BASE + 380, None,
      'SYN0000000000000013', None),
     # ordinary incoming message
     (14, 'ordinary', 'Incoming message', 0, 0, 8, None, BASE + 600, BASE + 600, None,
      'SYN0000000000000014', None),
-    # outgoing row of type 14 with ZMESSAGEDATE about a day later than field 1 and no 10/121 row:
-    # later than field 1 like a sent scheduled message, but not one
+    # outgoing row of type 14 with ZMESSAGEDATE about a day later than field 1, no 10/121 row and
+    # no field 226: not a scheduled message, and not marked
     (15, 'ordinary', None, 14, 1, 6, BASE + 700, BASE + 700 + 86030, BASE + 700 + 86028, None,
      'SYN0000000000000015', None),
 ]
@@ -150,16 +147,14 @@ def build_database(path: Path) -> list[dict]:
                  None if from_me else PEER, PEER if from_me else None,
                  media, text, mtype, status, 121 if kind == 'event' else 0, stanza,
                  push_name(written) if from_me and written is not None else None, sort))
-            scheduled = kind.startswith('scheduled')
             expected.append({
                 'z_pk': pk,
                 'kind': kind,
                 'message_date_utc': mdate,
                 'written_utc': written if from_me else None,
                 'scheduled_for_utc': f226 if f226 else None,
-                'scheduled': scheduled if kind != 'event' else None,
                 'pending_at_acquisition': kind == 'scheduled_pending',
-                'by_field_226': f226 is not None,
+                'marked': f226 is not None,
             })
         db.commit()
     return expected
