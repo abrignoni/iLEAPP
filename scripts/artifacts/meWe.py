@@ -1,18 +1,30 @@
 __artifacts_v2__ = {
     'meWeMessages': {
         'name': 'MeWe - Chats',
-        'description': 'Chat messages, attachments and shared locations from the MeWe application',
+        'description': 'Chat messages from the MeWe application, with the attachments linked to '
+                       'each message and the mlat and mlon values of a link in the message text',
         'author': '@AlexisBrignoni',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-07-31',
+        'last_update_date': '2026-12-20',
         'requirements': 'none',
         'category': 'Social Media',
-        'notes': 'In examined data shared locations appeared as OpenStreetMap links; coordinates '
-                 'are parsed out of any message text that carries mlat and mlon values. '
+        'notes': 'Latitude and Longitude are parsed out of a message text that carries mlat= '
+                 'followed by mlon=; only the first pair in a text is read. On hc_ios18_7, '
+                 'hc_ios26, hickman_ios13, hickman_ios14 and iphone11_ios17 every such text was '
+                 'an OpenStreetMap link (20 message rows, 15 distinct message ids; hc_ios18_7 and '
+                 'hc_ios26 hold a byte-identical store); '
+                 'whether the app writes that link when a user shares a location, and whose '
+                 'location it is, is not established. '
                  'Conversation is built by this module from the names of the thread\'s senders '
-                 'other than the user flagged ZCURRENTUSER, or the thread id when there is none; '
-                 'it is not a title the app stored. From Me compares the sender with that flagged '
-                 'user.',
+                 'other than the user flagged ZCURRENTUSER, using the stored ZSENDER value for a '
+                 'sender with no ZUSER row (one sender each on hickman_ios13 and hickman_ios14), '
+                 'or the thread id when there is no other sender; it is not a title the app '
+                 'stored. From Me compares the sender with that flagged user, and is 0 on every '
+                 'row when no ZUSER row is flagged (each tested store had one). Edited is '
+                 'ZEDITEDDATE read the same way as Timestamp; it was empty on every message of '
+                 'the tested stores, so that reading has not been checked. ZCHATATTACHMENT rows '
+                 'with no ZCHATMESSAGE value are not reported (3 of 6 on hc_ios18_7, 2 of 6 on '
+                 'hickman_ios13).',
         'paths': ('*/mobile/Containers/Data/Application/*/Documents/sgrouplesdb.sqlite*',),
         'output_types': 'all',
         'artifact_icon': 'message',
@@ -39,10 +51,22 @@ __artifacts_v2__ = {
                        'not established',
         'author': '@AlexisBrignoni',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-07-25',
+        'last_update_date': '2026-12-20',
         'requirements': 'none',
         'category': 'Social Media',
-        'notes': '',
+        'notes': 'A row is any user the ZUSER table holds. On each tested store fewer than half of '
+                 'the users had a ZCONTACT row (none of 46 on the store that hc_ios18_7 and '
+                 'hc_ios26 both hold, 1 of 5 on hickman_ios13, 2 of 6 on hickman_ios14, 3 of 7 '
+                 'on iphone11_ios17), so a row is not by itself evidence of a contact relationship. ZCONTACT Created is '
+                 'ZCONTACT.ZCREATEDDATE read as Cocoa seconds in UTC, as for the store\'s other '
+                 'TIMESTAMP columns; it was empty on every ZCONTACT row of the tested stores, '
+                 'so neither that reading nor what it marks has been checked. A blank flag means '
+                 'the stored value was 0 or empty, or that this version of the store has no such '
+                 'column: hickman_ios13 and hickman_ios14 have no ZISFOLLOWING, ZISFOLLOWER or '
+                 'ZISMUTED column and no Verified, Premium or Public column in ZUSER, and the run '
+                 'log lists absent columns. Is Contact and Muted were Yes on no row of the tested '
+                 'stores. Followers Count and Following Count are the largest value among the '
+                 'user\'s ZPROFILE rows. Current User reads Yes for the user whose ZCURRENTUSER is set.',
         'paths': ('*/mobile/Containers/Data/Application/*/Documents/sgrouplesdb.sqlite*',),
         'output_types': 'standard',
         'artifact_icon': 'address-book',
@@ -52,13 +76,17 @@ __artifacts_v2__ = {
     },
     'meWePosts': {
         'name': 'MeWe - Posts',
-        'description': 'Status updates and group posts cached by the MeWe application',
+        'description': 'Posts in the MeWe application\'s ZPOST table, with the group and page ids '
+                       'recorded on each',
         'author': '@AlexisBrignoni',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-07-25',
+        'last_update_date': '2026-12-20',
         'requirements': 'none',
         'category': 'Social Media',
-        'notes': '',
+        'notes': 'Source is ZSOURCE as stored: combinedFeed, profileFeed and '
+                 'aggregatedDiscoverFeed on the tested stores. No post on hc_ios18_7, hc_ios26, '
+                 'hickman_ios13, hickman_ios14 and iphone11_ios17 had the user flagged '
+                 'ZCURRENTUSER as its author, so a row need not be the account\'s own post.',
         'paths': ('*/mobile/Containers/Data/Application/*/Documents/sgrouplesdb.sqlite*',),
         'output_types': 'standard',
         'artifact_icon': 'news',
@@ -68,13 +96,16 @@ __artifacts_v2__ = {
     },
     'meWeGroups': {
         'name': 'MeWe - Groups',
-        'description': "Social groups recorded in the MeWe application's store",
+        'description': "Groups in the MeWe application's ZGROUP table",
         'author': '@AlexisBrignoni',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-07-25',
+        'last_update_date': '2026-12-20',
         'requirements': 'none',
         'category': 'Social Media',
-        'notes': '',
+        'notes': 'A row is any group the ZGROUP table holds; it is not by itself evidence that '
+                 'the account is a member. Cached Post Count is the number of ZPOST rows with '
+                 'that group id, counted by this module. A blank flag means 0, empty, or a '
+                 'column this version of the store lacks.',
         'paths': ('*/mobile/Containers/Data/Application/*/Documents/sgrouplesdb.sqlite*',),
         'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'users-group',
@@ -84,10 +115,11 @@ __artifacts_v2__ = {
     },
     'meWePolls': {
         'name': 'MeWe - Polls',
-        'description': 'Polls cached by the MeWe application, with their options and vote counts',
+        'description': 'Polls in the MeWe application\'s ZPOLL table, with their options and vote '
+                       'counts',
         'author': '@AlexisBrignoni',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-10-04',
+        'last_update_date': '2026-12-20',
         'requirements': 'none',
         'category': 'Social Media',
         'notes': 'Options, votes and the option flagged ZISSELECTED are read from ZPOLLOPTION '
@@ -99,7 +131,12 @@ __artifacts_v2__ = {
                  'poll rows (10 polls, 48 options, every option resolving to a poll); the other '
                  'four stores hold none, so reading under another column number was exercised '
                  'on a constructed copy only. If no such column is found the option columns '
-                 'are blank and the log says so. What ZISSELECTED records is not established.',
+                 'and Option Count are blank and the log says so. Options Flagged ZISSELECTED '
+                 'lists the options whose ZISSELECTED is 1; what that flag records is not '
+                 'established, and it was set on no option on iphone11_ios17. Post Created is the '
+                 'ZCREATIONDATE of the post that carries the poll. End Date is ZPOLL.ZENDDATE '
+                 'read as Cocoa seconds in UTC; it and Closed were empty on all 10 polls, so '
+                 'neither has been checked.',
         'paths': ('*/mobile/Containers/Data/Application/*/Documents/sgrouplesdb.sqlite*',),
         'output_types': 'standard',
         'artifact_icon': 'chart-bar',
@@ -112,10 +149,13 @@ __artifacts_v2__ = {
         'description': 'Details of the account in the MeWe ZCURRENTUSER table',
         'author': '@AlexisBrignoni',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-07-25',
+        'last_update_date': '2026-12-20',
         'requirements': 'none',
         'category': 'Social Media',
-        'notes': '',
+        'notes': 'ZJAILDATE is ZCURRENTUSER.ZJAILDATE read as Cocoa seconds in UTC, as for the '
+                 'store\'s other TIMESTAMP columns. It was '
+                 'empty on hc_ios18_7, hc_ios26, hickman_ios13, hickman_ios14 and '
+                 'iphone11_ios17, and what it records is not established.',
         'paths': ('*/mobile/Containers/Data/Application/*/Documents/sgrouplesdb.sqlite*',),
         'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'user',
@@ -131,8 +171,8 @@ from scripts.ilapfuncs import artifact_processor, \
     get_file_path, get_sqlite_db_records, null_absent_columns, convert_cocoa_core_data_ts_to_utc, \
     logfunc
 
-# MeWe sends a shared location as an OpenStreetMap link in the message body,
-# e.g. https://www.openstreetmap.org/?mlat=35.66119068&mlon=-78.87362671
+# Coordinates appear in message text as an OpenStreetMap link,
+# e.g. https://www.openstreetmap.org/?mlat=<lat>&mlon=<lon>
 OSM_COORDS_RE = re.compile(r'mlat=(-?\d+\.?\d*)&(?:amp;)?mlon=(-?\d+\.?\d*)')
 
 # Resolves a MeWe user ID to the best available display name.
@@ -146,7 +186,7 @@ USER_NAME_SQL = '''
 
 
 def _parse_shared_location(text):
-    """Return (latitude, longitude) if the message body is a shared location."""
+    """Return (latitude, longitude) from the first mlat/mlon pair in the message body."""
     if not text:
         return '', ''
     match = OSM_COORDS_RE.search(text)
@@ -359,8 +399,8 @@ def meWeContacts(context):
         ))
 
     data_headers = (
-        ('Contact Created', 'datetime'), 'Name', 'Handle', 'User ID',
-        'First Name', 'Last Name', 'Account Holder', 'Contact Type',
+        ('ZCONTACT Created', 'datetime'), 'Name', 'Handle', 'User ID',
+        'First Name', 'Last Name', 'Current User', 'Contact Type',
         'Invitation Type', 'Is Contact', 'Following', 'Follower', 'Muted',
         'Verified', 'Premium', 'Public', 'Followers Count', 'Following Count',
         'DSNP Handle')
@@ -508,8 +548,10 @@ def meWePolls(context):
         logfunc('MeWe - Polls: no Z<number>OPTIONS column in ZPOLLOPTION; '
                 'poll options are not reported')
         options_fk = 'NULL'
+        option_count = 'NULL'
     else:
         options_fk = 'o.' + options_fk
+        option_count = f'(SELECT COUNT(*) FROM ZPOLLOPTION o WHERE {options_fk} = p.Z_PK)'
 
     query = f'''
     SELECT
@@ -521,7 +563,7 @@ def meWePolls(context):
           WHERE {options_fk} = p.Z_PK) AS options,
         (SELECT GROUP_CONCAT(o.ZVOTES, ' | ') FROM ZPOLLOPTION o
           WHERE {options_fk} = p.Z_PK) AS optionVotes,
-        (SELECT COUNT(*) FROM ZPOLLOPTION o WHERE {options_fk} = p.Z_PK) AS optionCount,
+        {option_count} AS optionCount,
         (SELECT GROUP_CONCAT(o.ZTEXT, ' | ') FROM ZPOLLOPTION o
           WHERE {options_fk} = p.Z_PK AND o.ZISSELECTED = 1) AS selectedOptions,
         (SELECT post.ZPOSTID FROM ZPOST post WHERE post.ZPOLL = p.Z_PK) AS postId,
@@ -547,7 +589,7 @@ def meWePolls(context):
 
     data_headers = (
         ('Post Created', 'datetime'), ('End Date', 'datetime'), 'Question',
-        'Options', 'Option Votes', 'Selected Option (client state)', 'Option Count', 'Closed',
+        'Options', 'Option Votes', 'Options Flagged ZISSELECTED', 'Option Count', 'Closed',
         'Posted By User ID', 'Post ID')
 
     return data_headers, data_list, source_path
@@ -606,6 +648,6 @@ def meWeAccount(context):
     data_headers = (
         'Name', 'Handle', 'User ID', 'First Name', 'Last Name', 'Primary Email',
         ('Primary Phone', 'phonenumber'), 'Contact Invite ID', 'Registered',
-        'DSNP Registered', 'DSNP Handle', 'Fingerprint', ('Jail Date', 'datetime'))
+        'DSNP Registered', 'DSNP Handle', 'Fingerprint', ('ZJAILDATE', 'datetime'))
 
     return data_headers, data_list, source_path

@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/meWe/testdata.meWe.meWePolls.josh_ios17_ffs.zip",
-    "start_time": "2026-08-24T18:36:33.884717+00:00",
-    "end_time": "2026-08-24T18:36:33.923426+00:00",
-    "run_time_seconds": 0.00238800048828125,
+    "start_time": "2026-12-20T21:38:01.395821+00:00",
+    "end_time": "2026-12-20T21:38:01.424686+00:00",
+    "run_time_seconds": 0.0034761428833007812,
     "last_commit": {
-      "hash": "aaac2bad87415e89fc76ec5712ec22bde09a0ee3",
+      "hash": "bc009237c6137e65854b65a7d3b59afed5c13f7c",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-08-16T19:59:41-04:00",
-      "message": "Order conversation artifact columns by their declared roles"
+      "date": "2026-12-20T16:17:02-05:00",
+      "message": "meWe: count contact rows per store, wrap notes"
     }
   },
   "headers": [
@@ -27,7 +27,7 @@
     "Question",
     "Options",
     "Option Votes",
-    "Selected Option (client state)",
+    "Options Flagged ZISSELECTED",
     "Option Count",
     "Closed",
     "Posted By User ID",

@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/meWe/testdata.meWe.meWeAccount.josh_ios17_ffs.zip",
-    "start_time": "2026-07-25T22:03:18.782402+00:00",
-    "end_time": "2026-07-25T22:03:18.863555+00:00",
-    "run_time_seconds": 0.0010249614715576172,
+    "start_time": "2026-12-20T21:38:01.606623+00:00",
+    "end_time": "2026-12-20T21:38:01.635718+00:00",
+    "run_time_seconds": 0.003231048583984375,
     "last_commit": {
-      "hash": "Uncommitted",
-      "author_name": "N/A",
-      "author_email": "N/A",
-      "date": "2026-07-25T17:03:18.859103",
-      "message": "File not yet committed to git"
+      "hash": "bc009237c6137e65854b65a7d3b59afed5c13f7c",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-20T16:17:02-05:00",
+      "message": "meWe: count contact rows per store, wrap notes"
     }
   },
   "headers": [
@@ -34,7 +34,7 @@
     "DSNP Registered",
     "DSNP Handle",
     "Fingerprint",
-    "Jail Date"
+    "ZJAILDATE"
   ],
   "data": [
     [
