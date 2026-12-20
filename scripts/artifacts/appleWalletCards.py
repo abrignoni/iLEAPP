@@ -1,22 +1,37 @@
 __artifacts_v2__ = {
     "applewalletcards": {
         "name": "Apple Wallet Cards",
-        "description": "Card number, expiry and card type strings pattern-matched from cached "
-                       "Passbook API responses in the Wallet app's Cache.db, with the cache entry "
-                       "time; heuristic matches that need verification.",
+        "description": "Possible card number and expiry pattern-matched from the proto_props "
+                       "blob of Passbook cache entries whose request key ends in cards, with a "
+                       "card type guessed from the number, beside three fields from the cached "
+                       "response body, with the cache entry time.",
         "author": "@any333",
         "creation_date": "2021-02-05",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Finance & Payments",
-        "notes": "Card values are pattern-matched from cached API responses and the type heuristic "
-                 "uses the first one or two digits and the number length; values require "
-                 "verification. Cache timestamps reflect response caching, not card enrollment. In "
-                 "tested images only iOS 13.3.1 yields a card row: the Passbook Cache.db yields no "
-                 "card entries on the 13 other recorded images (iOS 12.4-18.7.8) and on the 21 "
-                 "extractions in Mattia Epifani's 2026-08 comparison (iOS 16.1.1-26.5.2). Wallet "
-                 "passes on current images are parsed by the Apple Wallet - Nano Passes and Apple "
-                 "Wallet Transactions artifacts.",
+        "notes": "Rows come from cache entries whose request key ends in cards and whose "
+                 "proto_props blob holds 13 or more consecutive digits; an entry without such "
+                 "a run gives no row. On the hickman_ios13 row that blob holds the archived "
+                 "request (class PKPaymentEligibilityRequest), not the server response. The "
+                 "number is the first run of 19 consecutive digits, or failing that of 18, and "
+                 "so on down to 13, so a longer run is cut to its first 19 digits; there is no "
+                 "Luhn check. The expiration is the first NN/NN text, blank when there is none; "
+                 "the type is guessed from the first one or two digits and the number length. "
+                 "These values need verification. The three (response) columns are cardType, "
+                 "sanitizedPrimaryAccountNumber and eligibilityStatus from the JSON body cached "
+                 "for the same entry, as stored; what the cardType and eligibilityStatus codes "
+                 "mean is not established. On the hickman_ios13 row the response account number "
+                 "held four digits, equal to the last four of the pattern-matched number. The "
+                 "response columns are blank when the body is kept in a separate file "
+                 "(isDataOnFS), is missing, is not a JSON object or lacks the field; none of "
+                 "those cases occurred on the tested images. Cache Entry Timestamp is "
+                 "cfurl_cache_response.time_stamp, whose schema default is CURRENT_TIMESTAMP "
+                 "(UTC); what it marks is not established, and it is not shown to be the card "
+                 "enrollment time. In tested images only iOS 13.3.1 yields a card row: the "
+                 "Passbook Cache.db holds no entry whose request key ends in cards on the 13 "
+                 "other recorded images (iOS 12.4-18.7.8), and no card entries were found on the "
+                 "21 extractions in Mattia Epifani's 2026-08 comparison (iOS 16.1.1-26.5.2).",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/com.apple.Passbook/Cache.db*'),
         "output_types": "standard",
         "artifact_icon": "credit-card",
@@ -40,6 +55,7 @@ __artifacts_v2__ = {
 }
 
 
+import json
 import re
 from scripts.ilapfuncs import artifact_processor, \
     get_file_path, get_sqlite_db_records, \
@@ -74,6 +90,17 @@ def get_card_type(card_num, num_length):
 
 
 
+def _response_json(is_data_on_fs, receiver_data):
+    """The cached response body as a dict, or {} when it is in a separate file or not JSON."""
+    if is_data_on_fs or not receiver_data:
+        return {}
+    try:
+        body = json.loads(receiver_data)
+    except (TypeError, ValueError):
+        return {}
+    return body if isinstance(body, dict) else {}
+
+
 @artifact_processor
 def applewalletcards(context):
     files_found = context.get_files_found()
@@ -81,11 +108,14 @@ def applewalletcards(context):
     data_list = []
 
     query = '''
-    SELECT 
-        time_stamp, 
-        proto_props
+    SELECT
+        time_stamp,
+        proto_props,
+        cfurl_cache_receiver_data.isDataOnFS,
+        cfurl_cache_receiver_data.receiver_data
     FROM cfurl_cache_response
     INNER JOIN cfurl_cache_blob_data ON cfurl_cache_blob_data.entry_ID = cfurl_cache_response.entry_ID
+    LEFT JOIN cfurl_cache_receiver_data ON cfurl_cache_receiver_data.entry_ID = cfurl_cache_response.entry_ID
     WHERE request_key LIKE '%CARDS'
     '''
 
@@ -93,7 +123,10 @@ def applewalletcards(context):
         ('Cache Entry Timestamp', 'datetime'),
         'Possible Card Number (pattern match)',
         'Possible Expiration (pattern match)',
-        'Possible Card Type (first-digit heuristic)')
+        'Possible Card Type (first-digit heuristic)',
+        'Card Type Code (response)',
+        'Sanitized Account Number (response)',
+        'Eligibility Status (response)')
     
     db_records = get_sqlite_db_records(source_path, query)
 
@@ -107,6 +140,11 @@ def applewalletcards(context):
             expiration_date = re.findall(r'\d{2}/\d{2}', card_info)
             card_type = get_card_type(card_number, len(card_number))
 
-            data_list.append((card_added_timestamp, card_number, expiration_date[0], card_type))
+            response = _response_json(record[2], record[3])
+            data_list.append((card_added_timestamp, card_number,
+                              expiration_date[0] if expiration_date else '', card_type,
+                              response.get('cardType', ''),
+                              response.get('sanitizedPrimaryAccountNumber', ''),
+                              response.get('eligibilityStatus', '')))
                 
     return data_headers, data_list, source_path
