@@ -9,13 +9,15 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "Reading protobuf fields 1 and 2 as latitude and longitude rests on the key name and "
-                 "on values that fall in coordinate range on ctf2020_ios12 and fsfull002_ios17; no "
-                 "Apple source documents the value, so that meaning is not established. Fields 3 to "
+                 "on values that fall in coordinate range on ctf2020_ios12 and fsfull002_ios17. "
+                 "The module cites no Apple source for the value, so that meaning is not established. Fields 3 to "
                  "5 are decoded and not reported. No time is read, so the row does not show when the "
                  "value was written. Only the first com.apple.Maps.plist the paths match is read. "
-                 "An empty result means the plist, the key or a value that decodes was missing; it "
-                 "does not show that Maps was not used. Rows were recovered on iOS 12.4, 13.3.1 and "
-                 "17.1 (one each) and on none of the 11 other recorded images (iOS 14.3 to 18.7.8).",
+                 "An empty result means the plist was not found or could not be read, the key was "
+                 "absent or empty, or the value did not decode; it does not show that Maps was not "
+                 "used. Rows were recovered on images running iOS 12.4, 13.3.1 and 17.1, one row "
+                 "each. The 11 other images listed in sample_data (iOS 14.3 to 18.7.8) gave no "
+                 "row.",
         "paths": ('*/Data/Application/*/Library/Preferences/com.apple.Maps.plist'),
         "output_types": ["html", "tsv", "lava", "kml"],
         "artifact_icon": "map-pin",
