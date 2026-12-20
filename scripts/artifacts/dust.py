@@ -40,14 +40,14 @@ __artifacts_v2__ = {
         "description": "Account rows of the Account class in Dust's Documents/default.realm.",
         "author": "@charpy, @AlexisBrignoni, Codex",
         "creation_date": "2026-11-19",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
         "notes": ("One row per object of the Realm class Account in Documents/default.realm of the Dust app "
                   "container, read with iLEAPP's Realm parser (live objects only). Column names are the stored "
-                  "property names and values are shown as stored; no meaning is assigned to them. On one tested image firstName, lastName, email, bio and website had no value. Across "
-                  "the three other acquisitions phone and overThirteen each held one value. Only a "
-                  "container that also holds Library/Preferences/com.mentionmobile.cyberdust.plist is read."),
+                  "property names and values are shown as stored; no meaning is assigned to them. On hc_ios17_2, "
+                  "hc_ios18_7 and hc_ios26 firstName, lastName, email, bio and website were empty or had no "
+                  "value. Only a container that also holds Library/Preferences/com.mentionmobile.cyberdust.plist is read."),
         "paths": ('*/Containers/Data/Application/*/Documents/default.realm',
                   '*/Containers/Data/Application/*/Library/Preferences/com.mentionmobile.cyberdust.plist'),
         "output_types": ['html', 'tsv', 'lava'],
@@ -68,13 +68,18 @@ __artifacts_v2__ = {
         "category": "Messaging",
         "notes": ("One row per object of the Realm class DSTContact in Documents/default.realm of the Dust app "
                   "container, read with iLEAPP's Realm parser (live objects only). Column names are the stored "
-                  "property names and values are shown as stored, except that createdDate and updatedDate are "
-                  "Realm date (Timestamp) values, which the Realm parser shows as UTC text to the whole "
-                  "second; no meaning is assigned to any property. "
-                  "thumbnailImageData is reported as its size in bytes. On one tested image username, photoURL and thumbnailImageData had no value on any row. Across the seven contacts in the three other acquisitions rawEntityType, batchNumber, hasProfileId, mutual, rawMuteFlag, invited, "
-                  "favorite and engagementFactor each held one value. On those rows contactName and displayName "
-                  "were identical, as were createdDate and updatedDate. Only a container that also holds "
-                  "Library/Preferences/com.mentionmobile.cyberdust.plist is read."),
+                  "property names and values are shown as the Realm parser returns them: booleans as True or "
+                  "False, and a property with no value as blank. createdDate and updatedDate are Realm "
+                  "Timestamp values (seconds and nanoseconds since 1970-01-01 UTC), shown as UTC text to the "
+                  "whole second; the fraction is not shown. No meaning is assigned to any property. "
+                  "thumbnailImageData is reported as its size in bytes; it had no value on any tested row, so "
+                  "that path is unexercised. On hc_ios17_2 (3 rows), hc_ios18_7 and hc_ios26 (2 rows each; "
+                  "the two images hold the same default.realm), username, photoURL and thumbnailImageData had "
+                  "no value on any row, and within each image rawEntityType, batchNumber, hasProfileId, mutual, "
+                  "rawMuteFlag, invited, favorite and engagementFactor each held one value. On every row "
+                  "contactName equalled displayName, and createdDate and updatedDate showed the same whole "
+                  "second. Only a container that also holds Library/Preferences/com.mentionmobile.cyberdust.plist "
+                  "is read."),
         "paths": ('*/Containers/Data/Application/*/Documents/default.realm',
                   '*/Containers/Data/Application/*/Library/Preferences/com.mentionmobile.cyberdust.plist'),
         "output_types": ['html', 'tsv', 'lava'],
@@ -90,14 +95,14 @@ __artifacts_v2__ = {
         "description": "Rows of the ProfilePictureMetadata class in Dust's Documents/default.realm.",
         "author": "@charpy, @AlexisBrignoni, Codex",
         "creation_date": "2026-11-19",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
         "notes": ("One row per object of the Realm class ProfilePictureMetadata in Documents/default.realm of the "
                   "Dust app container, read with iLEAPP's Realm parser (live objects only). Column names are the "
                   "stored property names and values are shown as stored: updated and syncTimeStamp are stored "
                   "as doubles and are not converted to dates, because what they count from is not established. "
-                  "On one tested image updated held one value on every row. "
+                  "On hc_ios18_7 and hc_ios26 (3 rows each) updated held one value on every row. "
                   "Only a container that also holds Library/Preferences/com.mentionmobile.cyberdust.plist is "
                   "read."),
         "paths": ('*/Containers/Data/Application/*/Documents/default.realm',
