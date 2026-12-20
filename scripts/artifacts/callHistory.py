@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Extract Call History",
         "author": "@AlexisBrignoni - @JohnHyla",
         "creation_date": "2020-04-30",
-        "last_update_date": "2026-09-23",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Calls & Contacts",
         "notes": 'Call Type shows \'Third-Party App\', \'Phone Call\', \'FaceTime Video\' and '
@@ -12,25 +12,49 @@ __artifacts_v2__ = {
                  '\'Ended\' for 0 and \'Rejected\' for 6, and for WhatsApp calls applies its own '
                  'rules from the cause, the duration and the direction. No source for these '
                  'mappings is cited, so treat the labels as unconfirmed; other values are reported '
-                 'as stored. Ending Timestamp is the start time plus the stored duration; it is not '
-                 'a stored value and is blank when the duration is 0. On a store in the old '
-                 'call_history.db format the Answered column is filled from that store\'s read '
-                 'column; no registered image is recorded as exercising that path. When both '
+                 'as stored. The \'Rejected\' label does not show how a call ended: on hc_ios18_7, '
+                 '526 of the 528 rows with stored value 6 are answered calls with a nonzero '
+                 'duration. Answered shows Yes for ZANSWERED 1 and No for 0; any other value is blank. On abe_ios16, '
+                 'ctf2020_ios12, felix23_ios16, felix_ios17, hc_ios18_7, iphone11_ios17, '
+                 'mvs2021_ios14 and otto_ios17 it is No on every outgoing call. Six of the eight '
+                 '(all but felix_ios17 and mvs2021_ios14) have outgoing calls with a nonzero '
+                 'duration, and those are No too, so on outgoing calls it does not show whether the '
+                 'other party picked up. Call Direction shows Incoming for ZORIGINATED 0 and Outgoing '
+                 'for 1; any other value is blank. Phone Number is the stored ZADDRESS, usually a '
+                 'phone number but sometimes another handle (on abe_ios16, 2 FaceTime rows hold a '
+                 'non-number identifier), and it is blank when ZADDRESS is empty. FaceTime Data is '
+                 'ZFACE_TIME_DATA shown as a size, on the assumption that the stored integer counts '
+                 'bytes; no source for that unit is cited. A stored 0 shows as 0 with no unit (11 '
+                 'Phone Call rows on hc_ios18_7). ISO Country Code is ZISO_COUNTRY_CODE in upper '
+                 'case. Location is ZLOCATION as stored: a place name on all 16 rows of '
+                 'ctf2020_ios12 (15 of city and region shape, 1 of two words with no region) and '
+                 'empty on the other seven images; what it describes is not established, so do not '
+                 'read it as the position of the device. ZNAME, ZUNIQUE_ID and the remote '
+                 'participant handles in ZHANDLE are not reported, so a call with more than one '
+                 'remote participant shows only ZADDRESS. Ending Timestamp is the start time plus '
+                 'the stored duration; it is not a stored value and is blank when the duration is 0. '
+                 'Call Duration is whole seconds, so a duration under one second shows 00:00:00 '
+                 'while Ending Timestamp is filled (1 row on hc_ios18_7). On a store in the old '
+                 'call_history.db format the dates are read as Unix seconds, the Answered column is '
+                 'filled from that store\'s read column, ISO Country Code holds its country_code '
+                 'column, and direction and call type come from its flags column. None of the eight '
+                 'images run for this change holds that store, and the path was checked only with a '
+                 'constructed store built to match the query, so the column names, the unit and '
+                 'what read and flags record are not established. When both '
                  'CallHistory.storedata and CallHistoryTemp.storedata hold records, rows from both '
                  'are reported with a Source File path column and the report names both stores. '
-                 'That path was exercised on a constructed tree with the same records under both '
-                 'names; which registered corpora were checked for both stores holding records is '
-                 'not recorded here. A tested iOS 26.5 store carries four more columns in '
-                 'ZCALLRECORD that are read here when present and left blank on older stores that '
-                 'lack them: Auto-Answered Reason and Communication Trust Score are reported as '
-                 'stored, and Originating Device Name and Blocked By Extension Name are reported as '
-                 'stored. What sets the Auto-Answered Reason value was not established; the meaning '
-                 'of the Auto-Answered Reason integer is reported as stored and not otherwise '
-                 'interpreted. On that iOS 26.5 sample, which is not among the images in '
-                 'sample_data, the auto-answered reason and communication trust score columns held '
-                 'values, while the originating device name and blocked-by-extension name columns '
-                 'were present in the schema but empty, so those two are code-present and '
-                 'unexercised on that sample.',
+                 'That path was exercised at the function level on a constructed tree with the same '
+                 'records under both names; it was not run through the report. On the eight images '
+                 'run for this change the Temp store is empty on seven and absent on felix23_ios16, '
+                 'so no image exercised it. When only one of the two holds records, the report names '
+                 'that one. Four ZCALLRECORD columns are read when present and left blank on stores '
+                 'that lack them, all reported as stored. On hc_ios18_7 (iOS 18.7.8) the store has '
+                 'ZAUTOANSWEREDREASON, which is 0 on all 1003 rows, and ZBLOCKEDBYEXTENSIONNAME, '
+                 'empty on all of them; the other seven images have none of the four. Communication '
+                 'Trust Score and Originating Device Name were seen only on an iOS 26.5 sample that '
+                 'is not in sample_data, where the trust score held values and the originating '
+                 'device name was empty. What sets the Auto-Answered Reason value was not '
+                 'established; the integer is reported as stored and not otherwise interpreted.',
         "paths": (
             '*/mobile/Library/CallHistoryDB/CallHistory*',
             '*/mobile/Library/CallHistoryDB/call_history.db*'),
@@ -52,6 +76,7 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 25 rows",
             "jess_ios15": "iOS 15.0.2 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
+            "mvs2021_ios14": "iOS 14.4 | 6 rows",
         }
     }
 }
@@ -61,10 +86,10 @@ __artifacts_v2__ = {
 # The Call Ending Timestamp provides an "at-a-glance" review of call lengths during analysis and review
 # Additional details published within "Maximizing iOS Call Log Timestamps and Call Duration Effectiveness: Will You Answer the Call?" at https://sqlmcgee.wordpress.com/2022/11/30/maximizing-ios-call-log-timestamps-and-call-duration-effectiveness-will-you-answer-the-call/
 
-from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, convert_bytes_to_unit, convert_cocoa_core_data_ts_to_utc, does_column_exist_in_db
+from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, convert_bytes_to_unit, convert_cocoa_core_data_ts_to_utc, convert_unix_ts_to_utc, does_column_exist_in_db
 
-# Columns added to ZCALLRECORD in newer iOS (26). Selected only when present so
-# older CallHistory.storedata schemas keep parsing.
+# ZCALLRECORD columns that older stores lack (two of them are already on an iOS 18.7.8
+# store). Selected only when present so older CallHistory.storedata schemas keep parsing.
 _IOS26_CALL_COLUMNS = ('ZAUTOANSWEREDREASON', 'ZCOMMUNICATIONTRUSTSCORE',
                        'ZORIGINATINGDEVICENAME', 'ZBLOCKEDBYEXTENSIONNAME')
 
@@ -78,6 +103,8 @@ def callHistory(context):
     old_db_path = get_file_path(files_found, "call_history.db")
     records = []
     records_in_both_db = False
+    # The old call_history.db stores Unix seconds; the Core Data stores use Cocoa seconds.
+    convert_time = convert_cocoa_core_data_ts_to_utc
 
     #call_history.db schema taken from here https://avi.alkalay.net/2011/12/iphone-call-history.html 
     query = '''
@@ -123,12 +150,12 @@ def callHistory(context):
 
     old_query = '''
     select
-    datetime(date, 'unixepoch'),
+    date,
     CASE
-        WHEN datetime(date,'unixepoch') = datetime((date + duration),'unixepoch') then NULL
-        ELSE datetime((date + duration), 'unixepoch')
+        WHEN date = (date + duration) then NULL
+        ELSE (date + duration)
     END,
-    'N/A' as ZSERVICE_PROVIDER,
+    NULL as ZSERVICE_PROVIDER,
     CASE
         WHEN flags&4=4 then 'Phone Call'
         When flags&16=16 then 'FaceTime Call'
@@ -144,9 +171,9 @@ def callHistory(context):
     END,
     strftime('%H:%M:%S', duration, 'unixepoch'),
     face_time_data,
-    'N/A' as ZDISCONNECTED_CAUSE,
+    NULL as ZDISCONNECTED_CAUSE,
     country_code,
-    'N/A' as ZLOCATION,
+    NULL as ZLOCATION,
     NULL as ZAUTOANSWEREDREASON,
     NULL as ZCOMMUNICATIONTRUSTSCORE,
     NULL as ZORIGINATINGDEVICENAME,
@@ -174,23 +201,27 @@ def callHistory(context):
         if db_records and temp_db_records:
             source_path = '\n'.join([db_path, temp_db_path])
             records_in_both_db = True
-            records = [tuple(list(record) + [db_path]) for record in db_records] + [tuple(list(record) + [temp_db_path]) for record in temp_db_records]
+            records = ([tuple(list(record) + [context.get_relative_path(db_path)]) for record in db_records]
+                       + [tuple(list(record) + [context.get_relative_path(temp_db_path)])
+                          for record in temp_db_records])
         else:
             records = db_records if db_records else temp_db_records
-            source_path = db_path if db_path else temp_db_path
+            source_path = temp_db_path if (temp_db_records and not db_records) or not db_path else db_path
     elif old_db_path:
         records = list( get_sqlite_db_records(old_db_path, old_query) )
         source_path = old_db_path if records else ''
+        convert_time = convert_unix_ts_to_utc
     
     for record in records:
-        starting_time = convert_cocoa_core_data_ts_to_utc(record[0])
-        ending_time = convert_cocoa_core_data_ts_to_utc(record[1])
+        starting_time = convert_time(record[0])
+        ending_time = convert_time(record[1])
 
-        an = str(record[5])
-        an = an.replace("b'", "")
-        an = an.replace("'", "")
-        # NOTE: these last 3 lines looks like maybe we should .decode()
-        #   record[5] ???
+        an = record[5]
+        if an is None:
+            an = ''
+        elif isinstance(an, bytes):
+            # Older stores keep ZADDRESS as a BLOB of UTF-8 text.
+            an = an.decode('utf-8', errors='backslashreplace')
 
         facetime_data = convert_bytes_to_unit(record[8])
 
