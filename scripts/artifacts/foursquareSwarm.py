@@ -119,7 +119,7 @@ __artifacts_v2__ = {
                        "the linked venue record, not a position recorded for the device, so the KML "
                        "output places each check-in at its venue. Visibility is ZVISIBILITY, or "
                        "Private or Public from ZPRIVATE when ZVISIBILITY is empty, and blank when "
-                       "neither is stored (all 524 rows on abe_ios16 and 144 of 157 on otto_ios17; "
+                       "neither is stored (524 of 524 rows on abe_ios16 and 144 of 157 on otto_ios17; "
                        "ZPRIVATE held no value on either). Venueless Latitude, Venueless Longitude "
                        "and Venueless Location Name are ZVENUELESSLAT, ZVENUELESSLNG and "
                        "ZVENUELESSLOCATIONNAME; what they mark is not established, and a stored 0,0 "
@@ -192,7 +192,7 @@ __artifacts_v2__ = {
         "description": "Parses and extracts Foursquare Swarm Stickers. Each row is a sticker "
                        "with one of its bonus rows, so a sticker with two bonus rows gives two rows "
                        "and a bonus row with no sticker is not reported. Bonus Status and Bonus "
-                       "Value are the bonus row's stored ZSTATUS and ZVALUE, for every bonus type. "
+                       "Value are the bonus row's stored ZSTATUS and ZVALUE, whatever the bonus type. "
                        "UID is the bonus id where a bonus row exists, otherwise the sticker id",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
