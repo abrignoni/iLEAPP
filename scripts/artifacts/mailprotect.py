@@ -1,21 +1,22 @@
 __artifacts_v2__ = {
     "mailprotect": {
         "name": "Apple Email",
-        "description": "Apple Mail messages from the Envelope Index and Protected Index databases (iOS 13+), "
-                       "with body text read from the message files in Mail/MessageData",
+        "description": "Apple Mail messages from the Envelope Index and Protected Index databases, with "
+                       "body text read from the message files in Mail/MessageData when the Envelope "
+                       "Index records global_message_id",
         "author": "@abrignoni - @stark4n6 - @d4nzk and @EmonTzy, Claude",
         "creation_date": "2020-05-07",
-        "last_update_date": "2026-12-08",
+        "last_update_date": "2026-12-19",
         "requirements": "BeautifulSoup",
         "category": "Email",
-        "notes": ("Reads the Envelope Index and Protected Index layouts found on the tested iOS "
-                  "13.3.1 through 18.7.8 images listed in sample_data; later releases were not "
-                  "tested. Rows with recipients.type = 1 are reported as To "
+        "notes": ("Reads the Envelope Index and Protected Index layouts found on the iOS 13.3.1 "
+                  "through 18.7.8 images listed in sample_data. Earlier and later releases were not "
+                  "tested; the iOS 12.4 image holds no messages. Rows with recipients.type = 1 are reported as To "
                   "recipients; no published source for that mapping is cited and other type "
                   "values are not decoded. "
                   "Body is read from Mail/MessageData/<n>/, where <n> is the row's "
-                  "messages.global_message_id; several rows can share one folder. On the josh_ios17_ffs test case (iphone11_ios17) "
-                  "the Subject header in the folder named by global_message_id agreed with the row's "
+                  "messages.global_message_id; several rows can share one folder. On iphone11_ios17 the "
+                  "Subject header in the folder named by global_message_id agreed with the row's "
                   "Protected Index subject on 4,018 of 4,040 rows, the other 22 differing only by the "
                   "subject prefix messages stores apart, while a folder named by ROWID agreed on 1,352. "
                   "full.emlx is read when present, otherwise partial.emlx. A part whose body is not "
@@ -32,21 +33,29 @@ __artifacts_v2__ = {
                   "space removed, otherwise the text/html converted to text as Proton Mail - Inbox "
                   "Messages converts it, with each link marked [n] and its target listed in Body "
                   "Links; Body Links is empty when Body came from text/plain. Body Source File is the "
-                  "file the text was read from. A blank Body means no downloaded text/plain or "
-                  "text/html part was found for the row, not that the message had no text. Not "
+                  "file the text was read from. A blank Body means the module found no text/plain or "
+                  "text/html part it could read for the row; it does not mean the message had no text. Not "
                   "covered: an Envelope Index without global_message_id (the iOS 13.3.1 layout), whose "
                   "rows get no Body; the text of attached messages, as message/rfc822 parts are not "
-                  "entered (their inner parts are numbered differently). A part body stored inside "
-                  "partial.emlx, skipping a part marked attachment, and an .emlx with a leading byte "
-                  "count are handled in code but occur in no tested image, and only synthetic tests "
-                  "cover them."),
+                  "entered (their inner parts are numbered differently). An .emlx with a leading byte "
+                  "count is handled in code but occurs in none of the .emlx files on "
+                  "abe_ios16, hc_ios18_7, iphone11_ios17, mvs2021_ios14 or otto_ios17. A text/plain or text/html part marked attachment "
+                  "occurs in none of them either: on iphone11_ios17 18 parts are marked "
+                  "attachment and none is a text part. A part body stored inside partial.emlx gave "
+                  "the Body of 1 row on hc_ios18_7. Subject is the Protected Index subject; a reply "
+                  "or forward prefix is stored apart in messages.subject_prefix and is not shown. "
+                  "Sender Address and Sender Comment are the address and comment of the Protected "
+                  "Index addresses row named by messages.sender. Attachment Sizes is attachments.size "
+                  "as stored, and its unit is not established from a source. A size is listed only "
+                  "for an attachment that has an attachments row, so the sizes need not pair one to "
+                  "one with Attachment Names."),
         "paths": ('*/mobile/Library/Mail/* Index*',
                   '*/mobile/Library/Mail/MessageData/*/*.emlx*'),
         "output_types": "standard",
         "multiline_columns": ('Body', 'Body Links'),
         "artifact_icon": "mail",
         "sample_data": {
-            "ctf2020_ios12": "iOS 12.4 | 0 rows",
+            "ctf2020_ios12": "iOS 12.4 | 0 rows (messages table empty; Protected Index not readable as SQLite)",
             "dexter_ios18": "iOS 18.3.2 | 572 rows",
             "felix_ios17": "iOS 17.6.1 | 28 rows",
             "fsfull002_ios17": "iOS 17.1 | 0 rows",
@@ -69,16 +78,33 @@ __artifacts_v2__ = {
         "description": "RFC 822 headers of Apple Mail messages, including CC and BCC, read from the .emlx files in MessageData",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-07-25",
-        "last_update_date": "2026-08-24",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Email",
-        "notes": ("In the examined corpora no CC/BCC recipients appeared in the Envelope Index recipients table. "
-                  "The CC/BCC columns are parsed per RFC 822 but no message in the available test "
-                  "corpora carries either header, so those two columns are unexercised. "
+        "notes": ("On abe_ios16, felix23_ios16, felix_ios17, hc_ios18_7, iphone11_ios17, mvs2021_ios14 "
+                  "and otto_ios17 every recipients row in the Envelope Index has type 1. The CC and "
+                  "BCC columns are read from the Cc and Bcc headers. No .emlx file on "
+                  "abe_ios16, hc_ios18_7, iphone11_ios17, mvs2021_ios14 or otto_ios17 carries either header, so those two "
+                  "columns are unexercised. Date Header (decoded) is the Date header text. "
                   "Date headers whose zone is '-0000' or an unrecognized name are read as UTC, per "
-                  "RFC 5322 sections 3.3 and 4.3 (Universal Time, sender's local zone unknown); "
-                  "54 of the 2,010 messages in the tested corpus carry '-0000', none an "
-                  "unrecognized zone name, so the unrecognized-name path is unexercised."),
+                  "RFC 5322 sections 3.3 and 4.3 (Universal Time, sender's local zone unknown). On "
+                  "iphone11_ios17, 54 of the 2,010 .emlx files carry '-0000' and none an "
+                  "unrecognized zone name, so the unrecognized-name path is unexercised. Each row is "
+                  "one .emlx file: a message folder that holds both full.emlx and partial.emlx gives "
+                  "two rows with the same Global Message ID (2,010 rows from 2,008 folders on "
+                  "iphone11_ios17, 276 from 268 on hc_ios18_7), and Source File tells them apart. "
+                  "Header values, in their own columns and in All Headers, are shown after RFC 2047 "
+                  "decoding with folded lines joined and runs of white space reduced to one space, so "
+                  "they are not the bytes as stored. From and To are the whole decoded header, "
+                  "display name included, and To can name more than one recipient. Attachment "
+                  "Filenames lists the filename declared by any MIME part, inline parts included; "
+                  "it is read from the part headers and does not show that the part was downloaded. "
+                  "Global Message ID is the name of the MessageData folder holding the file when "
+                  "that name is all digits. On abe_ios16, hc_ios18_7, iphone11_ios17, mvs2021_ios14 "
+                  "and otto_ios17 every folder name is a messages.global_message_id value in the "
+                  "Envelope Index; on an Envelope "
+                  "Index without that column (the iOS 13.3.1 layout) what the folder name means is "
+                  "not established."),
         "paths": ('*/mobile/Library/Mail/MessageData/*/*.emlx',),
         "output_types": "standard",
         "artifact_icon": "mail-opened",
@@ -287,9 +313,9 @@ def _select_body(message, files, emlx_path):
 @artifact_processor
 def mailprotect(context):
     data_headers = (
-        ('Date Sent', 'datetime'), ('Date Received', 'datetime'), 'Address', 'Comment',
+        ('Date Sent', 'datetime'), ('Date Received', 'datetime'), 'Sender Address', 'Sender Comment',
         'To Recipients', 'Subject', 'Summary', 'Body', 'Body Links', 'Read?', 'Flagged?',
-        'Deleted', 'Mailbox', 'Attachment Names', 'Attachment Sizes (Bytes)',
+        'Deleted', 'Mailbox', 'Attachment Names', 'Attachment Sizes',
         'Global Message ID', 'Body Source File')
     data_list = []
 
@@ -329,7 +355,7 @@ def mailprotect(context):
 # plist trailer. Only the message part is of interest here.
 _EMLX_LEADING_COUNT_RE = re.compile(rb'^\s*\d+\s*\n')
 
-# Headers surfaced as their own columns; everything else stays in Raw Headers.
+# Headers surfaced as their own columns; everything else stays in All Headers (decoded).
 _NAMED_HEADERS = (
     ('From', 'From'),
     ('To', 'To'),
@@ -359,9 +385,9 @@ def _decode_header(value):
 @artifact_processor
 def mailHeaders(context):
     data_headers = (
-        ('Date (from message Date header, UTC)', 'datetime'), 'From Address', 'To Address', 'CC', 'BCC', 'Reply To',
-        'Subject', 'Date', 'Message ID', 'Return Path', 'List Unsubscribe',
-        'Attachment Filenames', 'Global Message ID', 'Raw Headers', 'Source File')
+        ('Date (from message Date header, UTC)', 'datetime'), 'Date Header (decoded)', 'From',
+        'To', 'CC', 'BCC', 'Reply To', 'Subject', 'Message ID', 'Return Path', 'List Unsubscribe',
+        'Attachment Filenames', 'Global Message ID', 'All Headers (decoded)', 'Source File')
     data_list = []
     source_dirs = set()
 
@@ -409,9 +435,9 @@ def mailHeaders(context):
             received = ''
 
         data_list.append((
-            received,
+            received, values['Date'],
             values['From'], values['To'], values['CC'], values['BCC'],
-            values['Reply To'], values['Subject'], values['Date'],
+            values['Reply To'], values['Subject'],
             values['Message ID'], values['Return Path'], values['List Unsubscribe'],
             filenames, global_message_id, raw_headers,
             context.get_relative_path(file_found),

@@ -9,23 +9,23 @@
     "total_data_size_bytes": 1641141,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
-    "input_zip_path": "admin\\test\\cases\\data\\mailprotect\\testdata.mailprotect.mailprotect.josh_ios17_ffs.zip",
-    "start_time": "2026-12-08T15:57:35.524448+00:00",
-    "end_time": "2026-12-08T15:57:35.675557+00:00",
-    "run_time_seconds": 0.04838109016418457,
+    "input_zip_path": "admin/test/cases/data/mailprotect/testdata.mailprotect.mailprotect.josh_ios17_ffs.zip",
+    "start_time": "2026-12-19T23:59:08.918055+00:00",
+    "end_time": "2026-12-19T23:59:08.994216+00:00",
+    "run_time_seconds": 0.019267797470092773,
     "last_commit": {
-      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
+      "hash": "f9cea3789db7c8ece8496ecd587edc4142a63efa",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-11-24T18:01:00-05:00",
-      "message": "Group artifacts into 31 categories"
+      "date": "2026-12-11T17:48:59-05:00",
+      "message": "Apple Mail body: replace lone surrogates a codec can return"
     }
   },
   "headers": [
     "Date Sent",
     "Date Received",
-    "Address",
-    "Comment",
+    "Sender Address",
+    "Sender Comment",
     "To Recipients",
     "Subject",
     "Summary",
@@ -36,7 +36,7 @@
     "Deleted",
     "Mailbox",
     "Attachment Names",
-    "Attachment Sizes (Bytes)",
+    "Attachment Sizes",
     "Global Message ID",
     "Body Source File"
   ],
