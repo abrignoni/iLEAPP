@@ -1,18 +1,35 @@
 __artifacts_v2__ = {
     'addressBook': {
         'name': 'Address Book',
-        'description': 'Extract information from the native contacts application',
+        'description': 'Contacts from AddressBook.sqlitedb, one row per ABPerson record, with thumbnails '
+                       'and full size images from AddressBookImages.sqlitedb',
         'author': '@AlexisBrignoni - @JohannPLW',
         'creation_date': '2020-04-30',
-        "last_update_date": "2026-11-01",
+        "last_update_date": "2026-12-19",
         'requirements': 'none',
         'category': 'Calls & Contacts',
-        'notes': "ABMultiValue property numeric IDs follow the observed AddressBook.sqlitedb "
-                 "schema; No published Apple source for the numeric values of these constants was "
-                 "found. This module reads property 3 as phone numbers, 4 as email addresses, 5 as "
-                 "addresses, 13 as instant messages, 22 as URLs, 23 as related names and 46 as "
-                 "profiles. The comparison those assignments were derived from is not recorded "
-                 "here. Me Card is Yes on the contact whose ABPerson ROWID equals "
+        'notes': "ABMultiValue.property is a plain integer: the schema has no table that names the "
+                 "numbers, and no published Apple source for them was found. This module reads "
+                 "property 3 as phone numbers, 4 as email addresses, 5 as addresses, 13 as instant "
+                 "messages, 22 as URLs, 23 as related names and 46 as profiles. The comparison those "
+                 "assignments were derived from is not recorded here. On abe_ios16, ctf2020_ios12, "
+                 "felix23_ios16, felix_ios17, hc_ios18_7, iphone11_ios17, mvs2021_ios14 and "
+                 "otto_ios17 no row held property 13, 23 or 46, so Instant Messages, Related Names "
+                 "and Profiles are unexercised there. Rows with any other property number are not "
+                 "reported: property 76 held 3 rows on otto_ios17 and 1 on iphone11_ios17, and its "
+                 "meaning is not established. An address is its stored parts joined by ' - '. The "
+                 "query asks for entry key order and the four addresses on these images came out in "
+                 "that order. The key numbers differ between images, so the order of the parts can "
+                 "differ too. The part names are not shown. Thumbnail is the "
+                 "ABThumbnailImage row with format 0; rows with any other format are not shown (4 and 5 on these "
+                 "images), and what "
+                 "a format number means is not established. Creation Date and Modification Date are "
+                 "ABPerson.CreationDate and ABPerson.ModificationDate read as Cocoa seconds. Many "
+                 "contacts can share one value (577 contacts hold 22 Creation Date values on "
+                 "abe_ios16, 1009 hold 25 on otto_ios17), so a value is not necessarily when a "
+                 "person entered that contact. ABPerson.Kind is not reported; it held 1 on one "
+                 "contact each on iphone11_ios17 and mvs2021_ios14 and 0 on every other contact of "
+                 "those eight images. Store Name is ABStore.Name of the contact's store. Me Card is Yes on the contact whose ABPerson ROWID equals "
                  "ABStore.MeIdentifier of the contact's own store, and blank on every other "
                  "contact; the column is left out when no contact matches. Source: the iOS 12.4 "
                  "AddressBookLegacy framework (dyld shared cache in ctf2020_ios12) names "
@@ -20,8 +37,9 @@ __artifacts_v2__ = {
                  "column-name list, and the same cache carries the names "
                  "kABSourceMeIdentifierProperty, ABSourceGetMe and ABSourceSetMe; the code that "
                  "ties those functions to the column was not traced. ABStore declares "
-                 "MeIdentifier INTEGER DEFAULT -1. In 13 tested images (iOS 12.4 to 26.5.2), 7 had "
-                 "exactly one store with a positive MeIdentifier, each naming a contact in that "
+                 "MeIdentifier INTEGER DEFAULT -1. In the images checked for this (iOS 12.4 to "
+                 "26.5.2), each store with a positive MeIdentifier was the only such store on its "
+                 "image and named a contact in that "
                  "same store whose first and last name each equal a string value decoded from the "
                  "same image's PersonalizationPortrait me_card.pb. Every other store held -1, "
                  "which matches no contact; no meaning is given to it here.",
@@ -44,6 +62,7 @@ __artifacts_v2__ = {
             'hickman_ios14': 'iOS 14.3 | 4 rows',
             'jess_ios15': 'iOS 15.0.2 | 0 rows',
             'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+            'mvs2021_ios14': 'iOS 14.4 | 3 rows',
             'belkactf6_tar': 'iOS 16.3 | 1 row',
             'hc_ios26': 'iOS 26.5.2 | 2 rows',
             'hickman_ios15': 'iOS 15.3.1 | 9 rows',
@@ -212,7 +231,7 @@ def addressBook(context):
         'Notes', 
         'Birthday', 
         'Group Name', 
-        'Storage Place', 
+        'Store Name', 
     ]
 
     db_records = get_sqlite_db_records(source_path, query, attach_query)
