@@ -4,24 +4,45 @@ __artifacts_v2__ = {
         "description": "Parses app interaction intents from the "
                        "Siri.Remembers.InteractionHistory biome stream: note creation, calendar "
                        "event creation, alarm create and update, media playback and similar "
-                       "intents, with the app bundle ID recorded on each.",
+                       "intents, with the app bundle ID (field 1.4) reported for written records. A "
+                       "deleted record is listed with its SEGB time, state, Sync Origin, file and "
+                       "offset only.",
         "author": "@abrignoni, @mattiaepi (Mattia Epifani)",
         "creation_date": "2026-07-25",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Biome",
-        "notes": ("Field names are those of the BMSiriInteractionHistory class, read from "
-                 "BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was read. "
-                 "Shares the intent record schema of the Siri.Remembers.MessageHistory and "
-                 "Siri.Remembers.CallHistory streams. Intent classes observed include "
+        "notes": ("Field names are those of BMSiriInteractionHistory and its field 1 class "
+                 "BMSiriRemembersInteraction, read from BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was read. "
+                 "Fields 1.2, 1.4, 1.8, 1.13 and the field 2 entities are read at the same "
+                 "numbers as in the Siri.Remembers.MessageHistory and Siri.Remembers.CallHistory "
+                 "modules. On that macOS build the three streams have separate classes, and each "
+                 "holds a BMSiriRemembersInteraction as field 1 and an entities list as field 2. Intent classes observed include "
                  "INCreateNoteIntent, EKUICreateEventIntent, MTCreateAlarmIntent, "
                  "MTUpdateAlarmIntent and INPlayMediaIntent. App Intent Interaction ID is field "
                  "1.13 (appIntentInteractionIdentifier), reported before as Item GUID; it held a "
-                 "UUID-format string on 47 of 51 tested written records. Intent UUID is field 1.1, "
-                 "which the class names identifier. Each parameter (field 2) holds a repeated list "
+                 "UUID-format string on 13 of the 14 written records on felix_ios17, hc_ios18_7 and "
+                 "iphone11_ios17. Intent UUID is field 1.1, "
+                 "which the class names identifier. Intent Class is field 1.2, which the class "
+                 "names type; it held a name ending in Intent on the 14 written records. Each parameter (field 2) holds a repeated list "
                  "of entities, and Parameters now lists every entity; before, a parameter with "
                  "more than one entity was left out. That case was checked with a synthetic record "
-                 "only: the 3 parameters on the tested images each held one entity. SEGB Timestamp is the record time in the SEGB file; the event time is the second column."),
+                 "only: the one parameter on those images, on iphone11_ios17, held one entity. "
+                 "Parameters shows the parameter key (field 2.1), each entity's field 1 "
+                 "(identifier) and the name from its field 4 (fields) JSON when it differs. An entity "
+                 "with neither is not shown. Other entity fields are not reported. Domain is field 1.3. Fields 1.5, 1.6, 1.7, "
+                 "1.9, 1.11, 1.12, 1.14 and 1.15 occur in all 14 written records and field 1.16 in 7 "
+                 "of them. None is reported. SEGB Timestamp is the record time in the SEGB file. Intent Timestamp is "
+                 "field 1.8 read as a double of Unix seconds. The class names it startDate; "
+                 "which event it marks is not established: it was within 2 seconds before the SEGB Timestamp on the 13 written "
+                 "records of felix_ios17 and iphone11_ios17, and about 8 days before it on the "
+                 "hc_ios18_7 record. Sync Origin is taken from the file path: Local for a file "
+                 "under local, Remote with the folder name for a file under remote. That a remote "
+                 "folder holds records synced from another device is not established. Of the eight images run, "
+                 "Remote rows were seen only on otto_ios17, 7 deleted records. Files in a tombstone folder are "
+                 "not read. A written record that cannot be decoded, or whose field 1 is not a "
+                 "message, gets no row, and so does a record in any other state. None occurred on "
+                 "the images run."),
         "paths": (
             '*/streams/*/Siri.Remembers.InteractionHistory/local/*',
             '*/streams/*/Siri.Remembers.InteractionHistory/remote/*',
@@ -29,8 +50,10 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "zap",
         "sample_data": {
+            "felix_ios17": "iOS 17.6.1 | 10 rows",
             "hc_ios18_7": "iOS 18.7.8 | 1 row",
             "iphone11_ios17": "iOS 17.3 | 27 rows",
+            "otto_ios17": "iOS 17.5.1 | 42 rows",
         },
     }
 }
@@ -49,6 +72,19 @@ from scripts.ilapfuncs import artifact_processor, logfunc
 
 _DECODE_ERRORS = (DecodeError, struct.error, KeyError, ValueError, TypeError,
                   IndexError)
+
+# The text fields read below, including the parameter key and entity fields, are pinned as
+# bytes, as in the MessageHistory module, so that a string whose bytes happen to parse as
+# protobuf stays a string. Unlisted fields decode schema-less.
+_STR = {'type': 'bytes', 'name': ''}
+TYPES = {
+    '1': {'type': 'message', 'name': '', 'message_typedef': {
+        '1': _STR, '2': _STR, '3': _STR, '4': _STR, '13': _STR}},
+    '2': {'type': 'message', 'name': '', 'message_typedef': {   # entities[]
+        '1': _STR,
+        '2': {'type': 'message', 'name': '', 'message_typedef': {   # entities[].entities[]
+            '1': _STR, '2': _STR, '4': _STR}}}},
+}
 
 
 def _to_str(value):
@@ -140,7 +176,7 @@ def get_biomeSiriRemembersInteractionHistory(context):
 
             if record.state == EntryState.Written:
                 try:
-                    protostuff, _ = blackboxprotobuf.decode_message(record.data)
+                    protostuff, _ = blackboxprotobuf.decode_message(record.data, TYPES)
                 except _DECODE_ERRORS as ex:
                     logfunc(f'Siri Remembers Interaction History: could not decode record at '
                             f'offset {record.data_start_offset} in {filename}: {ex}')
