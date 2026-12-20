@@ -4,17 +4,24 @@ __artifacts_v2__ = {
         "description": "Parses coordinates and a file name time from NSKeyedArchiver plists in an app's Library/Application Support/CachedRoutes folder. On the tested extractions the folder belonged to Google Maps.",
         "author": "@AlexisBrignoni",
         "creation_date": "2020-08-03",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "One row per object in the archive that carries a _coordinateLat and "
                  "_coordinateLong pair. The time on every row of a file is the file name read as "
                  "Unix milliseconds, which is an interpretation based on the values seen on the "
-                 "tested extractions; what event that time marks is not established. A file whose "
-                 "name is not a whole number is skipped. The coordinates are points stored in a "
-                 "cached route. They are not shown to be positions of the device, and the file does "
-                 "not establish that the route was travelled. App attribution rests on the tested "
-                 "extractions.",
+                 "tested extractions; what event that time marks is not established. A file is "
+                 "skipped without a log line when Python's int() cannot read its name as a "
+                 "number, when it does not load as a plist, or when it has no $objects list. Rows "
+                 "come from any object with the pair, whatever its class: on abe_ios16, "
+                 "iphone11_ios17, otto_ios17 and hill_iphone15pro_ios26, 628 of 842 rows come "
+                 "from route step objects (GMSDStep) and the rest from place, landmark, waypoint "
+                 "and panorama objects. The class is not reported and rows of one file carry no "
+                 "order, so a row is a point stored in the cached route data, not necessarily a "
+                 "point on the route. The coordinates are not shown to be positions of the "
+                 "device, and the file does not establish that the route was travelled. A 0.0, "
+                 "0.0 pair is reported as stored (1 row on abe_ios16) and the KML output leaves "
+                 "it out. App attribution rests on the tested extractions.",
         "paths": ('*/Library/Application Support/CachedRoutes/*.plist',),
         "output_types": "all",
         "artifact_icon": "route",
