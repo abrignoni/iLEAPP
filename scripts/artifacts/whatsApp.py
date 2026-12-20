@@ -244,7 +244,9 @@ __artifacts_v2__ = {
                  "folder name (a UUID in a full file system), then the database's folder within the "
                  "container where it is not the container itself, then / and the Chat ID, so the "
                  "conversation view keeps a chat of each database apart, also where two containers share "
-                 "an app group; it is blank where the Chat ID is. Attachment File and Thumb are the file in "
+                 "an app group. Where the Chat ID is blank, the Chat ID part is chat session and the row's "
+                 "ZCHATSESSION, or nothing where that is blank too, so rows without a chat are not grouped "
+                 "across databases. Attachment File and Thumb are the file in "
                  "the container's Message folder (the stored path, as observed starting with Media/, is "
                  "relative to it; one starting with Message/ is read the same way); where it is not there, or the stored path leads out of "
                  "that folder, they are blank. Before this, every attachment was looked up by its stored "
@@ -953,6 +955,14 @@ def _container_media(media_files, root, stored):
     return check_in_media(found, name) if found else ''
 
 
+def _conversation_key(container, chat_jid, chat_session):
+    """Conversation Key: the container, then the Chat ID; where the row has no Chat ID, 'chat session'
+    and its ZCHATSESSION, or nothing, so rows without a chat stay within their own database."""
+    if chat_jid:
+        return f'{container}/{chat_jid}'
+    return f'{container}/chat session {chat_session}' if chat_session is not None else f'{container}/'
+
+
 def _container_messages(files_found, source_path):
     """(rows, sources) of one ChatStorage.sqlite. CallHistory, ContactsV2 and LID are read from the
     database's own folder; the metadata plist and the media files from its app group container.
@@ -1116,7 +1126,7 @@ def _container_messages(files_found, source_path):
             buttons,
             scheduled,
             app_group,
-            f"{container}/{record['ZCONTACTJID']}" if record['ZCONTACTJID'] else '',
+            _conversation_key(container, record['ZCONTACTJID'], record['ZCHATSESSION']),
         ))
 
     sources = [source_path]

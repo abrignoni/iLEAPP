@@ -212,7 +212,7 @@ class TwoAppsTests(unittest.TestCase):
 
     def test_a_chatstorage_without_messages_is_not_read(self):
         built = fx.build(self.root)
-        stray = built['first'] / 'Message' / 'Media' / 'x' / 'ChatStorage.sqlite'
+        stray = built['first'] / 'Other' / 'ChatStorage.sqlite'   # outside Message: only its tables exclude it
         stray.parent.mkdir(parents=True)
         with closing(sqlite3.connect(stray)) as con:
             con.execute('CREATE TABLE OTHER (A)')
@@ -220,6 +220,20 @@ class TwoAppsTests(unittest.TestCase):
         rows, source = self._run(files)
         self.assertNotIn(str(stray), source)
         self.assertEqual((self.raw_rows, len(rows)), (4, 4))
+
+    def test_rows_without_a_chat_id_stay_within_their_database(self):
+        built = fx.build(self.root)
+        for key in ('first', 'second'):
+            with closing(sqlite3.connect(built[key] / 'ChatStorage.sqlite')) as con:
+                con.execute("UPDATE ZWACHATSESSION SET ZCONTACTJID = NULL WHERE Z_PK = 1")
+                con.execute("UPDATE ZWAMESSAGE SET ZCHATSESSION = NULL WHERE Z_PK = 3")
+                con.commit()
+        rows, _ = self._run(built['files'])
+        self.assertEqual(rows['first hello']['Chat ID'], None)
+        self.assertEqual(rows['first hello']['Conversation Key'], f'{fx.FIRST_UUID}/chat session 1')
+        self.assertEqual(rows['second hello']['Conversation Key'], f'{fx.SECOND_UUID}/chat session 1')
+        calls = sorted(row['Conversation Key'] for row in rows.values() if row['Message Type (as stored)'] == 59)
+        self.assertEqual(calls, [f'{fx.FIRST_UUID}/', f'{fx.SECOND_UUID}/'])
 
     def test_lid_is_a_source_only_where_it_supplied_a_value(self):
         folder = self.root / fx.APP_GROUP / fx.FIRST_UUID
