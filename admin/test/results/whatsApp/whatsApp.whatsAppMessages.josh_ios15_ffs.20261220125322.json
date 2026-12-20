@@ -4,21 +4,21 @@
     "artifact_name": "WhatsApp - Messages",
     "function_name": "whatsAppMessages",
     "case_number": "josh_ios15_ffs",
-    "number_of_columns": 36,
+    "number_of_columns": 38,
     "number_of_rows": 32,
-    "total_data_size_bytes": 6105,
+    "total_data_size_bytes": 8091,
     "media_checkins": 8,
     "media_embedded_checkins": 0,
-    "input_zip_path": "admin/test/cases/data/whatsApp/testdata.whatsApp.whatsAppMessages.josh_ios15_ffs.zip",
-    "start_time": "2026-12-19T01:22:17.397069+00:00",
-    "end_time": "2026-12-19T01:22:17.427292+00:00",
-    "run_time_seconds": 0.006006002426147461,
+    "input_zip_path": "admin\\test\\cases\\data\\whatsApp\\testdata.whatsApp.whatsAppMessages.josh_ios15_ffs.zip",
+    "start_time": "2026-12-20T12:53:22.630589+00:00",
+    "end_time": "2026-12-20T12:53:22.721664+00:00",
+    "run_time_seconds": 0.01563096046447754,
     "last_commit": {
-      "hash": "3f6091c014a11dad8cbaea95f137011d9ea1cecf",
-      "author_name": "Maximiliano Telmo",
-      "author_email": "maximilianotelmofg@gmail.com",
-      "date": "2026-12-18T21:59:05-03:00",
-      "message": "WhatsApp - Messages: mark scheduled messages from field 226 only"
+      "hash": "9e31069f9d3d01f4d9869ee44aeff663528abaa3",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-18T20:31:58-05:00",
+      "message": "WhatsApp - Messages: leave Direction blank on system rows"
     }
   },
   "headers": [
@@ -57,7 +57,9 @@
     "Chat Phone Number (from LID)",
     "Chat Address Book Name (from LID)",
     "Template Buttons (built from metadata field 24, observed)",
-    "Scheduled (observed)"
+    "Scheduled (observed)",
+    "App Group ID",
+    "Conversation Key"
   ],
   "data": [
     [
@@ -96,7 +98,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/120363044520422953@g.us"
     ],
     [
       1648316646,
@@ -134,7 +138,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/120363023356659014@g.us"
     ],
     [
       1654390010,
@@ -172,7 +178,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/120363044520422953@g.us"
     ],
     [
       1648316646,
@@ -210,7 +218,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/120363023356659014@g.us"
     ],
     [
       1658927513,
@@ -248,7 +258,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/120363024323946819@g.us"
     ],
     [
       1648316646,
@@ -286,7 +298,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/120363023356659014@g.us"
     ],
     [
       1657739445,
@@ -324,7 +338,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/120363043672417929@g.us"
     ],
     [
       1658927513,
@@ -362,7 +378,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/120363024323946819@g.us"
     ],
     [
       1657739445,
@@ -400,7 +418,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/120363043672417929@g.us"
     ],
     [
       1658927513,
@@ -438,7 +458,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/120363024323946819@g.us"
     ],
     [
       1683043007,
@@ -476,7 +498,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043007,
@@ -514,7 +538,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043050,
@@ -552,7 +578,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043104,
@@ -590,7 +618,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043181,
@@ -628,7 +658,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043276,
@@ -666,7 +698,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043325,
@@ -704,7 +738,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043383,
@@ -742,7 +778,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043450,
@@ -780,7 +818,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043508,
@@ -818,7 +858,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043582,
@@ -856,7 +898,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043667,
@@ -894,7 +938,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043754,
@@ -932,7 +978,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683043861,
@@ -970,7 +1018,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683044069,
@@ -1008,7 +1058,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683044347,
@@ -1046,7 +1098,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683044586,
@@ -1084,7 +1138,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1683045066,
@@ -1122,7 +1178,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1684333336,
@@ -1160,7 +1218,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1684333714,
@@ -1198,7 +1258,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1684334106,
@@ -1236,7 +1298,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ],
     [
       1684334200,
@@ -1274,7 +1338,9 @@
       "",
       "",
       "",
-      ""
+      "",
+      "",
+      "694FBBC5-2E69-480A-A25B-FF8CC038BEF8/19198887386@s.whatsapp.net"
     ]
   ]
 }
