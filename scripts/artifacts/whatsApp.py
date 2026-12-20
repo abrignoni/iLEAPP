@@ -225,33 +225,35 @@ __artifacts_v2__ = {
                  "Not tested: the receiving side, groups, video, audio and documents, scheduling on WhatsApp "
                  "Business, the per-account container layout, a message due while the phone is offline, and "
                  "which app versions write field 226. Every ChatStorage.sqlite found that has a ZWAMESSAGE "
-                 "table is read (added 2026-12-20), one at a time, so where WhatsApp and WhatsApp Business "
-                 "each keep a ChatStorage.sqlite in their own app group container, the rows of both are "
-                 "listed, database by database in path order. CallHistory.sqlite, LID.sqlite and "
-                 "ContactsV2.sqlite are read from the database's own folder only, and quoted messages and "
-                 "reactions come from the same database. Before this, the first ContactsV2.sqlite found "
-                 "anywhere was read for the forwarder and Group Sender Address Book Name, so where the "
-                 "database's folder has none those are now blank. App Group ID is the container's app "
-                 "group identifier: the MCMMetadataIdentifier of the .com.apple.mobile_container_manager."
-                 "metadata.plist in the container folder (the folder right under AppGroup), which is then "
-                 "listed as a source; where that gives none, a container folder name that starts with "
-                 "group. and is not a UUID, as an iTunes backup names the folder from its AppDomainGroup "
-                 "domain; blank where neither is found. On a full file system with both apps reported in "
-                 "#3176, each container held that plist, with group.net.whatsapp.WhatsApp.shared for "
-                 "WhatsApp and group.net.whatsapp.WhatsAppSMB.shared for WhatsApp Business; no test image "
-                 "here holds both. Conversation Key is App Group ID, or the container folder name where that "
-                 "is blank, then the database's folder within the container where it is not the container "
-                 "itself, then / and the Chat ID, so the conversation view keeps a chat of each database "
-                 "apart; it is blank where the Chat ID is. Attachment File and Thumb are the file in the "
-                 "container's Message folder; a stored path that leads out of it is not followed and is left "
-                 "blank. Where "
-                 "the file is not there, it is looked up by its stored path anywhere only when a single "
-                 "ChatStorage.sqlite is read, as before; with several it is left blank, so a file of "
-                 "another container is not attached. On josh_ios15_ffs App Group ID is blank on all 32 "
-                 "rows, as its test case holds no metadata plist, and Conversation Key starts with the "
-                 "container folder name. On a private sample with both apps, its two databases placed in "
-                 "two containers by hand, the rows were those of reading each database alone, apart from "
-                 "the attachments, which were not placed; 65 Chat IDs were in both.",
+                 "table and is not in a container's Message folder (where a received document is kept) is "
+                 "read (added 2026-12-20), one at a time, so where WhatsApp and WhatsApp Business each keep "
+                 "a ChatStorage.sqlite in their own app group container, the rows of both are listed, "
+                 "database by database in path order. CallHistory.sqlite, LID.sqlite and ContactsV2.sqlite "
+                 "are read from the database's own folder only, and each is listed as a source where it "
+                 "supplied a value; quoted messages and reactions come from the same database. Before this, "
+                 "the first ContactsV2.sqlite found anywhere was read for the forwarder and Group Sender "
+                 "Address Book Name, so where the database's folder has none those are now blank. App Group "
+                 "ID is the container's app group identifier: the MCMMetadataIdentifier of the "
+                 ".com.apple.mobile_container_manager.metadata.plist in the container folder (the folder "
+                 "right under AppGroup), which is then listed as a source; where that gives none, a "
+                 "container folder name that starts with group. and is not a UUID, as an iTunes backup "
+                 "names the folder from its AppDomainGroup domain; blank where neither is found. On a full "
+                 "file system with both apps reported in #3176, each container held that plist, with "
+                 "group.net.whatsapp.WhatsApp.shared for WhatsApp and group.net.whatsapp.WhatsAppSMB.shared "
+                 "for WhatsApp Business; no test image here holds both. Conversation Key is the container "
+                 "folder name (a UUID in a full file system), then the database's folder within the "
+                 "container where it is not the container itself, then / and the Chat ID, so the "
+                 "conversation view keeps a chat of each database apart, also where two containers share "
+                 "an app group; it is blank where the Chat ID is. Attachment File and Thumb are the file in "
+                 "the container's Message folder; where it is not there, or the stored path leads out of "
+                 "that folder, they are blank. Before this, every attachment was looked up by its stored "
+                 "path anywhere in the extraction, so a file of another container could be attached. On "
+                 "josh_ios15_ffs App Group ID is blank on all 32 rows, as its test case holds no metadata "
+                 "plist, Attachment File and Thumb are blank on all 32 rows, as it holds no media files, "
+                 "and Conversation Key starts with the container folder name. On a private sample with "
+                 "both apps, its two databases placed in two containers by hand, the rows were those of "
+                 "reading each database alone, apart from the attachments, which were not placed; 65 Chat "
+                 "IDs were in both.",
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',
@@ -930,13 +932,11 @@ def _app_group(files_found, root):
     return '', ''
 
 
-def _container_media(media_files, root, stored, only_container):
+def _container_media(media_files, root, stored):
     """The media reference of a ZMEDIALOCALPATH or ZXMPPTHUMBPATH, stored relative to the container's
-    Message folder. The file is taken from the Message folder of the container at root. A stored path
-    that leads out of that folder ('..') is not followed, and is left blank. Where the file is not
-    there and no other ChatStorage.sqlite was read, it is looked up by the stored path anywhere, as
-    before. With several databases it is then left blank, so a file of another container is not
-    attached."""
+    Message folder. The file is taken only from the Message folder of the container at root; where it
+    is not there, or the stored path leads out of that folder ('..'), the cell is blank, so a file of
+    another container is not attached."""
     if not stored:
         return ''
     name = Path(stored).name
@@ -945,23 +945,24 @@ def _container_media(media_files, root, stored, only_container):
     if not wanted.startswith(message + '/'):
         return ''
     found = media_files.get(wanted)
-    if found:
-        return check_in_media(found, name)
-    return check_in_media(stored, name) if only_container else ''
+    return check_in_media(found, name) if found else ''
 
 
-def _container_messages(files_found, source_path, only_container):
+def _container_messages(files_found, source_path):
     """(rows, sources) of one ChatStorage.sqlite. CallHistory, ContactsV2 and LID are read from the
     database's own folder; the metadata plist and the media files from its app group container.
-    only_container is True when no other ChatStorage.sqlite is read; then a media file not found in the
-    container is still looked up anywhere, as before several were read."""
+    CallHistory, ContactsV2, LID and the plist are each listed as a source only where they supplied a
+    value; media files are checked in, not listed."""
     contacts_db = _beside(files_found, source_path, 'ContactsV2.sqlite')
+    lid_db = _beside(files_found, source_path, 'LID.sqlite')
+    used_contacts = used_lid = False
     calls_db = _beside(files_found, source_path, 'CallHistory.sqlite')
     root = _container_root(source_path)
     app_group, app_group_source = _app_group(files_found, root)
-    # the container, then the database's folder within it where that is not the container itself
+    # the container folder (unique in an extraction, where two containers could share an app group),
+    # then the database's folder within it where that is not the container itself
     below = os.path.relpath(os.path.dirname(str(source_path)), root).replace('\\', '/')
-    container = (app_group or os.path.basename(root)) + ('' if below == '.' else f'/{below}')
+    container = os.path.basename(root) + ('' if below == '.' else f'/{below}')
     media_files = {_norm(f): f for f in files_found}
     calls = _calls_by_id(calls_db)
     used_calls = False
@@ -1005,8 +1006,7 @@ def _container_messages(files_found, source_path, only_container):
         if has_members else '')
     push_names = _push_names(source_path)
     # both from ChatStorage.sqlite's own folder; another container's address book is never read for these columns
-    lid = _Lid({'LID.sqlite': _beside(files_found, source_path, 'LID.sqlite'),
-                'ContactsV2.sqlite': _beside(files_found, source_path, 'ContactsV2.sqlite')})
+    lid = _Lid({'LID.sqlite': lid_db, 'ContactsV2.sqlite': contacts_db})
     reactions = _reactions(source_path) if source_path and \
         does_table_exist_in_db(source_path, 'ZWAMESSAGEINFO') else {}
 
@@ -1024,8 +1024,8 @@ def _container_messages(files_found, source_path, only_container):
         receiver = record['ZPARTNERNAME'] if record['ZISFROMME'] == 1 else 'Local User'
 
         media_local_path = record['ZMEDIALOCALPATH']
-        attach_file = _container_media(media_files, root, media_local_path, only_container)
-        thumb = _container_media(media_files, root, record['ZXMPPTHUMBPATH'], only_container)
+        attach_file = _container_media(media_files, root, media_local_path)
+        thumb = _container_media(media_files, root, record['ZXMPPTHUMBPATH'])
 
         number_forward, from_forward, stanza = _read_metadata_fields(record['ZMETADATA'])
         if from_forward:
@@ -1035,6 +1035,7 @@ def _container_messages(files_found, source_path, only_container):
             if contact:
                 fullname, phone = contact
                 from_forward = f"{fullname} ({phone}) - ({from_forward})"
+                used_contacts = True
 
         lon = record['ZLONGITUDE'] if record['ZMESSAGETYPE'] == 5 else ''
         lat = record['ZLATITUDE'] if record['ZMESSAGETYPE'] == 5 else ''
@@ -1050,6 +1051,7 @@ def _container_messages(files_found, source_path, only_container):
             if contacts is None:
                 contacts = _forwarder_contacts(contacts_db)
             book_name = (contacts.get(member_jid) or ('',))[0] or ''
+            used_contacts = used_contacts or bool(book_name)
 
         quoted = by_stanza.get((record['ZCHATSESSION'], stanza)) if stanza else None
         quoted_sender = quoted_text = ''
@@ -1068,6 +1070,8 @@ def _container_messages(files_found, source_path, only_container):
         sender_id = member_jid or record['ZFROMJID']
         sender_lid = _resolve_lid(lid, push_names, sender_id)
         chat_lid = _resolve_lid(lid, push_names, record['ZCONTACTJID'])
+        used_lid = used_lid or bool(sender_lid[0] or chat_lid[0])
+        used_contacts = used_contacts or bool(sender_lid[1] or chat_lid[1])
 
         data_list.append((
             message_date,
@@ -1113,6 +1117,10 @@ def _container_messages(files_found, source_path, only_container):
     sources = [source_path]
     if used_calls:   # CallHistory.sqlite is a source only where a message took a call from it
         sources.append(calls_db)
+    if used_contacts:
+        sources.append(contacts_db)
+    if used_lid:
+        sources.append(lid_db)
     if app_group_source:
         sources.append(app_group_source)
     return data_list, sources
@@ -1121,8 +1129,10 @@ def _container_messages(files_found, source_path, only_container):
 @artifact_processor
 def whatsAppMessages(context):
     files_found = [str(f) for f in context.get_files_found()]
-    # a file of that name without the ZWAMESSAGE table (a received document, another app) is not read
+    # a file of that name in a container's Message folder (a received document) or without the
+    # ZWAMESSAGE table (another app) is not read
     chat_dbs = sorted(f for f in files_found if os.path.basename(f) == 'ChatStorage.sqlite'
+                      and not _norm(f).startswith(_norm(os.path.join(_container_root(f), 'Message')) + '/')
                       and does_table_exist_in_db(f, 'ZWAMESSAGE'))
     data_headers = (
         ('Timestamp', 'datetime'),
@@ -1168,7 +1178,7 @@ def whatsAppMessages(context):
     data_list = []
     sources = []
     for chat_db in chat_dbs:
-        rows, used = _container_messages(files_found, chat_db, len(chat_dbs) == 1)
+        rows, used = _container_messages(files_found, chat_db)
         data_list.extend(rows)
         sources.extend(source for source in used if source not in sources)
     return data_headers, data_list, '\n'.join(sources)

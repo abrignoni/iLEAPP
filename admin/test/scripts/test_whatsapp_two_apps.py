@@ -4,6 +4,7 @@ from contextlib import closing
 import fnmatch
 import os
 import pathlib
+import plistlib
 import shutil
 import sqlite3
 import sys
@@ -16,6 +17,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from scripts.artifacts import whatsApp as parser  # noqa: E402  # pylint: disable=wrong-import-position
 import synthetic_whatsapp_two_apps as fx  # noqa: E402  # pylint: disable=wrong-import-position
+import synthetic_whatsapp_lid  # noqa: E402  # pylint: disable=wrong-import-position
 
 
 class TwoAppsTests(unittest.TestCase):
@@ -47,10 +49,11 @@ class TwoAppsTests(unittest.TestCase):
         rows, source = self._run(built['files'])
         self.assertEqual(rows['first hello']['App Group ID'], fx.FIRST_ID)
         self.assertEqual(rows['second hello']['App Group ID'], '')   # no plist in that container
-        self.assertEqual(rows['first hello']['Conversation Key'], f'{fx.FIRST_ID}/{fx.CHAT_JID}')
+        self.assertEqual(rows['first hello']['Conversation Key'], f'{fx.FIRST_UUID}/{fx.CHAT_JID}')
         self.assertEqual(rows['second hello']['Conversation Key'], f'{fx.SECOND_UUID}/{fx.CHAT_JID}')
         self.assertEqual(source.split('\n'), [
-            str(built['first'] / 'ChatStorage.sqlite'), str(built['first'] / fx.MCM_PLIST),
+            str(built['first'] / 'ChatStorage.sqlite'), str(built['first'] / 'ContactsV2.sqlite'),
+            str(built['first'] / fx.MCM_PLIST),
             str(built['second'] / 'ChatStorage.sqlite'), str(built['second'] / 'CallHistory.sqlite')])
 
     def test_app_group_from_the_itunes_backup_folder_name(self):
@@ -93,11 +96,37 @@ class TwoAppsTests(unittest.TestCase):
         self.assertEqual(rows['second reply']['Attachment File'], '')
         self.assertEqual(rows['second reply']['Local Path To Media'], fx.MEDIA)
 
-    def test_with_one_database_a_media_file_is_still_looked_up_by_its_stored_path(self):
+    def test_with_one_database_a_media_file_of_another_container_is_not_attached(self):
         built = fx.build(self.root)
         files = [f for f in built['files'] if f != str(built['first'] / 'ChatStorage.sqlite')]
         rows, _ = self._run(files)
-        self.assertEqual(rows['second reply']['Attachment File'], f'media:{fx.MEDIA}')
+        self.assertEqual(rows['second reply']['Attachment File'], '')
+
+    def test_two_containers_with_the_same_app_group_keep_their_chats_apart(self):
+        built = fx.build(self.root)
+        (built['second'] / fx.MCM_PLIST).write_bytes(plistlib.dumps({'MCMMetadataIdentifier': fx.FIRST_ID}))
+        rows, _ = self._run(built['files'] + [str(built['second'] / fx.MCM_PLIST)])
+        self.assertEqual(rows['second hello']['App Group ID'], fx.FIRST_ID)
+        self.assertNotEqual(rows['first hello']['Conversation Key'], rows['second hello']['Conversation Key'])
+
+    def test_a_received_chatstorage_in_the_message_folder_is_not_read(self):
+        built = fx.build(self.root)
+        received = built['first'] / 'Message' / 'Media' / fx.CHAT_JID / 'c' / 'd' / 'ChatStorage.sqlite'
+        received.parent.mkdir(parents=True)
+        shutil.copy(str(built['second'] / 'ChatStorage.sqlite'), str(received))
+        rows, source = self._run(built['files'] + [str(received)])
+        self.assertEqual(len(rows), 8)
+        self.assertNotIn(str(received), source)
+
+    def test_contacts_are_a_source_only_where_they_supplied_a_value(self):
+        built = fx.build(self.root)
+        _, source = self._run(built['files'])
+        self.assertIn(str(built['first'] / 'ContactsV2.sqlite'), source.split('\n'))
+        with closing(sqlite3.connect(built['first'] / 'ContactsV2.sqlite')) as con:
+            con.execute('DELETE FROM ZWAADDRESSBOOKCONTACT')
+            con.commit()
+        _, source = self._run(built['files'])
+        self.assertNotIn(str(built['first'] / 'ContactsV2.sqlite'), source.split('\n'))
 
     def test_the_order_of_the_files_does_not_change_the_output(self):
         built = fx.build(self.root)
@@ -149,7 +178,7 @@ class TwoAppsTests(unittest.TestCase):
                  for f in built['files']]
         rows, _ = self._run(files)
         self.assertEqual(rows['first hello']['App Group ID'], fx.FIRST_ID)   # the plist of the container
-        self.assertEqual(rows['first hello']['Conversation Key'], f'{fx.FIRST_ID}/Accounts/{fx.CHAT_JID}')
+        self.assertEqual(rows['first hello']['Conversation Key'], f'{fx.FIRST_UUID}/Accounts/{fx.CHAT_JID}')
         self.assertEqual(rows['second hello']['Conversation Key'], f'{fx.SECOND_UUID}/Accounts/{fx.CHAT_JID}')
         media = built['first'] / 'Message' / pathlib.Path(*fx.MEDIA.split('/'))
         self.assertEqual(rows['first reply']['Attachment File'], f'media:{media}')
@@ -174,8 +203,17 @@ class TwoAppsTests(unittest.TestCase):
         files = [f for f in built['files'] if f != str(built['first'] / 'ChatStorage.sqlite')] + [str(stray)]
         rows, source = self._run(files)
         self.assertNotIn(str(stray), source)
-        # the second database is the only one read, so its media keeps the lookup by stored path
-        self.assertEqual(rows['second reply']['Attachment File'], f'media:{fx.MEDIA}')
+        self.assertEqual(len(rows), 4)
+
+    def test_lid_is_a_source_only_where_it_supplied_a_value(self):
+        folder = self.root / fx.APP_GROUP / fx.FIRST_UUID
+        for mode, listed in (('account', True), ('empty', False)):
+            with self.subTest(mode=mode):
+                shutil.rmtree(folder, ignore_errors=True)
+                synthetic_whatsapp_lid.build(folder, mode)
+                files = [str(folder / name) for name in ('ChatStorage.sqlite', 'ContactsV2.sqlite', 'LID.sqlite')]
+                _, source = self._run(files)
+                self.assertEqual(str(folder / 'LID.sqlite') in source.split('\n'), listed)
 
     def test_unknown_layout_is_refused(self):
         with self.assertRaises(ValueError):
