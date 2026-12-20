@@ -2,12 +2,13 @@ __artifacts_v2__ = {
     "slackModelMessages": {
         "name": "Slack - Messages (ModelDatabase)",
         "description": "Slack chat messages from the newer ModelDatabase (ZCOREDATA*) schema",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
+        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-12-19", "requirements": "none",
         "category": "Messaging", "notes": "Every ModelDatabase/db.sqlite the paths match is read, and Source File names the one a row came from. "
                                       "Direction is Sent where the message's user row has ZISME 1 "
                                       "and Received where it has 0; that reading comes from the "
                                       "column name and has no published source. Any other ZISME "
-                                      "value is shown as stored.",
+                                      "value is shown as stored. Context Team ID is the "
+                                      "conversation's ZCONTEXTTEAMID.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/*/ModelDatabase/db.sqlite*',),
         "output_types": "standard", "artifact_icon": "message-circle",
         "sample_data": {
@@ -27,8 +28,9 @@ __artifacts_v2__ = {
     },
     "slackModelUsers": {
         "name": "Slack - User Data (ModelDatabase)",
-        "description": "Slack users from the newer ModelDatabase (ZCOREDATAUSER) schema",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
+        "description": "Slack users from the newer ModelDatabase (ZCOREDATAUSER) schema. "
+                       "Workspace or Enterprise ID is ZWORKSPACEORENTERPRISEID as stored",
+        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-12-19", "requirements": "none",
         "category": "Messaging", "notes": "Every ModelDatabase/db.sqlite the paths match is read, and Source File names the one a row came from.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/*/ModelDatabase/db.sqlite*',),
         "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "users",
@@ -39,13 +41,18 @@ __artifacts_v2__ = {
     "slackModelChannels": {
         "name": "Slack - Channel Data (ModelDatabase)",
         "description": "Slack channels/DMs from the newer ModelDatabase schema",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
+        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-12-19", "requirements": "none",
         "category": "Messaging", "notes": "Every ModelDatabase/db.sqlite the paths match is read, and Source File names the one a row came from. "
                                       "Channel Type shows Channel where ZTYPE is 0 and Direct "
                                       "Message where it is 2. Those two readings come from "
                                       "values seen on tested data and have no published source; "
                                       "unrecognized values are "
-                                      "reported as stored.",
+                                      "reported as stored. First Message Timestamp is "
+                                      "ZFIRSTMESSAGETIMESTAMP read as Unix seconds; on "
+                                      "iphone11_ios17 it equals the earliest stored message time "
+                                      "on 4 of the 5 conversations that hold it and is about 125 "
+                                      "days later on the fifth, so it need not be the first "
+                                      "message the store holds.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/*/ModelDatabase/db.sqlite*',),
         "output_types": "standard", "artifact_icon": "hash",
         "sample_data": {
@@ -55,7 +62,7 @@ __artifacts_v2__ = {
     "slackMessages": {
         "name": "Slack - Messages",
         "description": "Slack chat messages from main_db (ZSLK*/ZSLKDEPRECATED* schema)",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
+        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-12-19", "requirements": "none",
         "category": "Messaging", "notes": "Every main_db the paths match is read, and Source File names the one a row came from. A message is "
                                       "reported only where its user and channel both have rows in "
                                       "the store. Shared File is the first identifier in the "
@@ -70,7 +77,7 @@ __artifacts_v2__ = {
     "slackUsers": {
         "name": "Slack - User Data",
         "description": "Slack users from main_db (ZSLK*/ZSLKDEPRECATED* schema)",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
+        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-12-19", "requirements": "none",
         "category": "Messaging", "notes": "Every main_db the paths match is read, and Source File names the one a row came from.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/Slack/*/*/main_db*',),
         "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "users",
@@ -82,7 +89,7 @@ __artifacts_v2__ = {
     "slackAttachments": {
         "name": "Slack - Attachments",
         "description": "Slack messages joined to the first file listed in each message's ZFILEIDS (main_db)",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
+        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-12-19", "requirements": "none",
         "category": "Messaging", "notes": "Every main_db the paths match is read, and Source File names the one a row came from.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/Slack/*/*/main_db*',),
         "output_types": "standard", "artifact_icon": "paperclip",
@@ -94,11 +101,16 @@ __artifacts_v2__ = {
     "slackChannels": {
         "name": "Slack - Channel Data",
         "description": "Slack channels from main_db (ZSLK*/ZSLKDEPRECATED* schema)",
-        "author": "@abrignoni, @AlexisBrignoni, Codex", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
+        "author": "@abrignoni, @AlexisBrignoni, Codex", "creation_date": "2026-06-23", "last_update_date": "2026-12-19", "requirements": "none",
         "category": "Messaging", "notes": "Every main_db the paths match is read, and Source File names the one a row came from. Channel SID (as stored) "
                                       "is the channel row's ZTSID and Channel SID1 (as stored) is "
-                                      "its ZTSID1. What separates these identifiers is not established. "
-                                      "Latest is ZLATEST read as Unix seconds.",
+                                      "its ZTSID1. On hickman_ios14 ZTSID is filled only on the 3 "
+                                      "rows of the direct message entity (SLKDeprecatedIM) and "
+                                      "ZTSID1 only on the 3 rows of the multi-person channel "
+                                      "entity (SLKDeprecatedMultiPersonChannel), as Z_ENT and "
+                                      "Z_PRIMARYKEY name them. Latest is ZLATEST read as Unix "
+                                      "seconds. A stored 0 in Purpose Last Set or Topic Last Set "
+                                      "is shown blank (1 row each on hickman_ios14).",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/Slack/*/*/main_db*',),
         "output_types": "standard", "artifact_icon": "hash",
         "sample_data": {
@@ -109,7 +121,7 @@ __artifacts_v2__ = {
     "slackTeams": {
         "name": "Slack - Team Data",
         "description": "Slack workspaces/teams from main_db (ZSLK*/ZSLKDEPRECATED* schema)",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
+        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-12-19", "requirements": "none",
         "category": "Messaging", "notes": "Every main_db the paths match is read, and Source File names the one a row came from.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/Slack/*/*/main_db*',),
         "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "briefcase",
@@ -149,7 +161,7 @@ def _slack_prefix(db_path):
 @artifact_processor
 def slackModelMessages(context):
     data_headers = (('Timestamp', 'datetime'), 'Direction', 'Sender Name', 'Channel Name',
-                    'Message', 'Sender ID', 'Conversation ID', 'Group ID', 'Source File')
+                    'Message', 'Sender ID', 'Conversation ID', 'Context Team ID', 'Source File')
     data_list = []
     sources = []
     for db_path in _model_dbs(context):
@@ -158,7 +170,7 @@ def slackModelMessages(context):
 
         query = '''
         SELECT
-            datetime(ZCOREDATAMESSAGE.ZTIMESTAMP, 'unixepoch'),
+            datetime(NULLIF(ZCOREDATAMESSAGE.ZTIMESTAMP, 0), 'unixepoch'),
             CASE ZCOREDATAUSER.ZISME WHEN 1 THEN 'Sent' WHEN 0 THEN 'Received' ELSE ZCOREDATAUSER.ZISME END,
             ZCOREDATAUSER.ZREALNAME,
             ZCOREDATACONVERSATION.ZNAME,
@@ -178,7 +190,7 @@ def slackModelMessages(context):
 @artifact_processor
 def slackModelUsers(context):
     data_headers = ('Server Version (as stored)', 'Real Name', 'First Name', 'Last Name',
-                    'User Name', 'Email', 'Phone', 'Team ID', 'Workspace ID', 'User ID',
+                    'User Name', 'Email', 'Phone', 'Team ID', 'Workspace or Enterprise ID', 'User ID',
                     'Local User', 'Owner', 'Admin', 'Bot', 'Timezone', 'Timezone Title',
                     'Timezone Offset (Hours)', 'Avatar Hash', 'Color String', 'Source File')
     data_list = []
@@ -217,8 +229,8 @@ def slackModelChannels(context):
 
         query = '''
         SELECT
-            datetime(ZCOREDATACONVERSATION.ZCREATED, 'unixepoch'),
-            datetime(ZCOREDATACONVERSATION.ZFIRSTMESSAGETIMESTAMP, 'unixepoch'),
+            datetime(NULLIF(ZCOREDATACONVERSATION.ZCREATED, 0), 'unixepoch'),
+            datetime(NULLIF(ZCOREDATACONVERSATION.ZFIRSTMESSAGETIMESTAMP, 0), 'unixepoch'),
             ZCOREDATACONVERSATION.ZCREATORID,
             ZCOREDATAUSER.ZREALNAME,
             ZCOREDATACONVERSATION.ZNAME,
@@ -252,7 +264,7 @@ def slackMessages(context):
 
         query = f'''
         SELECT DISTINCT
-            datetime({p}MESSAGE.ZTIMESTAMP, 'unixepoch'),
+            datetime(NULLIF({p}MESSAGE.ZTIMESTAMP, 0), 'unixepoch'),
             {p}MESSAGE.ZUSERID,
             {p}COREDATAUSER.ZREALNAME,
             {p}BASECHANNEL.ZNAME,
@@ -319,7 +331,7 @@ def slackAttachments(context):
 
         query = f'''
         SELECT DISTINCT
-            datetime({p}MESSAGE.ZTIMESTAMP, 'unixepoch'),
+            datetime(NULLIF({p}MESSAGE.ZTIMESTAMP, 0), 'unixepoch'),
             {p}MESSAGE.ZUSERID,
             {p}COREDATAUSER.ZREALNAME,
             {p}BASECHANNEL.ZNAME,
@@ -328,7 +340,7 @@ def slackAttachments(context):
             {p}FILE.ZMODESTRING,
             {p}FILE.ZTITLE,
             {p}FILE.ZTYPESTRING,
-            datetime({p}FILE.{file_ts}, 'unixepoch'),
+            datetime(NULLIF({p}FILE.{file_ts}, 0), 'unixepoch'),
             {p}FILE.ZPREVIEW,
             {p}FILE.ZSIZE,
             {p}FILE.ZPRIVATEDOWNLOADURL,
@@ -366,10 +378,10 @@ def slackChannels(context):
 
         query = f'''
         SELECT
-            datetime({p}BASECHANNEL.ZCREATED, 'unixepoch'),
-            datetime({p}BASECHANNEL.ZPURPOSELASTSET, 'unixepoch'),
-            datetime({p}BASECHANNEL.ZTOPICLASTSET, 'unixepoch'),
-            datetime({p}BASECHANNEL.ZLATEST, 'unixepoch'),
+            datetime(NULLIF({p}BASECHANNEL.ZCREATED, 0), 'unixepoch'),
+            datetime(NULLIF({p}BASECHANNEL.ZPURPOSELASTSET, 0), 'unixepoch'),
+            datetime(NULLIF({p}BASECHANNEL.ZTOPICLASTSET, 0), 'unixepoch'),
+            datetime(NULLIF({p}BASECHANNEL.ZLATEST, 0), 'unixepoch'),
             {p}BASECHANNEL.ZNAME, {p}BASECHANNEL.ZTSID, {p}BASECHANNEL.ZTSID1,
             {p}BASECHANNEL.ZUSERID, {p}BASECHANNEL.ZCREATORID, {p}BASECHANNEL.ZPURPOSECREATORID,
             {p}BASECHANNEL.ZPURPOSETEXT, {p}BASECHANNEL.ZTOPICCREATORID, {p}BASECHANNEL.ZTOPICTEXT
