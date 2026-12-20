@@ -95,8 +95,9 @@ __artifacts_v2__ = {
                   "iphone11_ios17, 276 from 268 on hc_ios18_7), and Source File tells them apart. "
                   "Header values, in their own columns and in All Headers, are shown after RFC 2047 "
                   "decoding with folded lines joined and runs of white space reduced to one space, so "
-                  "they are not the bytes as stored. From and To are the whole decoded header, "
-                  "display name included, and To can name more than one recipient. Attachment "
+                  "they are not the bytes as stored. From Header and To Header are the whole decoded "
+                  "header, display name included, and To Header can name more than one recipient. "
+                  "Attachment "
                   "Filenames lists the filename declared by any MIME part, inline parts included; "
                   "it is read from the part headers and does not show that the part was downloaded. "
                   "Global Message ID is the name of the MessageData folder holding the file when "
@@ -385,8 +386,9 @@ def _decode_header(value):
 @artifact_processor
 def mailHeaders(context):
     data_headers = (
-        ('Date (from message Date header, UTC)', 'datetime'), 'Date Header (decoded)', 'From',
-        'To', 'CC', 'BCC', 'Reply To', 'Subject', 'Message ID', 'Return Path', 'List Unsubscribe',
+        ('Date (from message Date header, UTC)', 'datetime'), 'Date Header (decoded)',
+        'From Header', 'To Header', 'CC', 'BCC', 'Reply To', 'Subject', 'Message ID', 'Return Path',
+        'List Unsubscribe',
         'Attachment Filenames', 'Global Message ID', 'All Headers (decoded)', 'Source File')
     data_list = []
     source_dirs = set()
