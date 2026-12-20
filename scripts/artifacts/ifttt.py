@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "address and time zone the app held for it.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-02",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
         "notes": "Read from class_UserRecord in the app's Realm store (Documents/default.realm) "
@@ -14,9 +14,13 @@ __artifacts_v2__ = {
                  "file format 9, which the "
                  "parser reads through its pre-Cluster path. An iOS data container is named by a "
                  "GUID, so the path pattern cannot carry the bundle identifier and matches any "
-                 "Documents/default.realm; every candidate is then required to carry an IFTTT "
-                 "class before it is read, and a store without one is skipped, so "
-                 "another app's Realm cannot be reported under IFTTT's name. Time Zone is the "
+                 "Documents/default.realm; a parsed store is reported only when it holds "
+                 "class_LiveConnectionRecord or class_LiveValuePropositionRecord, two class "
+                 "names present in the IFTTT store on the tested extraction (ctf2020_ios12), and "
+                 "is skipped otherwise. The check is on class names "
+                 "only, so another app's Realm holding a class of the same name would not be "
+                 "told apart. Created At is class_UserRecord's createdAt; what it marks is not "
+                 "established. Time Zone is the "
                  "timezone value of the account record, as stored. These are values the account "
                  "held in the app; they are not verified "
                  "identifiers. User Type and Home Screen Preference are reported as stored.",
@@ -31,22 +35,23 @@ __artifacts_v2__ = {
         "name": "IFTTT - Applets",
         "description": "Applets held in the IFTTT account's Realm store, with the name of each, "
                        "the service its primaryService link names, the author recorded for it "
-                       "and the creation time "
+                       "and the createdAt value "
                        "stored with it.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-02",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
         "notes": "Read from class_LiveConnectionRecord in the app's Realm store, which is where "
-                 "the connected applets are held on the tested extraction; class_AppletRecord "
+                 "the applets are held on the tested extraction (ctf2020_ios12); class_AppletRecord "
                  "held no rows there. The service name is "
                  "joined from class_LiveServiceRecord through the row's own primaryService link; "
                  "where that link does not resolve, the row's serviceId is reported instead. "
                  "Author is the applet's author value as stored and is not necessarily the "
-                 "account on this device. Created At is the row's creation value as stored; it "
-                 "is not a record of when the applet ran, and no run history was present, see "
-                 "the Activity note below. Status and Kind are reported as stored. The store's "
+                 "account on this device. Created At is the row's createdAt; what it marks is not "
+                 "established, and it is not established to be a time the applet ran. The "
+                 "activity classes held no rows on the tested extraction, see the Activity note "
+                 "below. Status and Kind are reported as stored. The store's "
                  "installsCount is not reported. Activity: "
                  "class_ActivityItemRecord, class_WidgetRunRecord and class_RegionEvent were "
                  "present in the schema and held no rows on the tested extraction, so no applet "
@@ -59,23 +64,25 @@ __artifacts_v2__ = {
         },
     },
     "iftttServices": {
-        "name": "IFTTT - Connected Services",
+        "name": "IFTTT - Service Records",
         "description": "Service records held in the IFTTT app's Realm store, with the "
-                       "isConnected value of each and whether it required the account to "
-                       "authenticate.",
+                       "isConnected and requiresUserAuthentication values of each.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-02",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
-        "notes": "Read from class_LiveServiceRecord in the app's Realm store. Connected is the "
+        "notes": "Read from class_LiveServiceRecord in the app's Realm store, every row whatever "
+                 "its isConnected value. Created At is the row's createdAt; what it marks is not "
+                 "established. Connected is the "
                  "store's own isConnected value; on the tested extraction it was true on every "
                  "row, so the column is uniform there, and what a false value marks was not "
                  "observed and is not established. class_ServiceFragmentRecord holds the same "
-                 "three services with "
-                 "a subset of these fields and is not reported separately for that reason. "
-                 "Requires Authentication, Offline, Hidden and Auto Activated are reported as "
-                 "stored. The service description the store keeps is not reported.",
+                 "three service ids on the tested extraction (ctf2020_ios12); its id, name, "
+                 "shortName, isConnected and requiresUserAuthentication values equal the ones "
+                 "reported here, so it is not reported separately. Requires Authentication, "
+                 "Offline, Hidden and Can Be Auto Activated (the canBeAutoActivated field) are the "
+                 "store's boolean values, shown as True or False. The service description the store keeps is not reported.",
         "paths": ('*/Documents/default.realm',),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "grid",
@@ -281,7 +288,7 @@ def iftttServices(context):
         'Requires Authentication',
         'Offline',
         'Hidden',
-        'Auto Activated',
+        'Can Be Auto Activated',
     )
     data_list = []
     sources = []
