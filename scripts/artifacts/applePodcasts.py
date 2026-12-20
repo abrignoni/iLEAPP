@@ -39,27 +39,31 @@ __artifacts_v2__ = {
         "category": "Music, Video & News",
         "notes": "Columns the store lacks are reported empty and named in the run log. ZMTEPISODE carried "
                  "all fourteen selected columns on the 13 registered images found to carry "
-                 "MTLibrary.sqlite (iOS 13.3.1 through 26.5.2). iLEAPP issue #2192 reports an iOS 27.0 "
+                 "MTLibrary.sqlite (iOS 13.3.1 through 26.5.2), and ZMTEPISODE.ZPODCAST was present on "
+                 "the 7 images staged for this change. iLEAPP issue #2192 reports an iOS 27.0 "
                  "store whose ZMTEPISODE column list lacks ZDOWNLOADDATE, ZASSETURL, ZITUNESSUBTITLE and "
                  "ZDURATION and includes a ZCURRENTMEDIAENCLOSURE column that none of those 13 images has; "
-                 "on such a store Download Date, Subtitle, Asset URL and Duration are empty. No iOS 27 "
-                 "image is registered: that layout was exercised on a copy of the iOS 17.3 store with "
-                 "those four columns removed, which reported its 1,774 rows with the four columns empty "
-                 "and every other column, apart from the source path, identical to the run on the "
-                 "unmodified store. Where the four values are kept on iOS 27 has not been examined. "
+                 "on such a store Download Date, Subtitle, Asset URL and Duration are empty. The column "
+                 "list in that issue also shows a ZMTMEDIAENCLOSURE table with ZDOWNLOADDATE and "
+                 "ZDURATION columns, which this artifact does not read. No iOS 27 image is registered: "
+                 "that layout was exercised on a copy of the iOS 17.3 store with those four columns "
+                 "(and their indexes) removed, which reported its 1,774 rows with the four columns "
+                 "empty and every other column identical to the run on the unmodified store. "
                  "Show Title is the title of the ZMTPODCAST row the episode's ZPODCAST points to; on "
                  "dexter_ios18 and iphone11_ios17 every episode pointed to a show, and the episode's "
                  "ZPODCASTUUID matched that show's ZUUID on every row. "
-                 "Import Date is ZIMPORTDATE. What it marks is not established: it equals the "
-                 "episode's ZPUBDATE (the feed's publication time) on 140 of 1,774 rows on "
+                 "Import Date, Metadata Timestamp, Date Last Played, Play State Last Modified and "
+                 "Download Date restate ZIMPORTDATE, ZMETADATATIMESTAMP, ZLASTDATEPLAYED, "
+                 "ZPLAYSTATELASTMODIFIEDDATE and ZDOWNLOADDATE; what each marks is not established. "
+                 "Import Date equals the episode's ZPUBDATE on 140 of 1,774 rows on "
                  "iphone11_ios17 and 174 of 1,200 on hickman_ios14, so it need not be when the "
-                 "device imported the episode. A stored 0 in Import Date or Download Date is shown "
-                 "blank (Download Date: 36 rows on dexter_ios18, 11 on iphone11_ios17, 2 on "
+                 "device imported the episode. A stored 0 in Import Date, Metadata Timestamp or "
+                 "Download Date is shown blank (Download Date: 36 rows on dexter_ios18, 11 on iphone11_ios17, 2 on "
                  "hickman_ios14; Import Date: 1 row on hickman_ios14). Byte Size is ZBYTESIZE as "
                  "stored; it held 0 on 4,086 of 4,099 rows on dexter_ios18 and 1,758 of 1,774 on "
                  "iphone11_ios17, and 4,084 and 1,757 of those rows have a duration above 0, so a "
-                 "0 does not show an empty file. Play State is ZPLAYSTATE as stored (0, 1 or 2 on the tested images); what "
-                 "each code means is not established.",
+                 "0 does not show an empty file. Play State is ZPLAYSTATE as stored (0, 1 or 2 on the "
+                 "tested images); what each code means is not established.",
         "paths": ('*/MTLibrary.sqlite*'),
         "output_types": "standard",
         "artifact_icon": "headphones",
@@ -160,14 +164,14 @@ def get_applePodcastsEpisodes(context):
 
     query = '''
         SELECT
-        NULLIF(ZIMPORTDATE, 0) AS ZIMPORTDATE,
+        NULLIF(ZIMPORTDATE, 0) AS IMPORTDATE_NZ,
         CASE ZMETADATATIMESTAMP
             WHEN 0 THEN ''
             ELSE ZMETADATATIMESTAMP
         END AS ZMETADATATIMESTAMP,
         ZLASTDATEPLAYED,
         ZPLAYSTATELASTMODIFIEDDATE,
-        NULLIF(ZDOWNLOADDATE, 0) AS ZDOWNLOADDATE,
+        NULLIF(ZDOWNLOADDATE, 0) AS DOWNLOADDATE_NZ,
         ZPLAYCOUNT,
         (SELECT ZMTPODCAST.ZTITLE FROM ZMTPODCAST
          WHERE ZMTPODCAST.Z_PK = ZMTEPISODE.ZPODCAST) AS SHOWTITLE,
@@ -192,11 +196,11 @@ def get_applePodcastsEpisodes(context):
 
         for row in get_sqlite_db_records(file_found, null_absent_columns(file_found, query)):
             data_list.append((
-                convert_cocoa_core_data_ts_to_utc(row['ZIMPORTDATE']),
+                convert_cocoa_core_data_ts_to_utc(row['IMPORTDATE_NZ']),
                 convert_cocoa_core_data_ts_to_utc(row['ZMETADATATIMESTAMP']),
                 convert_cocoa_core_data_ts_to_utc(row['ZLASTDATEPLAYED']),
                 convert_cocoa_core_data_ts_to_utc(row['ZPLAYSTATELASTMODIFIEDDATE']),
-                convert_cocoa_core_data_ts_to_utc(row['ZDOWNLOADDATE']),
+                convert_cocoa_core_data_ts_to_utc(row['DOWNLOADDATE_NZ']),
                 row['ZPLAYCOUNT'],
                 row['SHOWTITLE'],
                 row['ZAUTHOR'],
