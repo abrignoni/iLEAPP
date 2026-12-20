@@ -5,10 +5,15 @@ __artifacts_v2__ = {
                        'email, full name and phone number) from TileNetworkDB.',
         'author': '@AlexisBrignoni',
         'creation_date': '2020-09-03',
-        'last_update_date': '2025-04-05',
+        'last_update_date': '2026-12-19',
         'requirements': 'none',
         'category': 'Locations & Maps',
-        'notes': '',
+        'notes': 'Registration Timestamp is ZREGISTRATION_TIMESTAMP read as Cocoa seconds. '
+                 'Which event the app stamps there (account creation at the service, first '
+                 'sign-in on this device or another) is not established. Other columns of the row '
+                 'held values on abe_ios16 and are not reported, among them '
+                 'ZLAST_MODIFIED_TIMESTAMP, ZEID, ZLOCALE, ZSTATUS and ZSETTINGS. Full Name and '
+                 'Mobile Phone Number were empty on abe_ios16.',
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/com.thetileapp.tile-TileNetworkDB.sqlite*', ),
         'output_types': 'standard',
