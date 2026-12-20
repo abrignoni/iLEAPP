@@ -6,14 +6,16 @@ __artifacts_v2__ = {
                        "site icon",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-15",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Browsers",
         "notes": "Read from any Documents/bookmarks.plist whose root holds a bookmarks list, the "
                  "layout Onion Browser (com.miketigas.OnionBrowser) writes. The app is not "
                  "confirmed by bundle id; check the Source Path column. The file holds a version "
-                 "number and a bookmarks list whose entries carry name, url and an icon value "
-                 "naming a PNG stored beside the plist. The app seeds a set of default bookmarks "
+                 "number and a bookmarks list whose entries carry name, url and an icon value. "
+                 "The icon value names a PNG stored beside the plist, or is an empty string "
+                 "when no icon was saved, which leaves the Icon cell blank (3 of 10 entries on "
+                 "hickman_ios13, 2 of 9 on hickman_ios14, 2 of 10 on felix_ios17). The app seeds a set of default bookmarks "
                  "on first run, so a row does not on its own show the user added it. Reference: "
                  "Bookmark.swift in the app's published source, "
                  "github.com/OnionBrowser/OnionBrowser/blob/9a17dd4f2ee61697a8c65af5b09380b3d32646a8/OnionBrowser/Bookmarks/Bookmark.swift. "
