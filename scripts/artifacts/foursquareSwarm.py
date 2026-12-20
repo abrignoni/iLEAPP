@@ -9,17 +9,26 @@ and check-in comments with geographic metadata.
 __artifacts_v2__ = {
     "foursquare_swarm_account": {
         "name": "Foursquare Swarm - Account",
-        "description": "Parses and extracts Foursquare Swarm Account",
+        "description": "Parses and extracts Foursquare Swarm Account. "
+                       "UID shows the stored id in the HTML report and, in LAVA and TSV, the stored "
+                       "canonical profile URL or, when none is stored, a URL the module builds "
+                       "from the id",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
-        "last_update_date": "2026-06-01",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fuser%2F*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fgeneral%2F*"),
@@ -34,17 +43,28 @@ __artifacts_v2__ = {
     "foursquare_swarm_contacts": {
         "name": "Foursquare Swarm - User Records",
         "description": "Parses the user records, other than the account's own, held in the "
-                       "Foursquare Swarm database, with the relationship stored for each",
+                       "Foursquare Swarm database, with the relationship stored for each. "
+                       "Blocked and Muted are Yes when the stored flag is 1 or the stored "
+                       "relationship is 'blocked' or 'muted'. "
+                       "UID shows the stored id in the HTML report and, in LAVA and TSV, the stored "
+                       "canonical profile URL or, when none is stored, a URL the module builds "
+                       "from the id",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fuser%2F*"),
         "output_types": [ "standard" ],
@@ -62,14 +82,20 @@ __artifacts_v2__ = {
                        "exercised on real data",
         "author": "@djangofaiola",
         "creation_date": "2026-04-16",
-        "last_update_date": "2026-06-01",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*"),
         "output_types": [ "standard" ],
         "html_columns": [ "Profile Picture", "Phone Numbers", "Facebook Profile" ],
@@ -89,17 +115,34 @@ __artifacts_v2__ = {
                        "other row). Check-in Status shows the research label followed by the "
                        "stored number. On abe_ios16 (524 rows) and otto_ios17 (157 rows) each "
                        "Manual row stores the type 'checkin', and 72 and 4 rows belong to users "
-                       "other than the account",
+                       "other than the account. Latitude and Longitude are the stored coordinates of "
+                       "the linked venue record, not a position recorded for the device, so the KML "
+                       "output places each check-in at its venue. Visibility is ZVISIBILITY, or "
+                       "Private or Public from ZPRIVATE when ZVISIBILITY is empty, and blank when "
+                       "neither is stored (all 524 rows on abe_ios16 and 144 of 157 on otto_ios17; "
+                       "ZPRIVATE held no value on either). Venueless Latitude, Venueless Longitude "
+                       "and Venueless Location Name are ZVENUELESSLAT, ZVENUELESSLNG and "
+                       "ZVENUELESSLOCATIONNAME; what they mark is not established, and a stored 0,0 "
+                       "pair is shown blank (110 rows on abe_ios16 and 16 on otto_ios17, each with "
+                       "no passive stop id). In Activity Feed is Yes when a cached feed item row in "
+                       "this database points to the check-in; No means only that no such row is "
+                       "cached",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fgeneral%2F*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fcheckin%2F*"),
@@ -114,17 +157,25 @@ __artifacts_v2__ = {
     },
     "foursquare_swarm_tips": {
         "name": "Foursquare Swarm - Tips",
-        "description": "Parses and extracts Foursquare Swarm Tips",
+        "description": "Parses and extracts Foursquare Swarm Tips. Cache Modified is "
+                       "ZCACHEMODIFIEDAT read as Unix seconds; which event it marks is not "
+                       "established",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
-        "last_update_date": "2026-06-01",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Ftips%2F*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fgeneral%2F*"),
@@ -138,17 +189,27 @@ __artifacts_v2__ = {
     },
     "foursquare_swarm_stickers": {
         "name": "Foursquare Swarm - Stickers",
-        "description": "Parses and extracts Foursquare Swarm Stickers",
+        "description": "Parses and extracts Foursquare Swarm Stickers. Each row is a sticker "
+                       "with one of its bonus rows, so a sticker with two bonus rows gives two rows "
+                       "and a bonus row with no sticker is not reported. Bonus Status and Bonus "
+                       "Value are the bonus row's stored ZSTATUS and ZVALUE, for every bonus type. "
+                       "UID is the bonus id where a bonus row exists, otherwise the sticker id",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
-        "last_update_date": "2026-06-01",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fsticker%2F*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fbadge%2F*"),
@@ -171,14 +232,20 @@ __artifacts_v2__ = {
                        "of the venues are named by a check-in record.",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fgeneral%2F*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fvenue%2F*"),
@@ -193,17 +260,26 @@ __artifacts_v2__ = {
     },
     "foursquare_swarm_photos": {
         "name": "Foursquare Swarm - Photos",
-        "description": "Parses and extracts Foursquare Swarm photos",
+        "description": "Parses and extracts Foursquare Swarm photos. Privacy is "
+                       "ZSWARMPRIVACYSETTING, blank when nothing is stored (1 of 27 rows on "
+                       "otto_ios17). A stored creation time at the Unix zero point is shown blank "
+                       "(1 of 27 rows on otto_ios17)",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
-        "last_update_date": "2026-08-01",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/mobile/Containers/Data/Application/*/Library/Caches/"
                   "com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2F*"),
@@ -221,17 +297,24 @@ __artifacts_v2__ = {
         "description": "Parses the Foursquare Swarm comment table (ZFSCOMMENT) and the check-in, "
                        "plan, tip, list or sticker each row points to. Empty on both tested images, "
                        "so this reader was not exercised on real data and its status names are not "
-                       "confirmed",
+                       "confirmed. Status shows the label followed by the stored number. Plan "
+                       "Comment Type is ZPLANCOMMENTTYPE as stored",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
-        "last_update_date": "2026-08-01",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*"),
         "output_types": [ "all" ],
         "html_columns": [ "Entities" ],
@@ -245,17 +328,26 @@ __artifacts_v2__ = {
         "name": "Foursquare Swarm - Friend Requests",
         "description": "Parses and extracts Foursquare Swarm friend request rows "
                        "(ZFSFRIENDREQUEST), with a direction and status the module derives. Built "
-                       "from the database schema only; the table was empty on both tested images",
+                       "from the database schema only; the table was empty on both tested images. "
+                       "Requester ID and Requestee ID show the stored id in the HTML report and, "
+                       "in LAVA and TSV, the stored canonical profile URL or, when none is stored, "
+                       "a URL the module builds from the id",
         "author": "@djangofaiola",
         "creation_date": "2026-04-18",
-        "last_update_date": "2026-05-25",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. The post states that this artifact was rebuilt "
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored. The post states that this artifact was rebuilt "
                  "from the Core Data schema and not tested on real data.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fuser%2F*"),                  
@@ -271,17 +363,24 @@ __artifacts_v2__ = {
         "name": "Foursquare Swarm - Plans",
         "description": "Parses the Foursquare Swarm plan table (ZFSPLAN). Built from the database "
                        "schema only: the table was empty on both tested images and the names shown "
-                       "for stored status codes are not confirmed",
+                       "for stored status codes are not confirmed. Read Marker is ZREADMARKER as "
+                       "stored",
         "author": "@djangofaiola",
         "creation_date": "2026-04-18",
-        "last_update_date": "2026-06-01",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. The post states that this artifact was rebuilt "
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored. The post states that this artifact was rebuilt "
                  "from the Core Data schema and not tested on real data.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fgeneral%2F*",
@@ -298,17 +397,23 @@ __artifacts_v2__ = {
         "name": "Foursquare Swarm - Events",
         "description": "Parses the Foursquare Swarm event table (ZFSEVENT) and the venue each row "
                        "points to. Built from the database schema only; the table was empty on both "
-                       "tested images",
+                       "tested images. Event Type is ZEVENTTYPE as stored",
         "author": "@djangofaiola",
         "creation_date": "2026-04-18",
-        "last_update_date": "2026-06-01",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. The post states that this artifact was rebuilt "
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored. The post states that this artifact was rebuilt "
                  "from the Core Data schema and not tested on real data.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fevent%2F*",
@@ -326,17 +431,27 @@ __artifacts_v2__ = {
         "description": "Parses Foursquare Swarm lists and their items. Access Level is the stored "
                        "ZACCESS value where the store has that column; otherwise the module derives "
                        "it from the list's editable and collaborative flags. The Item Status names "
-                       "are the module's labels for stored codes, not confirmed",
+                       "are the module's labels for stored codes, not confirmed. Only lists with a "
+                       "stored name are reported (3 of 2,247 lists on abe_ios16 and 8 of 19 on "
+                       "otto_ios17). Item Created and Item Shared are the list item's stored "
+                       "ZCREATEDAT and ZSHAREDAT; they do not show that the account added or shared "
+                       "a venue",
         "author": "@djangofaiola",
         "creation_date": "2026-04-20",
-        "last_update_date": "2026-06-01",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*"),
         "output_types": [ "all" ],
         "html_columns": [ "List URL", "Source URL" ],
@@ -357,14 +472,20 @@ __artifacts_v2__ = {
                        "moving. ZSENT is reported as stored and its meaning is not established",
         "author": "@djangofaiola",
         "creation_date": "2026-04-20",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. The post states that this artifact was rebuilt "
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored. The post states that this artifact was rebuilt "
                  "from the Core Data schema and not tested on real data.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*"),
         "output_types": ["all"],
@@ -383,14 +504,20 @@ __artifacts_v2__ = {
                        "module derives from the stored horizontal accuracy",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. The post states that this artifact was rebuilt "
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored. The post states that this artifact was rebuilt "
                  "from the Core Data schema and not tested on real data.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",),
         "output_types": [ "standard", "kml" ],
@@ -404,17 +531,27 @@ __artifacts_v2__ = {
     "foursquare_swarm_feed": {
         "name": "Foursquare Swarm - Activity Feed & Bulletins",
         "description": "Parses the Foursquare Swarm feed items and the bulletin each points to. "
-                       "Content Type is the module's label for a stored number and is not confirmed",
+                       "Content Type is the module's label for a stored number and is not confirmed. "
+                       "Venue Name falls back to the bulletin's stored venue id when no venue name "
+                       "is stored. When their columns are empty, Title, Text and Actor Name are "
+                       "read from the decoded bulletin data, and UID then takes the id of the user "
+                       "found there",
         "author": "@djangofaiola",
         "creation_date": "2026-05-16",
-        "last_update_date": "2026-06-01",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Social Media",
         "notes": "Queries and value labels follow Django Faiola, 'iOS Foursquare Swarm - Digging "
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
+                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
+                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
+                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
+                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
+                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
+                 "time it was measured from are not stored.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2F*"),
         "output_types": [ "standard", "kml" ],
@@ -1514,9 +1651,9 @@ def _normalize_visibility(value) -> str:
     Normalize Swarm check-in visibility values.
     """
 
-    # Default to 'Public' if the value is missing or null
+    # Nothing stored: report nothing rather than a default
     if value in (None, '', 'null', 'None'):
-        return 'Public'
+        return ''
 
     # Clean the input string
     value_str = str(value).strip().lower()
@@ -1652,7 +1789,7 @@ def foursquare_swarm_checkins(context):
     """
     Extracts Swarm check-in history from ZFSCHECKIN, covering both manual
     check-ins and passive background detections, including timestamps,
-    visibility, venue details, device GPS coordinates, shout entities,
+    visibility, venue details and coordinates, venueless coordinates, shout entities,
     and associated social media profiles.
     """
 
@@ -1690,9 +1827,9 @@ def foursquare_swarm_checkins(context):
         'Mayor',
         'Comment',
         'Entities',
-        'Passive Latitude',
-        'Passive Longitude',
-        'Passive Location Name',
+        'Venueless Latitude',
+        'Venueless Longitude',
+        'Venueless Location Name',
         'Contextual Location',
         'Exact Context',
         'Display Geo',
@@ -1801,7 +1938,8 @@ def foursquare_swarm_checkins(context):
             CI.ZTIMEZONEOFFSET AS "tzoffset_min",
             U.ZRELATIONSHIP,
             TRIM(IFNULL(U.ZFIRSTNAME, '') || ' ' || IFNULL(U.ZLASTNAME, '')) AS "full_name",
-            COALESCE(CI.ZVISIBILITY, IIF(CI.ZPRIVATE = 1, 'private', 'public')) AS "visibility",
+            COALESCE(CI.ZVISIBILITY,
+                     CASE CI.ZPRIVATE WHEN 1 THEN 'private' WHEN 0 THEN 'public' END) AS "visibility",
             V.ZNAME AS "venue_name",
             V.ZDISTANCE,
             V.ZGEOLAT AS "venue_lat",
@@ -1860,6 +1998,10 @@ def foursquare_swarm_checkins(context):
 
                 # Decode ZENTITIES plist
                 p_entities, h_entities = _decode_zentities(entities_blob)
+
+                # A stored 0,0 venueless pair is not a coordinate
+                if passive_lat == 0 and passive_lng == 0:
+                    passive_lat = passive_lng = None
 
                 # Precise location within the source database table for validation
                 location = [ f"ZFSCHECKIN (Z_PK: {ci_pk})" ]
@@ -1941,7 +2083,7 @@ def foursquare_swarm_tips(context):
 
     data_headers = (
         ('Created', 'datetime'),
-        ('Modified', 'datetime'),
+        ('Cache Modified', 'datetime'),
         ('Photo', 'media', 'height: 48px; border-radius: 5%;'),
         'Author Type',
         'Relationship',
@@ -2103,8 +2245,8 @@ def foursquare_swarm_stickers(context):
         ('Sticker', 'media', 'height: 48px; border-radius: 5%;'),
         'Unlocked',
         'Bonus Type',
-        'Status',
-        'Multiplier',
+        'Bonus Status',
+        'Bonus Value',
         'Check-ins Earned',
         'Check-ins Required',
         'Progress (%)',
@@ -2500,8 +2642,8 @@ def foursquare_swarm_photos(context):
              instagram_id, foursquare_id, website, description, pending, public, has_sticker,
              ph_prefix, ph_suffix, photo_size, privacy, app_source, p_id) = record
 
-            # Convert timestamps to UTC
-            created = convert_unix_ts_to_utc(raw_created)
+            # Convert timestamps to UTC; a stored time at the Unix zero point is not a time
+            created = convert_unix_ts_to_utc(raw_created) if raw_created else None
 
             # Photo URL
             photo_url =f"{ph_prefix}original{ph_suffix}" if ph_prefix and ph_suffix else ''
@@ -2584,7 +2726,7 @@ def foursquare_swarm_comments(context):
         'Text',
         'Pending',
         'Status',
-        'Comment Type',
+        'Plan Comment Type',
         'Mention Ranges',
         'Entities',
         'Latitude',
@@ -2649,20 +2791,13 @@ def foursquare_swarm_comments(context):
         CASE
             WHEN C.ZSTATUS IS NULL THEN 'N/A'
             WHEN CAST(C.ZSTATUS AS TEXT) = '' THEN 'N/D'
-            WHEN C.ZSTATUS = 0 THEN 'Draft/Failed'
-            WHEN C.ZSTATUS = 1 THEN 'Sent/Synchronizing'
-            WHEN C.ZSTATUS = 2 THEN 'Confirmed/Published'
-            WHEN C.ZSTATUS = 3 THEN 'Deleted (Local Flag)'
+            WHEN C.ZSTATUS = 0 THEN 'Draft/Failed (0)'
+            WHEN C.ZSTATUS = 1 THEN 'Sent/Synchronizing (1)'
+            WHEN C.ZSTATUS = 2 THEN 'Confirmed/Published (2)'
+            WHEN C.ZSTATUS = 3 THEN 'Deleted (Local Flag) (3)'
             ELSE 'Unknown (' || CAST(C.ZSTATUS AS TEXT) || ')'
         END AS "status",
-        CASE
-            WHEN C.ZPLANCOMMENTTYPE IS NULL THEN 'N/A'
-            WHEN C.ZPLANCOMMENTTYPE = '' THEN 'N/D'
-            WHEN LOWER(C.ZPLANCOMMENTTYPE) = 'default' or C.ZPLANCOMMENTTYPE = '0' THEN 'Default'
-            WHEN LOWER(C.ZPLANCOMMENTTYPE) = 'system' or C.ZPLANCOMMENTTYPE = '1' THEN 'System'
-            WHEN LOWER(C.ZPLANCOMMENTTYPE) = 'shout' or C.ZPLANCOMMENTTYPE = '2' THEN 'Shout'
-            ELSE 'Unknown (' || C.ZPLANCOMMENTTYPE || ')'
-        END AS "comment_type",
+        C.ZPLANCOMMENTTYPE AS "comment_type",
 	    C.ZMENTIONRANGESSTRING,
 	    C.ZENTITIES,
     	C.ZLAT,
@@ -2995,14 +3130,7 @@ def foursquare_swarm_plans(context):
                 WHEN CAST(P.ZMUTESTATE AS TEXT) IN ('1', 'muted') THEN 'Muted'
                 ELSE 'Unknown (' || CAST(P.ZMUTESTATE AS TEXT) || ')'
             END AS "mute_state",
-            CASE
-                WHEN P.ZREADMARKER IS NULL THEN 'N/A'
-                WHEN CAST(P.ZREADMARKER AS TEXT) = '' THEN 'N/D'
-                WHEN CAST(P.ZREADMARKER AS TEXT) = 'false' THEN 'Never Read'
-                WHEN LENGTH(CAST(P.ZREADMARKER AS TEXT)) = 24 THEN 'Marker: ' || CAST(P.ZREADMARKER AS TEXT)
-                WHEN CAST(P.ZREADMARKER AS DOUBLE) > 400000000.0 THEN 'Read at: ' || datetime(CAST(P.ZREADMARKER AS DOUBLE) + 978307200, 'unixepoch')
-                ELSE 'Marker: ' || CAST(P.ZREADMARKER AS TEXT)
-            END AS "read_marker",
+            P.ZREADMARKER AS "read_marker",
             CASE  
                 WHEN P.ZREADRECEIPT IS NULL THEN 'N/A'
                 WHEN P.ZREADRECEIPT = '' THEN 'N/D'
@@ -3163,7 +3291,7 @@ def foursquare_swarm_events(context):
             (E.ZDATE + 978307200) AS "date",
             IIF(E.ZALLDAY = 1, 'Yes', IIF(E.ZALLDAY = 0, 'No', NULL)) AS "all_day",
             E.ZNAME AS "event_name",
-            IFNULL(E.ZEVENTTYPE, 'standard') AS "event_type",
+            E.ZEVENTTYPE AS "event_type",
             E.ZSUMMARY,
             E.ZHERENOWCOUNT AS "here_now_count",
             {subquery_friends_attended},
@@ -3268,8 +3396,8 @@ def foursquare_swarm_saved_lists(context):
         'Liked',
         'Likes',
         'List URL',
-        ('Venue Added', 'datetime'),
-        ('Venue Shared', 'datetime'),
+        ('Item Created', 'datetime'),
+        ('Item Shared', 'datetime'),
         'Venue Name',
         'Address/City',
         'Latitude',
