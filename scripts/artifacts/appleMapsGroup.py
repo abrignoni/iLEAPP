@@ -1,13 +1,22 @@
 __artifacts_v2__ = {
     "appleMapsGroup": {
         "name": "Apple Maps Group",
-        "description": "Parses cached location coordinates from the Apple Maps app group preferences (group.com.apple.Maps.plist).",
+        "description": "One pair of numbers decoded from the MapsActivity value in the Apple Maps app group "
+                       "preferences (group.com.apple.Maps.plist), reported under Latitude and Longitude "
+                       "headers. What the pair marks is not established.",
         "author": "@AlexisBrignoni",
         "creation_date": "2020-08-03",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "Protobuf field positions interpreted as latitude/longitude based on observed coordinate-range values in testing. In tested images a row is recovered only on iOS 12.4; the group plist yields no row on the 14 other recorded images (iOS 13.3.1-18.7.8) and on the 21 extractions in Mattia Epifani's 2026-08 comparison (iOS 16.1.1-26.5.2), so an empty result on current extractions is common.",
+        "notes": "The pair is the two 64-bit values at field 1, then field 5, then fields 1 and 2 of the "
+                 "MapsActivity protobuf. This module reads them as doubles. The Latitude and Longitude "
+                 "labels come from this module's own field names; this module cites no Apple source "
+                 "for them. The ctf2020_ios12 row has both values within -90 to 90, so the value range does not show which is which. "
+                 "The headers are kept because the KML export reads them. No time is reported with "
+                 "the pair, and the other fields of the value are not reported. On abe_ios16, "
+                 "felix23_ios16, felix_ios17, hc_ios18_7, iphone11_ios17, mvs2021_ios14 and otto_ios17 "
+                 "the plist has no MapsActivity key, so no row is produced.",
         "paths": ('*/Shared/AppGroup/*/Library/Preferences/group.com.apple.Maps.plist',),
         "output_types": ["html", "tsv", "lava", "kml"],
         "artifact_icon": "map-pin",
@@ -27,6 +36,7 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | com.apple.Maps | 0 rows",
             "jess_ios15": "iOS 15.0.2 | com.apple.Maps | 0 rows",
             "magnet_ios16": "iOS 16.1.1 | com.apple.Maps | 0 rows",
+            "mvs2021_ios14": "iOS 14.4 | com.apple.Maps | 0 rows",
         }
     }
 }
