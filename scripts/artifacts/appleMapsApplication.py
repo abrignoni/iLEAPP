@@ -1,13 +1,21 @@
 __artifacts_v2__ = {
     "appleMapsApplication": {
         "name": "Apple Maps Last Activity Camera",
-        "description": "Parses the last Apple Maps camera/map location (latitude and longitude) from com.apple.Maps.plist.",
+        "description": "Reads the __internal__LastActivityCamera value from com.apple.Maps.plist "
+                       "and reports the first two fields of its protobuf as Latitude and Longitude.",
         "author": "@AlexisBrignoni",
         "creation_date": "2020-08-03",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "Protobuf field positions interpreted as latitude/longitude based on observed coordinate-range values in testing. In tested images rows are recovered only on iOS 12.4, 13.3.1 and 17.1 (one row each); the plist yields no row on the 11 other recorded images (iOS 14.3-18.7.8) and on the 21 extractions in Mattia Epifani's 2026-08 comparison (iOS 16.1.1-26.5.2), so an empty result on current extractions is common.",
+        "notes": "Reading protobuf fields 1 and 2 as latitude and longitude rests on the key name and "
+                 "on values that fall in coordinate range on ctf2020_ios12 and fsfull002_ios17; no "
+                 "Apple source documents the value, so that meaning is not established. Fields 3 to "
+                 "5 are decoded and not reported. No time is read, so the row does not show when the "
+                 "value was written. Only the first com.apple.Maps.plist the paths match is read. "
+                 "An empty result means the plist, the key or a value that decodes was missing; it "
+                 "does not show that Maps was not used. Rows were recovered on iOS 12.4, 13.3.1 and "
+                 "17.1 (one each) and on none of the 11 other recorded images (iOS 14.3 to 18.7.8).",
         "paths": ('*/Data/Application/*/Library/Preferences/com.apple.Maps.plist'),
         "output_types": ["html", "tsv", "lava", "kml"],
         "artifact_icon": "map-pin",
