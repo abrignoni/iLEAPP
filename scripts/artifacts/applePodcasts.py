@@ -34,7 +34,7 @@ __artifacts_v2__ = {
         "description": "Extract Apple podcasts episodes.",
         "author": "@stark4n6",
         "creation_date": "2021-07-21",
-        "last_update_date": "2026-09-16",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Music, Video & News",
         "notes": "Columns the store lacks are reported empty and named in the run log. ZMTEPISODE carried "
@@ -46,7 +46,20 @@ __artifacts_v2__ = {
                  "image is registered: that layout was exercised on a copy of the iOS 17.3 store with "
                  "those four columns removed, which reported its 1,774 rows with the four columns empty "
                  "and every other column, apart from the source path, identical to the run on the "
-                 "unmodified store. Where the four values are kept on iOS 27 has not been examined.",
+                 "unmodified store. Where the four values are kept on iOS 27 has not been examined. "
+                 "Show is the title of the ZMTPODCAST row the episode's ZPODCAST points to; on "
+                 "dexter_ios18 and iphone11_ios17 every episode pointed to a show, and the episode's "
+                 "ZPODCASTUUID matched that show's ZUUID on every row. "
+                 "Import Date is ZIMPORTDATE. What it marks is not established: it equals the "
+                 "episode's ZPUBDATE (the feed's publication time) on 140 of 1,774 rows on "
+                 "iphone11_ios17 and 174 of 1,200 on hickman_ios14, so it need not be when the "
+                 "device imported the episode. A stored 0 in Import Date or Download Date is shown "
+                 "blank (Download Date: 36 rows on dexter_ios18, 11 on iphone11_ios17, 2 on "
+                 "hickman_ios14; Import Date: 1 row on hickman_ios14). Byte Size is ZBYTESIZE as "
+                 "stored; it held 0 on 4,086 of 4,099 rows on dexter_ios18 and 1,758 of 1,774 on "
+                 "iphone11_ios17, rows with a duration among them, so a 0 does not show an empty "
+                 "file. Play State is ZPLAYSTATE as stored (0, 1 or 2 on the tested images); what "
+                 "each code means is not established.",
         "paths": ('*/MTLibrary.sqlite*'),
         "output_types": "standard",
         "artifact_icon": "headphones",
@@ -133,28 +146,31 @@ def get_applePodcastsEpisodes(context):
                 ('Play State Last Modified', 'datetime'),
                 ('Download Date', 'datetime'),
                 'Play Count',
+                'Show',
                 'Author',
                 'Title',
                 'Subtitle',
                 'Asset URL',
                 'Web Page URL',
                 'Duration',
-                'Size',
+                'Byte Size',
                 'Play State',
                 'Source File']
     source_files = set()
 
     query = '''
         SELECT
-        ZIMPORTDATE,
+        NULLIF(ZIMPORTDATE, 0) AS ZIMPORTDATE,
         CASE ZMETADATATIMESTAMP
             WHEN 0 THEN ''
             ELSE ZMETADATATIMESTAMP
         END AS ZMETADATATIMESTAMP,
         ZLASTDATEPLAYED,
         ZPLAYSTATELASTMODIFIEDDATE,
-        ZDOWNLOADDATE,
+        NULLIF(ZDOWNLOADDATE, 0) AS ZDOWNLOADDATE,
         ZPLAYCOUNT,
+        (SELECT ZMTPODCAST.ZTITLE FROM ZMTPODCAST
+         WHERE ZMTPODCAST.Z_PK = ZMTEPISODE.ZPODCAST) AS SHOWTITLE,
         ZAUTHOR,
         ZTITLE,
         ZITUNESSUBTITLE,
@@ -182,6 +198,7 @@ def get_applePodcastsEpisodes(context):
                 convert_cocoa_core_data_ts_to_utc(row['ZPLAYSTATELASTMODIFIEDDATE']),
                 convert_cocoa_core_data_ts_to_utc(row['ZDOWNLOADDATE']),
                 row['ZPLAYCOUNT'],
+                row['SHOWTITLE'],
                 row['ZAUTHOR'],
                 row['ZTITLE'],
                 row['ZITUNESSUBTITLE'],
