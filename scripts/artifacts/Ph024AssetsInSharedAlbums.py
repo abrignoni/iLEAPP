@@ -179,7 +179,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDRELATIONSHIPSTATELOCAL || ''
         END AS 'zGenAlbum-Cloud Relationship State Local',        
         zGenAlbum.ZCLOUDOWNEREMAILKEY AS 'zGenAlbum-Cloud Owner Mail Key',        
-        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner Frist Name',        
+        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner First Name',        
         zGenAlbum.ZCLOUDOWNERLASTNAME AS 'zGenAlbum-Cloud Owner Last Name',        
         zGenAlbum.ZCLOUDOWNERFULLNAME AS 'zGenAlbum-Cloud Owner Full Name',
         zGenAlbum.ZCLOUDPERSONID AS 'zGenAlbum-Cloud Person ID',
@@ -502,7 +502,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDRELATIONSHIPSTATELOCAL || ''
         END AS 'zGenAlbum-Cloud Relationship State Local',        
         zGenAlbum.ZCLOUDOWNEREMAILKEY AS 'zGenAlbum-Cloud Owner Mail Key',        
-        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner Frist Name',        
+        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner First Name',        
         zGenAlbum.ZCLOUDOWNERLASTNAME AS 'zGenAlbum-Cloud Owner Last Name',        
         zGenAlbum.ZCLOUDOWNERFULLNAME AS 'zGenAlbum-Cloud Owner Full Name',
         zGenAlbum.ZCLOUDPERSONID AS 'zGenAlbum-Cloud Person ID',        
@@ -831,7 +831,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDRELATIONSHIPSTATELOCAL || ''
         END AS 'zGenAlbum-Cloud Relationship State Local',        
         zGenAlbum.ZCLOUDOWNEREMAILKEY AS 'zGenAlbum-Cloud Owner Mail Key',        
-        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner Frist Name',        
+        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner First Name',        
         zGenAlbum.ZCLOUDOWNERLASTNAME AS 'zGenAlbum-Cloud Owner Last Name',        
         zGenAlbum.ZCLOUDOWNERFULLNAME AS 'zGenAlbum-Cloud Owner Full Name',
         zGenAlbum.ZCLOUDPERSONID AS 'zGenAlbum-Cloud Person ID',        
@@ -1182,7 +1182,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDRELATIONSHIPSTATELOCAL || ''
         END AS 'zGenAlbum-Cloud Relationship State Local',        
         zGenAlbum.ZCLOUDOWNEREMAILKEY AS 'zGenAlbum-Cloud Owner Mail Key',        
-        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner Frist Name',        
+        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner First Name',        
         zGenAlbum.ZCLOUDOWNERLASTNAME AS 'zGenAlbum-Cloud Owner Last Name',        
         zGenAlbum.ZCLOUDOWNERFULLNAME AS 'zGenAlbum-Cloud Owner Full Name',
         zGenAlbum.ZCLOUDPERSONID AS 'zGenAlbum-Cloud Person ID',        
@@ -1376,7 +1376,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zGenAlbum-Cloud Relationship State-43',
         'zGenAlbum-Cloud Relationship State Local-44',
         'zGenAlbum-Cloud Owner Mail Key-45',
-        'zGenAlbum-Cloud Owner Frist Name-46',
+        'zGenAlbum-Cloud Owner First Name-46',
         'zGenAlbum-Cloud Owner Last Name-47',
         'zGenAlbum-Cloud Owner Full Name-48',
         'zGenAlbum-Cloud Person ID-49',
@@ -1560,7 +1560,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDRELATIONSHIPSTATELOCAL || ''
         END AS 'zGenAlbum-Cloud Relationship State Local',        
         zGenAlbum.ZCLOUDOWNEREMAILKEY AS 'zGenAlbum-Cloud Owner Mail Key',        
-        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner Frist Name',        
+        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner First Name',        
         zGenAlbum.ZCLOUDOWNERLASTNAME AS 'zGenAlbum-Cloud Owner Last Name',        
         zGenAlbum.ZCLOUDOWNERFULLNAME AS 'zGenAlbum-Cloud Owner Full Name',
         zGenAlbum.ZCLOUDPERSONID AS 'zGenAlbum-Cloud Person ID',        
@@ -1757,7 +1757,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zGenAlbum-Cloud Relationship State-46',
         'zGenAlbum-Cloud Relationship State Local-47',
         'zGenAlbum-Cloud Owner Mail Key-48',
-        'zGenAlbum-Cloud Owner Frist Name-49',
+        'zGenAlbum-Cloud Owner First Name-49',
         'zGenAlbum-Cloud Owner Last Name-50',
         'zGenAlbum-Cloud Owner Full Name-51',
         'zGenAlbum-Cloud Person ID-52',
@@ -1947,7 +1947,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDRELATIONSHIPSTATELOCAL || ''
         END AS 'zGenAlbum-Cloud Relationship State Local',        
         zGenAlbum.ZCLOUDOWNEREMAILKEY AS 'zGenAlbum-Cloud Owner Mail Key',        
-        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner Frist Name',        
+        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner First Name',        
         zGenAlbum.ZCLOUDOWNERLASTNAME AS 'zGenAlbum-Cloud Owner Last Name',        
         zGenAlbum.ZCLOUDOWNERFULLNAME AS 'zGenAlbum-Cloud Owner Full Name',
         zGenAlbum.ZCLOUDPERSONID AS 'zGenAlbum-Cloud Person ID',        
@@ -2360,7 +2360,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDRELATIONSHIPSTATELOCAL || ''
         END AS 'zGenAlbum-Cloud Relationship State Local',        
         zGenAlbum.ZCLOUDOWNEREMAILKEY AS 'zGenAlbum-Cloud Owner Mail Key',        
-        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner Frist Name',        
+        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner First Name',        
         zGenAlbum.ZCLOUDOWNERLASTNAME AS 'zGenAlbum-Cloud Owner Last Name',        
         zGenAlbum.ZCLOUDOWNERFULLNAME AS 'zGenAlbum-Cloud Owner Full Name',
         zGenAlbum.ZCLOUDPERSONID AS 'zGenAlbum-Cloud Person ID',        
@@ -2774,7 +2774,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDRELATIONSHIPSTATELOCAL || ''
         END AS 'zGenAlbum-Cloud Relationship State Local',        
         zGenAlbum.ZCLOUDOWNEREMAILKEY AS 'zGenAlbum-Cloud Owner Mail Key',        
-        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner Frist Name',        
+        zGenAlbum.ZCLOUDOWNERFIRSTNAME AS 'zGenAlbum-Cloud Owner First Name',        
         zGenAlbum.ZCLOUDOWNERLASTNAME AS 'zGenAlbum-Cloud Owner Last Name',        
         zGenAlbum.ZCLOUDOWNERFULLNAME AS 'zGenAlbum-Cloud Owner Full Name',
         zGenAlbum.ZCLOUDPERSONID AS 'zGenAlbum-Cloud Person ID',        
