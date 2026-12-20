@@ -19,9 +19,10 @@ __artifacts_v2__ = {
                  "holds no point. Creator is the "
                  "attribute that names the tool the "
                  "file records as its writer: on the tested images twelve files named Open GPX "
-                 "Tracker for iOS and two named other programs. The attribute is a name the "
-                 "writer chose and does not show where that program ran, so a file's points are "
-                 "not by themselves a trace of where the device went. "
+                 "Tracker for iOS and two carried other creator values, one of them a URL. The "
+                 "attribute is free text, a name or URL the writing software sets; it does not "
+                 "show where that software ran, so a file's points are not by themselves a trace "
+                 "of where the device went. "
                  "First Point Time and Last Point Time are the earliest and latest time values "
                  "among the file's trkpt and wpt elements. Every time on the tested images ended "
                  "in Z and is read as UTC from that designator. A time with no zone designator, or "
@@ -45,8 +46,8 @@ __artifacts_v2__ = {
                  "Read Error was blank on all 14 tested files, and no tested file held a trkseg "
                  "with no point or sat in a subfolder of Documents, so those cases were not "
                  "exercised on real data. Container App held one value on the iOS 16.5 image and "
-                 "two on the iOS 17.5.1 image, where the two files naming other programs sat in a "
-                 "second app's Documents folder.",
+                 "two on the iOS 17.5.1 image, where the two files with other creator values sat "
+                 "in a second app's Documents folder.",
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/*.gpx',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist'),
         "output_types": ["html", "tsv", "timeline", "lava"],
@@ -82,16 +83,17 @@ __artifacts_v2__ = {
                  "that case was not exercised on real data. A file that is not complete XML contributes the "
                  "points read before the error, which is recorded in the run log and in the Read "
                  "Error column of GPX Files. The Creator column carries the file's creator "
-                 "attribute onto every row; it names the program the file records as its writer "
-                 "and does not show where that program ran. This artifact is "
+                 "attribute onto every row: the name or URL the file records for the software "
+                 "that wrote it, which does not show where that software ran. This artifact is "
                  "large by nature: the fourteen files on the two tested images together hold "
                  "451,774 points, and two files account for 361,216 of them. Track Name is absent "
                  "on every point of the iOS 16.5 image because none of its files names its track, "
                  "and Container App held one value on the iOS 16.5 image and two on the iOS 17.5.1 "
-                 "image, where the two files naming other programs sat in a second app's "
-                 "Documents folder. Time is the field most often "
-                 "missing: 8,004 points of the iOS 17.5.1 image carry none, and all of them come "
-                 "from one file whose Creator attribute names a program other than Open GPX Tracker.",
+                 "image, where the two files with other creator values sat in a second app's "
+                 "Documents folder. Of a point's own values, only Time was "
+                 "missing on the tested images: 8,004 points of the iOS 17.5.1 image carry none, "
+                 "and all of them come from one file whose Creator attribute is not Open GPX "
+                 "Tracker for iOS.",
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/*.gpx',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist'),
         "output_types": ["html", "tsv", "timeline", "lava", "kml"],
@@ -114,10 +116,11 @@ __artifacts_v2__ = {
                  "wpt is a point marked in its own right rather than one of a track's samples. "
                  "Name, description, symbol and type are the element's own children, each the "
                  "first such child that holds text, with surrounding whitespace removed; a waypoint carries none of them by requirement, so a "
-                 "blank name is a waypoint saved without one. A time ending in Z or carrying an "
+                 "blank Name is a waypoint with no name element or an empty one. A time ending in Z or carrying an "
                  "offset is converted to UTC from that designator; a time with no zone designator, "
-                 "or one this reader cannot parse, is reported blank. Other child elements, such "
-                 "as cmt and extensions, are not reported. "
+                 "or one this reader cannot parse, is reported blank. Child elements other than "
+                 "time, ele, name, desc, sym and type are not reported, including cmt and "
+                 "extensions, which some tested waypoints carried. "
                  "A waypoint sits outside the track elements in the GPX schema, so no track "
                  "name is carried on these rows even when the same file holds a track. "
                  "Container App held one value on the iOS 16.5 image and two on the iOS 17.5.1 "
