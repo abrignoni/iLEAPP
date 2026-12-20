@@ -12,7 +12,7 @@ __artifacts_v2__ = {
         "description": "Parses and extracts Foursquare Swarm Account. "
                        "UID shows the stored id in the HTML report and, in LAVA and TSV, the stored "
                        "canonical profile URL or, when none is stored, a URL the module builds "
-                       "from the id",
+                       "from the id. When no id is stored, the HTML report shows a label taken from the stored URL (its last path part, host or the whole URL)",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
         "last_update_date": "2026-12-19",
@@ -51,7 +51,7 @@ __artifacts_v2__ = {
                        "relationship is 'blocked' or 'muted'. "
                        "UID shows the stored id in the HTML report and, in LAVA and TSV, the stored "
                        "canonical profile URL or, when none is stored, a URL the module builds "
-                       "from the id",
+                       "from the id. When no id is stored, the HTML report shows a label taken from the stored URL (its last path part, host or the whole URL)",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
         "last_update_date": "2026-12-19",
@@ -362,7 +362,7 @@ __artifacts_v2__ = {
                        "from the database schema only; the table was empty on both tested images. "
                        "Requester ID and Requestee ID show the stored id in the HTML report and, "
                        "in LAVA and TSV, the stored canonical profile URL or, when none is stored, "
-                       "a URL the module builds from the id",
+                       "a URL the module builds from the id. When no id is stored, the HTML report shows a label taken from the stored URL (its last path part, host or the whole URL)",
         "author": "@djangofaiola",
         "creation_date": "2026-04-18",
         "last_update_date": "2026-12-19",
