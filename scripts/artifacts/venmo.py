@@ -2,16 +2,29 @@ __artifacts_v2__ = {
     "venmo_transactions": {
         "name": "Venmo - Transactions",
         "description": "Payment stories (action pay or charge) from the Venmo PrivateFeed, "
-                       "PublicFeed and FriendsFeed files. A row is a story the app cached and "
-                       "need not involve the device's account. For a charge the charged party is "
-                       "shown as Payer whatever the Status column holds. Other stories are "
-                       "skipped.",
+                       "PublicFeed and FriendsFeed files. A row is one story record in one feed "
+                       "file, and the story need not involve the device's account. For a charge "
+                       "the payment's target is shown as Payer and its actor as Receiver. The "
+                       "module does not read Status when it assigns them, so Payer does not show "
+                       "that money moved. Other stories are skipped.",
         "author": "@jfarley248",
         "creation_date": "2021-09-25",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Finance & Payments",
-        "notes": "",
+        "notes": "A story cached in more than one feed file gives a row for each: on "
+                 "hickman_ios14, 12 story ids were in both FriendsFeed and PrivateFeed. Date "
+                 "Created is the story's date_created and Date Completed the payment's "
+                 "date_completed, ISO 8601 text with a trailing Z, shown in UTC; what event each "
+                 "of the two times marks is not established. Payer and "
+                 "Receiver are assigned by the module from the payment's actor and target: for "
+                 "pay the actor is Payer, for charge the target is Payer. Context is a sentence "
+                 "the module builds from those names and the amount (paid or charged); it is not "
+                 "a stored value and does not read Status. Amount is blank where the payment "
+                 "has no amount; on the tested images that was every PublicFeed row (20 on "
+                 "hickman_ios13, 13 on hickman_ios14) and no other row. Transaction Type is the "
+                 "story's type key; only stories of type payment are listed, so it holds "
+                 "payment on every row.",
         "paths": ('*PrivateFeed','*PublicFeed','*FriendsFeed'),
         "output_types": "standard",
         "artifact_icon": "currency-dollar",
@@ -23,22 +36,31 @@ __artifacts_v2__ = {
     "venmo_users": {
         "name": "Venmo - Users",
         "description": "Users named as actor or target in the stories cached in the Venmo "
-                       "PrivateFeed, PublicFeed and FriendsFeed files. One row per user id. A "
-                       "user listed here need not have transacted with the device's account.",
+                       "PrivateFeed, PublicFeed and FriendsFeed files. One row per user id and "
+                       "username. A user listed here need not have transacted with the device's "
+                       "account.",
         "author": "@jfarley248",
         "creation_date": "2021-09-25",
-        "last_update_date": "2026-12-08",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Finance & Payments",
         "notes": "Date Joined is the date_joined text of the user record in the feed, read as "
                  "UTC. It is blank where the stored text is on 0001-01-01; what that value "
-                 "records is not established.",
+                 "records is not established. Users are kept apart by id and username, "
+                 "because the id alone does not separate them: on hickman_ios14 the 13 "
+                 "PublicFeed stories hold one number as story id, payment id and the id of all "
+                 "26 user records, which carry 25 different usernames; on those rows User ID is "
+                 "that shared number and does not identify the user. Username matches the "
+                 "Payer Username and Receiver Username columns of Venmo - Transactions, which "
+                 "has no user id column. First Source File is the first feed file, in "
+                 "the order the files were read, that held the user; a user can be in more than "
+                 "one.",
         "paths": ('*PrivateFeed', '*PublicFeed', '*FriendsFeed'),
         "output_types": "standard",
         "artifact_icon": "users",
         "sample_data": {
             "hickman_ios13": "iOS 13.3.1 | Venmo 7.47.1 | 42 rows",
-            "hickman_ios14": "iOS 14.3 | Venmo 8.14.1 | 3 rows",
+            "hickman_ios14": "iOS 14.3 | Venmo 8.14.1 | 27 rows",
         }
     }
 }
@@ -52,12 +74,13 @@ from scripts.ilapfuncs import (
 
 
 def process_user(users, user_data, source_file):
-    """Add a Venmo user to the deduplicated user collection."""
+    """Add a Venmo user to the collection, one entry per (id, username)."""
     if not isinstance(user_data, dict):
         return
 
     user_id = user_data.get('id')
-    if not user_id or user_id in users:
+    key = (user_id, user_data.get('username', ''))
+    if not user_id or key in users:
         return
 
     joined_str = user_data.get('date_joined')
@@ -65,9 +88,10 @@ def process_user(users, user_data, source_file):
         joined_str.replace('T', ' ').replace('Z', '')
     ) if joined_str and not joined_str.startswith('0001-01-01') else ''
 
-    users[user_id] = (
+    users[key] = (
         joined,
         user_id,
+        user_data.get('username', ''),
         user_data.get('display_name', ''),
         user_data.get('first_name', ''),
         user_data.get('last_name', ''),
@@ -191,11 +215,11 @@ def venmo_users(context):
 
     data_headers = (
         ('Date Joined', 'datetime'),
-        'User ID',
+        'User ID', 'Username',
         'Display Name', 'First Name', 'Last Name',
         'Friend Status', 'Is Blocked', 'Is Active', 'Is Payable',
         'Identity Type', 'Profile Pic URL',
-        'Source File'
+        'First Source File'
     )
 
     users = {}
