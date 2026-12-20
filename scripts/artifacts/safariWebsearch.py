@@ -4,19 +4,31 @@ __artifacts_v2__ = {
         "description": "Query text taken from history URLs containing search?q= in each Safari History.db found",
         "author": "@abrignoni",
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Browsers",
         "notes": (
-            "The history_visits.origin value is reported as stored. Community documentation "
-            "describes 1 as a visit synced from another iCloud device, but no primary source was "
-            "located. Every History.db the path patterns match is read, including a profile's "
+            "The history_visits.origin value is reported as stored, and its meaning is not "
+            "established from a primary source. Every History.db the path patterns match is read, including a profile's "
             "History.db under Safari/Profiles/. Profile carries the profile directory name for "
-            "those rows and Default for the main history database, and Source Path names the "
+            "those rows and Default for any "
+            "History.db outside a profile directory immediately under Profiles, and Source Path "
+            "names the "
             "file each row came from. Search Term is the text between search?q= and the next &, "
             "with + turned into a space and percent-encoded bytes decoded as UTF-8; the URL "
-            "column keeps the address as stored. Reading a History.db under Profiles/ was not "
-            "exercised on the images in sample_data. A "
+            "column keeps the address as stored. Only URLs containing search?q= are reported, so "
+            "a search URL that carries q after another parameter is not. The match ignores "
+            "letter case, and Search Term is empty when the case differs. On "
+            "felix_ios17 a History.db under Profiles/ was read and held no visits, so no row with "
+            "a profile directory name in Profile was produced on the images checked. Visit Time "
+            "is history_visits.visit_time read as Cocoa seconds and shown in UTC without its "
+            "fraction; a stored value above 978307200 would be read as Unix seconds, and none on "
+            "abe_ios16, ctf2020_ios12, felix23_ios16, felix_ios17, hc_ios18_7, iphone11_ios17 or "
+            "otto_ios17 is. URL Visit Count is history_items.visit_count, stored once per URL "
+            "and repeated on each visit row of that URL; on those seven images it equals the "
+            "number of history_visits rows for the URL. Redirect Source Visit ID and Redirect "
+            "Destination Visit ID are as stored: the id of another history_visits row, not an "
+            "address. Origin held 0 on every reported row of those images. A "
             "matching URL is a page address in history; it does not establish who entered the "
             "query."
         ),
@@ -60,9 +72,9 @@ def _profile(source_path):
 
 @artifact_processor
 def safariWebsearch(context):
-    data_headers = (('Visit Time', 'datetime'), 'Search Term', 'URL', 'Visit Count', 'Title',
-                    'Origin (as stored)', 'Load Successful', 'Visit ID', 'Redirect Source',
-                    'Redirect Destination', 'Profile', 'Source Path')
+    data_headers = (('Visit Time', 'datetime'), 'Search Term', 'URL', 'URL Visit Count', 'Title',
+                    'Origin (as stored)', 'Load Successful', 'Visit ID', 'Redirect Source Visit ID',
+                    'Redirect Destination Visit ID', 'Profile', 'Source Path')
     data_list = []
 
     source_paths = sorted({str(file_found) for file_found in context.get_files_found()
