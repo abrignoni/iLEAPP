@@ -10,14 +10,19 @@ __artifacts_v2__ = {
                        "log files",
         'author': '@ydkhatri',
         'creation_date': '2020-08-05',
-        "last_update_date": "2025-10-08",
+        "last_update_date": "2026-12-19",
         'requirements': 'none',
         'category': 'Installed Apps',
-        'notes': 'The log lines record no time zone. The Timestamp column shows the logged time '
-                 'labelled UTC; whether the log is written in UTC or device local time is not '
-                 'established here. A Disconnected row takes its device type, model, OS build and '
-                 'OS version from the first Connected line read with the same pairing id, and '
-                 'those cells are blank when no such line was read before it.',
+        'notes': 'The log lines record no time zone, so Logged Time shows the logged date and '
+                 'time as text, not as a UTC time. The lines are written in device local time on '
+                 'the tested images: the last line of each of the 4 log files on hickman_ios14 and '
+                 'iphone11_ios17 is 5 hours (February) or 4 hours (July) behind the time the '
+                 'extraction records for the file, which fits US Eastern time with daylight saving. '
+                 'A Disconnected row takes its device type and OS build from the first Connected '
+                 'line read with the same pairing id, in the order the files and lines are read, '
+                 'and those cells are blank when no such line was read before it. Device Model and '
+                 'OS Version are not in the log: they are looked up from iLEAPP\'s own device and '
+                 'build tables using the logged device type and build.',
         'paths': ('*/mobile/Library/Logs/AppConduit/AppConduit.log.*',),
         'output_types': 'standard',
         'artifact_icon': 'activity',
@@ -32,8 +37,9 @@ __artifacts_v2__ = {
 import pathlib
 import re
 
-from scripts.ilapfuncs import artifact_processor, get_txt_file_content, \
-    convert_log_ts_to_utc
+from datetime import datetime
+
+from scripts.ilapfuncs import artifact_processor, get_txt_file_content
 
 
 @artifact_processor
@@ -72,7 +78,12 @@ def app_conduit(context):
             if line_match:
                 date_time = line_match.group(3, 5, 4)
                 conv_time = ' '.join(date_time)
-                dtime_obj = convert_log_ts_to_utc(conv_time)
+                # The line holds no zone: keep the logged local time as text
+                try:
+                    dtime_obj = datetime.strptime(
+                        conv_time, '%b %d %Y %H:%M:%S').strftime('%Y-%m-%d %H:%M:%S')
+                except ValueError:
+                    dtime_obj = conv_time
 
                 values = line_match.group(9)
                 device_id = line_match.group(11)
@@ -113,7 +124,7 @@ def app_conduit(context):
                 #     info = 'Reachable again after reunion sync'
                 #     data_list.append((dtime_obj,info,device_id,device_type_tmp,file_name))
 
-    data_headers = (('Timestamp', 'datetime'), 'Device interaction',
+    data_headers = ('Logged Time (local, no zone)', 'Device interaction',
                     'Device ID', 'Pairing ID', 'Device Type', 'Device Model',
                     'OS Build', 'OS Version', 'Log File Name')
 
