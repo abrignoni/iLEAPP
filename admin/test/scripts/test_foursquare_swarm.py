@@ -18,7 +18,8 @@ def _col(headers, name):
 def _row_by_uid(headers, rows, uid_col, uid):
     idx = _col(headers, uid_col)
     matches = [row for row in rows if row[idx] == uid]
-    assert len(matches) == 1, f"expected 1 row for {uid_col}={uid!r}, got {len(matches)}"
+    if len(matches) != 1:
+        raise AssertionError(f"expected 1 row for {uid_col}={uid!r}, got {len(matches)}")
     return matches[0]
 
 
