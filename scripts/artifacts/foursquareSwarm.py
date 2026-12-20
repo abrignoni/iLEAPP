@@ -22,13 +22,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fuser%2F*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fgeneral%2F*"),
@@ -58,13 +61,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fuser%2F*"),
         "output_types": [ "standard" ],
@@ -89,13 +95,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*"),
         "output_types": [ "standard" ],
         "html_columns": [ "Profile Picture", "Phone Numbers", "Facebook Profile" ],
@@ -117,8 +126,9 @@ __artifacts_v2__ = {
                        "Manual row stores the type 'checkin', and 72 and 4 rows belong to users "
                        "other than the account. Latitude and Longitude are the stored coordinates of "
                        "the linked venue record, not a position recorded for the device, so the KML "
-                       "output places each check-in at its venue. Visibility is ZVISIBILITY, or "
-                       "Private or Public from ZPRIVATE when ZVISIBILITY is empty, and blank when "
+                       "output places each check-in at its venue. Visibility is the module's label "
+                       "for ZVISIBILITY, or Private or Public from ZPRIVATE when ZVISIBILITY is "
+                       "NULL (not exercised on either image), and blank when "
                        "neither is stored (524 of 524 rows on abe_ios16 and 144 of 157 on otto_ios17; "
                        "ZPRIVATE held no value on either). Venueless Latitude, Venueless Longitude "
                        "and Venueless Location Name are ZVENUELESSLAT, ZVENUELESSLNG and "
@@ -136,13 +146,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fgeneral%2F*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fcheckin%2F*"),
@@ -158,8 +171,9 @@ __artifacts_v2__ = {
     "foursquare_swarm_tips": {
         "name": "Foursquare Swarm - Tips",
         "description": "Parses and extracts Foursquare Swarm Tips. Cache Modified is "
-                       "ZCACHEMODIFIEDAT read as Unix seconds; which event it marks is not "
-                       "established",
+                       "ZCACHEMODIFIEDAT read as Unix seconds; its values agree to the second "
+                       "with other times in the same store on abe_ios16 and otto_ios17. Which "
+                       "event it marks is not established",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
         "last_update_date": "2026-12-19",
@@ -169,13 +183,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Ftips%2F*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fgeneral%2F*"),
@@ -189,11 +206,13 @@ __artifacts_v2__ = {
     },
     "foursquare_swarm_stickers": {
         "name": "Foursquare Swarm - Stickers",
-        "description": "Parses and extracts Foursquare Swarm Stickers. Each row is a sticker "
-                       "with one of its bonus rows, so a sticker with two bonus rows gives two rows "
-                       "and a bonus row with no sticker is not reported. Bonus Status and Bonus "
+        "description": "Parses and extracts Foursquare Swarm Stickers. Each row is a sticker, "
+                       "repeated once per bonus row when it has any (229 of 239 stickers on "
+                       "abe_ios16 and 234 of 238 on otto_ios17 have none), so a sticker with two "
+                       "bonus rows gives two rows and a bonus row with no sticker is not reported (8 "
+                       "on abe_ios16). Bonus Status and Bonus "
                        "Value are the bonus row's stored ZSTATUS and ZVALUE, whatever the bonus type. "
-                       "UID is the bonus id where a bonus row exists, otherwise the sticker id",
+                       "UID is the bonus row's id where one is stored, otherwise the sticker id",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
         "last_update_date": "2026-12-19",
@@ -203,13 +222,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fsticker%2F*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fbadge%2F*"),
@@ -239,13 +261,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fgeneral%2F*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fvenue%2F*"),
@@ -260,9 +285,9 @@ __artifacts_v2__ = {
     },
     "foursquare_swarm_photos": {
         "name": "Foursquare Swarm - Photos",
-        "description": "Parses and extracts Foursquare Swarm photos. Privacy is "
-                       "ZSWARMPRIVACYSETTING, blank when nothing is stored (1 of 27 rows on "
-                       "otto_ios17). A stored creation time at the Unix zero point is shown blank "
+        "description": "Parses and extracts Foursquare Swarm photos. Privacy is the module's "
+                       "label for ZSWARMPRIVACYSETTING, blank when nothing is stored (1 of 27 rows "
+                       "on otto_ios17, none of 183 on abe_ios16). A stored creation time at the Unix zero point is shown blank "
                        "(1 of 27 rows on otto_ios17)",
         "author": "@djangofaiola",
         "creation_date": "2024-11-10",
@@ -273,13 +298,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/mobile/Containers/Data/Application/*/Library/Caches/"
                   "com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2F*"),
@@ -308,13 +336,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*"),
         "output_types": [ "all" ],
         "html_columns": [ "Entities" ],
@@ -341,13 +372,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored. The post states that this artifact was rebuilt "
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established. The post states that this artifact was rebuilt "
                  "from the Core Data schema and not tested on real data.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fuser%2F*"),                  
@@ -374,13 +408,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored. The post states that this artifact was rebuilt "
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established. The post states that this artifact was rebuilt "
                  "from the Core Data schema and not tested on real data.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fgeneral%2F*",
@@ -407,13 +444,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored. The post states that this artifact was rebuilt "
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established. The post states that this artifact was rebuilt "
                  "from the Core Data schema and not tested on real data.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2Fevent%2F*",
@@ -432,8 +472,8 @@ __artifacts_v2__ = {
                        "ZACCESS value where the store has that column; otherwise the module derives "
                        "it from the list's editable and collaborative flags. The Item Status names "
                        "are the module's labels for stored codes, not confirmed. Only lists with a "
-                       "stored name are reported (3 of 2,247 lists on abe_ios16 and 8 of 19 on "
-                       "otto_ios17). Item Created and Item Shared are the list item's stored "
+                       "stored name are reported (3 of 2,247 lists on abe_ios16; none of 558 on "
+                       "otto_ios17, where the artifact has no rows). Item Created and Item Shared are the list item's stored "
                        "ZCREATEDAT and ZSHAREDAT; they do not show that the account added or shared "
                        "a venue",
         "author": "@djangofaiola",
@@ -445,13 +485,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*"),
         "output_types": [ "all" ],
         "html_columns": [ "List URL", "Source URL" ],
@@ -479,13 +522,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored. The post states that this artifact was rebuilt "
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established. The post states that this artifact was rebuilt "
                  "from the Core Data schema and not tested on real data.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*"),
         "output_types": ["all"],
@@ -511,13 +557,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored. The post states that this artifact was rebuilt "
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established. The post states that this artifact was rebuilt "
                  "from the Core Data schema and not tested on real data.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",),
         "output_types": [ "standard", "kml" ],
@@ -534,8 +583,9 @@ __artifacts_v2__ = {
                        "Content Type is the module's label for a stored number and is not confirmed. "
                        "Venue Name falls back to the bulletin's stored venue id when no venue name "
                        "is stored. When their columns are empty, Title, Text and Actor Name are "
-                       "read from the decoded bulletin data, and UID then takes the id of the user "
-                       "found there",
+                       "read from the decoded bulletin data (ZENTITIES, then ZTARGET). UID is the "
+                       "feed item's stored id; only when none is stored does it take the id of the "
+                       "user found there (not exercised on either image)",
         "author": "@djangofaiola",
         "creation_date": "2026-05-16",
         "last_update_date": "2026-12-19",
@@ -545,13 +595,16 @@ __artifacts_v2__ = {
                  "Deeper: New Artifacts Unearthed', "
                  "https://djangofaiola.blogspot.com/2026/05/ios-foursquare-swarm-digging-deeper-new.html. "
                  "Value labels the module assigns to stored codes come from that research and are "
-                 "not vendor documentation. Where a column uses them, N/A marks a NULL and N/D an "
-                 "empty stored value. Where an artifact has Facebook, Twitter or Instagram Profile "
-                 "columns, the HTML report shows the stored id or handle and LAVA and TSV show a URL "
-                 "the module builds from it. Profile Picture, Photo, Sticker and Image URL columns "
-                 "are built by the module from a stored prefix and suffix. Where an artifact has a "
-                 "Distance (meters) column, it is the venue record's stored ZDISTANCE; the point and "
-                 "time it was measured from are not stored.",
+                 "not vendor documentation. Where a column uses them, N/A marks a NULL or a missing "
+                 "linked record and N/D an empty stored value; Friend Requests Status shows N/D "
+                 "when the other user's relationship is NULL. Where an artifact has Facebook, "
+                 "Twitter or Instagram Profile columns, the HTML report shows the stored id or "
+                 "handle and LAVA and TSV show a URL the module builds from it. Where an artifact "
+                 "has a Profile Picture URL, Photo URL, Sticker URL or Image URL column, the module "
+                 "builds the URL from a stored prefix, the text 'original' and a stored suffix; the "
+                 "URL is not stored in that form. Where an artifact has a Distance (meters) column, "
+                 "it is the venue record's stored ZDISTANCE. The module does not report the point "
+                 "or the time it was measured from, and neither is established.",
         "paths": ("*/mobile/Containers/Data/Application/*/Library/Caches/foursquare.sqlite*",
                   "*/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*%2Fimg%2F*"),
         "output_types": [ "standard", "kml" ],
