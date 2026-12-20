@@ -11,7 +11,7 @@ __artifacts_v2__ = {
                  'ended in .exists or .count. Values are reported as stored. What a value flags or counts is not established from a '
                  'source. On abe_ios16, ctf2020_ios12, felix23_ios16, felix_ios17, iphone11_ios17, '
                  'mvs2021_ios14 and otto_ios17, every .exists key held 1 and every .count key held 1 or 2. '
-                 'Key is the plist key. On the images tested no key held the identifier of a single account, '
+                 'Plist Key is the plist key. On the images tested no key held the identifier of a single account, '
                  'and most key names repeated across images. What the name after com.apple.account. refers '
                  'to is not established from a source. On the images tested no value was a date or time.',
         'paths': ('*/preferences/SystemConfiguration/com.apple.accounts.exists.plist',),
@@ -47,5 +47,5 @@ def accountConfig(context):
     for key, val in pl.items():
         data_list.append((key, val))
 
-    data_headers = ('Key', 'Value')
+    data_headers = ('Plist Key', 'Stored Value')
     return data_headers, data_list, source_path

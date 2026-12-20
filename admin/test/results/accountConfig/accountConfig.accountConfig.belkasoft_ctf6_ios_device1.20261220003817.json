@@ -3,18 +3,18 @@
     "module_name": "accountConfig",
     "artifact_name": "Account Exists Plist Keys",
     "function_name": "accountConfig",
-    "case_number": "mvs_ios_2023",
+    "case_number": "belkasoft_ctf6_ios_device1",
     "number_of_columns": 2,
     "number_of_rows": 30,
     "total_data_size_bytes": 1109,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
-    "input_zip_path": "admin/test/cases/data/accountConfig/testdata.accountConfig.accountConfig.mvs_ios_2023.zip",
-    "start_time": "2026-12-20T00:11:18.599247+00:00",
-    "end_time": "2026-12-20T00:11:18.617249+00:00",
-    "run_time_seconds": 0.00021600723266601562,
+    "input_zip_path": "admin/test/cases/data/accountConfig/testdata.accountConfig.accountConfig.belkasoft_ctf6_ios_device1.zip",
+    "start_time": "2026-12-20T00:38:17.221365+00:00",
+    "end_time": "2026-12-20T00:38:17.238063+00:00",
+    "run_time_seconds": 0.00016617774963378906,
     "last_commit": {
-      "hash": "2d55cb0eeb075815ef447b22690c927149d216d8",
+      "hash": "31ee454365830f85ddedf682ee3e994b01fb7733",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
       "date": "2026-12-19T19:07:19-05:00",
@@ -22,16 +22,16 @@
     }
   },
   "headers": [
-    "Key",
-    "Value"
+    "Plist Key",
+    "Stored Value"
   ],
   "data": [
     [
-      "com.apple.account.CardDAV.count",
+      "com.apple.account.GameCenter.exists",
       1
     ],
     [
-      "com.apple.account.GameCenter.exists",
+      "com.apple.account.AppleIDAuthentication.count",
       1
     ],
     [
@@ -51,7 +51,7 @@
       1
     ],
     [
-      "com.apple.account.IMAPNotes.exists",
+      "com.apple.account.HolidayCalendar.exists",
       1
     ],
     [
@@ -63,11 +63,11 @@
       1
     ],
     [
-      "com.apple.account.FindMyFriends.count",
+      "com.apple.account.IMAPNotes.exists",
       1
     ],
     [
-      "com.apple.account.HolidayCalendar.exists",
+      "com.apple.account.FindMyFriends.count",
       1
     ],
     [
@@ -131,19 +131,19 @@
       1
     ],
     [
-      "com.apple.account.IMAPMail.exists",
-      1
-    ],
-    [
-      "com.apple.account.AppleIDAuthentication.count",
-      1
-    ],
-    [
       "com.apple.account.DeviceLocator.exists",
       1
     ],
     [
       "com.apple.account.CardDAV.exists",
+      1
+    ],
+    [
+      "com.apple.account.CardDAV.count",
+      1
+    ],
+    [
+      "com.apple.account.IMAPMail.exists",
       1
     ]
   ]
