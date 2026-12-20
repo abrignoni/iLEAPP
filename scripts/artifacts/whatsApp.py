@@ -247,8 +247,10 @@ __artifacts_v2__ = {
                  "an app group. Where the Chat ID is blank, the Chat ID part is chat session and the row's "
                  "ZCHATSESSION, or nothing where that is blank too, so rows without a chat are not grouped "
                  "across databases. Attachment File and Thumb are the file in "
-                 "the container's Message folder (the stored path, as observed starting with Media/, is "
-                 "relative to it; one starting with Message/ is read the same way); where it is not there, or the stored path leads out of "
+                 "the Message folder beside the database, which for a database at the container's root is "
+                 "the container's (the stored path, as observed starting with Media/, is relative to it; "
+                 "one starting with Message/ is read the same way); a database below the container's root "
+                 "does not take a file from the root's Message folder; where it is not there, or the stored path leads out of "
                  "that folder, they are blank. Before this, every attachment was looked up by its stored "
                  "path anywhere in the extraction, so a file of another container could be attached. On "
                  "josh_ios15_ffs App Group ID is blank on all 32 rows, as its test case holds no metadata "
@@ -935,11 +937,12 @@ def _app_group(files_found, root):
     return '', ''
 
 
-def _container_media(media_files, root, stored):
-    """The media reference of a ZMEDIALOCALPATH or ZXMPPTHUMBPATH, stored relative to the container's
-    Message folder. The file is taken only from the Message folder of the container at root; where it
-    is not there, or the stored path leads out of that folder ('..'), the cell is blank, so a file of
-    another container is not attached. The observed paths start with Media/; one stored with a
+def _container_media(media_files, folder, stored):
+    """The media reference of a ZMEDIALOCALPATH or ZXMPPTHUMBPATH, stored relative to a Message folder.
+    The file is taken only from the Message folder beside the database (folder is the database's own
+    folder: the container's, for a database at its root). Where it is not there, or the stored path
+    leads out of that folder ('..'), the cell is blank, so a file of another container, or of another
+    database of the same container, is not attached. The observed paths start with Media/; one stored with a
     leading Message/ is read the same way."""
     if not stored:
         return ''
@@ -947,8 +950,8 @@ def _container_media(media_files, root, stored):
     parts = stored.split('/')
     if parts[0] == 'Message':
         parts = parts[1:]
-    message = _norm(os.path.join(root, 'Message'))
-    wanted = _norm(os.path.join(root, 'Message', *parts))
+    message = _norm(os.path.join(folder, 'Message'))
+    wanted = _norm(os.path.join(folder, 'Message', *parts))
     if not wanted.startswith(message + '/'):
         return ''
     found = media_files.get(wanted)
@@ -965,7 +968,8 @@ def _conversation_key(container, chat_jid, chat_session):
 
 def _container_messages(files_found, source_path):
     """(rows, sources) of one ChatStorage.sqlite. CallHistory, ContactsV2 and LID are read from the
-    database's own folder; the metadata plist and the media files from its app group container.
+    database's own folder, and so are the media files (from the Message folder beside it); the metadata
+    plist from its app group container.
     CallHistory, ContactsV2, LID and the plist are each listed as a source only where they supplied a
     value; media files are checked in, not listed."""
     contacts_db = _beside(files_found, source_path, 'ContactsV2.sqlite')
@@ -973,6 +977,7 @@ def _container_messages(files_found, source_path):
     used_contacts = used_lid = False
     calls_db = _beside(files_found, source_path, 'CallHistory.sqlite')
     root = _container_root(source_path)
+    db_folder = os.path.dirname(str(source_path))
     app_group, app_group_source = _app_group(files_found, root)
     # the container folder (unique in an extraction, where two containers could share an app group),
     # then the database's folder within it where that is not the container itself
@@ -1039,8 +1044,8 @@ def _container_messages(files_found, source_path):
         receiver = record['ZPARTNERNAME'] if record['ZISFROMME'] == 1 else 'Local User'
 
         media_local_path = record['ZMEDIALOCALPATH']
-        attach_file = _container_media(media_files, root, media_local_path)
-        thumb = _container_media(media_files, root, record['ZXMPPTHUMBPATH'])
+        attach_file = _container_media(media_files, db_folder, media_local_path)
+        thumb = _container_media(media_files, db_folder, record['ZXMPPTHUMBPATH'])
 
         number_forward, from_forward, stanza = _read_metadata_fields(record['ZMETADATA'])
         if from_forward:

@@ -196,8 +196,25 @@ class TwoAppsTests(unittest.TestCase):
         self.assertEqual(rows['first hello']['App Group ID'], fx.FIRST_ID)   # the plist of the container
         self.assertEqual(rows['first hello']['Conversation Key'], f'{fx.FIRST_UUID}/Accounts/{fx.CHAT_JID}')
         self.assertEqual(rows['second hello']['Conversation Key'], f'{fx.SECOND_UUID}/Accounts/{fx.CHAT_JID}')
-        media = built['first'] / 'Message' / pathlib.Path(*fx.MEDIA.split('/'))
-        self.assertEqual(rows['first reply']['Attachment File'], f'media:{media}')
+        # the file sits in the container's own Message folder, not beside the database
+        self.assertEqual(rows['first reply']['Attachment File'], '')
+
+    def test_two_databases_in_one_container_take_media_from_beside_themselves(self):
+        built = fx.build(self.root)
+        account = built['first'] / 'Accounts' / 'A'
+        account.mkdir(parents=True)
+        shutil.copy(str(built['second'] / 'ChatStorage.sqlite'), str(account / 'ChatStorage.sqlite'))
+        own = account / 'Message' / pathlib.Path(*fx.MEDIA.split('/'))
+        own.parent.mkdir(parents=True)
+        own.write_bytes(b'account file')
+        root_media = built['first'] / 'Message' / pathlib.Path(*fx.MEDIA.split('/'))
+        files = [f for f in built['files'] if f != str(built['second'] / 'ChatStorage.sqlite')]
+        rows, _ = self._run(files + [str(account / 'ChatStorage.sqlite'), str(own)])
+        self.assertEqual(rows['first reply']['Attachment File'], f'media:{root_media}')
+        self.assertEqual(rows['second reply']['Attachment File'], f'media:{own}')
+        # without its own file, the account database does not take the root's
+        rows, _ = self._run(files + [str(account / 'ChatStorage.sqlite')])
+        self.assertEqual(rows['second reply']['Attachment File'], '')
 
     def test_a_folder_named_group_below_the_container_is_not_an_app_group(self):
         built = fx.build(self.root)
