@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Kik chat messages with attachments (kik.sqlite)",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-06-22",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Messaging",
         "notes": "The Type labels follow the ZTYPE values given in K. Ovens & G. Morison, "
@@ -14,7 +14,19 @@ __artifacts_v2__ = {
                  ": 1 received, 2 sent, 3 housekeeping messages to group admin, 4 housekeeping "
                  "messages to group. That study examined Kik 9.6.0 on iOS 9.0.2; any other value "
                  "is reported as stored. Timestamp is ZTIMESTAMP and Received Time is "
-                 "ZRECEIVEDTIMESTAMP, both read as Cocoa seconds.",
+                 "ZRECEIVEDTIMESTAMP, both read as Cocoa seconds; the stored values carry "
+                 "fractions of a second and the report shows whole seconds. The cited study "
+                 "describes ZRECEIVEDTIMESTAMP as the time a message was received. On every Sent "
+                 "row of hickman_ios14 (4) and iphone11_ios17 (16) Received Time equals "
+                 "Timestamp, so it does not mark a receipt there, and what it marks on a Sent "
+                 "row is not established. Display Name and User Name come from the ZKIKUSER row "
+                 "that ZUSER points to, and User is that row's key (PK in Kik Users). On the "
+                 "tested images every message, Sent and Received, carries the ZUSER of its chat, "
+                 "so on a Sent row these columns name the other party of the chat, not the "
+                 "author. The cited study reports that a message received through a group "
+                 "carries the individual sender there; no group chat was in the tested images. "
+                 "Only the first kik.sqlite found is read; when an extraction holds more than "
+                 "one, the others are not reported.",
         "paths": ('**/kik.sqlite*',
                   '*/mobile/Containers/Shared/AppGroup/*/cores/private/*/content_manager/data_cache/*'),
         "output_types": "standard",
@@ -43,14 +55,17 @@ __artifacts_v2__ = {
     },
     "kikUsers": {
         "name": "Kik Users",
-        "description": "Rows of the ZKIKUSER table of kik.sqlite. The table holds groups as well "
-                       "as users, and its rows are reported without a filter. Profile Pic "
+        "description": "Rows of the ZKIKUSER table of kik.sqlite, reported without a filter. "
+                       "The cited study of Kik 9.6.0 reports that this table holds groups as "
+                       "well as users; no group row was present in the tested images. Only the "
+                       "first kik.sqlite found is read. Profile Pic "
                        "Timestamp is ZPPTIMESTAMP read as Unix milliseconds, the format given for "
                        "that field in K. Ovens & G. Morison, 'Forensic analysis of Kik messenger "
-                       "on iOS devices' (Digital Investigation, 2016), a study of Kik 9.6.0.",
+                       "on iOS devices' (Digital Investigation, 2016), a study of Kik 9.6.0; the "
+                       "milliseconds are dropped.",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-06-22",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Messaging",
         "notes": "",
