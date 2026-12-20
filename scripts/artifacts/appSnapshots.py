@@ -7,14 +7,22 @@ __artifacts_v2__ = {
                        "KTX files that do not decode are left out.",
         "author": "@ydkhatri - @AlexisBrignoni",
         "creation_date": "2020-07-23",
-        "last_update_date": "2026-11-25",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Installed Apps",
         "notes": "Apple explains that UIKit takes a snapshot of the app's user interface after it enters the "
-                 "background, for display in the app switcher. Apps may deliberately hide or replace sensitive content before capture, so an "
-                 "image can be a launch/default screen or privacy overlay and should not by itself be treated as proof "
-                 "that the user viewed the depicted content. File Modified Date is source-file metadata; Manifest "
-                 "Creation Date and Manifest Last Used Date are separate fields stored by SplashBoard. "
+                 "background, for display in the app switcher, and that apps should remove sensitive information "
+                 "from their views before then. A snapshot can therefore show a screen the app put up in place of "
+                 "its content, and should not by itself be treated as proof that the user viewed the depicted "
+                 "content. File Modified Date is the modification time the input records for the snapshot file: "
+                 "for a zip or tar input the time the archive stores for the member, and for a folder input the "
+                 "time of the copy on the examiner's disk, not a time from the device. Manifest Creation Date and "
+                 "Manifest Last Used Date are the creationDate and lastUsedDate keys of the file's "
+                 "XBApplicationSnapshotManifest record in FrontBoard/applicationState.db. Of that record only "
+                 "these two dates, the bundle ID, the snapshot group and the identifier are shown; its other "
+                 "fields, such as contentType, launchInterfaceIdentifier and name, are not reported. Variant is "
+                 "the module's label: downscaled for a file in a folder named downscaled, default for any other "
+                 "file. "
                  "On iOS 26 and 27 the KTX blocks can be stored in tiles; they are put back in order before "
                  "conversion, in one of two bit orders. A file name ending in @2x selects the second order; every "
                  "other name uses the first. The @2x order "
