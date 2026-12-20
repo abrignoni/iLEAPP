@@ -125,7 +125,7 @@ class Life360StoreTests(unittest.TestCase):
         rows = _run(awareness, 'life360MovementWaypoints', self.root)
         self.assertEqual(len(rows), 7)
         self.assertEqual(sum(row['Occurrences'] for row in rows), 8)
-        self.assertEqual(sum('syntheticQuality' in json.loads(row['Point Data (as stored)'])
+        self.assertEqual(sum('syntheticQuality' in json.loads(row['Point Data (JSON)'])
                              for row in rows), 1)
 
     def test_incident_event_ids_are_associated_with_sources_and_order_independent(self):
@@ -156,7 +156,7 @@ class Life360StoreTests(unittest.TestCase):
         self.assertEqual(sum(row['Occurrences'] for row in rows), 6)
         variant = [row for row in rows if row['Latitude'] == 0.6]
         self.assertEqual(len(variant), 1)
-        self.assertEqual(variant[0]['State (as stored)'], 'moving')
+        self.assertEqual(variant[0]['State'], 'moving')
         self.assertEqual(variant[0]['Occurrences'], 2)
         self.assertEqual(variant[0]['Session ID'], '')
         self.assertEqual(rows, _run(awareness, 'life360DwellEvents', self.root, reverse=True))
