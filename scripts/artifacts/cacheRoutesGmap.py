@@ -4,16 +4,17 @@ __artifacts_v2__ = {
         "description": "Parses coordinates and a file name time from NSKeyedArchiver plists in an app's Library/Application Support/CachedRoutes folder. On the tested extractions the folder belonged to Google Maps.",
         "author": "@AlexisBrignoni",
         "creation_date": "2020-08-03",
-        "last_update_date": "2026-12-19",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "One row per object in the archive that carries a _coordinateLat and "
                  "_coordinateLong pair. The time on every row of a file is the file name read as "
                  "Unix milliseconds, which is an interpretation based on the values seen on the "
-                 "tested extractions; what event that time marks is not established. A file is "
-                 "skipped without a log line when Python's int() cannot read its name as a "
-                 "number, when plistlib rejects it as an invalid plist file or cannot read it, or "
-                 "when it has no $objects list. Rows come from any object with the pair, whatever "
+                 "tested extractions; what event that time marks is not established. When the name "
+                 "is a number that cannot be read as a time, the file's rows are kept with a "
+                 "blank time (N/A in the KML output) and the run log says so. A file is skipped, with a run log line "
+                 "naming it, when Python's int() cannot read its name as a number, when plistlib "
+                 "raises any error reading it, or when it has no $objects list. Rows come from any object with the pair, whatever "
                  "its class: on abe_ios16, iphone11_ios17, otto_ios17 and hill_iphone15pro_ios26, "
                  "628 of 842 rows come from objects of class GMSDStep and the rest from objects of "
                  "class AZPlacemark, AZMutablePlacemark, GMSDLandmark, AZRefinedWaypoint and "
@@ -41,7 +42,7 @@ __artifacts_v2__ = {
 import os
 import plistlib
 from datetime import datetime, timezone
-from scripts.ilapfuncs import artifact_processor
+from scripts.ilapfuncs import artifact_processor, logfunc
 
 @artifact_processor
 def get_cacheRoutesGmap(context):
@@ -49,12 +50,19 @@ def get_cacheRoutesGmap(context):
     source_dirs = set()
     for file_found in context.get_files_found():
         file_found = str(file_found)
+        relative_path = context.get_relative_path(file_found)
         noext = os.path.splitext(os.path.basename(file_found))[0]
         try:
             epoch_ms = int(noext)
         except ValueError:
-            continue  # filename is not a numeric (ms epoch) timestamp
-        datetime_time = datetime.fromtimestamp(epoch_ms / 1000, tz=timezone.utc)
+            logfunc(f'Cache Routes: skipped {relative_path}, the file name is not a number')
+            continue
+        try:
+            datetime_time = datetime.fromtimestamp(epoch_ms / 1000, tz=timezone.utc)
+        except (OverflowError, ValueError, OSError):
+            # Which one is raised depends on the platform
+            logfunc(f'Cache Routes: {relative_path} name is out of range as a time, rows kept with no time')
+            datetime_time = None
 
         # Read the raw archive and walk $objects ourselves. Do NOT route this
         # through get_plist_file_content / nska_deserialize: these CachedRoutes
@@ -64,19 +72,20 @@ def get_cacheRoutesGmap(context):
         try:
             with open(file_found, 'rb') as f:
                 deserialized = plistlib.load(f)
-        except (plistlib.InvalidFileException, ValueError, OSError):
+        except Exception as ex:  # pylint: disable=broad-exception-caught
+            # plistlib raises many types on a damaged file (ExpatError, IndexError, AttributeError ...)
+            logfunc(f'Cache Routes: skipped {relative_path}, not readable as a plist ({type(ex).__name__})')
             continue
-        if not isinstance(deserialized, dict):
-            continue
-        objects = deserialized.get('$objects')
+        objects = deserialized.get('$objects') if isinstance(deserialized, dict) else None
         if not isinstance(objects, list):
-            continue  # not an NSKeyedArchiver archive
+            logfunc(f'Cache Routes: skipped {relative_path}, no $objects list')
+            continue
         source_dirs.add(os.path.dirname(file_found))
         for entry in objects:
             try:
                 lat = entry['_coordinateLat']
                 lon = entry['_coordinateLong']  # lat/longs
-                data_list.append((datetime_time, lat, lon, context.get_relative_path(file_found)))
+                data_list.append((datetime_time, lat, lon, relative_path))
             except (KeyError, TypeError):
                 pass
 
