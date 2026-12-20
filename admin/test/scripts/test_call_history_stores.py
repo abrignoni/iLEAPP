@@ -83,6 +83,25 @@ class TestCallHistoryStores(unittest.TestCase):
         self.assertEqual(source, str(temp_store))
         self.assertEqual([r[5] for r in rows], ['+15550103'])
 
+    def test_rows_from_both_stores_carry_their_relative_store_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            main = root / 'mobile/Library/CallHistoryDB/CallHistory.storedata'
+            temp_store = main.with_name('CallHistoryTemp.storedata')
+            main.parent.mkdir(parents=True)
+            for db, address in ((main, '+15550104'), (temp_store, '+15550105')):
+                with sqlite3.connect(db) as conn:
+                    conn.execute(CREATE_ZCALLRECORD)
+                    conn.execute('INSERT INTO ZCALLRECORD (ZDATE, ZDURATION, ZADDRESS) '
+                                 'VALUES (?, 0, ?)', (COCOA_TIME, address))
+                conn.close()
+            headers, rows, source = run(root, [main, temp_store])
+        self.assertEqual(headers[-1], 'Source File path')
+        self.assertEqual(source, '\n'.join([str(main), str(temp_store)]))
+        self.assertEqual(sorted((r[5], r[-1]) for r in rows), [
+            ('+15550104', str(Path('mobile/Library/CallHistoryDB/CallHistory.storedata'))),
+            ('+15550105', str(Path('mobile/Library/CallHistoryDB/CallHistoryTemp.storedata')))])
+
 
 if __name__ == '__main__':
     unittest.main()
