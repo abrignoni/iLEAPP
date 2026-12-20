@@ -77,7 +77,7 @@ __artifacts_v2__ = {
     "slackUsers": {
         "name": "Slack - User Data",
         "description": "Slack users from main_db (ZSLK*/ZSLKDEPRECATED* schema)",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-12-19", "requirements": "none",
+        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
         "category": "Messaging", "notes": "Every main_db the paths match is read, and Source File names the one a row came from.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/Slack/*/*/main_db*',),
         "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "users",
@@ -105,10 +105,9 @@ __artifacts_v2__ = {
         "category": "Messaging", "notes": "Every main_db the paths match is read, and Source File names the one a row came from. Channel SID (as stored) "
                                       "is the channel row's ZTSID and Channel SID1 (as stored) is "
                                       "its ZTSID1. On hickman_ios14 ZTSID is filled only on the 3 "
-                                      "rows of the direct message entity (SLKDeprecatedIM) and "
-                                      "ZTSID1 only on the 3 rows of the multi-person channel "
-                                      "entity (SLKDeprecatedMultiPersonChannel), as Z_ENT and "
-                                      "Z_PRIMARYKEY name them. Latest is ZLATEST read as Unix "
+                                      "rows whose entity Z_PRIMARYKEY names SLKDeprecatedIM, and "
+                                      "ZTSID1 only on the 3 rows it names "
+                                      "SLKDeprecatedMultiPersonChannel (matched on Z_ENT). Latest is ZLATEST read as Unix "
                                       "seconds. A stored 0 in Purpose Last Set or Topic Last Set "
                                       "is shown blank (1 row each on hickman_ios14).",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/Slack/*/*/main_db*',),
@@ -121,7 +120,7 @@ __artifacts_v2__ = {
     "slackTeams": {
         "name": "Slack - Team Data",
         "description": "Slack workspaces/teams from main_db (ZSLK*/ZSLKDEPRECATED* schema)",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-12-19", "requirements": "none",
+        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
         "category": "Messaging", "notes": "Every main_db the paths match is read, and Source File names the one a row came from.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/Slack/*/*/main_db*',),
         "output_types": ['html', 'tsv', 'lava'], "artifact_icon": "briefcase",
