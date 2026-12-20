@@ -2,25 +2,25 @@ __artifacts_v2__ = {
     "life360DeviceLocationSamples": {
         "name": "Life360 - Device Location Samples",
         "description": "Location samples Life360 stored in its DeviceLocationTopic event store, one row per "
-                       "buffered sample, with the sample time, coordinates, altitude, speed, course and "
-                       "accuracy values as stored.",
+                       "buffered sample, with the sample time and the stored coordinates, altitude, speed, "
+                       "course and accuracy values.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": 'Read from ZENTRY in com.life360.DeviceLocationTopic.sqlite. One row per element of the '
                  'bufferedSamples array of each entry, falling back to its location object when the array is '
-                 'empty. Sample Time is the sample timestamp (Cocoa seconds); Logged Time is ZTIMESTAMP (Unix '
-                 'seconds). Location values are as stored; the store records no units. Sample Origin is the key '
+                 'empty or absent. Sample Time is the sample timestamp (Cocoa seconds); Logged Time is ZTIMESTAMP (Unix '
+                 'seconds). Location values are as stored and shown without units. What event Logged Time marks is not established. Sample Origin is the key '
                  'of the stored sampleOrigin object. On the tested image Sample Origin held locationEngine, '
                  'Server Tag held undefined, and Simulated By Software and Produced By Accessory held No on '
                  'every row. The table held 109 entries covering 27 minutes on the tested image; whether the app '
                  'trims older entries is not established. A row shows the app stored the sample; it does not '
-                 'show who carried the device. Other EventKit topics (transactiontopic, structuredLogTopic, '
+                 'show who carried the device. On hc_ios18_7 the main container store held no entries, while the com.life360.safetymap.sidecar-lpse extension container held a store of the same name with 1,712 entries, which is not read. Other topics under com.eventkit (transactiontopic, structuredLogTopic, '
                  'systemEventTopic, systemErrorTopic, systemRequestTopic, observabilityDataTopic, '
                  'PowerModeTopic, PowerTopic, SRTTopic, MemberWakeTopic, TakeoffTopic, FlightTopic) are not '
-                 'parsed. Times render in UTC. Tested on Life360 26.34.0.5 (iOS 18.6); other versions may '
+                 'parsed. Times are converted from epoch seconds and shown in UTC; no zone or offset field was found beside them on the images run. Tested on Life360 26.34.0.5 (iOS 18.6); other versions may '
                  'differ. Reads only the main app container (container identifier com.life360.safetymap); '
                  'extension containers and iTunes backups are not read, and skipped files are named in the run '
                  'log. Only the live database with its WAL applied is read; older records left in the main '
@@ -34,25 +34,30 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 0 rows",
+            "otto_ios17": "iOS 17.5.1 | 0 rows",
         },
     },
     "life360FailedLocations": {
         "name": "Life360 - Failed Location Reports",
         "description": "Entries Life360 stored in its FailedLocationTopic event store, each carrying a location object "
-                       "with the device battery level and state, Wi-Fi state, SSID, BSSID and drive detection status "
-                       "recorded alongside it.",
+                       "with the stored batteryState level and state, Wi-Fi flag, SSID, BSSID and drive detection "
+                       "status.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": 'Read from ZENTRY in com.life360.AwarenessEngine.Topics.FailedLocationTopic.sqlite. What the '
                  'app means by a failed location is not established; the topic name is the only label. Location '
                  'Time is location.timestamp (Cocoa seconds); Logged Time is ZTIMESTAMP (Unix seconds). Values '
-                 'are as stored. On the tested image Battery Level and Battery State held -100 and unknown, SSID '
-                 'and BSSID were empty, Speed held 0, Wi-Fi Enabled held No and Drive Detection Status held OFF '
-                 'on every row. Server Tag had no value on any row of felix_ios17 or iphone11_ios17 (Life360 '
-                 '24.x). Times render in UTC. Tested on Life360 26.34.0.5 (iOS 18.6); other versions may differ. '
+                 'are as stored, except that Wi-Fi Enabled shows true and false as Yes and No. On the Life360 26.34.0.5 image Battery Level and Battery State held -100 and '
+                 'unknown, SSID and BSSID were empty, Speed held 0, Wi-Fi Enabled held No and Drive Detection '
+                 'Status held OFF on every row. On felix_ios17 and iphone11_ios17 (15 rows) Battery Level varied, '
+                 'SSID held a string of two quote characters, BSSID was empty, Speed was negative on 10 rows and '
+                 'positive on 5, Battery State held unknown, Wi-Fi Enabled held No and Drive Detection Status '
+                 'held ON on every row. What event Logged Time marks is not established. Server Tag had no value on any row of felix_ios17 or iphone11_ios17 (Life360 '
+                 '24.x). Times are converted from epoch seconds and shown in UTC; no zone or offset field was found beside them on the images run. Tested on Life360 26.34.0.5 (iOS 18.6); other versions may differ. '
                  'Reads only the main app container (container identifier com.life360.safetymap); extension '
                  'containers and iTunes backups are not read, and skipped files are named in the run log. Only '
                  'the live database with its WAL applied is read; older records left in the main database file '
@@ -66,6 +71,8 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 12 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 3 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 16 rows",
+            "otto_ios17": "iOS 17.5.1 | 7 rows",
         },
     },
     "life360MovementEvents": {
@@ -74,21 +81,27 @@ __artifacts_v2__ = {
                  'stored event labels, times, identifiers, coordinates, summary values and place fields.',
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": 'Read from the drive_session, DriveEvent, trip_session, DriveCancellationTopic and '
                  'TripCancellationTopic stores and the DriveEventPublishingComponent.tripStartTimes dictionary '
-                 'in com.life360.safetymap.plist. Kind is drive or trip, from the source store. Event Type is '
-                 'the stored eventType (start, update and end seen); cancellation rows show cancel with the '
-                 'stored reason in Reason. Event Time is drive.timestamp or the trip currentTimestamp (Cocoa '
+                 'in com.life360.safetymap.plist. Kind is drive or trip, from the source store; plist rows are '
+                 'labelled drive by this module. Event Type is the key of the stored eventType object (start, update '
+                 'and end seen) on store rows; cancellation rows show cancel and plist rows show start, both written by this '
+                 'module, with the stored reason in Reason on cancellation rows. Event Time is drive.timestamp or the trip currentTimestamp (Cocoa '
                  'seconds), or the timestamp of a cancellation row or plist trip start (Unix seconds). Start '
-                 'Time and End Time are Cocoa seconds. Plist rows carry only a trip ID and a start time; on the '
+                 'Time is Cocoa seconds on drive and trip rows; End Time is filled only on trip rows (Cocoa '
+                 'seconds); on plist rows Start Time repeats Event Time (Unix seconds). What event Logged Time '
+                 'marks is not established. Plist rows carry only a trip ID and a start time; on the '
                  'tested image they reached back months before the event stores. drive_session and DriveEvent '
-                 'held the same six trips on the tested image; both are shown. Distance, speed and score are as '
+                 'held the same six trips on the tested image; both are shown. On hc_ios18_7 drive_session '
+                 'held one trip that DriveEvent did not. Distance, speed and score are as '
                  'stored, without units, and appeared only on end events in the tested image. Start Place and '
-                 'End Place join the name and address fields of the first stored place entry. Waypoints and '
-                 'incidents are in their own artifacts. Times render in UTC. Tested on Life360 26.34.0.5 (iOS '
+                 'End Place join the name and address fields of the first stored place entry. Incident Count and '
+                 'Waypoint Count are the lengths of the stored arrays, counted by this module; on trip rows '
+                 'Waypoint Count is the length of the route array. Waypoints and '
+                 'incidents are in their own artifacts. Times are converted from epoch seconds and shown in UTC; no zone or offset field was found beside them on the images run. Tested on Life360 26.34.0.5 (iOS '
                  '18.6); other versions may differ. Reads only the main app container (container identifier '
                  'com.life360.safetymap); extension containers and iTunes backups are not read, and skipped '
                  'files are named in the run log. Only the live database with its WAL applied is read; older '
@@ -107,6 +120,8 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 232 rows",
+            "otto_ios17": "iOS 17.5.1 | 0 rows",
         },
     },
     "life360MovementWaypoints": {
@@ -115,15 +130,16 @@ __artifacts_v2__ = {
                  'differing point attributes and the records that contributed each point.',
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": 'Read from the drive waypoints in the drive_session and DriveEvent stores and the route points '
                  'in trip_session. Waypoint Time is Unix seconds for drive waypoints and Cocoa seconds for trip '
                  'route points. Values are as stored, without units. An identical point within one container and '
                  'trip or session is shown once; Occurrences, Stores, Source Files and Contributing Records show '
-                 'where it appeared, and Point Data holds the point as stored. Source Files and Stores matched '
-                 'one to one on the tested image; Source Files keeps containers apart. Times render in UTC. '
+                 'where it appeared, and Point Data is the stored point parsed and written again as JSON with '
+                 'sorted keys, so its text is not the stored text. Source Files and Stores matched '
+                 'one to one on the tested image; Source Files keeps containers apart. Times are converted from epoch seconds and shown in UTC; no zone or offset field was found beside them on the images run. '
                  'Tested on Life360 26.34.0.5 (iOS 18.6); other versions may differ. Reads only the main app '
                  'container (container identifier com.life360.safetymap); extension containers and iTunes '
                  'backups are not read, and skipped files are named in the run log. Only the live database with '
@@ -139,24 +155,29 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 11858 rows",
+            "otto_ios17": "iOS 17.5.1 | 0 rows",
         },
     },
     "life360DrivingIncidents": {
         "name": "Life360 - Driving Incidents",
-        "description": "The drivingIncidents entries Life360 stored inside its drive session events, with the "
-                       "incident time, type and coordinates as stored.",
+        "description": "The drivingIncidents entries Life360 stored inside its drive events, with the incident "
+                       "time and the stored type and coordinates.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": 'Read from drive.drivingIncidents in the drive_session and DriveEvent stores. Incident Time is '
-                 'Unix seconds. Type is as stored (distractedDriving was the only value on the tested image); '
+                 'Unix seconds. Type is as stored (distractedDriving was the only value on the tested image; '
+                 'distractedDriving and speeding on hc_ios18_7); '
                  'what the driving SDK counts as an incident is not established. An identical incident within '
                  'one container and trip is shown once, and Event IDs lists every enclosing drive ID. On the '
-                 'tested image Stores held the same pair of stores and Occurrences held 2 on every row. Incident '
-                 'Data holds the incident as stored. Crash Count in Driver Reports comes from a different store. '
-                 'Times render in UTC. Tested on Life360 26.34.0.5 (iOS 18.6); other versions may differ. Reads '
+                 'tested image Stores held the same pair of stores and Occurrences held 2 on every row; on '
+                 'hc_ios18_7 five of 12 rows came from one store and Occurrences ranged from 1 to 21. Incident '
+                 'Data is the stored incident parsed and written again as JSON with sorted keys, so its text is '
+                 'not the stored text. Crash Count in Driver Reports comes from a different store. '
+                 'Times are converted from epoch seconds and shown in UTC; no zone or offset field was found beside them on the images run. Tested on Life360 26.34.0.5 (iOS 18.6); other versions may differ. Reads '
                  'only the main app container (container identifier com.life360.safetymap); extension containers '
                  'and iTunes backups are not read, and skipped files are named in the run log. Only the live '
                  'database with its WAL applied is read; older records left in the main database file are not '
@@ -171,6 +192,8 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 12 rows",
+            "otto_ios17": "iOS 17.5.1 | 0 rows",
         },
     },
     "life360DwellEvents": {
@@ -179,16 +202,17 @@ __artifacts_v2__ = {
                  'windows, coordinates, place fields and contributing source records.',
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": 'Read from the dwell_session and DwellTopic stores. Event Type (start, update and end seen) and '
-                 'State (dwelling and moving seen) are as stored. Event Time is dwell.timestamp (Cocoa seconds); '
+                 'State (dwelling and moving seen) are the keys of the stored eventType and state objects. Event Time is dwell.timestamp (Cocoa seconds); '
                  'Dwell Start and Dwell End are location.startTime and endTime (Unix seconds); Logged Time is '
-                 'ZTIMESTAMP (Unix seconds). Only identical documents with the same Logged Time are merged. '
-                 'Event Data holds the document as stored. On the tested image Displayable Place and Inferred '
+                 'ZTIMESTAMP (Unix seconds), and what event it marks is not established. Only identical documents with the same Logged Time are merged. '
+                 'Event Data is the stored document parsed and written again as JSON with sorted keys, so its '
+                 'text is not the stored text. On the tested image Displayable Place and Inferred '
                  'Place were identical, Algorithm held one value and Occurrences held 1 on every row. The labels '
-                 'do not establish a stationary period. Times render in UTC. Tested on Life360 26.34.0.5 (iOS '
+                 'do not establish a stationary period. Times are converted from epoch seconds and shown in UTC; no zone or offset field was found beside them on the images run. Tested on Life360 26.34.0.5 (iOS '
                  '18.6); other versions may differ. Reads only the main app container (container identifier '
                  'com.life360.safetymap); extension containers and iTunes backups are not read, and skipped '
                  'files are named in the run log. Only the live database with its WAL applied is read; older '
@@ -203,6 +227,8 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 11 rows",
+            "otto_ios17": "iOS 17.5.1 | 0 rows",
         },
     },
     "life360GeofenceBreaches": {
@@ -211,16 +237,16 @@ __artifacts_v2__ = {
                  'fence-distance value and accompanying location object.',
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": 'Read from ZENTRY in com.life360.AwarenessEngine.Topics.BreachTopic.sqlite. One row per stored '
                  'place; an entry with no places gives one row so its location is kept. Event Time is the entry '
                  'timestamp, or ZTIMESTAMP when the entry has none (Unix seconds); Location Time is '
-                 'location.timestamp (Cocoa seconds). Direction and Algorithm are as stored (egress and CLPv1 '
-                 'seen). How the app decides a breach is not established. On Life360 24.x a second BreachTopic '
-                 'store sits in the com.life360.safetymap.sidecar-lpse extension container, which is not read; '
-                 'it was empty on felix_ios17 and iphone11_ios17. Times render in UTC. Tested on Life360 '
+                 'location.timestamp (Cocoa seconds). Direction and Algorithm are as stored (ingress, egress and '
+                 'CLPv1 seen). How the app decides a breach is not established. On felix_ios17, iphone11_ios17, otto_ios17 '
+                 'and hc_ios18_7 a second BreachTopic store sits in the com.life360.safetymap.sidecar-lpse '
+                 'extension container; it is not read, and it held no entries on those four images. Times are converted from epoch seconds and shown in UTC; no zone or offset field was found beside them on the images run. Tested on Life360 '
                  '26.34.0.5 (iOS 18.6); other versions may differ. Reads only the main app container (container '
                  'identifier com.life360.safetymap); extension containers and iTunes backups are not read, and '
                  'skipped files are named in the run log. Only the live database with its WAL applied is read; '
@@ -234,24 +260,30 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 15 rows",
+            "otto_ios17": "iOS 17.5.1 | 0 rows",
         },
     },
     "life360ActivityModality": {
         "name": "Life360 - Activity Modality",
         "description": "Activity recognition events Life360 stored in its active_modality event store, with the "
-                       "modality and confidence the app assigned and the location sample carried in the event.",
+                       "stored modality and confidence and the location sample carried in the event.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-19",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": 'Read from ZENTRY in com.life360.activity_recognition.topics.active_modality.sqlite. Modality, '
-                 'Confidence and Raw Event Type are as stored (driving and unknown; low, medium and high; '
-                 'modalityLocation and driveEvent seen). Event Time is rawEvent.timestamp, or the entry '
+        "notes": 'Read from ZENTRY in com.life360.activity_recognition.topics.active_modality.sqlite. Modality '
+                 'and Raw Event Type are as stored. rawEvent is stored as base64 text holding JSON, which is '
+                 'decoded to read Confidence, Event Time and the location. Seen: driving, unknown, automotive, '
+                 'stationary and walking; low, medium and high; modalityLocation and driveEvent. Confidence was '
+                 'blank on the 17 driveEvent rows on hc_ios18_7. Event Time is rawEvent.timestamp, or the entry '
                  'timestamp when absent; Logged Time is ZTIMESTAMP; both are Unix seconds and were equal on the '
                  'tested image except on 14 of 562 entries, where they differed by under 0.004 seconds. Location '
                  'Time is Cocoa seconds, from rawEvent.location or, for driveEvent rows, rawEvent.drive. How the '
-                 'app derives the modality is not established. Times render in UTC. Tested on Life360 26.34.0.5 '
+                 'app derives the modality is not established, nor what event Logged Time marks. On hc_ios18_7 the '
+                 'com.life360.safetymap.sidecar-lpse extension container held a second active_modality store '
+                 'with 1,712 entries, which is not read. Times are converted from epoch seconds and shown in UTC; no zone or offset field was found beside them on the images run. Tested on Life360 26.34.0.5 '
                  '(iOS 18.6); other versions may differ. Reads only the main app container (container identifier '
                  'com.life360.safetymap); extension containers and iTunes backups are not read, and skipped '
                  'files are named in the run log. Only the live database with its WAL applied is read; older '
@@ -265,6 +297,8 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 764 rows",
+            "otto_ios17": "iOS 17.5.1 | 0 rows",
         },
     },
 }
@@ -431,7 +465,7 @@ def _location_columns(loc):
 def life360DeviceLocationSamples(context):
     data_headers = (
         ('Sample Time', 'datetime'), ('Logged Time', 'datetime'), 'Latitude', 'Longitude', 'Altitude',
-        'Speed', 'Course', 'Horizontal Accuracy', 'Vertical Accuracy', 'Sample Origin (as stored)',
+        'Speed', 'Course', 'Horizontal Accuracy', 'Vertical Accuracy', 'Sample Origin',
         'Server Tag (as stored)', 'Simulated By Software', 'Produced By Accessory', 'Sample Index',
         'Sample Count', 'Entry ID', 'Source File',
     )
@@ -540,7 +574,7 @@ def _cancel_row(doc, logged, kind, kind_store, rel):
 @artifact_processor
 def life360MovementEvents(context):
     data_headers = (
-        ('Event Time', 'datetime'), 'Kind', 'Event Type (as stored)', ('Start Time', 'datetime'),
+        ('Event Time', 'datetime'), 'Kind', 'Event Type', ('Start Time', 'datetime'),
         ('End Time', 'datetime'), 'Latitude', 'Longitude', 'Distance (as stored)',
         'Average Speed (as stored)', 'Top Speed (as stored)', 'Score (as stored)', 'Modality (as stored)',
         'Confidence (as stored)', 'Completion State (as stored)', 'Start Place',
@@ -612,7 +646,7 @@ def life360MovementWaypoints(context):
         ('Waypoint Time', 'datetime'), 'Latitude', 'Longitude', 'Speed', 'Course', 'Horizontal Accuracy',
         'Vertical Accuracy', 'Point Source (as stored)', 'Modality (as stored)', 'Confidence (as stored)',
         'Kind', 'Trip ID or Session ID', 'Event Types', 'Stores', 'Occurrences', 'Source Files',
-        'Contributing Records', 'Point Data (as stored)',
+        'Contributing Records', 'Point Data (JSON)',
     )
     points = {}
     paths = _topic_files(context)
@@ -651,7 +685,7 @@ def life360MovementWaypoints(context):
 def life360DrivingIncidents(context):
     data_headers = (
         ('Incident Time', 'datetime'), 'Type (as stored)', 'Latitude', 'Longitude', 'Trip ID', 'Event IDs',
-        'Stores', 'Occurrences', 'Source Files', 'Contributing Records', 'Incident Data (as stored)',
+        'Stores', 'Occurrences', 'Source Files', 'Contributing Records', 'Incident Data (JSON)',
     )
     incidents = {}
     paths = _topic_files(context)
@@ -687,11 +721,11 @@ def life360DrivingIncidents(context):
 @artifact_processor
 def life360DwellEvents(context):
     data_headers = (
-        ('Event Time', 'datetime'), 'Event Type (as stored)', 'State (as stored)', ('Dwell Start', 'datetime'),
+        ('Event Time', 'datetime'), 'Event Type', 'State', ('Dwell Start', 'datetime'),
         ('Dwell End', 'datetime'), 'Latitude', 'Longitude', 'Horizontal Accuracy',
         'Displayable Place', 'Inferred Place', 'Algorithm (as stored)',
         'Dwell ID', 'Session ID', 'Sequence Number', 'User ID', ('Logged Time', 'datetime'), 'Stores',
-        'Occurrences', 'Source Files', 'Contributing Records', 'Event Data (as stored)',
+        'Occurrences', 'Source Files', 'Contributing Records', 'Event Data (JSON)',
     )
     dwells = {}
     paths = _topic_files(context)
