@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 4,
     "input_zip_path": "admin/test/cases/data/addressBook/testdata.addressBook.addressBook.josh_ios15_ffs.zip",
-    "start_time": "2026-11-01T17:56:18.013920+00:00",
-    "end_time": "2026-11-01T17:56:18.049287+00:00",
-    "run_time_seconds": 0.004797935485839844,
+    "start_time": "2026-12-19T23:59:08.557122+00:00",
+    "end_time": "2026-12-19T23:59:08.616115+00:00",
+    "run_time_seconds": 0.004920005798339844,
     "last_commit": {
-      "hash": "da155d0e0155a7321ae3e278bf6b0dea3e9c2bd4",
+      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-10-04T02:02:01-04:00",
-      "message": "Correct artifact descriptions and notes against the code and sources"
+      "date": "2026-11-24T18:01:00-05:00",
+      "message": "Group artifacts into 31 categories"
     }
   },
   "headers": [
@@ -34,7 +34,7 @@
     "Email addresses",
     "Addresses",
     "URL",
-    "Storage Place"
+    "Store Name"
   ],
   "data": [
     [

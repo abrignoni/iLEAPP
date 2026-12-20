@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/addressBook/testdata.addressBook.addressBook.mvs_ios_2023.zip",
-    "start_time": "2026-11-01T17:56:18.049787+00:00",
-    "end_time": "2026-11-01T17:56:18.079538+00:00",
-    "run_time_seconds": 0.0034170150756835938,
+    "start_time": "2026-12-19T23:59:08.617250+00:00",
+    "end_time": "2026-12-19T23:59:08.648213+00:00",
+    "run_time_seconds": 0.003715038299560547,
     "last_commit": {
-      "hash": "da155d0e0155a7321ae3e278bf6b0dea3e9c2bd4",
+      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-10-04T02:02:01-04:00",
-      "message": "Correct artifact descriptions and notes against the code and sources"
+      "date": "2026-11-24T18:01:00-05:00",
+      "message": "Group artifacts into 31 categories"
     }
   },
   "headers": [
@@ -26,7 +26,7 @@
     "Modification Date",
     "First Name",
     "Last Name",
-    "Storage Place"
+    "Store Name"
   ],
   "data": []
 }
