@@ -2,9 +2,9 @@ __artifacts_v2__ = {
     "get_biomeSafariNavigations": {
         "name": "Biome - Safari Navigations",
         "description": "Parses Safari navigation events from the Safari.Navigations biome stream: "
-                       "host, URL (the URL was not present in the iOS 17 sample tested; "
-                       "observed on the iOS 18.7.8 image tested) and a two-letter code. Complements "
-                       "App.WebUsage and "
+                       "domain, URL (the URL was not present in the iOS 17 sample tested; "
+                       "observed on the iOS 18.7.8 image tested) and a country code (field 5, "
+                       "countryCode). Related streams parsed by other modules: App.WebUsage and "
                        "_DKEvent.Safari.History.",
         "author": "@abrignoni, @mattiaepi (Mattia Epifani)",
         "creation_date": "2026-07-25",
@@ -13,12 +13,13 @@ __artifacts_v2__ = {
         "category": "Biome",
         "notes": "The rounded timestamp is the record timestamp rounded up to the next 30 minute "
                  "boundary (observed on the iOS 17.3 and iOS 18.7.8 images tested). Privacy Proxy is field 6 (privacyProxy), a true or false value of the BMSafariNavigations class in BiomeLibrary.framework, macOS 27.2.1 (26B131); no iOS copy was read. What sets it is not established here. On the 21 iOS images tested (14 held written records of this stream) it was True on 6 and False on 198 of the 204 written rows. Field 9 (privateRelayVendorName) is not reported: it was empty on the 106 rows that held it. "
-                 "Two-Letter Code is field 5 as stored. On the 21 written rows from dexter_ios18, "
-                 "felix_ios17, hc_ios18_7, hc_ios26 and iphone11_ios17 it was two upper-case letters, which fits a "
-                 "country or region code, but no source names the field and what it describes is not established. "
+                 "Domain is field 1 (domain) of the same class. Country Code is field 5 (countryCode), as stored. On "
+                 "the 21 written rows from dexter_ios18, felix_ios17, hc_ios18_7, hc_ios26 and iphone11_ios17 it was "
+                 "two upper-case letters. Which country it names is not established. "
                  "Deleted rows show only the SEGB timestamp, state, filename and offset; their payload is not decoded. "
                  "As in most of the other biome modules, files in the stream's local/tombstone folder are not read: on "
-                 "felix_ios17 that file held 3 deleted and 2 written records and on hc_ios18_7 9 deleted records, "
+                 "felix_ios17 that file held 3 deleted records and 2 records in the written state that do not decode "
+                 "as this stream's message, and on hc_ios18_7 9 deleted records, "
                  "and none of them is reported.",
         "paths": ('*/streams/*/Safari.Navigations/local/*',),
         "output_types": "standard",
@@ -122,6 +123,6 @@ def get_biomeSafariNavigations(context):
                                   record.data_start_offset))
 
     data_headers = (('SEGB Timestamp', 'datetime'), ('Rounded Timestamp (30 min)', 'datetime'),
-                    'SEGB State', 'Host', 'URL', 'Two-Letter Code', 'Privacy Proxy', 'Filename', 'Offset')
+                    'SEGB State', 'Domain', 'URL', 'Country Code', 'Privacy Proxy', 'Filename', 'Offset')
 
     return data_headers, data_list, '\n'.join(sorted(source_dirs))
