@@ -53,7 +53,6 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 3 | `get_birthdate` | `get_birthdate(date)` | (no docstring) |
 | 3 | `get_txt_file_content` | `get_txt_file_content(file_path)` | (no docstring) |
 | 2 | `does_view_exist_in_db` | `does_view_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
-| 1 | `convert_log_ts_to_utc` | `convert_log_ts_to_utc(str_dt)` | (no docstring) |
 | 1 | `get_birthdate_from_unix_ts` | `get_birthdate_from_unix_ts(date)` | (no docstring) |
 | 1 | `get_next_unused_name` | `get_next_unused_name(path)` | Checks if path exists, if it does, finds an unused name by appending -xx |
 | 1 | `get_resolution_for_model_id` | `get_resolution_for_model_id(model_id: str)` | (no docstring) |
@@ -67,6 +66,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 0 | `check_output_types` | `check_output_types(type, output_types)` | (no docstring) |
 | 0 | `close_screen_log` | `close_screen_log()` | Flush pending run messages and release the HTML log handle. |
 | 0 | `convert_local_to_utc` | `convert_local_to_utc(local_timestamp_str)` | (no docstring) |
+| 0 | `convert_log_ts_to_utc` | `convert_log_ts_to_utc(str_dt)` | (no docstring) |
 | 0 | `convert_plist_date_to_timezone_offset` | `convert_plist_date_to_timezone_offset(plist_date, timezone_offset)` | (no docstring) |
 | 0 | `convert_ts_human_to_timezone_offset` | `convert_ts_human_to_timezone_offset(ts, timezone_offset)` | (no docstring) |
 | 0 | `convert_ts_int_to_timezone` | `convert_ts_int_to_timezone(time, time_offset)` | (no docstring) |
