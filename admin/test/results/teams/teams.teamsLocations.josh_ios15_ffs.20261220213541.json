@@ -10,19 +10,20 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/teams/testdata.teams.teamsLocations.josh_ios15_ffs.zip",
-    "start_time": "2026-08-24T19:59:35.665795+00:00",
-    "end_time": "2026-08-24T19:59:35.704058+00:00",
-    "run_time_seconds": 0.007088899612426758,
+    "start_time": "2026-12-20T21:35:41.501932+00:00",
+    "end_time": "2026-12-20T21:35:41.532675+00:00",
+    "run_time_seconds": 0.006990909576416016,
     "last_commit": {
-      "hash": "aaac2bad87415e89fc76ec5712ec22bde09a0ee3",
+      "hash": "77107bf904171d309444e7878f72e8a5dc40d2d5",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-08-16T19:59:41-04:00",
-      "message": "Order conversation artifact columns by their declared roles"
+      "date": "2026-12-20T16:11:13-05:00",
+      "message": "teams: Call Target Name, call-log description, first-database notes"
     }
   },
   "headers": [
     "Timestamp",
+    "Card Expires",
     "Sender",
     "Display Name",
     "Content",
@@ -32,12 +33,12 @@
     "Card URL2",
     "Latitude",
     "Longitude",
-    "Card Expires",
     "Device ID"
   ],
   "data": [
     [
       1638647000,
+      null,
       "8:live:.cid.832804f1252ed9b2",
       "ThisIs DFIR",
       "<div> <span itemid=\"bfb101ece45946be988be560a74322f2\" itemscope=\"\" itemtype=\"http://schema.skype.com/InputExtension\"></span> </div>",
@@ -47,11 +48,11 @@
       "https://urlp.asm.skype.com/v1/url/content?url=https%3a%2f%2fmaps.googleapis.com%2fmaps%2fapi%2fstaticmap%3fcenter%3d35.6602339%2c-78.8112703%26zoom%3d15%26size%3d400x200%26markers%3dcolor%3ared%257C35.6602339%2c-78.8112703%26key%3dAIzaSyCkvtEv7EA_JdZaOCEWrc7Wm6N7M0nLvco",
       null,
       null,
-      null,
       null
     ],
     [
       1638647113,
+      null,
       "8:live:.cid.5638f9306b7b8594",
       "ThisIs DfirTwo",
       "<div> <span itemid=\"bfb101ece45946be988be560a74322f2\" itemscope=\"\" itemtype=\"http://schema.skype.com/InputExtension\"></span> </div>",
@@ -61,11 +62,11 @@
       "https://urlp.asm.skype.com/v1/url/content?url=https%3a%2f%2fmaps.googleapis.com%2fmaps%2fapi%2fstaticmap%3fcenter%3d35.6580764%2c-78.8103737%26zoom%3d15%26size%3d400x200%26markers%3dcolor%3ared%257C35.6580764%2c-78.8103737%26key%3dAIzaSyCkvtEv7EA_JdZaOCEWrc7Wm6N7M0nLvco",
       null,
       null,
-      null,
       null
     ],
     [
       1638647177,
+      1638648976,
       "8:live:.cid.5638f9306b7b8594",
       "ThisIs DfirTwo",
       "<div> <span itemid=\"bfb101ece45946be988be560a74322f2\" itemscope=\"\" itemtype=\"http://schema.skype.com/InputExtension\"></span> </div>",
@@ -75,11 +76,11 @@
       "https://urlp.asm.skype.com/v1/url/content?url=https%3a%2f%2fmaps.googleapis.com%2fmaps%2fapi%2fstaticmap%3fcenter%3d35.6629958%2c-78.8167595%26zoom%3d15%26size%3d400x200%26markers%3dcolor%3ared%257C35.6629958%2c-78.8167595%26key%3dAIzaSyCkvtEv7EA_JdZaOCEWrc7Wm6N7M0nLvco",
       "35.6629958",
       "-78.8167595",
-      1638648976,
       "43c48367-3021-4aa7-862a-3b76d16bf44f"
     ],
     [
       1638647537,
+      1638649337,
       "8:live:.cid.832804f1252ed9b2",
       "ThisIs DFIR",
       "<div> <span itemid=\"bfb101ece45946be988be560a74322f2\" itemscope=\"\" itemtype=\"http://schema.skype.com/InputExtension\"></span> </div>",
@@ -89,11 +90,11 @@
       "https://urlp.asm.skype.com/v1/url/content?url=https%3a%2f%2fmaps.googleapis.com%2fmaps%2fapi%2fstaticmap%3fcenter%3d35.6607699%2c-78.8310529%26zoom%3d15%26size%3d400x200%26markers%3dcolor%3ared%257C35.6607699%2c-78.8310529%26key%3dAIzaSyCkvtEv7EA_JdZaOCEWrc7Wm6N7M0nLvco",
       "35.6607699",
       "-78.8310529",
-      1638649337,
       "afb3c199-fa72-44b1-add4-9274ec608049"
     ],
     [
       1670248018,
+      null,
       "8:live:.cid.832804f1252ed9b2",
       "ThisIs DFIR",
       "<div> <span itemid=\"bfb101ece45946be988be560a74322f2\" itemscope=\"\" itemtype=\"http://schema.skype.com/InputExtension\"></span> </div>",
@@ -103,11 +104,11 @@
       "https://us-prod.asyncgw.teams.microsoft.com/urlp/v1/url/content?url=https%3a%2f%2fmaps.googleapis.com%2fmaps%2fapi%2fstaticmap%3fcenter%3d35.6551144%2c-78.8538701%26zoom%3d15%26size%3d400x200%26markers%3dcolor%3ared%257C35.6551144%2c-78.8538701%26key%3dAIzaSyCkvtEv7EA_JdZaOCEWrc7Wm6N7M0nLvco",
       null,
       null,
-      null,
       null
     ],
     [
       1670248078,
+      1670249878,
       "8:live:.cid.832804f1252ed9b2",
       "ThisIs DFIR",
       "<div> <span itemid=\"bfb101ece45946be988be560a74322f2\" itemscope=\"\" itemtype=\"http://schema.skype.com/InputExtension\"></span> </div>",
@@ -117,11 +118,11 @@
       "https://us-prod.asyncgw.teams.microsoft.com/urlp/v1/url/content?url=https%3a%2f%2fmaps.googleapis.com%2fmaps%2fapi%2fstaticmap%3fcenter%3d35.6557741%2c-78.853738%26zoom%3d15%26size%3d400x200%26markers%3dcolor%3ared%257C35.6557741%2c-78.853738%26key%3dAIzaSyCkvtEv7EA_JdZaOCEWrc7Wm6N7M0nLvco",
       "35.6557741",
       "-78.853738",
-      1670249878,
       "baf69df3-2b20-49f2-84b5-3f7022809765"
     ],
     [
       1670248450,
+      null,
       "8:live:.cid.5638f9306b7b8594",
       "ThisIs DfirTwo",
       "<div> <span itemid=\"bfb101ece45946be988be560a74322f2\" itemscope=\"\" itemtype=\"http://schema.skype.com/InputExtension\"></span> </div>",
@@ -131,11 +132,11 @@
       "https://us-prod.asyncgw.teams.microsoft.com/urlp/v1/url/content?url=https%3a%2f%2fmaps.googleapis.com%2fmaps%2fapi%2fstaticmap%3fcenter%3d35.667286%2c-78.8750147%26zoom%3d15%26size%3d400x200%26markers%3dcolor%3ared%257C35.667286%2c-78.8750147%26key%3dAIzaSyCkvtEv7EA_JdZaOCEWrc7Wm6N7M0nLvco",
       null,
       null,
-      null,
       null
     ],
     [
       1670248567,
+      1670250368,
       "8:live:.cid.5638f9306b7b8594",
       "ThisIs DfirTwo",
       "<div> <span itemid=\"bfb101ece45946be988be560a74322f2\" itemscope=\"\" itemtype=\"http://schema.skype.com/InputExtension\"></span> </div>",
@@ -145,11 +146,11 @@
       "https://us-prod.asyncgw.teams.microsoft.com/urlp/v1/url/content?url=https%3a%2f%2fmaps.googleapis.com%2fmaps%2fapi%2fstaticmap%3fcenter%3d35.6681226%2c-78.8778239%26zoom%3d15%26size%3d400x200%26markers%3dcolor%3ared%257C35.6681226%2c-78.8778239%26key%3dAIzaSyCkvtEv7EA_JdZaOCEWrc7Wm6N7M0nLvco",
       "35.6681226",
       "-78.8778239",
-      1670250368,
       "c7b923c2-8add-4a37-9fb3-05793018dc20"
     ],
     [
       1684329012,
+      1684330809,
       "8:live:.cid.832804f1252ed9b2",
       "ThisIs DFIR",
       "<div><div><span itemscope=\"\" itemid=\"bfb101ece45946be988be560a74322f2\" itemtype=\"http://schema.skype.com/InputExtension\"></span></div></div>",
@@ -159,11 +160,11 @@
       "https://us-api.asm.skype.com/v1/objects/0-eus-d20-1308f0f6962b7b2bee476737cfccaa51/views/imgo",
       "35.6291711725048",
       "-78.79738913609707",
-      1684330809,
       "C85A6FB0-7F91-4170-800F-1AB5CFA82903"
     ],
     [
       1684329467,
+      1684331265,
       "8:live:.cid.5638f9306b7b8594",
       "ThisIs DfirTwo",
       "<div><div><span itemscope=\"\" itemid=\"bfb101ece45946be988be560a74322f2\" itemtype=\"http://schema.skype.com/InputExtension\"></span></div></div>",
@@ -173,11 +174,11 @@
       "https://us-api.asm.skype.com/v1/objects/0-eus-d17-718b896f15a188f1b73393e2c75b7936/views/imgo",
       "35.64467656406671",
       "-78.81252548233516",
-      1684331265,
       "83A2ADBB-F6A4-42D4-A10B-9F3D59754653"
     ],
     [
       1684330048,
+      null,
       "8:live:.cid.5638f9306b7b8594",
       "ThisIs DfirTwo",
       "<div><div><span itemscope=\"\" itemid=\"bfb101ece45946be988be560a74322f2\" itemtype=\"http://schema.skype.com/InputExtension\"></span></div></div>",
@@ -187,11 +188,11 @@
       "https://us-api.asm.skype.com/v1/objects/0-eus-d4-f393ddcdfef3665aafc6f2242c23327d/views/imgo",
       null,
       null,
-      null,
       null
     ],
     [
       1684330223,
+      null,
       "8:live:.cid.832804f1252ed9b2",
       "ThisIs DFIR",
       "<div><div><span itemscope=\"\" itemid=\"bfb101ece45946be988be560a74322f2\" itemtype=\"http://schema.skype.com/InputExtension\"></span></div></div>",
@@ -199,7 +200,6 @@
       "Directions",
       "508 Sandy Point Way",
       "https://us-api.asm.skype.com/v1/objects/0-eus-d18-9342a8f893cdbb5481a9ae0285d93de5/views/imgo",
-      null,
       null,
       null,
       null

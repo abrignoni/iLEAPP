@@ -36,14 +36,17 @@ __artifacts_v2__ = {
         "name": "Teams Contacts",
         "description": "Names, email addresses and phone numbers from the ZDEVICECONTACTHASH "
                        "table of the Teams database. What populates that table is not "
-                       "established here. Phone numbers are shown with formatting characters "
-                       "removed",
+                       "established here. Parentheses, hyphens, spaces and periods are removed "
+                       "from phone numbers; other characters, including a leading plus sign, "
+                       "are kept.",
         "author": "@abrignoni",
         "creation_date": "2021-03-05",
-        "last_update_date": "2026-06-12",
+        "last_update_date": "2026-12-20",
         "requirements": "nska_deserialize",
         "category": "Messaging",
-        "notes": "",
+        "notes": "Only the first Teams database matched is read. Other matched "
+                 "databases are skipped without a log line. Each tested image matched one "
+                 "database.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/SkypeSpacesDogfood/*/Skype*.sqlite*',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "address-book",
@@ -59,10 +62,13 @@ __artifacts_v2__ = {
                        "filter (10 rows on one tested image and 2 on the other)",
         "author": "@abrignoni",
         "creation_date": "2021-03-05",
-        "last_update_date": "2026-06-12",
+        "last_update_date": "2026-12-20",
         "requirements": "nska_deserialize",
         "category": "Messaging",
-        "notes": "",
+        "notes": "Only the first Teams database matched is read. Other matched "
+                 "databases are skipped without a log line. Each tested image matched one "
+                 "database. Timestamp Last Sync is ZTS_LASTSYNCEDAT, read as "
+                 "seconds since 2001-01-01 UTC. Which sync it marks is not established.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/SkypeSpacesDogfood/*/Skype*.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "user",
@@ -73,13 +79,27 @@ __artifacts_v2__ = {
     },
     "teamsCalls": {
         "name": "Teams Call Logs",
-        "description": "Microsoft Teams call history",
+        "description": "Microsoft Teams calls recorded in the call-log entry of a message's "
+                       "properties, with the call-log start, connect and end times",
         "author": "@abrignoni",
         "creation_date": "2021-03-05",
-        "last_update_date": "2026-06-12",
+        "last_update_date": "2026-12-20",
         "requirements": "nska_deserialize",
         "category": "Messaging",
-        "notes": "",
+        "notes": "A row is a message whose ZMESSAGEPROPERTIES plist holds a call-log key; "
+                 "whether every call leaves such a message is not established. Call Start, "
+                 "Call Connect and Call End are the call-log startTime, connectTime and endTime. "
+                 "On the tested images these are ISO 8601 text with a trailing Z (38 values; one "
+                 "row had no connectTime). They are shown in UTC to the whole second: everything from "
+                 "the first period on is dropped, including an offset written after a fraction, "
+                 "and the Z is not tested for. A value that does not then read as a date and time, "
+                 "such as one with an offset and no fraction, is logged and its row is not listed. "
+                 "Call Originator Name and Call "
+                 "Target Name are the displayName of originatorParticipant and "
+                 "targetParticipant. Call Target Name was empty on all 13 rows of the tested "
+                 "images. Only the first Teams database matched is read. Other matched "
+                 "databases are skipped without a log line. Each tested image matched one "
+                 "database.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/SkypeSpacesDogfood/*/Skype*.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "phone-call",
@@ -90,16 +110,20 @@ __artifacts_v2__ = {
     },
     "teamsLocations": {
         "name": "Teams Shared Locations",
-        "description": "Messages whose properties carry a card, with the latitude and longitude "
-                       "the card id holds where it has them. The card is not tested for being a "
-                       "location, so a card of another kind would be listed with empty "
-                       "coordinates",
+        "description": "Messages whose properties carry a card. The first card is read, with "
+                       "the latitude and longitude its id holds where it has them. The card is "
+                       "not tested for being a location: a card with no latitude and longitude "
+                       "in its id is listed with empty coordinates (2 of 4 and 7 of 13 rows on "
+                       "the tested images), and a card whose body has fewer than two elements is "
+                       "logged and not listed.",
         "author": "@abrignoni",
         "creation_date": "2021-03-05",
-        "last_update_date": "2026-06-12",
+        "last_update_date": "2026-12-20",
         "requirements": "nska_deserialize",
         "category": "Messaging",
-        "notes": "",
+        "notes": "Only the first Teams database matched is read. Other matched "
+                 "databases are skipped without a log line. Each tested image matched one "
+                 "database.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/SkypeSpacesDogfood/*/Skype*.sqlite*',),
         "output_types": "all",
         "artifact_icon": "map-pin",
@@ -482,7 +506,7 @@ def teamsCalls(context):
         'Call Originator',
         'Call Target',
         'Call Originator Name',
-        'Call Participant Name'
+        'Call Target Name'
     )
     
     return data_headers, data_list, db_file
@@ -561,6 +585,7 @@ def teamsLocations(context):
 
             data_list.append((
                 compose_time,
+                card_expires,
                 row['ZFROM'] if row['ZFROM'] else '',
                 row['ZIMDISPLAYNAME'] if row['ZIMDISPLAYNAME'] else '',
                 row['ZCONTENT'] if row['ZCONTENT'] else '',
@@ -570,7 +595,6 @@ def teamsLocations(context):
                 card_url2,
                 card_lat,
                 card_long,
-                card_expires,
                 card_devid
             ))
         except (AttributeError, IndexError, KeyError, TypeError, ValueError) as ex:
@@ -580,6 +604,7 @@ def teamsLocations(context):
     
     data_headers = (
         ('Timestamp', 'datetime'),
+        ('Card Expires', 'datetime'),
         'Sender',
         'Display Name',
         'Content',
@@ -589,7 +614,6 @@ def teamsLocations(context):
         'Card URL2',
         'Latitude',
         'Longitude',
-        ('Card Expires', 'datetime'),
         'Device ID'
     )
     
