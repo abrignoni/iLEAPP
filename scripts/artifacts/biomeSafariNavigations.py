@@ -17,7 +17,7 @@ __artifacts_v2__ = {
                  "felix_ios17, hc_ios18_7, hc_ios26 and iphone11_ios17 it was two upper-case letters, which fits a "
                  "country or region code, but no source names the field and what it describes is not established. "
                  "Deleted rows show only the SEGB timestamp, state, filename and offset; their payload is not decoded. "
-                 "As in the other biome modules, files in the stream's local/tombstone folder are not read: on "
+                 "As in most of the other biome modules, files in the stream's local/tombstone folder are not read: on "
                  "felix_ios17 that file held 3 deleted and 2 written records and on hc_ios18_7 9 deleted records, "
                  "and none of them is reported.",
         "paths": ('*/streams/*/Safari.Navigations/local/*',),
