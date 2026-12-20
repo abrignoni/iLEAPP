@@ -63,13 +63,14 @@ __artifacts_v2__ = {
         "description": "Rows of the DSTContact class in Dust's Documents/default.realm.",
         "author": "@charpy, @AlexisBrignoni, Codex",
         "creation_date": "2026-11-19",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
         "notes": ("One row per object of the Realm class DSTContact in Documents/default.realm of the Dust app "
                   "container, read with iLEAPP's Realm parser (live objects only). Column names are the stored "
-                  "property names and values are shown as stored; createdDate and updatedDate are stored as "
-                  "strings and are not converted, and no meaning is assigned to any property. "
+                  "property names and values are shown as stored, except that createdDate and updatedDate are "
+                  "Realm date (Timestamp) values, which the Realm parser shows as UTC text to the whole "
+                  "second; no meaning is assigned to any property. "
                   "thumbnailImageData is reported as its size in bytes. On one tested image username, photoURL and thumbnailImageData had no value on any row. Across the seven contacts in the three other acquisitions rawEntityType, batchNumber, hasProfileId, mutual, rawMuteFlag, invited, "
                   "favorite and engagementFactor each held one value. On those rows contactName and displayName "
                   "were identical, as were createdDate and updatedDate. Only a container that also holds "
