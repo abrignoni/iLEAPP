@@ -40,10 +40,12 @@ __artifacts_v2__ = {
                        "removed",
         "author": "@abrignoni",
         "creation_date": "2021-03-05",
-        "last_update_date": "2026-06-12",
+        "last_update_date": "2026-12-20",
         "requirements": "nska_deserialize",
         "category": "Messaging",
-        "notes": "",
+        "notes": "Only the first Teams database matched is read, and other matched "
+                 "databases are skipped without a log line; each tested image held one "
+                 "account folder.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/SkypeSpacesDogfood/*/Skype*.sqlite*',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "address-book",
@@ -59,10 +61,12 @@ __artifacts_v2__ = {
                        "filter (10 rows on one tested image and 2 on the other)",
         "author": "@abrignoni",
         "creation_date": "2021-03-05",
-        "last_update_date": "2026-06-12",
+        "last_update_date": "2026-12-20",
         "requirements": "nska_deserialize",
         "category": "Messaging",
-        "notes": "",
+        "notes": "Only the first Teams database matched is read, and other matched "
+                 "databases are skipped without a log line; each tested image held one "
+                 "account folder.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/SkypeSpacesDogfood/*/Skype*.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "user",
@@ -73,13 +77,22 @@ __artifacts_v2__ = {
     },
     "teamsCalls": {
         "name": "Teams Call Logs",
-        "description": "Microsoft Teams call history",
+        "description": "Microsoft Teams calls recorded in the call-log entry of a message's "
+                       "properties, with the call-log start, connect and end times",
         "author": "@abrignoni",
         "creation_date": "2021-03-05",
-        "last_update_date": "2026-06-12",
+        "last_update_date": "2026-12-20",
         "requirements": "nska_deserialize",
         "category": "Messaging",
-        "notes": "",
+        "notes": "A row is a message whose ZMESSAGEPROPERTIES plist holds a call-log key; "
+                 "whether every call leaves such a message is not established. Call Start, "
+                 "Call Connect and Call End are the call-log startTime, connectTime and endTime, "
+                 "ISO 8601 text with a trailing Z, shown in UTC. Call Originator Name and Call "
+                 "Target Name are the displayName of originatorParticipant and "
+                 "targetParticipant. Call Target Name was empty on all 13 rows of the tested "
+                 "images. Only the first Teams database matched is read, and other matched "
+                 "databases are skipped without a log line; each tested image held one "
+                 "account folder.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/SkypeSpacesDogfood/*/Skype*.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "phone-call",
@@ -96,10 +109,12 @@ __artifacts_v2__ = {
                        "coordinates",
         "author": "@abrignoni",
         "creation_date": "2021-03-05",
-        "last_update_date": "2026-06-12",
+        "last_update_date": "2026-12-20",
         "requirements": "nska_deserialize",
         "category": "Messaging",
-        "notes": "",
+        "notes": "Only the first Teams database matched is read, and other matched "
+                 "databases are skipped without a log line; each tested image held one "
+                 "account folder.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/SkypeSpacesDogfood/*/Skype*.sqlite*',),
         "output_types": "all",
         "artifact_icon": "map-pin",
@@ -482,7 +497,7 @@ def teamsCalls(context):
         'Call Originator',
         'Call Target',
         'Call Originator Name',
-        'Call Participant Name'
+        'Call Target Name'
     )
     
     return data_headers, data_list, db_file
