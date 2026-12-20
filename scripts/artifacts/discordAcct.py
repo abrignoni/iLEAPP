@@ -2,9 +2,9 @@ __artifacts_v2__ = {
     "get_discordAcct": {
         "name": "Discord - Account",
         "description": "The Discord user records in the app's MMKV store, with the "
-                       "user name, discriminator, email address, verification and "
-                       "two-factor state the app cached for each, and the legacy user name "
-                       "and profile fetch time where the store holds them.",
+                       "user name, discriminator, email address, verification state, "
+                       "two-factor state, legacy user name and profile fetch time where "
+                       "the store holds them.",
         "author": "@abrignoni, Claude",
         "creation_date": "2020-09-15",
         "last_update_date": "2026-12-20",
@@ -12,21 +12,23 @@ __artifacts_v2__ = {
         "category": "Messaging",
         "notes": "Read from the app's MMKV store (Documents/mmkv/mmkv.default) with the vendored "
                  "mmkv_parser. The path pattern matches every app's mmkv.default because an iOS data container is "
-                 "named by a GUID, so a store is read only when it holds a key named "
-                 "user_id_cache, MultiAccountStore or UserStore-snapshot and is skipped "
-                 "otherwise. One row per user id found in MultiAccountStore, UserStore-snapshot, "
-                 "UserProfileStore-snapshot or the older user_id_cache key; records that share an "
+                 "named by a GUID, so every matched store is parsed, and one is reported only when "
+                 "it holds a key named user_id_cache, MultiAccountStore or UserStore-snapshot. "
+                 "One row per user id found in MultiAccountStore, UserStore-snapshot, "
+                 "UserProfileStore-snapshot or the user_id_cache key; records that share an "
                  "id are merged into one row, and the email_cache value is used for the "
-                 "user_id_cache id where no other record gives an email. The code does not "
+                 "user_id_cache id when no UserStore-snapshot record for that id carries an email "
+                 "field. The code does not "
                  "require a snapshot id to be listed in MultiAccountStore, so a row is a user "
                  "record the store holds and is not by itself proof that the id is an account on "
-                 "the device. On dexter_ios18, felix_ios17, falken_ios26, hc_ios18_7, hc_ios26 "
-                 "and iphone11_ios17 each store held 1 id and no id was held only in a snapshot "
+                 "the device. On dexter_ios18, felix_ios17, hc_ios18_7, hc_ios26, iphone11_ios17 "
+                 "and magnet_ios16 each store held 1 id and no id was held only in a snapshot "
                  "key. On hickman_ios13 and hickman_ios14 the 1 row came from user_id_cache "
                  "alone. The branch that adds a row for a snapshot-only id ran on none of those 8 "
                  "corpora. "
-                 "Token Status is reported as stored. The account's authentication tokens and "
-                 "push tokens are in the same store and are not reported. Email is what the app "
+                 "Token Status is reported as stored. The store also holds keys named token or "
+                 "tokens, DEVICE_TOKEN and DEVICE_VOIP_TOKEN, and a pushSyncToken field in "
+                 "MultiAccountStore; none of them is reported. Email is what the app "
                  "cached, not a verified identifier. Profile Fetched At and Legacy Username come "
                  "from UserProfileStore-snapshot and are present only where that key is. Profile "
                  "Fetched At is the profile's lastFetched, or its fetchEndedAt where lastFetched is "
@@ -59,9 +61,8 @@ __artifacts_v2__ = {
     "discordDevice": {
         "name": "Discord - Device and Sessions",
         "description": "The device and app identity Discord recorded, the times stored under its "
-                       "first-run, last-sync and latest-session keys, and the voice region "
-                       "recorded "
-                       "in RTCRegionStore.",
+                       "first-run, last-sync and latest-session keys, and the preferred region "
+                       "value in RTCRegionStore.",
         "author": "@abrignoni, Claude",
         "creation_date": "2026-09-03",
         "last_update_date": "2026-12-20",
@@ -69,7 +70,8 @@ __artifacts_v2__ = {
         "category": "Messaging",
         "notes": "Read from the app's MMKV store. One row per store. First Run is the "
                  "first_run_date_key value and First Use the firstUse value of "
-                 "RequestReviewStore, both Unix milliseconds. Last Sync is lastSyncTime. Session "
+                 "RequestReviewStore, both Unix milliseconds. Last Sync is lastSyncTime; what is "
+                 "synced is not established. Session "
                  "Started is LATEST_SESSION_INITIALIZED_TIMESTAMP, or "
                  "LATEST_HEARTBEAST_INITIALIZED_TIMESTAMP where the first is absent or empty, and "
                  "Session UUID is LATEST_SESSION_UUID or LATEST_HEARTBEAST_UUID in the same way. "
@@ -79,16 +81,16 @@ __artifacts_v2__ = {
                  "rewrite from its current keys when a write does not fit, so these keys "
                  "can carry many superseded writes; Session Timestamp Writes is the number of "
                  "writes of LATEST_HEARTBEAST_TIMESTAMP and LATEST_SESSION_TIMESTAMP still in the "
-                 "file. Reference: Tencent MMKV, Core/MMKV_IO.cpp at tag v1.3.9, "
-                 "https://github.com/Tencent/MMKV/blob/v1.3.9/Core/MMKV_IO.cpp#L393-L411 (the "
+                 "file. Reference: Tencent MMKV, Core/MMKV_IO.cpp at tag v1.3.9 (commit cc8565b), "
+                 "https://github.com/Tencent/MMKV/blob/cc8565b997a65ae66eb1d8e5f8feaeaf11cba449/Core/MMKV_IO.cpp#L393-L411 (the "
                  "MMKV version this app ships was not checked). Session "
                  "UUID, Session Started and Newest Session Timestamp are present only where the "
                  "app wrote those keys. Of the Discord stores on dexter_ios18, felix_ios17, hc_ios18_7, hc_ios26, hickman_ios13, hickman_ios14, iphone11_ios17 and magnet_ios16, only "
                  "iphone11_ios17 held them, all under the LATEST_SESSION_ names. "
                  "Device fields come from the deviceProperties JSON as stored: OS, client, device "
                  "model, system locale, client version, release channel and the device vendor "
-                 "identifier; Client is the browser key. Preferred Voice Regions and Region Test "
-                 "At come from RTCRegionStore. Preferred Voice Regions is its preferredRegion "
+                 "identifier; Client is the browser key. Preferred RTC Regions and Region Test "
+                 "At come from RTCRegionStore. Preferred RTC Regions is its preferredRegion "
                  "value, or its preferredRegions list in stored order where the app wrote a list "
                  "(dexter_ios18, hc_ios18_7, hc_ios26 and iphone11_ios17); the values are "
                  "reported as stored and are not a location. The store's lastGeoRankedOrder list "
@@ -125,9 +127,10 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Messaging",
         "notes": "Read from the UsageStatisticsStore JSON in the app's MMKV store, whose _state "
-                 "holds a sessions map from a calendar day to a list of startTimestamp values in "
-                 "Unix milliseconds. One row per start. The day string is the app's own bucket "
-                 "and is reported as stored beside the rendered UTC time. Of the Discord stores on "
+                 "holds a sessions map from a calendar day to a list of entries, each holding a "
+                 "startTimestamp in Unix milliseconds. One row per start. The day string is the "
+                 "app's own bucket and is reported as stored beside the rendered UTC time; "
+                 "whether the day is a UTC or a local date is not established. Of the Discord stores on "
                  "dexter_ios18, felix_ios17, hc_ios18_7, hc_ios26, hickman_ios13, hickman_ios14, iphone11_ios17 and magnet_ios16"
                  ", this key was present on dexter_ios18 and iphone11_ios17; where it is "
                  "absent the artifact reports nothing for that store.",
@@ -154,8 +157,8 @@ __artifacts_v2__ = {
     },
     "discordDrafts": {
         "name": "Discord - Message Drafts",
-        "description": "Draft text the app saved for a channel's message box, with the "
-                       "timestamp stored beside each, including superseded saves.",
+        "description": "Draft text held in the app's DraftStore key for each channel, with the "
+                       "timestamp stored beside it, including superseded saves.",
         "author": "@abrignoni, Claude",
         "creation_date": "2026-09-03",
         "last_update_date": "2026-12-20",
@@ -165,20 +168,22 @@ __artifacts_v2__ = {
                  "store, not only the current one. MMKV appends each write and does a full "
                  "rewrite from its current keys when a write does not fit, so each save still in "
                  "the file is a separate entry and earlier saves can be absent. Reference: "
-                 "Tencent MMKV, Core/MMKV_IO.cpp at tag v1.3.9, "
-                 "https://github.com/Tencent/MMKV/blob/v1.3.9/Core/MMKV_IO.cpp#L393-L411 (the "
+                 "Tencent MMKV, Core/MMKV_IO.cpp at tag v1.3.9 (commit cc8565b), "
+                 "https://github.com/Tencent/MMKV/blob/cc8565b997a65ae66eb1d8e5f8feaeaf11cba449/Core/MMKV_IO.cpp#L393-L411 (the "
                  "MMKV version this app ships was not checked). Rows were produced on "
                  "magnet_ios16 (120), hc_ios18_7 (8) and hc_ios26 (8). They hold successive saves "
-                 "of one channel's text: on magnet_ios16, 94 of the 118 steps from one save to the "
+                 "of a channel's text (two channels on magnet_ios16, one on each of the others): "
+                 "on magnet_ios16, 94 of the 118 steps from one save to the "
                  "next for a channel added 1 to 8 characters, and the rest kept, shortened or "
-                 "changed the text. On every tested store the newest DraftStore write held no "
+                 "changed the text. On the Discord stores of dexter_ios18, felix_ios17, hc_ios18_7, "
+                 "hc_ios26, hickman_ios13, hickman_ios14, iphone11_ios17 and magnet_ios16 the newest DraftStore write held no "
                  "draft, so it gave no row and every reported row is marked superseded. Draft "
                  "Timestamp is the timestamp value stored beside the draft text, read as Unix "
                  "milliseconds; what it marks is not established. Each write's _state maps an "
                  "account id to a channel id to a draft type to a timestamp and the draft text; "
                  "one row per (write, account, channel, type). Superseded Write is True for every "
                  "entry except the newest, and Write Index is that entry's position in the store. "
-                 "Draft Type is reported as stored. Channel IDs are Discord snowflakes and are "
+                 "Draft Type is reported as stored. Channel IDs are reported as stored and are "
                  "not resolved to names here.",
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/mmkv/mmkv.default',),
         "output_types": "standard",
@@ -209,24 +214,27 @@ __artifacts_v2__ = {
                        "superseded values.",
         "author": "@abrignoni, Claude",
         "creation_date": "2026-09-03",
-        "last_update_date": "2026-09-03",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Read from every write of SelectedGuildStore and SelectedChannelStore still "
                  "present in the app's MMKV store. MMKV appends each write and does a full "
                  "rewrite from its current keys when a write does not fit, so earlier writes "
-                 "can be absent. Reference: Tencent MMKV, Core/MMKV_IO.cpp at tag v1.3.9, "
-                 "https://github.com/Tencent/MMKV/blob/v1.3.9/Core/MMKV_IO.cpp#L393-L411 (the "
+                 "can be absent. Reference: Tencent MMKV, Core/MMKV_IO.cpp at tag v1.3.9 (commit cc8565b), "
+                 "https://github.com/Tencent/MMKV/blob/cc8565b997a65ae66eb1d8e5f8feaeaf11cba449/Core/MMKV_IO.cpp#L393-L411 (the "
                  "MMKV version this app ships was not checked). From SelectedGuildStore, one "
                  "row per guild in "
                  "selectedGuildTimestampMillis, with lastSelectedGuildId flagged. From "
                  "SelectedChannelStore, one row per guild-to-channel pair in selectedChannelIds "
-                 "and mostRecentSelectedTextChannelIds, plus the top-level selectedChannelId, "
-                 "selectedVoiceChannelId and lastConnectedTime. Superseded Write is True for "
+                 "and mostRecentSelectedTextChannelIds, plus the top-level selectedChannelId and "
+                 "lastConnectedTime, which share one row with Record top-level selection, and "
+                 "selectedVoiceChannelId on a row of its own. That the time belongs to that channel is not established, "
+                 "and what lastConnectedTime marks is not established. Timestamp is "
+                 "selectedGuildTimestampMillis on guild rows and lastConnectedTime on the "
+                 "top-level row, both Unix milliseconds shown in UTC. Superseded Write is True for "
                  "entries older than the newest write of that key. A guild id of null in the "
                  "store is reported as stored; its meaning is not established here. Guild and "
-                 "channel ids "
-                 "are Discord snowflakes and are not resolved to names here.",
+                 "channel ids are reported as stored and are not resolved to names here.",
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/mmkv/mmkv.default',),
         "output_types": "standard",
         "artifact_icon": "hash",
@@ -335,7 +343,7 @@ def get_discordAcct(context):
         'Username',
         'Discriminator',
         'Email',
-        'Account ID',
+        'User ID',
         'Verified',
         'MFA Enabled',
         'Mobile',
@@ -410,7 +418,7 @@ def discordDevice(context):
         'Client Version',
         'Release Channel',
         'Device Vendor ID',
-        'Preferred Voice Regions',
+        'Preferred RTC Regions',
         'Camera Permission',
         'Microphone Permission',
         'Theme',
@@ -558,7 +566,7 @@ def discordSelected(context):
                                       index != newest, index, context.get_relative_path(store)))
                     rows += 1
             if j.get('selectedChannelId') or j.get('selectedVoiceChannelId') or j.get('lastConnectedTime'):
-                data_list.append((_ms(j.get('lastConnectedTime')), 'current selection',
+                data_list.append((_ms(j.get('lastConnectedTime')), 'top-level selection',
                                   '', _text(j.get('selectedChannelId')), '',
                                   index != newest, index, context.get_relative_path(store)))
                 if j.get('selectedVoiceChannelId'):
