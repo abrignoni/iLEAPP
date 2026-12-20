@@ -11,7 +11,8 @@ __artifacts_v2__ = {
         'notes': 'Latitude and Longitude are parsed out of any message text that carries mlat '
                  'and mlon values. On hc_ios18_7, hc_ios26, hickman_ios13, hickman_ios14 and '
                  'iphone11_ios17 every such text was an OpenStreetMap link (20 messages); '
-                 'whether the app writes that link when a user shares a location, and whose location it is, is not established. '
+                 'whether the app writes that link when a user shares a location, and whose '
+                 'location it is, is not established. '
                  'Conversation is built by this module from the names of the thread\'s senders '
                  'other than the user flagged ZCURRENTUSER, using the stored ZSENDER value for a '
                  'sender with no ZUSER row (one sender each on hickman_ios13 and hickman_ios14), '
@@ -47,8 +48,9 @@ __artifacts_v2__ = {
         'last_update_date': '2026-12-20',
         'requirements': 'none',
         'category': 'Social Media',
-        'notes': 'A row is any user the ZUSER table holds; most have no ZCONTACT row, so a row is '
-                 'not by itself evidence of a contact relationship. ZCONTACT Created is '
+        'notes': 'A row is any user the ZUSER table holds. On each tested store fewer than half of '
+                 'the users had a ZCONTACT row (none of 46 on hc_ios18_7 and hc_ios26, 3 of 7 on '
+                 'iphone11_ios17), so a row is not by itself evidence of a contact relationship. ZCONTACT Created is '
                  'ZCONTACT.ZCREATEDDATE read as Cocoa seconds in UTC, as for the store\'s other '
                  'TIMESTAMP columns; it was empty on every ZCONTACT row of the tested stores, '
                  'so neither that reading nor what it marks has been checked.',
