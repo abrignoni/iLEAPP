@@ -47,7 +47,7 @@ __artifacts_v2__ = {
                  "those four columns removed, which reported its 1,774 rows with the four columns empty "
                  "and every other column, apart from the source path, identical to the run on the "
                  "unmodified store. Where the four values are kept on iOS 27 has not been examined. "
-                 "Show is the title of the ZMTPODCAST row the episode's ZPODCAST points to; on "
+                 "Show Title is the title of the ZMTPODCAST row the episode's ZPODCAST points to; on "
                  "dexter_ios18 and iphone11_ios17 every episode pointed to a show, and the episode's "
                  "ZPODCASTUUID matched that show's ZUUID on every row. "
                  "Import Date is ZIMPORTDATE. What it marks is not established: it equals the "
@@ -57,8 +57,8 @@ __artifacts_v2__ = {
                  "blank (Download Date: 36 rows on dexter_ios18, 11 on iphone11_ios17, 2 on "
                  "hickman_ios14; Import Date: 1 row on hickman_ios14). Byte Size is ZBYTESIZE as "
                  "stored; it held 0 on 4,086 of 4,099 rows on dexter_ios18 and 1,758 of 1,774 on "
-                 "iphone11_ios17, rows with a duration among them, so a 0 does not show an empty "
-                 "file. Play State is ZPLAYSTATE as stored (0, 1 or 2 on the tested images); what "
+                 "iphone11_ios17, and 4,084 and 1,757 of those rows have a duration above 0, so a "
+                 "0 does not show an empty file. Play State is ZPLAYSTATE as stored (0, 1 or 2 on the tested images); what "
                  "each code means is not established.",
         "paths": ('*/MTLibrary.sqlite*'),
         "output_types": "standard",
@@ -146,7 +146,7 @@ def get_applePodcastsEpisodes(context):
                 ('Play State Last Modified', 'datetime'),
                 ('Download Date', 'datetime'),
                 'Play Count',
-                'Show',
+                'Show Title',
                 'Author',
                 'Title',
                 'Subtitle',
