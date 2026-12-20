@@ -1,13 +1,19 @@
 __artifacts_v2__ = {
     'accountConfig': {
-        'name': 'Account Configuration',
-        'description': 'Extracts account configuration information',
+        'name': 'Account Exists Plist Keys',
+        'description': 'Each key and value in com.apple.accounts.exists.plist.',
         'author': '@AlexisBrignoni',
         'creation_date': '2020-04-30',
-        "last_update_date": "2025-10-03",
+        "last_update_date": "2026-12-19",
         'requirements': 'none',
         'category': 'Accounts & Credentials',
-        'notes': '',
+        'notes': 'On the images tested, each key began with com.apple.account. followed by a name and '
+                 'ended in .exists or .count. Values are reported as stored. What a value flags or counts is not established from a '
+                 'source. On abe_ios16, ctf2020_ios12, felix23_ios16, felix_ios17, iphone11_ios17, '
+                 'mvs2021_ios14 and otto_ios17, every .exists key held 1 and every .count key held 1 or 2. '
+                 'Key is the plist key. On the images tested no key held the identifier of a single account, '
+                 'and most key names repeated across images. What the name after com.apple.account. refers '
+                 'to is not established from a source. On the images tested no value was a date or time.',
         'paths': ('*/preferences/SystemConfiguration/com.apple.accounts.exists.plist',),
         'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'user',
@@ -23,6 +29,7 @@ __artifacts_v2__ = {
             'hickman_ios14': 'iOS 14.3 | 30 rows',
             'jess_ios15': 'iOS 15.0.2 | 28 rows',
             'magnet_ios16': 'iOS 16.1.1 | 30 rows',
+            'mvs2021_ios14': 'iOS 14.4 | 30 rows',
         }
     }
 }
@@ -40,5 +47,5 @@ def accountConfig(context):
     for key, val in pl.items():
         data_list.append((key, val))
 
-    data_headers = ('Account ID', 'Data Value')
+    data_headers = ('Key', 'Value')
     return data_headers, data_list, source_path

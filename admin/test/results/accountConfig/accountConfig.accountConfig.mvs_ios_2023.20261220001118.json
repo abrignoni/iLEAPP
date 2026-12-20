@@ -1,38 +1,38 @@
 {
   "metadata": {
     "module_name": "accountConfig",
-    "artifact_name": "Account Configuration",
+    "artifact_name": "Account Exists Plist Keys",
     "function_name": "accountConfig",
-    "case_number": "josh_ios15_ffs",
+    "case_number": "mvs_ios_2023",
     "number_of_columns": 2,
     "number_of_rows": 30,
-    "total_data_size_bytes": 1105,
+    "total_data_size_bytes": 1109,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
-    "input_zip_path": "admin/test/cases/data/accountConfig/testdata.accountConfig.accountConfig.josh_ios15_ffs.zip",
-    "start_time": "2026-08-24T20:06:06.315614+00:00",
-    "end_time": "2026-08-24T20:06:06.386084+00:00",
-    "run_time_seconds": 0.0003287792205810547,
+    "input_zip_path": "admin/test/cases/data/accountConfig/testdata.accountConfig.accountConfig.mvs_ios_2023.zip",
+    "start_time": "2026-12-20T00:11:18.599247+00:00",
+    "end_time": "2026-12-20T00:11:18.617249+00:00",
+    "run_time_seconds": 0.00021600723266601562,
     "last_commit": {
-      "hash": "977de16b4cc2b0ddc565758987a2fc2535a99664",
+      "hash": "2d55cb0eeb075815ef447b22690c927149d216d8",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-07-11T22:48:20-04:00",
-      "message": "Populate sample_data from 6 older iOS test images (13.3.1-16.5)"
+      "date": "2026-12-19T19:07:19-05:00",
+      "message": "accountConfig: name the plist keys and state their values as stored"
     }
   },
   "headers": [
-    "Account ID",
-    "Data Value"
+    "Key",
+    "Value"
   ],
   "data": [
     [
-      "com.apple.account.Google.count",
+      "com.apple.account.CardDAV.count",
       1
     ],
     [
-      "com.apple.account.CalDAV.count",
-      2
+      "com.apple.account.GameCenter.exists",
+      1
     ],
     [
       "com.apple.account.iTunesStore.count",
@@ -40,6 +40,10 @@
     ],
     [
       "com.apple.account.AppleAccount.exists",
+      1
+    ],
+    [
+      "com.apple.account.IMAPMail.count",
       1
     ],
     [
@@ -80,7 +84,7 @@
     ],
     [
       "com.apple.account.IMAPNotes.count",
-      2
+      1
     ],
     [
       "com.apple.account.iTunesStore.sandbox.count",
@@ -100,10 +104,6 @@
     ],
     [
       "com.apple.account.idms.count",
-      1
-    ],
-    [
-      "com.apple.account.Google.exists",
       1
     ],
     [
@@ -127,11 +127,11 @@
       1
     ],
     [
-      "com.apple.account.DeviceLocator.exists",
+      "com.apple.account.CalDAV.count",
       1
     ],
     [
-      "com.apple.account.GameCenter.exists",
+      "com.apple.account.IMAPMail.exists",
       1
     ],
     [
@@ -139,8 +139,8 @@
       1
     ],
     [
-      "com.apple.account.CardDAV.count",
-      2
+      "com.apple.account.DeviceLocator.exists",
+      1
     ],
     [
       "com.apple.account.CardDAV.exists",
