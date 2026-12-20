@@ -245,7 +245,8 @@ __artifacts_v2__ = {
                  "container where it is not the container itself, then / and the Chat ID, so the "
                  "conversation view keeps a chat of each database apart, also where two containers share "
                  "an app group; it is blank where the Chat ID is. Attachment File and Thumb are the file in "
-                 "the container's Message folder; where it is not there, or the stored path leads out of "
+                 "the container's Message folder (the stored path, as observed starting with Media/, is "
+                 "relative to it; one starting with Message/ is read the same way); where it is not there, or the stored path leads out of "
                  "that folder, they are blank. Before this, every attachment was looked up by its stored "
                  "path anywhere in the extraction, so a file of another container could be attached. On "
                  "josh_ios15_ffs App Group ID is blank on all 32 rows, as its test case holds no metadata "
@@ -936,12 +937,16 @@ def _container_media(media_files, root, stored):
     """The media reference of a ZMEDIALOCALPATH or ZXMPPTHUMBPATH, stored relative to the container's
     Message folder. The file is taken only from the Message folder of the container at root; where it
     is not there, or the stored path leads out of that folder ('..'), the cell is blank, so a file of
-    another container is not attached."""
+    another container is not attached. The observed paths start with Media/; one stored with a
+    leading Message/ is read the same way."""
     if not stored:
         return ''
     name = Path(stored).name
+    parts = stored.split('/')
+    if parts[0] == 'Message':
+        parts = parts[1:]
     message = _norm(os.path.join(root, 'Message'))
-    wanted = _norm(os.path.join(root, 'Message', *stored.split('/')))
+    wanted = _norm(os.path.join(root, 'Message', *parts))
     if not wanted.startswith(message + '/'):
         return ''
     found = media_files.get(wanted)

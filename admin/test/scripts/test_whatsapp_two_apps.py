@@ -24,6 +24,7 @@ class TwoAppsTests(unittest.TestCase):
 
     def setUp(self):
         self.root = pathlib.Path(tempfile.mkdtemp())
+        self.raw_rows = 0   # rows returned by the last run, before they are keyed by message
 
     def tearDown(self):
         shutil.rmtree(self.root, ignore_errors=True)
@@ -33,13 +34,14 @@ class TwoAppsTests(unittest.TestCase):
         with mock.patch.object(parser, 'check_in_media', side_effect=lambda path, name='': f'media:{path}'):
             headers, rows, source = parser.whatsAppMessages.__wrapped__(context)
         names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        self.raw_rows = len(rows)
         return {row[names.index('Message')] or f"type {row[names.index('Message Type (as stored)')]} "
                 f"{row[names.index('Conversation Key')]}": dict(zip(names, row)) for row in rows}, source
 
     def test_both_databases_are_read(self):
         built = fx.build(self.root)
         rows, _ = self._run(built['files'])
-        self.assertEqual(len(rows), 8)
+        self.assertEqual((self.raw_rows, len(rows)), (8, 8))
         for label in ('first', 'second'):
             for text in ('hello', 'reply', 'group'):
                 self.assertIn(f'{label} {text}', rows)
@@ -115,7 +117,7 @@ class TwoAppsTests(unittest.TestCase):
         received.parent.mkdir(parents=True)
         shutil.copy(str(built['second'] / 'ChatStorage.sqlite'), str(received))
         rows, source = self._run(built['files'] + [str(received)])
-        self.assertEqual(len(rows), 8)
+        self.assertEqual((self.raw_rows, len(rows)), (8, 8))
         self.assertNotIn(str(received), source)
 
     def test_contacts_are_a_source_only_where_they_supplied_a_value(self):
@@ -161,6 +163,20 @@ class TwoAppsTests(unittest.TestCase):
         _, source = self._run(built['files'] + [str(nested)])
         self.assertEqual(source.split('\n').count(str(built['first'] / fx.MCM_PLIST)), 1)
 
+    def test_a_stored_path_with_a_leading_message_folder_is_read_the_same_way(self):
+        built = fx.build(self.root)
+        with closing(sqlite3.connect(built['first'] / 'ChatStorage.sqlite')) as con:
+            con.execute('UPDATE ZWAMEDIAITEM SET ZMEDIALOCALPATH = ?, ZXMPPTHUMBPATH = ?',
+                        (f'Message/{fx.MEDIA}', fx.MEDIA))
+            con.commit()
+        rows, _ = self._run(built['files'])
+        media = built['first'] / 'Message' / pathlib.Path(*fx.MEDIA.split('/'))
+        self.assertEqual((rows['first reply']['Attachment File'], rows['first reply']['Thumb']),
+                         (f'media:{media}', f'media:{media}'))
+        self._set_media(built['first'] / 'ChatStorage.sqlite', f'Message/../../{fx.SECOND_UUID}/Message/{fx.MEDIA}')
+        rows, _ = self._run(built['files'])
+        self.assertEqual(rows['first reply']['Attachment File'], '')
+
     def test_a_file_name_differing_only_in_case_is_not_attached(self):
         built = fx.build(self.root)
         self._set_media(built['first'] / 'ChatStorage.sqlite', fx.MEDIA.replace('photo.jpg', 'PHOTO.JPG'))
@@ -203,7 +219,7 @@ class TwoAppsTests(unittest.TestCase):
         files = [f for f in built['files'] if f != str(built['first'] / 'ChatStorage.sqlite')] + [str(stray)]
         rows, source = self._run(files)
         self.assertNotIn(str(stray), source)
-        self.assertEqual(len(rows), 4)
+        self.assertEqual((self.raw_rows, len(rows)), (4, 4))
 
     def test_lid_is_a_source_only_where_it_supplied_a_value(self):
         folder = self.root / fx.APP_GROUP / fx.FIRST_UUID
