@@ -77,6 +77,20 @@ class ViberCallRemnantsTests(unittest.TestCase):
         self.assertEqual(rows[0][1], '')
 
 
+class SettingsLabelTest(unittest.TestCase):
+    def test_a_negative_backup_time_is_not_labeled_utc(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = _settings(pathlib.Path(folder) / VIBER, 'Local Name', '+15550000000')
+            db = sqlite3.connect(path)
+            db.execute("INSERT INTO Data (key, value) VALUES ('_autoBackupLastRunTime', '-62135769600.0')")
+            db.commit()
+            db.close()
+            context = SimpleNamespace(get_source_file_path=lambda name: path)
+            _, rows, _ = module.viber_settings.__wrapped__(context)
+            labels = {str(value): label for label, value in rows}
+            self.assertEqual(labels['-62135769600.0'], '_autoBackupLastRunTime (as stored)')
+
+
 class ViberChatsTests(unittest.TestCase):
 
     def setUp(self):

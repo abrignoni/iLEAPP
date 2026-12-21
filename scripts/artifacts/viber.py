@@ -3,34 +3,38 @@
 __artifacts_v2__ = {
     'viber_settings': {
         'name': 'Viber - Settings',
-        'description': "Parses settings db, extracts and reports on user's available "
-                       "information regarding Viber settings.",
+        'description': "Reports 20 selected keys of the Data table of Settings.data, when present. The table "
+                       "holds several hundred other keys, which are not reported.",
         'author': 'Evangelos Dragonas (@theAtropos4n6), @AlexisBrignoni, Codex',
         'creation_date': '2022-03-09',
         'last_update_date': '2026-12-21',
         'requirements': '',
         'category': 'Messaging',
-        'notes': 'The _autoBackupLastRunTime value is converted from Unix time to UTC unless it '
-                 'is negative, in which case it is shown as stored. The negative value on '
-                 'hc_ios18_7, hickman_ios13, hickman_ios14, hickman_ios15 and iphone11_ios17 is '
-                 '-62135769600, the distantPast constant of Apple\'s NSDate counted in Unix seconds; '
-                 'what the app means by it is not established. _lastBackupStartDate is '
-                 'reported as stored without an asserted epoch. The two backup attempt counters '
-                 'are reported as hexadecimal for bytes and unchanged otherwise because their '
-                 'byte order is not established. Birth Date is the UTC day of the _birthdate value. '
-                 'On the six images in sample_data that value fell between 04:00 and 07:00 UTC, not at '
-                 'midnight, so for an account set up east of UTC the day shown could be one day '
-                 'early. _wasabiLastKnownUserLocation is a two-letter code, equal to the Country Code '
-                 'row on the five images that hold it; it is not a position. _myPhotoLocalID is an '
-                 'identifier, not a picture. The store can also hold an _activationDate value, which '
-                 'is not reported: on the four images that have it, it is 167 to 1,419 days before '
-                 'Registration Date, so Registration Date should not be read as the first use of the '
-                 'account. The Settings.data.backup copy beside the store is not read; on otto_ios17 '
-                 'it holds a different application version. '
-                 'Settings.data is read together with its -wal write-ahead log when the extraction '
-                 'holds one, so settings come from the database as last committed. On hc_ios18_7, '
-                 'iphone11_ios17, otto_ios17, hickman_ios13 and hickman_ios14 the rows this artifact '
-                 'reports were the same with and without the log.',
+        'notes': "The _autoBackupLastRunTime value is converted from Unix time to UTC unless it is "
+                 "negative, in which case it is shown as stored under the key name. The negative value "
+                 "on hc_ios18_7, hickman_ios13, hickman_ios14, hickman_ios15 and iphone11_ios17 is "
+                 "-62135769600, the distantPast constant of Apple's NSDate counted in Unix seconds; "
+                 "what the app means by it is not established. _lastBackupStartDate is reported as "
+                 "stored without an asserted epoch. _attemptsToDownloadBackupForRestore and "
+                 "_backupAttemptsCount are reported as hexadecimal for bytes and unchanged otherwise "
+                 "because their byte order is not established; only the second was present, on "
+                 "otto_ios17. Birth Date is the UTC day of the _birthdate value, read as Unix seconds; "
+                 "no known birth date was available to check it. On the six images in sample_data that "
+                 "value fell between 04:00 and 07:00 UTC, not at midnight. If the app stores local "
+                 "midnight, an account set up east of UTC would show one day early; no image in "
+                 "sample_data tests this. _wasabiLastKnownUserLocation is a two-letter code, equal to "
+                 "the Country Code row on the five images that hold it; it is not a position. "
+                 "_myPhotoLocalID held text, not picture bytes, on the three images that have it, and "
+                 "what it identifies is not established. The store can also hold an _activationDate "
+                 "value, which is not reported: on the four images that have it, read as Unix seconds "
+                 "it is 167 to 1,419 days before Registration Date. What either date marks is not "
+                 "established, so Registration Date should not be read as the first use of the "
+                 "account. The Settings.data.backup copy beside the store is not read; on otto_ios17 "
+                 "it holds a different application version. Settings.data is read together with its "
+                 "-wal write-ahead log when the extraction holds one, so settings come from the "
+                 "database as last committed. On hc_ios18_7, iphone11_ios17, otto_ios17, hickman_ios13 "
+                 "and hickman_ios14 the rows this artifact reports were the same with and without the "
+                 "log.",
         'paths': ('*/com.viber/settings/Settings.data*',),
         'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'settings',
@@ -54,7 +58,8 @@ __artifacts_v2__ = {
         'last_update_date': '2026-12-21',
         'requirements': '',
         'category': 'Messaging',
-        'notes': '',
+        'notes': "Rows come from the ZABCONTACT and ZABCONTACTNUMBER tables of Contacts.data, as "
+                 "stored.",
         'paths': ('**/com.viber/database/Contacts.data*',),
         'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'users',
@@ -77,14 +82,16 @@ __artifacts_v2__ = {
         'last_update_date': '2026-12-21',
         'requirements': '',
         'category': 'Messaging',
-        'notes': 'Call Type is ZCALLTYPE through the CASE mapping of this module, which cites no '
-                 'source for its labels; a value it does not map, NULL included, is reported as stored. '
-                 'Caller of a row whose Call Type contains Outgoing (a label of that mapping) is the '
-                 '_myUserName and _myPhoneNumber values of the Settings.data store beside the database, '
-                 'joined with a comma, and blank when that store holds neither. Those values are the '
-                 'account settings at extraction, not necessarily at the time of the call. On another row Caller is ZRECENTSLINE as stored, '
-                 'which the query selects as NULL. Duration is ZDURATION as stored; no source gives its '
-                 'unit. Checked on synthetic databases only, since no registered corpus produced a row.',
+        'notes': "Timestamp is ZRECENT.ZDATE, a Core Data time. Call Type is ZCALLTYPE through the "
+                 "CASE mapping of this module, which cites no source for its labels; a value it does "
+                 "not map, NULL included, is reported as stored. Caller of a row whose Call Type "
+                 "contains Outgoing (a label of that mapping) is the _myUserName and _myPhoneNumber "
+                 "values of the Settings.data store beside the database, joined with a comma, and "
+                 "blank when that store holds neither. Those values are the account settings at "
+                 "extraction, not necessarily at the time of the call. On another row Caller is "
+                 "ZRECENTSLINE as stored, which the query selects as NULL. Duration is ZDURATION as "
+                 "stored; no source gives its unit. Checked on synthetic databases only, since no "
+                 "registered corpus produced a row.",
         'paths': ('**/com.viber/database/Contacts.data*',
                   '**/com.viber/settings/Settings.data*'),
         'output_types': "standard",
@@ -100,8 +107,8 @@ __artifacts_v2__ = {
     },
     'viber_chats': {
         'name': 'Viber - Chats',
-        'description': "Messages of the user's chats, one row per message in Contacts.data, with "
-                       "the message senders and the linked members of each chat. A chat with no "
+        'description': "One row per ZVIBERMESSAGE row of Contacts.data, call log and system event rows "
+                       "included, with the row's sender and the linked members of its chat. A chat with no "
                        "message gives no row.",
         'author': 'Evangelos Dragonas (@theAtropos4n6), @AlexisBrignoni, Claude',
         'creation_date': '2022-03-09',
@@ -109,36 +116,43 @@ __artifacts_v2__ = {
         'requirements': '',
         'category': 'Messaging',
         'notes': "Timestamp and Message Date are both ZVIBERMESSAGE.ZDATE and Message State Date is "
-                 "ZSTATEDATE; the app's exact semantics are not vendor-documented. State is "
-                 "derived by this module: ZSTATE send or delivered is shown as Outgoing and "
-                 "received as Incoming; other values are shown as stored. On Outgoing rows the "
-                 "sender columns are filled from the _myUserName and _myPhoneNumber values of the "
-                 "Settings.data store beside the database (no short name is stored there). Those are "
-                 "the account settings at extraction, not necessarily at the time of the message. "
-                 "Senders, Interlocutor and Local User holds the distinct names of the members who "
-                 "sent a message in the chat, or the chat's interlocutor for a message with no "
-                 "sender, followed by the local account name; the Phone(s) column does the same with "
-                 "phone numbers. It is not the member list of the chat. Linked Chat Members is: it "
-                 "lists the members the store's link table ties to the chat, by name or else phone "
-                 "number, with a repeated name kept. The two differ: in the largest chat of "
-                 "otto_ios17, 89 of 122 linked members sent no message and 186 of 219 senders are "
-                 "not linked. The conversation view groups messages by the senders column, so two "
-                 "chats with the same names there would be shown as one. "
-                 "Attachment is the file of the app's Attachments folder whose name equals "
-                 "Attachment Name, and is blank when the extraction holds no such file (6 of 10 on "
-                 "iphone11_ios17, 320 of 559 on otto_ios17, 1 of 3 on hickman_ios15). Attachment "
-                 "Preview is the file of that name in the AttachmentsPreview folder. It is a preview "
-                 "and not the original file, and on 77 rows of otto_ios17 and 1 of iphone11_ios17 it "
-                 "is the only copy found. "
-                 "Call Type is ZCALLTYPE through a mapping of this module, which cites no source for "
-                 "its labels; an unmapped value is shown as stored. Latitude and Longitude are those "
-                 "of ZVIBERLOCATION, or of the Map entry in the message metadata when there is one, "
-                 "as on hickman_ios14. They and Location Address describe a location carried by the "
-                 "message; nothing here shows it is where the device was. Message Time Bomb Timestamp "
-                 "is ZTIMEBOMBTIMESTAMP, a Core Data time. On the 5 rows of otto_ios17 that hold one "
-                 "it is 365 days after the message whatever the stored duration, so it should not be "
-                 "read as the time the message expires. Message Metadata Fragments holds only the "
-                 "ZMETADATA keys this module selects. Others are not reported, among them edit (10 "
+                 "ZSTATEDATE; the app's exact semantics are not vendor-documented. State is derived by "
+                 "this module: ZSTATE send or delivered is shown as Outgoing and received as Incoming; "
+                 "other values are shown as stored. On Outgoing rows the sender columns are filled "
+                 "from the _myUserName and _myPhoneNumber values of the Settings.data store beside the "
+                 "database (this module reads no short name from that store). Those are the account "
+                 "settings at extraction, not necessarily at the time of the message. On an outgoing "
+                 "call log row the store records the other party as the sender; the local account "
+                 "replaces it here, so that member is not shown in the sender columns of the row. On a "
+                 "system event row the sender columns show the member the store ties to the event, "
+                 "such as the one who left the chat, who may have sent nothing. Senders, Interlocutor "
+                 "and Local User holds the distinct names of the members recorded as the sender of a "
+                 "row in the chat, system event rows included, or the chat's interlocutor for a row "
+                 "with no sender, followed by the local account name; the Phone(s) column does the "
+                 "same with phone numbers. It is not the member list of the chat. Linked Chat Members "
+                 "is: it lists the members the store's link table ties to the chat, by name or else "
+                 "phone number, with a repeated name kept. A linked member with neither a name nor a "
+                 "phone number is not listed, so the cell can be blank for a chat that has one (8 rows "
+                 "on iphone11_ios17, 3 on otto_ios17). The two differ: in the largest chat of "
+                 "otto_ios17, 89 of 122 linked members are the sender of no row, and 186 of the 219 "
+                 "members recorded as senders are not linked; most of those senders have only system "
+                 "event rows. The conversation view groups messages by the senders column, so two "
+                 "chats with the same names there would be shown as one. Attachment is the file found "
+                 "in a Documents/Attachments folder whose name equals Attachment Name, and is blank "
+                 "when none was found there (6 of 10 on iphone11_ios17, 320 of 559 on otto_ios17, 1 of "
+                 "3 on hickman_ios15). A name with no extension is not searched for (5, 4 and 1 of "
+                 "those rows). The folder is not limited to Viber's container. Attachment Preview is "
+                 "the file of that name in the AttachmentsPreview folder. It is a preview and not the "
+                 "original file, and on 77 rows of otto_ios17 and 1 of iphone11_ios17 it is the only "
+                 "copy found. Call Type is ZCALLTYPE through a mapping of this module, which cites no "
+                 "source for its labels; an unmapped value is shown as stored. Latitude and Longitude "
+                 "are those of ZVIBERLOCATION, or of the Map entry in the message metadata when there "
+                 "is one, as on hickman_ios14. They and Location Address describe a location carried "
+                 "by the message; nothing here shows it is where the device was. Message Time Bomb "
+                 "Timestamp is ZTIMEBOMBTIMESTAMP, a Core Data time. On the 5 rows of otto_ios17 that "
+                 "hold one it is 365 days after the message whatever the stored duration, so it should "
+                 "not be read as the time the message expires. Message Metadata Fragments holds only "
+                 "the ZMETADATA keys this module selects. Others are not reported, among them edit (10 "
                  "messages on otto_ios17), locationInfo and 1on1reactions.",
         'paths': (
             '**/com.viber/database/Contacts.data*',
@@ -309,6 +323,7 @@ def viber_settings(context):
             setting = 'Auto Backup Last Run Time - UTC'
             x = str(record[1])
             if x.startswith("-"):
+                setting = '_autoBackupLastRunTime (as stored)'
                 value = record[1]
             else:
                 value = convert_unix_ts_to_utc(record[1])
