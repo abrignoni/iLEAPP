@@ -172,6 +172,23 @@ class Ios26Test(SyntheticMessagesTest):
         self.assertEqual(undecoded['App Bundle'], 'com.example.handwriting')
         self.assertEqual(undecoded['Caption'], '')
 
+    def test_link_metadata_under_an_app_balloon_is_in_both_artifacts(self):
+        app_bundle = 'com.apple.messages.MSMessageExtensionBalloonPlugin:0000000000:com.example.app'
+        payload = SYNTH.keyed_archive({'an': 'ExampleApp', 'richLinkMetadata': {
+            'URL': 'https://example.net/app', 'title': 'App link'}})
+        db = sqlite3.connect(self.path)
+        try:
+            db.execute("UPDATE message SET payload_data = ? WHERE balloon_bundle_id = ?", (payload, app_bundle))
+            db.commit()
+        finally:
+            db.close()
+        _names, links = _run(smsAppPayloads.smsLinkPreviews, self.path)
+        self.assertEqual([row['Title'] for row in links], ['Synthetic title', 'Old format', 'App link'])
+        self.assertEqual(links[-1]['URL'], 'https://example.net/app')
+        _names, apps = _run(smsAppPayloads.smsAppMessages, self.path)
+        self.assertEqual(len(apps), self.expected['app_messages'])
+        self.assertEqual((apps[0]['App Bundle'], apps[0]['App Name']), (app_bundle, 'ExampleApp'))
+
 
 class Ios16Test(SyntheticMessagesTest):
     """A database without the newer columns and tables returns rows where it can and never raises."""
