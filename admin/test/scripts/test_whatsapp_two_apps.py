@@ -15,6 +15,7 @@ from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from scripts.context import Context  # noqa: E402  # pylint: disable=wrong-import-position
 from scripts.artifacts import whatsApp as parser  # noqa: E402  # pylint: disable=wrong-import-position
 import synthetic_whatsapp_two_apps as fx  # noqa: E402  # pylint: disable=wrong-import-position
 import synthetic_whatsapp_lid  # noqa: E402  # pylint: disable=wrong-import-position
@@ -24,13 +25,14 @@ class TwoAppsTests(unittest.TestCase):
 
     def setUp(self):
         self.root = pathlib.Path(tempfile.mkdtemp())
+        self.rel = lambda path: os.path.relpath(path, self.root)   # Context.get_relative_path
         self.raw_rows = 0   # rows returned by the last run, before they are keyed by message
 
     def tearDown(self):
         shutil.rmtree(self.root, ignore_errors=True)
 
     def _run(self, files):
-        context = SimpleNamespace(get_files_found=lambda: files)
+        context = SimpleNamespace(get_files_found=lambda: files, get_relative_path=self.rel)
         with mock.patch.object(parser, 'check_in_media', side_effect=lambda path, name='': f'media:{path}'):
             headers, rows, source = parser.whatsAppMessages.__wrapped__(context)
         names = [h[0] if isinstance(h, tuple) else h for h in headers]
@@ -261,6 +263,45 @@ class TwoAppsTests(unittest.TestCase):
                 files = [str(folder / name) for name in ('ChatStorage.sqlite', 'ContactsV2.sqlite', 'LID.sqlite')]
                 _, source = self._run(files)
                 self.assertEqual(str(folder / 'LID.sqlite') in source.split('\n'), listed)
+
+    def test_folders_of_the_examiner_named_like_a_container_are_not_taken_for_one(self):
+        """With the real Context, a run whose report folder is under .../Containers/Shared/AppGroup/<name>/."""
+        plain = self._run(fx.build(self.root / 'plain')['files'])[0]
+        report = self.root / 'mobile' / 'Containers' / 'Shared' / 'AppGroup' / 'group.examiner.example' / 'report'
+        built = fx.build(report / 'data')
+        photos = []
+        for key in ('first', 'second'):
+            photo = built[key] / 'Media' / 'Profile' / '5550002-1.jpg'
+            photo.parent.mkdir(parents=True)
+            photo.write_bytes(b'synthetic')
+            photos.append(str(photo))
+        received = built['first'] / 'Message' / 'Media' / fx.CHAT_JID / 'c' / 'd' / 'ChatStorage.sqlite'
+        received.parent.mkdir(parents=True)
+        shutil.copy(str(built['second'] / 'ChatStorage.sqlite'), str(received))
+        files = built['files'] + [str(received)]
+        with mock.patch.object(Context, '_data_folder', str(report / 'data')), \
+                mock.patch.object(Context, '_output_folder_base', str(report)):
+            self.rel = Context.get_relative_path
+            rows, source = self._run(files)
+            context = SimpleNamespace(get_files_found=lambda: files + photos, get_relative_path=self.rel)
+            with mock.patch.object(parser, 'check_in_media', side_effect=lambda path, name='': path):
+                _, photo_rows, _ = parser.whatsAppProfilePhotos.__wrapped__(context)
+        self.assertEqual(self.raw_rows, 8)
+        self.assertNotIn(str(received), source.split('\n'))
+        self.assertIn(str(built['first'] / fx.MCM_PLIST), source.split('\n'))
+        for column in ('App Group ID', 'Conversation Key'):
+            self.assertEqual({key: row[column] for key, row in rows.items()},
+                             {key: row[column] for key, row in plain.items()})
+        # the same user and picture id in both containers: grouped as one container, one would be dropped
+        self.assertEqual(sorted(row[3] for row in photo_rows), sorted(photos))
+
+    def test_an_input_that_starts_at_the_app_group_folder_is_read(self):
+        built = fx.build(self.root)
+        self.rel = lambda path: os.path.relpath(path, self.root / fx.APP_GROUP)
+        rows, _ = self._run(built['files'])
+        self.assertEqual((self.raw_rows, len(rows)), (8, 8))
+        self.assertEqual(rows['first hello']['App Group ID'], fx.FIRST_ID)
+        self.assertEqual(rows['second hello']['Conversation Key'], f'{fx.SECOND_UUID}/{fx.CHAT_JID}')
 
     def test_unknown_layout_is_refused(self):
         with self.assertRaises(ValueError):

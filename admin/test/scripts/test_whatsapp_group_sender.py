@@ -49,7 +49,8 @@ class WhatsAppGroupSenderTest(unittest.TestCase):
             folder = pathlib.Path(directory) / GROUP
             _build(folder)
             files = [str(folder / 'ChatStorage.sqlite'), str(folder / 'ContactsV2.sqlite')]
-            headers, rows, _ = parser.whatsAppMessages.__wrapped__(SimpleNamespace(get_files_found=lambda: files))
+            headers, rows, _ = parser.whatsAppMessages.__wrapped__(
+                SimpleNamespace(get_files_found=lambda: files, get_relative_path=str))
         names = [h[0] if isinstance(h, tuple) else h for h in headers]
         self.assertEqual(len(names), len(rows[0]))
         by_text = {row[names.index('Message')]: dict(zip(names, row)) for row in rows}

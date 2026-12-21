@@ -336,7 +336,7 @@ __artifacts_v2__ = {
         'description': 'Profile pictures cached by WhatsApp and the recorded identifiers where available',
         'author': '@G33KF, Claude, @AlexisBrignoni, Codex',
         'creation_date': '2026-11-27',
-        'last_update_date': '2026-12-12',
+        'last_update_date': '2026-12-20',
         'requirements': 'none',
         'category': 'Messaging',
         'notes': "One row per picture in Media/Profile of an app group container that also holds "
@@ -903,7 +903,8 @@ def whatsAppContacts(context):
 
 _MCM_PLIST = '.com.apple.mobile_container_manager.metadata.plist'
 _UUID_NAME = re.compile(r'^[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$')
-_CONTAINER_ROOT = re.compile(r'^(.*?[/\\]Containers[/\\]Shared[/\\]AppGroup[/\\][^/\\]+)(?=[/\\])')
+# the app group container folder a file sits in, in a path within the evidence
+_CONTAINER = re.compile(r'((?:.*?/)?Containers/Shared/AppGroup/[^/]+)/')
 
 
 def _norm(path):
@@ -912,26 +913,39 @@ def _norm(path):
     return os.path.normpath(str(path)).replace('\\', '/')
 
 
-def _container_root(chat_db):
-    """The app group container folder of a ChatStorage.sqlite: the folder right under AppGroup, which
-    the database may sit below. Its own folder where the path has no AppGroup folder."""
-    match = _CONTAINER_ROOT.match(str(chat_db))
-    return match.group(1) if match else os.path.dirname(str(chat_db))
+def _evidence_path(context, path):
+    """The path of a file within the evidence, with '/'. The folders of the run are not in it, so a
+    folder of the examiner's named like an app group container is never taken for one."""
+    return _norm(context.get_relative_path(str(path)))
 
 
-def _app_group(files_found, root):
-    """(identifier, source) of the app group container at root. The identifier is MCMMetadataIdentifier
+def _container(context, path):
+    """The app group container folder a file sits in (the folder right under AppGroup, which the file may
+    sit further below), as a path within the evidence; '' where it is in none."""
+    match = _CONTAINER.match(_evidence_path(context, path))
+    return match.group(1) if match else ''
+
+
+def _database_container(context, chat_db):
+    """_container of a ChatStorage.sqlite, or its own folder where its path within the evidence has no
+    AppGroup folder, as when the input is that folder itself, so its messages are still read."""
+    return _container(context, chat_db) or os.path.dirname(_evidence_path(context, chat_db))
+
+
+def _app_group(context, files_found, container):
+    """(identifier, source) of the app group container. The identifier is MCMMetadataIdentifier
     of the container's metadata plist, which is then the source. Where that gives none, a container
     folder name that starts with 'group.' and is not a UUID is taken, with no source of its own: an
     iTunes backup names the folder by its app group (from the AppDomainGroup domain), while a full file
     system names it by UUID. ('', '') where neither is found."""
-    plist = next((str(f) for f in files_found if _norm(f) == _norm(os.path.join(root, _MCM_PLIST))), '')
+    plist = next((f for f in files_found if os.path.basename(f) == _MCM_PLIST
+                  and _evidence_path(context, f) == _norm(os.path.join(container, _MCM_PLIST))), '')
     if plist:
         content = get_plist_file_content(plist)
         identifier = content.get('MCMMetadataIdentifier') if isinstance(content, dict) else None
         if isinstance(identifier, str) and identifier:
             return identifier, plist
-    folder = os.path.basename(root)
+    folder = os.path.basename(container)
     if folder.startswith('group.') and not _UUID_NAME.match(folder):
         return folder, ''
     return '', ''
@@ -966,7 +980,7 @@ def _conversation_key(container, chat_jid, chat_session):
     return f'{container}/chat session {chat_session}' if chat_session is not None else f'{container}/'
 
 
-def _container_messages(files_found, source_path):
+def _container_messages(context, files_found, source_path):
     """(rows, sources) of one ChatStorage.sqlite. CallHistory, ContactsV2 and LID are read from the
     database's own folder, and so are the media files (from the Message folder beside it); the metadata
     plist from its app group container.
@@ -976,13 +990,13 @@ def _container_messages(files_found, source_path):
     lid_db = _beside(files_found, source_path, 'LID.sqlite')
     used_contacts = used_lid = False
     calls_db = _beside(files_found, source_path, 'CallHistory.sqlite')
-    root = _container_root(source_path)
+    root = _database_container(context, source_path)
     db_folder = os.path.dirname(str(source_path))
-    app_group, app_group_source = _app_group(files_found, root)
+    app_group, app_group_source = _app_group(context, files_found, root)
     # the container folder (unique in an extraction, where two containers could share an app group),
     # then the database's folder within it where that is not the container itself
-    below = os.path.relpath(os.path.dirname(str(source_path)), root).replace('\\', '/')
-    container = os.path.basename(root) + ('' if below == '.' else f'/{below}')
+    below = os.path.dirname(_evidence_path(context, source_path))[len(root):]
+    container = os.path.basename(root) + below
     media_files = {_norm(f): f for f in files_found}
     calls = _calls_by_id(calls_db)
     used_calls = False
@@ -1152,7 +1166,7 @@ def whatsAppMessages(context):
     # a file of that name in a container's Message folder (a received document) or without the
     # ZWAMESSAGE table (another app) is not read
     chat_dbs = sorted(f for f in files_found if os.path.basename(f) == 'ChatStorage.sqlite'
-                      and not _norm(f).startswith(_norm(os.path.join(_container_root(f), 'Message')) + '/')
+                      and not _evidence_path(context, f).startswith(f'{_database_container(context, f)}/Message/')
                       and does_table_exist_in_db(f, 'ZWAMESSAGE'))
     data_headers = (
         ('Timestamp', 'datetime'),
@@ -1198,14 +1212,13 @@ def whatsAppMessages(context):
     data_list = []
     sources = []
     for chat_db in chat_dbs:
-        rows, used = _container_messages(files_found, chat_db)
+        rows, used = _container_messages(context, files_found, chat_db)
         data_list.extend(rows)
         sources.extend(source for source in used if source not in sources)
     return data_headers, data_list, '\n'.join(sources)
 
 
-# The app group container a file sits in, and a profile picture: <JID user>-<picture id>.<jpg or thumb>
-_CONTAINER = re.compile(r'(.*/Containers/Shared/AppGroup/[^/]+)/')
+# A profile picture: <JID user>-<picture id>.<jpg or thumb>
 _PROFILE_PHOTO = re.compile(r'(\d+)-(\d+)\.(jpg|thumb)$')
 _JID_KINDS = {'s.whatsapp.net': 'Contact', 'lid': 'Contact (LID)', 'g.us': 'Group', 'newsletter': 'Channel',
               'bot': 'Bot', 'broadcast': 'Broadcast list'}
@@ -1225,9 +1238,9 @@ def whatsAppProfilePhotos(context):
     containers = {}
     for file_found in context.get_files_found():
         file_found = str(file_found)
-        match = _CONTAINER.match(file_found.replace('\\', '/'))
-        if match:
-            containers.setdefault(match.group(1), []).append(file_found)
+        container = _container(context, file_found)
+        if container:
+            containers.setdefault(container, []).append(file_found)
 
     data_list = []
     source_paths = []
