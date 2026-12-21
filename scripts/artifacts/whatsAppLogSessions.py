@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "and WhatsApp versions, the JID in the log header and the time zone the log recorded.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-05",
-        "last_update_date": "2026-12-11",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Read from the whatsapp-<date>-<time>-<process>-<n>[-launch].log files, where the time "
@@ -40,8 +40,9 @@ __artifacts_v2__ = {
                  "hickman_ios14 and Launch ID on dexter_ios18. Build number: and PID: are in every header on "
                  "otto_ios17, iphone11_ios17 and dexter_ios18 and in none on abe_ios16 or hickman_ios14, so "
                  "those columns are blank there; Build Number holds a parenthesised word instead of a number "
-                 "on 25 rows, as stored. The 38 secondary-payments logs on the tested images carry no "
-                 "header. The JID is as stored. On the tested images it is masked to its last digits in some "
+                 "on 25 rows of otto_ios17, "
+                 "iphone11_ios17 and dexter_ios18, as stored. The 38 secondary-payments logs on "
+                 "abe_ios16, otto_ios17, iphone11_ios17 and dexter_ios18 carry no header. The JID is as stored. On the tested images it is masked to its last digits in some "
                  "logs, unmasked or a placeholder word in a few, and absent in others, so a blank or masked "
                  "value does not mean no account. Log Kind is the process name and launch marker from the "
                  "file name, prefixed with secondary-payments for those files. No WhatsApp source code or "
@@ -64,7 +65,7 @@ __artifacts_v2__ = {
             "felix23_ios16": "iOS 16.5 | 41 rows",
             "felix_ios17": "iOS 17.6.1 | 3 rows",
             "fsfull002_ios17": "iOS 17.1 | 0 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 22 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 34 rows",
             "hc_ios26": "iOS 26.5.2 | 0 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
             "hickman_ios13": "iOS 13.3.1 | 2 rows",
