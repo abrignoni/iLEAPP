@@ -475,9 +475,12 @@ class Context:
         if lookup_map is None:
             return None
 
-        candidates = lookup_map.get(basename(partial_path), ())
+        # A module can supply Windows separators even on a POSIX host.
+        # Leave the original spelling intact for literal archive names.
+        request = os.fspath(partial_path).replace('\\', '/')
+        candidates = lookup_map.get(basename(request), ())
         single = candidates[0] if len(candidates) == 1 else None
-        staged = single or Context._match_staged_path(partial_path, candidates)
+        staged = single or Context._match_staged_path(request, candidates)
 
         # Avoid indexing all the recorded names for an ordinary suffix hit.
         if staged is not None:
@@ -495,8 +498,30 @@ class Context:
         # A lone staged file may match only by name. Check its folder before
         # choosing between it and a unique recorded name in another folder.
         if single is not None and unique_name is not None:
-            staged = Context._match_staged_path(partial_path, candidates)
-        return staged or unique_name or single
+            staged = Context._match_staged_path(request, candidates)
+        return staged or unique_name or single or Context._match_staged_folder(request)
+
+    @staticmethod
+    def _match_staged_folder(request):
+        """A module can combine a staged directory with the original filename."""
+        folder, _, name = request.lstrip('/').removeprefix('*/').rpartition('/')
+        if not folder or name not in Context._evidence_lookup_map:
+            return None
+        staged_name = sanitize_file_path(name)
+        if staged_name == name:
+            return None
+
+        # Only consider files recorded with this name. Sanitizing the whole
+        # request could select an unrelated file in a different directory.
+        suffix = folder + '/' + staged_name
+        match = None
+        for _, staged in Context._evidence_lookup_map[name]:
+            path = staged.replace('\\', '/')
+            if path == suffix or path.endswith('/' + suffix):
+                if match is not None:
+                    return None
+                match = staged
+        return match
 
     @staticmethod
     def _match_evidence_path(partial_path):

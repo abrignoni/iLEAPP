@@ -92,6 +92,8 @@ def _build_zip(path):
         zf.writestr('retry/two/shared_.jpg', b'second folder')
         zf.writestr('retry/1/literal_.jpg', b'digit folder')
         zf.writestr('retry/[1]/literal?.jpg', b'bracket folder')
+        zf.writestr('retry/mix/a:b/cam?.jpg', b'colon folder')
+        zf.writestr('retry/mix/other/cam?.jpg', b'other folder')
         zf.writestr('retry/one/frame[1].jpg', b'first')
         zf.writestr('retry/two/frame[1].jpg', b'second')
     with open(path, 'rb') as f:
@@ -223,6 +225,13 @@ class SourceLookupNamesTest(unittest.TestCase):
         staged = self._staged('retry/reversed/pic?.jpg')
         Context.set_files_found([staged])
         self.assertEqual(Context.get_source_file_path('reversed/pic_.jpg'), staged)
+        self.assertEqual(Context.get_source_file_path(r'reversed\pic_.jpg'), staged)
+
+    def test_staged_folder_and_recorded_name(self):
+        staged = self._staged('retry/mix/a:b/cam?.jpg')
+        self.assertEqual(Context.get_source_file_path('mix/a_b/cam?.jpg'), staged)
+        self.assertEqual(Context.get_source_file_path('mix/a:b/cam?.jpg'), staged)
+        self.assertIsNone(Context.get_source_file_path('mix/missing/cam?.jpg'))
 
     def test_shared_recorded_name_with_only_one_staged_name_in_selection(self):
         first = self._staged('retry/one/shared_.jpg')
@@ -237,7 +246,7 @@ class SourceLookupNamesTest(unittest.TestCase):
         first = self._staged('retry/one/shared_.jpg')
         alias = self._staged('retry/two/shared?.jpg')
         Context.set_files_found([first, alias])
-        for request in ('two/shared_.jpg', alias):
+        for request in ('two/shared_.jpg', r'two\shared_.jpg', alias):
             with self.subTest(request=request):
                 self.assertEqual(Context.get_source_file_path(request), alias)
         self.assertEqual(Context.get_source_file_path('elsewhere/shared_.jpg'), first)
