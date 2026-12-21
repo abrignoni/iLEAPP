@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "reports. Runs only when the version files gave no iOS version.",
         "author": "@AlexisBrignoni, @G33KF, Claude, Codex",
         "creation_date": "2026-11-24",
-        "last_update_date": "2026-12-14",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Device Information",
         "notes": "A fallback for a run in which last_build and the selected version readers gave no iOS "
@@ -40,8 +40,8 @@ __artifacts_v2__ = {
                  "Photos.sqlite artifacts in the test profile then queried the database. On "
                  "iphone11_ios17, abe_ios16, ctf2020_ios12, dexter_ios18 and falken_ios26 the version "
                  "files gave the version and the fallback was not run. Read on their diagnostic reports "
-                 "alone (falken_ios26 by a run of this artifact, abe_ios16 and ctf2020_ios12 by a script "
-                 "using its functions), the newest report matched that version on abe_ios16 (16.5), "
+                 "alone (falken_ios26 and ctf2020_ios12 by a run "
+                 "of this artifact on those files, abe_ios16 by a script using its functions), the newest report matched that version on abe_ios16 (16.5), "
                  "ctf2020_ios12 (12.4) and falken_ios26 (26.2.1). On the four bug_type 309 reports (two on "
                  "abe_ios16, two on falken_ios26) the body osVersion and the metadata os_version gave the "
                  "same version and build. On falken_ios26, 64 reports named 26.2 and 20 named 26.2.1, "
@@ -51,8 +51,8 @@ __artifacts_v2__ = {
         "paths": ('*/Library/Logs/CrashReporter/*.ips', '*/Library/Logs/CrashReporter/*.ips.ca.synced',
                   '*/var/db/analyticsd/*.ips'),
         "sample_data": {
-            "falken_ios26": "iOS 26.2.1 | 2 rows",
-            "ctf2020_ios12": "iOS 12.4 | 1 row",
+            "falken_ios26": "iOS 26.2.1 | 2 rows (run on the diagnostic files alone)",
+            "ctf2020_ios12": "iOS 12.4 | 1 row (run on the diagnostic files alone)",
         },
         "output_types": "standard",
         "artifact_icon": "git-commit",
