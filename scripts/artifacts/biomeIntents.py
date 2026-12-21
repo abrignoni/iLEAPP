@@ -1,39 +1,51 @@
 __artifacts_v2__ = {
     "get_biomeIntents": {
         "name": "Biome - Intents",
-        "description": "Parses app intent entries from biomes",
+        "description": "App intent records from the Biome AppIntent and App.Intent streams: the app, intent "
+                       "class and action, "
+                       "direction, handling status and, for some apps, the intent's data",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2024-10-17",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Biome",
-        "notes": "Each record is parsed independently: a record that cannot be decoded is logged with"
-                 " its file and offset and skipped, so one malformed entry no longer discards the "
-                 "rest of the stream. In the records examined the inner shape of the intent payload "
-                 "differed between apps, so an app branch that cannot read its own payload still "
-                 "emits the record metadata. The Data column is filled only for Instagram, Snapchat, "
-                 "Siri assistant service, Notes, Telegram, InCallService, WhatsApp, Signal, Messages "
-                 "and Maps records; for other apps it is empty, and the HTML report shows the text "
-                 "'Unsupported intent' there. Records whose plist cannot be read, or whose intent "
-                 "holds no payload, are logged and skipped, and records in the Deleted SEGB state are"
-                 " not reported. direction (as stored) reports the direction key of the record's "
-                 "INInteraction plist as decoded. INInteraction.h in "
-                 "Intents.framework (macOS 27.2 SDK) defines INInteractionDirection as "
-                 "0 = Unspecified, 1 = Outgoing, 2 = Incoming, and a synthetic INInteraction "
-                 "archived on macOS 27.2.1 stored that value under the direction key. Direction "
-                 "is that name, given only when the stored value is the integer 0, 1 or 2, and "
-                 "blank otherwise; it was not reported before. On the tested images the 3,257 "
-                 "rows held 2 (Incoming) on 2,283, 1 (Outgoing) on 697 and 0 (Unspecified) on "
-                 "277. The "
-                 "BMAppIntent class (BiomeLibrary.framework, macOS 27.2.1, 26B131) names its own "
-                 "field 11, interactionDirection, with 1 = Incoming, 2 = Outgoing, "
-                 "3 = Bidirectional, in data versions 11 and 12 alike. Those names are not applied: "
-                 "on every written record on the tested images field 11 was the plist value plus "
-                 "one, so its 3 sits on records whose plist says 2 (Incoming), and its 1 on records "
-                 "whose plist says 0 (Unspecified). A missing direction key remains None in the "
-                 "native row. direction is a settable property of INInteraction (INInteraction.h). "
-                 "The value does not establish communication direction or participant ownership. "
-                 "Handling Status and Handling Status (raw) are field 7 (handlingStatus) of BMAppIntent, read from BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was read, and were not reported before. "
+        "notes": "A record whose protobuf or plist cannot be decoded is logged with its file and offset "
+                 "and skipped, and the records after it are still read. That does not cover a file whose "
+                 "SEGB structure itself is damaged, which can stop the artifact. Action is outer field 5 "
+                 "of the record, shown as text. In the records examined the inner shape of the intent "
+                 "payload differed between apps, so an app branch that cannot read its own payload still "
+                 "emits the record metadata. The Data column is filled only for Instagram, Snapchat, Siri "
+                 "assistant service, Notes, Telegram, InCallService, WhatsApp, Signal, Messages and Maps "
+                 "records; for other apps, and for a Messages record with no payload field 5, it is empty "
+                 "and the HTML report shows the text 'Unsupported intent' there. When a listed app's "
+                 "payload cannot be read it is empty too, and the HTML report shows 'Intent data could "
+                 "not be parsed.' For Instagram, Snapchat, Siri assistant service and Telegram Data is "
+                 "the whole payload, not decoded fields: bytes that form valid UTF-8 are shown as that "
+                 "text, and every other byte as one Latin-1 character. Characters that are not readable "
+                 "text come from the payload's protobuf tags, lengths and numeric values. The TSV and "
+                 "LAVA output writes tabs and line breaks as \\t, \\r and \\n and leaves NUL bytes out; the "
+                 "HTML report keeps them. On abe_ios16, dexter_ios18, hickman_ios14 and iphone11_ios17 "
+                 "only Snapchat and Telegram records took this path. In SEGB version 2 files Protobuf "
+                 "data Offset points at the 8-byte entry header before the record's data. Records whose "
+                 "plist cannot be read, or whose intent holds no payload, are "
+                 "logged and skipped, and records in the Deleted SEGB state are not reported. direction "
+                 "(as stored) reports the direction key of the record's INInteraction plist as decoded. "
+                 "INInteraction.h in Intents.framework (macOS 27.2 SDK) defines INInteractionDirection as "
+                 "0 = Unspecified, 1 = Outgoing, 2 = Incoming, and a synthetic INInteraction archived on "
+                 "macOS 27.2.1 stored that value under the direction key. Direction is that name, given "
+                 "only when the stored value is the integer 0, 1 or 2, and blank otherwise. On the tested "
+                 "images the 3,257 rows held 2 (Incoming) on 2,283, 1 (Outgoing) on 697 and 0 "
+                 "(Unspecified) on 277. The BMAppIntent class (BiomeLibrary.framework, macOS 27.2.1, "
+                 "26B131) names its own field 11, interactionDirection, with 1 = Incoming, 2 = Outgoing, "
+                 "3 = Bidirectional, in data versions 11 and 12 alike. Those names are not applied: on "
+                 "every written record that stores it on the tested images field 11 was the plist value "
+                 "plus one (no hickman_ios14 record stores field 11), so its 3 sits on records whose "
+                 "plist says 2 (Incoming), and its 1 on records whose plist says 0 (Unspecified). A "
+                 "missing direction key remains None in the native row. direction is a settable property "
+                 "of INInteraction (INInteraction.h). The value does not establish communication "
+                 "direction or participant ownership. Handling Status and Handling Status (raw) are field "
+                 "7 (handlingStatus) of BMAppIntent, read from BiomeLibrary.framework on macOS 27.2.1 "
+                 "(26B131); no iOS copy of the class was read. "
                  "The numbering of the stored value differs between SEGB record data versions 11 and 12. On macOS 27.2.1 (26B131), eventWithData:dataVersion: on synthetic records read stored 0 to 6 as the stored value plus one and stored 7 as 0 for version 11, and read stored 0 to 7 as stored for version 12. It returned no event for versions 10 and 13. The name follows that reading for stored 0 to 7. Raw is the number as stored. A stored value above 7, a missing field 7, or any other version gets a blank name. On the 21 tested images, each holding written records, the 3,257 rows "
                  "read Unspecified on 2,403 (raw 0 on 1,393 at version 11, raw 1 on 1,010 at version 12) and Success on 854 (raw 3 on 507 at version 11, "
                  "raw 4 on 347 at version 12). On each of the 3,257 rows the name agreed with the intentHandlingStatus key of the same record's INInteraction plist (INInteraction.h: 0 Unspecified, 3 Success). The other six names were not seen on the tested images. The hickman_ios14 sample_data key was not part of this measurement. "
@@ -86,6 +98,16 @@ HANDLING_STATUSES = {0: 'Unknown', 1: 'Unspecified', 2: 'Ready', 3: 'InProgress'
 _CONTROL_MAP = str.maketrans({'\t': '\\t', '\r': '\\r', '\n': '\\n', '\x00': ''})
 
 
+def _bytes_text(raw):
+    """Text of raw bytes: valid UTF-8 as written, every other byte as one Latin-1 character.
+
+    An intent payload is a protobuf, so its strings sit between tag and length bytes that are
+    not valid UTF-8, and a strict decode of the whole payload fails.
+    """
+    return ''.join(chr(ord(c) - 0xDC00) if '\udc80' <= c <= '\udcff' else c
+                   for c in raw.decode('utf-8', 'surrogateescape'))
+
+
 def _safe_time_obj(value):
     """Set UTC tzinfo on datetime objects; pass strings/None through unchanged."""
     return convert_time_obj_to_utc(value) if isinstance(value, _dt) else value
@@ -135,7 +157,7 @@ def _notes_data(protostuffinner):
     if isinstance(second, dict):
         field_one, field_two = second.get('1'), second.get('2')
     else:
-        field_one = second.decode('latin-1') if isinstance(second, bytes) else second
+        field_one = _bytes_text(second) if isinstance(second, bytes) else second
         field_two = ''
     return f'Action: {action}, Data Field 1: {field_one}, Data Field 2: {field_two}'
 
@@ -158,6 +180,8 @@ def _parse_record(protostuff, filename, offset, data_version=None):
         pass
 
     action = protostuff.get('5')
+    if isinstance(action, bytes):
+        action = _bytes_text(action)
 
     deserialized_plist = get_plist_content(protostuff.get('8'))
     if not deserialized_plist or not isinstance(deserialized_plist, dict):
@@ -200,17 +224,17 @@ def _parse_record(protostuff, filename, offset, data_version=None):
     try:
         #Instagram
         if typeofintent == 'com.burbn.instagram':
-            datos = raw_intent.decode('latin-1')
+            datos = _bytes_text(raw_intent)
             datoshtml = safe_source(datos)
 
         #snapchat
         elif typeofintent == 'com.toyopagroup.picaboo':
-            datos = raw_intent.decode('latin-1')
+            datos = _bytes_text(raw_intent)
             datoshtml = safe_source(datos)
 
         #notes
         elif typeofintent == 'com.apple.assistant_service':
-            datos = raw_intent.decode('latin-1')
+            datos = _bytes_text(raw_intent)
             datoshtml = safe_source(datos)
 
         #notes
@@ -220,7 +244,7 @@ def _parse_record(protostuff, filename, offset, data_version=None):
 
         #telegraph
         elif typeofintent == 'ph.telegra.Telegraph':
-            datos = raw_intent.decode('latin-1')
+            datos = _bytes_text(raw_intent)
             datoshtml = safe_source(datos)
 
         #calls
