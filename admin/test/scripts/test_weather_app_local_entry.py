@@ -50,6 +50,18 @@ class WeatherAppLocalEntry(unittest.TestCase):
         self.assertEqual([row['Last Location Update'] for row in rows], ['', ''])
         self.assertEqual([row['Latitude'] for row in rows], [1.0, 3.0])
 
+    def test_a_plist_with_only_a_local_entry_gives_its_row(self):
+        plist = {'PrefsVersion': '2.1', 'LastUpdated': UPDATED, 'LocalWeather': LOCAL}
+        for extra in ({}, {'Cities': []}):
+            with self.subTest(extra=extra):
+                rows = self.run_module({**plist, **extra})
+                self.assertEqual([row['Type'] for row in rows], ['Local'])
+
+    def test_the_first_column_holds_the_time_all_entries_have(self):
+        # The timeline is keyed on the first column, and an entry may store no time of its own.
+        row, = self.run_module({'PrefsVersion': '2.1', 'LastUpdated': UPDATED, 'Cities': [{'Name': 'S'}]})
+        self.assertEqual(next(iter(row.items())), ('Plist Last Updated', utc(UPDATED)))
+
     def test_last_location_update_is_on_the_local_row_only(self):
         rows = self.run_module({'PrefsVersion': '2.1', 'LocalWeather': LOCAL, 'Cities': [{'Name': 'S'}],
                                 'LastLocationUpdateTime': 1600000000.5})

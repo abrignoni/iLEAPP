@@ -81,8 +81,8 @@ def weather_app_locations(context):
     plist_content = get_plist_file_content(source_path)
     if plist_content.get('PrefsVersion') == '2.1':
         data_headers = (
-                    ('Entry Update Time', 'datetime'),
                     ('Plist Last Updated', 'datetime'),
+                    ('Entry Update Time', 'datetime'),
                     ('City Time Zone Update Date', 'datetime'),
                     ('Last Location Update', 'datetime'),
                     'Type',
@@ -112,8 +112,8 @@ def weather_app_locations(context):
             last_location_update = convert_unix_ts_to_utc(
                 plist_content.get('LastLocationUpdateTime') or '') if entry_type == 'Local' else ''
             data_list.append((
-                _safe_plist_date(x.get('UpateTime', '')),
                 lastupdated,
+                _safe_plist_date(x.get('UpateTime', '')),
                 cityupdate,
                 last_location_update,
                 entry_type,
