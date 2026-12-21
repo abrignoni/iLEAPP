@@ -7,7 +7,7 @@ __artifacts_v2__ = {
                        "and subtitle.",
         "author": "@JohnHyla",
         "creation_date": "2024-10-17",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Biome",
         "notes": ("Field names and Usage Type names are those of the BMNotificationUsage class, read "
@@ -15,21 +15,25 @@ __artifacts_v2__ = {
                  "was read. Usage Type is field 3 (usageType), for example 1 Receive, 2 "
                  "DefaultAction, 4 Clear, 7 Hidden, 11 Expired, 17 ReceivedAndDeliveredActively and "
                  "18 ReceivedAndDeliveredPassively; the integer is in Usage Type (raw). On the "
-                 "tested iOS 15 and iOS 16 images every reported record carried a usage type the class names; "
-                 "records in tombstone files are not read. Bundle ID is field 4 (bundleID). The "
-                 "record also stores field 14 (sectionID); it held the same text as field 4 on every "
-                 "reported record on the tested images, so it is not a separate column. Title is "
-                 "field 8, Subtitle field 9, Thread ID field 12, Contact IDs field 15, Is Group "
-                 "Message field 16, Body Length field 18 (bodyLength), Notification ID field 5 and "
-                 "Unique ID field 1. Body Length held no value on any row of the tested iOS 15 and iOS 16 images. The class defines a body field (10); no reported record "
-                 "on the tested images stored it. Timestamp is field 2 (absoluteTimestamp), a Cocoa "
-                 "epoch (seconds since 2001-01-01 UTC); it held 0 on 44 of the 5,569 written records "
-                 "on the tested images, and those rows leave Timestamp blank where it showed "
-                 "2001-01-01 before. Timestamp and SEGB Timestamp differ by more than a day on 1,579 "
-                 "of the 5,525 records with a non-zero Timestamp on the tested images; which of the "
-                 "two marks the usage event is not established. SEGB Timestamp is the SEGB record "
-                 "timestamp. Deleted SEGB records are reported as rows with no fields. Before, field 14 was reported as Bundle ID and fields 8 and 12 as "
-                 "Field 1 and Field 3."),
+                  "tested iOS 15 and iOS 16 images every written record carried a usage type the class "
+                  "names; records in tombstone files are not read. Bundle ID is field 4 (bundleID). The "
+                  "record also stores field 14 (sectionID); it held the same text as field 4 on every "
+                  "written record on the tested images, so it is not a separate column. Title is field 8, "
+                  "Subtitle field 9, Thread ID field 12, Contact IDs field 15, Is Group Message field 16, "
+                  "Body Length field 18 (bodyLength), Notification ID field 5 and Unique ID field 1. Body "
+                  "Length held no value on any row of the tested iOS 15 and iOS 16 images. The class "
+                  "defines a body field (10); no written record on the tested images stored it. Field 11 "
+                  "(badge) is stored on every written record of abe_ios16 and felix23_ios16 and is not "
+                  "reported. Timestamp is field 2 (absoluteTimestamp), a Cocoa epoch (seconds since "
+                  "2001-01-01 UTC); it held 0 on 44 of the 5,569 written records on the tested images, and "
+                  "those rows leave Timestamp blank. Timestamp and SEGB Timestamp differ by more than a "
+                  "day on 1,579 of the 5,525 records with a non-zero Timestamp on the tested images; which "
+                  "of the two marks the usage event is not established. SEGB Timestamp is the SEGB record "
+                  "timestamp. Deleted SEGB records are reported as rows holding only SEGB Timestamp, SEGB "
+                  "State, Filename and Offset; their content is not decoded. Offset is the byte position "
+                  "in the file where the record's data begins, after the record header, in a SEGB version "
+                  "1 file (the version of abe_ios16 and felix23_ios16); in a version 2 file it is the "
+                  "8-byte entry header before the data."),
         "paths": ('*/Biome/streams/public/Notification/local/*',),
         "output_types": "standard",
         "artifact_icon": "bell",
