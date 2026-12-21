@@ -77,6 +77,14 @@ body_main_data_title = \
                     <h6 class="animated fadeIn mb-3">{1}</h6>
                 </div>
 """
+# Variable {notes}, already escaped
+body_main_data_notes = \
+"""
+                <details class="mb-3">
+                    <summary style="cursor:pointer;">Notes about this artifact</summary>
+                    <div class="mt-2" style="white-space:pre-line; overflow-wrap:anywhere;">{0}</div>
+                </details>
+"""
 body_spinner = \
 """
                 <div id="mySpinner" class="spinner-border text-info float-right" role="status">

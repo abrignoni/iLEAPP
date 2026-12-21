@@ -123,12 +123,12 @@ class ArtifactProcessorHeldBackTests(unittest.TestCase):
         Context.set_output_params(None)
         shutil.rmtree(self.tmpdir, ignore_errors=True)
 
-    def _run_artifact(self, rows):
+    def _run_artifact(self, rows, **info):
         namespace = {
             '__name__': 'fake_big_table',
             '__artifacts_v2__': {'big_table': {
                 'name': 'Big Table', 'category': 'Category', 'description': 'rows',
-                'output_types': ['html', 'tsv', 'lava']}},
+                'output_types': ['html', 'tsv', 'lava'], **info}},
             '_rows': _rows, 'HEADERS': HEADERS,
         }
         exec(f'def big_table(context):\n    return HEADERS, _rows({rows}), "a/b.db"\n', namespace)  # pylint: disable=exec-used
@@ -164,6 +164,30 @@ class ArtifactProcessorHeldBackTests(unittest.TestCase):
             html = fh.read()
         self.assertEqual(html.count('<td>value-'), 5)
         self.assertEqual(ilapfuncs.html_tables_held_back, [])
+
+    def _page_with(self, rows, **info):
+        self._run_artifact(rows, **info)
+        with open(self.report_folder / 'Big Table.temphtml', encoding='utf8') as fh:
+            return fh.read()
+
+    def test_the_notes_are_on_the_page_closed_and_escaped(self):
+        page = self._page_with(1, notes='First <account> & {0} line.\nSecond line.')
+        self.assertEqual(page.count('<details'), 1)
+        self.assertNotIn('<details open', page)
+        section = page.split('<details', 1)[1].split('</details>', 1)[0]
+        self.assertIn('First &lt;account&gt; &amp; {0} line.\nSecond line.', section)
+        self.assertNotIn('<account>', page)
+        self.assertLess(page.index('<details'), page.index('<table'))
+
+    def test_the_notes_are_on_the_page_when_the_table_is_held_back(self):
+        page = self._page_with(6, notes='A caution.')
+        self.assertIn('above the 5-row limit', page)
+        self.assertIn('A caution.', page)
+
+    def test_an_artifact_without_notes_has_no_notes_section(self):
+        for info in ({}, {'notes': ''}, {'notes': ' \n '}, {'notes': None}):
+            with self.subTest(info=info):
+                self.assertNotIn('<details', self._page_with(1, **info))
 
 
 class IndexTabTests(unittest.TestCase):

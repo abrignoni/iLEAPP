@@ -40,6 +40,17 @@ def tsv_export_location(tsv_name):
     return f'the TSV export <code>_TSV Exports/{html.escape(tsv_name)}.tsv</code>'
 
 
+def notes_section(notes):
+    """An artifact's notes as a collapsed section, or '' when it has none.
+
+    Notes are plain text and are escaped: many hold placeholders such as <account>.
+    """
+    text = str(notes or '').strip()
+    if not text:
+        return ''
+    return body_main_data_notes.format(html.escape(text))
+
+
 def table_held_back_notice(num_entries, row_limit, full_data_locations=None):
     """The notice written in place of a table that exceeds the row limit."""
     if full_data_locations:
@@ -65,7 +76,7 @@ class ArtifactHtmlReport:
         if self.report_file:
             self.end_artifact_report()
 
-    def start_artifact_report(self, report_folder, artifact_file_name, artifact_description=''):
+    def start_artifact_report(self, report_folder, artifact_file_name, artifact_description='', artifact_notes=''):
         '''Creates the report HTML file and writes the artifact name as a heading'''
         # artifact_file_name =  artifact_file_name.replace(" ", "_") # Replace " " with "_" in HTML filenames
         self.report_file = open(os.path.join(report_folder, f'{artifact_file_name}.temphtml'), 'w', encoding='utf8')
@@ -76,6 +87,7 @@ class ArtifactHtmlReport:
         self.report_file.write(body_sidebar_trailer)
         self.report_file.write(body_main_header)
         self.report_file.write(body_main_data_title.format(f'{self.artifact_name} report', artifact_description))
+        self.report_file.write(notes_section(artifact_notes))
         self.report_file.write(body_spinner) # Spinner till data finishes loading
         #self.report_file.write(body_infinite_loading_bar) # Not working!
 
