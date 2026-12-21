@@ -4,33 +4,40 @@ __artifacts_v2__ = {
         "description": "Identifier (MCMMetadataIdentifier) recorded in each container's metadata "
                        "plist under Shared/AppGroup, Data/PluginKitPlugin, Data/Application and "
                        "Bundle/Application, with the container "
-                       "directory name and the folder that holds it. Each file is named "
+                       "directory name, the folder that holds it and, for plugins, the parent bundle ID the "
+                       "plist records. Each file is named "
                        ".com.apple.mobile_container_manager.metadata.plist. When an AppGroup "
                        "container has no readable metadata plist but holds "
                        "Library/Preferences/group.<id>.plist, the identifier is that file name "
                        "without the .plist extension.",
         "author": "@AlexisBrignoni, Claude, @G33KF",
         "creation_date": "2020-09-22",
-        "last_update_date": "2026-12-13",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Installed Apps",
-        "notes": "For rows whose Identifier Source is Container metadata plist, the Bundle ID column "
-                 "holds the MCMMetadataIdentifier value as stored, which can be empty; a plist without "
-                 "that key also gives an empty Bundle ID (not seen on the sample images). The Bundle ID "
-                 "header is historical: for AppGroup rows the column holds a group identifier. "
-                 "Identifier Source says where each identifier came from: the container metadata "
-                 "plist, or, for an AppGroup container with no readable metadata plist, the name of "
-                 "its Library/Preferences/group.<id>.plist file without the .plist extension (the "
-                 "group. prefix is kept). In two iOS 26 extractions, the preferences file name "
-                 "without .plist equalled the plist identifier in every AppGroup container that had "
-                 "both files (49 of 49 containers and 32 of 32 containers). This is an observation "
-                 "from those two extractions; no source for the naming was read. Only AppGroup "
-                 "containers holding such a preferences file can be listed without the metadata "
-                 "plist: on a copy of one of those extractions with all 166 AppGroup metadata plists "
-                 "removed, 49 of the 166 were listed. An AppGroup container with neither file is not "
-                 "listed, and neither is a PluginKitPlugin container without its metadata plist "
-                 "(source-read, not seen missing in either extraction). For AppGroup and "
-                 "PluginKitPlugin rows this artifact does not report which app owns a container. "
+        "notes": "Parent Bundle ID is the com.apple.MobileInstallation.ParentBundleID value in the "
+                 "plist's MCMMetadataInfo, as stored. In the 16 sample images only PluginKitPlugin plists "
+                 "held it: 10,011 of 11,235, and in each of those the plugin's own identifier began with "
+                 "that value and a dot. The 1,224 PluginKitPlugin plists without it give a blank cell; the "
+                 "identifier starts with com.apple. on 1,211 of them. For rows whose Identifier Source is "
+                 "Container metadata plist, the Bundle ID column holds the MCMMetadataIdentifier value as "
+                 "stored, which can be empty; a plist that has other keys but not that one also gives an "
+                 "empty Bundle ID (not seen on the sample images). For AppGroup rows the Bundle ID column "
+                 "holds the identifier recorded for the group container; whether it is also a bundle "
+                 "identifier is not sourced. Identifier Source says where each identifier came from: the "
+                 "container metadata plist, or, for an AppGroup container with no readable metadata "
+                 "plist, the name of its Library/Preferences/group.<id>.plist file without the .plist "
+                 "extension (the group. prefix is kept). In two iOS 26 extractions, the preferences file "
+                 "name without .plist equalled the plist identifier in every AppGroup container that had "
+                 "both files (49 of 49 containers and 32 of 32 containers). This is an observation from "
+                 "those two extractions; no source for the naming was read. Only AppGroup containers "
+                 "holding such a preferences file can be listed without the metadata plist: on a copy of "
+                 "one of those extractions with all 166 AppGroup metadata plists removed, 49 of the 166 "
+                 "were listed. An AppGroup container with neither file is not listed, and neither is a "
+                 "PluginKitPlugin container without its metadata plist (source-read, not seen missing in "
+                 "either extraction). This artifact does not state which app a container belongs to; "
+                 "Parent Bundle ID is the value the plugin's plist records, and no source for its meaning "
+                 "was read. "
                  "Data/Application rows come from the folders under mobile/Containers/Data/Application and "
                  "Bundle/Application rows from those under containers/Bundle/Application; Type is "
                  "Application for both and Path tells them apart. Bundle ID is the identifier recorded "
@@ -78,6 +85,7 @@ import pathlib
 from scripts.ilapfuncs import artifact_processor, get_plist_file_content
 
 METADATA_PLIST = '.com.apple.mobile_container_manager.metadata.plist'
+PARENT_BUNDLE_ID = 'com.apple.MobileInstallation.ParentBundleID'
 FROM_METADATA = 'Container metadata plist'
 FROM_PREFERENCES = 'Group preferences file name'
 
@@ -96,7 +104,7 @@ def _group_preferences_container(file_found):
 @artifact_processor
 def appGrouplisting(context):
     source_paths = set()
-    data_headers = ('Bundle ID', 'Type', 'Directory GUID', 'Path', 'Identifier Source')
+    data_headers = ('Bundle ID', 'Parent Bundle ID', 'Type', 'Directory GUID', 'Path', 'Identifier Source')
 
     results = context.create_artifact_result(
         headers=data_headers,
@@ -114,6 +122,8 @@ def appGrouplisting(context):
             continue
         source_paths.add(file_found)
         bundleid = plist.get('MCMMetadataIdentifier', '')
+        info = plist.get('MCMMetadataInfo')
+        parent = info.get(PARENT_BUNDLE_ID, '') if isinstance(info, dict) else ''
 
         p = pathlib.Path(file_found)
         listed.add(p.parent)
@@ -121,7 +131,7 @@ def appGrouplisting(context):
         fileloc = context.get_relative_path(str(p.parents[1]))
         typedir = str(p.parents[1].name)
 
-        results.add_row((bundleid, typedir, appgroupid, fileloc, FROM_METADATA))
+        results.add_row((bundleid, parent, typedir, appgroupid, fileloc, FROM_METADATA))
 
     # AppGroup containers whose metadata plist is not in the extraction: the identifier
     # is the group preferences file's name. Only one such file per container is used.
@@ -132,7 +142,7 @@ def appGrouplisting(context):
         listed.add(container)
         source_paths.add(file_found)
         fileloc = context.get_relative_path(str(container.parent))
-        results.add_row((pathlib.Path(file_found).stem, container.parent.name,
+        results.add_row((pathlib.Path(file_found).stem, '', container.parent.name,
                          container.name, fileloc, FROM_PREFERENCES))
 
     results.set_source_path('\n'.join(sorted(source_paths)))
