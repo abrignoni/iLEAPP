@@ -2,6 +2,8 @@
 # Vendored into iLEAPP from crush-forensics (github.com/kalink0/crush-forensics)
 # by Marco Neumann (kalink0), Apache-2.0, unchanged except:
 #   * upstream commit fc280180f1d592aecdb53e0c90e31d9629942e65 (2026-09-02, pre-Cluster row support).
+#   * upstream commit e4ad3446b2cea4a9a7a25275b7ce58e5ac49bb9c (2026-12-20, nullable Boolean values in
+#     pre-Cluster files; the byte-range half is left out, this copy has no byte ranges).
 #   * the two crush framework imports below are replaced with minimal local
 #     shims so the module is self-contained (iLEAPP has no crush.core.vfs /
 #     crush.parsers.base); the RealmParser class is kept verbatim but iLEAPP
@@ -2787,14 +2789,12 @@ def _decode_pre_cluster_column_values(
     values: list[Any] = []
     for leaf_ref, _offset in leaves:
         leaf_vals: list[Any] | None
-        if type_code == 0:  # int
+        if type_code in (0, 1):  # int or bool
             leaf_vals = (
                 _read_array_int_null(data, leaf_ref, file_size) if nullable
                 else _read_scalar_leaf(data, leaf_ref, file_size)
             )
-        elif type_code == 1:  # bool
-            leaf_vals = _read_scalar_leaf(data, leaf_ref, file_size)
-            if leaf_vals is not None:
+            if type_code == 1 and leaf_vals is not None:
                 leaf_vals = [None if v is None else bool(v) for v in leaf_vals]
         elif type_code in (2, 4):  # string, binary
             leaf_vals = _read_pre_cluster_string_or_binary(
