@@ -69,5 +69,25 @@ class AppItunesMetadataDateTests(unittest.TestCase):
             self.assertEqual(by_bundle['com.example.nooffset'][index], '', column)
 
 
+    def test_account_ids_come_from_account_info(self):
+        account = {'AppleID': 'user@example.com', 'PurchaserID': 1234567890, 'DownloaderID': 0}
+        folder = pathlib.Path(self.tmpdir) / 'Containers' / 'Bundle' / 'Application' / 'account'
+        folder.mkdir(parents=True)
+        plist = folder / 'iTunesMetadata.plist'
+        plist.write_bytes(plistlib.dumps({
+            'softwareVersionBundleId': 'com.example.account',
+            'com.apple.iTunesStore.downloadInfo': {'accountInfo': account},
+        }))
+        Context.set_files_found([str(plist), *map(str, pathlib.Path(self.tmpdir).rglob('*plistdate/*.plist'))])
+
+        headers, rows, _ = appItunesmeta.get_appItunesmeta.__wrapped__(Context)
+
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        columns = [names.index(name) for name in ('Bundle ID', 'Account Apple ID', 'Purchaser ID')]
+        self.assertEqual([tuple(row[i] for i in columns) for row in rows],
+                         [('com.example.account', 'user@example.com', 1234567890),
+                          ('com.example.plistdate', '', '')])
+
+
 if __name__ == '__main__':
     unittest.main()

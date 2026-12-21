@@ -1,22 +1,32 @@
 __artifacts_v2__ = {
     "get_appItunesmeta": {
         "name": "Apps - Itunes Metadata",
-        "description": "Selected values from each app's iTunesMetadata.plist and the installDate from the BundleMetadata.plist beside it",
+        "description": "Selected values from each iTunesMetadata.plist found and the installDate from the "
+                       "BundleMetadata.plist beside it",
         "author": "@AlexisBrignoni",
         "creation_date": "2020-10-04",
-        "last_update_date": "2026-10-16",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Installed Apps",
-        "notes": "The Downloaded by column holds the AppleID value under accountInfo in "
-                 "com.apple.iTunesStore.downloadInfo, and the Sideloaded? column holds the "
-                 "sideLoadedDeviceBasedVPP value. Both are reported as stored. What either value "
-                 "establishes is not sourced here. App Purchase Date is the purchaseDate under "
-                 "com.apple.iTunesStore.downloadInfo, and App Release Date is the top-level "
-                 "releaseDate. In the 582 iTunesMetadata.plist files of the corpus images listed "
-                 "below, each value present is ISO 8601 text ending in Z, read as UTC, except one "
-                 "purchaseDate stored as a plist date (abe_ios16), also read as UTC. A value that "
-                 "carries no offset, or that does not parse as a date, is left blank. No file in "
-                 "ctf2020_ios12 carries releaseDate, so App Release Date is blank on all 53 rows "
+        "notes": "Account Apple ID and Purchaser ID are the AppleID and PurchaserID values under "
+                 "accountInfo in com.apple.iTunesStore.downloadInfo, and the sideLoadedDeviceBasedVPP "
+                 "column is the key of that name. PurchaserID is an integer and sideLoadedDeviceBasedVPP "
+                 "a true or false value; none of the three is interpreted. What they establish, "
+                 "including who downloaded the app, is not sourced here. In the sample images PurchaserID "
+                 "was present wherever AppleID was, held one value per image and equalled the DSPersonID "
+                 "beside it, and sideLoadedDeviceBasedVPP was never True. The DownloaderID beside them "
+                 "was 0 in every file that holds it and is not reported. Installed Date is the "
+                 "installDate of the BundleMetadata.plist, a plist date read as UTC, and is blank where "
+                 "that file or value is missing. A row is a metadata file, not proof that the app is "
+                 "installed: on abe_ios16, 5 of the 58 files are under Backup/AppPlaceholders and 1 is "
+                 "under Media/Books/Purchases. App Purchase Date is the purchaseDate under "
+                 "com.apple.iTunesStore.downloadInfo, and App Release Date is the top-level releaseDate. "
+                 "In the 582 iTunesMetadata.plist files of the corpus images listed below, each value "
+                 "present is ISO 8601 text ending in Z, read as UTC, except one purchaseDate stored as a "
+                 "plist date (abe_ios16), also read as UTC. A value that carries no offset, or that does "
+                 "not parse as a date, is left blank. No file in ctf2020_ios12 carries releaseDate, so "
+                 "App Release Date is blank on all 53 rows there. The same goes for "
+                 "bundleShortVersionString (Version Number) and isFactoryInstall (Factory Install) "
                  "there.",
         "paths": ('*/iTunesMetadata.plist', '*/BundleMetadata.plist',),
         "output_types": "standard",
@@ -88,7 +98,9 @@ def get_appItunesmeta(context):
             itemname = plist.get('itemName', '')
             artistname = plist.get('artistName', '')
             versionnum = plist.get('bundleShortVersionString', '')
-            downloadedby = plist.get('com.apple.iTunesStore.downloadInfo', {}) .get('accountInfo', {}).get('AppleID', '')
+            account = plist.get('com.apple.iTunesStore.downloadInfo', {}).get('accountInfo', {})
+            appleid = account.get('AppleID', '')
+            purchaserid = account.get('PurchaserID', '')
             genre = plist.get('genre', '')
             factoryinstall = plist.get('isFactoryInstall', '')
             appreleasedate = _metadata_date(plist.get('releaseDate'))
@@ -115,7 +127,7 @@ def get_appItunesmeta(context):
             else:
                 install_date = ''
     
-            data_list.append((install_date, purchasedate, appreleasedate, bundleid, itemname, artistname, versionnum, downloadedby, genre, factoryinstall, sourceapp, sideloaded, variantid, context.get_relative_path(parent)))   
+            data_list.append((install_date, purchasedate, appreleasedate, bundleid, itemname, artistname, versionnum, appleid, purchaserid, genre, factoryinstall, sourceapp, sideloaded, variantid, context.get_relative_path(parent)))   
 
     data_headers = (
         ('Installed Date','datetime'), 
@@ -125,11 +137,12 @@ def get_appItunesmeta(context):
         'Item Name', 
         'Artist Name', 
         'Version Number', 
-        'Downloaded by', 
+        'Account Apple ID',
+        'Purchaser ID',
         'Genre', 
         'Factory Install', 
         'Source App', 
-        'Sideloaded?', 
+        'sideLoadedDeviceBasedVPP (as stored)',
         'Variant ID', 
         'Source File Location')
     return data_headers, data_list, '\n'.join(sorted(source_dirs))
