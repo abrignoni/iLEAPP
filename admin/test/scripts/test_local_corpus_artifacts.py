@@ -582,11 +582,12 @@ class TelegramLocalTest(LocalCorpusTestCase):
             self.assert_plausible_timestamp(row[0])
             self.assert_matches(row[1], r'^\d+$', 'Account ID')
             self.assert_matches(row[2], r'^-?\d+$', 'Chat ID')
-            self.assert_matches(row[5], r'^(Main|Archived|Group -?\d+ \(as stored\))$', 'Folder')
+            self.assert_matches(row[5], r'^(Main|Archived|Group -?\d+ \(as stored\))$', 'Chat List Group')
             self.assert_matches(row[6], r'^(Yes|)$', 'Pinned')
             self.assertIsInstance(row[7], int)      # Messages Stored
-            self.assertIsInstance(row[8], int)      # Unread Count
-            self.assertGreaterEqual(row[8], 0)
+            if row[8] != '':                        # Unread Count, blank with no read state
+                self.assertIsInstance(row[8], int)
+                self.assertGreaterEqual(row[8], 0)
             self.assert_matches(row[9], r'^(Yes|)$', 'Marked Unread')
 
     def test_peer_presence_structure(self):

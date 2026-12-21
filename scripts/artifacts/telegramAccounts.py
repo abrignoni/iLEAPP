@@ -7,27 +7,34 @@ __artifacts_v2__ = {
             "and each account's Postbox database (table t0). Reports the account IDs "
             "registered on the device, which one was active, the signed-in user ID, the "
             "production/test environment flag, and the key names of the "
-            "accessChallengeData object, reported as stored."
+            "accessChallengeData object, sorted."
         ),
         "author": "@AlexisBrignoni",
         "creation_date": "2026-08-03",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Key IDs and record layouts are those of the open-source Telegram-iOS "
-                 "client (Postbox metadata table t0 key 2; accounts-metadata JSON). The "
-                 "metadata table is tableSpec(0) "
-                 "(https://github.com/TelegramMessenger/Telegram-iOS/blob/"
+        "notes": "Key IDs and record layouts are those of the open-source Telegram-iOS client "
+                 "(Postbox metadata table t0 key 2; accounts-metadata JSON). The metadata table "
+                 "is tableSpec(0) (https://github.com/TelegramMessenger/Telegram-iOS/blob/"
                  "6ad963e5b62d354da79040f388ae2b9132fb17b8/submodules/Postbox/Sources/"
-                 "Postbox.swift#L1881). No file or line of the client source is cited "
-                 "here for the key 2 record or the accounts-metadata JSON layout; their "
-                 "field names are reported as stored. "
-                 "The update state timestamp is the `state.date` field of the account "
-                 "state record in t0. Access Challenge Data Keys lists the key names of "
-                 "the accessChallengeData object in the accounts-metadata atomic-state "
-                 "file. That object belongs to the file, not to one account, so the same "
-                 "value is repeated on every account row read from that file. What each "
-                 "key name means is not established here.",
+                 "Postbox.swift#L1881). No file or line of the client source is cited here for "
+                 "the key 2 record or the accounts-metadata JSON layout; their field names are "
+                 "reported as stored. The update state timestamp is the `state.date` field of the "
+                 "account state record in t0. Access Challenge Data Keys lists the key names of "
+                 "the accessChallengeData object in the accounts-metadata atomic-state file, and "
+                 "shows None when the object is empty or missing. None is written by this module "
+                 "and is not a stored value. The object was empty on the tested images that hold "
+                 "it. It belongs to the file, not to one account, so the same value is repeated "
+                 "on every account row read from that file. It is blank on a row for an account "
+                 "with no record in that file. What each key name means is not established here. "
+                 "Environment shows Test when the stored flag is set and Production otherwise, "
+                 "also when the flag is absent from a record that was read. It is blank when "
+                 "neither store gives one. No tested image holds a Test account. Account ID is "
+                 "the number in the account folder name. The atomic-state file can store the same "
+                 "id as a negative signed number, which is converted to match (https://github.com/"
+                 "TelegramMessenger/Telegram-iOS/blob/6ad963e5b62d354da79040f388ae2b9132fb17b8/"
+                 "submodules/TelegramCore/Sources/Account/Account.swift#L245-L246).",
         "paths": (
             '*/telegram-data/accounts-metadata/atomic-state',
             '*/telegram-data/account-*/postbox/db/db_sqlite*'
@@ -45,29 +52,31 @@ __artifacts_v2__ = {
             "Parses cached peer records (users, bots, groups, channels, secret chats) from "
             "table t2 of each Telegram account's Postbox database, joined with the contact "
             "list (table t16), the Spotlight contact cache, and cached avatar images. "
-            "A peer record can be present without any exchanged messages and without being a "
-            "saved contact; "
-            "the Messages In Chat column is 0 and In Contact List is blank for such peers."
+            "A peer record can be present with no message stored under its peer id and "
+            "without being a saved contact."
         ),
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-08-03",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Peer record field names (fn, ln, un, p, ph) follow the open-source "
-                 "Telegram-iOS Postbox serialization. Contact-list membership is read "
-                 "from the Postbox ContactTable (table t16; "
-                 "https://github.com/TelegramMessenger/Telegram-iOS/blob/"
+        "notes": "Peer record field names (fn, ln, un, p, ph) follow the open-source Telegram-iOS "
+                 "Postbox serialization. Contact-list membership is read from the Postbox "
+                 "ContactTable (table t16; https://github.com/TelegramMessenger/Telegram-iOS/blob/"
                  "6ad963e5b62d354da79040f388ae2b9132fb17b8/submodules/Postbox/Sources/"
-                 "Postbox.swift#L1926), keyed by peer id. If a table read fails, membership "
-                 "may be incomplete: IDs already read can still show Yes, and other rows "
-                 "are blank. Up to ten failed reads are logged per invocation, followed by "
-                 "a summary. Original parser and research credit: @AlexisBrignoni. "
-                 "Avatar images are matched "
-                 "from telegram-peer-photo-size files in postbox/media and from the "
-                 "accounts-metadata Spotlight cache."
-                 " This artifact needs both the peer table (t2) and the message table (t7). A "
-                 "Postbox database missing either one gives no rows and is noted in the run log.",
+                 "Postbox.swift#L1926), keyed by peer id. If a table read fails, membership may "
+                 "be incomplete: IDs already read can still show Yes, and other rows are blank. "
+                 "Up to ten failed reads are logged per invocation, followed by a summary. "
+                 "Original parser and research credit: @AlexisBrignoni. Messages In Chat is the "
+                 "number of rows in the message table (t7) keyed by the peer id. It does not "
+                 "count the peer's messages in groups or channels, and 0 does not show that no "
+                 "message was ever exchanged. In Contact List is blank when the peer id is not in "
+                 "t16. In Spotlight Cache is Yes when the accounts-metadata Spotlight cache holds "
+                 "a readable data.json in a folder named for the peer id. Avatar images are "
+                 "matched from telegram-peer-photo-size files in postbox/media, and from the "
+                 "peer's Spotlight folder when none is found there. This artifact needs both the "
+                 "peer table (t2) and the message table (t7). A Postbox database missing either "
+                 "one gives no rows and is noted in the run log.",
         "paths": (
             '*/telegram-data/account-*/postbox/db/db_sqlite*',
             '*/telegram-data/accounts-metadata/spotlight/p*/data.json',
@@ -85,33 +94,45 @@ __artifacts_v2__ = {
         "name": "Telegram Chats",
         "description": (
             "Parses the Telegram chat list from the Postbox chat list table, reporting each "
-            "entry with the time of its top message, whether it is pinned, the group it "
+            "entry with its chat list index time, whether it is pinned, the chat list group it "
             "sits in (main list, archive or the stored group id), the number of messages "
             "stored for it, the unread count and the entry type."
         ),
         "author": "@AlexisBrignoni",
         "creation_date": "2026-08-04",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
         "notes": "The chat list is table t9, the Postbox ChatListTable (tableSpec(9) in "
-                 "Postbox.swift). Its key carries the whole entry, big-endian: a group id, "
-                 "a pinning value, the timestamp, namespace and id of the top message, the "
-                 "peer id and an entry type "
-                 "(https://github.com/TelegramMessenger/Telegram-iOS/blob/"
+                 "Postbox.swift). Its key carries the whole entry, big-endian: a group id, a "
+                 "pinning value, a timestamp, a message namespace and id, the peer id and an "
+                 "entry type (https://github.com/TelegramMessenger/Telegram-iOS/blob/"
                  "6ad963e5b62d354da79040f388ae2b9132fb17b8/submodules/Postbox/Sources/"
-                 "ChatListTable.swift#L145-L152). The entry type is the last byte of the "
-                 "key: 1 is a message entry and 2 is a hole entry, per the "
-                 "ChatListEntryType enum in the same file (lines 43 to 46). Entry Type "
-                 "shows Message or Hole, and any other value as stored. A hole entry is "
-                 "kept as a row and is not a chat. Group id 0 is the root group in "
-                 "PeerGroup.swift and is shown as Main, group id 1 is shown as Archived, "
-                 "and any other group id is shown as the stored number. A "
-                 "pinning value of 0 means the chat is not pinned. Unread counts come from "
-                 "table t14, the MessageHistoryReadStateTable, whose id-based records carry "
-                 "the count and a marked-unread flag. Names are resolved from the peer table "
-                 "(t2) and the stored message count from the message table (t7)."
-                 " This artifact needs both the peer table (t2) and the message table (t7). A "
+                 "ChatListTable.swift#L145-L152). The entry type is the last byte of the key: 1 "
+                 "is a message entry and 2 is a hole entry, per the ChatListEntryType enum in the "
+                 "same file (lines 43 to 46). Entry Type shows Message or Hole, and any other "
+                 "value as stored. A hole entry is kept as a row and is not a chat, and its time "
+                 "is a range bound. Chat List Index Time is blank when the stored value is 0, "
+                 "2147483646 or 2147483647; the one hole entry on the tested images, on "
+                 "hickman_ios14, stores 2147483646. Group id 0 is the root group in "
+                 "PeerGroup.swift and is shown as Main, group id 1 is shown as Archived "
+                 "(SyncCore_Namespaces.swift line 170), and any other group id is shown as the "
+                 "stored number. Chat List Group is that group, not a folder the user made: those "
+                 "are chat list filters and are not reported here. Chat List Index Time is the "
+                 "key's timestamp. It is usually the time of the newest message, but the client "
+                 "can also index a chat by a draft's time or by a minimum time kept for the chat "
+                 "(ChatListTable.swift lines 404 to 419 and ChatListIndexTable.swift lines 11 to "
+                 "21 at the same commit; the draft time is set in "
+                 "SyncCore_SynchronizeableChatInputState.swift). On the tested images it equalled "
+                 "the newest stored message time on every message entry except one on abe_ios16, "
+                 "where it was later, and one on felix23_ios16, whose chat has no stored message. "
+                 "A pinning value of 0 means the chat is not pinned. Unread counts come from "
+                 "table t14, the MessageHistoryReadStateTable, whose id-based and index-based "
+                 "records both carry a count and a marked-unread flag. The counts are added when "
+                 "a chat has more than one message namespace, as the client does. Unread Count is "
+                 "blank when t14 holds no readable record for the chat. Names are resolved from "
+                 "the peer table (t2) and the stored message count from the message table (t7). "
+                 "This artifact needs both the peer table (t2) and the message table (t7). A "
                  "Postbox database missing either one gives no rows and is noted in the run log, "
                  "and chat list entries in t9 of such a database, hole entries included, are not "
                  "reported.",
@@ -174,30 +195,41 @@ __artifacts_v2__ = {
         ),
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-08-05",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Table t20 is the Postbox PeerPresenceTable (tableSpec(20) in Postbox.swift). "
-                 "The record is a TelegramUserPresence: 'v' selects the status, where 0 is "
-                 "none, 1 is present with the time in 't', which the client fills with either "
-                 "the time an online status expires or the time the peer was last online (the "
-                 "Status Interpretation shows Stored Status 1 without choosing either meaning), 2 is "
+                 "The record is a TelegramUserPresence: 'v' selects the status, where 0 is none, "
+                 "1 is present with the time in 't', which the client fills with either the time "
+                 "an online status expires or the time the peer was last online and raises to the "
+                 "peer's activity time when that is later (UpdatePeers.swift lines 498 to 508 at "
+                 "Telegram-iOS 6ad963e5). Status Time does not say which of these it holds, and "
+                 "the Status Interpretation shows Stored Status 1 for that reason. Status Time is "
+                 "blank when 't' is 0, negative, 2147483646 or 2147483647. The client writes "
+                 "2147483646 as the account's own status when the account is set up "
+                 "(Account.swift line 1296 at the same commit), so it is not an observed time. It "
+                 "was on one record on each of the 12 tested images with rows. One status 1 "
+                 "record stores 2147483647 on each of seven tested images (abe_ios16, "
+                 "dexter_ios18, felix23_ios16, hc_ios18_7, hickman_ios15, iphone11_ios17 and "
+                 "otto_ios17), and what that value means is not established. Status 2 is "
                  "recently, 3 is last week and 4 is last month, and 'h' is the isHidden flag "
-                 "those bucketed statuses carry, which the client sets from the server's "
-                 "by_me bit. Telegram's API documentation says that bit means the peer's "
-                 "exact status is available but is not shown to this account unless it has "
-                 "Premium or lets that peer see its own exact last-seen time "
+                 "those bucketed statuses carry, which the client sets from the server's by_me "
+                 "bit. Telegram's API documentation says that bit means the peer's exact status "
+                 "is available but is not shown to this account unless it has Premium or lets "
+                 "that peer see its own exact last-seen time "
                  "(core.telegram.org/constructor/userStatusRecently). Decoded v and Decoded h "
-                 "retain the current decoder results, not the original Postbox bytes. "
-                 "Missing and explicit null fields both show blank. h Truthiness keeps "
-                 "the existing Yes for truthy h and blank for falsy h. "
-                 "'la' is the last activity value the client stored. The bucketed statuses "
-                 "are reported as stored and are not an exact time; what causes the server to "
-                 "return a bucketed status rather than a time is not sourced here. The other "
-                 "status labels remain existing interpretations; this change does not "
-                 "verify them for all app versions. Original parser and research credit: "
-                 "@AlexisBrignoni."
-                 " A Postbox database without table t20 gives no rows and is noted in the run log.",
+                 "retain the current decoder results, not the original Postbox bytes. Missing and "
+                 "explicit null fields both show blank. h Truthiness shows Yes when the decoded h "
+                 "is true and blank otherwise. No tested image holds a true h. 'la', shown as "
+                 "Last Activity, is that activity time: the time of a message from the peer, or "
+                 "of the peer reading a message sent to it (AccountStateManagementUtils.swift "
+                 "lines 4055 and 4594 to 4598 at the same commit). The bucketed statuses are "
+                 "reported as stored and are not an exact time; what causes the server to return "
+                 "a bucketed status rather than a time is not sourced here. The status labels "
+                 "follow the UserPresenceStatus decoder at the same commit, which was not matched "
+                 "to the app versions tested. Original parser and research credit: "
+                 "@AlexisBrignoni. A Postbox database without table t20 gives no rows and is "
+                 "noted in the run log.",
         "paths": (
             '*/telegram-data/account-*/postbox/db/db_sqlite*',
         ),
@@ -217,7 +249,7 @@ __artifacts_v2__ = {
         ),
         "author": "@AlexisBrignoni",
         "creation_date": "2026-08-05",
-        "last_update_date": "2026-08-09",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Table t12 is the Postbox MessageHistoryTagsTable (tableSpec(12) in "
@@ -233,7 +265,9 @@ __artifacts_v2__ = {
                  "client source is "
                  "reported as its raw value. An entry records how the client indexed the "
                  "message, so it reflects the client's categorisation rather than an "
-                 "independent examination of the message content.",
+                 "independent examination of the message content. The message namespace in the "
+                 "key is not reported. A message id is unique only within its chat and "
+                 "namespace. Every entry on the tested images is in namespace 0.",
         "paths": (
             '*/telegram-data/account-*/postbox/db/db_sqlite*',
         ),
@@ -246,37 +280,42 @@ __artifacts_v2__ = {
     "telegramCachedPeerData": {
         "name": "Telegram Cached Peer Details",
         "description": (
-            "Parses the cached peer detail records Telegram stores for users and channels "
+            "Parses the cached peer detail records Telegram stores for users, groups and "
+            "channels "
             "in table t18 of each account's Postbox database. Reports the profile bio or "
             "channel description, a user's stored birthday, whether a user is blocked, "
             "the number of groups in common, scheduled-message and auto-delete state, and "
-            "who invited the account to a channel. A row does not show whether any "
+            "the inviting peer stored on a group or channel record. A row does not show whether any "
             "message was exchanged with the peer; this artifact does not read the message "
             "table."
         ),
         "author": "@AlexisBrignoni",
         "creation_date": "2026-08-03",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Table t18 is the Postbox CachedPeerDataTable (tableSpec(18) in "
-                 "Postbox.swift), keyed by peer id. Field names are taken from the "
-                 "open-source Telegram-iOS client: CachedUserData encodes 'a' as about, "
-                 "'b' as isBlocked, 'cg' as commonGroupCount and 'bday' as a JSON birthday; "
-                 "CachedChannelData encodes 'a' as about and 'b' as botInfos, so the "
-                 "Blocked column is populated only for user records. The keys were read at "
-                 "Telegram-iOS commit 6ad963e5 "
-                 "(https://github.com/TelegramMessenger/Telegram-iOS/blob/"
+        "notes": "Table t18 is the Postbox CachedPeerDataTable (tableSpec(18) in Postbox.swift), "
+                 "keyed by peer id. Field names are taken from the open-source Telegram-iOS "
+                 "client: CachedUserData encodes 'a' as about, 'b' as isBlocked, 'cg' as "
+                 "commonGroupCount and 'bday' as a JSON birthday; CachedChannelData encodes 'a' "
+                 "as about and 'b' as botInfos, so the Blocked column is populated only for user "
+                 "records. CachedGroupData encodes about as 'ab', which is read on group records "
+                 "only. No tested group record holds an about text. The keys were read at "
+                 "Telegram-iOS commit 6ad963e5 (https://github.com/TelegramMessenger/Telegram-iOS/"
+                 "blob/6ad963e5b62d354da79040f388ae2b9132fb17b8/submodules/TelegramCore/Sources/"
+                 "SyncCore/SyncCore_CachedUserData.swift#L1510-L1545, with 'bday' at line 1600, "
+                 "and https://github.com/TelegramMessenger/Telegram-iOS/blob/"
                  "6ad963e5b62d354da79040f388ae2b9132fb17b8/submodules/TelegramCore/Sources/"
-                 "SyncCore/SyncCore_CachedUserData.swift#L1510-L1545 and "
-                 "https://github.com/TelegramMessenger/Telegram-iOS/blob/"
-                 "6ad963e5b62d354da79040f388ae2b9132fb17b8/submodules/TelegramCore/Sources/"
-                 "SyncCore/SyncCore_CachedChannelData.swift#L755-L765), which was not "
-                 "matched to the app versions tested. The auto-delete "
-                 "field wraps its value in a known/unknown record, so 'None set' means "
-                 "Telegram cached the timer state and found none, while a blank means it "
-                 "was never cached. Peer names are resolved from the peer table (t2)."
-                 " A Postbox database without table t18 gives no rows and is noted in the run log.",
+                 "SyncCore/SyncCore_CachedChannelData.swift#L755-L765), which was not matched to "
+                 "the app versions tested. The auto-delete field wraps its value in a known/"
+                 "unknown record, so 'None set' means Telegram cached the timer state and found "
+                 "none, while a blank means the record stores the unknown state (_v 0), has no "
+                 "auto-delete field, or holds a value this module does not read. Invited By is "
+                 "the stored invitedBy peer id with its name when the peer table has one. On the "
+                 "tested images it was filled on 5 channel rows (abe_ios16 and otto_ios17), each "
+                 "time with the account's own id. Peer names are resolved from the peer table "
+                 "(t2). A Postbox database without table t18 gives no rows and is noted in the "
+                 "run log.",
         "paths": (
             '*/telegram-data/account-*/postbox/db/db_sqlite*',
         ),
@@ -297,22 +336,26 @@ __artifacts_v2__ = {
         ),
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2026-08-03",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Setting key IDs are taken from the open-source Telegram-iOS client "
                  "(SyncCore_Namespaces.swift PreferencesKeyValues/SharedDataKeyValues and "
-                 "TelegramUIPreferences PostboxKeys.swift; application-specific keys are "
-                 "stored as ID + 1000). Values are reported as stored, using Telegram's "
-                 "internal field names, and cut at 1,000 characters. Keys with no name "
-                 "in this module are not reported. App passcode, media auto-download and "
-                 "save-to-Photos settings get a placeholder when no supported named record "
-                 "was reported for the key. This parser requires a four-byte key and a byte "
-                 "value with a mapped key ID; an existing record with an unsupported shape "
-                 "can also lead to a placeholder. Original parser and research credit: "
-                 "@AlexisBrignoni."
-                 " A database without its settings table gives no rows, no placeholder, and a line"
-                 " in the run log.",
+                 "TelegramUIPreferences PostboxKeys.swift; application-specific keys are stored "
+                 "as ID + 1000). Values are the stored Postbox objects decoded and shown as JSON, "
+                 "with Telegram's internal field names, and cut at 1,000 characters with a "
+                 "truncated mark at the end. No tested value was cut. The '@type' key is the "
+                 "object's type hash. A byte field is shown as its length, or as JSON when it "
+                 "holds JSON, and a field that cannot be decoded ends that object's output "
+                 "without a mark. Setting is this module's label for the key ID. Keys with no "
+                 "name in this module are not reported. App passcode, media auto-download and "
+                 "save-to-Photos settings get a placeholder when no supported named record was "
+                 "reported for the key, which was the case for all three on every tested image "
+                 "with settings rows. This parser requires a four-byte key and a byte value with "
+                 "a mapped key ID; an existing record with an unsupported shape can also lead to "
+                 "a placeholder. Original parser and research credit: @AlexisBrignoni. A database "
+                 "without its settings table gives no rows, no placeholder, and a line in the run "
+                 "log.",
         "paths": (
             '*/telegram-data/accounts-metadata/db/db_sqlite*',
             '*/telegram-data/account-*/postbox/db/db_sqlite*'
@@ -457,6 +500,16 @@ def _account_id_from_path(path):
     return match.group(1) if match else ''
 
 
+def _account_folder_id(record_id):
+    '''An account id as its folder name shows it. atomic-state stores the signed 64-bit number and
+    the client names the folder with the same bits read as unsigned (accountRecordIdPathName in
+    Telegram-iOS Account.swift).'''
+    try:
+        return str(int(record_id) % 2 ** 64)
+    except (TypeError, ValueError):
+        return str(record_id)
+
+
 def _missing_tables(db_path, tables):
     '''The named tables a readable database does not hold. An unreadable database returns none,
     so the read that follows reports its own error for that file.'''
@@ -543,10 +596,10 @@ def telegramAccounts(context):
             passcode = ', '.join(sorted(challenge.keys()))
         else:
             passcode = 'None'
-        current_id = str(state.get('currentRecordId', ''))
+        current_id = _account_folder_id(state.get('currentRecordId', ''))
 
         for record in state.get('records', []):
-            record_id = str(record.get('id', ''))
+            record_id = _account_folder_id(record.get('id', ''))
             sort_order = ''
             environment = ''
             for attribute in record.get('attributes', []):
@@ -633,7 +686,9 @@ def telegramContacts(context):
     spotlight = {}
     for path in files_found:
         normalized = path.replace('\\', '/')
-        match = re.search(r'/spotlight/p:(\d+)/data\.json$', normalized)
+        # The folder is p:<peer id> on the device. Staging and some extraction formats
+        # write the colon as an underscore.
+        match = re.search(r'/spotlight/p[:_](\d+)/data\.json$', normalized)
         if not match:
             continue
         try:
@@ -760,8 +815,12 @@ def telegramContacts(context):
 
 # PeerGroupId raw values: 0 is the root group (PeerGroup.swift); 1 is the archive.
 _CHAT_GROUP_NAMES = {0: 'Main', 1: 'Archived'}
+# The two largest 32-bit times are bounds or placeholders, not recorded times.
+_TIME_PLACEHOLDER = 2 ** 31 - 2
 # ChatListEntryType raw values, ChatListTable.swift.
 _CHAT_ENTRY_TYPES = {1: 'Message', 2: 'Hole'}
+# Bytes a read state holds before its count, by kind byte (MessageHistoryReadStateTable.swift).
+_READ_STATE_INDEX_BYTES = {0: 12, 1: 40}
 
 
 def _read_chat_list_key(key):
@@ -785,9 +844,12 @@ def _read_read_states(db):
     """Unread counts per peer from the MessageHistoryReadStateTable (t14).
 
     Value layout from MessageHistoryReadStateTable.swift: a namespace count,
-    then per namespace an id and a kind byte; an id-based record carries the
-    max read ids, the unread count and a flags word whose first bit is the
-    manually marked-unread state. Values are written natively, little-endian.
+    then per namespace an id and a kind byte. An id-based record (kind 0) carries
+    three max read ids and an index-based one (kind 1) two message indices of
+    timestamp, peer id, namespace and id; both end with the unread count and a
+    flags word whose first bit is the manually marked-unread state. Values are
+    written natively, little-endian. The counts are summed over the namespaces and
+    the mark is set by any of them, as CombinedPeerReadState does.
     """
     states = {}
     try:
@@ -809,17 +871,15 @@ def _read_read_states(db):
                 offset += 4                                  # namespace id
                 kind = value[offset]
                 offset += 1
-                if kind == 0:
-                    offset += 12                             # three max ids
-                    unread = max(unread, struct.unpack_from('<i', value, offset)[0])
-                    offset += 4
-                    flags = struct.unpack_from('<i', value, offset)[0]
-                    offset += 4
-                    marked = marked or bool(flags & 1)
-                else:
-                    break                                    # index-based record
+                if kind not in _READ_STATE_INDEX_BYTES:
+                    raise ValueError(f'unknown read state kind {kind}')
+                offset += _READ_STATE_INDEX_BYTES[kind]
+                count, flags = struct.unpack_from('<ii', value, offset)
+                offset += 8
+                unread += count
+                marked = marked or bool(flags & 1)
             states[peer_id] = (unread, marked)
-        except (struct.error, IndexError):
+        except (struct.error, IndexError, ValueError):
             continue
     return states
 
@@ -828,12 +888,12 @@ def _read_read_states(db):
 def telegramChats(context):
     """ see artifact description """
     data_headers = [
-        ('Last Message', 'datetime'),
+        ('Chat List Index Time', 'datetime'),
         'Account ID',
         'Chat ID',
         'Chat',
         'Type',
-        'Folder',
+        'Chat List Group',
         'Pinned',
         'Messages Stored',
         'Unread Count',
@@ -875,10 +935,10 @@ def telegramChats(context):
                 if entry is None:
                     continue
                 group_id, pinning, timestamp, peer_id, entry_type = entry
-                unread, marked = read_states.get(peer_id, (0, False))
+                unread, marked = read_states.get(peer_id, ('', False))
                 data_list.append((
                     datetime.datetime.fromtimestamp(timestamp, tz=datetime.timezone.utc)
-                    if timestamp else '',
+                    if 0 < timestamp < _TIME_PLACEHOLDER else '',
                     account_id,
                     peer_id,
                     names.get(peer_id, ''),
@@ -1035,7 +1095,7 @@ def telegramPeerPresence(context):
                     datetime.datetime.fromtimestamp(activity, tz=datetime.timezone.utc)
                     if isinstance(activity, int) and activity > 0 else '',
                     datetime.datetime.fromtimestamp(status_time, tz=datetime.timezone.utc)
-                    if isinstance(status_time, int) and 0 < status_time < 2147483647 else '',
+                    if isinstance(status_time, int) and 0 < status_time < _TIME_PLACEHOLDER else '',
                     account_id,
                     peer_id,
                     names.get(peer_id, ''),
@@ -1258,7 +1318,9 @@ def telegramCachedPeerData(context):
                 else:
                     invited_by = ''
 
-                about = cached.get('a')
+                # A group record keeps its about text under 'ab'. On a channel record that
+                # key is appliedBoosts.
+                about = cached.get('ab' if record_type == 'Group' else 'a')
                 about = about.strip() if isinstance(about, str) else ''
 
                 data_list.append((
