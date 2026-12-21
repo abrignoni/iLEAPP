@@ -319,9 +319,9 @@ class TestReplayKeepsPythonText(ArtifactResultTestCase):
             f'SELECT latitude, flag, "when" FROM {lavafuncs.quote_sql_name(table)} ORDER BY rowid').fetchall()
         # Bound as numbers, SQLite 3.51 and earlier store the first float as 35.6595662310191,
         # 3.52.0 and later store the second as 670162.14787983894, and both store a boolean as
-        # 1 or 0. The datetime column still stores the whole-second epoch.
-        self.assertEqual(stored, [('35.65956623101914', 'True', 1721575007),
-                                  ('670162.147879839', 'False', 1721575007)])
+        # 1 or 0. The datetime column stores the epoch with its fraction of a second.
+        self.assertEqual(stored, [('35.65956623101914', 'True', 1721575007.357843),
+                                  ('670162.147879839', 'False', 1721575007.357843)])
 
     def test_streamed_dates_in_an_untyped_column_are_bound_as_text(self):
         # As on the list path, sqlite3's default date adapters, deprecated from Python 3.12,

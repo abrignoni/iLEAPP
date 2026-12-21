@@ -140,11 +140,10 @@ def _prepare_datetime_value(value):
             parsed = datetime.datetime.fromisoformat(value)
         except ValueError:
             return value
-        # An ISO string has always been stored as a whole-second epoch; keep that so a
-        # list-returning artifact's LAVA values do not change.
         if parsed.tzinfo is None:
             parsed = parsed.replace(tzinfo=datetime.timezone.utc)
-        return int(parsed.timestamp())
+        epoch = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
+        return (parsed - epoch).total_seconds()
 
     if isinstance(value, datetime.datetime):
         if value.tzinfo is None:
