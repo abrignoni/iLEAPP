@@ -7,7 +7,7 @@ __artifacts_v2__ = {
                        "the locale and, for searches, the final search query.",
         "author": "@abrignoni",
         "creation_date": "2026-07-26",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Biome",
         "notes": ("Field names and Input Mode names are those of the BMEmojiEngagement class, "
@@ -24,9 +24,13 @@ __artifacts_v2__ = {
                  "and Final Search Query field 8. Result Position is a signed 32-bit integer; it was "
                  "-1 on 11 of the 17 search records, and the meaning of -1 is not established. On the tested images Result Position and Final Search Query were "
                  "set on the 17 written records with Input Mode EmojiSearch and on no others, "
-                 "Replacement Context on 2 and Search Queries Run on none. On the tested images every "
+                 "Replacement Context was present on 2 and Search Queries Run on none. The Replacement "
+                 "Context column is blank both when the field is absent and when it is present with "
+                 "zero length, as on the one written record of otto_ios17. On the tested images every "
                  "record in the deleted SEGB state had an all-zero payload; deleted records are listed "
-                 "with timestamp, filename and offset only."),
+                 "with SEGB Timestamp, SEGB State, Filename and Offset only. Files in the stream's "
+                 "tombstone folder are not read; on otto_ios17 that file held 24 written records with "
+                 "a different field layout, whose meaning is not established."),
         "paths": ('*/streams/*/Emoji.Engagement/local/*',),
         "output_types": "standard",
         "artifact_icon": "smile",
