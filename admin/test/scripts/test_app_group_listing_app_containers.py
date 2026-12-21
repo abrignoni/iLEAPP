@@ -56,14 +56,15 @@ class AppContainersTest(unittest.TestCase):
         context.create_artifact_result.return_value = result
         module.appGrouplisting.__wrapped__(context)
         headers = context.create_artifact_result.call_args.kwargs['headers']
-        self.assertEqual(headers, ('Bundle ID', 'Type', 'Directory GUID', 'Path', 'Identifier Source'))
+        self.assertEqual(headers, ('Bundle ID', 'Parent Bundle ID', 'Type', 'Directory GUID', 'Path',
+                                   'Identifier Source'))
         return [call.args[0] for call in result.add_row.call_args_list]
 
     def test_a_row_for_each_container(self):
         self.assertEqual(self.rows(self.data, self.bundle), [
-            ('com.example.app', 'Application', 'A1',
+            ('com.example.app', '', 'Application', 'A1',
              'private/var/mobile/Containers/Data/Application', 'Container metadata plist'),
-            ('com.example.app', 'Application', 'B1',
+            ('com.example.app', '', 'Application', 'B1',
              'private/var/containers/Bundle/Application', 'Container metadata plist')])
 
     def test_a_plist_without_an_identifier_keeps_the_other_rows(self):
@@ -71,6 +72,19 @@ class AppContainersTest(unittest.TestCase):
         other = self.write('private/var/mobile/Containers/Data/Application/A2', unnamed)
         rows = self.rows(other, self.bundle)
         self.assertEqual([row[0] for row in rows], ['', 'com.example.app'])
+
+    def test_a_plugin_reports_the_parent_its_plist_records(self):
+        info = {'com.apple.MobileInstallation.ParentBundleID': 'com.example.app'}
+        plugin = dict(DATA, MCMMetadataIdentifier='com.example.app.share', MCMMetadataInfo=info)
+        orphan = dict(plugin, MCMMetadataInfo={})
+        no_info = {key: value for key, value in plugin.items() if key != 'MCMMetadataInfo'}
+        folder = 'private/var/mobile/Containers/Data/PluginKitPlugin/'
+        rows = self.rows(self.write(folder + 'P1', plugin), self.write(folder + 'P2', orphan),
+                         self.write(folder + 'P3', no_info))
+        self.assertEqual([row[:3] for row in rows],
+                         [('com.example.app.share', 'com.example.app', 'PluginKitPlugin'),
+                          ('com.example.app.share', '', 'PluginKitPlugin'),
+                          ('com.example.app.share', '', 'PluginKitPlugin')])
 
 
 if __name__ == '__main__':
