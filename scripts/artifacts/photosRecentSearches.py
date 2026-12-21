@@ -3,10 +3,11 @@ __artifacts_v2__ = {
     "photosRecentSearches": {
         "name": "Photos Recent Searches",
         "description": "One row per entry in the Photos RecentSearches.plist, with its search "
-                       "text and the title and query token stored for each represented object.",
+                       "text and, for each represented object, the title and three fields of the "
+                       "stored query token (text, userCategory and matchType).",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-10-10",
-        "last_update_date": "2026-10-10",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": "Position is the 1-based position of the entry in the file's array, as stored; "
@@ -17,12 +18,19 @@ __artifacts_v2__ = {
                  "userCategory and matchType fields of the PSIQueryToken archived in each item's "
                  "queryRepresentedObject, as stored, joined with a semicolon when an entry holds "
                  "more than one item. What the category and match type numbers mean is not "
-                 "established. The file was on 2 of the 23 sample_data images (abe_ios16 with 3 "
-                 "entries, otto_ios17 with 1). 2 of the 4 entries held one represented object "
-                 "each and 2 held none; in both objects the title equalled Token Text and "
-                 "differed from Search Text. No value in the file is a date on those 2 images. "
-                 "The other 21 images have the PhotoData/Caches/search folder without a "
-                 "RecentSearches.plist. Suggested in issue #1876.",
+                 "established. On the 2 tokens decoded, both on abe_ios16, the archive also held "
+                 "these fields, which are not reported: normalizedText, searchedCategories, "
+                 "rangeInSearchText, identifier, parentToken, wordEmbeddingMatch, "
+                 "usesWordEmbeddings, isFullTextToken, belongsToSearchText and "
+                 "userControlledCategoriesUseWildcard. A token value is empty when the entry has "
+                 "no represented object, when the object has no archived token, or when the "
+                 "archive did not decode. Only a failed decode is logged, by entry position. No "
+                 "tested entry exercised the last two. The file was on 2 of the 23 sample_data "
+                 "images (abe_ios16 with 3 entries, otto_ios17 with 1). 2 of the 4 entries held "
+                 "one represented object each and 2 held none; in both objects the title equalled "
+                 "Token Text and differed from Search Text. No value in the file or its decoded "
+                 "tokens is a date type on those 2 images. The file was not found on the other 21 "
+                 "tested images. Suggested in issue #1876.",
         "paths": ('*/mobile/Media/PhotoData/Caches/search/RecentSearches.plist',),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "search",
