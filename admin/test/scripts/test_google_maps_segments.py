@@ -79,16 +79,16 @@ class GoogleMapsSegmentTests(unittest.TestCase):
         self.assertEqual([segments['path'][c] for c in columns], ['', '', '', '', 3])
 
         points, source = self.run_artifact(module.googleMapsPathPoints, path)
-        self.assertEqual([(p['Latitude'], p['Longitude'], p['Minute Offset (as stored)'], p['Point Number'])
+        self.assertEqual([(p['Latitude'], p['Longitude'], p['Offset (as stored)'], p['Point Number'])
                           for p in points], [(1.0, 4.0, 0, 1), (2.0, 5.0, 7, 2), (3.0, 6.0, 200, 3)])
-        self.assertEqual(points[2]['Point Time'], convert_unix_ts_to_utc(START + 100 + 200 * 60))
+        self.assertEqual(points[2]['Point Time (derived)'], convert_unix_ts_to_utc(START + 100 + 200 * 60))
         self.assertEqual({p['Segment ID'] for p in points}, {'path'})
         self.assertEqual(source, path)
 
     def test_a_point_without_an_offset_has_no_time(self):
         path = self.store('a', [('p', 'g', START, START + 60, 0, 3, path_segment([1, 2], [3, 4], [5]))])
         points, _ = self.run_artifact(module.googleMapsPathPoints, path)
-        self.assertEqual([(p['Point Time'], p['Minute Offset (as stored)']) for p in points],
+        self.assertEqual([(p['Point Time (derived)'], p['Offset (as stored)']) for p in points],
                          [(convert_unix_ts_to_utc(START + 300), 5), ('', '')])
 
     def test_every_store_read_is_a_source_and_damage_costs_one_segment(self):

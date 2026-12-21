@@ -45,32 +45,34 @@ __artifacts_v2__ = {
         "notes": (
             "Coordinates are read as E7 fixed-point integers (the value divided by 10,000,000) "
             "inside the semantic_segment protobuf, at the positions ALEAPP's googleOdlh module "
-            "reads on Android. No documentation of the scale or of the fields was found. Latitude "
-            "and Longitude come from path 3 > 1 > 4 > 5, the Activity Start pair from 3 > 2 > 1 "
-            "and the Activity End pair from 3 > 2 > 2. Path Point Count is the number of "
+            "reads on Android. No documentation of the scale or of the fields was found. "
+            "Activity, path, start and end are working labels carried over from that module. "
+            "Latitude and Longitude come from path 3 > 1 > 4 > 5, the Activity Start pair from 3 "
+            "> 2 > 1 and the Activity End pair from 3 > 2 > 2. Path Point Count is the number of "
             "coordinate pairs held in 3 > 3 > 4 and 3 > 3 > 5. What each point represents is not "
-            "established. Measured on two images: on otto_ios17 the 242 segment_type 1 rows "
+            "established. Measured on three images: on otto_ios17 the 242 segment_type 1 rows "
             "yielded one pair each, the 215 segment_type 2 rows a start and an end pair, and the "
             "276 segment_type 3 rows 4,626 path points; on iphone11_ios17 the counts were 5, 4 "
-            "and 8 rows with 61 points. Every value fell inside valid latitude and longitude "
-            "bounds, and no row held more than one of the three kinds. The protobuf holds other "
-            "values that are not reported, among them 3 > 1 > 1, 3 > 1 > 2 and 3 > 1 > 6, and "
-            "3 > 2 > 3, 3 > 2 > 4 and 3 > 2 > 6 on activity segments. "
-            "segment_type is an integer reported as stored; no mapping from the value to a name "
-            "was found in the evidence. "
-            "start_timestamp_seconds and end_timestamp_seconds are Unix seconds. Record Written is "
-            "timestamp_millis, Unix milliseconds: triggers in the store set it to the current time "
-            "when a row is inserted without one and again on every update, so it is the time of "
-            "the last write to the row and not of the movement. "
-            "obfuscated_gaia_id is reported as stored; its name indicates an obfuscated Google "
-            "account identifier and it was not resolved to an account. The SemanticLocation "
-            "folder is not named for an app, so the owning app is resolved per container from "
-            "its own .com.apple.mobile_container_manager.metadata.plist and reported in "
-            "Container App. On the nine registered images in sample_data every container "
-            "matching this pattern resolved to com.google.Maps, so no foreign attribution was "
-            "observed; the column is "
-            "present so a container belonging to another app is visible rather than silently "
-            "reported as Google Maps."),
+            "and 8 rows with 61 points, and on dexter_ios18 2, 0 and 2 rows with 2 points. Every "
+            "value fell inside valid latitude and longitude bounds, and no row held more than one "
+            "of the three kinds. The protobuf holds other values that are not reported, among "
+            "them 3 > 1 > 1, 3 > 1 > 2 and 3 > 1 > 6, and 3 > 2 > 3, 3 > 2 > 4 and 3 > 2 > 6 on "
+            "activity segments. segment_type is an integer reported as stored; no mapping from "
+            "the value to a name was found in the evidence. start_timestamp_seconds and "
+            "end_timestamp_seconds are Unix seconds. Record Written is timestamp_millis, Unix "
+            "milliseconds: triggers in the store set it to the current time when a row is "
+            "inserted without one and again on every update, so it is the time of the last write "
+            "to the row, unless the row was inserted with a value already set and not updated "
+            "since. It is not the time of the movement. Shown In Timeline, Is Finalized and "
+            "Hierarchy Level are reported as stored and their meaning is not established. A blank "
+            "is a stored NULL; Shown In Timeline was NULL on all 754 rows of the three images. "
+            "obfuscated_gaia_id is reported as stored; what it identifies is not established here "
+            "and it was not resolved to an account. The SemanticLocation folder is not named for "
+            "an app, so the owning app is resolved per container from its own "
+            ".com.apple.mobile_container_manager.metadata.plist and reported in Container App. On "
+            "the five of the nine sample_data images that hold odlh-storage.db the container "
+            "resolved to com.google.Maps; the column is present so a container belonging to "
+            "another app is visible rather than silently reported as Google Maps."),
         "paths": (
             '*/mobile/Containers/Data/Application/*/Library/Application Support/SemanticLocation/odlh-storage.db*',
             '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist'),
@@ -101,21 +103,23 @@ __artifacts_v2__ = {
         "category": "Locations & Maps",
         "notes": (
             "Read from segments whose semantic_segment protobuf has path 3 > 3, the positions "
-            "ALEAPP's googleOdlh module (path points by Heather Charpentier) reads on "
-            "Android. Field 3 > 3 > 4 holds packed 32-bit latitudes and 3 > 3 > 5 the matching "
-            "longitudes, both read as E7 fixed-point (the value divided by 10,000,000); "
-            "3 > 3 > 6 holds packed integer offsets, reported in Minute Offset (as stored). "
-            "Point Time is not stored: it is the segment's start_timestamp_seconds plus the "
-            "offset times 60, so it is only as fine as one minute. It is blank for a point with "
-            "no offset, which was not seen on the tested images. No documentation of the offset "
-            "unit was found. On iphone11_ios17 (8 segments, 61 points) and otto_ios17 (276 "
-            "segments, 4,626 points) every point had an offset, offsets never decreased within a "
-            "segment, none read as minutes put a point after the segment end, and the median "
-            "last offset fell at 0.41 and 0.80 of the segment duration, which fits minutes and "
-            "not seconds. The points are what the segment stores; whether they are every fix "
-            "recorded or a reduced route is not established. "
-            "obfuscated_gaia_id is reported as stored; it was not resolved to an account. The owning "
-            "app is resolved per container from its own "
+            "ALEAPP's googleOdlh module (path points by Heather Charpentier) reads on Android. "
+            "Field 3 > 3 > 4 holds packed 32-bit latitudes and 3 > 3 > 5 the matching longitudes, "
+            "both read as E7 fixed-point (the value divided by 10,000,000); 3 > 3 > 6 holds "
+            "packed integer offsets, reported in Offset (as stored). Point Time (derived) is not "
+            "stored: it is the segment's start_timestamp_seconds plus the offset times 60, so it "
+            "is only as fine as one minute. It is blank for a point with no offset, which was not "
+            "seen on the tested images. No documentation of the offset unit was found. On "
+            "iphone11_ios17 (8 segments, 61 points), otto_ios17 (276 segments, 4,626 points) and "
+            "dexter_ios18 (2 segments, 2 points) every point had an offset, offsets never "
+            "decreased within a segment, and none read as minutes put a point after the segment "
+            "end: each of those segments is 7,200 seconds long and the largest offset is 120. The "
+            "median speed between consecutive points of iphone11_ios17 and otto_ios17 is 33 and "
+            "17 km/h with the offsets read as minutes, against about 2,000 and 1,000 km/h read as "
+            "seconds. The unit is inferred from these measures and not from a source. The points "
+            "are what the segment stores; whether they are every fix recorded or a reduced route "
+            "is not established. obfuscated_gaia_id is reported as stored; it was not resolved to "
+            "an account. The owning app is resolved per container from its own "
             ".com.apple.mobile_container_manager.metadata.plist and reported in Container App, "
             "because the SemanticLocation folder is not named for an app."),
         "paths": (
@@ -147,22 +151,22 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": (
-            "Same table and columns as the Android copy read by ALEAPP's googleOdlh "
-            "module. All four timestamp columns are named as seconds and are converted by a "
-            "shared helper that picks the unit from the size of the value; no row was available "
-            "to check the unit. segment_type and is_edit_uploaded are reported as stored, "
-            "and what the block range and the uploaded value record is not established. The table "
-            "also has a semantic_segment column, which is not read, so no coordinates are given "
-            "for edited segments. The table was present and empty on otto_ios17, iphone11_ios17 "
-            "and hc_ios18_7, so this reader has been exercised only against the empty case; the "
-            "column list comes from the CREATE TABLE "
-            "statement in the evidence. The SemanticLocation folder is not named for an app, so "
-            "the owning app is resolved per container from its own "
-            ".com.apple.mobile_container_manager.metadata.plist and reported in Container App. "
-            "On the nine registered images in sample_data every container matching this pattern "
-            "resolved to com.google.Maps, so no foreign attribution was observed; the column is "
-            "present so a container belonging to another app is visible rather than silently "
-            "reported as Google Maps."),
+            "The table and the eight columns ALEAPP's googleOdlh module reads on Android are "
+            "present here; hierarchy_level is read in addition. All four timestamp columns are "
+            "named as seconds and are converted by a shared helper that picks the unit from the "
+            "size of the value; no row was available to check the unit. segment_type and "
+            "is_edit_uploaded are reported as stored, and what the block range and the uploaded "
+            "value record is not established. The table also has a semantic_segment column, which "
+            "is not read, so no coordinates are given for edited segments. The table was present "
+            "and empty on otto_ios17, iphone11_ios17, hc_ios18_7, cookbook_ios1751 and "
+            "dexter_ios18, so this reader has been exercised only against the empty case; the "
+            "column list comes from the CREATE TABLE statement in the evidence. The "
+            "SemanticLocation folder is not named for an app, so the owning app is resolved per "
+            "container from its own .com.apple.mobile_container_manager.metadata.plist and "
+            "reported in Container App. On the five of the nine sample_data images that hold "
+            "odlh-storage.db the container resolved to com.google.Maps; the column is present so "
+            "a container belonging to another app is visible rather than silently reported as "
+            "Google Maps."),
         "paths": (
             '*/mobile/Containers/Data/Application/*/Library/Application Support/SemanticLocation/odlh-storage.db*',
             '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist'),
@@ -192,23 +196,23 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": (
-            "s2_cell_id is reported as stored. Whether each value is a valid S2 cell identifier "
-            "was not checked here. This module does not convert it to latitude and longitude. "
-            "The s2_cell_with_places payload is not decoded and no position is reported from it, "
+            "s2_cell_id is the signed 64-bit integer as stored; add 2^64 to a negative value to "
+            "get the unsigned form. On the five images with rows each value had the form of a "
+            "level 18 S2 cell id. This module does not convert it to latitude and longitude. The "
+            "s2_cell_with_places payload is not decoded and no position is reported from it, "
             "which does not mean it holds none; Payload Bytes is its size. The same store has a "
-            "second table, l2_table (fprint, place_info, time_inserted), which is not read: it held "
-            "20,198 rows on abe_ios16, 588 on iphone11_ios17 and 3,453 on otto_ios17, and the first "
-            "300 on otto_ios17 decoded with no readable text. "
+            "second table, l2_table (fprint, place_info, time_inserted), which is not read: it "
+            "held 20,198 rows on abe_ios16, 588 on iphone11_ios17 and 3,453 on otto_ios17, and no "
+            "place_info value on those images has a run of eight or more ASCII letters. "
             "time_inserted is Unix milliseconds, converted at this call site; on otto_ios17 the "
-            "newest value agrees with the file's own modified time to within a second. Presence of a cell "
-            "records that the index held it, which is not by itself evidence the device was "
-            "inside that cell. The SemanticLocation folder is not named for an app, so the "
+            "newest value agrees with the file's own modified time to within a second. Presence "
+            "of a cell records that the index held it, which is not by itself evidence the device "
+            "was inside that cell. The SemanticLocation folder is not named for an app, so the "
             "owning app is resolved per container from its own "
-            ".com.apple.mobile_container_manager.metadata.plist and reported in Container App. "
-            "On the nine registered images in sample_data every container matching this pattern "
-            "resolved to com.google.Maps, so no foreign attribution was observed; the column is "
-            "present so a container belonging to another app is visible rather than silently "
-            "reported as Google Maps."),
+            ".com.apple.mobile_container_manager.metadata.plist and reported in Container App. On "
+            "the five of the nine sample_data images that hold place-index.db the container "
+            "resolved to com.google.Maps; the column is present so a container belonging to "
+            "another app is visible rather than silently reported as Google Maps."),
         "paths": (
             '*/mobile/Containers/Data/Application/*/Library/Application Support/SemanticLocation/place-index.db*',
             '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist'),
@@ -242,18 +246,18 @@ __artifacts_v2__ = {
             "store's own model cache types the attribute as a date. Read as Unix seconds the same "
             "values would land 31 years earlier, in 1992 on abe_ios16 and in 1993 on "
             "iphone11_ios17 and otto_ios17. What the app does when it sets the date is not "
-            "established. ZTYPE is an integer reported as stored. In the tested images most "
-            "entries are HTTP cache keys and bundled icon or texture asset names; a small number "
-            "of entries with ZTYPE 6 or 7 "
-            "carry other names. Entry names are cache keys written by the app, not "
-            "necessarily places the user visited or searched. The write ahead log has to be read "
-            "with this store and the path pattern picks it up: across the nine tested images the "
-            "committed file alone reads short on six of them, and on one it reads zero rows "
-            "against 44 with the WAL applied. GMSCacheStorage is not named for an app, so the "
-            "owning app is resolved per container from its own "
+            "established. ZTYPE is an integer reported as stored. In the tested images most Entry "
+            "Name values are URLs or path-like strings that end in an image file name, and "
+            "entries with ZTYPE 6 or 7 hold short names. What each ZTYPE is used for is not "
+            "established. The cached content is in ZGMSCACHEDOBJECTBLOB (ZDATA), which is not "
+            "read. Entry names are cache keys written by the app, not necessarily places the user "
+            "visited or searched. The write ahead log has to be read with this store and the path "
+            "pattern picks it up: on seven of the eight sample_data images that hold this store "
+            "the main file alone returned fewer rows than with the WAL applied, and on "
+            "iphone12_ios18 it returned none against 44. GMSCacheStorage is not named for an app, "
+            "so the owning app is resolved per container from its own "
             ".com.apple.mobile_container_manager.metadata.plist and reported in Container App. On "
-            "the nine registered images in sample_data every container matching this pattern "
-            "resolved to com.google.Maps; the column is present "
+            "those eight images the container resolved to com.google.Maps; the column is present "
             "so a container belonging to another app is visible rather than silently reported as "
             "Google Maps."),
         "paths": (
@@ -600,12 +604,12 @@ def googleMapsPathPoints(context):
                 ))
 
     data_headers = (
-        ('Point Time', 'datetime'),
+        ('Point Time (derived)', 'datetime'),
         ('Segment Start Time', 'datetime'),
         ('Segment End Time', 'datetime'),
         'Latitude',
         'Longitude',
-        'Minute Offset (as stored)',
+        'Offset (as stored)',
         'Point Number',
         'Points In Segment',
         'Segment ID',
