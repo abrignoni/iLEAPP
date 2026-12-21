@@ -35,7 +35,7 @@ def build(root, with_column):
     store = Path(root) / STORE
     store.parent.mkdir(parents=True)
     column = 'ZDEVICECONFIGCHANGETIMESTAMP VARCHAR, ' if with_column else ''
-    with closing(sqlite3.connect(store)) as db, db:
+    with closing(sqlite3.connect(store)) as db:
         db.execute('CREATE TABLE ZGCKDBDEVICEINFO (Z_PK INTEGER PRIMARY KEY, ZCAPABILITIES INTEGER, '
                    'ZDEVICEVERSION INTEGER, ZINTERNALSTATUS INTEGER, ZSTATUS INTEGER, '
                    f'ZLASTACCESSEDTIME TIMESTAMP, ZLASTPUBLISHEDTIME TIMESTAMP, {column}'
@@ -49,6 +49,7 @@ def build(root, with_column):
         db.execute('INSERT INTO ZGCKDBDEVICEINFO (Z_PK, ZLASTACCESSEDTIME) VALUES (1, 700000000)')
         if with_column:
             db.execute('UPDATE ZGCKDBDEVICEINFO SET ZDEVICECONFIGCHANGETIMESTAMP = ?', (STORED,))
+        db.commit()
 
 
 def run(with_column):
