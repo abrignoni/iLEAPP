@@ -37,7 +37,7 @@ __artifacts_v2__ = {
 | ~`date`~          | ~The last updated date of the module in YYYY-MM-DD format~ | Deprecated          |
 | `requirements`  | Any specific requirements for the artifact, or "none" if there are no special requirements. No automation or anything connected, just a note  | Optional          |
 | `category`      | The category the artifact belongs to. Used to group artifacts into groups in parsed outputs.                                                                                                    | Required          |
-| `notes`         | Any additional information about the artifact (can be an empty string) | Optional          |
+| `notes`         | Any additional information about the artifact (can be an empty string). Plain text: LAVA shows it, and the HTML report page shows it escaped in a collapsed section under the description. | Optional          |
 | `paths`         | A tuple containing one or more file paths (with wildcards if needed) where the artifact data can be found                                 | Required          |
 | `output_types`  | Specifies the desired output formats. See 'Output Types Details' below for options.                                                     | Required          |
 | `multiline_columns` | Header names, as plain strings, whose line breaks show as `<br>` on the HTML report page. The cell is still escaped, and LAVA, TSV and timeline keep the plain newlines. A column also listed in `html_columns` follows `html_columns`. | Optional |

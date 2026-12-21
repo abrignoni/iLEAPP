@@ -752,6 +752,7 @@ def artifact_processor(func):
         artifact_name = artifact_info.get('name', func_name)
         category = artifact_info.get('category', '')
         description = artifact_info.get('description', '')
+        notes = artifact_info.get('notes', '')
         icon = artifact_info.get('artifact_icon', '')
         html_columns = artifact_info.get('html_columns', [])
         multiline_columns = artifact_info.get('multiline_columns', ())
@@ -906,7 +907,7 @@ def artifact_processor(func):
 
                 if check_output_types('html', output_types):
                     report = artifact_report.ArtifactHtmlReport(artifact_name)
-                    report.start_artifact_report(report_folder, safe_artifact_name, description)
+                    report.start_artifact_report(report_folder, safe_artifact_name, description, notes)
                     report.add_script()
                     full_data_locations = []
                     if check_output_types('lava', output_types):
