@@ -1,21 +1,43 @@
 __artifacts_v2__ = {
     "get_appleMapsSearchHistory": {
-        "name": "Get Apple Maps search history",
-        "description": "Parses Apple Maps search history entries and timestamps from GeoHistory.mapsdata.",
+        "name": "Apple Maps - GeoHistory Records",
+        "description": "Records stored under MSPHistory in GeoHistory.mapsdata, one row per record that "
+                       "has a contents value, with its modificationDate. Not every record carries a "
+                       "search term.",
         "author": "@any333",
         "creation_date": "2021-01-29",
-        "last_update_date": "2026-10-30",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "GeoHistory.mapsdata was found on the iOS 12.4 and 13.3.1 test images and on none "
-                 "of the newer registered corpus images checked (abe_ios16, hickman_ios15, "
-                 "iphone11_ios17, hc_ios18_7), so a no-file result on current extractions is "
-                 "expected (Maps history there is parsed by the Maps Sync artifact). Timestamp is "
-                 "the record's modificationDate value. Short Address, Latitude, Longitude, Search "
-                 "Not in Protobuf and Current Location are empty on both test images. Search terms "
-                 "have been documented in "
-                 "GeoHistory.mapsdata by published research; the specific protobuf field positions "
-                 "used here are not vendor-documented and were derived from the tested images. "
+        "notes": "GeoHistory.mapsdata was found on the iOS 12.4 and 13.3.1 images in sample_data and on "
+                 "none of abe_ios16, hickman_ios15, iphone11_ios17 and hc_ios18_7. Why is not "
+                 "established, and a missing file is not evidence that Maps was not used. The Maps "
+                 "Sync artifact reads another Apple Maps store, MapsSync_0.0.1. "
+                 "Timestamp is the record's modificationDate; what event it marks is not established. "
+                 "Each record also stores a 20-byte contentsTimestamp, which is not decoded or shown. "
+                 "Records with no contents value are not reported (2 of 16 on ctf2020_ios12). "
+                 "The contents are decoded without a schema: the field positions are not sourced to "
+                 "vendor documentation and the column names are labels chosen here. "
+                 "App, the search terms and the Lat and Lon pairs come from a placeRequest "
+                 "payload embedded in some records. App is the text at its position 1.1, "
+                 "which has the shape of a bundle identifier. Search Term 1 (8.1.7.12.1) and Search "
+                 "Term 2 (8.1.7.10000) were filled on 4 of the 21 rows and equal on all 4; whether "
+                 "either is the text as typed is not established. Lat1, Lon1, Lat2 and Lon2 are the "
+                 "numbers at 8.1.4.1.5 to 8.1.4.1.8, and Lat3 and Lon3 those at 8.1.7.5.1.1 and "
+                 "8.1.7.5.1.2. What point or area they describe is not established, and they are not "
+                 "evidence of where the device was. "
+                 "Location or Request Text holds contents fields 6.1 and 6.2 joined with a comma (3 "
+                 "rows), or the text at 8.1.3 of the placeRequest payload (4 rows), the position Maps "
+                 "Sync reports as Query (Sent). Place Text is the text at 8.1.10.3 of a list item. On "
+                 "the 10 rows that have it, it belongs to the first of the two entries the record "
+                 "holds, and the second entry is shown only in Items; whether it is a place the user "
+                 "chose is not established. "
+                 "Short Address, Latitude, Longitude, Text at 8.2.1.201.2.2.1 and Current Location are "
+                 "empty on both images, so their labels have not been checked against any data; "
+                 "Current Location would not by itself show the device's position. "
+                 "Items is the text form of the decoded contents, or of part of them on some records. "
+                 "The decoder guesses field types, so it is not the stored bytes. "
+                 "Search terms have been documented in GeoHistory.mapsdata by published research. "
                  "Reference: Heather Barnhart, 'How the Grinch stole Apple Maps artifacts... or "
                  "did he just hide them?', "
                  "https://smarterforensics.com/2016/12/how-the-grinch-stole-apple-maps-artifacts-or-did-he-just-hide-them/",
@@ -252,8 +274,8 @@ def get_appleMapsSearchHistory(context):
                             modificationdate = app = location = shortadd = pname = shortlat = shortlon = usersearch1 = usersearch2 = geo1 = geo2 = geo3 = geo4 = geo5 = geo6 = guid = items = currentlocation = '' 
     
     data_headers = (
-        ('Timestamp', 'datetime'), 'App', 'Location', 'Short Address', 'Place Name',
-        'Latitude', 'Longitude', 'Search Not in Protobuf', 'Search Term 1',
+        ('Timestamp', 'datetime'), 'App', 'Location or Request Text', 'Short Address', 'Place Text',
+        'Latitude', 'Longitude', 'Text at 8.2.1.201.2.2.1', 'Search Term 1',
         'Search Term 2', 'Lat1', 'Lon1', 'Lat2', 'Lon2', 'Lat3', 'Lon3',
         'Record GUID', 'Current Location', 'Items', 'Source File'
     )
