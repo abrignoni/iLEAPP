@@ -6,13 +6,21 @@ __artifacts_v2__ = {
                        "activity payload string whose content depends on the app.",
         "author": "@abrignoni, @mattiaepi (Mattia Epifani)",
         "creation_date": "2026-07-25",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Biome",
         "notes": "On the tested images the expiration timestamp was 30 days after the SEGB "
                  "timestamp, to within about 7 minutes, on all 1,748 written rows that carried "
                  "one. "
-                 "Payload strings are URL-decoded for display. Field names are those of the "
+                 "Payload is shown after one pass of URL percent-decoding and the stored string is not "
+                 "shown; it can still hold percent-encoded text after that pass, as on 27 of the 33 "
+                 "written rows of hc_ios18_7. A row with SEGB State Deleted is a record slot the SEGB "
+                 "file marks as deleted; its content is not decoded, so only SEGB Timestamp, SEGB "
+                 "State, Filename and Offset are filled. On hc_ios18_7 that is 1,495 of the 1,528 "
+                 "rows. Files in the stream's tombstone folder are not read, and a record in any other "
+                 "state is not reported. The written records also hold fields 6, 7 and 11 (integers), "
+                 "17 and 18 (strings) and 20 and 22 (64-bit values), which are not reported; all 33 on "
+                 "hc_ios18_7 carried all seven. Field names are those of the "
                  "BMAppActivity class, read from BiomeLibrary.framework on macOS 27.2.1 "
                  "(26B131); no iOS copy of the class was read. Columns reported before as "
                  "Activity UUID, Item URI, Session UUID and Status (raw) are now Item "
