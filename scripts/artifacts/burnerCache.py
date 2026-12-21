@@ -1,25 +1,26 @@
 __artifacts_v2__ = {
     "burnerCache_accounts": {
         "name": "Burner Cache Accounts",
-        "description": "Parses and extract Burner Cache Accounts",
+        "description": "Account entries from server responses the Burner app cached in Cache.db.",
         "author": "@djangofaiola",
         "version": "0.3",
         "creation_date": "2024-03-05",
         "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Rows are read from server responses the app cached in Cache.db "
-                 "(cfurl_cache_response and cfurl_cache_receiver_data) and in the fsCachedData "
-                 "folder. Each cached response that matches adds its entries, with no "
-                 "de-duplication, so the same account can appear in more than one row and the row "
-                 "count is not a count of accounts. Total Number Burners is the response's "
+        "notes": "Rows are read from server responses the app cached in Cache.db (cfurl_cache_response "
+                 "and cfurl_cache_receiver_data) and in the fsCachedData folder. Each cached response "
+                 "that matches adds its entries, with no de-duplication, so the same account can "
+                 "appear in more than one row and the row count is not a count of accounts. Last "
+                 "updated and Created are the lastUpdatedDate and dateCreated values, read as Unix "
+                 "milliseconds and shown in UTC to the second. Total Number Burners is the response's "
                  "totalNumberBurners value as stored and should not be read as the number of burners "
-                 "the account holds now. The responses also carry the app version, platform, "
-                 "credits, a lifetime subscription count, push tokens and, in the token response, an "
-                 "access token; these are not reported. Reference: Django Faiola, 'iOS Burner - "
-                 "Cache.db', https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and "
-                 "'iOS Burner - Update', "
-                 "https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
+                 "the account holds now. The responses also carry appVersion, platform, credits, "
+                 "lifetimeSubscriptions, pushToken and voipPushToken values and, in the register "
+                 "response of hickman_ios15 and iphone11_ios17, a token value; these are not reported. "
+                 "Reference: Django Faiola, 'iOS Burner - Cache.db', "
+                 "https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and 'iOS Burner - "
+                 "Update', https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/com.adhoclabs.burner/Cache.db*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
         "html_columns": [ "Source file name", "Location" ],
@@ -33,23 +34,26 @@ __artifacts_v2__ = {
     },
     "burnerCache_contacts": {
         "name": "Burner Cache Contacts",
-        "description": "Parses and extract Burner Cache Contacts",
+        "description": "Contact entries from server responses the Burner app cached in Cache.db.",
         "author": "@djangofaiola",
         "version": "0.3",
         "creation_date": "2024-03-05",
         "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Rows are read from server responses the app cached in Cache.db "
-                 "(cfurl_cache_response and cfurl_cache_receiver_data) and in the fsCachedData "
-                 "folder. Each cached response that matches adds its entries, with no "
-                 "de-duplication, so the same contact can appear in more than one row and the row "
-                 "count is not a count of contacts. Verified, Blocked and Muted read No when the "
-                 "response carries a false value or no value. Notes is the entry's notes value as "
-                 "stored; it was empty on every contact of the images in sample_data. Each entry also "
-                 "carries a lastUpdatedDate value, which is not reported. Reference: Django Faiola, 'iOS Burner "
-                 "- Cache.db', https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, "
-                 "and 'iOS Burner - Update', "
+        "notes": "Rows are read from server responses the app cached in Cache.db (cfurl_cache_response "
+                 "and cfurl_cache_receiver_data) and in the fsCachedData folder. Each cached response "
+                 "that matches adds its entries, with no de-duplication, so the same contact can "
+                 "appear in more than one row and the row count is not a count of contacts. Created is "
+                 "the dateCreated value, read as Unix milliseconds and shown in UTC to the second. "
+                 "Full name is the entry's name value, which held a phone number on 2 rows of "
+                 "hickman_ios13 and 2 of hickman_ios14. Verified, Blocked and Muted read No when the "
+                 "response carries a false value or no value. Notes is the entry's notes value, with "
+                 "an object or list shown as JSON text and an empty one as blank; it was an empty "
+                 "object on all 11 entries of the images in sample_data. Each entry also carries a "
+                 "lastUpdatedDate value, which is not reported. Reference: Django Faiola, 'iOS Burner "
+                 "- Cache.db', https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and "
+                 "'iOS Burner - Update', "
                  "https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/com.adhoclabs.burner/Cache.db*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
@@ -64,28 +68,33 @@ __artifacts_v2__ = {
     },
     "burnerCache_numbers": {
         "name": "Burner Cache Numbers",
-        "description": "Parses and extract Burner Cache Numbers",
+        "description": "Burner number entries from server responses the Burner app cached in Cache.db.",
         "author": "@djangofaiola",
         "version": "0.3",
         "creation_date": "2024-03-05",
         "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Rows are read from server responses the app cached in Cache.db "
-                 "(cfurl_cache_response and cfurl_cache_receiver_data) and in the fsCachedData "
-                 "folder. Each cached response that matches adds its entries, with no "
-                 "de-duplication, so the same number can appear in more than one row and the row "
-                 "count is not a count of numbers. Notifications, Inbound caller ID, In-App calling "
-                 "(VoIP) and Auto-reply enabled labels are this module's reading of the response "
-                 "values and fall to Off, Burner Number, Standard Voice and No when the value is "
-                 "absent. Burner Expiration is the entry's expirationDate, read as Unix time and "
-                 "shown in UTC; what happens to the number at that time is not established. In the "
-                 "two Remaining/Total columns a value the response does not carry is left blank. Phone number is filled from the user ids the accounts artifact of this "
-                 "module collected and is blank when that artifact did not run earlier in the same "
-                 "session. Reference: Django Faiola, 'iOS Burner - Cache.db', "
-                 "https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and 'iOS "
-                 "Burner - Update', "
-                 "https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
+        "notes": "Rows are read from server responses the app cached in Cache.db (cfurl_cache_response "
+                 "and cfurl_cache_receiver_data) and in the fsCachedData folder. Each cached response "
+                 "that matches adds its entries, with no de-duplication, so the same number can appear "
+                 "in more than one row and the row count is not a count of numbers. Created is the "
+                 "dateCreated value, read as Unix milliseconds and shown in UTC to the second. Burner "
+                 "number is the phoneNumber value or, where the response has none, phoneNumberId. User "
+                 "ID is taken from the request URL when the entry has none. Version is the version "
+                 "value as stored, and its meaning is not established. Notifications, Inbound caller "
+                 "ID, In-App calling (VoIP) and Auto-reply enabled labels are this module's reading of "
+                 "the response values and fall to Off, Burner Number, Standard Voice and No when the "
+                 "value is absent. In the settings format any incomingCallNumberDisplay value other "
+                 "than BurnerNumber is shown as Caller Number. Burner Expiration is the entry's "
+                 "expirationDate, read as Unix milliseconds and shown in UTC to the second; what "
+                 "happens to the number at that time is not established. In the two Remaining/Total "
+                 "columns a value the response does not carry is left blank. Phone number is filled "
+                 "from the user ids the accounts artifact of this module collected and is blank when "
+                 "that artifact did not run earlier in the same session or when no cached account "
+                 "response holds that user id. Reference: Django Faiola, 'iOS Burner - Cache.db', "
+                 "https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and 'iOS Burner - "
+                 "Update', https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/com.adhoclabs.burner/Cache.db*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
         "html_columns": [ "Source file name", "Location" ],
@@ -99,40 +108,46 @@ __artifacts_v2__ = {
     },
     "burnerCache_messages": {
         "name": "Burner Cache Messages",
-        "description": "Parses and extract Burner Cache Messages",
+        "description": "Message entries from server responses the Burner app cached in Cache.db.",
         "author": "@djangofaiola",
         "version": "0.3",
         "creation_date": "2024-03-05",
         "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Rows are read from server responses the app cached in Cache.db "
-                 "(cfurl_cache_response and cfurl_cache_receiver_data) and in the fsCachedData "
-                 "folder. Each cached response that matches adds its entries, with no "
-                 "de-duplication, so the same message can appear in more than one row and the row "
-                 "count is not a count of messages. Date Created is the entry's dateCreated value "
-                 "read as Unix milliseconds and shown in UTC to the second. It is used for incoming "
-                 "and outgoing messages, calls and voicemail alike, so it is not labeled a send time. Direction, Read, Message type and the call texts "
-                 "in the Message column are this module's reading of the response values, following "
-                 "the cited research. Read shows Not read when the value is false or absent. When "
-                 "the direction is not incoming, Sender is the burner number and Recipient the "
-                 "contact. Names beside numbers are filled from the other artifacts of this module; "
-                 "when those did not run earlier in the same session the contact shows the stored "
-                 "phone number and the burner number is blank. The burner number is also blank when "
-                 "no cached burner list holds the entry's burner ID, as on 16 of the 34 rows of "
-                 "iphone11_ios17; Burner ID is the stored value and still tells those burners apart. "
-                 "Call Duration and Voicemail Duration are shown as stored. Two response formats "
-                 "were seen: on iphone11_ios17 the keys are named durationMinutes and "
-                 "durationSeconds, and on the other images in sample_data they are named duration and "
-                 "messageDuration, which do not state a unit. The entries also carry a "
-                 "lastUpdatedDate value and, for voicemail on iphone11_ios17, its own created and "
-                 "updated times; these are not reported. Source file name lists the database, the "
-                 "fsCachedData file holding the response and the file holding the row's media, where "
-                 "there is one. Reference: Django Faiola, 'iOS "
-                 "Burner - Cache.db', "
-                 "https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and 'iOS "
-                 "Burner - Update', "
-                 "https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
+        "notes": "Rows are read from server responses the app cached in Cache.db (cfurl_cache_response "
+                 "and cfurl_cache_receiver_data) and in the fsCachedData folder. Each cached response "
+                 "that matches adds its entries, with no de-duplication, so the same message can "
+                 "appear in more than one row and the row count is not a count of messages. Date "
+                 "Created is the entry's dateCreated value read as Unix milliseconds and shown in UTC "
+                 "to the second. It is used for incoming and outgoing messages, calls and voicemail "
+                 "alike, so it is not labeled a send time. Direction, Read, Message type and the call "
+                 "texts in the Message column are this module's reading of the response values, "
+                 "following the cited research. A direction or type value with no label is shown as "
+                 "stored, and Picture is given to any text-type entry that has a media URL. Read shows "
+                 "Not read when the value is false or absent. When the direction is not incoming, "
+                 "Sender is the burner number and Recipient the contact. Names beside numbers are "
+                 "filled from the other artifacts of this module; when those did not run earlier in "
+                 "the same session the contact shows only the stored phone number and the burner "
+                 "number is blank. A contact that no cached contact list holds is also shown without a "
+                 "name. The burner number is also blank when no cached burner list holds the entry's "
+                 "burner ID, as on 16 of the 34 rows of iphone11_ios17; Burner ID is the stored value "
+                 "and still tells those burners apart. Call Duration and Voicemail Duration are shown "
+                 "as stored. Two response formats were seen: on iphone11_ios17 the keys are named "
+                 "durationMinutes and durationSeconds, and on the other images in sample_data they are "
+                 "named duration and messageDuration, which do not state a unit. On those images "
+                 "duration was set only on completed calls and messageDuration only on voicemail "
+                 "entries, which is the basis for the column each is shown in. The entries also carry "
+                 "a lastUpdatedDate value and, for voicemail on iphone11_ios17, its own created and "
+                 "updated times; these are not reported. Media is filled only when the cache holds the "
+                 "file for the row, and Media URL is the stored remote address (6 of the 15 rows with "
+                 "a Media URL have no Media). Thread is the contact, so two burner numbers in touch "
+                 "with the same contact would show as one conversation. Thread and conversation list "
+                 "responses are not read. Source file name lists the database, the fsCachedData file "
+                 "holding the response and the file holding the row's media, where there is one. "
+                 "Reference: Django Faiola, 'iOS Burner - Cache.db', "
+                 "https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and 'iOS Burner - "
+                 "Update', https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/com.adhoclabs.burner/Cache.db*',
                   '*/Library/Caches/com.adhoclabs.burner/fsCachedData/*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
