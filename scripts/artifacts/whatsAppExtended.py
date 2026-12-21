@@ -20,34 +20,42 @@ __artifacts_v2__ = {
         "description": "WhatsApp emoji reactions decoded from the ZRECEIPTINFO blob (ChatStorage.sqlite)",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Reactions are stored inside ZWAMESSAGEINFO.ZRECEIPTINFO, a protobuf blob. Two "
-                 "record shapes were observed under field 7 across the tested images. No source "
-                 "that documents this blob was found, so the fields are reported as stored and "
-                 "the Record Shape column states which shape each row came from. Shape one (field "
-                 "7.1) carries a key id, a JID, the emoji, and a millisecond timestamp. The JID is "
-                 "reported in the JID (field 7.1) column; whose JID it is has not been "
-                 "established. Measured on the 12 shape one rows of abe_ios16, dexter_ios18, "
-                 "hc_ios18_7, hc_ios26, iphone11_ios17 and otto_ios17: on the 8 rows whose "
-                 "message is outgoing in a one to one chat the JID equals the Chat JID, and on "
-                 "the 4 rows whose message is incoming in a group chat it ends in @lid and "
-                 "equals neither the Chat JID nor the message's ZFROMJID. Shape two (field 7.2) "
-                 "carries a key id, the emoji, and a millisecond timestamp but no JID, so the JID "
-                 "(field 7.1) column is empty there and which party reacted is not established "
-                 "for that shape; all 25 shape two rows on those six images sit on incoming "
-                 "messages. The Key ID (as stored) column holds the key id of the field 7 entry; "
-                 "on all 37 rows of those six images it differs from the ZSTANZAID of the "
-                 "message the blob is linked to. The row counted on hickman_ios15 was not part "
-                 "of these measurements. Decoded with the bundled blackboxprotobuf. A blob the "
+        "notes": "Reactions are stored inside ZWAMESSAGEINFO.ZRECEIPTINFO, a protobuf blob. Two record "
+                 "shapes were observed under field 7 across the tested images. No source that documents "
+                 "this blob was found, so the fields are reported as stored and the Record Shape column "
+                 "states which shape each row came from. Shape one (field 7.1) carries a key id, a JID, "
+                 "the emoji, and a millisecond timestamp. The JID is reported in the JID (field 7.1) "
+                 "column; whose JID it is has not been established. Measured on the 12 shape one rows of "
+                 "abe_ios16, dexter_ios18, hc_ios18_7, hc_ios26, iphone11_ios17 and otto_ios17: on the 8 "
+                 "rows whose message is outgoing in a one to one chat the JID equals the Chat JID, and on "
+                 "the 4 rows whose message is incoming in a group chat it ends in @lid and equals neither "
+                 "the Chat JID nor the message's ZFROMJID. Shape two (field 7.2) carries a key id, the "
+                 "emoji, and a millisecond timestamp but no JID, so the JID (field 7.1) column is empty "
+                 "there and which party reacted is not established for that shape; all 25 shape two rows "
+                 "on those six images sit on incoming messages. The Key ID (as stored) column holds the "
+                 "key id of the field 7 entry; on all 37 rows of those six images it differs from the "
+                 "ZSTANZAID of the message the blob is linked to. The row counted on hickman_ios15 was "
+                 "not part of these measurements. Decoded with the bundled blackboxprotobuf. A blob the "
                  "decoder cannot read produces no row and one line in the run log naming the "
-                 "ZWAMESSAGEINFO row; none of the 215 populated blobs on those six images failed "
-                 "to decode. Message Direction is Outgoing where the linked message's ZISFROMME "
-                 "is 1, Incoming where it is 0, and blank where no message row is linked to the "
-                 "blob or ZISFROMME holds another value; every populated blob on those six "
-                 "images had a linked message.",
-        "paths": ('*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',),
+                 "ZWAMESSAGEINFO row; none of the 215 populated blobs on those six images failed to "
+                 "decode. Message Direction is Outgoing where the linked message's ZISFROMME is 1, "
+                 "Incoming where it is 0, and blank where no message row is linked to the blob or "
+                 "ZISFROMME holds another value; every populated blob on those six images had a linked "
+                 "message. Every ChatStorage.sqlite found under an app group container that has the "
+                 "ZWAMESSAGE table is read, except one under a container's Message folder, which this "
+                 "artifact skips (no test image holds one). So where WhatsApp and WhatsApp Business each "
+                 "keep one in their own app group container, both are read. Before 2026-12-20 only the "
+                 "first one found was read. App Group ID is the MCMMetadataIdentifier of the metadata "
+                 "plist in the app group container the database is in or, where that gives none, the "
+                 "container folder's name if it starts with group. and is not a UUID, as WhatsApp - "
+                 "Messages reads it. The folder name was not needed on any test image. It is blank where "
+                 "neither is found. No test image here holds both apps, so reading two is exercised by "
+                 "constructed input only.",
+        "paths": ('*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
+                  '*/mobile/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist'),
         "output_types": "standard",
         "artifact_icon": "thumb-up",
         "sample_data": {
@@ -72,18 +80,27 @@ __artifacts_v2__ = {
                        "(ChatStorage.sqlite), reported as stored",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Field 7.3 of the ZWAMESSAGEINFO.ZRECEIPTINFO protobuf holds repeated (emoji, "
-                 "count) pairs. Every such pair is reported, whatever the chat. Only one tested "
-                 "image held any (iOS 17.5.1); there these were observed on messages in "
-                 "@newsletter chats, the share of rows in such chats was not counted, and the "
-                 "counts reach the thousands, consistent with channel-wide totals rather than "
-                 "per-contact reactions; that reading is an observation from the tested data, not "
-                 "a documented meaning. One row per emoji per message, count reported as stored. "
-                 "A blob the decoder cannot read produces no row and one line in the run log.",
-        "paths": ('*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',),
+        "notes": "Field 7.3 of the ZWAMESSAGEINFO.ZRECEIPTINFO protobuf holds repeated (emoji, count) "
+                 "pairs. Every such pair is reported, whatever the chat. Only one tested image held any "
+                 "(iOS 17.5.1); there all 1,324 rows are on messages in @newsletter chats and 58 counts "
+                 "are 1,000 or more, consistent with channel-wide totals rather than per-contact "
+                 "reactions; that reading is an observation from the tested data, not a documented "
+                 "meaning. One row per emoji per message, count reported as stored. A blob the decoder "
+                 "cannot read produces no row and one line in the run log. Every ChatStorage.sqlite found "
+                 "under an app group container that has the ZWAMESSAGE table is read, except one under a "
+                 "container's Message folder, which this artifact skips (no test image holds one). So "
+                 "where WhatsApp and WhatsApp Business each keep one in their own app group container, "
+                 "both are read. Before 2026-12-20 only the first one found was read. App Group ID is the "
+                 "MCMMetadataIdentifier of the metadata plist in the app group container the database is "
+                 "in or, where that gives none, the container folder's name if it starts with group. and "
+                 "is not a UUID, as WhatsApp - Messages reads it. The folder name was not needed on any "
+                 "test image. It is blank where neither is found. No test image here holds both apps, so "
+                 "reading two is exercised by constructed input only.",
+        "paths": ('*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
+                  '*/mobile/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist'),
         "output_types": "standard",
         "artifact_icon": "chart-bar",
         "sample_data": {
@@ -107,21 +124,30 @@ __artifacts_v2__ = {
         "description": "WhatsApp message rows whose ZGROUPEVENTTYPE is non-zero (ChatStorage.sqlite ZWAMESSAGE)",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-12-18",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Rows in ZWAMESSAGE whose ZGROUPEVENTTYPE is set and non-zero. The value "
-                 "is an integer, reported as stored; no lookup table for it is cited. "
-                 "System Event is filled for the two combinations of ZMESSAGETYPE and "
-                 "ZGROUPEVENTTYPE that WhatsApp - Messages names, from the same list of labels "
-                 "in the code: 10 with 2 reads End-to-end encryption notice, the event another "
-                 "tool showed for such rows on a private sample, and 10 with 121 reads Message "
-                 "scheduled (observed), seen on a private sample when a message was scheduled on "
-                 "the device. There is no vendor source for either. System Event is blank on "
-                 "every other row; on such rows of ZMESSAGETYPE 10 or 28, WhatsApp - Messages "
-                 "shows the two stored values in its System Event column instead, so the two "
-                 "columns differ there. ZTEXT on these rows is reported verbatim where present.",
-        "paths": ('*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',),
+        "notes": "Rows in ZWAMESSAGE whose ZGROUPEVENTTYPE is set and non-zero. The value is an integer, "
+                 "reported as stored; no lookup table for it is cited. System Event is filled for the two "
+                 "combinations of ZMESSAGETYPE and ZGROUPEVENTTYPE that WhatsApp - Messages names, from "
+                 "the same list of labels in the code: 10 with 2 reads End-to-end encryption notice, the "
+                 "event another tool showed for such rows on a private sample, and 10 with 121 reads "
+                 "Message scheduled (observed), seen on a private sample when a message was scheduled on "
+                 "the device. There is no vendor source for either. System Event is blank on every other "
+                 "row; on such rows of ZMESSAGETYPE 10 or 28, WhatsApp - Messages shows the two stored "
+                 "values in its System Event column instead, so the two columns differ there. ZTEXT on "
+                 "these rows is reported verbatim where present. Every ChatStorage.sqlite found under an "
+                 "app group container that has the ZWAMESSAGE table is read, except one under a "
+                 "container's Message folder, which this artifact skips (no test image holds one). So "
+                 "where WhatsApp and WhatsApp Business each keep one in their own app group container, "
+                 "both are read. Before 2026-12-20 only the first one found was read. App Group ID is the "
+                 "MCMMetadataIdentifier of the metadata plist in the app group container the database is "
+                 "in or, where that gives none, the container folder's name if it starts with group. and "
+                 "is not a UUID, as WhatsApp - Messages reads it. The folder name was not needed on any "
+                 "test image. It is blank where neither is found. No test image here holds both apps, so "
+                 "reading two is exercised by constructed input only.",
+        "paths": ('*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
+                  '*/mobile/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist'),
         "output_types": "standard",
         "artifact_icon": "activity",
         "sample_data": {
@@ -145,14 +171,23 @@ __artifacts_v2__ = {
         "description": "WhatsApp group membership change log (ChatStorage.sqlite ZWAGROUPMEMBERSCHANGE)",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-08-14",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "One row per entry in ZWAGROUPMEMBERSCHANGE: change timestamp, an integer change "
-                 "type (no lookup table in the database; reported as stored), the group JID and "
-                 "the affected member JIDs as stored. Of the 13 tested images only one (iOS "
-                 "17.5.1) had rows.",
-        "paths": ('*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',),
+        "notes": "One row per entry in ZWAGROUPMEMBERSCHANGE: change timestamp, an integer change type "
+                 "(no lookup table in the database; reported as stored), the group JID and the affected "
+                 "member JIDs as stored. Of the 13 tested images only one (iOS 17.5.1) had rows. Every "
+                 "ChatStorage.sqlite found under an app group container that has the ZWAMESSAGE table is "
+                 "read, except one under a container's Message folder, which this artifact skips (no test "
+                 "image holds one). So where WhatsApp and WhatsApp Business each keep one in their own "
+                 "app group container, both are read. Before 2026-12-20 only the first one found was "
+                 "read. App Group ID is the MCMMetadataIdentifier of the metadata plist in the app group "
+                 "container the database is in or, where that gives none, the container folder's name if "
+                 "it starts with group. and is not a UUID, as WhatsApp - Messages reads it. The folder "
+                 "name was not needed on any test image. It is blank where neither is found. No test "
+                 "image here holds both apps, so reading two is exercised by constructed input only.",
+        "paths": ('*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
+                  '*/mobile/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist'),
         "output_types": "standard",
         "artifact_icon": "users",
         "sample_data": {
@@ -174,11 +209,14 @@ __artifacts_v2__ = {
 }
 
 import datetime
+import os
+import re
 
 from scripts import blackboxprotobuf
 from scripts.ilapfuncs import (artifact_processor,
                                convert_cocoa_core_data_ts_to_utc,
-                               get_file_path, get_sqlite_db_records, logfunc)
+                               does_table_exist_in_db, get_plist_file_content,
+                               get_sqlite_db_records, logfunc)
 
 
 # System Event labels of WhatsApp - Messages and WhatsApp - Group Events, keyed by
@@ -189,6 +227,87 @@ _SYSTEM_EVENTS = {(10, 2): 'End-to-end encryption notice',
                   # testing (see _SCHEDULED_FIELD in whatsApp.py); also left by one deleted before
                   # it was due
                   (10, 121): 'Message scheduled (observed)'}
+
+
+_MCM_PLIST = '.com.apple.mobile_container_manager.metadata.plist'
+_UUID_NAME = re.compile(r'^[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$')
+# the app group container folder a file sits in, in a path within the evidence
+_CONTAINER = re.compile(r'((?:.*?/)?Containers/Shared/AppGroup/[^/]+)/')
+
+
+def _norm(path):
+    """A path compared by its parts: '/' and '\\' read alike, '.' segments dropped, case kept, as an
+    iOS file system tells two names apart by case."""
+    return os.path.normpath(str(path)).replace('\\', '/')
+
+
+def _evidence_path(context, path):
+    """The path of a file within the evidence, with '/'. The folders of the run are not in it, so a
+    folder of the examiner's named like an app group container is never taken for one."""
+    return _norm(context.get_relative_path(str(path)))
+
+
+def _container(context, path):
+    """The app group container folder a file sits in (the folder right under AppGroup, which the file may
+    sit further below), as a path within the evidence; '' where it is in none."""
+    match = _CONTAINER.match(_evidence_path(context, path))
+    return match.group(1) if match else ''
+
+
+def _database_container(context, chat_db):
+    """_container of a ChatStorage.sqlite, or its own folder where its path within the evidence has no
+    AppGroup folder, as when the input is that folder itself, so its messages are still read."""
+    return _container(context, chat_db) or os.path.dirname(_evidence_path(context, chat_db))
+
+
+def _app_group(context, files_found, container):
+    """(identifier, source) of the app group container. The identifier is MCMMetadataIdentifier
+    of the container's metadata plist, which is then the source. Where that gives none, a container
+    folder name that starts with 'group.' and is not a UUID is taken, with no source of its own: an
+    iTunes backup names the folder by its app group (from the AppDomainGroup domain), while a full file
+    system names it by UUID. ('', '') where neither is found."""
+    plist = next((f for f in files_found if os.path.basename(f) == _MCM_PLIST
+                  and _evidence_path(context, f) == _norm(os.path.join(container, _MCM_PLIST))), '')
+    if plist:
+        content = get_plist_file_content(plist)
+        identifier = content.get('MCMMetadataIdentifier') if isinstance(content, dict) else None
+        if isinstance(identifier, str) and identifier:
+            return identifier, plist
+    folder = os.path.basename(container)
+    if folder.startswith('group.') and not _UUID_NAME.match(folder):
+        return folder, ''
+    return '', ''
+
+
+def _beside(files_found, path, name):
+    """The file called name found in path's own folder (its app group container), else ''."""
+    if not path:
+        return ''
+    folder = os.path.dirname(str(path))
+    return next((str(f) for f in files_found
+                 if os.path.basename(str(f)) == name and os.path.dirname(str(f)) == folder), '')
+
+
+def _stores(context, files_found, name, table):
+    """Every database called name, sorted by path. A file of that name in a container's Message folder
+    (a received document) or without the table (another app) is not read."""
+    return sorted(f for f in files_found if os.path.basename(f) == name
+                  and not _evidence_path(context, f).startswith(f'{_database_container(context, f)}/Message/')
+                  and does_table_exist_in_db(f, table))
+
+
+def _each_store(context, name, table):
+    """(database, app group identifier, sources) of every database of _stores: the database is a source,
+    and the metadata plist where it gave the identifier."""
+    files_found = [str(f) for f in context.get_files_found()]
+    for database in _stores(context, files_found, name, table):
+        app_group, plist = _app_group(context, files_found, _database_container(context, database))
+        yield database, app_group, [database, plist] if plist else [database]
+
+
+def _source_paths(sources):
+    """The sources of every database, each once, as the artifact's source path."""
+    return '\n'.join(dict.fromkeys(sources))
 
 
 def _entries(value):
@@ -245,10 +364,10 @@ def _iter_field7(source_path):
 
 @artifact_processor
 def whatsAppReactions(context):
-    files_found = context.get_files_found()
-    source_path = get_file_path(files_found, 'ChatStorage.sqlite')
     data_list = []
-    if source_path:
+    sources = []
+    for source_path, app_group, used in _each_store(context, 'ChatStorage.sqlite', 'ZWAMESSAGE'):
+        sources.extend(used)
         for sub, record in _iter_field7(source_path):
             direction = {1: 'Outgoing', 0: 'Incoming'}.get(record['ZISFROMME'], '')
             common = (record['ZCONTACTJID'], record['ZPARTNERNAME'], direction,
@@ -259,27 +378,27 @@ def whatsAppReactions(context):
                     continue
                 data_list.append((_ts_ms(entry.get('4')), _text(entry.get('3')),
                                   _text(entry.get('2')), 'field 7.1',
-                                  *common, _text(entry.get('1'))))
+                                  *common, _text(entry.get('1')), app_group))
             for entry in _entries(sub.get('2')):
                 if not isinstance(entry, dict):
                     continue
                 data_list.append((_ts_ms(entry.get('3')), _text(entry.get('2')),
                                   '', 'field 7.2',
-                                  *common, _text(entry.get('1'))))
+                                  *common, _text(entry.get('1')), app_group))
 
     data_headers = (('Reaction Timestamp', 'datetime'), 'Reaction', 'JID (field 7.1)',
                     'Record Shape', 'Chat JID', 'Chat Name',
                     'Message Direction', ('Message Timestamp', 'datetime'),
-                    'Message', 'Key ID (as stored)')
-    return data_headers, data_list, source_path
+                    'Message', 'Key ID (as stored)', 'App Group ID')
+    return data_headers, data_list, _source_paths(sources)
 
 
 @artifact_processor
 def whatsAppChannelReactionTallies(context):
-    files_found = context.get_files_found()
-    source_path = get_file_path(files_found, 'ChatStorage.sqlite')
     data_list = []
-    if source_path:
+    sources = []
+    for source_path, app_group, used in _each_store(context, 'ChatStorage.sqlite', 'ZWAMESSAGE'):
+        sources.extend(used)
         for sub, record in _iter_field7(source_path):
             for group in _entries(sub.get('3')):
                 if not isinstance(group, dict):
@@ -291,19 +410,20 @@ def whatsAppChannelReactionTallies(context):
                         convert_cocoa_core_data_ts_to_utc(record['ZMESSAGEDATE']),
                         _text(entry.get('1')), entry.get('2'),
                         record['ZCONTACTJID'], record['ZPARTNERNAME'],
-                        record['ZTEXT']))
+                        record['ZTEXT'], app_group))
 
     data_headers = (('Message Timestamp', 'datetime'), 'Reaction',
-                    'Count (as stored)', 'Chat JID', 'Chat Name', 'Message')
-    return data_headers, data_list, source_path
+                    'Count (as stored)', 'Chat JID', 'Chat Name', 'Message',
+                    'App Group ID')
+    return data_headers, data_list, _source_paths(sources)
 
 
 @artifact_processor
 def whatsAppGroupEvents(context):
-    files_found = context.get_files_found()
-    source_path = get_file_path(files_found, 'ChatStorage.sqlite')
     data_list = []
-    if source_path:
+    sources = []
+    for source_path, app_group, used in _each_store(context, 'ChatStorage.sqlite', 'ZWAMESSAGE'):
+        sources.extend(used)
         query = '''
         SELECT m.ZMESSAGEDATE, m.ZGROUPEVENTTYPE, m.ZMESSAGETYPE, m.ZTEXT,
                m.ZFROMJID, cs.ZCONTACTJID, cs.ZPARTNERNAME
@@ -318,20 +438,21 @@ def whatsAppGroupEvents(context):
                 record['ZGROUPEVENTTYPE'], record['ZMESSAGETYPE'],
                 _SYSTEM_EVENTS.get((record['ZMESSAGETYPE'], record['ZGROUPEVENTTYPE']), ''),
                 record['ZTEXT'], record['ZFROMJID'],
-                record['ZCONTACTJID'], record['ZPARTNERNAME']))
+                record['ZCONTACTJID'], record['ZPARTNERNAME'], app_group))
 
     data_headers = (('Event Timestamp', 'datetime'),
                     'Group Event Type (as stored)', 'Message Type (as stored)',
-                    'System Event', 'Text', 'From JID', 'Chat JID', 'Chat Name')
-    return data_headers, data_list, source_path
+                    'System Event', 'Text', 'From JID', 'Chat JID', 'Chat Name',
+                    'App Group ID')
+    return data_headers, data_list, _source_paths(sources)
 
 
 @artifact_processor
 def whatsAppGroupMembershipChanges(context):
-    files_found = context.get_files_found()
-    source_path = get_file_path(files_found, 'ChatStorage.sqlite')
     data_list = []
-    if source_path:
+    sources = []
+    for source_path, app_group, used in _each_store(context, 'ChatStorage.sqlite', 'ZWAMESSAGE'):
+        sources.extend(used)
         query = '''
         SELECT ZCHANGEDATE, ZCHANGETYPE, ZGROUPJID, ZMEMBERJIDS
         FROM ZWAGROUPMEMBERSCHANGE
@@ -341,8 +462,8 @@ def whatsAppGroupMembershipChanges(context):
             data_list.append((
                 convert_cocoa_core_data_ts_to_utc(record['ZCHANGEDATE']),
                 record['ZCHANGETYPE'], record['ZGROUPJID'],
-                record['ZMEMBERJIDS']))
+                record['ZMEMBERJIDS'], app_group))
 
     data_headers = (('Change Timestamp', 'datetime'),
-                    'Change Type (as stored)', 'Group JID', 'Member JIDs')
-    return data_headers, data_list, source_path
+                    'Change Type (as stored)', 'Group JID', 'Member JIDs', 'App Group ID')
+    return data_headers, data_list, _source_paths(sources)
