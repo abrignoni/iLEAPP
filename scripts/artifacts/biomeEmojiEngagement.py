@@ -10,27 +10,27 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Biome",
-        "notes": ("Field names and Input Mode names are those of the BMEmojiEngagement class, "
-                 "read from BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the "
-                 "class was read. Locale is field 3 (localeIdentifier), a string. Before, this "
-                 "artifact decoded those bytes as a nested message; on the tested images the "
-                 "Context (decoded) column showed the last four characters of the locale in reverse "
-                 "order. Positive Engagement is field 2 "
+        "notes": ("Field names and Input Mode names are those of the BMEmojiEngagement class, read from "
+                 "BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was read. "
+                 "Locale is field 3 (localeIdentifier), a string. Positive Engagement is field 2 "
                  "(wasPositiveEngagement), Input Mode field 4 (inputMode: 0 Unknown, 1 "
-                 "EmojiKeyboardPalette, 2 EmojiKeyboardPaletteRecents, 3 EmojiSearch, 4 "
-                 "CandidateBar, 5 Handwriting, 6 Dictation, 7 CharacterPickerLightweight, 8 "
-                 "CharacterPickerPopover, 9 CharacterPickerExtended, 10 DigitalFirstRow), "
-                 "Replacement Context field 5, Result Position field 6, Search Queries Run field 7 "
-                 "and Final Search Query field 8. Result Position is a signed 32-bit integer; it was "
-                 "-1 on 11 of the 17 search records, and the meaning of -1 is not established. On the tested images Result Position and Final Search Query were "
-                 "set on the 17 written records with Input Mode EmojiSearch and on no others, "
-                 "Replacement Context was present on 2 and Search Queries Run on none. The Replacement "
-                 "Context column is blank both when the field is absent and when it is present with "
-                 "zero length, as on the one written record of otto_ios17. On the tested images every "
-                 "record in the deleted SEGB state had an all-zero payload; deleted records are listed "
-                 "with SEGB Timestamp, SEGB State, Filename and Offset only. Files in the stream's "
-                 "tombstone folder are not read; on otto_ios17 that file held 24 written records with "
-                 "a different field layout, whose meaning is not established."),
+                 "EmojiKeyboardPalette, 2 EmojiKeyboardPaletteRecents, 3 EmojiSearch, 4 CandidateBar, "
+                 "5 Handwriting, 6 Dictation, 7 CharacterPickerLightweight, 8 CharacterPickerPopover, "
+                 "9 CharacterPickerExtended, 10 DigitalFirstRow), Replacement Context field 5, Result "
+                 "Position field 6, Search Queries Run field 7 and Final Search Query field 8. Result "
+                 "Position is a signed 32-bit integer; it was -1 on all 10 search records of "
+                 "iphone12_ios18, and the meaning of -1 is not established. On iphone11_ios17, "
+                 "otto_ios17, dexter_ios18 and iphone12_ios18 (24 written and 62 deleted records) "
+                 "Result Position and Final Search Query were set on the 10 written records with Input "
+                 "Mode EmojiSearch and on no others, Replacement Context was present on 1, with zero "
+                 "length, and Search Queries Run on none. The Replacement Context column is blank both "
+                 "when the field is absent and when it is present with zero length, as on that record. "
+                 "On the same four images every record in the deleted SEGB state had an all-zero "
+                 "payload; deleted records are listed with SEGB Timestamp, SEGB State, Filename and "
+                 "Offset only. Files in the stream's tombstone folder are not read; the tombstone file "
+                 "held 24 written records on otto_ios17 and 1 on dexter_ios18, in a field layout "
+                 "different from the local files, and their meaning is not established. A written "
+                 "record that cannot be decoded is logged and gets no row."),
         "paths": ('*/streams/*/Emoji.Engagement/local/*',),
         "output_types": "standard",
         "artifact_icon": "smile",
