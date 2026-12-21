@@ -4,50 +4,60 @@ __artifacts_v2__ = {
         'description': 'Extract call history from WhatsApp',
         'author': '@Vinceckert',
         'creation_date': '2024-05-31',
-        'last_update_date': '2026-09-11',
+        'last_update_date': '2026-12-20',
         'requirements': 'none',
         'category': 'Messaging',
-        'notes': "The ZOUTCOME values 0, 1 and 4 are labelled Ended, Missed and Rejected; that "
-                 "mapping has no vendor source and no recorded count, and unrecognized values are "
-                 "reported as stored. Incoming (as stored), Video Call, Missed and Missed Reason "
-                 "come from the ZWAAGGREGATECALLEVENT row this call belongs to, joined on the "
-                 "call's own Z1CALLEVENTS, which the artifact also reports as Aggregate Event ID. "
-                 "That row is per group of calls rather than per call: 2 aggregates across the "
-                 "tested images covered more than one call, so where two rows share an Aggregate "
-                 "Event ID those four columns describe the group and not the individual call. "
-                 "Video Call and Missed are the ZVIDEO and ZMISSED booleans rendered Yes and No; "
-                 "across the 20 rows of the 5 tested images that hold any, Video Call was Yes on "
-                 "12 and Missed was Yes on 4. Missed Reason is reported as stored: the only value "
-                 "held is 1, and nothing available defines it. Incoming (as stored) is the app's "
-                 "own ZINCOMING flag and Direction beside it is set by this module: Incoming when "
-                 "the stored group call creator JID equals the row's participant JID, Outgoing "
-                 "when both are present and differ, blank where no creator is stored, and the "
-                 "stored creator value where the participant JID is absent. So the two are "
-                 "independent readings of the same thing: they agreed on all 16 rows where both "
-                 "are present and disagreed on none. On the iOS 14.3 image Direction is blank on "
-                 "every row because that release has no group call creator column, and the stored "
-                 "flag fills in there. Bytes Sent and Bytes Received are the call's own byte "
-                 "counts. Call ID is the call's ZCALLIDSTRING and was present on 14 of the 20 "
-                 "rows; the column is absent from the database on the iOS 17.1 and 14.3 images. "
-                 "Group JID held no value on any row of any tested image; the column is kept "
-                 "because the database declares it. The file also holds ZWAJOINABLECALLEVENT, "
-                 "present and empty on every tested image, and ZWAUPCOMINGCALLEVENT, present and "
-                 "empty on all but the iOS 14.3 image, which does not have it; neither is read. "
-                 "Ending Timestamp is the start plus the stored duration, so it equals Starting "
-                 "Timestamp on a call of no duration: 7 of the 20 rows have a duration of "
-                 "00:00:00 and those are exactly the rows where the two timestamps are equal, and "
-                 "exactly the rows whose Disconnected cause reads Missed. Contact Fullname and "
-                 "Phone Number come from the separate address book database and were filled on 12 "
-                 "of the 20 rows, blank where the participant has no entry there. Contact ID is "
-                 "the ZJIDSTRING of a participant record paired with the call where the call's "
-                 "Z1CALLEVENTS equals the participant's Z1PARTICIPANTS. Which records those two "
-                 "keys point at was not read from the Core Data model, so where one aggregate "
-                 "covers more than one call a row is not shown to be one call with one party. The "
-                 "same value can repeat across rows: it held a single value on the 2 rows of the "
-                 "iOS 17.1 image and on the 4 rows of the iOS 14.3 image.",
+        'notes': "The ZOUTCOME values 0, 1 and 4 are labelled Ended, Missed and Rejected; that mapping "
+                 "has no vendor source and no recorded count, and unrecognized values are reported as "
+                 "stored. Incoming (as stored), Video Call, Missed and Missed Reason come from the "
+                 "ZWAAGGREGATECALLEVENT row this call belongs to, joined on the call's own Z1CALLEVENTS, "
+                 "which the artifact also reports as Aggregate Event ID. That row is per group of calls "
+                 "rather than per call: 2 aggregates across the sample_data images covered more than one "
+                 "call, so where two rows share an Aggregate Event ID those four columns describe the "
+                 "group and not the individual call. Video Call and Missed are the ZVIDEO and ZMISSED "
+                 "booleans rendered Yes and No; across the 20 rows of the 5 sample_data images that hold "
+                 "any, Video Call was Yes on 12 and Missed was Yes on 4. Missed Reason is reported as "
+                 "stored: the only value held is 1, and nothing available defines it. Incoming (as "
+                 "stored) is the app's own ZINCOMING flag and Direction beside it is set by this module: "
+                 "Incoming when the stored group call creator JID equals the row's participant JID, "
+                 "Outgoing when both are present and differ, blank where no creator is stored, and the "
+                 "stored creator value where the participant JID is absent. The two come from different "
+                 "columns. They agreed on all 16 rows where both are present and disagreed on none. On "
+                 "the iOS 14.3 image Direction is blank on every row because that release has no group "
+                 "call creator column, and the stored flag fills in there. Bytes Sent and Bytes Received "
+                 "are the call's own byte counts. Call ID is the call's ZCALLIDSTRING and was present on "
+                 "14 of the 20 rows; the column is absent from the database on the iOS 17.1 and 14.3 "
+                 "images. Group JID held no value on any row of any sample_data image; the column is kept "
+                 "because the database declares it. The file also holds ZWAJOINABLECALLEVENT, present and "
+                 "empty on every sample_data image that has the file, and ZWAUPCOMINGCALLEVENT, present "
+                 "and empty on all but the iOS 14.3 image, which does not have it; neither is read. "
+                 "Ending Timestamp is the start plus the stored duration, so it equals Starting Timestamp "
+                 "on a call of no duration: 7 of the 20 rows have a duration of 00:00:00 and those are "
+                 "exactly the rows where the two timestamps are equal, and exactly the rows whose "
+                 "Disconnected cause reads Missed. Contact Fullname and Phone Number come from the "
+                 "separate address book database (Contact Fullname on 12 of the 20 rows and Phone Number "
+                 "on 14), blank where the participant has no entry there. Contact ID is the ZJIDSTRING of "
+                 "a participant record paired with the call where the call's Z1CALLEVENTS equals the "
+                 "participant's Z1PARTICIPANTS. Which records those two keys point at was not read from "
+                 "the Core Data model, so where one aggregate covers more than one call a row is not "
+                 "shown to be one call with one party. The same value can repeat across rows: it held a "
+                 "single value on the 2 rows of the iOS 17.1 image and on the 4 rows of the iOS 14.3 "
+                 "image. Every CallHistory.sqlite found under an app group container that has the "
+                 "ZWACDCALLEVENT table is read, except one under a container's Message folder, which this "
+                 "artifact skips (no test image holds one). So where WhatsApp and WhatsApp Business each "
+                 "keep one in their own app group container, both are read. Before 2026-12-20 only the "
+                 "first one found was read. App Group ID is the MCMMetadataIdentifier of the metadata "
+                 "plist in the app group container the database is in or, where that gives none, the "
+                 "container folder's name if it starts with group. and is not a UUID, as WhatsApp - "
+                 "Messages reads it. The folder name was not needed on any test image. It is blank where "
+                 "neither is found. No test image here holds both apps, so reading two is exercised by "
+                 "constructed input only. Contact Fullname and Phone Number are read only from the "
+                 "ContactsV2.sqlite in the same folder as the CallHistory.sqlite, and are blank where "
+                 "that folder has none or where it has no ZWAADDRESSBOOKCONTACT table.",
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/CallHistory.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',
+            '*/mobile/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist',
         ),
         'output_types': 'standard',
         'artifact_icon': 'user',
@@ -305,15 +315,25 @@ __artifacts_v2__ = {
                        "stored",
         'author': '@AlexisBrignoni',
         'creation_date': '2021-03-26',
-        'last_update_date': '2026-12-08',
+        'last_update_date': '2026-12-20',
         'requirements': '',
         'category': 'Messaging',
-        'notes': 'About Text Timestamp is ZABOUTTIMESTAMP read as seconds from 2001-01-01 UTC. '
-                 'It is blank where the stored value is NULL, 0 or -978307200. -978307200 would '
-                 'read as 1970-01-01 00:00:00 UTC (Unix time 0). On the 8 sample_data images that '
-                 'store it (21 rows), ZABOUTTEXT is NULL on every such row, and what the value '
-                 'records is not established. No stored 0 was seen on the sample_data images.',
-        'paths': ('*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',),
+        'notes': "About Text Timestamp is ZABOUTTIMESTAMP read as seconds from 2001-01-01 UTC. It is "
+                 "blank where the stored value is NULL, 0 or -978307200. -978307200 would read as "
+                 "1970-01-01 00:00:00 UTC (Unix time 0). On the 8 sample_data images that store it (21 "
+                 "rows), ZABOUTTEXT is NULL on every such row, and what the value records is not "
+                 "established. No stored 0 was seen on the sample_data images. Every ContactsV2.sqlite "
+                 "found under an app group container that has the ZWAADDRESSBOOKCONTACT table is read, "
+                 "except one under a container's Message folder, which this artifact skips (no test image "
+                 "holds one). So where WhatsApp and WhatsApp Business each keep one in their own app "
+                 "group container, both are read. Before 2026-12-20 only the first one found was read. "
+                 "App Group ID is the MCMMetadataIdentifier of the metadata plist in the app group "
+                 "container the database is in or, where that gives none, the container folder's name if "
+                 "it starts with group. and is not a UUID, as WhatsApp - Messages reads it. The folder "
+                 "name was not needed on any test image. It is blank where neither is found. No test "
+                 "image here holds both apps, so reading two is exercised by constructed input only.",
+        'paths': ('*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',
+                  '*/mobile/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist'),
         'output_types': 'standard',
         'artifact_icon': 'users',
         'sample_data': {
@@ -369,7 +389,6 @@ from google.protobuf.message import DecodeError
 from scripts.blackboxprotobuf.lib.types.varint import decode_varint
 from scripts.ilapfuncs import (
     artifact_processor,
-    get_file_path, get_plist_file_content,
     get_sqlite_db_records, null_absent_columns,
     attach_sqlite_db_readonly, does_column_exist_in_db, does_table_exist_in_db,
     check_in_media,
@@ -379,6 +398,10 @@ from scripts.ilapfuncs import (
 from scripts.artifacts.whatsAppExtended import _entries, _iter_field7, _text as _receipt_text, _ts_ms
 # the System Event labels, shared with WhatsApp - Group Events
 from scripts.artifacts.whatsAppExtended import _SYSTEM_EVENTS
+# the app group container helpers, shared by the artifacts of both modules
+from scripts.artifacts.whatsAppExtended import (
+    _app_group, _beside, _container, _database_container, _each_store, _evidence_path, _norm,
+    _source_paths, _stores)
 # the LID.sqlite and ContactsV2 reader of WhatsApp - LID Phone Numbers, so both artifacts read the mapping alike
 from scripts.artifacts.whatsAppLID import _Lid, _text as _lid_text
 
@@ -677,15 +700,6 @@ def _flag(value):
 _CALL_OUTCOMES = {0: 'Ended', 1: 'Missed', 4: 'Rejected'}
 
 
-def _beside(files_found, path, name):
-    """The file called name found in path's own folder (its app group container), else ''."""
-    if not path:
-        return ''
-    folder = os.path.dirname(str(path))
-    return next((str(f) for f in files_found
-                 if os.path.basename(str(f)) == name and os.path.dirname(str(f)) == folder), '')
-
-
 def _calls_by_id(call_db):
     """CallHistory.sqlite calls by ZCALLIDSTRING: (ZOUTCOME, H:M:S, ZVIDEO of its aggregate row).
     Empty where the column is absent."""
@@ -738,14 +752,10 @@ def _system_event(message_type, event_type):
     return _SYSTEM_EVENTS.get((message_type, event_type)) or \
         f'message type {message_type}, event type {_stored(event_type)} (as stored)'
 
-@artifact_processor
-def whatsAppCallHistory(context):
-    files_found = context.get_files_found()
-    source_path = get_file_path(files_found, 'CallHistory.sqlite')
-    contacts_db = get_file_path(files_found, 'ContactsV2.sqlite')
 
-    data_list = []
-
+def _call_rows(source_path, contacts_db):
+    """The call rows of one CallHistory.sqlite, with the name and number of the ContactsV2.sqlite given
+    (NULL where there is none)."""
     contact_info = '''
         ,base2.ZFULLNAME,
         base2.ZPHONENUMBER
@@ -807,13 +817,21 @@ def whatsAppCallHistory(context):
         {aggregate_columns},
         {event_columns},
         ZWACDCALLEVENT.Z1CALLEVENTS
-        {contact_info if contacts_db else ''}
+        {contact_info if contacts_db else ', NULL, NULL'}
     FROM ZWACDCALLEVENT, ZWACDCALLEVENTPARTICIPANT
     {aggregate_join}
     {tables_join if contacts_db else ''}
     WHERE ZWACDCALLEVENT.Z1CALLEVENTS = ZWACDCALLEVENTPARTICIPANT.Z1PARTICIPANTS
     '''
-    data_headers = [
+    if contacts_db:
+        return get_sqlite_db_records(source_path, query, attach_sqlite_db_readonly(contacts_db, 'ContactsV2'))
+    return get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+
+
+@artifact_processor
+def whatsAppCallHistory(context):
+    files_found = [str(f) for f in context.get_files_found()]
+    data_headers = (
         ('Starting Timestamp', 'datetime'),
         ('Ending Timestamp', 'datetime'),
         'Duration H:M:S',
@@ -828,39 +846,39 @@ def whatsAppCallHistory(context):
         'Bytes Received',
         'Call ID',
         'Group JID',
-        'Aggregate Event ID']
+        'Aggregate Event ID',
+        'Contact Fullname',
+        ('Phone Number', 'phonenumber'),
+        'App Group ID')
 
-    if contacts_db:
-        attach_query = attach_sqlite_db_readonly(contacts_db, 'ContactsV2')
-        db_records = get_sqlite_db_records(source_path, query, attach_query)
-        data_headers.extend(
-            ['Contact Fullname', ('Phone Number', 'phonenumber')])
-    else:
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+    data_list = []
+    sources = []
+    for source_path, app_group, used in _each_store(context, 'CallHistory.sqlite', 'ZWACDCALLEVENT'):
+        # the address book of the database's own folder; one of another container is never read
+        contacts_db = _beside(files_found, source_path, 'ContactsV2.sqlite')
+        if contacts_db and not does_table_exist_in_db(contacts_db, 'ZWAADDRESSBOOKCONTACT'):
+            contacts_db = ''
+        used_contacts = False
+        for record in _call_rows(source_path, contacts_db):
+            used_contacts = used_contacts or bool(record[15] or record[16])
+            data_list.append((
+                convert_cocoa_core_data_ts_to_utc(record[0]),
+                convert_cocoa_core_data_ts_to_utc(record[1]),
+                record[2], record[3], record[4], record[5],
+                _stored(record[6]), _flag(record[7]), _flag(record[8]), _stored(record[9]),
+                _stored(record[10]), _stored(record[11]), _stored(record[12]), _stored(record[13]),
+                _stored(record[14]), record[15], record[16], app_group))
+        sources.extend(used)
+        if used_contacts:
+            sources.append(contacts_db)
 
-    for record in db_records:
-        start_time = convert_cocoa_core_data_ts_to_utc(record[0])
-        end_time = convert_cocoa_core_data_ts_to_utc(record[1])
-
-        record_data = [
-            start_time, end_time, record[2], record[3], record[4], record[5],
-            _stored(record[6]), _flag(record[7]), _flag(record[8]), _stored(record[9]),
-            _stored(record[10]), _stored(record[11]), _stored(record[12]), _stored(record[13]),
-            _stored(record[14])]
-        if contacts_db:
-            record_data.extend([record[15], record[16]])
-        data_list.append(
-            tuple(record_data))
-
-    data_headers = tuple(data_headers)
-    return data_headers, data_list, source_path
+    return data_headers, data_list, _source_paths(sources)
 
 
 @artifact_processor
 def whatsAppContacts(context):
-    files_found = context.get_files_found()
-    source_path = get_file_path(files_found, 'ContactsV2.sqlite')
     data_list = []
+    sources = []
 
     query = '''
     SELECT
@@ -881,74 +899,23 @@ def whatsAppContacts(context):
         ('Phone Number', 'phonenumber'),
         'Phone Number Label',
         'Whatsapp ID',
-        'Identifier')
+        'Identifier',
+        'App Group ID')
 
-    db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+    for source_path, app_group, used in _each_store(context, 'ContactsV2.sqlite', 'ZWAADDRESSBOOKCONTACT'):
+        sources.extend(used)
+        for record in get_sqlite_db_records(source_path, null_absent_columns(source_path, query)):
+            about_raw = record['ZABOUTTIMESTAMP']
+            about_timestamp = None if about_raw in (0, ABOUT_TS_UNIX_EPOCH) \
+                else convert_cocoa_core_data_ts_to_utc(about_raw)
+            phone_number_label = record['ZPHONENUMBERLABEL']
+            cleaned_label = phone_number_label.replace('_$!<', '').replace(
+                '>!$_', '') if phone_number_label else ''
 
-    for record in db_records:
-
-        about_raw = record['ZABOUTTIMESTAMP']
-        about_timestamp = None if about_raw in (0, ABOUT_TS_UNIX_EPOCH) \
-            else convert_cocoa_core_data_ts_to_utc(about_raw)
-        phone_number_label = record['ZPHONENUMBERLABEL']
-        cleaned_label = phone_number_label.replace('_$!<', '').replace(
-            '>!$_', '') if phone_number_label else ''
-
-        data_list.append(
-            (about_timestamp, record[0], record[1], record[3],
-             cleaned_label, record[5], record[6]))
-
-    return data_headers, data_list, source_path
-
-
-_MCM_PLIST = '.com.apple.mobile_container_manager.metadata.plist'
-_UUID_NAME = re.compile(r'^[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$')
-# the app group container folder a file sits in, in a path within the evidence
-_CONTAINER = re.compile(r'((?:.*?/)?Containers/Shared/AppGroup/[^/]+)/')
-
-
-def _norm(path):
-    """A path compared by its parts: '/' and '\\' read alike, '.' segments dropped, case kept, as an
-    iOS file system tells two names apart by case."""
-    return os.path.normpath(str(path)).replace('\\', '/')
-
-
-def _evidence_path(context, path):
-    """The path of a file within the evidence, with '/'. The folders of the run are not in it, so a
-    folder of the examiner's named like an app group container is never taken for one."""
-    return _norm(context.get_relative_path(str(path)))
-
-
-def _container(context, path):
-    """The app group container folder a file sits in (the folder right under AppGroup, which the file may
-    sit further below), as a path within the evidence; '' where it is in none."""
-    match = _CONTAINER.match(_evidence_path(context, path))
-    return match.group(1) if match else ''
-
-
-def _database_container(context, chat_db):
-    """_container of a ChatStorage.sqlite, or its own folder where its path within the evidence has no
-    AppGroup folder, as when the input is that folder itself, so its messages are still read."""
-    return _container(context, chat_db) or os.path.dirname(_evidence_path(context, chat_db))
-
-
-def _app_group(context, files_found, container):
-    """(identifier, source) of the app group container. The identifier is MCMMetadataIdentifier
-    of the container's metadata plist, which is then the source. Where that gives none, a container
-    folder name that starts with 'group.' and is not a UUID is taken, with no source of its own: an
-    iTunes backup names the folder by its app group (from the AppDomainGroup domain), while a full file
-    system names it by UUID. ('', '') where neither is found."""
-    plist = next((f for f in files_found if os.path.basename(f) == _MCM_PLIST
-                  and _evidence_path(context, f) == _norm(os.path.join(container, _MCM_PLIST))), '')
-    if plist:
-        content = get_plist_file_content(plist)
-        identifier = content.get('MCMMetadataIdentifier') if isinstance(content, dict) else None
-        if isinstance(identifier, str) and identifier:
-            return identifier, plist
-    folder = os.path.basename(container)
-    if folder.startswith('group.') and not _UUID_NAME.match(folder):
-        return folder, ''
-    return '', ''
+            data_list.append(
+                (about_timestamp, record[0], record[1], record[3],
+                 cleaned_label, record[5], record[6], app_group))
+    return data_headers, data_list, _source_paths(sources)
 
 
 def _container_media(media_files, folder, stored):
@@ -1163,11 +1130,7 @@ def _container_messages(context, files_found, source_path):
 @artifact_processor
 def whatsAppMessages(context):
     files_found = [str(f) for f in context.get_files_found()]
-    # a file of that name in a container's Message folder (a received document) or without the
-    # ZWAMESSAGE table (another app) is not read
-    chat_dbs = sorted(f for f in files_found if os.path.basename(f) == 'ChatStorage.sqlite'
-                      and not _evidence_path(context, f).startswith(f'{_database_container(context, f)}/Message/')
-                      and does_table_exist_in_db(f, 'ZWAMESSAGE'))
+    chat_dbs = _stores(context, files_found, 'ChatStorage.sqlite', 'ZWAMESSAGE')
     data_headers = (
         ('Timestamp', 'datetime'),
         ('Metadata Field 226 (scheduled time, observed)', 'datetime'),
