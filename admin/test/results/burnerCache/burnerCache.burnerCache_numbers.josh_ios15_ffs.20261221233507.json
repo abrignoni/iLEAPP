@@ -10,27 +10,27 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/burnerCache/testdata.burnerCache.burnerCache_numbers.josh_ios15_ffs.zip",
-    "start_time": "2026-08-25T20:38:11.452155+00:00",
-    "end_time": "2026-08-25T20:38:11.476249+00:00",
-    "run_time_seconds": 0.0018639564514160156,
+    "start_time": "2026-12-21T23:35:07.637643+00:00",
+    "end_time": "2026-12-21T23:35:07.705841+00:00",
+    "run_time_seconds": 0.0031571388244628906,
     "last_commit": {
-      "hash": "c66861b624a9ed7f54f5b8af1659c6769cc646d3",
+      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-08-24T16:36:23-05:00",
-      "message": "Resolve message thread labels through the contact phone number"
+      "date": "2026-11-24T18:01:00-05:00",
+      "message": "Group artifacts into 31 categories"
     }
   },
   "headers": [
     "Created",
+    "Burner Expiration",
     "Burner number",
     "Display name",
-    "Subscription Expires",
     "Version",
     "Notifications",
     "Inbound caller ID",
     "In-App calling (VoIP)",
-    "Auto-replay enabled",
+    "Auto-reply enabled",
     "Auto-reply message",
     "Remaining/Total minutes",
     "Remaining/Total messages",
@@ -43,9 +43,9 @@
   "data": [
     [
       1683566577,
+      1686158577,
       "+18285205789",
       "My New Burner",
-      1686158577,
       null,
       "On",
       "Burner Number",
