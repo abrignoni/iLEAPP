@@ -325,7 +325,7 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
 | 2 | class `ArtifactHtmlReport` | `ArtifactHtmlReport(artifact_name, artifact_category='')` | (no docstring) |
-| | `ArtifactHtmlReport.start_artifact_report` | `start_artifact_report(self, report_folder, artifact_file_name, artifact_description='')` | Creates the report HTML file and writes the artifact name as a heading |
+| | `ArtifactHtmlReport.start_artifact_report` | `start_artifact_report(self, report_folder, artifact_file_name, artifact_description='', artifact_notes='')` | Creates the report HTML file and writes the artifact name as a heading |
 | | `ArtifactHtmlReport.add_script` | `add_script(self, script='')` | Adds a default script or the script supplied |
 | | `ArtifactHtmlReport.write_artifact_data_table` | `write_artifact_data_table(self, data_headers, data_list, source_path, write_total=True, write_location=True, html_escape=True, cols_repeated_at_bottom=True, table_responsive=True, table_style='', table_id='dtBasicExample', html_no_escape=[], row_count=None, row_limit=None, full_data_locations=None, html_multiline=())` | Writes info about data, then writes the table to html file |
 | | `ArtifactHtmlReport.add_section_heading` | `add_section_heading(self, heading, size='h2')` | (no docstring) |
@@ -334,6 +334,7 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | | `ArtifactHtmlReport.write_raw_html` | `write_raw_html(self, code)` | (no docstring) |
 | | `ArtifactHtmlReport.end_artifact_report` | `end_artifact_report(self)` | (no docstring) |
 | 0 | `cell_html` | `cell_html(value, header, html_no_escape, html_multiline)` | One cell's markup. Only the page changes: the stored value keeps its plain newlines. |
+| 0 | `notes_section` | `notes_section(notes)` | An artifact's notes as a collapsed section, or '' when it has none. |
 | 0 | `set_html_row_limit` | `set_html_row_limit(limit)` | Set the row limit for HTML tables; 0 turns it off. |
 | 0 | `table_held_back_notice` | `table_held_back_notice(num_entries, row_limit, full_data_locations=None)` | The notice written in place of a table that exceeds the row limit. |
 | 0 | `tsv_export_location` | `tsv_export_location(tsv_name)` | Describe an artifact's TSV export for the held-back table notice. |
