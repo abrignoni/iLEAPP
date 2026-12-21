@@ -36,6 +36,11 @@ class TestVenmoUsersKey(unittest.TestCase):
         self.assertEqual([(r['User ID'], r['Display Name'], r.get('Username')) for r in rows],
                          [('1', 'Name of user-a', 'user-a'), ('1', 'Name of user-b', 'user-b')])
 
+    def test_different_ids_with_the_same_username_give_two_rows(self):
+        rows = run([('PublicFeed', [(user('1', 'user-a'), user('2', 'user-a'))])])
+        self.assertEqual([(r['User ID'], r['Username']) for r in rows],
+                         [('1', 'user-a'), ('2', 'user-a')])
+
     def test_same_user_in_two_feeds_gives_one_row_naming_the_first_file_read(self):
         pair = [(user('1', 'user-a'), user('2', 'user-b'))]
         # Both orders, so the first file read is not confused with the first by name.
