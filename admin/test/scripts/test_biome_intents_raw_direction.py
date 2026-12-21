@@ -132,5 +132,25 @@ class RawDirectionTest(unittest.TestCase):
             self.assertEqual(source, str(root))
 
 
+    def test_action_and_raw_payload_text(self):
+        """Action is text, and a raw payload shows its UTF-8 strings and keeps its framing bytes."""
+        payload = field(1, 'café 雪 😀'.encode()) + b'\x10\xc8\x01' + field(3, 'é'.encode('latin-1'))
+        plist = plistlib.dumps({'intent': {'backingStore': {'bytes': payload}}, 'direction': 1})
+        for app in ('ph.telegra.Telegraph', 'com.toyopagroup.picaboo', 'com.burbn.instagram',
+                    'com.apple.assistant_service'):
+            data = (field(2, app.encode()) + field(4, b'INSendMessageIntent') +
+                    field(5, b'SendMessage') + field(8, plist))
+            content, _ = stream(2, [(1, data)])
+            with self.subTest(app), tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / 'record'
+                path.write_bytes(content)
+                ctx = SimpleNamespace(get_files_found=lambda value=path: [str(value)],
+                                      get_relative_path=lambda p: Path(p).name)
+                _, (rows, html), _ = biomeIntents.get_biomeIntents.__wrapped__(ctx)
+                self.assertEqual((rows[0][6], html[0][6]), ('SendMessage', 'SendMessage'))
+                self.assertEqual(rows[0][12], '\\n\x0ecafé 雪 😀\x10\xc8\x01\x1a\x01é')
+                self.assertIn('café 雪 😀', html[0][12])
+
+
 if __name__ == '__main__':
     unittest.main()
