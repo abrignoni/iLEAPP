@@ -81,6 +81,21 @@ def _build_zip(path):
         zf.writestr(COLON_B, b'colon b')
         zf.writestr(SHARED_A, b'recording a')
         zf.writestr(SHARED_B, b'recording b')
+        zf.writestr('retry/a_b/photo.jpg', b'underscore folder')
+        zf.writestr('retry/c:d/photo.jpg', b'colon folder')
+        zf.writestr('retry/pair/clip_.jpg', b'underscore')
+        zf.writestr('retry/pair/clip?.jpg', b'question')
+        zf.writestr('retry/reversed/pic?.jpg', b'question first')
+        zf.writestr('retry/reversed/pic_.jpg', b'underscore second')
+        zf.writestr('retry/one/shared_.jpg', b'first folder')
+        zf.writestr('retry/two/shared?.jpg', b'question')
+        zf.writestr('retry/two/shared_.jpg', b'second folder')
+        zf.writestr('retry/1/literal_.jpg', b'digit folder')
+        zf.writestr('retry/[1]/literal?.jpg', b'bracket folder')
+        zf.writestr('retry/mix/a:b/cam?.jpg', b'colon folder')
+        zf.writestr('retry/mix/other/cam?.jpg', b'other folder')
+        zf.writestr('retry/one/frame[1].jpg', b'first')
+        zf.writestr('retry/two/frame[1].jpg', b'second')
     with open(path, 'rb') as f:
         blob = f.read()
     for placeholder, raw in patches:
@@ -185,6 +200,94 @@ class SourceLookupNamesTest(unittest.TestCase):
         # One staged file with the name: returned whatever the rest of the path says.
         found = Context.get_source_file_path('/var/mobile/elsewhere/' + os.path.basename(UTF8_NAME))
         self.assertEqual(found, self._staged(UTF8_NAME))
+
+    def test_retry_checks_the_directory_as_recorded(self):
+        self.assertIsNone(Context.get_source_file_path('a:b/photo.jpg'))
+        self.assertEqual(Context.get_source_file_path('a_b/photo.jpg'),
+                         self._staged('retry/a_b/photo.jpg'))
+        self.assertEqual(Context.get_source_file_path('*/c:d/photo.jpg'),
+                         self._staged('retry/c:d/photo.jpg'))
+
+    def test_retry_finds_the_copy_renamed_for_a_collision(self):
+        path = Context.get_source_file_path('pair/clip?.jpg')
+        self.assertEqual(path, self._staged('retry/pair/clip?.jpg'))
+        self.assertEqual(self._read(path), b'question')
+        self.assertEqual(self._read(Context.get_source_file_path('pair/clip_.jpg')),
+                         b'underscore')
+
+    def test_recorded_name_wins_when_the_question_mark_stages_first(self):
+        found = Context.get_source_file_path('reversed/pic_.jpg')
+        self.assertEqual(self._read(found), b'underscore second')
+        self.assertEqual(self._read(Context.get_source_file_path('reversed/pic?.jpg')),
+                         b'question first')
+
+    def test_staged_name_still_works_without_a_recorded_match(self):
+        staged = self._staged('retry/reversed/pic?.jpg')
+        Context.set_files_found([staged])
+        self.assertEqual(Context.get_source_file_path('reversed/pic_.jpg'), staged)
+        self.assertEqual(Context.get_source_file_path(r'reversed\pic_.jpg'), staged)
+
+    def test_staged_folder_and_recorded_name(self):
+        staged = self._staged('retry/mix/a:b/cam?.jpg')
+        self.assertEqual(Context.get_source_file_path('mix/a_b/cam?.jpg'), staged)
+        self.assertEqual(Context.get_source_file_path('mix/a:b/cam?.jpg'), staged)
+        self.assertIsNone(Context.get_source_file_path('mix/missing/cam?.jpg'))
+
+    def test_shared_recorded_name_with_only_one_staged_name_in_selection(self):
+        first = self._staged('retry/one/shared_.jpg')
+        second = self._staged('retry/two/shared_.jpg')
+        Context.set_files_found([first, second])
+        self.assertEqual(self._read(Context.get_source_file_path('two/shared_.jpg')),
+                         b'second folder')
+        self.assertEqual(self._read(Context.get_source_file_path('one/shared_.jpg')),
+                         b'first folder')
+
+    def test_staged_folder_match_beats_a_unique_recorded_name_elsewhere(self):
+        first = self._staged('retry/one/shared_.jpg')
+        alias = self._staged('retry/two/shared?.jpg')
+        Context.set_files_found([first, alias])
+        for request in ('two/shared_.jpg', r'two\shared_.jpg', alias):
+            with self.subTest(request=request):
+                self.assertEqual(Context.get_source_file_path(request), alias)
+        self.assertEqual(Context.get_source_file_path('elsewhere/shared_.jpg'), first)
+
+    def test_staged_folder_with_brackets_is_literal(self):
+        digit = self._staged('retry/1/literal_.jpg')
+        bracket = self._staged('retry/[1]/literal?.jpg')
+        Context.set_files_found([digit, bracket])
+        for request in ('[1]/literal_.jpg', bracket):
+            with self.subTest(request=request):
+                self.assertEqual(Context.get_source_file_path(request), bracket)
+
+    def test_single_recorded_name_ignores_the_directory(self):
+        found = Context.get_source_file_path('/var/mobile/elsewhere/what?.jpg')
+        self.assertEqual(found, self._staged(QMARK_NAME))
+
+    def test_retry_takes_brackets_literally_after_a_wildcard(self):
+        path = Context.get_source_file_path('*/one/frame[1].jpg')
+        self.assertEqual(path, self._staged('retry/one/frame[1].jpg'))
+        self.assertEqual(self._read(path), b'first')
+
+    def test_retry_forgets_files_outside_the_current_selection(self):
+        member = 'retry/pair/clip?.jpg'
+        self.assertEqual(Context.get_source_file_path(member), self._staged(member))
+        Context.set_files_found([self._staged('retry/pair/clip_.jpg')])
+        self.assertIsNone(Context.get_source_file_path(member))
+
+    def test_retry_keeps_a_backslash_in_a_member_name(self):
+        # Supply the recorded spelling directly. zipfile on Windows can
+        # convert a backslash to a separator when building a test ZIP.
+        staged = self._staged('retry/pair/clip?.jpg')
+        member = r'photos/a\b.jpg'
+        self.seeker.file_infos[staged].source_path = member
+        Context.set_files_found([staged])
+        self.assertIsNone(Context.get_source_file_path('b.jpg'))
+        self.assertIsNone(Context.get_source_file_path('photos/a/b.jpg'))
+        self.assertEqual(Context.get_source_file_path(member), staged)
+
+    def test_retry_accepts_windows_separators_in_the_request(self):
+        self.assertEqual(Context.get_source_file_path(r'retry\pair\clip?.jpg'),
+                         self._staged('retry/pair/clip?.jpg'))
 
     def test_unknown_name_is_none(self):
         self.assertIsNone(Context.get_source_file_path('/private/var/none?.jpg'))
