@@ -88,7 +88,7 @@ class WhatsAppTests(unittest.TestCase):
                 'S6', 2, NULL);
             INSERT INTO ZWAPROFILEPICTUREITEM VALUES (1, '5550003@lid', 'Media/Profile/5550003-111');
         ''', ('INSERT INTO ZWAMEDIAITEM VALUES (1, 2, ?, NULL, ?, NULL, NULL)',
-              ('Message/Media/5550002@s.whatsapp.net/a/b/photo.jpg',
+              ('Media/5550002@s.whatsapp.net/a/b/photo.jpg',
                _ld(5, b'S1') + _vi(17, 3) + _ld(21, b'5550005@s.whatsapp.net'))),
             ('INSERT INTO ZWAMEDIAITEM VALUES (2, 6, NULL, NULL, ?, NULL, NULL)', (_ld(5, b'GONE'),)),
             ('INSERT INTO ZWAMESSAGEINFO VALUES (1, ?)', (RECEIPT,)))
@@ -128,7 +128,12 @@ class WhatsAppTests(unittest.TestCase):
             return func.__wrapped__(context)
 
     def test_messages_added_columns(self):
-        headers, rows, source = self._run(module.whatsAppMessages, [self.other_calls, self.chat, self.calls])
+        # the attachment is taken from the Message folder of the database's own container
+        media = self.root / GROUP / 'Message' / 'Media' / '5550002@s.whatsapp.net' / 'a' / 'b' / 'photo.jpg'
+        media.parent.mkdir(parents=True)
+        media.write_bytes(b'data')
+        headers, rows, source = self._run(module.whatsAppMessages,
+                                          [self.other_calls, self.chat, self.calls, str(media)])
         names = [h[0] if isinstance(h, tuple) else h for h in headers]
         self.assertEqual(names[:21], ['Timestamp', 'Metadata Field 226 (scheduled time, observed)',
                                       'Push Name Field 1 (written time, observed)', 'Direction', 'Sender ID',
@@ -143,7 +148,8 @@ class WhatsAppTests(unittest.TestCase):
                      'Sender Push Name (from LID)', 'Chat Phone Number (from LID)',
                      'Chat Address Book Name (from LID)')
         template_added = ('Template Buttons (built from metadata field 24, observed)',)
-        self.assertEqual(tuple(names[21:]), added + lid_added + template_added + ('Scheduled (observed)',))
+        self.assertEqual(tuple(names[21:]), added + lid_added + template_added + ('Scheduled (observed)',)
+                         + ('App Group ID', 'Conversation Key'))
         self.assertEqual(source, f'{self.chat}\n{self.calls}')
         by_date = {row[0]: dict(zip(names, row)) for row in rows}
         by_pk = {pk: by_date[convert_cocoa_core_data_ts_to_utc(pk * 100)] for pk in range(1, 7)}
@@ -151,7 +157,7 @@ class WhatsAppTests(unittest.TestCase):
         cells = {pk: tuple(row[name] for name in added) for pk, row in by_pk.items()}
         self.assertEqual(cells, {
             1: (0, '', '', '', '', '', '', '\U0001F44D owner@lid; ❤'),
-            2: (0, '', '', '', 'Message/Media/5550002@s.whatsapp.net/a/b/photo.jpg', 'Local User', 'hello', ''),
+            2: (0, '', '', '', 'Media/5550002@s.whatsapp.net/a/b/photo.jpg', 'Local User', 'hello', ''),
             3: (59, 'CALL1', 'Outgoing video call · Not answered (outcome 1) · 00:00:05', '', '',
                 '', '', ''),
             4: (10, '', '', 'End-to-end encryption notice', '', '', '', ''),

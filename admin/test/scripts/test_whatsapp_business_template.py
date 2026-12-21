@@ -22,7 +22,7 @@ def _run(app):
     with tempfile.TemporaryDirectory() as directory:
         path = fx.build(pathlib.Path(directory) / GROUP, app)
         headers, rows, _ = parser.whatsAppMessages.__wrapped__(
-            SimpleNamespace(get_files_found=lambda: [str(path)]))
+            SimpleNamespace(get_files_found=lambda: [str(path)], get_relative_path=str))
     names = [h[0] if isinstance(h, tuple) else h for h in headers]
     return [dict(zip(names, row)) for row in rows]
 

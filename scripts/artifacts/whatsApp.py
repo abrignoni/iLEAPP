@@ -71,7 +71,7 @@ __artifacts_v2__ = {
         'description': 'Extract WhatsApp messages',
         'author': '@AlexisBrignoni, Codex, @G33KF, Claude, @Maxitelmo',
         'creation_date': '2021-03-26',
-        'last_update_date': '2026-12-18',
+        'last_update_date': '2026-12-20',
         'requirements': '',
         'category': 'Messaging',
         'notes': "Metadata Field 17, Metadata Field 21 and field 5 (see Quoted Message below) are read "
@@ -86,8 +86,8 @@ __artifacts_v2__ = {
                  "carry a metadata blob; Field 17 was present on 2 of them, both on the iOS 17.5.1 "
                  "image, and Field 21 on none of them, so the forwarder column is exercised by "
                  "constructed input and not by any tested image. Its ContactsV2 lookup is not exercised. "
-                 "Where Field 21 is present, the ContactsV2 address book is read once per run and the "
-                 "matching contact's full name and phone number are shown beside the ID. Coordinates are "
+                 "Where Field 21 is present, the ContactsV2.sqlite in the same folder as ChatStorage.sqlite "
+                 "is read once per database and the matching contact's full name and phone number are shown beside the ID. Coordinates are "
                  "emitted only for rows whose ZMESSAGETYPE is 5; the ZMESSAGETYPE value mapping is not "
                  "sourced. Local User or Chat Name is the literal Local User where ZISFROMME is 1 and "
                  "otherwise the chat's ZPARTNERNAME, the same value shown as Chat Name, so on a "
@@ -110,7 +110,8 @@ __artifacts_v2__ = {
                  "fsfull002_ios17, hc_ios18_7, hickman_ios13, hickman_ios14 and iphone11_ios17, where "
                  "ZGROUPMEMBER is NULL on every message. Group Sender Push Name is the ZPUSHNAME stored "
                  "for the member's JID in ZWAPROFILEPUSHNAME, and Group Sender Address Book Name is the "
-                 "ContactsV2 ZFULLNAME whose ZWHATSAPPID equals that JID. Where several contacts share "
+                 "ZFULLNAME, in the ContactsV2.sqlite in the same folder as ChatStorage.sqlite (blank where "
+                 "that folder has none), whose ZWHATSAPPID equals that JID. Where several contacts share "
                  "that ID the first one read is used. On the tested images that did not change a value. "
                  "Whose names these are is not established. On otto_ios17 Group Sender Push Name had a "
                  "value on 1,381 rows and Group Sender Address Book Name on 4, and on abe_ios16 both had "
@@ -158,8 +159,8 @@ __artifacts_v2__ = {
                  "Message Type (as stored) is ZMESSAGETYPE; no source for its values is cited here. Local "
                  "Path To Media is ZMEDIALOCALPATH as stored, written whether or not the file was found in "
                  "the extraction, so a message whose attachment is missing still names it. Call ID is the "
-                 "message's ZSTANZAID where it equals the ZCALLIDSTRING of a call in WhatsApp's "
-                 "CallHistory.sqlite. Call Result reads that call as Outgoing or Incoming (the message's "
+                 "message's ZSTANZAID where it equals the ZCALLIDSTRING of a call in the CallHistory.sqlite "
+                 "of the same folder. Call Result reads that call as Outgoing or Incoming (the message's "
                  "ZISFROMME), voice or video call (ZVIDEO of the call's ZWAAGGREGATECALLEVENT row, which "
                  "may cover more than one call), its ZOUTCOME and its duration. ZOUTCOME 1 is labelled Not "
                  "answered on an outgoing call and Missed on an incoming one, 0 Ended and 4 Rejected, "
@@ -223,12 +224,47 @@ __artifacts_v2__ = {
                  "item was lost, or one sent and then deleted for everyone, which lost it too, is not marked. "
                  "Not tested: the receiving side, groups, video, audio and documents, scheduling on WhatsApp "
                  "Business, the per-account container layout, a message due while the phone is offline, and "
-                 "which app versions write field 226.",
+                 "which app versions write field 226. Every ChatStorage.sqlite found that has a ZWAMESSAGE "
+                 "table and is not in a container's Message folder (where a received document is kept) is "
+                 "read (added 2026-12-20), one at a time, so where WhatsApp and WhatsApp Business each keep "
+                 "a ChatStorage.sqlite in their own app group container, the rows of both are listed, "
+                 "database by database in path order. CallHistory.sqlite, LID.sqlite and ContactsV2.sqlite "
+                 "are read from the database's own folder only, and each is listed as a source where it "
+                 "supplied a value; quoted messages and reactions come from the same database. Before this, "
+                 "the first ContactsV2.sqlite found anywhere was read for the forwarder and Group Sender "
+                 "Address Book Name, so where the database's folder has none those are now blank. App Group "
+                 "ID is the container's app group identifier: the MCMMetadataIdentifier of the "
+                 ".com.apple.mobile_container_manager.metadata.plist in the container folder (the folder "
+                 "right under AppGroup), which is then listed as a source; where that gives none, a "
+                 "container folder name that starts with group. and is not a UUID, as an iTunes backup "
+                 "names the folder from its AppDomainGroup domain; blank where neither is found. On a full "
+                 "file system with both apps reported in #3176, each container held that plist, with "
+                 "group.net.whatsapp.WhatsApp.shared for WhatsApp and group.net.whatsapp.WhatsAppSMB.shared "
+                 "for WhatsApp Business; no test image here holds both. Conversation Key is the container "
+                 "folder name (a UUID in a full file system), then the database's folder within the "
+                 "container where it is not the container itself, then / and the Chat ID, so the "
+                 "conversation view keeps a chat of each database apart, also where two containers share "
+                 "an app group. Where the Chat ID is blank, the Chat ID part is chat session and the row's "
+                 "ZCHATSESSION, or nothing where that is blank too, so rows without a chat are not grouped "
+                 "across databases. Attachment File and Thumb are the file in "
+                 "the Message folder beside the database, which for a database at the container's root is "
+                 "the container's (the stored path, as observed starting with Media/, is relative to it; "
+                 "one starting with Message/ is read the same way); a database below the container's root "
+                 "does not take a file from the root's Message folder; where it is not there, or the stored path leads out of "
+                 "that folder, they are blank. Before this, every attachment was looked up by its stored "
+                 "path anywhere in the extraction, so a file of another container could be attached. On "
+                 "josh_ios15_ffs App Group ID is blank on all 32 rows, as its test case holds no metadata "
+                 "plist, Attachment File and Thumb are blank on all 32 rows, as it holds no media files, "
+                 "and Conversation Key starts with the container folder name. On a private sample with "
+                 "both apps, its two databases placed in two containers by hand, the rows were those of "
+                 "reading each database alone, apart from the attachments, which were not placed; 65 Chat "
+                 "IDs were in both.",
         'paths': (
             '*/mobile/Containers/Shared/AppGroup/*/ChatStorage.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/ContactsV2.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/CallHistory.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/LID.sqlite*',
+            '*/mobile/Containers/Shared/AppGroup/*/.com.apple.mobile_container_manager.metadata.plist',
             '*/mobile/Containers/Shared/AppGroup/*/Message/Media/*/*/*/*'),
         'output_types': 'all',
         'artifact_icon': 'message',
@@ -251,7 +287,7 @@ __artifacts_v2__ = {
         },
         'data_views': {
             'conversation': {
-                'conversationDiscriminatorColumn': 'Chat ID',
+                'conversationDiscriminatorColumn': 'Conversation Key',
                 'conversationLabelColumn': 'Chat Name',
                 'textColumn': 'Message',
                 'directionColumn': 'Direction',
@@ -300,7 +336,7 @@ __artifacts_v2__ = {
         'description': 'Profile pictures cached by WhatsApp and the recorded identifiers where available',
         'author': '@G33KF, Claude, @AlexisBrignoni, Codex',
         'creation_date': '2026-11-27',
-        'last_update_date': '2026-12-12',
+        'last_update_date': '2026-12-20',
         'requirements': 'none',
         'category': 'Messaging',
         'notes': "One row per picture in Media/Profile of an app group container that also holds "
@@ -333,7 +369,7 @@ from google.protobuf.message import DecodeError
 from scripts.blackboxprotobuf.lib.types.varint import decode_varint
 from scripts.ilapfuncs import (
     artifact_processor,
-    get_file_path,
+    get_file_path, get_plist_file_content,
     get_sqlite_db_records, null_absent_columns,
     attach_sqlite_db_readonly, does_column_exist_in_db, does_table_exist_in_db,
     check_in_media,
@@ -589,7 +625,7 @@ def _reactions(chat_db):
 
 
 def _forwarder_contacts(contacts_db):
-    """Map WhatsApp ID to (full name, phone number) from ContactsV2, read once."""
+    """Map WhatsApp ID to (full name, phone number) from a ContactsV2.sqlite, read once per database."""
     contacts = {}
     if not contacts_db:
         return contacts
@@ -865,12 +901,103 @@ def whatsAppContacts(context):
     return data_headers, data_list, source_path
 
 
-@artifact_processor
-def whatsAppMessages(context):
-    files_found = context.get_files_found()
-    source_path = get_file_path(files_found, 'ChatStorage.sqlite')
-    contacts_db = get_file_path(files_found, 'ContactsV2.sqlite')
+_MCM_PLIST = '.com.apple.mobile_container_manager.metadata.plist'
+_UUID_NAME = re.compile(r'^[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$')
+# the app group container folder a file sits in, in a path within the evidence
+_CONTAINER = re.compile(r'((?:.*?/)?Containers/Shared/AppGroup/[^/]+)/')
+
+
+def _norm(path):
+    """A path compared by its parts: '/' and '\\' read alike, '.' segments dropped, case kept, as an
+    iOS file system tells two names apart by case."""
+    return os.path.normpath(str(path)).replace('\\', '/')
+
+
+def _evidence_path(context, path):
+    """The path of a file within the evidence, with '/'. The folders of the run are not in it, so a
+    folder of the examiner's named like an app group container is never taken for one."""
+    return _norm(context.get_relative_path(str(path)))
+
+
+def _container(context, path):
+    """The app group container folder a file sits in (the folder right under AppGroup, which the file may
+    sit further below), as a path within the evidence; '' where it is in none."""
+    match = _CONTAINER.match(_evidence_path(context, path))
+    return match.group(1) if match else ''
+
+
+def _database_container(context, chat_db):
+    """_container of a ChatStorage.sqlite, or its own folder where its path within the evidence has no
+    AppGroup folder, as when the input is that folder itself, so its messages are still read."""
+    return _container(context, chat_db) or os.path.dirname(_evidence_path(context, chat_db))
+
+
+def _app_group(context, files_found, container):
+    """(identifier, source) of the app group container. The identifier is MCMMetadataIdentifier
+    of the container's metadata plist, which is then the source. Where that gives none, a container
+    folder name that starts with 'group.' and is not a UUID is taken, with no source of its own: an
+    iTunes backup names the folder by its app group (from the AppDomainGroup domain), while a full file
+    system names it by UUID. ('', '') where neither is found."""
+    plist = next((f for f in files_found if os.path.basename(f) == _MCM_PLIST
+                  and _evidence_path(context, f) == _norm(os.path.join(container, _MCM_PLIST))), '')
+    if plist:
+        content = get_plist_file_content(plist)
+        identifier = content.get('MCMMetadataIdentifier') if isinstance(content, dict) else None
+        if isinstance(identifier, str) and identifier:
+            return identifier, plist
+    folder = os.path.basename(container)
+    if folder.startswith('group.') and not _UUID_NAME.match(folder):
+        return folder, ''
+    return '', ''
+
+
+def _container_media(media_files, folder, stored):
+    """The media reference of a ZMEDIALOCALPATH or ZXMPPTHUMBPATH, stored relative to a Message folder.
+    The file is taken only from the Message folder beside the database (folder is the database's own
+    folder: the container's, for a database at its root). Where it is not there, or the stored path
+    leads out of that folder ('..'), the cell is blank, so a file of another container, or of another
+    database of the same container, is not attached. The observed paths start with Media/; one stored with a
+    leading Message/ is read the same way."""
+    if not stored:
+        return ''
+    name = Path(stored).name
+    parts = stored.split('/')
+    if parts[0] == 'Message':
+        parts = parts[1:]
+    message = _norm(os.path.join(folder, 'Message'))
+    wanted = _norm(os.path.join(folder, 'Message', *parts))
+    if not wanted.startswith(message + '/'):
+        return ''
+    found = media_files.get(wanted)
+    return check_in_media(found, name) if found else ''
+
+
+def _conversation_key(container, chat_jid, chat_session):
+    """Conversation Key: the container, then the Chat ID; where the row has no Chat ID, 'chat session'
+    and its ZCHATSESSION, or nothing, so rows without a chat stay within their own database."""
+    if chat_jid:
+        return f'{container}/{chat_jid}'
+    return f'{container}/chat session {chat_session}' if chat_session is not None else f'{container}/'
+
+
+def _container_messages(context, files_found, source_path):
+    """(rows, sources) of one ChatStorage.sqlite. CallHistory, ContactsV2 and LID are read from the
+    database's own folder, and so are the media files (from the Message folder beside it); the metadata
+    plist from its app group container.
+    CallHistory, ContactsV2, LID and the plist are each listed as a source only where they supplied a
+    value; media files are checked in, not listed."""
+    contacts_db = _beside(files_found, source_path, 'ContactsV2.sqlite')
+    lid_db = _beside(files_found, source_path, 'LID.sqlite')
+    used_contacts = used_lid = False
     calls_db = _beside(files_found, source_path, 'CallHistory.sqlite')
+    root = _database_container(context, source_path)
+    db_folder = os.path.dirname(str(source_path))
+    app_group, app_group_source = _app_group(context, files_found, root)
+    # the container folder (unique in an extraction, where two containers could share an app group),
+    # then the database's folder within it where that is not the container itself
+    below = os.path.dirname(_evidence_path(context, source_path))[len(root):]
+    container = os.path.basename(root) + below
+    media_files = {_norm(f): f for f in files_found}
     calls = _calls_by_id(calls_db)
     used_calls = False
     data_list = []
@@ -913,49 +1040,10 @@ def whatsAppMessages(context):
         if has_members else '')
     push_names = _push_names(source_path)
     # both from ChatStorage.sqlite's own folder; another container's address book is never read for these columns
-    lid = _Lid({'LID.sqlite': _beside(files_found, source_path, 'LID.sqlite'),
-                'ContactsV2.sqlite': _beside(files_found, source_path, 'ContactsV2.sqlite')})
+    lid = _Lid({'LID.sqlite': lid_db, 'ContactsV2.sqlite': contacts_db})
     reactions = _reactions(source_path) if source_path and \
         does_table_exist_in_db(source_path, 'ZWAMESSAGEINFO') else {}
 
-    data_headers = (
-        ('Timestamp', 'datetime'),
-        ('Metadata Field 226 (scheduled time, observed)', 'datetime'),
-        ('Push Name Field 1 (written time, observed)', 'datetime'),
-        'Direction',
-        'Sender ID',
-        'Chat Name',
-        'Message',
-        ('Attachment File', 'media'),
-        'From ID',
-        'Group Sender Push Name',
-        'Group Sender Address Book Name',
-        'Local User or Chat Name',
-        'Receiver',
-        'To ID',
-        ('Thumb', 'media'),
-        'Starred?',
-        'Metadata Field 17 (forward count, observed)',
-        'Metadata Field 21 (forwarder, observed)',
-        'Latitude',
-        'Longitude',
-        'Chat ID',
-        'Message Type (as stored)',
-        'Call ID',
-        'Call Result',
-        'System Event',
-        'Local Path To Media',
-        'Quoted Sender',
-        'Quoted Message',
-        'Reactions',
-        ('Sender Phone Number (from LID)', 'phonenumber'),
-        'Sender Address Book Name (from LID)',
-        'Sender Push Name (from LID)',
-        ('Chat Phone Number (from LID)', 'phonenumber'),
-        'Chat Address Book Name (from LID)',
-        'Template Buttons (built from metadata field 24, observed)',
-        'Scheduled (observed)',
-        )
 
     # a list, read twice: a reply can quote a message that comes after it
     db_records = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, query)))
@@ -969,17 +1057,9 @@ def whatsAppMessages(context):
         sender = 'Local User' if record['ZISFROMME'] == 1 else record['ZPARTNERNAME']
         receiver = record['ZPARTNERNAME'] if record['ZISFROMME'] == 1 else 'Local User'
 
-        attach_file = ''
         media_local_path = record['ZMEDIALOCALPATH']
-        if media_local_path:
-            attach_file_name = Path(media_local_path).name
-            attach_file = check_in_media(media_local_path, attach_file_name)
-
-        thumb = ''
-        thumb_path = record['ZXMPPTHUMBPATH']
-        if thumb_path:
-            thumb_name = Path(thumb_path).name
-            thumb = check_in_media(thumb_path, thumb_name)
+        attach_file = _container_media(media_files, db_folder, media_local_path)
+        thumb = _container_media(media_files, db_folder, record['ZXMPPTHUMBPATH'])
 
         number_forward, from_forward, stanza = _read_metadata_fields(record['ZMETADATA'])
         if from_forward:
@@ -989,6 +1069,7 @@ def whatsAppMessages(context):
             if contact:
                 fullname, phone = contact
                 from_forward = f"{fullname} ({phone}) - ({from_forward})"
+                used_contacts = True
 
         lon = record['ZLONGITUDE'] if record['ZMESSAGETYPE'] == 5 else ''
         lat = record['ZLATITUDE'] if record['ZMESSAGETYPE'] == 5 else ''
@@ -1004,6 +1085,7 @@ def whatsAppMessages(context):
             if contacts is None:
                 contacts = _forwarder_contacts(contacts_db)
             book_name = (contacts.get(member_jid) or ('',))[0] or ''
+            used_contacts = used_contacts or bool(book_name)
 
         quoted = by_stanza.get((record['ZCHATSESSION'], stanza)) if stanza else None
         quoted_sender = quoted_text = ''
@@ -1022,6 +1104,8 @@ def whatsAppMessages(context):
         sender_id = member_jid or record['ZFROMJID']
         sender_lid = _resolve_lid(lid, push_names, sender_id)
         chat_lid = _resolve_lid(lid, push_names, record['ZCONTACTJID'])
+        used_lid = used_lid or bool(sender_lid[0] or chat_lid[0])
+        used_contacts = used_contacts or bool(sender_lid[1] or chat_lid[1])
 
         data_list.append((
             message_date,
@@ -1060,14 +1144,81 @@ def whatsAppMessages(context):
             chat_lid[1],
             buttons,
             scheduled,
+            app_group,
+            _conversation_key(container, record['ZCONTACTJID'], record['ZCHATSESSION']),
         ))
 
-    # CallHistory.sqlite is a source only where a message took a call from it
-    return data_headers, data_list, f'{source_path}\n{calls_db}' if used_calls else source_path
+    sources = [source_path]
+    if used_calls:   # CallHistory.sqlite is a source only where a message took a call from it
+        sources.append(calls_db)
+    if used_contacts:
+        sources.append(contacts_db)
+    if used_lid:
+        sources.append(lid_db)
+    if app_group_source:
+        sources.append(app_group_source)
+    return data_list, sources
 
 
-# The app group container a file sits in, and a profile picture: <JID user>-<picture id>.<jpg or thumb>
-_CONTAINER = re.compile(r'(.*/Containers/Shared/AppGroup/[^/]+)/')
+@artifact_processor
+def whatsAppMessages(context):
+    files_found = [str(f) for f in context.get_files_found()]
+    # a file of that name in a container's Message folder (a received document) or without the
+    # ZWAMESSAGE table (another app) is not read
+    chat_dbs = sorted(f for f in files_found if os.path.basename(f) == 'ChatStorage.sqlite'
+                      and not _evidence_path(context, f).startswith(f'{_database_container(context, f)}/Message/')
+                      and does_table_exist_in_db(f, 'ZWAMESSAGE'))
+    data_headers = (
+        ('Timestamp', 'datetime'),
+        ('Metadata Field 226 (scheduled time, observed)', 'datetime'),
+        ('Push Name Field 1 (written time, observed)', 'datetime'),
+        'Direction',
+        'Sender ID',
+        'Chat Name',
+        'Message',
+        ('Attachment File', 'media'),
+        'From ID',
+        'Group Sender Push Name',
+        'Group Sender Address Book Name',
+        'Local User or Chat Name',
+        'Receiver',
+        'To ID',
+        ('Thumb', 'media'),
+        'Starred?',
+        'Metadata Field 17 (forward count, observed)',
+        'Metadata Field 21 (forwarder, observed)',
+        'Latitude',
+        'Longitude',
+        'Chat ID',
+        'Message Type (as stored)',
+        'Call ID',
+        'Call Result',
+        'System Event',
+        'Local Path To Media',
+        'Quoted Sender',
+        'Quoted Message',
+        'Reactions',
+        ('Sender Phone Number (from LID)', 'phonenumber'),
+        'Sender Address Book Name (from LID)',
+        'Sender Push Name (from LID)',
+        ('Chat Phone Number (from LID)', 'phonenumber'),
+        'Chat Address Book Name (from LID)',
+        'Template Buttons (built from metadata field 24, observed)',
+        'Scheduled (observed)',
+        'App Group ID',
+        'Conversation Key',
+        )
+
+    data_list = []
+    sources = []
+    for chat_db in chat_dbs:
+        rows, used = _container_messages(context, files_found, chat_db)
+        data_list.extend(rows)
+        sources.extend(source for source in used if source not in sources)
+    return data_headers, data_list, '\n'.join(sources)
+
+
+# A profile picture: <JID user>-<picture id>.<jpg or thumb>
 _PROFILE_PHOTO = re.compile(r'(\d+)-(\d+)\.(jpg|thumb)$')
 _JID_KINDS = {'s.whatsapp.net': 'Contact', 'lid': 'Contact (LID)', 'g.us': 'Group', 'newsletter': 'Channel',
               'bot': 'Bot', 'broadcast': 'Broadcast list'}
@@ -1087,9 +1238,9 @@ def whatsAppProfilePhotos(context):
     containers = {}
     for file_found in context.get_files_found():
         file_found = str(file_found)
-        match = _CONTAINER.match(file_found.replace('\\', '/'))
-        if match:
-            containers.setdefault(match.group(1), []).append(file_found)
+        container = _container(context, file_found)
+        if container:
+            containers.setdefault(container, []).append(file_found)
 
     data_list = []
     source_paths = []

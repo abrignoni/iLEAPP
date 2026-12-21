@@ -26,7 +26,8 @@ def _run(mode, book_elsewhere=False):
             other.parent.mkdir()
             (folder / 'ContactsV2.sqlite').rename(other)
             files = [str(other)] + [f for f in files if not f.endswith('ContactsV2.sqlite')]
-        headers, rows, _ = parser.whatsAppMessages.__wrapped__(SimpleNamespace(get_files_found=lambda: files))
+        headers, rows, _ = parser.whatsAppMessages.__wrapped__(
+            SimpleNamespace(get_files_found=lambda: files, get_relative_path=str))
     names = [h[0] if isinstance(h, tuple) else h for h in headers]
     assert len(names) == len(rows[0])
     return {row[names.index('Message')]: dict(zip(names, row)) for row in rows}
