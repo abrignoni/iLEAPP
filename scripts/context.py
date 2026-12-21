@@ -457,8 +457,8 @@ class Context:
         A single staged name can still hide another file with the same
         original name. Check the recorded paths on a miss or when the
         staged hit's original path does not match the requested suffix.
-        A unique recorded name resolves across folders. Keep the staged
-        hit if no recorded path matches.
+        Prefer a matching folder and filename (recorded, then staged)
+        before falling back to a unique name in the same order.
 
         Args:
             partial_path (str): The partial or relative path of the file
@@ -475,26 +475,32 @@ class Context:
         if lookup_map is None:
             return None
 
-        found = Context._match_staged_path(partial_path, lookup_map)
-        if found is None:
-            return Context._match_evidence_path(partial_path)
+        candidates = lookup_map.get(basename(partial_path), ())
+        single = candidates[0] if len(candidates) == 1 else None
+        staged = single or Context._match_staged_path(partial_path, candidates)
 
-        # A collision can move another copy into a different staged bucket.
-        info = Context._staged_file_info(found)
-        source = getattr(info, 'source_path', None)
-        if source:
-            path = os.fspath(source)
-            suffix = os.fspath(partial_path).lstrip('/').removeprefix('*/')
-            if path == suffix or path.endswith('/' + suffix):
-                return found
-            recorded = Context._match_evidence_path(partial_path)
-            if recorded is not None:
-                return recorded
-        return found
+        # Avoid indexing all the recorded names for an ordinary suffix hit.
+        if staged is not None:
+            info = Context._staged_file_info(staged)
+            source = getattr(info, 'source_path', None)
+            if source:
+                path = os.fspath(source)
+                suffix = os.fspath(partial_path).lstrip('/').removeprefix('*/')
+                if path == suffix or path.endswith('/' + suffix):
+                    return staged
+
+        recorded, unique_name = Context._match_evidence_path(partial_path)
+        if recorded is not None:
+            return recorded
+        # A lone staged file may match only by name. Check its folder before
+        # choosing between it and a unique recorded name in another folder.
+        if single is not None and unique_name is not None:
+            staged = Context._match_staged_path(partial_path, candidates)
+        return staged or unique_name or single
 
     @staticmethod
     def _match_evidence_path(partial_path):
-        """Look up the names recorded by the seeker before staging."""
+        """Return the matching recorded path and a name-only fallback."""
         if Context._evidence_lookup_map is None:
             # A collision can put the file in a different staged-name bucket.
             by_name = {}
@@ -507,46 +513,36 @@ class Context:
                     by_name.setdefault(path.rsplit('/', 1)[-1], []).append((path, staged))
             Context._evidence_lookup_map = by_name
 
+        unique_name = None
         # Try the request as written before interpreting Windows separators.
         request = os.fspath(partial_path)
         for spelling in dict.fromkeys((request, request.replace('\\', '/'))):
             given = spelling.lstrip('/').removeprefix('*/')
             candidates = Context._evidence_lookup_map.get(given.rsplit('/', 1)[-1], ())
-            if len(candidates) == 1:
-                return candidates[0][1]
+            if len(candidates) == 1 and unique_name is None:
+                unique_name = candidates[0][1]
             # Only '*' is a wildcard. '?' and brackets are evidence characters.
             pattern = given.replace('[', '[[]').replace('?', '[?]')
             for source, staged in candidates:
                 if PurePosixPath(source).match(pattern):
-                    return staged
-        return None
+                    return staged, unique_name
+        return None, unique_name
 
     @staticmethod
-    def _match_staged_path(partial_path, lookup_map):
-        """Find a staged file by its name and, for shared names, its path."""
-        candidate_paths = lookup_map.get(basename(partial_path))
+    def _match_staged_path(partial_path, candidate_paths):
+        """Match the requested path without falling back to the name alone."""
         if not candidate_paths:
             return None
-        # The filename map already keyed on the exact basename, so a single
-        # candidate is unambiguous — return it without a pattern match.
-        if len(candidate_paths) == 1:
-            return candidate_paths[0]
-        # Multiple files share this basename; disambiguate by the fuller
-        # path. Path.match treats glob metacharacters ('[', ']', '*', '?')
-        # in the pattern as wildcards, so it fails for real filenames that
-        # contain them (e.g. "IMG_0347[1].jpg"). Try it first for backward
-        # compatibility, then fall back to an exact path-suffix comparison.
-        # Callers pass patterns such as '*/...', so the glob match keeps the
-        # partial path as given.
-        for candidate in candidate_paths:
-            if Path(candidate).match(partial_path):
-                return candidate
-        # An absolute partial path ('/private/var/...') is compared without its
-        # leading slashes, or the suffix test would look for '//private/...'.
-        norm = os.fspath(partial_path).replace('\\', '/').lstrip('/')
+        # Check literal suffixes first. Otherwise a staged folder called
+        # '[1]' can match a different folder called '1' through Path.match.
+        norm = os.fspath(partial_path).replace('\\', '/').lstrip('/').removeprefix('*/')
         for candidate in candidate_paths:
             cand_norm = candidate.replace('\\', '/')
             if cand_norm == norm or cand_norm.endswith('/' + norm):
+                return candidate
+        # Keep glob support for callers that pass patterns.
+        for candidate in candidate_paths:
+            if Path(candidate).match(partial_path):
                 return candidate
         return None
 
