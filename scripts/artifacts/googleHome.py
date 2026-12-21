@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "the store holds.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-31",
-        "last_update_date": "2026-08-31",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
         "notes": "Read from ZSTRUCTURE in the home graph store, whose file name carries a prefix "
@@ -15,10 +15,13 @@ __artifacts_v2__ = {
                  "ZADDRESS column, an NSKeyedArchiver binary plist resolved by walking $objects "
                  "from the $top root, and its addressAsSingleLine value is reported. The latitude "
                  "and longitude inside that archive matched the ZLATITUDE and ZLONGITUDE columns "
-                 "exactly on the tested sample, which is two independent readings of the same "
-                 "coordinate. Version Timestamp is converted as Unix milliseconds, a different "
-                 "epoch from the Core Data seconds this module applies to Link Timestamp in the "
-                 "Devices artifact. Coordinates are the ones the store holds for the home and are "
+                 "exactly on the tested sample. Both sit in the same row of the same store, so the match "
+                 "shows the record agrees with itself and does not confirm the coordinate. Version "
+                 "Timestamp is converted as Unix milliseconds (UTC), a different epoch from the Core Data "
+                 "seconds this module applies to Link Timestamp in the Devices artifact. That reading "
+                 "rests on the one tested row, a 13-digit integer within an hour of the earliest Link "
+                 "Timestamp; no source was read for it, and what event it "
+                 "marks is not established. Coordinates are the ones the store holds for the home and are "
                  "not evidence of a person's "
                  "location. Concierge Owner Email was empty in the tested sample; the column is "
                  "kept because the store defines it. The "
@@ -37,7 +40,7 @@ __artifacts_v2__ = {
                        "software version, assigned room and the stored link timestamp.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-31",
-        "last_update_date": "2026-08-31",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
         "notes": "Read from ZDEVICE, with the device type resolved through ZDEVICETYPE and the "
@@ -46,7 +49,8 @@ __artifacts_v2__ = {
                  "differently the query fails and this artifact returns no rows. A device with no "
                  "row in that join table is reported with an empty Room; 12 of the 14 devices on "
                  "the tested sample had a row in that table. Link Timestamp is converted as "
-                 "Core Data seconds since 2001-01-01. Display Name, User Defined Name and Agent "
+                 "Core Data seconds since 2001-01-01 (UTC); what was linked at that time is not "
+                 "established. Display Name, User Defined Name and Agent "
                  "Defined Name are reported separately because the store holds all three and they need "
                  "not agree. SSID Suffix is the value the store holds for the device and is reported "
                  "as stored. The device's local authorization token is deliberately not reported. The "
@@ -64,7 +68,7 @@ __artifacts_v2__ = {
         "description": "Rooms defined in the home graph, with the room type recorded for each.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-31",
-        "last_update_date": "2026-08-31",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
         "notes": "Read from ZSPACE, with the room type resolved through ZSPACETYPE to its localized "
@@ -73,7 +77,7 @@ __artifacts_v2__ = {
                  "not reported. The same applies to ZDEVICETYPE and ZTRAIT, which list types "
                  "rather than rows tied to this home. Structure ID holds one value on every row "
                  "in the tested sample because that "
-                 "account had a single home, and it is kept so an account with more than one home "
+                 "store held a single home, and it is kept so a store with more than one home "
                  "shows which home each room belongs to. The app's data container was present on 1 of "
                  "the 26 registered iOS corpora swept for it, so every count recorded here comes from "
                  "that one extraction.",
@@ -114,13 +118,13 @@ __artifacts_v2__ = {
     },
     "googleCastDevices": {
         "name": "Google Cast Framework - Devices",
-        "description": "Cast receivers recorded in a CastFrameworkDB.sqlite store "
-                       "inside an app's container, with the app that owns the container, the "
-                       "receiver's friendly name and model where the store holds them, IP address "
+        "description": "Device records (ZGCKDBDEVICEINFO) in a CastFrameworkDB.sqlite store inside an app's "
+                       "container, with the app that owns the container, the friendly name and model where the "
+                       "store holds them, IP address "
                        "and port, and the last accessed and last discovered times.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-31",
-        "last_update_date": "2026-08-31",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
         "notes": "Read from ZGCKDBDEVICEINFO in every Library/Caches/CastFrameworkDB.sqlite the "
@@ -129,28 +133,32 @@ __artifacts_v2__ = {
                  "App is the bundle id from that container's metadata plist, and on the 12 tested "
                  "images holding the store the containers belonged to YouTube, Spotify, Netflix, "
                  "Google Photos, Google Home, Disney+, ESPN, CNN, Facebook, NHL, MSNBC and Twitch; "
-                 "the Google Home app itself was on one of them. A row records that the store in "
-                 "that app's container held a receiver; it does not establish that the user cast "
-                 "to it, and no table in the tested stores records playback. Friendly Name and "
-                 "Model Name are the receiver's own strings as stored, present on 9 of the 31 "
-                 "device rows across the tested images. A device is reached from ZGCKDBDEVICEINFO "
-                 "through ZGCKDBLOCALCONNECTIONINFO (ZGCKDBDISCOVERYINFO.ZDEVICEINFO was null on "
-                 "every row), each device owning up to two discovery records that reference it "
-                 "through ZLOCALCONNECTIONINFO or ZLOCALCONNECTIONINFO1; both are followed, the "
-                 "newest discovery time is reported and Discovery Records gives how many were "
-                 "found. A device with no local connection record, 22 of the 31 rows, has blank IP "
-                 "Address, Port, Service Instance Name and Last Discovered Time and a Device "
-                 "Version and Capabilities of 0, which is why Last Accessed Time, present on every "
-                 "row, leads the table. The four time columns reported here are converted as Core "
-                 "Data seconds since 2001-01-01. IP Address was a private network address on every "
-                 "row that carried one. Some tested stores lack the ZDEVICECONFIGCHANGETIMESTAMP "
-                 "and ZINTERNALSTATUS columns; those columns are read as empty rather than failing "
-                 "the query. Last Published Time and Device Config Change Time were empty "
-                 "on all 31 rows and Internal Status on all but 2; the columns are kept because "
-                 "the store defines them. Endpoint Device ID held the literal guestModeDeviceID "
-                 "on 21 of the 31 rows. The ZMANUFACTURER column was empty on every row of every "
-                 "tested image and is not reported. The relay access token this store also holds "
-                 "is deliberately not reported.",
+                 "the Google Home app itself was on one of them. A row is one device record in the store "
+                 "of that app's container. It need not identify a receiver: 22 of the 31 tested rows have "
+                 "no name or model. A row does not establish that the user cast to anything, and no table "
+                 "in the tested stores records playback. Friendly Name and Model Name are strings as "
+                 "stored, present on 9 of the 31 device rows across the tested images. A device is "
+                 "reached from ZGCKDBDEVICEINFO through ZGCKDBLOCALCONNECTIONINFO "
+                 "(ZGCKDBDISCOVERYINFO.ZDEVICEINFO was null on every row), each device owning up to two "
+                 "discovery records that reference it through ZLOCALCONNECTIONINFO or "
+                 "ZLOCALCONNECTIONINFO1; both are followed, the newest discovery time is reported and "
+                 "Discovery Records gives how many were found. A device with no local connection record, "
+                 "22 of the 31 rows, has blank IP Address, Port, Service Instance Name and Last "
+                 "Discovered Time and a Device Version and Capabilities of 0, which is why Last Accessed "
+                 "Time, present on every row, leads the table. Last Accessed Time, Last Discovered Time "
+                 "and Last Published Time are converted as Core Data seconds since 2001-01-01 (UTC). They "
+                 "carry the store's column names; which event each marks is not established. Device "
+                 "Config Change Timestamp is declared as text in the store and is reported as stored, not "
+                 "converted. IP Address was a private network address on every row that carried one. Some "
+                 "tested stores lack the ZDEVICECONFIGCHANGETIMESTAMP and ZINTERNALSTATUS columns; those "
+                 "columns are read as empty rather than failing the query. Last Published Time and Device "
+                 "Config Change Timestamp were empty on all 31 rows and Internal Status on all but 2; the "
+                 "columns are kept because the store defines them. Endpoint Device ID held the literal "
+                 "guestModeDeviceID on 21 of the 31 rows. The ZMANUFACTURER column was empty on every row "
+                 "of every tested image and is not reported. Some stores also define columns for a relay "
+                 "access token (ZRELAYACCESSTOKEN, which held a value on adams_iphone12mini), a discovery "
+                 "token (ZTOKEN) and a guest mode PIN (ZGUESTMODEPIN). None of them is reported, "
+                 "deliberately.",
         "paths": ('*/Library/Caches/CastFrameworkDB.sqlite*',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
                   '*/mobile/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist'),
@@ -179,7 +187,7 @@ __artifacts_v2__ = {
                        "connected and last query times.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-31",
-        "last_update_date": "2026-08-31",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
         "notes": "Read from ZGCKDBNETWORKINFO in every Library/Caches/CastFrameworkDB.sqlite the "
@@ -189,9 +197,11 @@ __artifacts_v2__ = {
                  "12 tested images are listed in the Devices artifact's notes. Network ID is the "
                  "stored ZNETWORKID value: an IPv4 address on 34 of the 38 tested rows and an "
                  "IPv6 address on the other 4, never a network name, so it is reported as stored "
-                 "and must not be read as an SSID. The two time columns are converted as Core "
-                 "Data seconds since "
-                 "2001-01-01. Type and Analytics Enabled are reported as stored. Last Query Time "
+                 "and must not be read as an SSID. Whether an address is the router's or the phone's own "
+                 "is not established. The two time columns are converted as Core Data seconds since "
+                 "2001-01-01 (UTC); which event Last Connected Time marks is not established. Type is "
+                 "reported as stored. Analytics Enabled is the stored integer shown as True or False, and "
+                 "is blank where the store holds no value. Last Query Time "
                  "was empty on all 38 tested rows; the column is kept because the store defines "
                  "it.",
         "paths": ('*/Library/Caches/CastFrameworkDB.sqlite*',
@@ -567,7 +577,7 @@ def googleCastDevices(context):
         ('Last Accessed Time', 'datetime'),
         ('Last Discovered Time', 'datetime'),
         ('Last Published Time', 'datetime'),
-        ('Device Config Change Time', 'datetime'),
+        'Device Config Change Timestamp (as stored)',
         'Container App',
         'Friendly Name',
         'Model Name',
@@ -626,7 +636,7 @@ def googleCastDevices(context):
                 _core_data_to_utc(record[1]),
                 _core_data_to_utc(record[0]),
                 _core_data_to_utc(record[2]),
-                _core_data_to_utc(record[3]),
+                record[3],
                 _container_app(database, apps),
                 record[4], record[5],
                 record[6], record[7], record[8], record[9], record[10], record[11],
