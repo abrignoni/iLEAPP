@@ -454,12 +454,11 @@ class Context:
 
         A partial path that starts with a slash, such as '/private/var/...', is
         compared as a suffix of the staged path without its leading slashes.
-        When one staged file has the file name, it is returned without
-        comparing the rest of the path.
-
-        On a miss or a staged hit with a different recorded name, try the
-        original paths recorded by the seeker. A single recorded name has
-        the same shortcut. Keep the staged hit if no original path matches.
+        A single staged name can still hide another file with the same
+        original name. Check the recorded paths on a miss or when the
+        staged hit's original path does not match the requested suffix.
+        A unique recorded name resolves across folders. Keep the staged
+        hit if no recorded path matches.
 
         Args:
             partial_path (str): The partial or relative path of the file
@@ -480,10 +479,14 @@ class Context:
         if found is None:
             return Context._match_evidence_path(partial_path)
 
-        # An earlier member can take the requested name during staging.
+        # A collision can move another copy into a different staged bucket.
         info = Context._staged_file_info(found)
         source = getattr(info, 'source_path', None)
-        if source and os.fspath(source).rsplit('/', 1)[-1] != basename(partial_path):
+        if source:
+            path = os.fspath(source)
+            suffix = os.fspath(partial_path).lstrip('/').removeprefix('*/')
+            if path == suffix or path.endswith('/' + suffix):
+                return found
             recorded = Context._match_evidence_path(partial_path)
             if recorded is not None:
                 return recorded

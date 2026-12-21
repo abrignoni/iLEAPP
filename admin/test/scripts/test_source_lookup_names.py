@@ -87,6 +87,9 @@ def _build_zip(path):
         zf.writestr('retry/pair/clip?.jpg', b'question')
         zf.writestr('retry/reversed/pic?.jpg', b'question first')
         zf.writestr('retry/reversed/pic_.jpg', b'underscore second')
+        zf.writestr('retry/one/shared_.jpg', b'first folder')
+        zf.writestr('retry/two/shared?.jpg', b'question')
+        zf.writestr('retry/two/shared_.jpg', b'second folder')
         zf.writestr('retry/one/frame[1].jpg', b'first')
         zf.writestr('retry/two/frame[1].jpg', b'second')
     with open(path, 'rb') as f:
@@ -218,6 +221,15 @@ class SourceLookupNamesTest(unittest.TestCase):
         staged = self._staged('retry/reversed/pic?.jpg')
         Context.set_files_found([staged])
         self.assertEqual(Context.get_source_file_path('reversed/pic_.jpg'), staged)
+
+    def test_shared_recorded_name_with_only_one_staged_name_in_selection(self):
+        first = self._staged('retry/one/shared_.jpg')
+        second = self._staged('retry/two/shared_.jpg')
+        Context.set_files_found([first, second])
+        self.assertEqual(self._read(Context.get_source_file_path('two/shared_.jpg')),
+                         b'second folder')
+        self.assertEqual(self._read(Context.get_source_file_path('one/shared_.jpg')),
+                         b'first folder')
 
     def test_single_recorded_name_ignores_the_directory(self):
         found = Context.get_source_file_path('/var/mobile/elsewhere/what?.jpg')
