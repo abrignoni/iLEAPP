@@ -1,4 +1,5 @@
 """Actual Postbox bytes and SQLite/WAL presence projections."""
+import datetime
 import hashlib
 from pathlib import Path
 import shutil
@@ -97,13 +98,26 @@ class DecodedPresence(unittest.TestCase):
                 self.assertEqual(row[8], 'Yes' if record.get('h') else '')
                 if record.get('v') == 1:
                     self.assertEqual(row[6], 'Stored Status 1')
-                if not isinstance(record.get('t'), int) or not 0 < record['t'] < 2147483647:
+                if not isinstance(record.get('t'), int) or not 0 < record['t'] < 2147483646:
                     self.assertEqual(row[1], '')
                 if not isinstance(record.get('la'), int) or record['la'] <= 0:
                     self.assertEqual(row[0], '')
                 self.assertEqual(row[2:5], ('1', 7, 'Alé Example (@user)'))
             self.assertEqual(rows[-2:], rows[48:50])
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), before)
+
+    def test_placeholder_status_times_are_blank_and_ordinary_times_are_shown(self):
+        cases = [
+            (2147483646, ''),
+            (2147483647, ''),
+            (2147483645, datetime.datetime(2038, 1, 19, 3, 14, 5, tzinfo=datetime.timezone.utc)),
+            (1700000000, datetime.datetime(2023, 11, 14, 22, 13, 20, tzinfo=datetime.timezone.utc)),
+        ]
+        with tempfile.TemporaryDirectory() as temporary:
+            path = write_database(Path(temporary) / 'telegram-data/account-1/postbox/db/db_sqlite',
+                                  [encoded_record({'v': 1, 't': stored}) for stored, _ in cases])
+            _, rows, _ = module.telegramPeerPresence.__wrapped__(FileContext([str(path)]))
+        self.assertEqual([row[1] for row in rows], [shown for _, shown in cases])
 
     def test_wal_changes_decoded_state_and_preserves_protected_copy(self):
         with tempfile.TemporaryDirectory() as temporary:

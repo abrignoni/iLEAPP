@@ -23,7 +23,7 @@ class Context:
 def named(result):
     headers, rows, _ = result
     names = [h[0] if isinstance(h, tuple) else h for h in headers]
-    return [dict(zip(names, row)) for row in rows]
+    return [dict(zip(names, row, strict=True)) for row in rows]
 
 
 class VoiceTriggersTrainingType(unittest.TestCase):

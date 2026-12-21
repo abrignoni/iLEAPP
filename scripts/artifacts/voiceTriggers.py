@@ -2,10 +2,12 @@ __artifacts_v2__ = {
     "voiceTriggers": {
         "name": "Voice-Triggers",
         "description": "Audio files and their JSON metadata from "
-                       "Library/VoiceTrigger/SAT/*/td/audio.",
+                       "Library/VoiceTrigger/SAT/*/td/audio. On the tested images "
+                       "grainedDate, where present, is a date with no time. What it records "
+                       "is not established.",
         "author": "@Anna-Mariya Mateyna, @AlexisBrignoni, Codex",
         "creation_date": "2020-12-21",
-        "last_update_date": "2026-12-20",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": "Where present, the grainedDate value is stored as eight digits (YYYYMMDD) with "
