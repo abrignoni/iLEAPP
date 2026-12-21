@@ -11,16 +11,20 @@ __artifacts_v2__ = {
         "description": "Entries of the IdentityServices status cache (idstatuscache.plist): for each service identifier and address, the lookup date and the ID status as stored.",
         "author": "@djangofaiola",
         "creation_date": "2024-07-16",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Accounts & Credentials",
-        "notes": "The Application column's identifier-to-name labels are best-effort: "
-                 "where the extraction contains Apple's IdentityServices "
-                 "ServiceDefinitions plists their DisplayName is used; hardcoded "
-                 "labels for private alloy identifiers are descriptive guesses. "
-                 "Service Type is the part of the entry key before its first colon, "
-                 "reported as stored, and Partner is the rest of the key; what each "
-                 "prefix denotes is not established here. The "
+        "notes": "Service Label is a label for the service identifier in the Identifier column. It is the "
+                 "DisplayName from Apple's IdentityServices ServiceDefinitions plists when the extraction "
+                 "holds a definition for that identifier. Otherwise it comes from a list in this module: "
+                 "178 of its 243 labels equal the DisplayName found in the ServiceDefinitions of the "
+                 "tested images, and the other 65 have no source here. An identifier in neither is shown "
+                 "unchanged (164 of the 334 rows on dexter_ios18). Address Prefix is the part of the "
+                 "entry key before its first colon and Address is the rest, both as stored; a key with no "
+                 "colon leaves both blank (none in the tested images). What each prefix denotes is not "
+                 "established here, the rest is not always a phone number or email address, and a row "
+                 "does not show that the user communicated with the address. "
+                 "The "
                  "Location column carries the service identifier and the entry key as "
                  "stored, prefix included.",
         "paths": (
@@ -439,10 +443,10 @@ def idstatuscache(context):
 
     data_headers = (
         ('Lookup Date', 'datetime'),
-        'Service Type',
-        'Partner',
+        'Address Prefix',
+        'Address',
         'ID Status (as stored)',
-        'Application',
+        'Service Label',
         'Identifier',
         'Location'
     )
