@@ -457,9 +457,9 @@ class Context:
         When one staged file has the file name, it is returned without
         comparing the rest of the path.
 
-        If that lookup misses, compare the partial path with the original
-        paths recorded by the seeker. Staging can change a directory name,
-        replace characters or rename a file to avoid a collision.
+        On a miss or a staged hit with a different recorded name, try the
+        original paths recorded by the seeker. A single recorded name has
+        the same shortcut. Keep the staged hit if no original path matches.
 
         Args:
             partial_path (str): The partial or relative path of the file
@@ -477,34 +477,44 @@ class Context:
             return None
 
         found = Context._match_staged_path(partial_path, lookup_map)
-        if found is not None:
-            return found
-        return Context._match_evidence_path(partial_path)
+        if found is None:
+            return Context._match_evidence_path(partial_path)
+
+        # An earlier member can take the requested name during staging.
+        info = Context._staged_file_info(found)
+        source = getattr(info, 'source_path', None)
+        if source and os.fspath(source).rsplit('/', 1)[-1] != basename(partial_path):
+            recorded = Context._match_evidence_path(partial_path)
+            if recorded is not None:
+                return recorded
+        return found
 
     @staticmethod
     def _match_evidence_path(partial_path):
-        """Retry a miss using the names recorded by the seeker, before staging."""
+        """Look up the names recorded by the seeker before staging."""
         if Context._evidence_lookup_map is None:
             # A collision can put the file in a different staged-name bucket.
-            # Build this second index only if the ordinary lookup misses.
             by_name = {}
             for staged in Context._files_found:
                 info = Context._staged_file_info(staged)
                 source = getattr(info, 'source_path', None)
                 if source:
                     # In archive names a backslash can be part of the name.
-                    path = PurePosixPath(source)
-                    by_name.setdefault(path.name, []).append((path, staged))
+                    path = os.fspath(source)
+                    by_name.setdefault(path.rsplit('/', 1)[-1], []).append((path, staged))
             Context._evidence_lookup_map = by_name
 
         # Try the request as written before interpreting Windows separators.
         request = os.fspath(partial_path)
         for spelling in dict.fromkeys((request, request.replace('\\', '/'))):
             given = spelling.lstrip('/').removeprefix('*/')
+            candidates = Context._evidence_lookup_map.get(given.rsplit('/', 1)[-1], ())
+            if len(candidates) == 1:
+                return candidates[0][1]
             # Only '*' is a wildcard. '?' and brackets are evidence characters.
             pattern = given.replace('[', '[[]').replace('?', '[?]')
-            for source, staged in Context._evidence_lookup_map.get(given.rsplit('/', 1)[-1], ()):
-                if source.match(pattern):
+            for source, staged in candidates:
+                if PurePosixPath(source).match(pattern):
                     return staged
         return None
 

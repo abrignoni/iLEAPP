@@ -85,6 +85,8 @@ def _build_zip(path):
         zf.writestr('retry/c:d/photo.jpg', b'colon folder')
         zf.writestr('retry/pair/clip_.jpg', b'underscore')
         zf.writestr('retry/pair/clip?.jpg', b'question')
+        zf.writestr('retry/reversed/pic?.jpg', b'question first')
+        zf.writestr('retry/reversed/pic_.jpg', b'underscore second')
         zf.writestr('retry/one/frame[1].jpg', b'first')
         zf.writestr('retry/two/frame[1].jpg', b'second')
     with open(path, 'rb') as f:
@@ -205,6 +207,21 @@ class SourceLookupNamesTest(unittest.TestCase):
         self.assertEqual(self._read(path), b'question')
         self.assertEqual(self._read(Context.get_source_file_path('pair/clip_.jpg')),
                          b'underscore')
+
+    def test_recorded_name_wins_when_the_question_mark_stages_first(self):
+        found = Context.get_source_file_path('reversed/pic_.jpg')
+        self.assertEqual(self._read(found), b'underscore second')
+        self.assertEqual(self._read(Context.get_source_file_path('reversed/pic?.jpg')),
+                         b'question first')
+
+    def test_staged_name_still_works_without_a_recorded_match(self):
+        staged = self._staged('retry/reversed/pic?.jpg')
+        Context.set_files_found([staged])
+        self.assertEqual(Context.get_source_file_path('reversed/pic_.jpg'), staged)
+
+    def test_single_recorded_name_ignores_the_directory(self):
+        found = Context.get_source_file_path('/var/mobile/elsewhere/what?.jpg')
+        self.assertEqual(found, self._staged(QMARK_NAME))
 
     def test_retry_takes_brackets_literally_after_a_wildcard(self):
         path = Context.get_source_file_path('*/one/frame[1].jpg')
