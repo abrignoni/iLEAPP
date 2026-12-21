@@ -4,10 +4,16 @@ __artifacts_v2__ = {
         "description": "Parses user activity metadata entries from biomes",
         "author": "@JohnHyla, @mattiaepi (Mattia Epifani), @AlexisBrignoni, Claude",
         "creation_date": "2024-10-17",
-        "last_update_date": "2026-11-24",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Biome",
-        "notes": "Timestamp, Activity Type (User Activity Data), Title, Bplist Data and "
+        "notes": "SEGB Timestamp is the time in the SEGB record header. Timestamp is the when key of "
+                 "the property list named below. On abe_ios16, hickman_ios15, iphone11_ios17, "
+                 "otto_ios17 and hc_ios18_7 the first was less than 0.1 seconds after the second on "
+                 "every written row. The event either one marks is not established. Deleted rows "
+                 "carry only SEGB Timestamp, SEGB State, Filename and Offset, and whether that time "
+                 "is the original write or the deletion is not established. "
+                 "Timestamp, Activity Type (User Activity Data), Title, Bplist Data and "
                  "Payload Data are read from the property list stored in the userActivityData "
                  "field. Payload Data is that property list's payload field. In the 1,054 payloads "
                  "tested it held the bytes 4D 50 03 05 and one MessagePack value; it is written as "
@@ -32,7 +38,20 @@ __artifacts_v2__ = {
                  "payload or container that cannot be decoded is kept as its raw bytes and logged; no "
                  "record in the tested images took that path. "
                  "Bplist Data leaves out payload and contentAttributeSetData, which Payload Data and "
-                 "Container Data show decoded. "
+                 "Container Data show decoded. The property list is an NSKeyedArchiver archive, and Bplist "
+                 "Data shows its deserialized keys as key = value entries separated by the text <br>. "
+                 "Dates in it are UTC and print without a zone. A key named payloads (84 written rows "
+                 "on abe_ios16, 41 on hickman_ios15 and 5 on otto_ios17) holds bytes that are not "
+                 "decoded, and a value that is a single space is written as NULL. "
+                 "Title is the title key. On 25 of the 265 written rows of abe_ios16 it is not text "
+                 "but a localized string object, shown whole; the text the user saw is not resolved. "
+                 "A written record whose protobuf cannot be decoded, or that holds no property list, "
+                 "is logged and not reported. Fields 1, 3, 7, 9 and 10 of the record, and field 8 on "
+                 "some records of hickman_ios15, are not reported and their meaning is not "
+                 "established; field 10 has the shape of a UUID. "
+                 "Files in the stream's tombstone folder are not read; they held written records in "
+                 "a different layout on abe_ios16 (168), hickman_ios15 (94), otto_ios17 (81) and "
+                 "iphone11_ios17 (6). "
                  "Activity Type and Bundle ID are the activityType and "
                  "associatedBundleID fields of the BMUniversalRecentsMetadata class, read from "
                  "BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was "
