@@ -1,13 +1,19 @@
 __artifacts_v2__ = {
     "get_appleWalletPKPasses": {
         "name": "Apple Wallet - PK Passes",
-        "description": "Apple wallet passes PK",
+        "description": "Top-level fields of each pass.json inside the .pkpass folders of Apple Wallet, one row "
+                       "per field",
         "author": "@any333",
         "creation_date": "2021-02-17",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Finance & Payments",
-        "notes": "",
+        "notes": "Each row is one top-level key of a pass.json file and its value, so one pass gives many "
+                 "rows; Source File tells the passes apart. Pass Field is the key name as stored. Field "
+                 "Value is the value as text: a nested object or list is shown in Python notation, not as "
+                 "the JSON in the file, and JSON true, false and null read True, False and None. Dates in "
+                 "the file (for example relevantDate, expirationDate, "
+                 "expiryDate and originalProvisioningDate) are shown as the stored text, not converted.",
         "paths": ('*/Cards/*.pkpass/pass.json'),
         "output_types": ["html", "lava", "tsv"],
         "artifact_icon": "credit-card",
@@ -30,13 +36,20 @@ __artifacts_v2__ = {
     },
     "get_appleWalletNanoPasses": {
         "name": "Apple Wallet - Nano Passes",
-        "description": "Rows of the PASS table in nanopasses.sqlite3, with the stored ingested date, organization, type, description and decoded field content",
+        "description": "Rows of the PASS table in nanopasses.sqlite3, with the ingested date, organization, "
+                       "type ID, localized description and the text of the stored field and pass plists",
         "author": "@any333",
         "creation_date": "2021-02-17",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-20",
         "requirements": "none",
         "category": "Finance & Payments",
-        "notes": "The Pass Added column holds INGESTED_DATE read as Cocoa time. What sets that date is not sourced here.",
+        "notes": "The Ingested Date column holds INGESTED_DATE read as Cocoa time (seconds since "
+                 "2001-01-01 UTC). Neither that unit nor what sets the date is sourced here, and no "
+                 "sample image has a row to check it against. Type ID is TYPE_ID as stored. The three "
+                 "content columns hold the FRONT_FIELD_BUCKETS, BACK_FIELD_BUCKETS and ENCODED_PASS "
+                 "plists as text, with <br> between items; an empty column or a plist that cannot be read "
+                 "gives no text (at most a lone <br>), and one whose top level is a "
+                 "dictionary gives its key names only.",
         "paths": ('*/nanopasses.sqlite3*',),
         "output_types": "standard",
         "artifact_icon": "device-watch",
@@ -67,7 +80,7 @@ def get_appleWalletPKPasses(context):
                 for x, y in data.items():
                     data_list.append((x,str(y), context.get_relative_path(file_found)))
     
-    data_headers = ['Identifier','Items', 'Source File']
+    data_headers = ['Pass Field', 'Field Value', 'Source File']
     return data_headers, data_list, '\n'.join(sorted(source_dirs))
                     
 @artifact_processor
@@ -143,7 +156,7 @@ def get_appleWalletNanoPasses(context):
                 
                 data_list.append((timestamp, row[0], row[1], row[2], row[3], row[5], front_field, back_field, encoded_pass, context.get_relative_path(file_found)))
     
-    data_headers = [('Pass Added', 'datetime'),'Unique ID', 'Organization Name', 'Type', 'Localized Description',
-        'Pending Delete', 'Front Fields Content', 'Back Fields Content', 'Encoded Pass', 'Source File']
+    data_headers = [('Ingested Date', 'datetime'),'Unique ID', 'Organization Name', 'Type ID', 'Localized Description',
+        'Pending Delete', 'Front Fields Content', 'Back Fields Content', 'Encoded Pass Content', 'Source File']
             
     return data_headers, data_list, '\n'.join(sorted(source_files))
