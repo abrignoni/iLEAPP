@@ -5,10 +5,22 @@ __artifacts_v2__ = {
         'description': 'Rows of the access table of TCC.db, from the extraction and from sysdiagnose archives in it. The Client (as stored) column is the client value as stored and the service name is shown without its kTCCService prefix',
         'author': '@AlexisBrignoni, Codex',
         'creation_date': '2020-12-15',
-        'last_update_date': '2026-10-07',
+        'last_update_date': '2026-12-20',
         'requirements': 'none',
         'category': 'Installed Apps',
-        'notes': 'Access is the stored auth_value (0 shown as Not allowed, 2 as Allowed, 3 as Limited) or, on schemas without it, the allowed column (0 Not allowed, 1 Allowed). No source for these meanings is cited here; unrecognized values are reported as stored. Prompt Count is reported empty on schemas where the column is absent, and Last Modified is blank on schemas without a last_modified column. Client (as stored) reports the selected client value without classifying it as a bundle identifier or interpreting client_type. Original contribution and research credit: @KevinPagano3 and @johannplw.',
+        'notes': 'Access is a label for the stored auth_value (0 shown as Not allowed, 2 as Allowed, 3 as '
+                 'Limited) or, on schemas without it, for the allowed column (0 Not allowed, 1 Allowed). '
+                 'No source for these meanings is cited here; unrecognized values are reported as stored. '
+                 'Prompt Count is reported empty on schemas where the column is absent, and Last Modified '
+                 'Timestamp is blank when the last_modified column is absent or holds 0 or no value. It '
+                 'is read as Unix seconds (UTC): the table\'s default for the column is '
+                 'strftime(\'%s\',\'now\'). The same client and service can repeat once per source, because '
+                 'each TCC.db copy (live or inside a sysdiagnose archive) is listed on its own; Source '
+                 'File tells them apart. On felix23_ios16 the 339 rows come from 3 copies and hold 129 '
+                 'different client and service pairs. Which change the time marks is not established. '
+                 'Client (as stored) reports the selected client '
+                 'value without classifying it as a bundle identifier; client_type is not read or shown. '
+                 'Original contribution and research credit: @KevinPagano3 and @johannplw.',
         'paths': (
             '*/mobile/Library/TCC/TCC.db*',
             '*/logs/Accessibility/TCC.db*',
