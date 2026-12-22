@@ -7,6 +7,7 @@ import unittest
 from contextlib import closing
 from datetime import datetime, timezone
 from types import SimpleNamespace
+from unittest import mock
 
 from scripts.artifacts import appleWalletPasses as parser
 
@@ -59,9 +60,9 @@ class NanoPassesTests(unittest.TestCase):
     def test_fields_show_label_and_value(self):
         buckets = plistlib.dumps([[], [{'label': 'CARD', 'value': '1234', 'unformattedValue': '1234', 'key': 'card'},
                                        {'label': 'PHONE', 'value': '', 'unformattedValue': '555', 'key': 'phone'}],
-                                  [{'key': 'gate', 'value': 'A1'}]])
+                                  [{'key': 'gate', 'value': 'A1'}, {'key': 'balance', 'value': 0, 'unformattedValue': '9'}]])
         row = self._pass(None, buckets, buckets)
-        self.assertEqual(row['Front Fields'], 'CARD: 1234\nPHONE: 555\ngate: A1')
+        self.assertEqual(row['Front Fields'], 'CARD: 1234\nPHONE: 555\ngate: A1\nbalance: 0')
         self.assertEqual(row['Back Fields'], row['Front Fields'])
 
     def test_encoded_pass(self):
@@ -109,6 +110,35 @@ class NanoPassesTests(unittest.TestCase):
         tables = {'pass': [], 'transaction_source': [], 'transactions': [('t1', 1, None, 0, None, None)]}
         rows = self._run(parser.get_appleWatchWalletTransactions, None, tables)
         self.assertEqual([row['Device Registry ID'] for row in rows], ['WATCH1'])
+
+    def test_a_store_damaged_part_way_does_not_cost_the_other_watch(self):
+        blob = b'x' * 3000
+        damaged = {'pass': [], 'transaction_source': [],
+                   'transactions': [(f't{number}', 1, blob, 0, None, None) for number in range(40)]}
+        whole = {'transactions': [('other', 1, None, 0, None, None)]}
+        real_open = parser.open_sqlite_db_readonly
+
+        def damage(path):
+            if 'WATCH0' in path:
+                with open(path, 'r+b') as file:
+                    file.seek(-20 * 4096, os.SEEK_END)
+                    file.write(b'\xff' * 4096 * 20)
+            return real_open(path)
+
+        with mock.patch.object(parser, 'open_sqlite_db_readonly', side_effect=damage), \
+                mock.patch.object(parser, 'logfunc') as log:
+            rows = self._run(parser.get_appleWatchWalletTransactions, damaged, whole)
+        self.assertEqual(rows[-1]['Transaction ID'], 'other')
+        self.assertTrue(1 < len(rows) < 41)
+        self.assertIn('could not be read in full', log.call_args.args[0])
+
+    def test_cards_that_cannot_be_read_do_not_cost_the_transactions(self):
+        with mock.patch.object(parser, '_cards', side_effect=sqlite3.DatabaseError('malformed')), \
+                mock.patch.object(parser, 'logfunc') as log:
+            rows = self._run(parser.get_appleWatchWalletTransactions,
+                             {'transactions': [('t1', 1, None, 0, 'src', None)]})
+        self.assertEqual([(row['Transaction ID'], row['Card']) for row in rows], [('t1', '')])
+        self.assertEqual(log.call_count, 1)
 
     def test_decimal_numbers(self):
         # The keys and values NSKeyedArchiver writes for these amounts on macOS.

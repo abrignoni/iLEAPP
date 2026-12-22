@@ -61,6 +61,7 @@ __artifacts_v2__ = {
                  "DeviceRegistry folder that holds the store. On all five sample_data images this folder "
                  "name is the Device ID of an Apple Watch in the Apple Watch Registry Devices artifact.",
         "paths": ('*/nanopasses.sqlite3*',),
+        "multiline_columns": ("Front Fields", "Back Fields", "Other Pass Content"),
         "output_types": "standard",
         "artifact_icon": "device-watch",
         "sample_data": {
@@ -148,8 +149,14 @@ def _dict(value):
     return value if isinstance(value, dict) else {}
 
 
-def _nano_stores(context, table):
-    """(device registry id, database) for each nanopasses.sqlite3 that holds table, closed after use."""
+def _read_nano_stores(context, table, read):
+    """(rows, files) of read(path, db) over each nanopasses.sqlite3 that holds table.
+
+    Each row gets the device registry id at its end. A store that fails part way keeps the
+    rows read before the failure, is logged, and does not stop the other stores.
+    """
+    data_list = []
+    sources = []
     for path in sorted({str(found) for found in context.get_files_found()}):
         if not path.endswith('nanopasses.sqlite3'):
             continue
@@ -162,11 +169,14 @@ def _nano_stores(context, table):
         try:
             db.row_factory = sqlite3.Row
             if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
-                yield path, registry_id, db
+                sources.append(path)
+                for row in read(path, db):
+                    data_list.append((*row, registry_id))
         except sqlite3.Error as ex:
-            logfunc(f'Apple Wallet: {relative} could not be read: {ex}')
+            logfunc(f'Apple Wallet: {relative} could not be read in full: {ex}')
         finally:
             db.close()
+    return data_list, sources
 
 
 def _utc(value):
@@ -178,7 +188,7 @@ def _pass_fields(content):
     if isinstance(content, list):
         return '\n'.join(filter(None, (_pass_fields(item) for item in content)))
     if isinstance(content, dict) and 'key' in content and 'value' in content:
-        value = content.get('value') or content.get('unformattedValue') or ''
+        value = next((content[key] for key in ('value', 'unformattedValue') if content.get(key) not in (None, '')), '')
         return f"{content.get('label') or content.get('key') or ''}: {value}"
     if isinstance(content, dict):
         return '\n'.join(_lines(content))
@@ -216,28 +226,27 @@ def _decimal(value):
     return format(-number if stored.get('NS.negative') else number, 'f')
 
 
+def _passes(path, db):
+    for row in db.execute(null_absent_columns(path, '''
+            SELECT ingested_date, unique_id, organization_name, type_id, localized_description,
+                   delete_pending, encoded_pass, front_field_buckets, back_field_buckets
+            FROM pass''')):
+        content = get_plist_content(row[6]) if row[6] else {}
+        stored = _dict(content)
+        yield (
+            convert_cocoa_core_data_ts_to_utc(row[0]) if row[0] else '',
+            _utc(stored.get('originalProvisioningDate')), row[2], row[4],
+            stored.get('primaryAccountSuffix', ''),
+            _dict(stored.get('devicePrimaryPaymentApplication')).get('DPANSuffix', ''),
+            stored.get('serialNumber', ''), row[3], row[1], row[5],
+            _pass_fields(get_plist_content(row[7]) if row[7] else ''),
+            _pass_fields(get_plist_content(row[8]) if row[8] else ''),
+            '\n'.join(_lines(content)))
+
+
 @artifact_processor
 def get_appleWalletNanoPasses(context):
-    data_list = []
-    sources = []
-    for path, registry_id, db in _nano_stores(context, 'pass'):
-        sources.append(path)
-        for row in db.execute(null_absent_columns(path, '''
-                SELECT ingested_date, unique_id, organization_name, type_id, localized_description,
-                       delete_pending, encoded_pass, front_field_buckets, back_field_buckets
-                FROM pass''')):
-            content = get_plist_content(row[6]) if row[6] else {}
-            stored = _dict(content)
-            data_list.append((
-                convert_cocoa_core_data_ts_to_utc(row[0]) if row[0] else '',
-                _utc(stored.get('originalProvisioningDate')), row[2], row[4],
-                stored.get('primaryAccountSuffix', ''),
-                _dict(stored.get('devicePrimaryPaymentApplication')).get('DPANSuffix', ''),
-                stored.get('serialNumber', ''), row[3], row[1], row[5],
-                _pass_fields(get_plist_content(row[7]) if row[7] else ''),
-                _pass_fields(get_plist_content(row[8]) if row[8] else ''),
-                '\n'.join(_lines(content)), registry_id))
-
+    data_list, sources = _read_nano_stores(context, 'pass', _passes)
     data_headers = (
         ('Ingested Date', 'datetime'), ('Original Provisioning Date', 'datetime'), 'Organization Name',
         'Localized Description', 'Card Number Suffix', 'Device Account Number Suffix', 'Serial Number', 'Type ID',
@@ -259,36 +268,39 @@ def _cards(db):
     return cards
 
 
+def _transactions(path, db):
+    try:
+        cards = _cards(db)
+    except sqlite3.Error as ex:
+        logfunc(f'Apple Wallet: the cards could not be read, so Card is blank: {ex}')
+        cards = {}
+    for row in db.execute(null_absent_columns(path, '''
+            SELECT transaction_date, encoded_transaction, transaction_id, transaction_type,
+                   transaction_source_identifier, pass_unique_id
+            FROM transactions''')):
+        stored = _dict(get_plist_content(row[1]) if row[1] else {})
+        merchant = _dict(stored.get('merchant'))
+        address = _dict(_dict(merchant.get('mapsMerchant')).get('postalAddress'))
+        location_date = _utc(stored.get('locationDate'))
+        position = tuple(stored.get(key, '') for key in
+                         ('locationLatitude', 'locationLongitude', 'locationHorizontalAccuracy'))
+        if not location_date and not position[0] and not position[1]:
+            position = ('',) * 3
+        yield (
+            convert_cocoa_core_data_ts_to_utc(row[0]) if row[0] else '',
+            location_date, merchant.get('displayName', ''), merchant.get('name', ''),
+            _decimal(stored.get('amount')), stored.get('currencyCode', ''),
+            cards.get(row[4]) or cards.get(row[5], ''),
+            stored.get('locality', ''), stored.get('administrativeArea', ''),
+            ', '.join(filter(None, (address.get(key) for key in
+                                    ('_street', '_city', '_state', '_postalCode', '_country')))),
+            *position, stored.get('peerPaymentCounterpartHandle', ''), stored.get('peerPaymentMemo', ''),
+            stored.get('transactionStatus', ''), row[3], row[2])
+
+
 @artifact_processor
 def get_appleWatchWalletTransactions(context):
-    data_list = []
-    sources = []
-    for path, registry_id, db in _nano_stores(context, 'transactions'):
-        sources.append(path)
-        cards = _cards(db)
-        for row in db.execute(null_absent_columns(path, '''
-                SELECT transaction_date, encoded_transaction, transaction_id, transaction_type,
-                       transaction_source_identifier, pass_unique_id
-                FROM transactions''')):
-            stored = _dict(get_plist_content(row[1]) if row[1] else {})
-            merchant = _dict(stored.get('merchant'))
-            address = _dict(_dict(merchant.get('mapsMerchant')).get('postalAddress'))
-            location_date = _utc(stored.get('locationDate'))
-            position = tuple(stored.get(key, '') for key in
-                             ('locationLatitude', 'locationLongitude', 'locationHorizontalAccuracy'))
-            if not location_date and not position[0] and not position[1]:
-                position = ('',) * 3
-            data_list.append((
-                convert_cocoa_core_data_ts_to_utc(row[0]) if row[0] else '',
-                location_date, merchant.get('displayName', ''), merchant.get('name', ''),
-                _decimal(stored.get('amount')), stored.get('currencyCode', ''),
-                cards.get(row[4]) or cards.get(row[5], ''),
-                stored.get('locality', ''), stored.get('administrativeArea', ''),
-                ', '.join(filter(None, (address.get(key) for key in
-                                        ('_street', '_city', '_state', '_postalCode', '_country')))),
-                *position, stored.get('peerPaymentCounterpartHandle', ''), stored.get('peerPaymentMemo', ''),
-                stored.get('transactionStatus', ''), row[3], row[2], registry_id))
-
+    data_list, sources = _read_nano_stores(context, 'transactions', _transactions)
     data_headers = (
         ('Transaction Date', 'datetime'), ('Location Date', 'datetime'), 'Merchant', 'Merchant Name', 'Amount',
         'Currency', 'Card', 'Locality', 'Administrative Area', 'Maps Merchant Address', 'Latitude', 'Longitude',
