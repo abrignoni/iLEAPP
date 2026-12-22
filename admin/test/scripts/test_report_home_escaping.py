@@ -60,7 +60,7 @@ class ReportHomeEscapingTests(unittest.TestCase):
 
     def test_processed_files_log_escapes_its_values(self):
         source = MAIN_SCRIPT.read_text(encoding='utf8')
-        for expected in ('{esc(input_path)}', '{esc(plugin.name)}', '{esc(artifact_search_regex)}',
+        for expected in ('{esc(input_path)}', '{esc(plugin.name)}', '{esc(pattern)}',
                          '{esc(Context.get_relative_path(display_path))}'):
             self.assertIn(expected, source)
 
