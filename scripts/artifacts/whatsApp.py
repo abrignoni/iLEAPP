@@ -385,8 +385,6 @@ import binascii
 import os
 import re
 from pathlib import Path
-from google.protobuf.message import DecodeError
-from scripts.blackboxprotobuf.lib.types.varint import decode_varint
 from scripts.ilapfuncs import (
     artifact_processor,
     get_sqlite_db_records, null_absent_columns,
@@ -404,58 +402,12 @@ from scripts.artifacts.whatsAppExtended import (
     _source_paths, _stores)
 # the LID.sqlite and ContactsV2 reader of WhatsApp - LID Phone Numbers, so both artifacts read the mapping alike
 from scripts.artifacts.whatsAppLID import _Lid, _text as _lid_text
+# the ZMETADATA walker and the template reader, shared with whatsAppExtended and whatsAppMessageReceipts
+from scripts.whatsapp_template import _fields, _is_template, _message_text, _template
 
 # ZABOUTTIMESTAMP value that reads as Unix time 0 (1970-01-01 00:00:00 UTC) in seconds from
 # 2001-01-01. On the 8 sample_data images that store it (21 rows), ZABOUTTEXT is NULL on each.
 ABOUT_TS_UNIX_EPOCH = -978307200
-
-
-def _fields(blob, cut=None):
-    """Yield (field number, wire type, value) for each top-level field of a protobuf blob.
-
-    A varint value is the decoded integer and a length-delimited value is its bytes;
-    fixed 64 and 32 bit values are skipped by their length and yield None. A blob that
-    ends inside a field, or that reaches a wire type this reader does not walk
-    (groups, or an invalid value), stops the walk after the fields read before that
-    point. A value that is not a blob yields nothing: SQLite does not enforce column
-    types, so ZMETADATA can hold text or a number. Where the walk stops before the end
-    of a blob, True is appended to cut, if given, so a caller can tell a cut blob from
-    one read to its end.
-    Wire format: https://protobuf.dev/programming-guides/encoding/
-    """
-    if not isinstance(blob, (bytes, bytearray)):
-        return
-    stopped = cut.append if cut is not None else lambda _flag: None
-    pos = 0
-    end = len(blob)
-    try:
-        while pos < end:
-            tag, pos = decode_varint(blob, pos)
-            field, wire = tag >> 3, tag & 7
-            if wire == 0:
-                value, pos = decode_varint(blob, pos)
-            elif wire == 1:
-                value, pos = None, pos + 8
-                if pos > end:
-                    stopped(True)
-                    return
-            elif wire == 2:
-                length, pos = decode_varint(blob, pos)
-                if length < 0 or pos + length > end:
-                    stopped(True)
-                    return
-                value, pos = bytes(blob[pos:pos + length]), pos + length
-            elif wire == 5:
-                value, pos = None, pos + 4
-                if pos > end:
-                    stopped(True)
-                    return
-            else:
-                stopped(True)
-                return
-            yield field, wire, value
-    except (DecodeError, IndexError):
-        stopped(True)  # Keep complete fields preceding an unreadable varint.
 
 
 def _read_metadata_fields(blob):
@@ -490,85 +442,6 @@ def _read_metadata_fields(blob):
 def _read_forward_fields(blob):
     """(field 17, field 21) of a ZMETADATA blob."""
     return _read_metadata_fields(blob)[:2]
-
-
-def _utf8(value):
-    try:
-        return value.decode('utf-8')
-    except UnicodeDecodeError:
-        return ''
-
-
-# Template Buttons line for a template blob that ends inside a field: what was read before
-# that point is shown, and this says that more may have been stored.
-_TEMPLATE_CUT = '[metadata ends inside a field; buttons may be missing]'
-
-
-def _one_line(text):
-    """A button text or URL on one line: a stored line break is shown as \\n or \\r, so each
-    line of Template Buttons stays one button."""
-    return text.replace('\r', '\\r').replace('\n', '\\n')
-
-
-def _template(blob):
-    """(body, buttons) of a ZMESSAGETYPE 19 row from ZMETADATA field 24 -> 1.
-
-    Read as observed on a private sample (no vendor source): field 6 holds the body
-    and each field 8 one button, where 8 -> 1 is a quick reply button (1 = text) and
-    8 -> 2 a URL button (1 = text, 2 = URL). The body is returned as stored. The
-    buttons are built by this artifact, one line per button: '[Button: text]', plus
-    the URL for a URL button ('[Button]' when it has no text); the quick reply id is
-    not shown. Other fields of the template, the title (2) among them, are not read:
-    the title was empty on every observed row. The first field 24 that has a field 1
-    is read, and in it the first field 6. A blob without that layout, or one that
-    cannot be walked, yields ('', '').
-    """
-    template = None
-    for field, wire, value in _fields(blob):
-        if field == 24 and wire == 2:
-            container_cut = []
-            template = next((v for f, w, v in _fields(value, container_cut) if f == 1 and w == 2), None)
-            if template is not None:
-                break
-    if template is None:
-        return '', ''
-    cut = container_cut
-    body = None
-    buttons = []
-    for field, wire, value in _fields(template, cut):
-        if wire != 2:
-            continue
-        if field == 6 and body is None:
-            body = _utf8(value)
-        elif field == 8:
-            for kind, kind_wire, button in _fields(value, cut):
-                if kind not in (1, 2) or kind_wire != 2:
-                    continue
-                parts = {}
-                for f, w, v in _fields(button, cut):
-                    if w == 2 and f in (1, 2) and f not in parts:
-                        parts[f] = _one_line(_utf8(v))
-                label = parts.get(1, '')
-                url = parts.get(2, '') if kind == 2 else ''
-                if label or url:
-                    line = f'[Button: {label}]' if label else '[Button]'
-                    buttons.append(f'{line} {url}' if url else line)
-    if cut:
-        buttons.append(_TEMPLATE_CUT)
-    return body or '', '\n'.join(buttons)
-
-
-def _is_template(message_type, text):
-    """True for a row whose text is read from field 24: ZMESSAGETYPE 19 with no ZTEXT."""
-    return message_type == 19 and not text
-
-
-def _message_text(text, message_type, metadata):
-    """ZTEXT, or on a ZMESSAGETYPE 19 row without ZTEXT the template body from ZMETADATA
-    field 24 (see _template). Used for Message and for Quoted Message."""
-    if not _is_template(message_type, text):
-        return text
-    return _template(metadata)[0] or text
 
 
 def _varint_field(blob, number):

@@ -20,7 +20,7 @@ __artifacts_v2__ = {
         "description": "WhatsApp emoji reactions decoded from the ZRECEIPTINFO blob (ChatStorage.sqlite)",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-12-20",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Reactions are stored inside ZWAMESSAGEINFO.ZRECEIPTINFO, a protobuf blob. Two record "
@@ -44,7 +44,10 @@ __artifacts_v2__ = {
                  "decode. Message Direction is Outgoing where the linked message's ZISFROMME is 1, "
                  "Incoming where it is 0, and blank where no message row is linked to the blob or "
                  "ZISFROMME holds another value; every populated blob on those six images had a linked "
-                 "message. Every ChatStorage.sqlite found under an app group container that has the "
+                 "message. Message is the linked message's ZTEXT. On a row of ZMESSAGETYPE 19 with no ZTEXT it is field 24 -> 1, field 6 of the "
+                 "ZWAMEDIAITEM.ZMETADATA of the media item the message points to, decoded by the reader WhatsApp - "
+                 "Messages uses. That field held the template body on a private sample and has no vendor source. No "
+                 "reaction on those six images needed it. Buttons are not shown here. Every ChatStorage.sqlite found under an app group container that has the "
                  "ZWAMESSAGE table is read, except one under a container's Message folder, which this "
                  "artifact skips (no test image holds one). So where WhatsApp and WhatsApp Business each "
                  "keep one in their own app group container, both are read. Before 2026-12-20 only the "
@@ -80,7 +83,7 @@ __artifacts_v2__ = {
                        "(ChatStorage.sqlite), reported as stored",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-12-20",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Field 7.3 of the ZWAMESSAGEINFO.ZRECEIPTINFO protobuf holds repeated (emoji, count) "
@@ -88,7 +91,11 @@ __artifacts_v2__ = {
                  "(iOS 17.5.1); there all 1,324 rows are on messages in @newsletter chats and 58 counts "
                  "are 1,000 or more, consistent with channel-wide totals rather than per-contact "
                  "reactions; that reading is an observation from the tested data, not a documented "
-                 "meaning. One row per emoji per message, count reported as stored. A blob the decoder "
+                 "meaning. One row per emoji per message, count reported as stored. Message is the linked message's "
+                 "ZTEXT. On a row of ZMESSAGETYPE 19 with no ZTEXT it is field 24 -> 1, field 6 of the "
+                 "ZWAMEDIAITEM.ZMETADATA of the media item the message points to, decoded by the reader WhatsApp - "
+                 "Messages uses. That field held the template body on a private sample and has no vendor source. No "
+                 "tally on that image needed it. Buttons are not shown here. A blob the decoder "
                  "cannot read produces no row and one line in the run log. Every ChatStorage.sqlite found "
                  "under an app group container that has the ZWAMESSAGE table is read, except one under a "
                  "container's Message folder, which this artifact skips (no test image holds one). So "
@@ -124,7 +131,7 @@ __artifacts_v2__ = {
         "description": "WhatsApp message rows whose ZGROUPEVENTTYPE is non-zero (ChatStorage.sqlite ZWAMESSAGE)",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-14",
-        "last_update_date": "2026-12-20",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Rows in ZWAMESSAGE whose ZGROUPEVENTTYPE is set and non-zero. The value is an integer, "
@@ -135,8 +142,13 @@ __artifacts_v2__ = {
                  "Message scheduled (observed), seen on a private sample when a message was scheduled on "
                  "the device. There is no vendor source for either. System Event is blank on every other "
                  "row; on such rows of ZMESSAGETYPE 10 or 28, WhatsApp - Messages shows the two stored "
-                 "values in its System Event column instead, so the two columns differ there. ZTEXT on "
-                 "these rows is reported verbatim where present. Every ChatStorage.sqlite found under an "
+                 "values in its System Event column instead, so the two columns differ there. Text is "
+                 "ZTEXT as stored where present. On a row of ZMESSAGETYPE 19 with no ZTEXT it is field 24 -> 1, field 6 of the "
+                 "ZWAMEDIAITEM.ZMETADATA of the media item the message points to, decoded by the reader WhatsApp - "
+                 "Messages uses. That field held the template body on a private sample and has no vendor source. One "
+                 "row each on abe_ios16, fsfull002_ios17 and otto_ios17 and 2 rows on hill_iphone15pro_ios26 took Text "
+                 "this way, all with ZGROUPEVENTTYPE 2. Buttons stored on those rows are not shown here; WhatsApp - "
+                 "Messages shows them. Every ChatStorage.sqlite found under an "
                  "app group container that has the ZWAMESSAGE table is read, except one under a "
                  "container's Message folder, which this artifact skips (no test image holds one). So "
                  "where WhatsApp and WhatsApp Business each keep one in their own app group container, "
@@ -217,6 +229,7 @@ from scripts.ilapfuncs import (artifact_processor,
                                convert_cocoa_core_data_ts_to_utc,
                                does_table_exist_in_db, get_plist_file_content,
                                get_sqlite_db_records, logfunc)
+from scripts.whatsapp_template import template_bodies
 
 
 # System Event labels of WhatsApp - Messages and WhatsApp - Group Events, keyed by
@@ -333,7 +346,7 @@ def _ts_ms(value):
 
 
 _INFO_QUERY = '''
-SELECT i.Z_PK, i.ZRECEIPTINFO, m.ZISFROMME, m.ZTEXT, m.ZFROMJID, m.ZTOJID,
+SELECT i.Z_PK, i.ZRECEIPTINFO, m.Z_PK AS MESSAGE_PK, m.ZISFROMME, m.ZTEXT, m.ZFROMJID, m.ZTOJID,
        m.ZMESSAGEDATE, cs.ZCONTACTJID, cs.ZPARTNERNAME
 FROM ZWAMESSAGEINFO i
 LEFT JOIN ZWAMESSAGE m ON m.ZMESSAGEINFO = i.Z_PK
@@ -368,11 +381,12 @@ def whatsAppReactions(context):
     sources = []
     for source_path, app_group, used in _each_store(context, 'ChatStorage.sqlite', 'ZWAMESSAGE'):
         sources.extend(used)
+        templates = template_bodies(source_path)
         for sub, record in _iter_field7(source_path):
             direction = {1: 'Outgoing', 0: 'Incoming'}.get(record['ZISFROMME'], '')
             common = (record['ZCONTACTJID'], record['ZPARTNERNAME'], direction,
                       convert_cocoa_core_data_ts_to_utc(record['ZMESSAGEDATE']),
-                      record['ZTEXT'])
+                      record['ZTEXT'] or templates.get(record['MESSAGE_PK'], record['ZTEXT']))
             for entry in _entries(sub.get('1')):
                 if not isinstance(entry, dict):
                     continue
@@ -399,6 +413,7 @@ def whatsAppChannelReactionTallies(context):
     sources = []
     for source_path, app_group, used in _each_store(context, 'ChatStorage.sqlite', 'ZWAMESSAGE'):
         sources.extend(used)
+        templates = template_bodies(source_path)
         for sub, record in _iter_field7(source_path):
             for group in _entries(sub.get('3')):
                 if not isinstance(group, dict):
@@ -410,7 +425,7 @@ def whatsAppChannelReactionTallies(context):
                         convert_cocoa_core_data_ts_to_utc(record['ZMESSAGEDATE']),
                         _text(entry.get('1')), entry.get('2'),
                         record['ZCONTACTJID'], record['ZPARTNERNAME'],
-                        record['ZTEXT'], app_group))
+                        record['ZTEXT'] or templates.get(record['MESSAGE_PK'], record['ZTEXT']), app_group))
 
     data_headers = (('Message Timestamp', 'datetime'), 'Reaction',
                     'Count (as stored)', 'Chat JID', 'Chat Name', 'Message',
@@ -425,19 +440,20 @@ def whatsAppGroupEvents(context):
     for source_path, app_group, used in _each_store(context, 'ChatStorage.sqlite', 'ZWAMESSAGE'):
         sources.extend(used)
         query = '''
-        SELECT m.ZMESSAGEDATE, m.ZGROUPEVENTTYPE, m.ZMESSAGETYPE, m.ZTEXT,
+        SELECT m.Z_PK, m.ZMESSAGEDATE, m.ZGROUPEVENTTYPE, m.ZMESSAGETYPE, m.ZTEXT,
                m.ZFROMJID, cs.ZCONTACTJID, cs.ZPARTNERNAME
         FROM ZWAMESSAGE m
         LEFT JOIN ZWACHATSESSION cs ON cs.Z_PK = m.ZCHATSESSION
         WHERE m.ZGROUPEVENTTYPE IS NOT NULL AND m.ZGROUPEVENTTYPE != 0
         ORDER BY m.ZMESSAGEDATE, m.rowid, cs.rowid
         '''
+        templates = template_bodies(source_path)
         for record in get_sqlite_db_records(source_path, query):
             data_list.append((
                 convert_cocoa_core_data_ts_to_utc(record['ZMESSAGEDATE']),
                 record['ZGROUPEVENTTYPE'], record['ZMESSAGETYPE'],
                 _SYSTEM_EVENTS.get((record['ZMESSAGETYPE'], record['ZGROUPEVENTTYPE']), ''),
-                record['ZTEXT'], record['ZFROMJID'],
+                record['ZTEXT'] or templates.get(record['Z_PK'], record['ZTEXT']), record['ZFROMJID'],
                 record['ZCONTACTJID'], record['ZPARTNERNAME'], app_group))
 
     data_headers = (('Event Timestamp', 'datetime'),
