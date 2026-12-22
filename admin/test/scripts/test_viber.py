@@ -103,7 +103,7 @@ class ViberChatsTests(unittest.TestCase):
         db.executescript('''
             CREATE TABLE ZCONVERSATION (Z_PK INTEGER PRIMARY KEY, ZNAME, ZBEINGDELETED, ZFAVORITE,
                 ZTIMEBOMBDURATION, ZINTERLOCUTOR);
-            CREATE TABLE ZMEMBER (Z_PK INTEGER PRIMARY KEY, ZDISPLAYFULLNAME, ZDISPLAYSHORTNAME, ZNAME);
+            CREATE TABLE ZMEMBER (Z_PK INTEGER PRIMARY KEY, ZDISPLAYFULLNAME, ZDISPLAYSHORTNAME, ZNAME, ZMEMBERID);
             CREATE TABLE ZPHONENUMBER (Z_PK INTEGER PRIMARY KEY, ZMEMBER, ZCANONIZEDPHONENUM, ZPHONE);
             CREATE TABLE Z_7PHONENUMINDEXES (Z_7CONVERSATIONS INTEGER, Z_12PHONENUMINDEXES INTEGER);
             CREATE TABLE ZVIBERMESSAGE (Z_PK INTEGER PRIMARY KEY, ZCONVERSATION, ZPHONENUMINDEX, ZDATE,
@@ -116,7 +116,7 @@ class ViberChatsTests(unittest.TestCase):
             CREATE TABLE ZATTACHMENT (Z_PK INTEGER PRIMARY KEY, ZNAME, ZTYPE, ZFILESIZE);
 
             INSERT INTO ZCONVERSATION VALUES (1, 'Group', 0, 0, NULL, NULL), (2, NULL, 0, 0, NULL, NULL);
-            INSERT INTO ZMEMBER VALUES (1, 'Ann Example', 'Ann', NULL), (2, NULL, NULL, NULL);
+            INSERT INTO ZMEMBER VALUES (1, 'Ann Example', 'Ann', NULL, 'id1'), (2, NULL, NULL, NULL, 'id2');
             INSERT INTO ZPHONENUMBER VALUES (1, 1, NULL, '+15550000001'), (2, 2, NULL, '+15550000002');
             INSERT INTO Z_7PHONENUMINDEXES VALUES (1, 1), (1, 2);
             INSERT INTO ZATTACHMENT VALUES (1, 'both.jpg', 'picture', 10), (2, 'small.jpg', 'picture', 10);
@@ -180,6 +180,28 @@ class ViberChatsTests(unittest.TestCase):
         self.assertEqual(rows[2][names], 'Local Name')
         self.assertEqual(rows[2]['Linked Chat Members'], '')
         self.assertEqual(self._rows([])[2][names], '')
+
+    def test_every_chat_has_a_label(self):
+        db = sqlite3.connect(self.store)
+        db.executescript('''
+            INSERT INTO ZCONVERSATION VALUES (3, NULL, 0, 0, NULL, 1), (4, '', 0, 0, NULL, 2),
+                (5, 'Group', 0, 0, NULL, NULL), (6, 'Ann Example', 0, 0, NULL, NULL);
+            INSERT INTO Z_7PHONENUMINDEXES VALUES (3, 1);
+            INSERT INTO ZVIBERMESSAGE (Z_PK, ZCONVERSATION, ZDATE, ZSTATE) VALUES
+                (4, 3, 700000300, 'received'), (5, 4, 700000400, 'received'), (6, 5, 700000500, 'received'),
+                (7, NULL, 700000600, 'received');
+        ''')
+        db.commit()
+        db.close()
+        rows = self._rows([self.settings])
+        # chat 6 has no message, so its name does not clash with the label of chat 3
+        # the chat's name (with the key when two share it), linked members, interlocutor's member id, key
+        self.assertEqual([row['Conversation'] for row in rows],
+                         ['Group (chat 1)', 'Group (chat 1)', 'Chat 2', 'Ann Example', 'id2', 'Group (chat 5)', ''])
+        self.assertEqual([row['Chat Name'] for row in rows], ['Group', 'Group', None, None, '', 'Group', None])
+        view = module.__artifacts_v2__['viber_chats']['data_views']['conversation']
+        self.assertEqual((view['conversationLabelColumn'], view['conversationDiscriminatorColumn']),
+                         ('Conversation', 'Conversation'))
 
     def test_time_bomb_time_uses_the_core_data_epoch(self):
         row = self._rows([self.settings])[0]
