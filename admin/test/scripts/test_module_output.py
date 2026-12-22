@@ -103,7 +103,8 @@ class SingleModuleLoaderWrapper:
 
     def _load_plugins(self):
         plugins = []
-        essential_modules = ['lastBuild', 'iTunesBackupInfo']  # Add other essential modules if needed
+        # ileapp.crunch_artifacts() looks these up by name, whatever the module under test
+        essential_modules = ['lastBuild', 'iTunesBackupInfo', 'iosVersionDiagnosticReports']
         modules_to_load = essential_modules + [self.module_name]
 
         for module in modules_to_load:
