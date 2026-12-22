@@ -12,8 +12,8 @@ __artifacts_v2__ = {
                  "and has a row in secondaryIndex_isReadIndex; entries without either are not "
                  "listed. The file is matched by its name in any Library/Caches folder of the "
                  "extraction, the first one matched is read, and this artifact does not check that "
-                 "it is Bumble's. The source path shows the container folder, a GUID, and does not "
-                 "name the app. Sender ID, Receiver ID and Message are the entry's "
+                 "it is Bumble's. In an iTunes backup the source path names the app's bundle ID; in "
+                 "a full file system extraction it names the container by a GUID. Sender ID, Receiver ID and Message are the entry's "
                  "self.fromPersonUid, self.toPersonUid and self.messageText values, shown as "
                  "stored. "
                  "Created Timestamp and "
@@ -84,8 +84,9 @@ __artifacts_v2__ = {
                  "which are not shown; on abe_ios16 and jess_ios15 they were equal to the values "
                  "shown. Its other values, such as altitude and speed, are not shown. The file is "
                  "matched by its name in any Documents folder of the extraction, the first one "
-                 "matched is read, and this artifact does not check that it is Bumble's. The source "
-                 "path shows the container folder, a GUID, and does not name the app.",
+                 "matched is read, and this artifact does not check that it is Bumble's. In an iTunes "
+                 "backup the source path names the app's bundle ID; in a full file system extraction "
+                 "it names the container by a GUID.",
         "paths": ('**/Documents/yap-database.sqlite*',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "user",
