@@ -19,14 +19,17 @@ def factor(platform=sys.platform):
     if platform != "win32":
         return 1
     try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(SYSTEM_AWARE)
-    except (AttributeError, OSError):
-        pass  # already declared, or a Windows that does not have it
-    try:
-        # A program that has not declared it is told STANDARD_DPI, whatever the scale
-        return max(ctypes.windll.user32.GetDpiForSystem() / STANDARD_DPI, 1)
+        # Both looked up first: Windows before 10 version 1607 has only the second, and
+        # declaring the scale without knowing it would make the window small
+        dpi, declare = ctypes.windll.user32.GetDpiForSystem, ctypes.windll.shcore.SetProcessDpiAwareness
     except (AttributeError, OSError):
         return 1
+    try:
+        declare(SYSTEM_AWARE)
+    except OSError:
+        pass  # already declared
+    # A program that has not declared it is told STANDARD_DPI, whatever the scale
+    return max(dpi() / STANDARD_DPI, 1)
 
 
 FACTOR = factor()

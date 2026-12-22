@@ -5,7 +5,7 @@ import webbrowser
 
 from leapp_functions import leapp
 from leapp_functions.app.gui import images
-from leapp_functions.app.gui.scale import px
+from leapp_functions.app.gui.scale import FACTOR, px
 
 
 GEAR_SIZE = px(32)
@@ -46,7 +46,10 @@ class Header(tk.Frame):
         colors = self.colors = app.colors
         super().__init__(parent, bg=colors.header_bg)
 
-        self.leapp_logo = images.load(f"{leapp.name}_logo.png", height=LOGO_HEIGHT)
+        if FACTOR > 1:  # the report's banner is the same picture, large enough to stay sharp
+            self.leapp_logo = images.load(f"{leapp.name}_banner.png", LOGO_HEIGHT, images.ELEMENTS)
+        else:
+            self.leapp_logo = images.load(f"{leapp.name}_logo.png")
         self.leapps_logo = images.load("leapps_logo.png", height=LOGO_HEIGHT)
 
         tk.Label(self, image=self.leapp_logo, bg=colors.header_bg).pack(
