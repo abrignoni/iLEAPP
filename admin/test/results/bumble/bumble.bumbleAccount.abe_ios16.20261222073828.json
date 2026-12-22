@@ -5,20 +5,20 @@
     "function_name": "bumbleAccount",
     "case_number": "abe_ios16",
     "number_of_columns": 2,
-    "number_of_rows": 6,
-    "total_data_size_bytes": 198,
+    "number_of_rows": 7,
+    "total_data_size_bytes": 221,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/bumble/testdata.bumble.bumbleAccount.abe_ios16.zip",
-    "start_time": "2026-10-14T18:32:16.546569+00:00",
-    "end_time": "2026-10-14T18:32:16.567884+00:00",
-    "run_time_seconds": 0.0009698867797851562,
+    "start_time": "2026-12-22T07:38:28.974209+00:00",
+    "end_time": "2026-12-22T07:38:29.012030+00:00",
+    "run_time_seconds": 0.001154184341430664,
     "last_commit": {
-      "hash": "71ba77434a9d0b21f979a037001625d310407788",
-      "author_name": "Frahm",
-      "author_email": "christian.frahm@iacis.com",
-      "date": "2026-10-14T13:43:47-04:00",
-      "message": "Adapt bumble.py for LAVA conversation view (#2317)"
+      "hash": "c25b2a76752f6782550d46dc417ad623e314209b",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-08T00:14:25-05:00",
+      "message": "Drop timeline output where the first column is not an event time"
     }
   },
   "headers": [
@@ -45,6 +45,10 @@
     [
       "Last Longitude",
       -77.95110748234835
+    ],
+    [
+      "Horizontal Accuracy",
+      35.0
     ],
     [
       "App Version",
