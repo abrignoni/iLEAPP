@@ -169,31 +169,35 @@ __artifacts_v2__ = {
         'category': 'Messaging',
         'notes': "One row per picture found in the app's caches: Library/Caches/com.groupme.iphone-app"
                  " and ImageFetch (Cache.db and fsCachedData) and Library/Caches/imagecache. A cached "
-                 "item is listed when its first bytes are those of a JPEG, PNG, GIF, WebP, HEIC or "
-                 "AVIF file. A file in fsCachedData with no row in Cache.db is not read; none was seen"
-                 " on the tested images. The Library/Caches/GMImages-ver513 folder seen on "
-                 "hickman_ios14 is not read. When a picture is cached under several addresses one copy"
-                 " is shown. Size is the ending of the address it was cached under: full means no "
-                 "ending, then large, preview and avatar, tried in that order. It is not a measured "
-                 "pixel size. Recorded In lists where GroupMe.sqlite holds the picture's address. "
-                 "Blank means the address is not the value of any of these nine columns: "
-                 "ZGMATTACHMENT.ZURL and ZVIDEOTHUMBNAILURL, ZGMMESSAGE.ZFIRSTIMAGEURL and ZAVATARURL,"
-                 " ZGMGALLERYIMAGE.ZURL and ZAVATARURL, and ZAVATARURL of ZGMCHAT, ZGMMEMBER and "
-                 "ZGMRELATIONSHIP. Other columns are not searched. On iphone11_ios17 one address with "
-                 "a blank Recorded In is inside ZGMMESSAGE.ZGENERICDATA. A blank Recorded In does not "
-                 "show that a message was deleted. Why the app cached a picture whose address the "
-                 "store does not hold is not established. Cached is the earliest time_stamp the URL "
-                 "cache holds for the address of the copy shown, a UTC text time whose column defaults"
-                 " to SQLite's CURRENT_TIMESTAMP. It is the cache's time, not the time the picture was"
-                 " sent, and is blank when the URL cache has no entry for that copy. File Modified is "
-                 "the modified time the tool reads from the input for the file shown. From a folder "
-                 "copy this can be the copy's time and not the device's. It is blank when the picture "
-                 "is stored as bytes inside Cache.db. imagecache names follow the rule described in "
-                 "GroupMe - Messages, which is derived from the files. Picture Address is blank when "
-                 "no address in those columns or in the URL cache gives that name; Recorded In is then"
-                 " blank too. Entries from powerups.s3.amazonaws.com (PNG files under /emoji/), "
-                 "powerup.groupme.com, ss3.4sqi.net (place category icons by their path) and "
-                 "images.mxpnl.com are left out. A container with no GroupMe.sqlite is not read.",
+                 "item is listed when its first bytes are those of an image format the tool "
+                 "recognizes, such as JPEG, PNG, GIF, WebP, HEIC or AVIF. A file in fsCachedData with "
+                 "no row in Cache.db is not read; none was seen on the tested images. The "
+                 "Library/Caches/GMImages-ver513 folder seen on hickman_ios14 is not read. When a "
+                 "picture is cached under several addresses one copy is shown. Size is the ending of "
+                 "the address it was cached under: full means no ending, then large, preview and "
+                 "avatar, tried in that order. It is not a measured pixel size. Recorded In lists "
+                 "where GroupMe.sqlite holds the picture's address. Blank means the address is not the"
+                 " value of any of these nine columns: ZGMATTACHMENT.ZURL and ZVIDEOTHUMBNAILURL, "
+                 "ZGMMESSAGE.ZFIRSTIMAGEURL and ZAVATARURL, ZGMGALLERYIMAGE.ZURL and ZAVATARURL, and "
+                 "ZAVATARURL of ZGMCHAT, ZGMMEMBER and ZGMRELATIONSHIP. Other columns are not "
+                 "searched. On iphone11_ios17 one address with a blank Recorded In is inside "
+                 "ZGMMESSAGE.ZGENERICDATA. A blank Recorded In does not show that a message was "
+                 "deleted. Why the app cached a picture whose address the store does not hold is not "
+                 "established. Cached is the earliest time_stamp the URL cache holds for the address "
+                 "of the copy shown, a UTC text time whose column defaults to SQLite's "
+                 "CURRENT_TIMESTAMP. It is the cache's time, not the time the picture was sent, and is"
+                 " blank when the URL cache has no entry for that copy. File Modified is the modified "
+                 "time the tool reads from the input for the file shown. When the input records only a"
+                 " date and time with no zone, as a zip entry with only its DOS time does, File "
+                 "Modified is blank and Modified (no zone, as stored) shows that reading. From a "
+                 "folder copy File Modified can be the copy's time and not the device's. Both are "
+                 "blank when the picture is stored as bytes inside Cache.db. imagecache names follow "
+                 "the rule described in GroupMe - Messages, which is derived from the files. Picture "
+                 "Address is blank when no address in those columns or in the URL cache gives that "
+                 "name; Recorded In is then blank too. Entries from powerups.s3.amazonaws.com (PNG "
+                 "files under /emoji/), powerup.groupme.com, ss3.4sqi.net (place category icons by "
+                 "their path) and images.mxpnl.com are left out. A container with no GroupMe.sqlite is"
+                 " not read.",
         'paths': (
             '*/mobile/Containers/Data/Application/*/Library/Application Support/GroupMe.sqlite*',
             '*/mobile/Containers/Data/Application/*/Documents/GroupMe.sqlite*',
@@ -201,7 +205,7 @@ __artifacts_v2__ = {
         'output_types': 'standard',
         'artifact_icon': 'photo',
         'sample_data': {
-            'iphone11_ios17': 'iOS 17.3 | 33 rows',
+            'iphone11_ios17': 'iOS 17.3 | 34 rows',
             'hickman_ios15': 'iOS 15.3.1 | 9 rows',
             'hickman_ios14': 'iOS 14.3 | 2 rows',
         },
@@ -235,6 +239,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from scripts import filetype
 from scripts.artifacts.spotlightIndex import _file_times
 from scripts.ilapfuncs import artifact_processor, check_in_embedded_media, check_in_media, logfunc, \
     convert_unix_ts_to_utc, does_column_exist_in_db, does_table_exist_in_db, \
@@ -773,12 +778,8 @@ def _full_address(address):
 
 
 def _is_picture(path, body):
-    """True when a cached copy starts as a JPEG, PNG, GIF, WebP or HEIC file does."""
-    if path:
-        with open(path, 'rb') as handle:
-            body = handle.read(12)
-    return body.startswith((b'\xff\xd8\xff', b'\x89PNG', b'GIF8')) or body[8:12] == b'WEBP' \
-        or body[4:12] in (b'ftypheic', b'ftypheix', b'ftypmif1', b'ftypavif')
+    """True when a cached copy is an image by its content."""
+    return filetype.image_match(path or body) is not None
 
 
 def _recorded_addresses(store_path):
@@ -822,7 +823,7 @@ def _utc_reading(text):
 def groupMeCachedPictures(context):
     """One row per picture in the app's caches, whether or not anything in the store points to it."""
     data_headers = (
-        ('Cached', 'datetime'), ('File Modified', 'datetime'), ('Picture', 'media'), 'Recorded In', 'Picture Address',
+        ('Cached', 'datetime'), ('File Modified', 'datetime'), 'Modified (no zone, as stored)', ('Picture', 'media'), 'Recorded In', 'Picture Address',
         'Size', 'File Name')
     data_list, sources, containers = [], [], {}
     for store_path in _store_paths(context.get_files_found()):
@@ -851,9 +852,9 @@ def groupMeCachedPictures(context):
                 reference = _check_in(*copy) if _is_picture(path, body) else None
                 if not reference:
                     continue
-                modified = _file_times(context.get_seeker(), path)[0] if path else None
+                modified, no_zone = _file_times(context.get_seeker(), path) if path else (None, '')
                 data_list.append((
-                    _utc_reading(times.get(address + size)), convert_unix_ts_to_utc(modified) or '', reference,
+                    _utc_reading(times.get(address + size)), convert_unix_ts_to_utc(modified) or '', no_zone, reference,
                     ', '.join(recorded.get(address, ())), address, size.lstrip('.') or 'full',
                     os.path.basename(path) if path else ''))
                 if path:
@@ -864,7 +865,7 @@ def groupMeCachedPictures(context):
                 continue
             reference = check_in_media(path, 'GroupMe picture')
             if reference:
-                modified = _file_times(context.get_seeker(), path)[0]
-                data_list.append(('', convert_unix_ts_to_utc(modified) or '', reference, '', '', '', name))
+                modified, no_zone = _file_times(context.get_seeker(), path)
+                data_list.append(('', convert_unix_ts_to_utc(modified) or '', no_zone, reference, '', '', '', name))
                 sources.append(path)
     return data_headers, data_list, '\n'.join(dict.fromkeys(sources))

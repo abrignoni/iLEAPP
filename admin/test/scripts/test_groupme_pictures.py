@@ -121,6 +121,15 @@ class GroupMePicturesTest(unittest.TestCase):
         names = [name[0] if isinstance(name, tuple) else name for name in headers]
         return [dict(zip(names, row)) for row in rows]
 
+    def test_time_with_no_zone_is_shown_as_stored(self):
+        self.store(URL)
+        self.put(self.app, 'Library/Caches/imagecache', self.image_name(URL), data=b'\x89PNG')
+        self.put(self.app, 'Library/Caches/imagecache', 'unnamed', data=b'\x00\x00\x00\x18ftypavis\x00\x00\x00\x00avifavis')
+        with mock.patch.object(groupMe, '_file_times', return_value=(None, '2026-01-01 12:00:00')):
+            rows = self.cached()
+        self.assertEqual([(row['File Modified'], row['Modified (no zone, as stored)']) for row in rows],
+                         [('', '2026-01-01 12:00:00')] * 2)
+
     def test_cached_pictures_with_and_without_a_message(self):
         jpeg = b'\xff\xd8\xff\xe0'
         other = 'https://i.example.com/20x20.png.bbbb'
