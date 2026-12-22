@@ -16,7 +16,8 @@ __artifacts_v2__ = {
                  "record's modificationDate; what event it marks is not established. On both images "
                  "every record with contents also stores a 20-byte contentsTimestamp, which is not "
                  "decoded or shown. Records with no contents value are not reported (2 of 16 on "
-                 "ctf2020_ios12). The contents are decoded without a schema: the field positions are "
+                 "ctf2020_ios12). The contents are decoded without a schema and the placeRequest "
+                 "payloads with a type map written here: the field positions are "
                  "not sourced to vendor documentation and the column names are labels chosen here. "
                  "App, the search terms and the Lat and Lon pairs come from placeRequest payloads "
                  "embedded in 17 of the 21 records. App is the text at position 1.1 of the payload, "
@@ -44,8 +45,8 @@ __artifacts_v2__ = {
                  "chosen here. Other values of the second entry, its own place text among them, are "
                  "shown only in Items. What either place is to the record is not established. Text at "
                  "8.2.1.201.2.2.1 and Text at 8.2.8.3 are empty on both images, and what they hold is "
-                 "not established. Items is the text form of the decoded contents. When the first of "
-                 "two entries cannot be read, Items holds only the second; that did not happen on "
+                 "not established. Items is the text form of the decoded contents. When reading Place Text from the first of "
+                 "two entries fails, Items holds only the second; that did not happen on "
                  "either image. The decoder guesses field types, so it is not the stored bytes. Search "
                  "terms have been documented in GeoHistory.mapsdata by published research. Reference: "
                  "Heather Barnhart, 'How the Grinch stole Apple Maps artifacts... or did he just hide "
@@ -95,6 +96,7 @@ def get_nested_value(data, path):
 def longbase64proto(longstuff, longtypes):
     try:
         longstuff = longstuff.split('placeRequest=')[1]
+        longstuff += '=' * (-len(longstuff) % 4)
         longstuff, _ = blackboxprotobuf.decode_message(base64.b64decode(longstuff), longtypes)
         return longstuff
     except _DECODE_ERRORS as ex:
@@ -182,7 +184,7 @@ def get_appleMapsSearchHistory(context):
                         if g == 'contents':
                             try:
                                 protostuff, _ = blackboxprotobuf.decode_message(h)
-                            except (DecodeError, ValueError, TypeError) as ex:
+                            except _DECODE_ERRORS as ex:
                                 logfunc(f'Apple Maps Search History: could not decode record '
                                         f'{guid} in {file_found}: {ex}')
                                 continue
@@ -194,18 +196,20 @@ def get_appleMapsSearchHistory(context):
                                         if look.get('8'):
                                             data = (look['8'].get('1'))
                                             if data is not None:
-                                                pname = (data['10']['3'].decode())
+                                                pname = data['10']['3'].decode(errors='replace')
                                 except (KeyError, IndexError, AttributeError, TypeError):
                                     #yelp like stuff
                                     pp = pprint.PrettyPrinter(indent = 0)
-                                    items = pp.pformat(protostuff.get('7')['1']['1'][1])
+                                    second = get_nested_value(protostuff, ('7', '1', '1', 1))
+                                    if isinstance(second, dict):
+                                        items = pp.pformat(second)
                                     
                                             
                             if protostuff.get('6'):
                                 try:
                                     location = protostuff['6']['1'].decode()
                                     location = location + ', ' + protostuff['6']['2'].decode() #GPs after it?
-                                except (KeyError, AttributeError, UnicodeDecodeError):
+                                except (KeyError, AttributeError, TypeError, UnicodeDecodeError):
                                     pass
                             if protostuff.get('8'):
                                 usersearch = get_nested_value(
