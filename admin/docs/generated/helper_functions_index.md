@@ -19,8 +19,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 595 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 434 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 596 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 435 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 248 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 125 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
 | 107 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
@@ -531,9 +531,9 @@ artifact modules importing any one name from it, or the module itself.
 
 | Used by | Module | Kind |
 | ---: | --- | --- |
-| 100 | `scripts.blackboxprotobuf` | vendored or generated |
-| 78 | `scripts.ccl_segb.ccl_segb_common` | vendored or generated |
-| 76 | `scripts.ccl_segb.ccl_segb` | vendored or generated |
+| 101 | `scripts.blackboxprotobuf` | vendored or generated |
+| 79 | `scripts.ccl_segb.ccl_segb_common` | vendored or generated |
+| 77 | `scripts.ccl_segb.ccl_segb` | vendored or generated |
 | 10 | `scripts.artifacts.Ph126iOS26REFforAssetAnalysis` | artifact module |
 | 4 | `scripts.artifacts.chrome` | artifact module |
 | 4 | `scripts.vendor.ccl.ccl_leveldb` | vendored or generated |
