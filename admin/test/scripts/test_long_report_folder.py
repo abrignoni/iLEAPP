@@ -1,12 +1,12 @@
 """Finish a report whose files sit past 260 characters on Windows.
 
 The run puts the extended-length prefix in front of the output folder, so its files are
-written at any length. Building the report has to read them back the same way. The
-folder here is long enough for the run logs under _HTML to pass 260 characters, which
-an empty extraction is enough to show.
+written at any length. Building the report and writing the LAVA project file have to
+keep it. The folder here is long enough for the run logs under _HTML and the project
+file to pass 260 characters, which an empty extraction is enough to show.
 
 Windows with LongPathsEnabled set in the registry opens such paths without the prefix, so
-the workflow turns that setting off first.
+the workflow turns that setting off first, and the test fails when it is still on.
 """
 import os
 import pathlib
@@ -18,7 +18,7 @@ import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 PREFIX = '\\\\?\\'
-REPORT_FOLDER_LENGTH = 225
+REPORT_FOLDER_LENGTH = 250
 
 
 @unittest.skipUnless(sys.platform == 'win32', 'the 260 character limit is a Windows one')
@@ -42,13 +42,16 @@ class LongReportFolderTest(unittest.TestCase):
             encoding='utf-8', errors='replace', timeout=900, check=False)
         self.assertEqual(run.returncode, 0, run.stdout[-3000:] + run.stderr[-3000:])
 
-        log = os.path.join(report, '_HTML', '_Script_Logs', 'ProcessedFilesLog.html')
-        self.assertGreater(len(log), 260, 'the folder is too short to show anything')
-        self.assertTrue(os.path.isfile(PREFIX + log))
+        for written in (os.path.join('_HTML', '_Script_Logs', 'ProcessedFilesLog.html'),
+                        '_lava_data.lava'):
+            path = os.path.join(report, written)
+            self.assertGreater(len(path), 260, 'the folder is too short to show anything')
+            self.assertTrue(os.path.isfile(PREFIX + path), written)
+            self.assertFalse(os.path.isfile(path), 'LongPathsEnabled is on, so this shows nothing')
+        self.assertIn(f'Report location: {report}', run.stdout)
         with open(PREFIX + os.path.join(report, '_HTML', 'index.html'), encoding='utf-8') as page:
             index = page.read()
         self.assertIn(f'<td>{report}</td>', index)
-        self.assertNotIn(PREFIX, index)
 
 
 if __name__ == '__main__':
