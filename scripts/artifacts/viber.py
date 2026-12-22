@@ -146,7 +146,8 @@ __artifacts_v2__ = {
                  "those senders have only system event rows. The conversation view shows Attachment Preview under its own label. It groups messages "
                  "by the Conversation column: the Chat Name, or the names in Senders, Interlocutor and "
                  "Local User when the chat has none, followed by the ZCONVERSATION key of the chat, so "
-                 "two chats with the same names are kept apart. Attachment is the file found in a "
+                 "two chats with the same names are kept apart. A message with no ZCONVERSATION value has a "
+                 "blank Conversation. No image in sample_data has one, or two chats with the same names. Attachment is the file found in a "
                  "Documents/Attachments folder whose name equals Attachment Name, and is blank when "
                  "none was found there (6 of 10 on iphone11_ios17, 320 of 559 on otto_ios17, 1 of 3 "
                  "on hickman_ios15). A name with no extension is not searched for (5, 4 and 1 of "
@@ -623,9 +624,10 @@ def viber_chats(context):
         ('Timestamp', 'datetime'),
         'State',
         'Sender or Called Party (Display Full Name)',
-        'Chat Name',
+        'Conversation',
         'Message Content',
         ('Attachment', 'media'),
+        'Chat Name',
         ('Attachment Preview', 'media'),
         'Sender or Called Party (Display Short Name)',
         'Sender or Called Party (Phone)',
@@ -652,7 +654,6 @@ def viber_chats(context):
         'Conversation Marked Favorite',
         'Likes Count',
         'Message Metadata Fragments',
-        'Conversation',
     )
 
     db_records = get_sqlite_db_records(data_source, query)
@@ -963,9 +964,10 @@ def viber_chats(context):
             message_ts,
             record[10],
             record[0],
-            record[3],
+            f'{record[3] or record[4] or "No name"} (chat {record[28]})' if record[28] is not None else '',
             record[14],
             thumb,
+            record[3],
             preview_thumb,
             record[1],
             record[2],
@@ -992,7 +994,6 @@ def viber_chats(context):
             record[25],
             record[26],
             record[13],
-            f'{record[3] or record[4] or "No name"} (chat {record[28]})' if record[28] is not None else '',
         ))
 
     return data_headers, data_list, data_source
