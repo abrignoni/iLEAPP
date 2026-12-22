@@ -1,17 +1,31 @@
-"""viber_call_remnants on a synthetic Contacts.data (every value invented for the test): outgoing,
-incoming and NULL call types, the local user read from the Data table, and a store without it.
+"""viber_call_remnants and viber_chats on synthetic stores (every value invented for the test): the
+local user read from the Settings.data store of the same com.viber folder, the epoch of the time bomb
+time, chat members, and the attachment and its preview, which share a file name.
 """
 import pathlib
 import shutil
 import sqlite3
 import tempfile
 import unittest
+from unittest import mock
 from types import SimpleNamespace
 
 from scripts.artifacts import viber as module
 from scripts.ilapfuncs import convert_cocoa_core_data_ts_to_utc
 
-STORE = 'private/var/mobile/Containers/Shared/AppGroup/A/com.viber/database/Contacts.data'
+VIBER = 'private/var/mobile/Containers/Shared/AppGroup/A/com.viber'
+STORE = f'{VIBER}/database/Contacts.data'
+
+
+def _settings(viber_folder, name, phone):
+    path = viber_folder / 'settings' / 'Settings.data'
+    path.parent.mkdir(parents=True)
+    db = sqlite3.connect(path)
+    db.execute('CREATE TABLE Data (key VARCHAR, value VARCHAR)')
+    db.executemany('INSERT INTO Data VALUES (?, ?)', [('_myUserName', name), ('_myPhoneNumber', phone)])
+    db.commit()
+    db.close()
+    return str(path)
 
 
 class ViberCallRemnantsTests(unittest.TestCase):
@@ -22,7 +36,7 @@ class ViberCallRemnantsTests(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.root, ignore_errors=True)
 
-    def _store(self, image, with_data=True):
+    def _store(self, image):
         path = self.root / image / STORE
         path.parent.mkdir(parents=True)
         db = sqlite3.connect(path)
@@ -34,24 +48,21 @@ class ViberCallRemnantsTests(unittest.TestCase):
             INSERT INTO ZRECENT VALUES (3, 700000200, NULL, NULL, NULL, 0.0);
             INSERT INTO ZRECENT VALUES (4, 700000300, 7, NULL, 'outgoing_viber', 1.0);
         ''')
-        if with_data:
-            db.executescript('''
-                CREATE TABLE Data (key VARCHAR, value VARCHAR);
-                INSERT INTO Data VALUES ('_myUserName', 'Local Name');
-                INSERT INTO Data VALUES ('_myPhoneNumber', '+15550000000');
-            ''')
         db.commit()
         db.close()
         return str(path)
 
     @staticmethod
-    def _run(path):
-        context = SimpleNamespace(get_source_file_path=lambda name: path, get_files_found=lambda: [path])
+    def _run(path, *others):
+        context = SimpleNamespace(get_source_file_path=lambda name: path,
+                                  get_files_found=lambda: [path, *others])
         return module.viber_call_remnants.__wrapped__(context)
 
     def test_outgoing_row_names_the_local_user(self):
         path = self._store('a')
-        headers, rows, source = self._run(path)
+        other = _settings(self.root / 'b' / VIBER, 'Other Account', '+15559999999')
+        settings = _settings(self.root / 'a' / VIBER, 'Local Name', '+15550000000')
+        headers, rows, source = self._run(path, other, settings)
         self.assertEqual(headers, (('Timestamp - UTC', 'datetime'), 'Caller', 'Call Type', 'Duration'))
         self.assertEqual(rows, [
             (convert_cocoa_core_data_ts_to_utc(700000000), 'Local Name, +15550000000', 'Outgoing Audio Call', 12.0),
@@ -60,10 +71,109 @@ class ViberCallRemnantsTests(unittest.TestCase):
         ])
         self.assertEqual(source, path)
 
-    def test_store_without_data_table(self):
-        path = self._store('b', with_data=False)
+    def test_no_settings_store(self):
+        path = self._store('b')
         _, rows, _ = self._run(path)
-        self.assertEqual(rows[0][1], ', ')
+        self.assertEqual(rows[0][1], '')
+
+
+class SettingsLabelTest(unittest.TestCase):
+    def test_a_negative_backup_time_is_not_labeled_utc(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = _settings(pathlib.Path(folder) / VIBER, 'Local Name', '+15550000000')
+            db = sqlite3.connect(path)
+            db.execute("INSERT INTO Data (key, value) VALUES ('_autoBackupLastRunTime', '-62135769600.0')")
+            db.commit()
+            db.close()
+            context = SimpleNamespace(get_source_file_path=lambda name: path)
+            _, rows, _ = module.viber_settings.__wrapped__(context)
+            labels = {str(value): label for label, value in rows}
+            self.assertEqual(labels['-62135769600.0'], '_autoBackupLastRunTime (as stored)')
+
+
+class ViberChatsTests(unittest.TestCase):
+
+    def setUp(self):
+        self.root = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        store = self.root / STORE
+        store.parent.mkdir(parents=True)
+        db = sqlite3.connect(store)
+        db.executescript('''
+            CREATE TABLE ZCONVERSATION (Z_PK INTEGER PRIMARY KEY, ZNAME, ZBEINGDELETED, ZFAVORITE,
+                ZTIMEBOMBDURATION, ZINTERLOCUTOR);
+            CREATE TABLE ZMEMBER (Z_PK INTEGER PRIMARY KEY, ZDISPLAYFULLNAME, ZDISPLAYSHORTNAME, ZNAME);
+            CREATE TABLE ZPHONENUMBER (Z_PK INTEGER PRIMARY KEY, ZMEMBER, ZCANONIZEDPHONENUM, ZPHONE);
+            CREATE TABLE Z_7PHONENUMINDEXES (Z_7CONVERSATIONS INTEGER, Z_12PHONENUMINDEXES INTEGER);
+            CREATE TABLE ZVIBERMESSAGE (Z_PK INTEGER PRIMARY KEY, ZCONVERSATION, ZPHONENUMINDEX, ZDATE,
+                ZSTATEDATE, ZSTATE, ZCALLTYPE, ZSYSTEMTYPE, ZMETADATA, ZTEXT, ZATTACHMENT, ZLOCATION,
+                ZBEINGDELETED, ZTIMEBOMBDURATION, ZTIMEBOMBTIMESTAMP, ZLIKESCOUNT);
+            CREATE TABLE ZRECENT (Z_PK INTEGER PRIMARY KEY, ZDATE, ZRECENTSLINE, ZCALLLOGMESSAGE,
+                ZCALLTYPE, ZDURATION);
+            CREATE TABLE ZRECENTSLINE (Z_PK INTEGER PRIMARY KEY, ZDATE, ZCALLTYPE, ZPHONENUMBER);
+            CREATE TABLE ZVIBERLOCATION (Z_PK INTEGER PRIMARY KEY, ZLATITUDE, ZLONGITUDE, ZADDRESS);
+            CREATE TABLE ZATTACHMENT (Z_PK INTEGER PRIMARY KEY, ZNAME, ZTYPE, ZFILESIZE);
+
+            INSERT INTO ZCONVERSATION VALUES (1, 'Group', 0, 0, NULL, NULL), (2, NULL, 0, 0, NULL, NULL);
+            INSERT INTO ZMEMBER VALUES (1, 'Ann Example', 'Ann', NULL), (2, NULL, NULL, NULL);
+            INSERT INTO ZPHONENUMBER VALUES (1, 1, NULL, '+15550000001'), (2, 2, NULL, '+15550000002');
+            INSERT INTO Z_7PHONENUMINDEXES VALUES (1, 1), (1, 2);
+            INSERT INTO ZATTACHMENT VALUES (1, 'both.jpg', 'picture', 10), (2, 'small.jpg', 'picture', 10);
+            INSERT INTO ZVIBERLOCATION VALUES (1, 1.5, 2.5, '1 Example Street');
+            INSERT INTO ZVIBERMESSAGE (Z_PK, ZCONVERSATION, ZPHONENUMINDEX, ZDATE, ZSTATE, ZATTACHMENT,
+                ZLOCATION, ZTIMEBOMBTIMESTAMP) VALUES
+                (1, 1, 1, 700000000, 'received', 1, 1, 731536000),
+                (2, 1, NULL, 700000100, 'delivered', 2, NULL, NULL),
+                (3, 2, NULL, 700000200, 'received', NULL, NULL, NULL);
+        ''')
+        db.commit()
+        db.close()
+        self.settings = _settings(self.root / VIBER, 'Local Name', '+15550000000')
+        preview = self.root / VIBER / 'AttachmentsPreview'
+        full = self.root / 'private/var/mobile/Containers/Data/Application/B/Documents/Attachments'
+        self.files = [str(preview / 'both.jpg'), str(preview / 'small.jpg'), str(full / 'both.jpg')]
+        for name in self.files:
+            pathlib.Path(name).parent.mkdir(parents=True, exist_ok=True)
+            pathlib.Path(name).write_bytes(b'x')
+        self.store = str(store)
+
+    def _rows(self, files):
+        context = SimpleNamespace(get_source_file_path=lambda name: self.store,
+                                  get_files_found=lambda: [self.store, *files])
+        with mock.patch.object(module, 'check_in_media', side_effect=lambda path, name=None: path):
+            headers, rows, _ = module.viber_chats.__wrapped__(context)
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        return [dict(zip(names, row, strict=True)) for row in rows]
+
+    def test_outgoing_sender_is_the_local_user(self):
+        rows = self._rows([self.settings])
+        self.assertEqual([r['Sender (Display Full Name)'] for r in rows], ['Ann Example', 'Local Name', None])
+        self.assertEqual(rows[1]['Sender (Phone)'], '+15550000000')
+
+    def test_chat_columns(self):
+        rows = self._rows([self.settings])
+        names = 'Senders, Interlocutor and Local User'
+        self.assertEqual(rows[0][names], 'Ann Example, Local Name')
+        self.assertEqual(rows[0][f'{names} Phone(s)'], '+15550000001, +15550000000')
+        self.assertEqual(rows[0]['Linked Chat Members'], '+15550000002, Ann Example')
+        # a chat with no named member: the local user alone, never the word None
+        self.assertEqual(rows[2][names], 'Local Name')
+        self.assertEqual(rows[2]['Linked Chat Members'], '')
+        self.assertEqual(self._rows([])[2][names], '')
+
+    def test_time_bomb_time_uses_the_core_data_epoch(self):
+        row = self._rows([self.settings])[0]
+        self.assertEqual(row['Message Time Bomb Timestamp - UTC'], convert_cocoa_core_data_ts_to_utc(731536000))
+
+    def test_preview_is_never_shown_as_the_attachment(self):
+        rows = self._rows([self.settings, *self.files])
+        self.assertEqual((rows[0]['Attachment'], rows[0]['Attachment Preview']), (self.files[2], self.files[0]))
+        self.assertEqual((rows[1]['Attachment'], rows[1]['Attachment Preview']), ('', self.files[1]))
+        self.assertEqual((rows[2]['Attachment'], rows[2]['Attachment Preview']), ('', ''))
+
+    def test_location_address(self):
+        rows = self._rows([self.settings])
+        self.assertEqual([r['Location Address'] for r in rows], ['1 Example Street', None, None])
 
 
 if __name__ == '__main__':
