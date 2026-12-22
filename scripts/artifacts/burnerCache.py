@@ -1,21 +1,26 @@
 __artifacts_v2__ = {
     "burnerCache_accounts": {
         "name": "Burner Cache Accounts",
-        "description": "Parses and extract Burner Cache Accounts",
+        "description": "Account entries from server responses the Burner app cached in Cache.db.",
         "author": "@djangofaiola",
         "version": "0.3",
         "creation_date": "2024-03-05",
-        "last_update_date": "2026-11-01",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Rows are read from server responses the app cached in Cache.db "
-                 "(cfurl_cache_response and cfurl_cache_receiver_data) and in the fsCachedData "
-                 "folder. Each cached response that matches adds its entries, with no "
-                 "de-duplication, so the same account can appear in more than one row and the row "
-                 "count is not a count of accounts. Reference: Django Faiola, 'iOS Burner - "
-                 "Cache.db', https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and "
-                 "'iOS Burner - Update', "
-                 "https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
+        "notes": "Rows are read from server responses the app cached in Cache.db (cfurl_cache_response "
+                 "and cfurl_cache_receiver_data) and in the fsCachedData folder. Each cached response "
+                 "that matches adds its entries, with no de-duplication, so the same account can "
+                 "appear in more than one row and the row count is not a count of accounts. Last "
+                 "updated and Created are the lastUpdatedDate and dateCreated values, read as Unix "
+                 "milliseconds and shown in UTC to the second. Total Number Burners is the response's "
+                 "totalNumberBurners value as stored and should not be read as the number of burners "
+                 "the account holds now. The responses also carry appVersion, platform, credits, "
+                 "lifetimeSubscriptions, pushToken and voipPushToken values and, in the register "
+                 "response of hickman_ios15 and iphone11_ios17, a token value; these are not reported. "
+                 "Reference: Django Faiola, 'iOS Burner - Cache.db', "
+                 "https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and 'iOS Burner - "
+                 "Update', https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/com.adhoclabs.burner/Cache.db*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
         "html_columns": [ "Source file name", "Location" ],
@@ -29,21 +34,26 @@ __artifacts_v2__ = {
     },
     "burnerCache_contacts": {
         "name": "Burner Cache Contacts",
-        "description": "Parses and extract Burner Cache Contacts",
+        "description": "Contact entries from server responses the Burner app cached in Cache.db.",
         "author": "@djangofaiola",
         "version": "0.3",
         "creation_date": "2024-03-05",
-        "last_update_date": "2026-11-01",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Rows are read from server responses the app cached in Cache.db "
-                 "(cfurl_cache_response and cfurl_cache_receiver_data) and in the fsCachedData "
-                 "folder. Each cached response that matches adds its entries, with no "
-                 "de-duplication, so the same contact can appear in more than one row and the row "
-                 "count is not a count of contacts. Verified, Blocked and Muted read No when the "
-                 "response carries a false value or no value. Reference: Django Faiola, 'iOS Burner "
-                 "- Cache.db', https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, "
-                 "and 'iOS Burner - Update', "
+        "notes": "Rows are read from server responses the app cached in Cache.db (cfurl_cache_response "
+                 "and cfurl_cache_receiver_data) and in the fsCachedData folder. Each cached response "
+                 "that matches adds its entries, with no de-duplication, so the same contact can "
+                 "appear in more than one row and the row count is not a count of contacts. Created is "
+                 "the dateCreated value, read as Unix milliseconds and shown in UTC to the second. "
+                 "Full name is the entry's name value, which held a phone number on 2 rows of "
+                 "hickman_ios13 and 2 of hickman_ios14. Verified, Blocked and Muted read No when the "
+                 "response carries a false value or no value. Notes is the entry's notes value, with "
+                 "an object or list shown as JSON text and an empty one as blank; it was an empty "
+                 "object on all 11 entries of the images in sample_data. Each entry also carries a "
+                 "lastUpdatedDate value, which is not reported. Reference: Django Faiola, 'iOS Burner "
+                 "- Cache.db', https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and "
+                 "'iOS Burner - Update', "
                  "https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/com.adhoclabs.burner/Cache.db*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
@@ -58,26 +68,33 @@ __artifacts_v2__ = {
     },
     "burnerCache_numbers": {
         "name": "Burner Cache Numbers",
-        "description": "Parses and extract Burner Cache Numbers",
+        "description": "Burner number entries from server responses the Burner app cached in Cache.db.",
         "author": "@djangofaiola",
         "version": "0.3",
         "creation_date": "2024-03-05",
-        "last_update_date": "2026-11-01",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Rows are read from server responses the app cached in Cache.db "
-                 "(cfurl_cache_response and cfurl_cache_receiver_data) and in the fsCachedData "
-                 "folder. Each cached response that matches adds its entries, with no "
-                 "de-duplication, so the same number can appear in more than one row and the row "
-                 "count is not a count of numbers. Notifications, Inbound caller ID, In-App calling "
-                 "(VoIP) and Auto-replay enabled labels are this module's reading of the response "
-                 "values and fall to Off, Burner Number, Standard Voice and No when the value is "
-                 "absent. Phone number is filled from the user ids the accounts artifact of this "
-                 "module collected and is blank when that artifact did not run earlier in the same "
-                 "session. Reference: Django Faiola, 'iOS Burner - Cache.db', "
-                 "https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and 'iOS "
-                 "Burner - Update', "
-                 "https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
+        "notes": "Rows are read from server responses the app cached in Cache.db (cfurl_cache_response "
+                 "and cfurl_cache_receiver_data) and in the fsCachedData folder. Each cached response "
+                 "that matches adds its entries, with no de-duplication, so the same number can appear "
+                 "in more than one row and the row count is not a count of numbers. Created is the "
+                 "dateCreated value, read as Unix milliseconds and shown in UTC to the second. Burner "
+                 "number is the phoneNumber value or, where the response has none, phoneNumberId. User "
+                 "ID is taken from the request URL when the entry has none. Version is the version "
+                 "value as stored, and its meaning is not established. Notifications, Inbound caller "
+                 "ID, In-App calling (VoIP) and Auto-reply enabled labels are this module's reading of "
+                 "the response values and fall to Off, Burner Number, Standard Voice and No when the "
+                 "value is absent. In the settings format any incomingCallNumberDisplay value other "
+                 "than BurnerNumber is shown as Caller Number. Burner Expiration is the entry's "
+                 "expirationDate, read as Unix milliseconds and shown in UTC to the second; what "
+                 "happens to the number at that time is not established. In the two Remaining/Total "
+                 "columns a value the response does not carry is left blank. Phone number is filled "
+                 "from the user ids the accounts artifact of this module collected and is blank when "
+                 "that artifact did not run earlier in the same session or when no cached account "
+                 "response holds that user id. Reference: Django Faiola, 'iOS Burner - Cache.db', "
+                 "https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and 'iOS Burner - "
+                 "Update', https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/com.adhoclabs.burner/Cache.db*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
         "html_columns": [ "Source file name", "Location" ],
@@ -91,29 +108,46 @@ __artifacts_v2__ = {
     },
     "burnerCache_messages": {
         "name": "Burner Cache Messages",
-        "description": "Parses and extract Burner Cache Messages",
+        "description": "Message entries from server responses the Burner app cached in Cache.db.",
         "author": "@djangofaiola",
         "version": "0.3",
         "creation_date": "2024-03-05",
-        "last_update_date": "2026-11-01",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Rows are read from server responses the app cached in Cache.db "
-                 "(cfurl_cache_response and cfurl_cache_receiver_data) and in the fsCachedData "
-                 "folder. Each cached response that matches adds its entries, with no "
-                 "de-duplication, so the same message can appear in more than one row and the row "
-                 "count is not a count of messages. Sent is the response's dateCreated value read "
-                 "as Unix time and shown in UTC. Direction, Read, Message type and the call texts "
-                 "in the Message column are this module's reading of the response values, following "
-                 "the cited research. Read shows Not read when the value is false or absent. When "
-                 "the direction is not incoming, Sender is the burner number and Recipient the "
-                 "contact. Names beside numbers are filled from the other artifacts of this module; "
-                 "when those did not run earlier in the same session the contact shows the stored "
-                 "phone number and the burner number is blank. Reference: Django Faiola, 'iOS "
-                 "Burner - Cache.db', "
-                 "https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and 'iOS "
-                 "Burner - Update', "
-                 "https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
+        "notes": "Rows are read from server responses the app cached in Cache.db (cfurl_cache_response "
+                 "and cfurl_cache_receiver_data) and in the fsCachedData folder. Each cached response "
+                 "that matches adds its entries, with no de-duplication, so the same message can "
+                 "appear in more than one row and the row count is not a count of messages. Date "
+                 "Created is the entry's dateCreated value read as Unix milliseconds and shown in UTC "
+                 "to the second. It is used for incoming and outgoing messages, calls and voicemail "
+                 "alike, so it is not labeled a send time. Direction, Read, Message type and the call "
+                 "texts in the Message column are this module's reading of the response values, "
+                 "following the cited research. A direction or type value with no label is shown as "
+                 "stored, and Picture is given to any text-type entry that has a media URL. Read shows "
+                 "Not read when the value is false or absent. When the direction is not incoming, "
+                 "Sender is the burner number and Recipient the contact. Names beside numbers are "
+                 "filled from the other artifacts of this module; when those did not run earlier in "
+                 "the same session the contact shows only the stored phone number and the burner "
+                 "number is blank. A contact that no cached contact list holds is also shown without a "
+                 "name. The burner number is also blank when no cached burner list holds the entry's "
+                 "burner ID, as on 16 of the 34 rows of iphone11_ios17; Burner ID is the stored value "
+                 "and still tells those burners apart. Call Duration and Voicemail Duration are shown "
+                 "as stored. Two response formats were seen: on iphone11_ios17 the keys are named "
+                 "durationMinutes and durationSeconds, and on the other images in sample_data they are "
+                 "named duration and messageDuration, which do not state a unit. On those images "
+                 "duration was set only on completed calls and messageDuration only on voicemail "
+                 "entries, which is the basis for the column each is shown in. The entries also carry "
+                 "a lastUpdatedDate value and, for voicemail on iphone11_ios17, its own created and "
+                 "updated times; these are not reported. Media is filled only when the cache holds the "
+                 "file for the row, and Media URL is the stored remote address (6 of the 15 rows with "
+                 "a Media URL have no Media). Thread is the contact, so two burner numbers in touch "
+                 "with the same contact would show as one conversation. Thread and conversation list "
+                 "responses are not read. Source file name lists the database, the fsCachedData file "
+                 "holding the response and the file holding the row's media, where there is one. "
+                 "Reference: Django Faiola, 'iOS Burner - Cache.db', "
+                 "https://djangofaiola.blogspot.com/2024/03/ios-burner-cachedb.html, and 'iOS Burner - "
+                 "Update', https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/com.adhoclabs.burner/Cache.db*',
                   '*/Library/Caches/com.adhoclabs.burner/fsCachedData/*'),
         "output_types": [ "lava", "html", "tsv", "timeline" ],
@@ -131,7 +165,7 @@ __artifacts_v2__ = {
                 "conversationDiscriminatorColumn": "Thread",
                 "textColumn": "Message",
                 "directionColumn": "Direction",
-                "timeColumn": "Sent",
+                "timeColumn": "Date Created",
                 "senderColumn": "Sender",
                 "mediaColumn": "Media"
             }
@@ -275,6 +309,13 @@ def unordered_list(values, html_format=False):
     return LINE_BREAK.join(values)
 
 
+# remaining/total pair; a value the response does not carry stays blank
+def remaining_total(remaining, total):
+    if remaining is None and total is None:
+        return ''
+    return f"{'' if remaining is None else remaining}/{'' if total is None else total}"
+
+
 # generic url
 def generic_url(value, html_format=False):
     # default
@@ -306,7 +347,7 @@ def burnerCache_accounts(context):
         ('Phone number', 'phonenumber'),
         'Country code',
         'Carrier name',
-        'Number of burners',
+        'Total Number Burners (as stored)',
         'User ID',
         'Source file name',
         'Location'
@@ -446,7 +487,9 @@ def burnerCache_contacts(context):
             burner_uid_map[phone_number] = f"{phone_number} ({display_name})" if bool(display_name) else phone_number            
         # other phones ???
         # notes
-        notes = contact.get('text')
+        notes = contact.get('notes')
+        if isinstance(notes, (dict, list)):
+            notes = json.dumps(notes, ensure_ascii=False) if notes else ''
         # verified
         verified = 'Yes' if bool(contact.get('verified')) else 'No'
         # blocked
@@ -537,14 +580,14 @@ def burnerCache_numbers(context):
 
     data_headers = (
         ('Created', 'datetime'),
+        ('Burner Expiration', 'datetime'),
         'Burner number',
         'Display name',
-        'Subscription Expires',
         'Version',
         'Notifications',
         'Inbound caller ID',
         'In-App calling (VoIP)',
-        'Auto-replay enabled',
+        'Auto-reply enabled',
         'Auto-reply message',
         'Remaining/Total minutes',
         'Remaining/Total messages',
@@ -577,20 +620,14 @@ def burnerCache_numbers(context):
         version = number.get('version')
         # date created
         created = convert_unix_ts_to_utc(number.get('dateCreated'))
-        # subscription expires
+        # burner expiration
         expires = convert_unix_ts_to_utc(number.get('expirationDate'))
-        # entitlements
-        entitlements = number.get('entitlements')
-        if bool(entitlements):
-            # remaining minutes/total minutes
-            rt_minutes = f"{entitlements.get('remainingMinutes', 0)}/{entitlements.get('totalMinutes', 0)}"
-            # remaining messages/total messages
-            rt_texts = f"{entitlements.get('remainingTexts', 0)}/{entitlements.get('totalTexts', 0)}"
-        else:
-            # remaining minutes/total minutes
-            rt_minutes = f"{number.get('remainingMinutes', 0)}/{number.get('totalMinutes', 0)}"
-            # remaining messages/total messages
-            rt_texts = f"{number.get('remainingTexts', 0)}/{number.get('totalTexts', 0)}"
+        # entitlements, or the number itself in the older response format
+        limits = number.get('entitlements') or number
+        # remaining minutes/total minutes
+        rt_minutes = remaining_total(limits.get('remainingMinutes'), limits.get('totalMinutes'))
+        # remaining messages/total messages
+        rt_texts = remaining_total(limits.get('remainingTexts'), limits.get('totalTexts'))
         # settings
         settings = number.get('settings')
         if bool(settings):
@@ -631,7 +668,7 @@ def burnerCache_numbers(context):
             burner_uid_map[burner_id] = f"{burner_number} ({display_name})" if bool(display_name) else burner_number
 
         # out values
-        return created, burner_number, display_name, expires, version, notifications, inbound_caller_id, voip, \
+        return created, expires, burner_number, display_name, version, notifications, inbound_caller_id, voip, \
             auto_reply_enabled, auto_reply_text, rt_minutes, rt_texts, user_phone_number, user_id, burner_id
 
 
@@ -663,7 +700,7 @@ def burnerCache_numbers(context):
                     continue
 
                 # number
-                created, burner_number, display_name, expires, version, notifications, inbound_caller_id, voip, auto_reply_enabled, auto_reply_text, \
+                created, expires, burner_number, display_name, version, notifications, inbound_caller_id, voip, auto_reply_enabled, auto_reply_text, \
                 rt_minutes, rt_texts, user_phone_number, user_id, burner_id = get_number(number)
 
                 # source file name
@@ -676,15 +713,15 @@ def burnerCache_numbers(context):
                 location = COMMA_SEP.join(location)
 
                 # html row
-                data_list_html.append((created, burner_number, display_name, expires, version, notifications, inbound_caller_id, voip, auto_reply_enabled, auto_reply_text,
+                data_list_html.append((created, expires, burner_number, display_name, version, notifications, inbound_caller_id, voip, auto_reply_enabled, auto_reply_text,
                                        rt_minutes, rt_texts, user_phone_number, user_id, burner_id, source_file_name_html, esc(location)))
                 # lava row
-                data_list.append((created, burner_number, display_name, expires, version, notifications, inbound_caller_id, voip, auto_reply_enabled, auto_reply_text,
+                data_list.append((created, expires, burner_number, display_name, version, notifications, inbound_caller_id, voip, auto_reply_enabled, auto_reply_text,
                                   rt_minutes, rt_texts, user_phone_number, user_id, burner_id, source_file_name, location))
 
         # number
         elif isinstance(json_data, dict):
-            created, burner_number, display_name, expires, version, notifications, inbound_caller_id, voip, auto_reply_enabled, auto_reply_text, \
+            created, expires, burner_number, display_name, version, notifications, inbound_caller_id, voip, auto_reply_enabled, auto_reply_text, \
             rt_minutes, rt_texts, user_phone_number, user_id, burner_id = get_number(json_data)
             
             # source file name
@@ -697,10 +734,10 @@ def burnerCache_numbers(context):
             location = COMMA_SEP.join(location)
 
             # html row
-            data_list_html.append((created, burner_number, display_name, expires, version, notifications, inbound_caller_id, voip, auto_reply_enabled, auto_reply_text,
+            data_list_html.append((created, expires, burner_number, display_name, version, notifications, inbound_caller_id, voip, auto_reply_enabled, auto_reply_text,
                                    rt_minutes, rt_texts, user_phone_number, user_id, burner_id, source_file_name_html, esc(location)))
             # lava row
-            data_list.append((created, burner_number, display_name, expires, version, notifications, inbound_caller_id, voip, auto_reply_enabled, auto_reply_text,
+            data_list.append((created, expires, burner_number, display_name, version, notifications, inbound_caller_id, voip, auto_reply_enabled, auto_reply_text,
                               rt_minutes, rt_texts, user_phone_number, user_id, burner_id, source_file_name, location))
 
     return data_headers, (data_list, data_list_html), file_found
@@ -713,7 +750,7 @@ def burnerCache_messages(context):
     seeker = context.get_seeker()
 
     data_headers = (
-        ('Sent', 'datetime'),
+        ('Date Created', 'datetime'),
         'Direction',
         'Sender',
         'Message',
@@ -724,6 +761,9 @@ def burnerCache_messages(context):
         'Message type',
         'Media URL',
         'Message ID',
+        'Burner ID',
+        'Call Duration (as stored)',
+        'Voicemail Duration (as stored)',
         'Source file name',
         'Location',
     )
@@ -810,9 +850,13 @@ def burnerCache_messages(context):
             message_type = 'Picture'
         # message id
         message_id = message.get('id')
+        # durations, as stored
+        call_duration = message.get('duration')
+        voicemail_duration = message.get('messageDuration')
 
         # out values
-        return contact_phone_number, created, direction, read, sender, recipient, body, message_type, media_ref_id, ref_url, message_id
+        return contact_phone_number, created, direction, read, sender, recipient, body, message_type, media_ref_id, ref_url, message_id, \
+            burner_id, call_duration, voicemail_duration
 
 
     # get conversation
@@ -888,9 +932,13 @@ def burnerCache_messages(context):
             message_type = 'Picture'
         # message id
         message_id = conversation.get('id')
+        # durations, as stored
+        call_duration = (conversation.get('callDetails') or {}).get('durationMinutes')
+        voicemail_duration = (conversation.get('voicemail') or {}).get('durationSeconds')
 
         # out values
-        return contact_phone_number, created, direction, read, sender, recipient, body, message_type, media_ref_id, ref_url, message_id
+        return contact_phone_number, created, direction, read, sender, recipient, body, message_type, media_ref_id, ref_url, message_id, \
+            burner_id, call_duration, voicemail_duration
 
 
 
@@ -915,12 +963,13 @@ def burnerCache_messages(context):
         else:
             json_data = get_json_content(record[3])
 
-        device_file_paths = db_device_file_paths
+        device_file_paths = list(db_device_file_paths)
 
         # messages
         if isinstance(json_data, (list, tuple)):
             for i in range(0, len(json_data)):
-                device_file_paths = db_device_file_paths
+                # a copy per message: the media file of one message is not a source of the next
+                device_file_paths = list(db_device_file_paths)
 
                 message = json_data[i]
                 if not bool(message):
@@ -929,11 +978,11 @@ def burnerCache_messages(context):
                 # message
                 if not bool(message.get('conversation')):
                     thread, created, direction, read, sender, recipient, body, message_type, \
-                    media_ref_id, media_url, message_id = get_message(message)
+                    media_ref_id, media_url, message_id, burner_id, call_duration, voicemail_duration = get_message(message)
                 # conversation
                 else:
                     thread, created, direction, read, sender, recipient, body, message_type, \
-                    media_ref_id, media_url, message_id = get_conversation(message)
+                    media_ref_id, media_url, message_id, burner_id, call_duration, voicemail_duration = get_conversation(message)
 
                 media_url_html = generic_url(media_url, html_format=True)
 
@@ -959,6 +1008,9 @@ def burnerCache_messages(context):
                     message_type,
                     media_url_html,
                     message_id,
+                    burner_id,
+                    call_duration,
+                    voicemail_duration,
                     source_file_name_html,
                     esc(location),
                 ))
@@ -975,6 +1027,9 @@ def burnerCache_messages(context):
                     message_type,
                     media_url,
                     message_id,
+                    burner_id,
+                    call_duration,
+                    voicemail_duration,
                     source_file_name,
                     location,
                 ))
@@ -984,11 +1039,11 @@ def burnerCache_messages(context):
             # message
             if not bool(json_data.get('conversation')):
                 thread, created, direction, read, sender, recipient, body, message_type, \
-                media_ref_id, media_url, message_id = get_message(json_data)
+                media_ref_id, media_url, message_id, burner_id, call_duration, voicemail_duration = get_message(json_data)
             # conversation
             else:
                 thread, created, direction, read, sender, recipient, body, message_type, \
-                media_ref_id, media_url, message_id = get_conversation(json_data)
+                media_ref_id, media_url, message_id, burner_id, call_duration, voicemail_duration = get_conversation(json_data)
 
             media_url_html = generic_url(media_url, html_format=True)
 
@@ -1014,6 +1069,9 @@ def burnerCache_messages(context):
                 message_type,
                 media_url_html,
                 message_id,
+                burner_id,
+                call_duration,
+                voicemail_duration,
                 source_file_name_html,
                 esc(location),
             ))
@@ -1030,6 +1088,9 @@ def burnerCache_messages(context):
                 message_type,
                 media_url,
                 message_id,
+                burner_id,
+                call_duration,
+                voicemail_duration,
                 source_file_name,
                 location,
             ))

@@ -113,13 +113,13 @@ __artifacts_v2__ = {
         "description": "Parses and extract burner numbers",
         "author": "Django Faiola (https://djangofaiola.blogspot.com https://www.linkedin.com/in/djangofaiola/)",
         "creation_date": "2024-03-05",
-        "last_update_date": "2026-06-24",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
         "notes": "The cited research reports testing on app versions 4.0.18, 4.3.3, 5.3.8 and "
                  "5.4.11, on the public Josh Hickman iOS 13.3.1, 13.4.1, 14.3, 15.3.1, 16.1.2 and "
                  "17.3 images. Notifications, Inbound caller ID, In-App calling (VoIP) and "
-                 "Auto-replay enabled labels are this module's reading of the stored "
+                 "Auto-reply enabled labels are this module's reading of the stored "
                  "ZNOTIFICATIONS, ZCALLERIDENABLED, ZUSESIP and ZAUTOREPLYACTIVE flags: 0 is shown "
                  "as Off, Burner Number, Standard Voice and No, and any other value, including a "
                  "missing one, as On, Caller Number, VoIP and Yes. The cited research describes the "
@@ -296,7 +296,7 @@ def get_burner_contacts(context):
 def get_burner_numbers(context):
     data_headers = (('Created', 'datetime'), ('Profile picture', 'media'), ('Burner number', 'phonenumber'),
                     'Display name', ('Subscription Expires', 'datetime'), 'Notifications',
-                    'Inbound caller ID', 'In-App calling (VoIP)', 'Auto-replay enabled',
+                    'Inbound caller ID', 'In-App calling (VoIP)', 'Auto-reply enabled',
                     'Auto-reply message', 'Remaining/Total minutes', 'Remaining/Total messages',
                     ('Phone number', 'phonenumber'), 'User ID', 'Burner ID')
     data_list = []

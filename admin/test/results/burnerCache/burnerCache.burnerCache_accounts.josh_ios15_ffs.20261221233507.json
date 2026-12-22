@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/burnerCache/testdata.burnerCache.burnerCache_accounts.josh_ios15_ffs.zip",
-    "start_time": "2026-08-25T20:38:11.399960+00:00",
-    "end_time": "2026-08-25T20:38:11.427052+00:00",
-    "run_time_seconds": 0.0013539791107177734,
+    "start_time": "2026-12-21T23:35:07.239103+00:00",
+    "end_time": "2026-12-21T23:35:07.575810+00:00",
+    "run_time_seconds": 0.0019540786743164062,
     "last_commit": {
-      "hash": "c66861b624a9ed7f54f5b8af1659c6769cc646d3",
+      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-08-24T16:36:23-05:00",
-      "message": "Resolve message thread labels through the contact phone number"
+      "date": "2026-11-24T18:01:00-05:00",
+      "message": "Group artifacts into 31 categories"
     }
   },
   "headers": [
@@ -27,7 +27,7 @@
     "Phone number",
     "Country code",
     "Carrier name",
-    "Number of burners",
+    "Total Number Burners (as stored)",
     "User ID",
     "Source file name",
     "Location"

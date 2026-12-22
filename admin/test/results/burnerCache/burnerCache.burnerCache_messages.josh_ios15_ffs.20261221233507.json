@@ -4,25 +4,25 @@
     "artifact_name": "Burner Cache Messages",
     "function_name": "burnerCache_messages",
     "case_number": "josh_ios15_ffs",
-    "number_of_columns": 13,
+    "number_of_columns": 16,
     "number_of_rows": 18,
-    "total_data_size_bytes": 10792,
+    "total_data_size_bytes": 11342,
     "media_checkins": 3,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/burnerCache/testdata.burnerCache.burnerCache_messages.josh_ios15_ffs.zip",
-    "start_time": "2026-08-25T20:38:11.476744+00:00",
-    "end_time": "2026-08-25T20:38:11.503368+00:00",
-    "run_time_seconds": 0.002804994583129883,
+    "start_time": "2026-12-21T23:35:07.709148+00:00",
+    "end_time": "2026-12-21T23:35:07.777133+00:00",
+    "run_time_seconds": 0.008556842803955078,
     "last_commit": {
-      "hash": "c66861b624a9ed7f54f5b8af1659c6769cc646d3",
+      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-08-24T16:36:23-05:00",
-      "message": "Resolve message thread labels through the contact phone number"
+      "date": "2026-11-24T18:01:00-05:00",
+      "message": "Group artifacts into 31 categories"
     }
   },
   "headers": [
-    "Sent",
+    "Date Created",
     "Direction",
     "Sender",
     "Message",
@@ -33,6 +33,9 @@
     "Message type",
     "Media URL",
     "Message ID",
+    "Burner ID",
+    "Call Duration (as stored)",
+    "Voicemail Duration (as stored)",
     "Source file name",
     "Location"
   ],
@@ -49,6 +52,9 @@
       "Text",
       null,
       "1e4549e2-3059-4300-8ee8-44e5a0a2ebb1",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db",
       "cfurl_cache_receiver_data (entry_ID: 31), receiver_data"
     ],
@@ -64,6 +70,9 @@
       "Voicemail",
       "https://s3.amazonaws.com/burner-voicemail/prod/e22e2267-b483-4504-a186-1ae9948e3821.wav",
       "5f7202e4-c2db-4ecb-a0fa-74ef3d43da76",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      9.0,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[0]"
     ],
@@ -79,7 +88,10 @@
       "Call",
       null,
       "521c6aeb-d15c-4e9f-89d9-a3214c36b4d4",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[1]"
     ],
     [
@@ -94,7 +106,10 @@
       "Call",
       null,
       "c9f8c927-ba2b-4e8d-85ca-eda39e2a4d80",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[2]"
     ],
     [
@@ -109,7 +124,10 @@
       "Text",
       null,
       "1e4549e2-3059-4300-8ee8-44e5a0a2ebb1",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[3]"
     ],
     [
@@ -124,7 +142,10 @@
       "Call",
       null,
       "eef8c8e5-ef16-4c47-b237-e1b860de2481",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      2,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[4]"
     ],
     [
@@ -139,7 +160,10 @@
       "Text",
       null,
       "7b9c6107-fedb-4771-993f-c992dbd94eee",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[5]"
     ],
     [
@@ -154,6 +178,9 @@
       "Picture",
       "https://s3.amazonaws.com/burner-mms/prod/9ebdd109-01bf-46b9-af6a-b59f671b8c85.jpg",
       "a0732e75-a4de-45b9-a320-b18af900265d",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[6]"
     ],
@@ -169,7 +196,10 @@
       "Text",
       null,
       "82192265-5397-4d84-b401-a463e3edcc82",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[7]"
     ],
     [
@@ -184,6 +214,9 @@
       "Picture",
       "https://s3.amazonaws.com/burner-mms/prod/7022ba63-2d04-41ca-9712-9121cf9f5d91.jpg",
       "37fa8368-bd35-49ea-a5f4-12a625194fe0",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[8]"
     ],
@@ -199,7 +232,10 @@
       "Text",
       null,
       "cc1f20cc-b58c-498d-bad0-1ef255b7b418",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[9]"
     ],
     [
@@ -214,7 +250,10 @@
       "Text",
       null,
       "c635146b-64e5-4702-b925-2eca0e12d247",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[10]"
     ],
     [
@@ -229,7 +268,10 @@
       "Text",
       null,
       "46afbf97-cbaa-48a4-b631-5cdc55bae437",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[11]"
     ],
     [
@@ -244,7 +286,10 @@
       "Text",
       null,
       "6487f1f9-30ad-491e-bd6e-61965b9ab3f8",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[12]"
     ],
     [
@@ -259,7 +304,10 @@
       "Text",
       null,
       "6a0f5a31-4e16-4707-b1c0-35d68e058ec9",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[13]"
     ],
     [
@@ -274,7 +322,10 @@
       "Text",
       null,
       "0adbe098-b2cc-4927-9281-26a833165127",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[14]"
     ],
     [
@@ -289,7 +340,10 @@
       "Text",
       null,
       "d1303b08-cfd1-4530-8e45-10088f523388",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[15]"
     ],
     [
@@ -304,7 +358,10 @@
       "Text",
       null,
       "e8fb79e8-7879-4e02-841b-6f3f909a935b",
-      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192",
+      null,
+      null,
+      "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
       "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[16]"
     ]
   ]
