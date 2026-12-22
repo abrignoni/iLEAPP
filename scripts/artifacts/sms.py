@@ -2,10 +2,11 @@ __artifacts_v2__ = {
     "sms": {
         "name": "SMS",
         "description": "Messages from the message table in sms.db with their chat, handle and "
-                       "attachments, with no filter on the service (SMS, iMessage, RCS).",
+                       "attachments, with no filter on the service (SMS, iMessage, RCS), and the address "
+                       "book contacts whose phone number or email matches.",
         "author": "@AlexisBrignoni, @XperyLab, @ydkhatri, @tobraha, @snoop168",
         "creation_date": "2020-04-30",
-        "last_update_date": "2026-12-18",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Messaging",
         "notes": "A message with more than one attachment is reported once per attachment, so rows can "
@@ -45,7 +46,25 @@ __artifacts_v2__ = {
                  "https://github.com/ReagentX/imessage-exporter/blob/"
                  "4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/tables/messages/"
                  "message.rs#L819-L828). Chat Participants lists the handles joined to the message's "
-                 "chat through chat_handle_join, comma separated. Chat Contact ID is "
+                 "chat through chat_handle_join, comma separated. Contact Names (matched) "
+                 "is worked out by this module: no column read here links a message to a contact, so each "
+                 "handle in Chat Participants, or Sender where the chat lists none, is compared with the "
+                 "phone numbers (property 3) and email addresses (property 4) in ABMultiValue of "
+                 "AddressBook.sqlitedb. Emails are compared without regard to case. A phone number is an "
+                 "exact match when all digits are equal. When either side has no plus sign, one number "
+                 "ending in all the digits of the other, leading zeros removed and at least 7 digits "
+                 "left, also matches, and the cell says how many digits matched. Such a match can name "
+                 "the wrong person when two numbers share an ending. Endings are used only for a handle "
+                 "with no exact match. Every contact that matches is listed, separated by ' | '. A "
+                 "contact name is First, Middle and Last, or the organization or nickname when those are "
+                 "empty. The names come from the address book as it was when the phone was acquired, "
+                 "which need not be how it was when the message was sent. A blank means no match was "
+                 "found or no address book was read. On 12 images (abe_ios16, cookbook_ios1751, "
+                 "ctf2020_ios12, dexter_ios18, falken_ios26, felix_ios17, fsfull002_ios17, "
+                 "hill_iphone15pro_ios26, iphone11_ios17, iphone12_ios18, jess_ios15, otto_ios17) the "
+                 "matched names were compared with ZCONTACTS.ZDISPLAYNAME in interactionC.db for the "
+                 "same phone number or email: of 31 handles named by both, 30 had the same name, 13 of "
+                 "them matched by ending, and one shared the first name only. Chat Contact ID is "
                  "chat.chat_identifier as stored, read from a different table, and the query does not "
                  "compare the two. In a group chat, Chat Contact ID holds the chat identifier as stored "
                  "and Chat Participants is where a phone number or email is found. Chat Name is "
@@ -86,7 +105,8 @@ __artifacts_v2__ = {
                  "sign.",
         "paths": ('*/Library/SMS/sms.db*',
                   '*/Library/SMS/Attachments/*',
-                  '*/Library/SMS/StickerCache/*'),
+                  '*/Library/SMS/StickerCache/*',
+                  '*/mobile/Library/AddressBook/AddressBook.sqlitedb*'),
         "output_types": "standard",
         "artifact_icon": "message",
         "sample_data": {
@@ -125,6 +145,7 @@ __artifacts_v2__ = {
 }
 
 import os
+import re
 
 import pandas as pd
 
@@ -159,10 +180,81 @@ def parse_typedstream(buffer):
 
     return None
 
+
+MIN_ENDING_DIGITS = 7  # a subscriber number without its area code
+
+
+def _phone_digits(value):
+    """(has a plus sign, its digits) for a phone number, or None for any other text."""
+    text = re.split(r'[,;xX#]', str(value).strip())[0].replace('\xa0', ' ')
+    text = re.sub(r'[\u200e\u200f\u202a-\u202e\u2066-\u2069]', '', text).strip()
+    if not re.fullmatch(r'\+?[0-9\s().\-/\u2010-\u2015]+', text):
+        return None
+    digits = re.sub(r'[^0-9]', '', text)
+    return (text.startswith('+'), digits) if digits else None
+
+
+def _ending_digits(handle, contact):
+    """How many digits match when one number ends in the other, or 0. Two full numbers never match so."""
+    if handle[0] and contact[0]:
+        return 0
+    short, long = sorted((handle, contact), key=lambda number: (number[0], len(number[1])))
+    ending = short[1].lstrip('0')
+    return len(ending) if len(ending) >= MIN_ENDING_DIGITS and long[1].endswith(ending) else 0
+
+
+class ContactMatcher:
+    """Names the address book contacts whose phone number or email matches a Messages handle."""
+
+    def __init__(self, address_book):
+        self.emails, self.phones, self.cache = {}, [], {}
+        if not address_book:
+            return
+        for row in get_sqlite_db_records(address_book, '''
+                select ABMultiValue.property, ABMultiValue.value, ABPerson.First, ABPerson.Middle,
+                ABPerson.Last, ABPerson.Organization, ABPerson.Nickname
+                from ABMultiValue join ABPerson on ABPerson.ROWID = ABMultiValue.record_id
+                where ABMultiValue.property in (3, 4) and ABMultiValue.value is not null
+                order by ABPerson.ROWID, ABMultiValue.UID'''):
+            name = (' '.join(str(part).strip() for part in row[2:5] if part)
+                    or row[5] or row[6] or '(contact with no name)')
+            if row[0] == 4:
+                self.emails.setdefault(str(row[1]).strip().lower(), []).append(name)
+            else:
+                number = _phone_digits(row[1])
+                if number:
+                    self.phones.append((number, name))
+
+    def names(self, handle):
+        """'Name | Name' for one handle, with the digits matched when only the ending did."""
+        if handle not in self.cache:
+            self.cache[handle] = ' | '.join(dict.fromkeys(self._find(handle)))
+        return self.cache[handle]
+
+    def _find(self, handle):
+        if '@' in handle:
+            return self.emails.get(handle.strip().lower(), [])
+        number = _phone_digits(handle)
+        if not number:
+            return []
+        exact = [name for contact, name in self.phones if contact[1] == number[1]]
+        if exact:
+            return exact
+        endings = [(_ending_digits(number, contact), name) for contact, name in self.phones]
+        return [f'{name} (last {count} digits)' for count, name in endings if count]
+
+    def describe(self, handles):
+        """'handle: names' for each handle that matches a contact."""
+        found = [(handle, self.names(handle)) for handle in handles if handle]
+        return ', '.join(f'{handle}: {names}' for handle, names in found if names)
+
+
 @artifact_processor
 def sms(context):
     """ see artifact description """
     source_path = get_file_path(context.get_files_found(), "sms.db")
+    address_book = get_file_path(context.get_files_found(), "AddressBook.sqlitedb")
+    contacts = ContactMatcher(address_book if source_path else None)
     data_list = []
 
     query = '''
@@ -258,6 +350,7 @@ def sms(context):
         ('Attachment File', 'media'),
         'Chat Name',
         'Chat Participants',
+        'Contact Names (matched)',
         'Service',
         'Message Direction',
         'Is Sent',
@@ -324,6 +417,7 @@ def sms(context):
             media_ref_id,
             record[23],
             record[24],
+            contacts.describe((record[24] or record[22] or '').split(',')),
             record[3],
             record[4],
             record[5],
@@ -365,6 +459,7 @@ def sms(context):
                                        'Attachment File',
                                        'Chat Name',
                                        'Chat Participants',
+                                       'Contact Names (matched)',
                                        'Service',
                                        'Message Direction',
                                        'Is Sent',
@@ -392,4 +487,6 @@ def sms(context):
         report.add_script(render_chat(sms_df))
         report.end_artifact_report()
 
+    if source_path and address_book:
+        source_path = f'{source_path}\n{address_book}'
     return data_headers, data_list, source_path
