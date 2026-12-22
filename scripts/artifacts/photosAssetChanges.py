@@ -1,16 +1,16 @@
 __artifacts_v2__ = {
     "photosAssetChanges": {
         "name": "Photos.sqlite - Asset Changes",
-        "description": "Asset rows inserted into or deleted from Photos.sqlite of the main photo library and of "
-                       "Syndication.photoslibrary, from the Core Data persistent history, with the stored "
+        "description": "Asset rows inserted into or deleted from Photos.sqlite of the main photo library, of "
+                       "Syndication.photoslibrary and of the com.apple.GenerativePlayground library, from the Core Data persistent history, with the stored "
                        "deletion reason and trashed date where a delete kept them.",
         "author": "@DapuntaRatya",
         "creation_date": "2026-12-13",
-        "last_update_date": "2026-12-15",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Photos.sqlite",
         "notes": "One row per ACHANGE row that inserted or deleted an Asset (Z_PRIMARYKEY.Z_NAME, on ZENTITY). "
-                 "Updates are left out: on dexter_ios18 they were 56,014 of the 57,307 Asset rows in ACHANGE. On "
+                 "Updates are left out: on dexter_ios18 they were 56,096 of the 57,416 Asset rows in ACHANGE. On "
                  "the images in sample_data ZCOLUMNS held a value on every Asset update and on no insert or "
                  "delete, and its format is not established here. Timestamp is the ZTIMESTAMP of the change's "
                  "transaction as a Core Data date (UTC), cut to the whole second. Change Type is ZCHANGETYPE "
@@ -35,8 +35,10 @@ __artifacts_v2__ = {
                  "is the string the transaction's ZCONTEXTNAMETS points at in ATRANSACTIONSTRING, as stored. "
                  "Client in Context Name is the text after 'PhotoKit changes: ' at the start of the context "
                  "name, up to the next whitespace or the end of the name, and is blank for every other context "
-                 "name. What the identifier means is not sourced. Library is Syndication when the database lies "
-                 "inside Syndication.photoslibrary and Main otherwise. A row says that a change was saved to the "
+                 "name. What the identifier means is not sourced. Library is Syndication or "
+                 "GenerativePlayground when the database's path ends in that library's folder and database name, "
+                 "and Main otherwise. The GenerativePlayground library gave 27 rows on dexter_ios18 and 7 on "
+                 "wilkerson_iphone16_ios26, all inserts. A row says that a change was saved to the "
                  "database, not what a person did. On the Main library of dexter_ios18, 1,167 of 1,180 inserts "
                  "still had their asset row, and the Timestamp of 768 of them was more than a day from the "
                  "asset's ZADDEDDATE. Core Data can trim history, so the absence of a delete does not mean no "
@@ -48,6 +50,8 @@ __artifacts_v2__ = {
         "paths": (
             '*/PhotoData/Photos.sqlite*',
             '*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',
+            '*/mobile/Library/Photos/Libraries/Application/com.apple.GenerativePlayground/*.photoslibrary/'
+            'database/Photos.sqlite*',
         ),
         "output_types": "standard",
         "artifact_icon": "photo",
@@ -57,7 +61,7 @@ __artifacts_v2__ = {
             "iphone11_ios17": "iOS 17.3 | 611 rows",
             "felix_ios17": "iOS 17.6.1 | 72 rows",
             "iphone14plus_ios18": "iOS 18.0 | 3 rows",
-            "dexter_ios18": "iOS 18.3.2 | 1293 rows",
+            "dexter_ios18": "iOS 18.3.2 | 1320 rows",
             "hc_ios18_7": "iOS 18.7.8 | 50 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 283 rows",
             "hc_ios26": "iOS 26.5.2 | 67 rows",
@@ -76,6 +80,7 @@ from scripts.ilapfuncs import (
     get_sqlite_db_records,
     null_absent_columns,
 )
+from scripts.photos_library import library_label
 
 _PHOTOKIT_CLIENT = re.compile(r'PhotoKit changes: (\S+)')
 _MAX_TOMBSTONES = 20
@@ -100,9 +105,8 @@ def _libraries(context):
         if os.path.basename(path) != 'Photos.sqlite':
             continue
         # The label comes from the path inside the extraction, not from the examiner's folders.
-        evidence_path = context.get_relative_path(path).replace('\\', '/')
-        label = 'Syndication' if 'Syndication.photoslibrary/' in evidence_path else 'Main'
-        libraries.append((label, path))
+        evidence_path = context.get_relative_path(path)
+        libraries.append((library_label(evidence_path), path))
     return sorted(libraries)
 
 
