@@ -112,7 +112,7 @@ __artifacts_v2__ = {
                        "its chat. A chat with no message gives no row.",
         'author': 'Evangelos Dragonas (@theAtropos4n6), @AlexisBrignoni, Claude',
         'creation_date': '2022-03-09',
-        'last_update_date': '2026-12-21',
+        'last_update_date': '2026-12-22',
         'requirements': '',
         'category': 'Messaging',
         'notes': "Timestamp and Message Date are both ZVIBERMESSAGE.ZDATE and Message State Date is "
@@ -143,9 +143,15 @@ __artifacts_v2__ = {
                  "blank for a chat that has one (8 rows on iphone11_ios17, 3 on otto_ios17). The two "
                  "differ: in the largest chat of otto_ios17, 89 of 122 linked members are the sender "
                  "of no row, and 186 of the 219 members recorded as senders are not linked; most of "
-                 "those senders have only system event rows. The conversation view groups messages "
-                 "by the Senders, Interlocutor and Local User column, so two chats with the same "
-                 "names there would be shown as one. Attachment is the file found in a "
+                 "those senders have only system event rows. Conversation is a label made by this "
+                 "module: the Chat Name or, for a chat with none, the Linked Chat Members or, with "
+                 "none listed, the ZMEMBERID of the chat's interlocutor, or else the word Chat and "
+                 "the ZCONVERSATION key. In sample_data 9 of the 10 chats with messages have no "
+                 "Chat Name: 7 show the linked members and 2 the ZMEMBERID, which is the word Viber "
+                 "in both. When two chats with messages would get the same label the key is added to each; that "
+                 "did not happen in sample_data. LAVA's conversation view lists and groups the chats "
+                 "by it, and a row with no ZCONVERSATION value, of which sample_data has none, has it "
+                 "blank. Attachment is the file found in a "
                  "Documents/Attachments folder whose name equals Attachment Name, and is blank when "
                  "none was found there (6 of 10 on iphone11_ios17, 320 of 559 on otto_ios17, 1 of 3 "
                  "on hickman_ios15). A name with no extension is not searched for (5, 4 and 1 of "
@@ -187,8 +193,8 @@ __artifacts_v2__ = {
         },
         'data_views': {
             'conversation': {
-                'conversationDiscriminatorColumn': 'Senders, Interlocutor and Local User',
-                'conversationLabelColumn': 'Chat Name',
+                'conversationDiscriminatorColumn': 'Conversation',
+                'conversationLabelColumn': 'Conversation',
                 'textColumn': 'Message Content',
                 'directionColumn': 'State',
                 'directionSentValue': 'Outgoing',
@@ -251,6 +257,7 @@ __artifacts_v2__ = {
 import json
 import os
 import plistlib
+from collections import Counter
 from pathlib import Path
 from xml.parsers.expat import ExpatError
 from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, \
@@ -299,6 +306,19 @@ def _linked_members(data_source):
                 ORDER BY 1, 2'''):
             members.setdefault(key, []).append(name)
     return {key: _join(*names) for key, names in members.items()}
+
+
+def _chat_labels(data_source, linked_members):
+    """ {conversation key: the name the chat is listed by}, different for every chat with a message.
+    Most chats have no name of their own """
+    labels = {key: name or linked_members.get(key) or member_id or f'Chat {key}'
+              for key, name, member_id in get_sqlite_db_records(data_source, '''
+        SELECT ZCONVERSATION.Z_PK, ZCONVERSATION.ZNAME, ZMEMBER.ZMEMBERID
+        FROM ZCONVERSATION
+        LEFT JOIN ZMEMBER ON ZMEMBER.Z_PK = ZCONVERSATION.ZINTERLOCUTOR
+        WHERE ZCONVERSATION.Z_PK IN (SELECT ZCONVERSATION FROM ZVIBERMESSAGE)''')}
+    used = Counter(labels.values())
+    return {key: f'{label} (chat {key})' if used[label] > 1 else label for key, label in labels.items()}
 
 
 @artifact_processor
@@ -624,12 +644,13 @@ def viber_chats(context):
         ('Timestamp', 'datetime'),
         'State',
         'Sender or Called Party (Display Full Name)',
-        'Chat Name',
+        'Conversation',
         'Message Content',
         ('Attachment', 'media'),
         ('Attachment Preview', 'media'),
         'Sender or Called Party (Display Short Name)',
         'Sender or Called Party (Phone)',
+        'Chat Name',
         'Senders, Interlocutor and Local User',
         'Senders, Interlocutor and Local User Phone(s)',
         'Linked Chat Members',
@@ -657,6 +678,7 @@ def viber_chats(context):
 
     db_records = get_sqlite_db_records(data_source, query)
     linked_members = _linked_members(data_source) if data_source else {}
+    chat_labels = _chat_labels(data_source, linked_members) if data_source else {}
     # A preview has the name of its attachment, so the two folders are kept apart here:
     # a lookup by name alone could show the preview as the attachment.
     attachments, previews = {}, {}
@@ -967,12 +989,13 @@ def viber_chats(context):
             message_ts,
             record[10],
             record[0],
-            record[3],
+            chat_labels.get(record[28], f'Chat {record[28]}') if record[28] is not None else '',
             record[14],
             thumb,
             preview_thumb,
             record[1],
             record[2],
+            record[3],
             record[4],
             record[5],
             linked_members.get(record[28], ''),
