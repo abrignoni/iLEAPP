@@ -15,7 +15,7 @@ __artifacts_v2__ = {
                  "blank when no item in the index has that identifier; files with a 14-character name "
                  "(18 on three images) matched no item. Image shows the .img files, which held PNG or "
                  "JPEG data on the images checked. Most are small: the longest side was 200 pixels or "
-                 "less on 119 of 252 and over 1,000 on one, so do not read one as the full picture. "
+                 "less on 137 of 273 and over 1,000 on one, so do not read one as the full picture. "
                  "Pictures of items of type com.apple.paymentsetupproduct are left out. File Modified "
                  "is the modification time the tool reads from the input for the file as a UTC time, "
                  "to the whole second, such as from a tar header or a zip entry's NTFS or extended "
