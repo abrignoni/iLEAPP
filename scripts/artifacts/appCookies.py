@@ -1,16 +1,24 @@
 __artifacts_v2__ = {
     'appCookies': {
         'name': 'Cookies - Binary Cookies',
-        'description': 'HTTP cookies stored by Safari and by individual applications in Cookies.binarycookies files',
-        'author': '@AlexisBrignoni',
+        'description': ('HTTP cookies from the Cookies.binarycookies files in app, app extension and '
+                        'SafariViewService data folders and in mobile/Library/Cookies'),
+        'author': '@AlexisBrignoni, Claude',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-08-21',
+        'last_update_date': '2026-12-22',
         'requirements': 'none',
         'category': 'App Data Stores',
         'notes': ('Apple binarycookies format. The Source File column gives the path each file was '
-                  'read from. That path names the container folder; this module does not resolve '
-                  'it to an application name. Flags shows the Secure (1) and HTTP Only (4) bits; '
-                  "other bits are not shown. Reference: Satish B., 'BinaryCookieReader', "
+                  'read from. For a file under Containers that path holds the container folder; '
+                  'this module does not resolve it to an application name. A file in '
+                  'mobile/Library/Cookies has no container folder; none was present on the '
+                  'images listed in sample_data. Domain is the cookie domain as stored. Flags names Secure when bit 1 is set and HTTP Only when bit 4 is set. The '
+                  'reference gives those names to the whole values 1, 4 and 5 and calls any other'
+                  ' value unknown; reading them as bits when other bits are set is done by this '
+                  'module. Flags (as stored) is the whole '
+                  'flag field; other bits occur and their meaning is not established. A blank '
+                  'Flags cell means neither of the two bits is set, not that the field is 0. '
+                  "Reference: Satishb3, 'BinaryCookieReader', "
                   'https://github.com/as0ler/BinaryCookieReader/blob/'
                   'd77e0f9eda49b9422211356027dca744363082a5/BinaryCookieReader.py'),
         'paths': (
@@ -22,7 +30,12 @@ __artifacts_v2__ = {
         'output_types': 'standard',
         'artifact_icon': 'cookie',
         'sample_data': {
-            'iphone11_ios17': 'iOS 17.3 | 409 rows (409 cookies across 33 container files)',
+            'iphone11_ios17': 'iOS 17.3 | 409 rows (cookies in 32 of 33 files)',
+            'abe_ios16': 'iOS 16.5 | 692 rows (cookies in 33 of 34 files)',
+            'dexter_ios18': 'iOS 18.3.2 | 632 rows (cookies in 30 of 30 files)',
+            'hc_ios17_2': 'iOS 17.2.1 | 245 rows (cookies in 12 of 12 files)',
+            'magnet_ios16': 'iOS 16.1.1 | 185 rows (cookies in 11 of 12 files)',
+            'otto_ios17': 'iOS 17.5.1 | 528 rows (cookies in 27 of 27 files)',
         },
     },
 }
@@ -98,7 +111,7 @@ def _parse_binarycookies(data):
             expiry, creation = struct.unpack('<2d', record[_OFF_DATES:_OFF_DATES + 16])
 
             yield {
-                'host': _read_cstring(record, url_off),
+                'domain': _read_cstring(record, url_off),
                 'name': _read_cstring(record, name_off),
                 'path': _read_cstring(record, path_off),
                 'value': _read_cstring(record, value_off),
@@ -123,8 +136,8 @@ def appCookies(context):
     data_list = []
     source_dirs = set()
     data_headers = (
-        ('Created', 'datetime'), ('Expires', 'datetime'), 'Host', 'Cookie Name',
-        'Path', 'Value', 'Flags', 'Source File')
+        ('Created', 'datetime'), ('Expires', 'datetime'), 'Domain', 'Cookie Name',
+        'Path', 'Value', 'Flags', ('Flags (as stored)', 'number'), 'Source File')
 
     for file_found in context.get_files_found():
         file_found = str(file_found)
@@ -149,11 +162,12 @@ def appCookies(context):
             data_list.append((
                 _safe_cocoa(cookie['creation']),
                 _safe_cocoa(cookie['expiry']),
-                cookie['host'],
+                cookie['domain'],
                 cookie['name'],
                 cookie['path'],
                 cookie['value'],
                 _decode_flags(cookie['flags']),
+                cookie['flags'],
                 relative_path,
             ))
 
