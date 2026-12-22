@@ -45,6 +45,8 @@ __artifacts_v2__ = {
     }
 }
 
+import sqlite3
+
 from scripts.ilapfuncs import (artifact_processor, get_file_path, get_sqlite_db_records,
                                does_table_exist_in_db, logfunc)
 
@@ -56,8 +58,12 @@ def _predicate_labels(files_found):
     ontology_path = get_file_path(files_found, 'ontology.db')
     labels = {}
     if ontology_path and does_table_exist_in_db(ontology_path, 'predicate'):
-        labels = {code: label for code, label in get_sqlite_db_records(
-            ontology_path, 'SELECT id, label FROM predicate') if label}
+        try:
+            labels = {code: label for code, label in get_sqlite_db_records(
+                ontology_path, 'SELECT id, label FROM predicate') if label}
+        except sqlite3.Error as ex:
+            # The labels are an addition: a damaged ontology.db must not cost the entity rows.
+            logfunc(f'Biome Intelligence Platform Entities: ontology.db could not be read: {ex}')
     if not labels:
         logfunc('Biome Intelligence Platform Entities: no predicate labels were read from '
                 'ontology.db, the label columns are blank')
