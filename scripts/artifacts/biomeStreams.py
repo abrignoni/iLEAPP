@@ -128,19 +128,37 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
-        "notes": ("Field names are those of the BMMessagesRead class, read from "
-                 "BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was read. "
-                 "On the tested images (the sample_data keys) the field numbers and wire types of "
-                 "the written records that decoded fit this class. IDS Handle is field 1 (idsHandle), "
-                 "reported before as Message ID. On the tested images it held a plus sign and digits on 491 written rows, digits only on 127, an email-shaped string on 15 and other short text on 5, and was blank on 112. Marked Unread is field 2 "
-                 "(markedUnread): True on 440, False on 202 and blank on 108 of the 750 written rows; the blank rows are on dexter_ios18, where the records did not decode or did "
-                 "not store the field. What Marked Unread means for these records was not "
-                 "established. Written records with no payload give no row. The SEGB Record Timestamp column is the record's first SEGB timestamp as read by ccl_segb (named creation in SEGB version 2). "
-                 "Reference: Mattia "
-                 "Epifani, '84 Streams Later, Part 2: Inside Apple Biome', "
-                 "https://blog.digital-forensics.it/2026/07/84-streams-later-part-2-inside-apple.html"
-                 " "
-                 "On 3 tested iOS 16 images the stream is stored under ReadMessage, which BiomeLibrary.framework on macOS 27.2.1 (26B131) lists as its legacy name, and is read too. The tested iOS 15 image held no such folder. Its 78 written records held field 1, and 73 held field 2; Marked Unread was False on all 73. CRC Passed says whether the record's data matched the checksum the SEGB file stores for it. A written record that shows False may not hold what was written. On the tested images it is False on 124 written rows, all on dexter_ios18: 108 of them show no IDS Handle and no Marked Unread, 12 show both and 4 show Marked Unread only. It is blank on deleted rows, whose data is not decoded."),
+        "notes": "Field names are those of the BMMessagesRead class, read from "
+                 "BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was "
+                 "read. On the tested images (the sample_data keys) the field numbers and wire types"
+                 " of the written records that decoded fit this class. IDS Handle is field 1 "
+                 "(idsHandle), reported before as Message ID. On the tested images it held a plus "
+                 "sign and digits on 577 written rows, digits only on 156, an email-shaped string on"
+                 " 29 and other short text on 5, and was blank on 69. Marked Unread is field 2 "
+                 "(markedUnread): True on 526, False on 241 and blank on 69 of the 836 written rows."
+                 " What Marked Unread means for these records was not established. Written records "
+                 "with no payload give no row. The SEGB Record Timestamp column is the record's "
+                 "first SEGB timestamp as read by ccl_segb (named creation in SEGB version 2). "
+                 "Reference: Mattia Epifani, '84 Streams Later, Part 2: Inside Apple Biome', https:/"
+                 "/blog.digital-forensics.it/2026/07/84-streams-later-part-2-inside-apple.html On 3 "
+                 "tested iOS 16 images the stream is stored under ReadMessage, which "
+                 "BiomeLibrary.framework on macOS 27.2.1 (26B131) lists as its legacy name, and is "
+                 "read too. The tested iOS 15 image held no such folder. The 78 written records of "
+                 "those 3 images held field 1, and 73 held field 2; Marked Unread was False on all "
+                 "73. CRC Passed says whether the record's data matched the checksum the SEGB file "
+                 "stores for it. A written record that shows False may not hold what was written. On"
+                 " the tested images it is False on 69 written rows, all on dexter_ios18, and those "
+                 "are the rows with no IDS Handle and no Marked Unread. None of the 69 decoded. 38 "
+                 "of them have the same Offset as a row that passed. On dexter_ios18, 141 of the "
+                 "written rows are records that do not start where the record before them in the "
+                 "file ends. Each is read from the first 4-byte boundary at or after the end offset "
+                 "of the entry that follows its own in the trailer, and only because the stored "
+                 "checksum matches the data there. The trailer of that file holds two runs of "
+                 "entries whose end offsets overlap. That fits a data area written a second time, "
+                 "but the cause is not sourced. In that file 27 written and 36 deleted trailer "
+                 "entries give no row, and 52 of the 75 deleted rows have the same Offset as a "
+                 "written row that passed. CRC Passed is blank on deleted rows, whose data is not "
+                 "decoded.",
         "paths": ('*/[Bb]iome/streams/restricted/Messages.Read/local/*',
                   '*/[Bb]iome/streams/*/ReadMessage/local/*'),
         "output_types": "standard",
@@ -149,7 +167,7 @@ __artifacts_v2__ = {
             "abe_ios16": "iOS 16.5 | 86 rows",
             "adams_iphone12mini": "iOS 17.1.1 | 171 rows",
             "cookbook_ios1751": "iOS 17.5.1 | 36 rows",
-            "dexter_ios18": "iOS 18.3.2 | 280 rows",
+            "dexter_ios18": "iOS 18.3.2 | 366 rows",
             "falken_ios26": "iOS 26.2.1 | 260 rows",
             "felix_ios17": "iOS 17.6.1 | 53 rows",
             "fsfull002_ios17": "iOS 17.1 | 14 rows",
