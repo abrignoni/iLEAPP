@@ -11,7 +11,7 @@ __artifacts_v2__ = {
         "description": "Messages stored in the Airbnb app's messaging database",
         "author": "Marco Neumann {kalinko@be-binary.de}",
         "creation_date": "2024-04-29",
-        "last_update_date": "2026-05-18",
+        "last_update_date": "2026-12-22",
         "requirements": "Path, re",
         "category": "Travel & Vehicles",
         "notes": "Sent is set by this module: it is 1 when the sender user id equals the number in "
@@ -35,10 +35,32 @@ __artifacts_v2__ = {
     }
 }
 
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 import re
 
-from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, convert_unix_ts_to_utc
+from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records
+
+
+def _utc(value):
+    """A Unix time as a UTC datetime that keeps its fraction of a second, or the value itself when it is not one.
+
+    Seconds, milliseconds, microseconds and nanoseconds are told apart by size, at the same
+    limits as convert_unix_ts_to_utc, which drops the fraction.
+    """
+    if not value:
+        return value
+    try:
+        number = Decimal(str(value))
+        for limit, scale in ((10**16, 10**9), (10**13, 10**6), (10**10, 10**3)):
+            if abs(number) >= limit:
+                number /= scale
+                break
+        return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(microseconds=int(number * 10**6))
+    except (ArithmeticError, ValueError):
+        return value
+
 
 @artifact_processor
 def airbnb_messages(context):
@@ -78,9 +100,9 @@ def airbnb_messages(context):
 
     data_list = []
     for row in db_records:
-        created = convert_unix_ts_to_utc(row[0])
-        updated = convert_unix_ts_to_utc(row[1])
-        fetched = convert_unix_ts_to_utc(row[2])
+        created = _utc(row[0])
+        updated = _utc(row[1])
+        fetched = _utc(row[2])
         thread_id = row[3]
         sender_user_id = row[4]
         sender_user_type = row[5]
