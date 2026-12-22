@@ -78,7 +78,8 @@ class GoogleChatReactionsTests(unittest.TestCase):
                 INSERT INTO users VALUES ('11', 'User A');''')
             good = (_entry(_emoji('a'), 1, 1, SENT + 5_000_000, users=(b'11',))
                     + _entry(_emoji('b'), 3, None, SENT + 9_000_000, users=(b'99',)))
-            for blob, name in ((good, 'm1'), (b'\x0a\xff', 'bad'), (b'\xfe\xff\x00', 'none')):
+            for blob, name in ((good, 'm1'), (b'\x0a\xff', 'bad'), (b'\x15', 'cut short'),
+                                (b'\xfe\xff\x00', 'none')):
                 db.execute('INSERT INTO topic_messages VALUES (?,?,?,?,?,?,?)',
                            (blob, SENT, '11', 'text', 'g', 't', name))
             db.commit()
