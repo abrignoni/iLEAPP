@@ -93,6 +93,28 @@ class GeoHistoryTests(unittest.TestCase):
             rows = self.run_records(good, self.field_8(damaged), good)
             self.assertEqual([row['Search Term 1'] for row in rows], ['invented text', '', 'invented text'])
 
+    def test_a_damaged_record_does_not_stop_the_others(self):
+        good = self.field_8(request(b'com.example.maps', b'invented text'))
+        for damaged in (b'\x08\x80', b'\x0f\x01', b'\x0a\x05ab'):
+            with self.subTest(damaged=damaged):
+                rows = self.run_records(good, damaged, good)
+                self.assertEqual([row['Record GUID'] for row in rows if row['App']], ['GUID-0', 'GUID-2'])
+
+    def test_a_record_of_another_shape_does_not_stop_the_others(self):
+        good = self.field_8(request(b'com.example.maps', b'invented text'))
+        single = blackboxprotobuf.encode_message(
+            {'7': {'1': {'1': {'2': entry(b'Only Place!', b'other=')}}}},
+            {'7': message({'1': message({'1': message({'2': ENTRY})})})})
+        for other in (b'\x38\x01', b'\x30\x01', b'\x40\x01', single):
+            with self.subTest(other=other):
+                rows = self.run_records(good, other, good)
+                self.assertEqual([row['Record GUID'] for row in rows], ['GUID-0', 'GUID-1', 'GUID-2'])
+
+    def test_a_request_without_base64_padding_is_read(self):
+        for text in (b'invented', b'invented t', b'invented te', b'invented tex'):
+            row, = self.run_records(self.field_8(request(b'com.example.maps', text).rstrip(b'=')))
+            self.assertEqual((row['App'], row['Search Term 1']), ('com.example.maps', text.decode()))
+
     def test_two_entries_are_not_mixed(self):
         point = {'1': {'1': b'com.example.maps'}, '8': {'4': {'4': {'1': {'1': 0.0, '2': 0.0}}}}}
         typedef = {'1': message({'1': BYTES}),
