@@ -52,6 +52,7 @@ class QueuedNotificationTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = pathlib.Path(folder.name)
         self.log = []
+        self.recorded = {}
 
     def _write(self, name, data, registry=REGISTRY):
         path = (self.root / 'mobile/Library/DeviceRegistry' / registry / 'BulletinDistributor'
@@ -63,6 +64,7 @@ class QueuedNotificationTests(unittest.TestCase):
         files = [str(path) for path in self.root.rglob('*')]
         context = mock.Mock()
         context.get_files_found.return_value = files
+        context.get_relative_path = lambda path: self.recorded.get(pathlib.Path(path).name, path)
         with mock.patch.object(module, 'check_in_media', lambda path, name: f'media:{path}'), \
                 mock.patch.object(module, 'logfunc', self.log.append):
             headers, rows, source = module.appleWatchQueuedNotifications.__wrapped__(context)
@@ -94,6 +96,15 @@ class QueuedNotificationTests(unittest.TestCase):
         for row in rows:
             self.assertIn(row['Device Registry ID'], row['Picture'])
             self.assertTrue(row['Picture'].endswith('one.png'))
+
+    def test_a_picture_staged_under_a_changed_name_is_found_by_its_recorded_name(self):
+        name = 'attachments/com.example.chat--id-1/one:two.png'
+        folder = f'mobile/Library/DeviceRegistry/{REGISTRY}/BulletinDistributor/'
+        self._write(name.replace(':', '_'), b'picture')
+        self.recorded['one_two.png'] = folder + name
+        self._write('bulletintmpdata', _entry(_request('id-1', f'file:///var/{folder}{name}')))
+        rows, _ = self._run()
+        self.assertTrue(rows[0]['Picture'].endswith('one_two.png'))
 
     def test_a_missing_picture_is_logged(self):
         url = (f'file:///var/mobile/Library/DeviceRegistry/{REGISTRY}/BulletinDistributor/'
@@ -131,11 +142,12 @@ class QueuedNotificationTests(unittest.TestCase):
 
     def test_other_request_types_are_counted_and_a_bad_message_costs_only_itself(self):
         self._write('bulletintmpdata', _entry(b'\x08\x01', 27) + _entry(b'\x0a\xff')
+                    + _entry(b'') + _entry(b'\x08\x01')
                     + _entry(_request('id-1')))
         rows, _ = self._run()
         self.assertEqual([row['Notification ID'] for row in rows], ['id-1'])
         self.assertTrue(any('{27: 1}' in line for line in self.log))
-        self.assertTrue(any('was not read' in line for line in self.log))
+        self.assertEqual(sum('was not read' in line for line in self.log), 3)
 
 
 if __name__ == '__main__':
