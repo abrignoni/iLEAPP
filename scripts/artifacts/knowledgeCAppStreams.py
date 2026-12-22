@@ -1,4 +1,4 @@
-"""Report three event streams from the CoreDuet knowledge store (knowledgeC.db)."""
+"""Report three event streams and the sync peers from the CoreDuet knowledge store (knowledgeC.db)."""
 
 __artifacts_v2__ = {
     "knowledgeC_NotificationUsage": {
@@ -183,6 +183,71 @@ __artifacts_v2__ = {
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 1 rows",
         },
     },
+    "knowledgeC_SyncPeers": {
+        "name": "knowledgeC - Sync Peers",
+        "description": "Devices recorded in the ZSYNCPEER table of knowledgeC.db, with the last seen "
+                       "time, the model where stored, and the events in this store that carry each "
+                       "device's ID.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-22",
+        "last_update_date": "2026-12-22",
+        "requirements": "none",
+        "category": "KnowledgeC",
+        "notes": "One row per row of the ZSYNCPEER table. Device ID is ZDEVICEID. Where another knowledgeC "
+                 "artifact shows a Source Device ID, look for the same value here: on the 6 images with "
+                 "such events, all 12 of those IDs had a row. Events With Device ID counts the ZOBJECT "
+                 "rows of this store whose source carries that ID, Event Streams lists their streams with "
+                 "the count of each, and First Event Start and Last Event Start are their earliest and "
+                 "latest ZSTARTDATE. A count of 0 means no event with that ID is in this store now, and "
+                 "does not show that none was ever received. Last Seen is ZLASTSEENDATE. Times are Cocoa "
+                 "seconds converted to UTC. Developed independently from the store and from the property "
+                 "names of the _DKSyncPeerMO class in Apple's CoreDuet framework (lastSeenDate, deviceID, "
+                 "model, rapportID; macOS 27.2.1, 26B131; no iOS copy was read). What updates Last Seen is "
+                 "not established, and it should not be read as when that device was last used. On the 25 "
+                 "images in sample_data, 89 of the 111 rows with a Last Seen hold exactly the same value "
+                 "as another row of the same image, and on 4 of the 12 devices with events the latest "
+                 "event starts after Last Seen. Each of the 24 images with rows has exactly one row with "
+                 "no Last Seen, and that row never has a model, a Rapport ID or an event. It may be the "
+                 "device the store came from, which is inferred and not recorded. Model is ZMODEL as "
+                 "stored. The 17 filled values have the form of Apple model identifiers. It is blank on 94 "
+                 "of the 111 rows with a Last Seen, 4 of them devices with events, so most devices are "
+                 "known here only by ID. Rapport ID is ZRAPPORTID, filled on 20 rows. On 12 of them, on 7 "
+                 "images, it equals an IDS Device ID in Biome - Device Syncs on the same image. 6 of the "
+                 "other 8 are on images where that column or database is absent. ZCLOUDID is not reported: "
+                 "on all 130 rows where it was filled it was the text source-device-id: followed by the "
+                 "Device ID. ZVERSION (3.0 on the 18 rows where it was filled) and ZUUID are not reported "
+                 "either. A device removed from the table is not listed.",
+        "paths": ('*/mobile/Library/CoreDuet/Knowledge/knowledgeC.db*',),
+        "output_types": "standard",
+        "artifact_icon": "devices",
+        "sample_data": {
+            "abe_ios16": "iOS 16.5 | 7 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 5 rows",
+            "belkactf6_tar": "iOS 16.3 | 1 row",
+            "cookbook_ios1751": "iOS 17.5.1 | 3 rows",
+            "ctf2020_ios12": "iOS 12.4 | 1 row",
+            "dexter_ios18": "iOS 18.3.2 | 5 rows",
+            "falken_ios26": "iOS 26.2.1 | 3 rows",
+            "felix23_ios16": "iOS 16.5 | 2 rows",
+            "felix_ios17": "iOS 17.6.1 | 14 rows",
+            "fsfull002_ios17": "iOS 17.1 | 4 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 3 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 0 rows",
+            "hc_ios26": "iOS 26.5.2 | 3 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 1 row",
+            "hickman_ios13": "iOS 13.3.1 | 2 rows",
+            "hickman_ios14": "iOS 14.3 | 7 rows",
+            "hickman_ios15": "iOS 15.3.1 | 30 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
+            "iphone11_ios17": "iOS 17.3 | 31 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 4 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 1 row",
+            "jess_ios15": "iOS 15.0.2 | 1 row",
+            "magnet_ios16": "iOS 16.1.1 | 2 rows",
+            "otto_ios17": "iOS 17.5.1 | 2 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 2 rows",
+        },
+    },
 }
 
 import os
@@ -193,6 +258,7 @@ from scripts.ilapfuncs import (
     convert_unix_ts_to_utc,
     does_table_exist_in_db,
     get_sqlite_db_records,
+    logfunc,
     null_absent_columns,
     sqlite_databases,
 )
@@ -343,4 +409,49 @@ def knowledgeC_AppWebUsage(context):
                 rec['usage_type'], rec['usage_trusted'],
             ))
         data_list.extend(rows)
+    return data_headers, data_list, '\n'.join(stores)
+
+
+@artifact_processor
+def knowledgeC_SyncPeers(context):
+    data_headers = (
+        ('Last Seen', 'datetime'), ('First Event Start', 'datetime'),
+        ('Last Event Start', 'datetime'), 'Device ID', 'Model', 'Rapport ID',
+        ('Events With Device ID', 'number'), 'Event Streams',
+    )
+    peer_query = """
+        SELECT p.ZLASTSEENDATE AS last_seen, p.ZDEVICEID AS device_id, p.ZMODEL AS model,
+               p.ZRAPPORTID AS rapport_id
+        FROM ZSYNCPEER p
+        ORDER BY p.ZLASTSEENDATE, p.Z_PK
+    """
+    event_query = """
+        SELECT s.ZDEVICEID AS device_id, o.ZSTREAMNAME AS stream, COUNT(*) AS events,
+               MIN(o.ZSTARTDATE) AS first_start, MAX(o.ZSTARTDATE) AS last_start
+        FROM ZOBJECT o
+        JOIN ZSOURCE s ON s.Z_PK = o.ZSOURCE
+        WHERE s.ZDEVICEID IS NOT NULL
+        GROUP BY s.ZDEVICEID, o.ZSTREAMNAME
+        ORDER BY events DESC, stream
+    """
+    stores = _stores(context)
+    data_list = []
+    for db_path in stores:
+        if not does_table_exist_in_db(db_path, 'ZSYNCPEER'):
+            logfunc('knowledgeC - Sync Peers: no ZSYNCPEER table in '
+                    f'{context.get_relative_path(db_path)}')
+            continue
+        events = {}
+        for rec in get_sqlite_db_records(db_path, null_absent_columns(db_path, event_query)):
+            events.setdefault(rec['device_id'], []).append(rec)
+        for rec in get_sqlite_db_records(db_path, null_absent_columns(db_path, peer_query)):
+            streams = events.get(rec['device_id'], [])
+            starts = [t for s in streams for t in (s['first_start'], s['last_start'])
+                      if t is not None]
+            data_list.append((
+                _cocoa(rec['last_seen']), _cocoa(min(starts, default=None)),
+                _cocoa(max(starts, default=None)), rec['device_id'], rec['model'],
+                rec['rapport_id'], sum(s['events'] for s in streams),
+                ', '.join(f"{s['stream']} ({s['events']})" for s in streams),
+            ))
     return data_headers, data_list, '\n'.join(stores)
