@@ -68,7 +68,8 @@ class TestSiriCustomVocabulary(unittest.TestCase):
         self.assertEqual([(r[1], r[2], r[3]) for r in rows],
                          [('AutoShortcutNameType', 'Odd entry', 'not a phrase form'),
                           ('NotebookItemTitleType', 'List One', '')])
-        self.assertIn('1 App Shortcut phrase items not reported', log.call_args_list[-1].args[0])
+        self.assertIn('1 entries whose identifier starts with a name followed by ## not reported',
+                      log.call_args_list[-1].args[0])
 
     def test_bad_file_and_odd_shapes(self):
         bad = self.write('com.example.a', 'ContactNameType', 'Sent', raw=(

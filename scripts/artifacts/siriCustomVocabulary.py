@@ -6,15 +6,18 @@ __artifacts_v2__ = {
         'description': 'Terms recorded for each app in the Siri custom vocabulary files '
                        'LatestVocabulary.plist and SentVocabulary.plist under '
                        'Library/Assistant/CustomVocabulary, one row per app, vocabulary type, term '
-                       'and identifier. App Shortcut phrase items are not reported (see notes).',
+                       'and identifier. Items whose identifier starts with a name followed by ## are '
+                       'not reported (see notes).',
         'author': '@AlexisBrignoni, Claude', 'creation_date': '2026-11-30',
-        'last_update_date': '2026-11-30', 'requirements': 'none', 'category': 'Device Activity',
+        'last_update_date': '2026-12-22', 'requirements': 'none', 'category': 'Device Activity',
         'notes': 'The SiriKit INVocabulary API lets an app give Siri terms under a set of public '
                  'vocabulary types, defined in INVocabulary.h of the iOS 27.2 SDK '
                  '(Intents.framework/Headers/INVocabulary.h lines 14-64; the SDK has no public commit '
                  'to pin): for example ContactName is "The name of a contact as a person will say '
-                 'it" (line 15) and ContactGroupName "The name of a group of contacts" (line 18). The '
-                 'type names in these files match those types by name. setVocabularyStrings:ofType: '
+                 'it" (line 15) and ContactGroupName "The name of a group of contacts" (line 18). '
+                 'Some type names in these files resemble those names with the word Type at the end '
+                 '(ContactNameType, for example). That they are the same types is taken from the '
+                 'names and is not sourced. setVocabularyStrings:ofType: '
                  'replaces all strings already set for a type (lines 71-75), and '
                  'removeAllVocabularyStrings removes the strings of every type the app registered '
                  '(lines 79-80). The header describes '
@@ -28,24 +31,31 @@ __artifacts_v2__ = {
                  'appears in a row only when an item does not have the skipped identifier form '
                  'below, which did not occur in the sample_data images. Vocabulary Identifier is '
                  'the item\'s vocabularyIdentifier, a property name from INSpeakable.h line 15; the header '
-                 'does not define its format. It is reported as stored, and a missing value is '
-                 'shown empty. What separates SentVocabulary.plist from LatestVocabulary.plist is '
+                 'does not define its format. Term is the item\'s string value. Both are reported '
+                 'as stored when they are text; a missing value, or one that is not text, is shown '
+                 'empty. What separates SentVocabulary.plist from LatestVocabulary.plist is '
                  'not established, so the two Yes/No columns only say which file held the term. '
-                 'Rows are merged on app, vocabulary type, term and identifier; rows from '
-                 'different account folders of one app are merged too, and no sample_data image '
-                 'had more than one. Items whose identifier starts with a name followed by ## are '
-                 'not reported, and the number skipped is written to the log. In the 22 '
+                 'Rows are merged on app, vocabulary type, term and identifier; the '
+                 'folder between the app folder and the type folder is not reported, what it '
+                 'identifies is not established, and rows from different ones of one app are merged '
+                 'too. No sample_data image had more than one per app. Items whose identifier '
+                 'starts with a name followed by ## are not reported. The log gives the number of '
+                 'skipped entries, and an item in both files counts twice there. In the 22 '
                  'sample_data images all 4,750 such entries (an item in both files counts twice) '
                  'were in AutoShortcutNameType files; they are taken to be App Shortcut phrases '
                  'from that type name, which is not sourced. 5 images held only those files. No '
                  'date value was in any of the 173 files in the sample_data images. The '
                  'requiresUserIdentification value (False on every item that held it in the '
                  'sample_data images), the version value (1 on every file in the sample_data '
-                 'images), the _siriID and thisGeneration values, whose meaning is not established, '
-                 'and the folder names are not reported. App is the appBundleID in the file, which '
+                 'images), and the _siriID and thisGeneration values, whose meaning is not established, '
+                 'are not reported. App is the appBundleID in the file, which '
                  'matched the folder name on all 173 files in the sample_data images; when the file '
                  'has no appBundleID the folder name is used, which did not occur in the sample_data '
-                 'images. On an image where one app gave one vocabulary type, or a term was in only '
+                 'images. Vocabulary Type is the intentSlot in the file; when the file has no '
+                 'intentSlot text the type folder name is used. On abe_ios16, dexter_ios18, '
+                 'hc_ios17_2, iphone11_ios17, magnet_ios16 and otto_ios17 (75 files) the two were '
+                 'the same on every file. On an image where one app gave one vocabulary type, or a '
+                 'term was in only '
                  'one of the two files, App, Vocabulary Type, In LatestVocabulary.plist and In '
                  'SentVocabulary.plist can each hold one value on all rows. Vocabulary Identifier '
                  'can be empty on all rows: it was empty on all 141 PhotoAlbumNameType rows in the '
@@ -86,7 +96,7 @@ from xml.parsers.expat import ExpatError  # pylint: disable=wrong-import-positio
 from scripts.ilapfuncs import artifact_processor, logfunc  # pylint: disable=wrong-import-position
 
 _FILE = re.compile(r'/CustomVocabulary/([^/]+)/[^/]+/([^/]+)/(Latest|Sent)Vocabulary\.plist$')
-_APP_SHORTCUT = re.compile(r'^[A-Za-z0-9_.]+##')
+_NAME_HASHES = re.compile(r'^[A-Za-z0-9_.]+##')
 
 
 def _text(value):
@@ -123,13 +133,14 @@ def siriCustomVocabulary(context):
                 continue
             term = _text(item.get('string'))
             identifier = _text(item.get('vocabularyIdentifier'))
-            if _APP_SHORTCUT.match(identifier):
+            if _NAME_HASHES.match(identifier):
                 skipped += 1
                 continue
             row = rows.setdefault((app, vocab_type, term, identifier), {'Latest': 'No', 'Sent': 'No'})
             row[kind] = 'Yes'
     if skipped:
-        logfunc(f'Siri vocabulary: {skipped} App Shortcut phrase items not reported')
+        logfunc(f'Siri vocabulary: {skipped} entries whose identifier starts with a name '
+                'followed by ## not reported (an item in both files counts twice)')
     data_list = [(app, vocab_type, term, identifier, flags['Latest'], flags['Sent'])
                  for (app, vocab_type, term, identifier), flags in sorted(rows.items())]
     data_headers = ('App', 'Vocabulary Type', 'Term', 'Vocabulary Identifier',
