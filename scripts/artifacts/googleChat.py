@@ -147,6 +147,7 @@ from scripts import blackboxprotobuf
 from google.protobuf.message import DecodeError
 import re
 import sqlite3
+import struct
 from io import BytesIO
 
 from scripts.ilapfuncs import (
@@ -160,7 +161,8 @@ from scripts.ilapfuncs import (
 from scripts.sqlite_wal import (KIND_COMMITTED, KIND_EARLIER, KIND_UNCOMMITTED,
                                 rows_not_in_current)
 
-_DECODE_ERRORS = (DecodeError, KeyError, ValueError, TypeError, IndexError, AttributeError)
+_DECODE_ERRORS = (DecodeError, KeyError, ValueError, TypeError, IndexError, AttributeError,
+                  struct.error)
 
 
 GUID_RE = re.compile(
