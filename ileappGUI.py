@@ -21,6 +21,7 @@ from leapp_functions.app.gui.custom_widgets import MARGIN, ScrollArea
 from leapp_functions.app.gui.results import ResultsScreen
 from leapp_functions.app.gui.review import ReviewScreen
 from leapp_functions.app.gui.run import RunControl, RunScreen
+from leapp_functions.app.gui.scale import px
 from leapp_functions.app.gui.settings import SettingsControl
 from leapp_functions.app.gui.source import SourceScreen
 from leapp_functions.app.gui.status_bar import StatusBar
@@ -28,7 +29,7 @@ import ileapp
 from scripts.context import Context
 from scripts.version_info import check_runtime_dependencies
 
-MIN_SIZE = (1000, 700)
+MIN_SIZE = (px(1000), px(700))
 UNLOCK_POLL = 100
 
 SCREENS = {"case": CaseScreen, "source": SourceScreen, "artifacts": ArtifactsScreen,
@@ -161,12 +162,12 @@ class MainWindow(tk.Tk):
         self.widgets["header"].pack(fill="x")
 
         body = self.widgets["body"] = tk.Frame(self, bg=self.colors.main_bg)
-        body.pack(fill="both", expand=True, padx=(MARGIN, 0), pady=(16, 8))
+        body.pack(fill="both", expand=True, padx=(MARGIN, 0), pady=(px(16), px(8)))
         body.columnconfigure(0, weight=1)
         body.rowconfigure(1, weight=1)
 
         self.widgets["steps"] = Steps(body, self)
-        self.widgets["steps"].grid(row=0, column=0, sticky="ew", padx=(0, MARGIN), pady=(0, 24))
+        self.widgets["steps"].grid(row=0, column=0, sticky="ew", padx=(0, MARGIN), pady=(0, px(24)))
 
         self.widgets["scroll"] = ScrollArea(body, self)
         self.widgets["scroll"].grid(row=1, column=0, sticky="nsew")
@@ -175,7 +176,7 @@ class MainWindow(tk.Tk):
 
         self.widgets["status_bar"] = StatusBar(body, self)
         self.widgets["status_bar"].grid(row=2, column=0, sticky="ew", padx=(0, MARGIN),
-                                        pady=(16, 8))
+                                        pady=(px(16), px(8)))
 
     def show_screen(self):
         """ Build the screen of the step. """

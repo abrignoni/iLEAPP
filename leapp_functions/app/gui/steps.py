@@ -3,6 +3,7 @@
 import tkinter as tk
 
 from leapp_functions.app.gui import images, themes
+from leapp_functions.app.gui.scale import px
 
 # (key, title, icon)
 # The key is what AppState.step holds; the icon is the name of a Tabler icon.
@@ -14,9 +15,9 @@ STAGES = (
     ("results", "Results", "report"),
 )
 
-ICON_SIZE = 28  # pixels
-MARGIN = 8      # transparent pixels around an icon: room for its tick
-LINE = 2        # thickness of the line between the icons
+ICON_SIZE = px(28)  # pixels
+MARGIN = px(8)      # transparent pixels around an icon: room for its tick
+LINE = px(2)        # thickness of the line between the icons
 
 
 class Steps(tk.Frame):

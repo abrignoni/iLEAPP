@@ -16,6 +16,7 @@ from leapp_functions.app.artifact_list import (by_title, group_by_category, load
 from leapp_functions.app.gui import images, themes
 from leapp_functions.app.gui.custom_widgets import (GAP, SIDE_WIDTH, Caption, Card, Field,
                                                     LabeledEntry, OutlineButton, open_menu, show_example)
+from leapp_functions.app.gui.scale import px
 
 SEARCH_EXAMPLE = "Search an artifact or a category"
 VIEWS = (("all", "All"), ("category", "Category"))
@@ -24,7 +25,7 @@ PROFILE_DIFFERS = "The selection differs from this profile: the report will not 
 PROFILE_FILES = ((f"{leapp.name} Profile", f"*{leapp.profile_extension}"),)
 SELECT_TEXTS = {False: ("Select all", "Deselect all"), True: ("Select found", "Deselect found")}
 SELECT_WIDTH = max(len(text) for texts in SELECT_TEXTS.values() for text in texts)
-COUNT_WIDTH = 64
+COUNT_WIDTH = px(64)
 DETAILS = (("module", "Module"), ("name", "Artifact"))
 ROW = "artifact:"
 HEADER = "category:"
@@ -40,7 +41,7 @@ def scrolled_tree(frame, columns):
     tree.grid(row=0, column=0, sticky="nsew")
     scrollbar = ttk.Scrollbar(frame, orient="vertical", command=tree.yview,
                               style="Card.Vertical.TScrollbar")
-    scrollbar.grid(row=0, column=1, sticky="ns", padx=(6, 0))
+    scrollbar.grid(row=0, column=1, sticky="ns", padx=(px(6), 0))
     tree.configure(yscrollcommand=scrollbar.set)
     return tree
 
@@ -154,12 +155,12 @@ class SearchLine(tk.Frame):
         for column, (view, text) in enumerate(VIEWS, start=1):
             button = OutlineButton(self, app, text=text, style="in_card", width=-len(text),
                                    command=lambda view=view: commands.view(view))
-            button.grid(row=0, column=column, padx=(8, 0))
+            button.grid(row=0, column=column, padx=(px(8), 0))
             self.views[view] = button
         text = "Profile ▾"
         self.profile_button = OutlineButton(self, app, text=text, style="in_card", width=-len(text),
                                             command=self.show_profile_menu)
-        self.profile_button.grid(row=0, column=len(VIEWS) + 1, padx=(8, 0))
+        self.profile_button.grid(row=0, column=len(VIEWS) + 1, padx=(px(8), 0))
         self.views["profile"] = self.profile_button
         self.profile_menu = tk.Menu(self, tearoff=0)
         self.profile_menu.add_command(label="Load profile…", command=commands.load)
@@ -190,20 +191,20 @@ class ListHeading(tk.Frame):
         self.columnconfigure(0, weight=1)
         self.title = tk.Label(self, anchor="w", width=1, bg=background,
                               fg=app.colors.text_primary, font=themes.sans(13, "bold"))
-        self.title.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+        self.title.grid(row=0, column=0, sticky="ew", padx=(0, px(8)))
         self.detail = tk.Label(self, anchor="w", width=1, bg=background,
                                fg=app.colors.text_secondary, font=themes.sans(11))
-        self.detail.grid(row=1, column=0, sticky="ew", padx=(0, 8))
+        self.detail.grid(row=1, column=0, sticky="ew", padx=(0, px(8)))
         self.buttons = [OutlineButton(self, app, text=text, style="in_card", width=SELECT_WIDTH,
                                       command=lambda select=select: on_all(select))
                         for text, select in zip(SELECT_TEXTS[False], (True, False))]
         for column, button in enumerate(self.buttons, start=1):
-            button.grid(row=0, column=column, rowspan=2, padx=(8, 0))
+            button.grid(row=0, column=column, rowspan=2, padx=(px(8), 0))
 
     def stack_buttons(self):
         """ Put the buttons under the texts for a narrow card. """
         for row, button in enumerate(self.buttons, start=2):
-            button.grid(row=row, column=0, rowspan=1, sticky="ew", padx=0, pady=(8, 0))
+            button.grid(row=row, column=0, rowspan=1, sticky="ew", padx=0, pady=(px(8), 0))
 
     def refresh(self, title, detail, searching, listed):
         """ Show what is listed. """
@@ -222,7 +223,7 @@ class ProfilePanel(tk.Frame):
         super().__init__(parent, bg=background)
         self.path = Caption(self, app, "", background)
         self.path.configure(fg=colors.text_primary, font=themes.mono(12))
-        self.path.pack(fill="x", pady=(4, 0))
+        self.path.pack(fill="x", pady=(px(4), 0))
         self.differs = Caption(self, app, PROFILE_DIFFERS, background)
         self.problem = Caption(self, app, "", background)
         self.problem.configure(fg=colors.text_error)
@@ -231,14 +232,14 @@ class ProfilePanel(tk.Frame):
         self.names.rowconfigure(0, weight=1)
         self.names.columnconfigure(0, weight=1)
         self.text = tk.Text(self.names, width=1, height=1, wrap="char", state="disabled", bd=0,
-                            highlightthickness=0, padx=3, pady=0, spacing3=4,
+                            highlightthickness=0, padx=px(3), pady=0, spacing3=px(4),
                             bg=background, fg=colors.text_primary, font=themes.mono(11),
                             selectbackground=colors.line, selectforeground=colors.text_primary)
-        self.text.tag_configure("name", lmargin2=12)
+        self.text.tag_configure("name", lmargin2=px(12))
         self.text.grid(row=0, column=0, sticky="nsew")
         scrollbar = ttk.Scrollbar(self.names, orient="vertical", command=self.text.yview,
                                   style="Card.Vertical.TScrollbar")
-        scrollbar.grid(row=0, column=1, sticky="ns", padx=(6, 0))
+        scrollbar.grid(row=0, column=1, sticky="ns", padx=(px(6), 0))
         self.text.configure(yscrollcommand=scrollbar.set)
 
     def show(self, profile):
@@ -248,7 +249,7 @@ class ProfilePanel(tk.Frame):
         self.names.pack_forget()
         if profile.unknown:
             self.problem.configure(text=unknown_text(profile.unknown))
-            self.problem.pack(fill="x", pady=(14, 8))
+            self.problem.pack(fill="x", pady=(px(14), px(8)))
             self.names.pack(fill="both", expand=True)
         self.text.configure(state="normal")
         self.text.delete("1.0", "end")
@@ -258,7 +259,7 @@ class ProfilePanel(tk.Frame):
     def show_differs(self, differs):
         """ Indicate whether the selection is no longer what the profile selects. """
         if differs:
-            self.differs.pack(fill="x", pady=(8, 0), after=self.path)
+            self.differs.pack(fill="x", pady=(px(8), 0), after=self.path)
         else:
             self.differs.pack_forget()
 
@@ -297,8 +298,8 @@ class ArtifactDetails(tk.Frame):
         colors = app.colors
         super().__init__(parent, bg=background)
         self.columnconfigure(1, weight=1)
-        tk.Frame(self, height=1, bg=colors.line).grid(row=0, column=0, columnspan=2, sticky="ew",
-                                                      pady=(0, 8))
+        tk.Frame(self, height=px(1), bg=colors.line).grid(row=0, column=0, columnspan=2, sticky="ew",
+                                                      pady=(0, px(8)))
         self.values = {}
         for row, (key, text) in enumerate((("category", "Category"),) + DETAILS if stacked
                                           else DETAILS):
@@ -308,11 +309,11 @@ class ArtifactDetails(tk.Frame):
                              fg=colors.text_primary, font=themes.mono(12))
             if stacked:
                 label.grid(row=2 * row + 1, column=0, columnspan=2, sticky="w",
-                           pady=(8 if row else 0, 0))
+                           pady=(px(8) if row else 0, 0))
                 value.grid(row=2 * row + 2, column=0, columnspan=2, sticky="ew")
                 value.bind("<Configure>", wrap_to_width)
             else:
-                label.grid(row=row + 1, column=0, sticky="w", padx=(0, 16))
+                label.grid(row=row + 1, column=0, sticky="w", padx=(0, px(16)))
                 value.grid(row=row + 1, column=1, sticky="ew")
             self.values[key] = value
 
@@ -356,7 +357,7 @@ class ArtifactTree(tk.Frame):
     def show_details_below(self, shown):
         """ Show the details under the list or not. """
         if shown:
-            self.details[0].pack(fill="x", pady=(10, 0))
+            self.details[0].pack(fill="x", pady=(px(10), 0))
         else:
             self.details[0].pack_forget()
 
@@ -467,7 +468,7 @@ class ArtifactsScreen(tk.Frame):
         self.artifact_list.pack(fill="both", expand=True)
 
         summary_details = ArtifactDetails(summary.body, app, summary.background, stacked=True)
-        summary_details.pack(fill="x", pady=(14, 0))
+        summary_details.pack(fill="x", pady=(px(14), 0))
         self.artifact_list.add_details(summary_details)
 
         self.category_list.tree.bind("<<TreeviewSelect>>", lambda _event: self.category_chosen())
@@ -540,7 +541,7 @@ class ArtifactsScreen(tk.Frame):
         if viewing_all:
             list_heading.pack_forget()
         else:
-            list_heading.pack(fill="x", pady=(0, 10), before=self.artifact_list)
+            list_heading.pack(fill="x", pady=(0, px(10)), before=self.artifact_list)
 
     def searched(self):
         """ The text searched or the view changed. """

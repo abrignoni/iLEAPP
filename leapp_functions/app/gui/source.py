@@ -16,6 +16,7 @@ from leapp_functions.app.gui.custom_widgets import (GAP, MAIN_WIDTH, MARGIN, Cap
                                                     FileField, LabeledEntry, ModalWindow,
                                                     OutlineButton, Tooltip, mark_line, open_menu,
                                                     show_example, two_columns)
+from leapp_functions.app.gui.scale import px
 from leapp_functions.app.output import default_output_folder_name
 from leapp_functions.app.platform import sanitize_file_name
 from leapp_functions.app.secret_fields import SECRETS
@@ -37,7 +38,7 @@ POLL_DELAY = 100
 HIDDEN = "•"
 # The icon of the square button that shows a password: an eye struck through while it is hidden
 EYE_ICONS = {True: "eye-off", False: "eye"}
-EYE_SIZE = 20
+EYE_SIZE = px(20)
 # The most read from a file for a text secret: a key or a password, never a large file
 TEXT_READ_LIMIT = 4096
 
@@ -76,18 +77,18 @@ class SourceScreen(tk.Frame):
         Caption(card.body, self.app, leapp.source_hint, card.background).grid(
             row=0, column=0, sticky="ew")
         field = LabeledEntry(card.body, self.app, Field("", self.state.run.source))
-        field.grid(row=1, column=0, sticky="ew", pady=(6, 0))
+        field.grid(row=1, column=0, sticky="ew", pady=(px(6), 0))
         self.entry = field.entry
         Tooltip((field.box, field.entry), self.app, self.images_text)
 
         buttons = tk.Frame(card.body, bg=card.background)
-        buttons.grid(row=2, column=0, sticky="w", pady=(12, 0))
+        buttons.grid(row=2, column=0, sticky="w", pady=(px(12), 0))
         created = {}
         for text, command in (("Folder…", self.choose_folder), ("Files…", self.choose_files),
                               ("Recent ▾", self.show_recent)):
             created[text] = OutlineButton(buttons, self.app, text=text, command=command,
                                           style="in_card")
-            created[text].pack(side="left", padx=(0, 8))
+            created[text].pack(side="left", padx=(0, px(8)))
         self.recent_button = created["Recent ▾"]
 
         if "file" in input_type.SUPPORTED:
@@ -99,7 +100,7 @@ class SourceScreen(tk.Frame):
         """ The box that has one file read as it is (-t file), after the buttons. """
         self.single_file = ttk.Checkbutton(buttons, text="Read as a single file", style="Card.TCheckbutton",
                                            variable=self.state.run.single_file)
-        self.single_file.pack(side="left", padx=(8, 0))
+        self.single_file.pack(side="left", padx=(px(8), 0))
         self.allow_single_file()
 
         variable = self.state.run.source
@@ -200,17 +201,17 @@ class OutputCard(tk.Frame):
         self.entry = field.entry
         Tooltip((field.box, field.entry), app, lambda: run.output.get().strip())
         OutlineButton(folder_line, app, text="Folder…", command=self.choose_folder,
-                      style="in_card").grid(row=0, column=1, padx=(8, 0))
+                      style="in_card").grid(row=0, column=1, padx=(px(8), 0))
         self.recent_button = OutlineButton(folder_line, app, text="Recent ▾", command=self.show_recent,
                                            style="in_card")
-        self.recent_button.grid(row=0, column=2, padx=(8, 0))
+        self.recent_button.grid(row=0, column=2, padx=(px(8), 0))
         self.recent_menu = tk.Menu(self, tearoff=0)
 
         name_line = tk.Frame(body, bg=card.background)
-        name_line.grid(row=1, column=0, sticky="ew", pady=(12, 0))
+        name_line.grid(row=1, column=0, sticky="ew", pady=(px(12), 0))
         name_line.columnconfigure(1, weight=1)
         tk.Label(name_line, text="Report folder name", bg=card.background,
-                 fg=app.colors.text_secondary, font=themes.sans(10)).grid(row=0, column=0, padx=(0, 8))
+                 fg=app.colors.text_secondary, font=themes.sans(10)).grid(row=0, column=0, padx=(0, px(8)))
         name = LabeledEntry(name_line, app, Field("", run.folder_name))
         name.grid(row=0, column=1, sticky="ew")
         name.entry.configure(width=8)
@@ -275,23 +276,23 @@ class SecretFields:
         """ A text to type, hidden unless shown, or to read from a file. Its help text takes the
         whole width above, as three buttons leave the input too narrow for it. """
         Caption(line, self.app, field["label"], self.app.colors.card_bg).grid(
-            row=0, column=0, columnspan=4, sticky="ew", pady=(0, 5))
+            row=0, column=0, columnspan=4, sticky="ew", pady=(0, px(5)))
         labeled = LabeledEntry(line, self.app, Field("", variable))
         labeled.entry.configure(show=HIDDEN)
         labeled.grid(row=1, column=0, sticky="ew")
         labeled.box.update_idletasks()
         eye_button(line, self.app, labeled.entry, labeled.box.winfo_reqheight()).grid(
-            row=1, column=1, sticky="s", padx=(8, 0))
+            row=1, column=1, sticky="s", padx=(px(8), 0))
         OutlineButton(line, self.app, text="Load from file…", style="in_card",
                       command=lambda: self.load(line, field, variable)).grid(
-            row=1, column=2, sticky="s", padx=(8, 0))
+            row=1, column=2, sticky="s", padx=(px(8), 0))
         self.add_clear(line, 3, variable, row=1)
 
     def add_clear(self, line, column, variable, row=0):
         """ The Clear button of a field, usable only when the field holds something. """
         clear = OutlineButton(line, self.app, text="Clear", command=lambda: variable.set(""),
                               style="in_card")
-        clear.grid(row=row, column=column, sticky="s", padx=(8, 0))
+        clear.grid(row=row, column=column, sticky="s", padx=(px(8), 0))
 
         def refresh(*_args):
             """ Clear can be used only when the field holds something. """
@@ -361,7 +362,7 @@ class SecretsCard(tk.Frame):
         summary = Caption(card.body, self.app, "", card.background)
         summary.grid(row=0, column=0, sticky="ew")
         OutlineButton(card.body, self.app, text="Enter…", style="in_card",
-                      command=self.open_window).grid(row=0, column=1, sticky="e", padx=(16, 0))
+                      command=self.open_window).grid(row=0, column=1, sticky="e", padx=(px(16), 0))
         variables = [self.app.app_state.run.secrets[field["name"]] for field in self.secrets.fields]
 
         def show(*_args):
@@ -402,7 +403,7 @@ class SecretsWindow(ModalWindow):
         inputs = SecretFields(app)
         for row, field in enumerate(secrets.fields):
             line = tk.Frame(card.body, bg=app.colors.card_bg)
-            line.grid(row=row, column=0, columnspan=2, sticky="ew", pady=(10 if row else 0, 0))
+            line.grid(row=row, column=0, columnspan=2, sticky="ew", pady=(px(10) if row else 0, 0))
             line.columnconfigure(1, weight=1)
             detail = tk.Frame(line, bg=app.colors.card_bg)
             detail.columnconfigure(0, weight=1)
@@ -419,7 +420,7 @@ class SecretsWindow(ModalWindow):
             row=0, column=0, sticky="w")
         status = tk.Label(line, anchor="w", bg=colors.card_bg, fg=colors.text_secondary,
                           font=themes.sans(13))
-        status.grid(row=0, column=1, sticky="ew", padx=(16, 8))
+        status.grid(row=0, column=1, sticky="ew", padx=(px(16), px(8)))
         toggle = OutlineButton(line, self.app, text="Enter…", style="in_card")
         toggle.grid(row=0, column=2, sticky="e")
 
@@ -439,7 +440,7 @@ class SecretsWindow(ModalWindow):
                 detail.grid_remove()
                 toggle.set_text("Enter…")
             else:
-                detail.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(8, 4))
+                detail.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(px(8), px(4)))
                 toggle.set_text("Done")
 
         toggle.button.configure(command=flip)
@@ -602,7 +603,7 @@ class DetectedCard(tk.Frame):
         self.detail.configure(text=detail, fg=colors.text_error if detected.problem
                               else colors.text_secondary)
         if detail:
-            self.detail.pack(fill="x", pady=(6, 0), before=self.unlock_panel)
+            self.detail.pack(fill="x", pady=(px(6), 0), before=self.unlock_panel)
         else:
             self.detail.pack_forget()
         self.unlock_panel.restart()
@@ -653,7 +654,7 @@ class UnlockPanel(tk.Frame):
         if unlock is None:
             self.configure(height=1)
             return
-        tk.Frame(self, bg=self.background, height=12).pack(fill="x")
+        tk.Frame(self, bg=self.background, height=px(12)).pack(fill="x")
         colors = self.app.colors
         message = unlock.shown.message
         if message is not None:
@@ -693,7 +694,7 @@ class UnlockPanel(tk.Frame):
         self.text(question.text, self.app.colors.text_primary)
         line = tk.Frame(self, bg=self.background)
         line.columnconfigure(0, weight=1)
-        line.pack(fill="x", pady=(8, 0))
+        line.pack(fill="x", pady=(px(8), 0))
         field = LabeledEntry(line, self.app, Field(question.title, self.secret),
                              background=self.background)
         field.entry.configure(show=HIDDEN)
@@ -701,7 +702,7 @@ class UnlockPanel(tk.Frame):
         field.grid(row=0, column=0, sticky="ew")
         field.box.update_idletasks()
         eye_button(line, self.app, field.entry, field.box.winfo_reqheight()).grid(
-            row=0, column=1, sticky="s", padx=(8, 0))
+            row=0, column=1, sticky="s", padx=(px(8), 0))
         self.buttons(("Unlock", lambda: self.send_secret(unlock)),
                      ("Cancel", lambda: unlock.answer(None)))
 
@@ -709,15 +710,15 @@ class UnlockPanel(tk.Frame):
         """ A line of text, on as many lines as it needs. """
         caption = Caption(self, self.app, text, self.background)
         caption.configure(fg=color)
-        caption.pack(fill="x", pady=(0, 6))
+        caption.pack(fill="x", pady=(0, px(6)))
 
     def buttons(self, *buttons):
         """ A row of buttons, each given as (text, command). Any answer shows what comes next at once. """
         row = tk.Frame(self, bg=self.background)
-        row.pack(fill="x", pady=(8, 0))
+        row.pack(fill="x", pady=(px(8), 0))
         for text, command in buttons:
             OutlineButton(row, self.app, text=text, command=lambda command=command: self.then(command),
-                          style="in_card").pack(side="left", padx=(0, 8))
+                          style="in_card").pack(side="left", padx=(0, px(8)))
 
     def then(self, command):
         """ Run a button's command, then show at once what it changed. """

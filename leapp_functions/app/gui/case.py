@@ -11,6 +11,7 @@ from leapp_functions.app.gui.app_state import CASE_KEYS
 from leapp_functions.app.gui.custom_widgets import (GAP, Caption, Card, Field, FileField,
                                                     LabeledEntry, OutlineButton, two_columns,
                                                     wrap_to_width)
+from leapp_functions.app.gui.scale import px
 from leapp_functions.data_sources.json_files import (get_json_file_content,
                                                      save_content_to_json_file)
 
@@ -22,11 +23,11 @@ HINT = "#6C757D"
 
 CAPTION = "The Case Information of the HTML report's first page. Updates as you type."
 EMPTY = "No case data"
-KEY_WIDTH = 78
-VALUE_WIDTH = 150
-LOGO_MIN_WIDTH, LOGO_MAX_WIDTH = 50, 200
+KEY_WIDTH = px(78)
+VALUE_WIDTH = px(150)
+LOGO_MIN_WIDTH, LOGO_MAX_WIDTH = px(50), px(200)
 LOGO_SHARE = 4
-LOGO_MAX_HEIGHT = 120
+LOGO_MAX_HEIGHT = px(120)
 MAX_SHOWN = 240
 
 
@@ -50,10 +51,10 @@ class CaseScreen(tk.Frame):
         cards = (
             ("CASE", None, (
                 Field("Case number", case.number),)),
-            ("AGENCY", 300, (
+            ("AGENCY", px(300), (
                 Field("Agency / unit", case.agency),
                 Field("Logo", case.logo_path, pick=self.choose_logo))),
-            ("EXAMINER", 200, (
+            ("EXAMINER", px(200), (
                 Field("Examiner", case.examiner),
                 Field("Notes", case.notes))),
         )
@@ -79,7 +80,7 @@ class CaseScreen(tk.Frame):
         for text, command in (("Load case data", self.load_case), ("Save case data", self.save_case),
                               ("Clear", self.clear_case)):
             buttons[text] = OutlineButton(files, self.app, text=text, command=command, style="quiet")
-            buttons[text].pack(side="left", padx=(0, 10))
+            buttons[text].pack(side="left", padx=(0, px(10)))
         self.clear_button = buttons["Clear"]
 
     def build_preview(self, side):
@@ -163,7 +164,7 @@ class LogoCell(tk.Frame):
     def __init__(self, parent):
         super().__init__(parent, bg=PAPER)
         self.label = tk.Label(self, bg=PAPER, borderwidth=0)
-        self.label.pack(expand=True, padx=6, pady=4)
+        self.label.pack(expand=True, padx=px(6), pady=px(4))
         self.picture = None
         self.key = None
 
@@ -185,22 +186,22 @@ class ReportPreview(tk.Frame):
         card = Card(self, app, "REPORT PREVIEW", accent=True)
         card.pack(fill="x")
 
-        sheet = tk.Frame(card.body, bg=PAPER, highlightthickness=1, highlightbackground=GRID,
+        sheet = tk.Frame(card.body, bg=PAPER, highlightthickness=px(1), highlightbackground=GRID,
                          highlightcolor=GRID)
         sheet.pack(fill="x")
         inner = tk.Frame(sheet, bg=PAPER)
-        inner.pack(fill="x", padx=12, pady=12)
+        inner.pack(fill="x", padx=px(12), pady=px(12))
         tk.Label(inner, text="Case Information", anchor="w", bg=PAPER, fg=INK,
-                 font=themes.sans(15, "bold")).pack(fill="x", pady=(0, 8))
+                 font=themes.sans(15, "bold")).pack(fill="x", pady=(0, px(8)))
         self.table = tk.Frame(inner, bg=GRID)
         self.table.pack(fill="x")
         self.rows = tk.Frame(self.table, bg=GRID)
-        self.rows.pack(fill="x", padx=(0, 1), pady=(0, 1))
+        self.rows.pack(fill="x", padx=(0, px(1)), pady=(0, px(1)))
         self.rows.columnconfigure(2, weight=1)
         self.build_rows()
         self.rows.bind("<Configure>", self.refresh_logo)
 
-        Caption(card.body, app, CAPTION, card.background).pack(fill="x", pady=(10, 0))
+        Caption(card.body, app, CAPTION, card.background).pack(fill="x", pady=(px(10), 0))
 
         # What is typed shows at once
         self.traces = [(variable, variable.trace_add("write", self.refresh))
@@ -217,7 +218,8 @@ class ReportPreview(tk.Frame):
 
         # The logo is in a cell of its own, as high as all the rows
         self.logo_cell = LogoCell(self.rows)
-        self.logo_cell.grid(row=1, column=0, rowspan=len(fields), sticky="nsew", padx=(1, 0), pady=(1, 0))
+        self.logo_cell.grid(row=1, column=0, rowspan=len(fields), sticky="nsew",
+                            padx=(px(1), 0), pady=(px(1), 0))
         self.logo_cell.grid_remove()
 
         self.cells = {}
@@ -226,10 +228,11 @@ class ReportPreview(tk.Frame):
             cells = []
             for column, wrap in enumerate((KEY_WIDTH, VALUE_WIDTH)):
                 cell = tk.Frame(self.rows, bg=PAPER)
-                cell.grid(row=line + 1, column=column + 1, sticky="nsew", padx=(1, 0), pady=(1, 0))
+                cell.grid(row=line + 1, column=column + 1, sticky="nsew",
+                          padx=(px(1), 0), pady=(px(1), 0))
                 label = tk.Label(cell, text=key if column == 0 else "", anchor="w", justify="left",
                                  wraplength=wrap, bg=PAPER, fg=INK, font=themes.sans(11))
-                label.pack(fill="both", expand=True, padx=6, pady=4)
+                label.pack(fill="both", expand=True, padx=px(6), pady=px(4))
                 if column == 1:
                     label.configure(width=1)
                     label.bind("<Configure>", wrap_to_width)
@@ -238,7 +241,7 @@ class ReportPreview(tk.Frame):
 
     def refresh_logo(self, *_args):
         """ Show the agency logo in its cell, or hide the cell when there is no picture. """
-        width = min(max(self.rows.winfo_width() // LOGO_SHARE - 14, LOGO_MIN_WIDTH), LOGO_MAX_WIDTH)
+        width = min(max(self.rows.winfo_width() // LOGO_SHARE - px(14), LOGO_MIN_WIDTH), LOGO_MAX_WIDTH)
         shown = self.logo_cell.show(self.case.logo_base64.get(), width)
         if shown:
             self.logo_cell.grid()

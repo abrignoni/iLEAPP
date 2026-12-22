@@ -12,6 +12,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageTk
 
+from leapp_functions.app.gui.scale import px
+
 # From source, the root is the root of the repository.
 # In a a build, PyInstaller unpacks it into the folder named by sys._MEIPASS.
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[3]))
@@ -25,9 +27,9 @@ RULE = re.compile(r'\.ti-([\w-]+):before\s*\{\s*content:\s*"\\([0-9a-f]+)"')
 
 # The tick badge of an icon: its radius, its distance from the icon's centre (right and down)
 # and the size of the tick inside it, in pixels
-TICK_RADIUS = 8
-TICK_OFFSET = 12
-TICK_SIZE = 13
+TICK_RADIUS = px(8)
+TICK_OFFSET = px(12)
+TICK_SIZE = px(13)
 SMOOTHING = 4
 
 
@@ -98,7 +100,7 @@ def icon_image(name, size, color, margin=0, tick=None):
         ImageDraw.Draw(mask).ellipse(box, fill=255)
         return mask.resize((side, side), Image.Resampling.LANCZOS)
 
-    ring = circle(TICK_RADIUS + 2)
+    ring = circle(TICK_RADIUS + px(2))
     image.putalpha(ImageChops.multiply(image.getchannel("A"), ImageChops.invert(ring)))
 
     # The disc, then the tick centred on it

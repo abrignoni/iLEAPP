@@ -9,8 +9,9 @@ from leapp_functions import leapp
 from leapp_functions.app import history
 from leapp_functions.app.gui.custom_widgets import (GAP, MARGIN, Caption, Card, ModalWindow,
                                                     OutlineButton)
+from leapp_functions.app.gui.scale import px
 
-BUTTON_GAP = 8
+BUTTON_GAP = px(8)
 APPEARANCES = (("dark", "Dark"), ("light", "Light"))
 HISTORY_TEXT = "Enable saving paths as recent history"
 HISTORY_HINT = ("Recent extraction and output paths are shared by every LEAPP tool. Each finished "
@@ -101,7 +102,7 @@ class SettingsWindow(ModalWindow):
             ttk.Radiobutton(card.body, text=text, value=name, variable=self.appearance,
                             style="Card.TRadiobutton",
                             command=self.choose_appearance).pack(anchor="w",
-                                                                 pady=(4 if row else 0, 0))
+                                                                 pady=(px(4) if row else 0, 0))
 
     def choose_appearance(self):
         """ A radio button has been clicked. """
@@ -116,8 +117,8 @@ class SettingsWindow(ModalWindow):
         card.pack(fill="x", padx=MARGIN, pady=(GAP, 0))
         ttk.Checkbutton(card.body, text=HISTORY_TEXT, style="Card.TCheckbutton",
                         variable=self.history_enabled,
-                        command=self.save_history_enabled).pack(anchor="w", pady=(4, 0))
-        Caption(card.body, self.app, HISTORY_HINT, card.background).pack(fill="x", pady=(4, 0))
+                        command=self.save_history_enabled).pack(anchor="w", pady=(px(4), 0))
+        Caption(card.body, self.app, HISTORY_HINT, card.background).pack(fill="x", pady=(px(4), 0))
 
         line = tk.Frame(card.body, bg=card.background)
         line.pack(anchor="w", pady=(GAP, 0))

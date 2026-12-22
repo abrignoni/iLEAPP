@@ -7,19 +7,20 @@ import tkinter as tk
 from tkinter import ttk
 
 from leapp_functions.app.gui import images, themes
+from leapp_functions.app.gui.scale import px
 
 
-BORDER = 2
+BORDER = px(2)
 TOOLTIP_DELAY = 500
-TOOLTIP_WIDTH = 520
-ENTRY_PADX = 12
-ENTRY_PADY = 4
-MAIN_WIDTH = 640
-SIDE_WIDTH = 320
-GAP = 14
-MARGIN = 16
-MARK_SIZE = 16
-WHEEL_STEP = 24
+TOOLTIP_WIDTH = px(520)
+ENTRY_PADX = px(12)
+ENTRY_PADY = px(4)
+MAIN_WIDTH = px(640)
+SIDE_WIDTH = px(320)
+GAP = px(14)
+MARGIN = px(16)
+MARK_SIZE = px(16)
+WHEEL_STEP = px(24)
 WHEEL_NOTCH = 1 if sys.platform == "darwin" and tk.TkVersion < 8.7 else 120
 MARKS = {"ok": ("circle-check", "text_primary"), "todo": ("circle", "text_primary"),
          "attention": ("alert-triangle", "text_primary"), "problem": ("circle-x", "text_error"),
@@ -164,9 +165,9 @@ class Tooltip:
         frame = tk.Frame(self.window, bg=colors.text_primary)
         frame.pack()
         tk.Label(frame, text=text, bg=colors.text_primary, fg=colors.main_bg, justify="left",
-                 wraplength=TOOLTIP_WIDTH, font=themes.sans(11)).pack(padx=8, pady=5)
+                 wraplength=TOOLTIP_WIDTH, font=themes.sans(11)).pack(padx=px(8), pady=px(5))
         self.window.geometry(
-            f"+{widget.winfo_rootx()}+{widget.winfo_rooty() + widget.winfo_height() + 6}")
+            f"+{widget.winfo_rootx()}+{widget.winfo_rooty() + widget.winfo_height() + px(6)}")
 
     def hide(self):
         """ Close the window, or cancel it if it has not appeared yet. """
@@ -188,13 +189,13 @@ class Card(tk.Frame):
         colors = self.colors = app.colors
         self.background = colors.card_accent if accent else colors.card_bg
         border = colors.action if accent else colors.border
-        super().__init__(parent, bg=self.background, highlightthickness=BORDER if accent else 1,
+        super().__init__(parent, bg=self.background, highlightthickness=BORDER if accent else px(1),
                          highlightbackground=border, highlightcolor=border)
         inner = tk.Frame(self, bg=self.background)
-        inner.pack(fill="both", expand=True, padx=16, pady=(10, 14))
+        inner.pack(fill="both", expand=True, padx=px(16), pady=(px(10), px(14)))
         if title:
             tk.Label(inner, text=title, anchor="w", bg=self.background, fg=colors.text_primary,
-                     font=themes.sans(12, "bold")).pack(fill="x", pady=(0, 4))
+                     font=themes.sans(12, "bold")).pack(fill="x", pady=(0, px(4)))
         self.body = tk.Frame(inner, bg=self.background)
         self.body.pack(fill="both", expand=True)
 
@@ -403,10 +404,10 @@ def mark_line(card, app, row, status, text):
     mark = tk.Label(card.body, bg=card.background, borderwidth=0)
     mark.image = images.load_icon(icon, MARK_SIZE, color)
     mark.configure(image=mark.image)
-    mark.grid(row=row, column=0, sticky="nw", pady=(2 if row else 0, 0))
+    mark.grid(row=row, column=0, sticky="nw", pady=(px(2) if row else 0, 0))
     caption = Caption(card.body, app, text, card.background)
     caption.configure(fg=color)
-    caption.grid(row=row, column=1, sticky="ew", padx=(8, 0), pady=(2 if row else 0, 0))
+    caption.grid(row=row, column=1, sticky="ew", padx=(px(8), 0), pady=(px(2) if row else 0, 0))
 
 
 class LabeledEntry(tk.Frame):
@@ -420,11 +421,11 @@ class LabeledEntry(tk.Frame):
 
         self.title = tk.Frame(self, bg=background)
         if field.label:
-            self.title.grid(row=0, column=0, sticky="ew", pady=(0, 5))
+            self.title.grid(row=0, column=0, sticky="ew", pady=(0, px(5)))
         tk.Label(self.title, text=field.label, anchor="w", bg=background,
                  fg=colors.text_secondary, font=themes.sans(10)).pack(side="left")
 
-        self.box = tk.Frame(self, bg=colors.input_bg, highlightthickness=1,
+        self.box = tk.Frame(self, bg=colors.input_bg, highlightthickness=px(1),
                             highlightbackground=colors.line,
                             highlightcolor=colors.line)
         self.box.grid(row=1, column=0, sticky="ew")
@@ -466,7 +467,7 @@ class FileField(tk.Frame):
             widget.bind("<Leave>", self.hover, add="+")
 
         self.button = OutlineButton(self, app, command=field.pick, style="in_card")
-        self.button.grid(row=0, column=1, padx=(14, 0), sticky="s")
+        self.button.grid(row=0, column=1, padx=(px(14), 0), sticky="s")
 
         self.variable = field.variable
         trace = self.variable.trace_add("write", lambda *_args: self.refresh())

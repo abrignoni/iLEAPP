@@ -13,6 +13,7 @@ from tkinter import ttk
 from leapp_functions.app.gui import themes
 from leapp_functions.app.gui.app_state import is_waiting
 from leapp_functions.app.gui.custom_widgets import OutlineButton
+from leapp_functions.app.gui.scale import px
 from leapp_functions.app.secret_fields import SECRETS
 
 # For each screen: its title, its subtitle and the text of its main button. The subtitle of
@@ -36,7 +37,7 @@ RUN_OVER = {
                 "See the results"),
 }
 
-BUTTON_DROP = 4
+BUTTON_DROP = px(4)
 
 
 def artifacts_subtitle(artifacts):
@@ -74,7 +75,7 @@ class BarTexts(tk.Frame):
         self.subtitle_label.pack_forget()
         self.title_label.configure(text=title)
         self.progress_bar.configure(maximum=max(total, 1), value=done)
-        self.progress_bar.pack(fill="x", padx=(3, 0), pady=(2, 0))  # lined up with the texts
+        self.progress_bar.pack(fill="x", padx=(px(3), 0), pady=(px(2), 0))  # lined up with the texts
 
 
 class StatusBar(tk.Frame):
@@ -85,20 +86,20 @@ class StatusBar(tk.Frame):
         super().__init__(parent, bg=colors.main_bg)
         self.app = app
 
-        tk.Frame(self, height=1, bg=colors.border).grid(row=0, column=0, columnspan=4, sticky="ew")
+        tk.Frame(self, height=px(1), bg=colors.border).grid(row=0, column=0, columnspan=4, sticky="ew")
         self.columnconfigure(0, weight=1)
 
         self.texts = BarTexts(self, app)
-        self.texts.grid(row=1, column=0, sticky="ew", pady=(8, 0))
+        self.texts.grid(row=1, column=0, sticky="ew", pady=(px(8), 0))
 
         self.back_button = OutlineButton(self, app, text="Back", command=app.go_back)
-        self.back_button.grid(row=1, column=1, padx=(16, 0), pady=(8 + BUTTON_DROP, 0))
+        self.back_button.grid(row=1, column=1, padx=(px(16), 0), pady=(px(8) + BUTTON_DROP, 0))
         self.next_button = OutlineButton(self, app, command=app.go_next, style="filled")
-        self.next_button.grid(row=1, column=2, padx=(10, 0), pady=(8 + BUTTON_DROP, 0))
+        self.next_button.grid(row=1, column=2, padx=(px(10), 0), pady=(px(8) + BUTTON_DROP, 0))
         self.stop_button = OutlineButton(self, app, command=app.go_next)
-        self.stop_button.grid(row=1, column=2, padx=(10, 0), pady=(8 + BUTTON_DROP, 0))
+        self.stop_button.grid(row=1, column=2, padx=(px(10), 0), pady=(px(8) + BUTTON_DROP, 0))
         self.close_button = OutlineButton(self, app, text="Close", command=app.close, style="filled")
-        self.close_button.grid(row=1, column=3, padx=(10, 0), pady=(8 + BUTTON_DROP, 0))
+        self.close_button.grid(row=1, column=3, padx=(px(10), 0), pady=(px(8) + BUTTON_DROP, 0))
 
         self.refresh()
 

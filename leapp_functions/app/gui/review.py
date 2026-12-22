@@ -12,12 +12,13 @@ from leapp_functions.app.gui.app_state import is_waiting
 from leapp_functions.app.gui.artifacts import unknown_text
 from leapp_functions.app.gui.custom_widgets import (GAP, Caption, Card, mark_line, two_columns,
                                                     wrap_to_width)
+from leapp_functions.app.gui.scale import px
 from leapp_functions.app.output import default_output_folder_name
 from scripts.raw_image import FOUND_AUTOMATICALLY, RawInput, repeat_note
 
 CHECK_DELAY = 1000
-KEY_WIDTH = 104
-ROW_GAP = 8
+KEY_WIDTH = px(104)
+ROW_GAP = px(8)
 NONE = "None"
 GIVEN = "Given"
 HASH_TEXT = "Hash staged files (SHA-256) and record the times the evidence gives them"
@@ -169,7 +170,7 @@ class ReviewScreen(tk.Frame):
                      font=themes.sans(12)).grid(row=row, column=0, sticky="nw", pady=(ROW_GAP, 0))
             shown = tk.Label(card.body, text=value, anchor="w", justify="left", width=1,
                              bg=card.background, fg=colors.text_primary, font=themes.sans(12))
-            shown.grid(row=row, column=1, sticky="ew", padx=(12, 0), pady=(ROW_GAP, 0))
+            shown.grid(row=row, column=1, sticky="ew", padx=(px(12), 0), pady=(ROW_GAP, 0))
             shown.bind("<Configure>", wrap_to_width)
 
     def build_options(self, main):
@@ -177,8 +178,8 @@ class ReviewScreen(tk.Frame):
         card = Card(main, self.app, "OPTIONS")
         card.grid(row=1, column=0, sticky="ew", pady=(GAP, 0))
         ttk.Checkbutton(card.body, text=HASH_TEXT, style="Card.TCheckbutton",
-                        variable=self.app.app_state.run.hash_files).pack(anchor="w", pady=(4, 0))
-        Caption(card.body, self.app, HASH_HINT, card.background).pack(fill="x", pady=(4, 0))
+                        variable=self.app.app_state.run.hash_files).pack(anchor="w", pady=(px(4), 0))
+        Caption(card.body, self.app, HASH_HINT, card.background).pack(fill="x", pady=(px(4), 0))
 
     def show_notices(self):
         """ What the examiner should know before starting, built again from the state. """

@@ -7,9 +7,11 @@ import sys
 import time
 import tkinter as tk
 
-RESERVE = 100
+from leapp_functions.app.gui.scale import px
+
+RESERVE = px(100)
 ZOOM_TRIES = 50
-SMALLEST_MAXIMIZED = 350
+SMALLEST_MAXIMIZED = px(350)
 FRAME_POSITION = re.compile(r"\d+x\d+\+(-?\d+)\+(-?\d+)")
 
 

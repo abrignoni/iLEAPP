@@ -12,15 +12,16 @@ from tkinter import font as tkfont
 from PIL import ImageTk
 
 from leapp_functions.app.gui import images
+from leapp_functions.app.gui.scale import px
 
 HEX_COLOUR = re.compile(r"#[0-9A-Fa-f]{6}")
 
-CHECK_BOX = 16
-CHECK_BOX_GAP = 8
+CHECK_BOX = px(16)
+CHECK_BOX_GAP = px(8)
 CHECK_BOX_PICTURES = {}
 RADIO_PICTURES = {}
-LIST_ROW = 22
-LIST_ROW_PADDING = 6  # above and below the text of a list row, together
+LIST_ROW = px(22)
+LIST_ROW_PADDING = px(6)  # above and below the text of a list row, together
 ROLES = frozenset((
     "action",  # Buttons (outline, filled, chosen), the border of an accent card, the progress bar
     "border",  # A card's border, an input's border with the focus, the line above the status bar
@@ -101,12 +102,12 @@ else:
 
 def sans(size, weight="normal"):
     """ The normal font. """
-    return (SANS, -size, weight)
+    return (SANS, -px(size), weight)
 
 
 def mono(size, weight="normal"):
     """ The monospaced font. """
-    return (MONO, -size, weight)
+    return (MONO, -px(size), weight)
 
 
 def title_bar(window, is_dark):
@@ -136,7 +137,7 @@ def apply_styles(style, colors):
         disabled_background, disabled_text = disabled
         style.configure(f"{name}.TButton", background=background, foreground=foreground,
                         bordercolor=background, lightcolor=background, darkcolor=background,
-                        font=sans(12, "bold"), padding=(18, 7), borderwidth=0, relief="flat",
+                        font=sans(12, "bold"), padding=(px(18), px(7)), borderwidth=0, relief="flat",
                         focuscolor=background)
         states = [("disabled", disabled_background), ("pressed", hover), ("active", hover)]
         style.map(f"{name}.TButton",
@@ -145,21 +146,21 @@ def apply_styles(style, colors):
                               ("active", hover_text)],
                   bordercolor=states, lightcolor=states, darkcolor=states, focuscolor=states)
     for name in ("Field", "Chosen"):
-        style.configure(f"{name}.TButton", padding=(18, 3, 18, 4))
+        style.configure(f"{name}.TButton", padding=(px(18), px(3), px(18), px(4)))
     style_check_box(style, colors)
     style_radio_button(style, colors)
     style_lists(style, colors)
     style.configure("Run.Horizontal.TProgressbar", background=colors.action, troughcolor=colors.line,
                     bordercolor=colors.line, lightcolor=colors.action, darkcolor=colors.action,
-                    thickness=8)
+                    thickness=px(8))
 
 
 def list_row_height(linespace, platform=sys.platform):
     """ The height of a list row, in pixels, for a font whose lines are linespace pixels high.
     On Linux, Xft draws fonts at Xft.dpi (192 for a GNOME scale of 200 %) while Tk lays out
     pixels at 96 dpi, so a font given in pixels comes out twice as high as its row and the
-    rows overlap: the row grows with the font there. Windows and macOS scale the whole window
-    alike, and keep LIST_ROW. """
+    rows overlap: the row grows with the font there. macOS scales the whole window alike, and on
+    Windows LIST_ROW is at the display's scale as the font is, so both keep it. """
     if not platform.startswith("linux"):
         return LIST_ROW
     return max(LIST_ROW, linespace + LIST_ROW_PADDING)
@@ -181,7 +182,7 @@ def style_lists(style, colors):
 
     style.configure("Card.Vertical.TScrollbar", background=colors.line, troughcolor=colors.card_bg,
                     bordercolor=colors.card_bg, lightcolor=colors.line, darkcolor=colors.line,
-                    arrowcolor=colors.text_secondary, gripcount=0, arrowsize=12)
+                    arrowcolor=colors.text_secondary, gripcount=0, arrowsize=px(12))
     style.map("Card.Vertical.TScrollbar", background=[("active", colors.border)],
               lightcolor=[("active", colors.border)], darkcolor=[("active", colors.border)])
 
