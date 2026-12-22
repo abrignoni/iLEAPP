@@ -10,7 +10,7 @@ __artifacts_v2__ = {
                        "presentation is not established.",
         "author": "@abrignoni, @mattiaepi (Mattia Epifani)",
         "creation_date": "2026-07-25",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
         "notes": "Records with an empty Bundle ID are reported with their Scene ID as stored; "
@@ -28,13 +28,14 @@ __artifacts_v2__ = {
                  "UI Application Element show True for 1 and False for 0. On the tested images "
                  "Element Type was SpringBoard (2) on all 42,978 written rows that carried it, "
                  "and 129 written rows carried none of these fields. 136 written records on "
-                 "the tested images did not decode and are not reported. Transition Reasons is field 9.7 (transitionReasons) of the BMFrontBoardDisplayElementDisplay class in BiomeLibrary.framework, macOS 27.2.1 (26B131); no iOS copy was read. It was not reported before. The field repeats; its values are joined with a semicolon and a space, in stored order and shown as stored; their meaning is not decoded here. On the 21 iOS images tested (16 held written records of this stream) it was set on 39,060 of 43,107 written rows, with 80,689 values. By shape: 33,821 values start with com.apple.SpringBoard or com.apple.springboard, 30,115 start with a name prefixed SB, CS, BLS or _SB and hold no UUID, 16,368 hold a UUID, 371 start with SBSourceApplication and 14 are other. Each of those rows held at least one value without a UUID.",
+                 "the tested images did not decode and are not reported. Transition Reasons is field 9.7 (transitionReasons) of the BMFrontBoardDisplayElementDisplay class in BiomeLibrary.framework, macOS 27.2.1 (26B131); no iOS copy was read. It was not reported before. The field repeats; its values are joined with a semicolon and a space, in stored order and shown as stored; their meaning is not decoded here. On the 21 iOS images tested (16 held written records of this stream) it was set on 39,060 of 43,107 written rows, with 80,689 values. By shape: 33,821 values start with com.apple.SpringBoard or com.apple.springboard, 30,115 start with a name prefixed SB, CS, BLS or _SB and hold no UUID, 16,368 hold a UUID, 371 start with SBSourceApplication and 14 are other. Each of those rows held at least one value without a UUID. CRC Passed says whether the record's data matched the checksum the SEGB file stores for it. A written record that shows False may not hold what was written. On the tested images it is False on 129 written rows, all on wilkerson_iphone16_ios26: 128 have no other value and 1 shows an Event Timestamp and a Scene ID. It is blank on deleted rows, whose data is not decoded.",
         "paths": ('*/streams/*/FrontBoard.DisplayElement/local/*',),
         "output_types": "standard",
         "artifact_icon": "layers",
         "sample_data": {
             "hc_ios18_7": "iOS 18.7.8 | 7762 rows",
             "iphone11_ios17": "iOS 17.3 | 5234 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 8753 rows",
         },
     }
 }
@@ -122,7 +123,7 @@ def get_biomeFrontBoardDisplayElement(context):
                     'Transition Reasons',
                     'Element Type', 'Element Type (raw)', 'Layout Role', 'Level',
                     'Has Keyboard Focus', 'Is UI Application Element', 'Change Type',
-                    'Change Type (raw)', 'Filename', 'Offset')
+                    'Change Type (raw)', 'CRC Passed', 'Filename', 'Offset')
 
     source_dirs = set()
     results = context.create_artifact_result(headers=data_headers)
@@ -168,11 +169,11 @@ def get_biomeFrontBoardDisplayElement(context):
                                   _bool(protostuff.get('8')),
                                   _name(CHANGE_TYPE, protostuff.get('10')),
                                   protostuff.get('10', ''),
-                                  filename, record.data_start_offset))
+                                  str(record.crc_passed), filename, record.data_start_offset))
 
             elif record.state == EntryState.Deleted:
                 results.add_row((ts, None, record.state.name, None, None, None, None, None, None,
-                                  None, None, None, None, None, None, None, None, None, filename,
+                                  None, None, None, None, None, None, None, None, None, None, filename,
                                   record.data_start_offset))
 
     results.set_source_path('\n'.join(sorted(source_dirs)))

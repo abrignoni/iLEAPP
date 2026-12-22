@@ -6,15 +6,17 @@ __artifacts_v2__ = {
                        "coordinates of the routined location of interest a record names.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-20",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
-        "notes": "One row per written record of the Location.Semantic stream. Field names and "
+        "notes": "One row per written record of the Location.Semantic stream that decodes. On "
+                 "adams_iphone12mini 2 written records failed the checksum, did not decode, and are "
+                 "logged, not reported. Field names and "
                  "numbers come from BMLocationSemantic.protoFields in BiomeLibrary.framework, read "
                  "on macOS 27.2.1 (26B131): 1 starting, 2 userSpecificPlaceType, 3 placeType and 4 "
                  "loiIdentifier. That the iOS writer uses the same schema was not checked beyond "
-                 "the data: every written record on the tested images holds fields 1 to 3, with or "
-                 "without field 4. SEGB Timestamp is the SEGB record time. Starting shows Start "
+                 "the data: every written record on the tested images that passed its checksum "
+                 "holds fields 1 to 3, with or without field 4. SEGB Timestamp is the SEGB record time. Starting shows Start "
                  "when field 1 is true and End otherwise. What starts or ends is not established. "
                  "The time was compared with the routined visits of the same place "
                  "(ZRTLEARNEDLOCATIONOFINTERESTVISITMO), a Start against visit entries and an End "
@@ -22,14 +24,17 @@ __artifacts_v2__ = {
                  "hill_iphone15pro_ios26, 29 of 73 of wilkerson_iphone16_ios26 and 29 of 39 of "
                  "iphone11_ios17. Do not read it as a visit time. User Place Type shows the "
                  "framework's name and the stored number (0 Unknown, 1 Home, 2 Work, 3 School, 4 "
-                 "Gym); only 0 and 1 occur on the tested images. Every Home row names a location "
-                 "of interest whose ZPLACETYPE is 1 (14, 19 and 25 rows). Place Type is the stored "
+                 "Gym); only 0 and 1 occur on the tested images. On "
+                 "hill_iphone15pro_ios26, wilkerson_iphone16_ios26 and iphone11_ios17 every Home row "
+                 "names a location of interest whose ZPLACETYPE is 1 (14, 19 and 25 rows). On "
+                 "adams_iphone12mini the 2 Home rows name one whose ZPLACETYPE is 0. Place Type is the stored "
                  "number with no name. The 4-byte value in each record's SEGB header that follows "
-                 "the checksum is 0 on every record. The reader does not name it. If it is the "
+                 "the checksum is 0 on every record that passed it. The reader does not name it. If it is the "
                  "data version, the records are version 0. The framework gives a stored number a "
                  "different name at data version 0 and at 1 (stored 2 is Address at 0 and "
                  "PointOfInterest at 1). The data does not settle which applies: Home rows hold 3 "
-                 "on hill_iphone15pro_ios26 and 2 on the other two images. Location of Interest ID "
+                 "on hill_iphone15pro_ios26, 2 on wilkerson_iphone16_ios26 and iphone11_ios17, and 1 on "
+                 "adams_iphone12mini. Location of Interest ID "
                  "is field 4 as stored. Latitude and Longitude come from the row of "
                  "ZRTLEARNEDLOCATIONOFINTERESTMO in routined Local.sqlite whose ZIDENTIFIER equals "
                  "that ID, and are the location of interest's stored coordinates, not a fix taken "
@@ -39,12 +44,16 @@ __artifacts_v2__ = {
                  "deleted are not listed or decoded (310, 813 and 1,018). Files under the stream's "
                  "tombstone folder are not read. Offset is the reader's record offset: the start "
                  "of the data in SEGB version 1 files and the start of the 8-byte entry header in "
-                 "version 2 files.",
+                 "version 2 files. CRC Passed says whether the record's data matched the checksum "
+                 "the SEGB file stores for it. A record that shows False may not hold what was "
+                 "written. On the tested images it is False on 3 rows, all on adams_iphone12mini. "
+                 "None names a location of interest, and 1 of them holds no place type.",
         "paths": ('*/streams/*/Location.Semantic/local/*',
                   '*/mobile/Library/Caches/com.apple.routined/Local.sqlite*'),
         "output_types": "all",
         "artifact_icon": "map-pin",
         "sample_data": {
+            "adams_iphone12mini": "iOS 17.1.1 | 14 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 84 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 137 rows",
             "iphone11_ios17": "iOS 17.3 | 125 rows",
@@ -130,6 +139,7 @@ def biomeLocationSemantic(context):
                 place[0] if place else '',
                 place[1] if place else '',
                 identifier,
+                str(record.crc_passed),
                 filename,
                 record.data_start_offset,
             ))
@@ -138,6 +148,6 @@ def biomeLocationSemantic(context):
     data_headers = (
         ('SEGB Timestamp', 'datetime'), 'Starting', 'User Place Type', 'Place Type (as stored)',
         ('Latitude', 'latitude'), ('Longitude', 'longitude'), 'Location of Interest ID',
-        'Filename', 'Offset')
+        'CRC Passed', 'Filename', 'Offset')
     sources = sorted(source_dirs) + (place_paths if data_list else [])
     return data_headers, data_list, '\n'.join(sources)

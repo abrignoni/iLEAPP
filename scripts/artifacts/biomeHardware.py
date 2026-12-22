@@ -4,12 +4,17 @@ __artifacts_v2__ = {
         "description": "Parses hardware reliability entries from biomes",
         "author": "@JohnHyla",
         "creation_date": "2024-10-17",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
         "notes": "Field names are those of the BMOSAnalyticsReliability class, read from "
                  "BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was "
-                 "read. The Reason column was reported before as Hardware.",
+                 "read. The Reason column was reported before as Hardware. "
+                 "CRC Passed says whether the record's data matched the checksum the SEGB file "
+                 "stores for it. A written record that shows False may not hold what was "
+                 "written. On the tested images it is False on 1 written row, on otto_ios17, "
+                 "which shows a Reason. 12 more written records on that image fail the "
+                 "checksum, did not decode, and are logged, not reported. It is blank on deleted rows, whose data is not decoded.",
         "paths": ('*/Biome/streams/restricted/OSAnalytics.Hardware.Reliability/local/*'),
         "output_types": "standard",
         "artifact_icon": "cpu",
@@ -73,11 +78,13 @@ def get_biomeHardware(context):
                             f"Offset: {record.data_start_offset}")
                     continue
 
-                data_list.append((ts, record.state.name, hardware, filename, record.data_start_offset))
+                data_list.append((ts, record.state.name, hardware, str(record.crc_passed), filename,
+                                  record.data_start_offset))
 
             elif record.state == EntryState.Deleted:
-                data_list.append((ts, record.state.name, None, filename, record.data_start_offset))
+                data_list.append((ts, record.state.name, None, None, filename, record.data_start_offset))
 
-    data_headers = (('SEGB Record Time', 'datetime'), 'SEGB State', 'Reason', 'Filename', 'Offset')
+    data_headers = (('SEGB Record Time', 'datetime'), 'SEGB State', 'Reason', 'CRC Passed', 'Filename',
+                    'Offset')
 
     return data_headers, data_list, '\n'.join(sorted(source_dirs))
