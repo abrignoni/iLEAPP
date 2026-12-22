@@ -7,6 +7,7 @@ import getpass
 import hashlib
 import os
 import plistlib
+import re
 import struct
 import sys
 from collections import namedtuple
@@ -106,7 +107,7 @@ def detect_image(path):
 def detect_folder(path, supported):
     """ An iPhone or iPad backup, or else a folder of extracted files. """
     kind = backup_type(path)
-    if kind:
+    if kind and not ("itunes" in supported and backup_under_own_names(path, kind)):
         return detect_backup(path, kind, supported)
     try:
         empty = not os.listdir(path)
@@ -114,7 +115,24 @@ def detect_folder(path, supported):
         return unreadable(error)
     if empty:
         return Detected("", "Empty folder", problem="This folder holds nothing to parse.")
+    if kind:
+        return Detected("fs", LABELS["fs"], "It holds the Manifest.db of a backup, but its files are under "
+                        "their own names, so it is not read as an iTunes backup.")
     return Detected("fs", LABELS["fs"])
+
+
+def backup_under_own_names(path, kind):
+    """ Whether a folder with a Manifest.db holds other folders and none of those a backup keeps
+    its files in, named with the first two digits of their hashes. Some tools write a backup's
+    files under their own names and leave Manifest.db beside them. """
+    if kind != "db":
+        return False
+    try:
+        with os.scandir(path) as entries:
+            folders = [entry.name for entry in entries if entry.is_dir()]
+    except OSError:
+        return False
+    return bool(folders) and not any(re.fullmatch("[0-9a-fA-F]{2}", name) for name in folders)
 
 
 def detect_backup(path, kind, supported):
