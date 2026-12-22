@@ -2,86 +2,111 @@
 __artifacts_v2__ = {
     "icons_screen": {
         "name": "iOS Home Screen Layout",
-        "description": "Home screen layout: apps, folders, widgets and the dock, per screen page",
-        "author": "@JamesHabben",
+        "description": "Home screen layout: apps, web clips, folders, widgets, the dock and the Today "
+                       "View, per screen page",
+        "author": "@JamesHabben, Claude",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "Parsed from SpringBoard/IconState.plist. Items are listed in the order the plist "
-                 "stores them; that this is the order on screen was not checked against a device. Only "
-                 "the first IconState.plist found is read, and the run log gives the count of any "
-                 "others. Entries that are not an app identifier, a folder or a sized widget entry "
-                 "are not reported, and the run log gives their count. See 'iOS Home Screen Layout - "
-                 "Visual' for a rendered image of each screen.",
-        "paths": ('**/SpringBoard/IconState.plist',),
+        "notes": "Parsed from SpringBoard/IconState.plist (keys iconLists, buttonBar and today). "
+                 "Items are listed in the order the plist stores them; that this is the order on "
+                 "screen was not checked against a device. Only the first IconState.plist found is "
+                 "read, and the run log gives the count of any others. Type is assigned by this "
+                 "module from the shape of the entry. A text entry is a Web Clip when its name is "
+                 "that of a .webclip folder holding an Info.plist in the extraction, an App when it "
+                 "holds a dot, and otherwise Other (as stored). Whether an App entry was installed "
+                 "is not checked. The Name of a Widget is its widgetIdentifier, or its elementType "
+                 "when that is not widget. A Stack lists the same for each element. Widget "
+                 "Container Bundle ID is the stored containerBundleIdentifier, or bundleIdentifier when there "
+                 "is none. That second case is from the code: every widget with a bundleIdentifier "
+                 "on abe_ios16, dexter_ios18, hc_ios17_2, iphone11_ios17, magnet_ios16 and "
+                 "otto_ios17 has both, and its bundleIdentifier starts with its "
+                 "containerBundleIdentifier. The container is taken to be the app that holds the "
+                 "widget; no source was found to confirm that. For a Stack the values follow the "
+                 "order of Name, with 'none "
+                 "stored' for an element that has neither. The last column holds the gridSize of a "
+                 "Widget or Stack, and the number of entries listed for a Folder. Dock rows come "
+                 "from the buttonBar key and Today View rows from the today key; those screen names "
+                 "are this module's. An entry of any other shape is not reported, nor is an entry in a "
+                 "folder that is not text, and the run log gives the count. The plist's "
+                 "ignored key (1 or 2 text entries on all of those images but otto_ios17) is not "
+                 "reported: its meaning is not established. See 'iOS Home Screen Layout - Visual' for a "
+                 "rendered image of each screen.",
+        "paths": ('**/SpringBoard/IconState.plist', '*/WebClips/*.webclip/Info.plist'),
         "output_types": ["html","lava","tsv"],
         "artifact_icon": "layout-grid",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 96 rows",
-            "dexter_ios18": "iOS 18.3.2 | 109 rows",
-            "felix_ios17": "iOS 17.6.1 | 71 rows",
-            "fsfull002_ios17": "iOS 17.1 | 63 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 74 rows",
-            "iphone11_ios17": "iOS 17.3 | 99 rows",
-            "iphone12_ios18": "iOS 18.7 | 75 rows",
-            "iphone14plus_ios18": "iOS 18.0 | 61 rows",
-            "otto_ios17": "iOS 17.5.1 | 89 rows",
-            "abe_ios16": "iOS 16.5 | 95 rows",
-            "felix23_ios16": "iOS 16.5 | 64 rows",
+            "dexter_ios18": "iOS 18.3.2 | 113 rows",
+            "felix_ios17": "iOS 17.6.1 | 75 rows",
+            "fsfull002_ios17": "iOS 17.1 | 72 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 83 rows",
+            "iphone11_ios17": "iOS 17.3 | 102 rows",
+            "iphone12_ios18": "iOS 18.7 | 84 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 64 rows",
+            "otto_ios17": "iOS 17.5.1 | 92 rows",
+            "abe_ios16": "iOS 16.5 | 98 rows",
+            "felix23_ios16": "iOS 16.5 | 67 rows",
             "hickman_ios13": "iOS 13.3.1 | 77 rows",
-            "hickman_ios14": "iOS 14.3 | 84 rows",
-            "jess_ios15": "iOS 15.0.2 | 51 rows",
-            "magnet_ios16": "iOS 16.1.1 | 73 rows",
+            "hickman_ios14": "iOS 14.3 | 90 rows",
+            "jess_ios15": "iOS 15.0.2 | 54 rows",
+            "magnet_ios16": "iOS 16.1.1 | 76 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 74 rows",
         }
     },
     "icons_screen_visual": {
         "name": "iOS Home Screen Layout - Visual",
-        "description": "Diagram of each home screen page the tool draws (apps, folders, widgets, dock)",
-        "author": "@JamesHabben",
+        "description": "Diagram of each home screen page, the dock and the Today View, drawn by the tool",
+        "author": "@JamesHabben, Claude",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "A PNG is rendered per screen page from SpringBoard/IconState.plist as a visual "
                  "reference. It is not a picture of the screen: items are laid out four to a row, at "
                  "most four items of a folder or stack are shown and long names are cut. The 'iOS Home "
-                 "Screen Layout' artifact holds the full list.",
-        "paths": ('**/SpringBoard/IconState.plist',),
+                 "Screen Layout' artifact lists every entry this module reports and explains the "
+                 "types. A page shown here as Screen N is Page N in that artifact.",
+        "paths": ('**/SpringBoard/IconState.plist', '*/WebClips/*.webclip/Info.plist'),
         "output_types": ["html","lava","tsv"],
         "artifact_icon": "layout-grid",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 5 rows",
-            "dexter_ios18": "iOS 18.3.2 | 4 rows",
-            "felix_ios17": "iOS 17.6.1 | 4 rows",
-            "fsfull002_ios17": "iOS 17.1 | 4 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 4 rows",
-            "iphone11_ios17": "iOS 17.3 | 6 rows",
-            "iphone12_ios18": "iOS 18.7 | 4 rows",
-            "iphone14plus_ios18": "iOS 18.0 | 4 rows",
-            "otto_ios17": "iOS 17.5.1 | 4 rows",
-            "abe_ios16": "iOS 16.5 | 5 rows",
-            "felix23_ios16": "iOS 16.5 | 4 rows",
+            "dexter_ios18": "iOS 18.3.2 | 5 rows",
+            "felix_ios17": "iOS 17.6.1 | 5 rows",
+            "fsfull002_ios17": "iOS 17.1 | 5 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 5 rows",
+            "iphone11_ios17": "iOS 17.3 | 7 rows",
+            "iphone12_ios18": "iOS 18.7 | 5 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 5 rows",
+            "otto_ios17": "iOS 17.5.1 | 5 rows",
+            "abe_ios16": "iOS 16.5 | 6 rows",
+            "felix23_ios16": "iOS 16.5 | 5 rows",
             "hickman_ios13": "iOS 13.3.1 | 4 rows",
-            "hickman_ios14": "iOS 14.3 | 3 rows",
-            "jess_ios15": "iOS 15.0.2 | 4 rows",
-            "magnet_ios16": "iOS 16.1.1 | 4 rows",
+            "hickman_ios14": "iOS 14.3 | 4 rows",
+            "jess_ios15": "iOS 15.0.2 | 5 rows",
+            "magnet_ios16": "iOS 16.1.1 | 5 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 5 rows",
         }
     },
     "springboard_wallpaper": {
         "name": "SpringBoard Wallpaper",
         "description": "Wallpaper and thumbnail files named *Background* under the SpringBoard folder",
-        "author": "@JamesHabben",
+        "author": "@JamesHabben, Claude",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "Wallpaper files in the cpbitmap format are converted to PNG when possible. A "
-                 "cpbitmap file is converted with the first row alignment that fits its size; the "
-                 "Status column names the alignment used. Variant is derived by this module from "
-                 "the words lock, home, original, thumbnail and dark in the file name. Image-backed "
+                 "cpbitmap file is converted with the first row alignment (16, 8 or 4 pixels, tried in "
+                 "an order set from the iOS version) whose pixel data is no larger than the file. The "
+                 "Status column names the alignment used. The choice is not checked against the image. "
+                 "Variant is derived by this module from the words lock, home, original, thumbnail and dark in the file name. Image-backed "
                  "wallpapers and thumbnails are checked into the media report as PNG when conversion "
-                 "is needed.",
+                 "is needed. File Created and File Modified are the times the extraction gives for "
+                 "the file, not read from the image. For a folder input they are the times of the "
+                 "examiner's copy. A tar extraction gives no creation time.",
         "paths": (
             '**/SpringBoard/*Background*.cpbitmap',
             '**/SpringBoard/*Background*.jpg',
@@ -97,22 +122,27 @@ __artifacts_v2__ = {
             "hickman_ios13": "iOS 13.3.1 | 6 rows",
             "hickman_ios14": "iOS 14.3 | 6 rows",
             "jess_ios15": "iOS 15.0.2 | 6 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 3 rows",
         }
     },
     "posterboard_wallpaper": {
         "name": "PosterBoard Wallpaper",
         "description": "Image files in folders named output.layerStack",
-        "author": "@JamesHabben",
+        "author": "@JamesHabben, Claude",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-10-31",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "Image files in folders named output.layerStack are reported. The paths match "
-                 "any folder of that name and do not check that it sits in a PosterBoard "
-                 "container. HEIC/HEIF image layers "
-                 "are converted to PNG for reporting. Extensions are matched in either case: "
-                 "on iphone11_ios17 all 250 image layers in such folders end in .HEIC, which "
-                 "lowercase-only patterns did not match off Windows.",
+        "notes": "HEIC, JPEG and PNG files in folders named output.layerStack are reported. The paths "
+                 "match any folder of that name and do not check that it sits in a PosterBoard "
+                 "container. Layer Image is named after that folder. Whether an image was ever set as "
+                 "the wallpaper is not established: on iphone11_ios17, 248 of 250 rows sit under a tmp folder. "
+                 "HEIC layers are converted to PNG for reporting. Layer Name is made by this module "
+                 "from the file name (extension removed, underscores and hyphens replaced by "
+                 "spaces). File Created and File Modified are the times the extraction gives for the "
+                 "file, not read from the image. For a folder input they are the times of the "
+                 "examiner's copy. A tar extraction gives no creation time. The two are equal to the second on every row of abe_ios16, "
+                 "dexter_ios18, iphone11_ios17 and otto_ios17.",
         "paths": (
             '**/output.layerStack/*.[hH][eE][iI][cC]',
             '**/output.layerStack/*.[jJ][pP][gG]',
@@ -123,6 +153,9 @@ __artifacts_v2__ = {
         "artifact_icon": "photo",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | 250 rows",
+            "abe_ios16": "iOS 16.5 | 11 rows",
+            "dexter_ios18": "iOS 18.3.2 | 17 rows",
+            "otto_ios17": "iOS 17.5.1 | 35 rows",
         },
     }
 }
@@ -155,9 +188,13 @@ _CELL_W = 200
 _CELL_H = 70
 _PAD = 8
 _HEADER = 34
-_KIND_COLORS = {'app': '#2d4a7a', 'folder': '#7a5a2d', 'widget': '#2d7a4a', 'stack': '#5a2d7a'}
+_APP = 'App'
+_WEB_CLIP = 'Web Clip'
+_OTHER = 'Other (as stored)'
+_KIND_COLORS = {_APP: '#2d4a7a', _WEB_CLIP: '#2d6f7a', _OTHER: '#555555',
+                'Folder': '#7a5a2d', 'Widget': '#2d7a4a', 'Stack': '#5a2d7a'}
 _CPBITMAP_EXT = '.cpbitmap'
-_HEIC_EXTS = {'.heic', '.heif'}
+_HEIC_EXT = '.heic'
 _MAX_CPBITMAP_PIXELS = 50000000
 
 
@@ -195,28 +232,59 @@ def _load(context):
         return None, context.get_relative_path(source_path)
 
 
-def _iter_items(page):
-    """Normalize a single screen page into a list of {kind, name, grid, contents} dicts."""
+def _web_clip_names(context):
+    """The names of the .webclip folders whose Info.plist was found."""
+    return {folder[:-len('.webclip')] for folder in
+            (_path_name(os.path.dirname(str(path))) for path in context.get_files_found())
+            if folder.endswith('.webclip')}
+
+
+def _text_kind(name, web_clips):
+    if name in web_clips:
+        return _WEB_CLIP
+    return _APP if '.' in name else _OTHER
+
+
+def _widget_name(widget):
+    element_type = widget.get('elementType')
+    return (widget.get('widgetIdentifier') if element_type == 'widget' else element_type) or ''
+
+
+def _widget_container(widget):
+    return widget.get('containerBundleIdentifier') or widget.get('bundleIdentifier') or ''
+
+
+def _iter_items(entries, web_clips):
+    """Normalize a page, the dock or the Today View into {kind, name, grid, app, contents} dicts.
+
+    contents holds (kind, name) pairs for a folder and names for a stack. The number of
+    entries that are not reported, those inside folders included, is returned with the items.
+    """
     items = []
-    for entry in page:
+    skipped = 0
+    for entry in entries:
+        item = {'kind': '', 'name': '', 'grid': '', 'app': '', 'contents': []}
         if isinstance(entry, str):
-            items.append({'kind': 'app', 'name': entry, 'grid': '', 'contents': []})
-        elif isinstance(entry, dict):
-            if 'listType' in entry:
-                contents = [bundle for sub in entry.get('iconLists', []) for bundle in sub]
-                items.append({'kind': 'folder', 'name': entry.get('displayName', ''),
-                              'grid': '', 'contents': contents})
-            elif 'gridSize' in entry:
-                grid = entry.get('gridSize', '')
-                if 'elementType' in entry:
-                    name = (entry.get('widgetIdentifier') if entry.get('elementType') == 'widget'
-                            else entry.get('elementType')) or ''
-                    items.append({'kind': 'widget', 'name': name, 'grid': grid, 'contents': []})
-                elif 'elements' in entry:
-                    widgets = [(w.get('widgetIdentifier') if w.get('elementType') == 'widget'
-                                else w.get('elementType')) or '' for w in entry.get('elements', [])]
-                    items.append({'kind': 'stack', 'name': 'Stack', 'grid': grid, 'contents': widgets})
-    return items
+            item.update(kind=_text_kind(entry, web_clips), name=entry)
+        elif isinstance(entry, dict) and 'listType' in entry:
+            members = [member for sub in entry.get('iconLists', []) for member in sub]
+            contents = [(_text_kind(member, web_clips), member) for member in members
+                        if isinstance(member, str)]
+            skipped += len(members) - len(contents)
+            item.update(kind='Folder', name=entry.get('displayName', ''), contents=contents)
+        elif isinstance(entry, dict) and 'gridSize' in entry and 'elementType' in entry:
+            item.update(kind='Widget', name=_widget_name(entry), grid=entry['gridSize'],
+                        app=_widget_container(entry))
+        elif isinstance(entry, dict) and 'gridSize' in entry and 'elements' in entry:
+            elements = entry['elements']
+            item.update(kind='Stack', name='Stack', grid=entry['gridSize'],
+                        app=', '.join(_widget_container(w) or 'none stored' for w in elements),
+                        contents=[_widget_name(w) for w in elements])
+        else:
+            skipped += 1
+            continue
+        items.append(item)
+    return items, skipped
 
 
 def _render_page(title, items):
@@ -232,14 +300,17 @@ def _render_page(title, items):
         cx = (i % _COLS) * _CELL_W + _PAD
         cy = _HEADER + (i // _COLS) * _CELL_H
         draw.rectangle([cx, cy, cx + _CELL_W - _PAD, cy + _CELL_H - _PAD],
-                       fill=_KIND_COLORS.get(item['kind'], '#444444'), outline='#888888')
-        if item['kind'] == 'app':
+                       fill=_KIND_COLORS[item['kind']], outline='#888888')
+        if item['kind'] == _APP:
             header = item['name']
             subs = []
-        elif item['kind'] == 'folder':
+        elif item['kind'] in (_WEB_CLIP, _OTHER):
+            header = f"[{item['kind']}]"
+            subs = [item['name']]
+        elif item['kind'] == 'Folder':
             header = f"[Folder] {item['name']}"
-            subs = item['contents']
-        elif item['kind'] == 'widget':
+            subs = [name if kind == _APP else f'[{kind}] {name}' for kind, name in item['contents']]
+        elif item['kind'] == 'Widget':
             header = f"[Widget] {item['grid']}".strip()
             subs = [item['name']]
         else:
@@ -361,35 +432,34 @@ def _converted_png_path(work_dir, file_found):
 @artifact_processor
 def icons_screen(context):
     """ See artifact description """
-    data_headers = ('Screen', 'Type', 'Name', 'Folder', 'Grid Size')
+    data_headers = ('Screen', 'Type', 'Name', 'Folder', 'Widget Container Bundle ID',
+                    'Grid Size or Folder Count')
     data_list = []
     plist, source_path = _load(context)
     if not plist:
         return data_headers, data_list, source_path
 
+    web_clips = _web_clip_names(context)
+    screens = [(f'Page {index}', page) for index, page in enumerate(plist.get('iconLists', []))]
+    screens.append(('Dock', plist.get('buttonBar', [])))
+    screens.append(('Today View', plist.get('today', [])))
     unreported = 0
-    for page_index, page in enumerate(plist.get('iconLists', [])):
-        screen = f'Page {page_index}'
-        items = _iter_items(page)
-        unreported += max(0, len(page) - len(items))
+    for screen, entries in screens:
+        items, skipped = _iter_items(entries, web_clips)
+        unreported += skipped
         for item in items:
-            if item['kind'] == 'app':
-                data_list.append((screen, 'App', item['name'], '', ''))
-            elif item['kind'] == 'folder':
-                data_list.append((screen, 'Folder', item['name'], '', f"{len(item['contents'])} apps"))
-                for bundle in item['contents']:
-                    data_list.append((screen, 'App', bundle, item['name'], ''))
-            elif item['kind'] == 'widget':
-                data_list.append((screen, 'Widget', item['name'], '', item['grid']))
+            if item['kind'] == 'Folder':
+                data_list.append((screen, 'Folder', item['name'], '', '',
+                                  f"{len(item['contents'])} items"))
+                for kind, name in item['contents']:
+                    data_list.append((screen, kind, name, item['name'], '', ''))
             else:
-                data_list.append((screen, 'Stack', ', '.join(item['contents']), '', item['grid']))
-
-    for bundle in plist.get('buttonBar', []):
-        data_list.append(('Dock', 'App', bundle, '', ''))
+                name = ', '.join(item['contents']) if item['kind'] == 'Stack' else item['name']
+                data_list.append((screen, item['kind'], name, '', item['app'], item['grid']))
 
     if unreported:
-        logfunc(f'iOS Home Screen Layout: {unreported} entry(ies) not reported, being neither '
-                'an app identifier, a folder nor a sized widget entry')
+        logfunc(f'iOS Home Screen Layout: {unreported} entry(ies) not reported, being '
+                'of a shape this artifact does not read')
 
     return data_headers, data_list, source_path
 
@@ -403,15 +473,16 @@ def icons_screen_visual(context):
     if not plist:
         return data_headers, data_list, source_path
 
+    web_clips = _web_clip_names(context)
     pages = list(enumerate(plist.get('iconLists', [])))
-    dock = plist.get('buttonBar', [])
-    if dock:
-        pages.append(('Dock', [b for b in dock if isinstance(b, str)]))
+    for label, key in (('Dock', 'buttonBar'), ('Today View', 'today')):
+        if plist.get(key):
+            pages.append((label, plist[key]))
 
     for label, page in pages:
         title = f'Screen {label}' if isinstance(label, int) else label
         try:
-            png = _render_page(title, _iter_items(page))
+            png = _render_page(title, _iter_items(page, web_clips)[0])
             media_ref = check_in_embedded_media(source_path, png, f'home_screen_{label}.png',
                                                 force_type='image/png', force_extension='png')
         except (OSError, ValueError) as ex:
@@ -460,7 +531,7 @@ def springboard_wallpaper(context):
                 except (OSError, ValueError) as ex:
                     logfunc(f'Failed to convert cpbitmap wallpaper {file_found}: {ex}')
                     status = 'Found, but cpbitmap conversion failed'
-            elif suffix in _HEIC_EXTS:
+            elif suffix == _HEIC_EXT:
                 png_path = _converted_png_path(work_dir, file_found)
                 try:
                     _convert_heic_to_png(file_found, png_path)
@@ -498,7 +569,7 @@ def posterboard_wallpaper(context):
     data_headers = (
         ('File Created', 'datetime'),
         ('File Modified', 'datetime'),
-        ('Wallpaper', 'media'),
+        ('Layer Image', 'media'),
         'Layer Name',
         'Filename',
         'Status',
@@ -519,7 +590,7 @@ def posterboard_wallpaper(context):
             created_at, modified_at = _file_timestamps(context, file_found)
             media_ref = None
 
-            if suffix in _HEIC_EXTS:
+            if suffix == _HEIC_EXT:
                 png_path = _converted_png_path(work_dir, file_found)
                 try:
                     _convert_heic_to_png(file_found, png_path)
