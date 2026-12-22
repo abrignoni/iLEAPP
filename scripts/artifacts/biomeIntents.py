@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "direction, handling status and, for some apps, the intent's data",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2024-10-17",
-        "last_update_date": "2026-12-20",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
         "notes": "A record whose protobuf or plist cannot be decoded is logged with its file and offset "
@@ -25,7 +25,17 @@ __artifacts_v2__ = {
                  "text come from the payload's protobuf tags, lengths and numeric values. The TSV and "
                  "LAVA output writes tabs and line breaks as \\t, \\r and \\n and leaves NUL bytes out; the "
                  "HTML report keeps them. On abe_ios16, dexter_ios18, hickman_ios14 and iphone11_ios17 "
-                 "only Snapchat and Telegram records took this path. In SEGB version 2 files Protobuf "
+                 "only Snapchat and Telegram records took the whole-payload path. For Maps, Data starts "
+                 "with payload field 3 and payload field 1.16, then lists every entry of payload "
+                 "field 4 as name: value, in stored order, separated by semicolons in the TSV and "
+                 "LAVA output and by line breaks in the HTML report. Names and text values are shown "
+                 "as stored. A number is stored as an 8-byte double, so a whole number ends in .0. A "
+                 "value in neither shape reads '(value not read)'; none did on the tested images. "
+                 "This module does not establish what each name or value means, and a navigation "
+                 "entry does not establish that a trip was made. For Maps Data 24 images were read, "
+                 "and 15 held Maps records, 190 rows in all. Before the 2026-12-22 update Data on "
+                 "those 190 rows was empty on 21, showed only the first three entries on 23 and "
+                 "printed values in the decoder's raw form on 107. In SEGB version 2 files Protobuf "
                  "data Offset points at the 8-byte entry header before the record's data. Records whose "
                  "plist cannot be read, or whose intent holds no payload, are "
                  "logged and skipped, and records in the Deleted SEGB state are not reported. direction "
@@ -69,6 +79,8 @@ __artifacts_v2__ = {
             "magnet_ios16": "iOS 16.1.1 | 38 rows",
             "hc_ios18_7": "iOS 18.7.8 | 17 rows",
             "iphone11_ios17": "iOS 17.3 | 90 rows",
+            "dexter_ios18": "iOS 18.3.2 | 320 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 334 rows",
         },
     }
 }
@@ -160,6 +172,41 @@ def _notes_data(protostuffinner):
         field_one = _bytes_text(second) if isinstance(second, bytes) else second
         field_two = ''
     return f'Action: {action}, Data Field 1: {field_one}, Data Field 2: {field_two}'
+
+
+# Apple Maps payload: 1.16 and 3 are text, 4 repeats a name (4.1) and a value message (4.2). The
+# value is kept as bytes here and decoded on its own, so one entry cannot change how another is read.
+_BYTES = {'type': 'bytes', 'name': ''}
+_MAPS_TYPES = {
+    '1': {'type': 'message', 'name': '', 'message_typedef': {'16': _BYTES}},
+    '3': _BYTES,
+    '4': {'type': 'message', 'name': '', 'message_typedef': {'1': _BYTES, '2': _BYTES}},
+}
+_MAPS_VALUE_TYPES = {
+    '1': {'type': 'int', 'name': ''},
+    '2': {'type': 'message', 'name': '', 'message_typedef': {'2': _BYTES}},
+    '3': {'type': 'message', 'name': '', 'message_typedef': {'2': {'type': 'double', 'name': ''}}},
+}
+
+
+def _maps_value(raw):
+    """Text (2.2) or number (3.2) of one entry's value message."""
+    try:
+        value, _ = blackboxprotobuf.decode_message(raw, _MAPS_VALUE_TYPES)
+        if '2' in value:
+            return _bytes_text(value['2']['2'])
+        return str(value['3']['2'])
+    except _RECORD_ERRORS:
+        return '(value not read)'
+
+
+def _maps_entries(raw_intent):
+    """Field 3 with field 1.16, then the name and value of every field 4 entry, in order."""
+    payload, _ = blackboxprotobuf.decode_message(raw_intent, _MAPS_TYPES)
+    entries = payload.get('4', [])
+    return [(_bytes_text(payload['3']), _bytes_text(payload['1']['16']))] + [
+        (_bytes_text(entry['1']), _maps_value(entry.get('2', b'')))
+        for entry in (entries if isinstance(entries, list) else [entries])]
 
 
 def _parse_record(protostuff, filename, offset, data_version=None):
@@ -284,38 +331,9 @@ def _parse_record(protostuff, filename, offset, data_version=None):
 
         #maps
         elif typeofintent == 'com.apple.Maps':
-            if (protostuffinner['4'][0]['2']['2']['2']) == b'com.apple.Maps':
-                a = (protostuffinner['3'].decode()) #action
-                b = (protostuffinner['1']['16'].decode()) #value
-
-                c = (protostuffinner['4'][0]['1'].decode())#source
-                d = (protostuffinner['4'][0]['2']['2']['2'].decode()) #value of above
-
-                e = (protostuffinner['4'][1]['1'].decode()) #nav_identifier
-                f = (protostuffinner['4'][1]['2']['2']['2'].decode()) #value of above
-
-                g = (protostuffinner['4'][2]['1'].decode()) #navigation_type
-                h = (protostuffinner['4'][2]['2']['2']['2'].decode()) #value of above
-
-                datos = f'{a}: {b}, {c}: {d}, {e}: {f}, {g}: {h}'
-                datoshtml = (esc(datos).replace(',', '<br>'))
-
-            else:
-                datos = ''
-                a = (protostuffinner['3'].decode()) #action
-                b = (protostuffinner['1']['16'].decode()) #value
-
-                datos = datos + f'{a}: {b},'
-
-                for loopy in protostuffinner['4']:
-                    a = loopy['1'].decode()
-                    try:
-                        b = loopy['2']['2']['2']
-                    except (KeyError, TypeError):
-                        b = loopy['2']
-                    datos = datos + f'{a}: {b},'
-
-                datoshtml = (esc(datos).replace(',', '<br>'))
+            pairs = [f'{name}: {value}' for name, value in _maps_entries(raw_intent)]
+            datos = '; '.join(pairs)
+            datoshtml = '<br>'.join(esc(pair) for pair in pairs)
     except _RECORD_ERRORS as ex:
         logfunc(f'Biome Intents: record at offset {offset} in {filename} kept without intent '
                 f'data, {appid} payload could not be read, {type(ex).__name__}: {ex}')
