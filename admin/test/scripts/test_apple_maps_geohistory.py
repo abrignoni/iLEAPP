@@ -75,6 +75,40 @@ class GeoHistoryTests(unittest.TestCase):
         self.assertEqual(row['Place Text'], 'First Place!')
         self.assertEqual(row['Search Term 1'], '')
 
+    def field_8(self, stored_request):
+        return blackboxprotobuf.encode_message({'8': {'2': entry(b'Invented Place!', stored_request)}},
+                                               {'8': message({'2': ENTRY})})
+
+    def test_a_missing_field_does_not_hide_the_others(self):
+        fields = {'1': {'1': b'com.example.maps'}, '8': {'1': {'7': {'10000': b'invented text'}}}}
+        payload = base64.b64encode(bytes(blackboxprotobuf.encode_message(fields, REQUEST)))
+        row, = self.run_records(self.field_8(b'placeRequest=' + payload))
+        self.assertEqual((row['App'], row['Search Term 1'], row['Search Term 2'], row['Lat1']),
+                         ('com.example.maps', '', 'invented text', ''))
+
+    def test_a_damaged_request_costs_only_its_own_values(self):
+        good = self.field_8(request(b'com.example.maps', b'invented text'))
+        truncated = b'placeRequest=' + base64.b64encode(b'\x42\x0a\x0a\x08\x22\x06\x0a\x04\x29\x00\x00\x00')
+        for damaged in (b'placeRequest', b'placeRequest=A', truncated):
+            rows = self.run_records(good, self.field_8(damaged), good)
+            self.assertEqual([row['Search Term 1'] for row in rows], ['invented text', '', 'invented text'])
+
+    def test_two_entries_are_not_mixed(self):
+        point = {'1': {'1': b'com.example.maps'}, '8': {'4': {'4': {'1': {'1': 0.0, '2': 0.0}}}}}
+        typedef = {'1': message({'1': BYTES}),
+                   '8': message({'4': message({'4': message({'1': message({'1': DOUBLE, '2': DOUBLE})})})})}
+
+        def stored(latitude, longitude):
+            point['8']['4']['4']['1'] = {'1': latitude, '2': longitude}
+            return b'placeRequest=' + base64.b64encode(bytes(blackboxprotobuf.encode_message(point, typedef)))
+
+        content = blackboxprotobuf.encode_message(
+            {'7': {'1': {'1': [{'2': entry(b'First Place!', stored(1.5, 2.5))},
+                               {'2': entry(b'Second Place!', stored(3.5, 4.5))}]}}},
+            {'7': message({'1': message({'1': message({'2': ENTRY})})})})
+        row, = self.run_records(content)
+        self.assertEqual((row['Place Text'], row['Latitude'], row['Longitude']), ('First Place!', 1.5, 2.5))
+
     def test_the_date_does_not_depend_on_the_key_order(self):
         content = blackboxprotobuf.encode_message({'6': {'1': b'one', '2': b'two'}}, {'6': message({'1': BYTES, '2': BYTES})})
         for sort_keys in (True, False):
