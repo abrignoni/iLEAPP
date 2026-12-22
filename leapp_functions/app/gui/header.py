@@ -5,9 +5,11 @@ import webbrowser
 
 from leapp_functions import leapp
 from leapp_functions.app.gui import images
+from leapp_functions.app.gui.scale import FACTOR, px
 
 
-GEAR_SIZE = 32
+GEAR_SIZE = px(32)
+LOGO_HEIGHT = px(51)
 
 
 class Gear(tk.Label):
@@ -44,13 +46,16 @@ class Header(tk.Frame):
         colors = self.colors = app.colors
         super().__init__(parent, bg=colors.header_bg)
 
-        self.leapp_logo = images.load(f"{leapp.name}_logo.png")
-        self.leapps_logo = images.load("leapps_logo.png", height=51)
+        if FACTOR > 1:  # the report's banner is the same picture, large enough to stay sharp
+            self.leapp_logo = images.load(f"{leapp.name}_banner.png", LOGO_HEIGHT, images.ELEMENTS)
+        else:
+            self.leapp_logo = images.load(f"{leapp.name}_logo.png")
+        self.leapps_logo = images.load("leapps_logo.png", height=LOGO_HEIGHT)
 
         tk.Label(self, image=self.leapp_logo, bg=colors.header_bg).pack(
-            side="left", padx=16, pady=8)
+            side="left", padx=px(16), pady=px(8))
         tk.Frame(self, bg=colors.header_bg).pack(side="left", expand=True)
         leapps_link = tk.Label(self, image=self.leapps_logo, bg=colors.header_bg, cursor="target")
-        leapps_link.pack(side="left", padx=(16, 8), pady=8)
+        leapps_link.pack(side="left", padx=(px(16), px(8)), pady=px(8))
         leapps_link.bind('<Button-1>', lambda _event: webbrowser.open_new_tab('https://leapps.org'))
-        Gear(self, app).pack(side="left", padx=(0, 16), pady=8)
+        Gear(self, app).pack(side="left", padx=(0, px(16)), pady=px(8))

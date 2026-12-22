@@ -12,6 +12,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageTk
 
+from leapp_functions.app.gui.scale import FACTOR, px
+
 # From source, the root is the root of the repository.
 # In a a build, PyInstaller unpacks it into the folder named by sys._MEIPASS.
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[3]))
@@ -25,26 +27,37 @@ RULE = re.compile(r'\.ti-([\w-]+):before\s*\{\s*content:\s*"\\([0-9a-f]+)"')
 
 # The tick badge of an icon: its radius, its distance from the icon's centre (right and down)
 # and the size of the tick inside it, in pixels
-TICK_RADIUS = 8
-TICK_OFFSET = 12
-TICK_SIZE = 13
+TICK_RADIUS = px(8)
+TICK_OFFSET = px(12)
+TICK_SIZE = px(13)
 SMOOTHING = 4
 
 
+def fitted(picture, width, height):
+    """ A picture at the scale of the display, reduced to fit in width by height pixels. """
+    ratio = min(width / picture.width, height / picture.height)
+    if ratio > 1:
+        ratio = min(ratio, FACTOR)
+        return picture.convert("RGBA").resize((round(picture.width * ratio), round(picture.height * ratio)),
+                                              Image.Resampling.LANCZOS)
+    picture.thumbnail((width, height))
+    return picture
+
+
 def from_base64(encoded, width, height):
-    """ The picture held by a base64 string, reduced to fit in a box of width by height pixels.
+    """ The picture held by a base64 string, at the scale of the display, reduced to fit in a box
+    of width by height pixels.
     Returns None when the string is not a picture. """
     try:
         picture = Image.open(io.BytesIO(base64.b64decode(encoded, validate=True)))
-        picture.thumbnail((width, height))
-        return ImageTk.PhotoImage(picture.convert("RGBA"))
+        return ImageTk.PhotoImage(fitted(picture, width, height).convert("RGBA"))
     except (OSError, ValueError, Image.DecompressionBombError):
         return None
 
 
-def load(name, height=None):
+def load(name, height=None, folder=ASSETS):
     """ Return the image from the image name, scaled to height pixels when a height is given. """
-    image = Image.open(ASSETS / name)
+    image = Image.open(folder / name)
     if height:
         width = round(image.width * height / image.height)
         image = image.resize((width, height), Image.Resampling.LANCZOS)
@@ -98,7 +111,7 @@ def icon_image(name, size, color, margin=0, tick=None):
         ImageDraw.Draw(mask).ellipse(box, fill=255)
         return mask.resize((side, side), Image.Resampling.LANCZOS)
 
-    ring = circle(TICK_RADIUS + 2)
+    ring = circle(TICK_RADIUS + px(2))
     image.putalpha(ImageChops.multiply(image.getchannel("A"), ImageChops.invert(ring)))
 
     # The disc, then the tick centred on it

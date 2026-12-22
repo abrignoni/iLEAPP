@@ -11,6 +11,7 @@ from leapp_functions.app import artifact_list, new_run
 from leapp_functions.app.run_worker import RunWorker
 from leapp_functions.app.gui import themes
 from leapp_functions.app.gui.custom_widgets import Card
+from leapp_functions.app.gui.scale import px
 
 POLL = 50  # milliseconds: the log still scrolls smoothly, and polling is not itself the load
 
@@ -131,14 +132,14 @@ class RunScreen(tk.Frame):
         card.body.rowconfigure(0, weight=1)
         card.body.columnconfigure(0, weight=1)
         self.log = tk.Text(card.body, height=1, wrap="char", state="disabled", relief="flat",
-                           borderwidth=0, highlightthickness=0, padx=3, bg=card.background,
+                           borderwidth=0, highlightthickness=0, padx=px(3), bg=card.background,
                            fg=colors.text_primary, selectbackground=colors.line,
                            selectforeground=colors.text_primary, font=themes.mono(12))
         self.log.grid(row=0, column=0, sticky="nsew")
         self.log.bind("<Map>", lambda _event: self.log.see("end"))
         scrollbar = ttk.Scrollbar(card.body, orient="vertical", command=self.log.yview,
                                   style="Card.Vertical.TScrollbar")
-        scrollbar.grid(row=0, column=1, sticky="ns", padx=(6, 0))
+        scrollbar.grid(row=0, column=1, sticky="ns", padx=(px(6), 0))
         self.log.configure(yscrollcommand=scrollbar.set)
 
         self.refresh()
