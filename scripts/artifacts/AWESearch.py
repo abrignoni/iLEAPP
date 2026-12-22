@@ -10,9 +10,10 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Social Media",
         "notes": "The files are attributed to TikTok by their folder and name. The module matches on "
-                 "the path only and does not check which app owns the container, and the "
-                 "Source File path names the container by an identifier and not by the app. Confirm "
-                 "the owning app from that container's own records. A file holds a list of entries, "
+                 "the path only and does not check which app owns the container. In "
+                 "an iTunes backup the Source File path names the app's bundle ID. In a full file "
+                 "system extraction it names the container by a GUID, so confirm the owning app "
+                 "from that container's own records. A file holds a list of entries, "
                  "as on abe_ios16 and otto_ios17, or keeps them under a historyList key, as on "
                  "dexter_ios18 and iphone12_ios18. Only keyword and time are reported. The other "
                  "keys of the entries in the second form, and its badMusicList list (empty on those "
