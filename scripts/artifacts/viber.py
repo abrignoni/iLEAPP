@@ -907,7 +907,8 @@ def viber_chats(context):
             # The one video with a preview in sample_data has it as a .jpg of the same name
             preview = previews.get(f'{Path(record[15]).stem}.jpg')
         thumb = check_in_media(attachment, record[15]) if attachment else ''
-        preview_thumb = check_in_media(preview, f'Preview of {record[15]}') if preview else ''
+        # The report's copy takes its extension from this name, so it is the preview's own name
+        preview_thumb = check_in_media(preview, f'Preview of {Path(preview).name}') if preview else ''
 
         message_ts = convert_cocoa_core_data_ts_to_utc(record[6])
         state_ts = convert_cocoa_core_data_ts_to_utc(record[7])

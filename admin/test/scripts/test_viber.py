@@ -205,6 +205,13 @@ class ViberChatsTests(unittest.TestCase):
         self.assertEqual([(r['Attachment'], r['Attachment Preview']) for r in rows],
                          [(self.files[2], self.files[0]), ('', self.files[1]), ('', ''), ('', str(preview)), ('', '')])
 
+        with mock.patch.object(module, 'check_in_media', return_value='') as check_in:
+            module.viber_chats.__wrapped__(SimpleNamespace(
+                get_source_file_path=lambda name: self.store,
+                get_files_found=lambda: [self.store, self.settings, str(preview)]))
+        # The report's copy takes its extension from the name given here
+        check_in.assert_called_once_with(str(preview), 'Preview of clip.jpg')
+
     def test_conversation_view_shows_the_preview_as_a_preview(self):
         view = module.__artifacts_v2__['viber_chats']['data_views']['conversation']
         self.assertEqual((view['mediaColumn'], view['extraColumns']), ('Attachment', ['Attachment Preview']))
