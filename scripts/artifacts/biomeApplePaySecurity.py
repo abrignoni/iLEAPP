@@ -17,15 +17,16 @@ __artifacts_v2__ = {
                  "appopeningsmatview_keyedFirstMatchingRecord table gives BMAppInFocus as the "
                  "event class name on every row. The name refers to an app in focus. The rows "
                  "are not shown to be process launches. Starting is 1 on about half the rows and "
-                 "0 on the rest, and for one bundle ID the two values alternate in time "
-                 "order on 4,473 of 4,478 transitions across the eight images. This is consistent with one row at the start and one at the end of "
-                 "a period in focus. It has not been checked against known data. The meaning of "
+                 "0 on the rest, and within each bundle ID the two values alternate in time "
+                 "order on 4,473 of 4,478 transitions across the eight images. This is consistent "
+                 "with one row at the start and one at the end of a period in focus. It has not been checked against known data. The meaning of "
                  "the Launch Type values is not established here. The stored event time has a "
                  "fraction of a second, and the report shows whole seconds. On the eight images "
                  "in sample_data the database has six other MatView tables that this module does "
                  "not report. LastCallMatView held at most two rows, and each was the time of an "
                  "App Openings row with the bundle ID com.apple.InCallService, so it repeats this "
-                 "artifact and is not a call record. BacklightMatView held one count per day, "
+                 "artifact. Of the 13 rows on the eight images, 6 were within 60 seconds of a call in "
+                 "the call history and 7 were not, so a row does not by itself show a call. BacklightMatView held one count per day, "
                  "equal to the number of Backlight Events rows of that day. PluginMatView held one "
                  "count per day, equal to the number of Plugged In Events rows with Starting 1. "
                  "AlarmActivitiesMatView held 8 daily counts of Clock alarm events in all, by an "
@@ -254,20 +255,22 @@ __artifacts_v2__ = {
     },
     "biomeDbLocationCells": {
         "name": "Biome DB - Location Cells (Daily)",
-        "description": "First event of each day in each hashed location cell, with the stored "
-                       "distance bucket from home, from the LocationHashedCoordinatesMatView "
+        "description": "First event of each UTC day in each group of three location hashes, with the "
+                       "stored distance bucket from home, from the LocationHashedCoordinatesMatView "
                        "tables of the ApplePay.Security.Features Biome database.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-22",
         "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
-        "notes": "One row per day, 300 meter hash, 2500 meter hash and 156 kilometer hash: the time is "
-                 "the first event stored for that group and Events That Day is the count stored for "
-                 "it. A row does not say how long the phone stayed, and a later return on the same "
-                 "day only raises the count. The event class name is BMLocationHashedCoordinates "
-                 "where the table stores one. No coordinates are stored and the hashes are not "
-                 "decoded. The size in each hash name is Apple's column name.\n"
+        "notes": "One row per UTC day, 300 meter hash, 2500 meter hash and 156 kilometer hash. The time is "
+                 "that of the row kept for the group in the table named keyedFirstMatchingRecord, read "
+                 "here as its first event, and Events That Day is the count stored for the group. "
+                 "Later events of the same group on the same day are only in the count. A row does not "
+                 "say how long the phone stayed. The event class name is BMLocationHashedCoordinates "
+                 "where the table stores one. The tables have no coordinate columns. On the six images "
+                 "that store an event body it holds only whole numbers, the three hashes among them. The "
+                 "hashes are not decoded. The size in each hash name is Apple's column name.\n"
                  "To see what the values follow, rows on hc_ios18_7, otto_ios17 and iphone11_ios17 "
                  "were compared with the coordinates routined recorded within 1.5 seconds "
                  "(ZRTCLLOCATIONMO in Cache.sqlite, stored accuracy under 50 meters). Rows of different "
@@ -275,18 +278,18 @@ __artifacts_v2__ = {
                  "pairs were within 265 meters. Different hashes do not show different places: some points "
                  "under 15 meters apart had different hashes.\n"
                  "Distance from Home Bucket held 0 to 9. On those three images the median distance from "
-                 "the middle of the lowest filled bucket's points rose with each bucket from 3 to 9: 1.3 to 1.7 km at "
+                 "the median position of the points in the lowest filled bucket above 0 rose with each bucket from 3 to 9: 1.3 to 1.7 km at "
                  "5, 3.1 to 3.5 km at 7, 4.2 to 4.5 km at 8 and over 9 km at 9. Single points strayed from "
                  "this, and buckets 1 and 2 had at most 5 points. That iOS holds the right "
                  "place as home was not checked. Bucket 0 does not give a distance: on hc_ios18_7 its "
-                 "points were from 7 meters to 176 km from the bucket 3 points. Its meaning is not "
+                 "points were both at and far beyond the bucket 3 points. Its meaning is not "
                  "established. On fsfull002_ios17, iphone12_ios18 and iphone14plus_ios18 every row "
                  "held 0. Distance from Work Bucket, Distance from School Bucket and Distance from Gym "
-                 "Bucket were 0 on every row of all eight images. Distances in Meters is empty on all eight "
-                 "images. The limits of the speed and altitude buckets are not established. Floor is "
+                 "Bucket were 0 on every row of all eight images. Distances in Meters joins the four stored distance "
+                 "columns, each labelled home, work, school or gym, and is empty on all eight images. The limits of the speed and altitude buckets are not established. Floor is "
                  "empty on all but 2 rows, both on felix_ios17.\n"
-                 "On dexter_ios18 and iphone11_ios17 the first row is 21 days older than the oldest "
-                 "coordinate in Cache.sqlite. The report shows whole seconds.",
+                 "On dexter_ios18 and iphone11_ios17 the first row is about 21 days older than the oldest "
+                 "ZRTCLLOCATIONMO row in Cache.sqlite. The report shows whole seconds.",
         "paths": ('*/Biome/databases/ApplePay.Security.Features/ApplePay.Security.Features.sqlite3*',),
         "output_types": "standard",
         "artifact_icon": "map-pin",
@@ -425,12 +428,21 @@ def biomeDbAudioRoute(context):
 
 @artifact_processor
 def biomeDbLocationCells(context):
-    data_headers = (('First Event Timestamp', 'datetime'), 'Distance from Home Bucket (as stored)',
-                    'Distance from Work Bucket (as stored)', 'Distance from School Bucket (as stored)',
-                    'Distance from Gym Bucket (as stored)', 'Distances in Meters (as stored)',
-                    'Speed Bucket (as stored)', 'Altitude Bucket (as stored)', 'Floor (as stored)',
-                    'Location Hash at 300 Meters', 'Location Hash at 2500 Meters',
-                    'Location Hash at 156 Kilometers', 'Events That Day')
+    data_headers = (
+        ('First Event Timestamp', 'datetime'),
+        ('Distance from Home Bucket (as stored)', 'number'),
+        ('Distance from Work Bucket (as stored)', 'number'),
+        ('Distance from School Bucket (as stored)', 'number'),
+        ('Distance from Gym Bucket (as stored)', 'number'),
+        'Distances in Meters',
+        ('Speed Bucket (as stored)', 'number'),
+        ('Altitude Bucket (as stored)', 'number'),
+        ('Floor (as stored)', 'number'),
+        'Location Hash at 300 Meters',
+        'Location Hash at 2500 Meters',
+        'Location Hash at 156 Kilometers',
+        ('Events That Day', 'number'),
+    )
     data_list = []
     # The keyed table holds the first event of each group and the MatView the count of the group.
     # A keyed row is kept when the MatView has no row for its group.
