@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/cloudkit_cache/testdata.cloudkit_cache.cloudkit_snapshots.josh_ios15_ffs.zip",
-    "start_time": "2026-08-24T19:59:34.059038+00:00",
-    "end_time": "2026-08-24T19:59:34.123787+00:00",
-    "run_time_seconds": 0.010133981704711914,
+    "start_time": "2026-12-22T19:10:19.823385+00:00",
+    "end_time": "2026-12-22T19:10:19.957637+00:00",
+    "run_time_seconds": 0.01645803451538086,
     "last_commit": {
-      "hash": "5a7ea9d31f3d859b390fb84a54b9fdec532f02ac",
+      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-08-10T01:18:08-04:00",
-      "message": "docs: re-record sample_data from a full post-fix corpus run"
+      "date": "2026-11-24T18:01:00-05:00",
+      "message": "Group artifacts into 31 categories"
     }
   },
   "headers": [
@@ -33,7 +33,7 @@
     "Backup Type",
     "Backup Reason",
     "Is Backup Allowed On Cellular",
-    "File Count",
+    "File Rows",
     "Total File Size"
   ],
   "data": [
