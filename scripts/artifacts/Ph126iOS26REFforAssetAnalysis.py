@@ -13,7 +13,7 @@ __artifacts_v2__ = {
 ' in a spreadsheet or timeline viewer to search and filter it.',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-22',
 'version': '1.0',
 'date': '2026-05-25',
 'requirements': 'Acquisition that contains PhotoData/Photos.sqlite',
@@ -39,7 +39,7 @@ __artifacts_v2__ = {
 ' in a spreadsheet or timeline viewer to search and filter it.',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-22',
 'version': '1.0',
 'date': '2026-05-25',
 'requirements': 'Acquisition that contains Syndication.photoslibrary/database/Photos.sqlite',
@@ -65,7 +65,7 @@ __artifacts_v2__ = {
 ' in a spreadsheet or timeline viewer to search and filter it.',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-22',
 'version': '1.0',
 'date': '2026-05-25',
 'requirements': 'Acquisition that contains the com.apple.GenerativePlayground photoslibrary database/Photos.sqlite',
@@ -304,7 +304,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
           END AS 'zAsset-Library Scope Share State- StillTesting -4QueryStart',
           SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL -4QueryStart',
           SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL -4QueryStart',
-          DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll - datetime',
+          DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll - datetime',
           CASE zAddAssetAttr.ZDATECREATEDSOURCE
             WHEN 0 THEN '0-Cloud-Asset-0'
             WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -4610,7 +4610,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
           END AS 'zAsset-Library Scope Share State- StillTesting -4QueryStart',
           SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL -4QueryStart',
           SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL -4QueryStart',
-          DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll - datetime',
+          DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll - datetime',
           CASE zAddAssetAttr.ZDATECREATEDSOURCE
             WHEN 0 THEN '0-Cloud-Asset-0'
             WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -8917,7 +8917,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
           END AS 'zAsset-Library Scope Share State- StillTesting -4QueryStart',
           SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL -4QueryStart',
           SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL -4QueryStart',
-          DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll - datetime',
+          DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll - datetime',
           CASE zAddAssetAttr.ZDATECREATEDSOURCE
             WHEN 0 THEN '0-Cloud-Asset-0'
             WHEN 1 THEN '1-Local_Asset_EXIF-1'

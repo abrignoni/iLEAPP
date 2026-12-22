@@ -21,7 +21,7 @@ __artifacts_v2__ = {
         "author": "Scott Koenig",
         "creation_date": "2026-05-28",
         "created_date": "2025-01-05",
-        "last_update_date": "2026-12-14",
+        "last_update_date": "2026-12-22",
         "requirements": "Acquisition that contains PhotoData-Photos.sqlite",
         "category": "Photos.sqlite",
         "notes": "",
@@ -69,7 +69,7 @@ __artifacts_v2__ = {
         "author": "Scott Koenig",
         "creation_date": "2026-05-28",
         "created_date": "2025-01-05",
-        "last_update_date": "2026-12-14",
+        "last_update_date": "2026-12-22",
         "requirements": "Acquisition that contains Syndication.photoslibrary-database-Photos.sqlite",
         "category": "Photos.sqlite",
         "notes": "",
@@ -114,7 +114,7 @@ __artifacts_v2__ = {
         "author": "Scott Koenig",
         "creation_date": "2026-05-28",
         "created_date": "2025-02-05",
-        "last_update_date": "2026-12-14",
+        "last_update_date": "2026-12-22",
         "requirements": "Acquisition that contains Library GenPlay Photos.sqlite",
         "category": "Photos.sqlite",
         "notes": "",
@@ -308,7 +308,7 @@ def Ph098_1iOS18RefforAssetAnalysisPhDaPsql(context):
 		SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL -4QueryStart',
 		SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL -4QueryStart',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -2501,7 +2501,7 @@ def Ph098_1iOS18RefforAssetAnalysisPhDaPsql(context):
 		zAssetAnalyState.ZWORKERTYPE AS 'zAssetAnalyState-Worker Type',
 		DateTime(zAssetAnalyState.ZIGNOREUNTILDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Ignore Until Date',
 		DateTime(zAssetAnalyState.ZLASTIGNOREDDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Last Ignored Date',
-		DateTime(zAssetAnalyState.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Sort Token',
+		DateTime(NULLIF(zAssetAnalyState.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Sort Token',
 		zMedAnlyAstAttr.ZCHARACTERRECOGNITIONATTRIBUTES AS 'zMedAnlyAstAttr-Character Recognition Attr',
 		zCharRecogAttr.ZALGORITHMVERSION AS 'zCharRecogAttr-Algorithm Version',
 		zCharRecogAttr.ZADJUSTMENTVERSION AS 'zCharRecogAttr-Adjustment Version',
@@ -4374,7 +4374,7 @@ def Ph098_2iOS18RefforAssetAnalysisSyndPL(context):
 		SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL -4QueryStart',
 		SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL -4QueryStart',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -6571,7 +6571,7 @@ def Ph098_2iOS18RefforAssetAnalysisSyndPL(context):
 		zAssetAnalyState.ZWORKERTYPE AS 'zAssetAnalyState-Worker Type',
 		DateTime(zAssetAnalyState.ZIGNOREUNTILDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Ignore Until Date',
 		DateTime(zAssetAnalyState.ZLASTIGNOREDDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Last Ignored Date',
-		DateTime(zAssetAnalyState.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Sort Token',
+		DateTime(NULLIF(zAssetAnalyState.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Sort Token',
 		zMedAnlyAstAttr.ZCHARACTERRECOGNITIONATTRIBUTES AS 'zMedAnlyAstAttr-Character Recognition Attr',
 		zCharRecogAttr.ZALGORITHMVERSION AS 'zCharRecogAttr-Algorithm Version',
 		zCharRecogAttr.ZADJUSTMENTVERSION AS 'zCharRecogAttr-Adjustment Version',
@@ -8445,7 +8445,7 @@ def Ph098_3iOS18RefforAssetAnalysisGenPlayPsql(context):
 		SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL -4QueryStart',
 		SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL -4QueryStart',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -10638,7 +10638,7 @@ def Ph098_3iOS18RefforAssetAnalysisGenPlayPsql(context):
 		zAssetAnalyState.ZWORKERTYPE AS 'zAssetAnalyState-Worker Type',
 		DateTime(zAssetAnalyState.ZIGNOREUNTILDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Ignore Until Date',
 		DateTime(zAssetAnalyState.ZLASTIGNOREDDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Last Ignored Date',
-		DateTime(zAssetAnalyState.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Sort Token',
+		DateTime(NULLIF(zAssetAnalyState.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Sort Token',
 		zMedAnlyAstAttr.ZCHARACTERRECOGNITIONATTRIBUTES AS 'zMedAnlyAstAttr-Character Recognition Attr',
 		zCharRecogAttr.ZALGORITHMVERSION AS 'zCharRecogAttr-Algorithm Version',
 		zCharRecogAttr.ZADJUSTMENTVERSION AS 'zCharRecogAttr-Adjustment Version',

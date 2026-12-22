@@ -17,7 +17,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-22',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -263,7 +263,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
 		zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
 		DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
 		DateTime(zIntResou.ZCLOUDMASTERDATECREATED + 978307200, 'UNIXEPOCH') AS 'zIntResou-CldMst Date Created',
@@ -1264,7 +1264,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
 		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -2363,7 +2363,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -3499,7 +3499,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -4679,7 +4679,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -5941,7 +5941,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date- datetime',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll- datetime',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll- datetime',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
