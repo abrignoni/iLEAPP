@@ -1744,7 +1744,7 @@ def kmlgen(report_folder, kmlactivity, data_list, data_headers, kml_columns=()):
     """Write a KML point for each row with coordinates.
 
     kml_columns names columns whose values are added to the point's description. The first
-    one with a value also names a point whose row holds no time.
+    one with a value also names a point for which no time is found.
     """
     if 'Longitude' not in data_headers or 'Latitude' not in data_headers:
         return
