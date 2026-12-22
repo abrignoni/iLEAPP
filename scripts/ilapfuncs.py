@@ -756,6 +756,7 @@ def artifact_processor(func):
         icon = artifact_info.get('artifact_icon', '')
         html_columns = artifact_info.get('html_columns', [])
         multiline_columns = artifact_info.get('multiline_columns', ())
+        kml_columns = artifact_info.get('kml_columns', ())
 
         output_types = artifact_info.get('output_types', ['html', 'tsv', 'timeline', 'lava', 'kml'])
         is_lava_only = 'lava_only' in output_types
@@ -939,7 +940,7 @@ def artifact_processor(func):
 
                 if check_output_types('kml', output_types):
                     kml_rows = output_rows() if is_artifact_result else txt_data_list if media_header_info else data_list
-                    kmlgen(report_folder, safe_artifact_name, kml_rows, stripped_headers)
+                    kmlgen(report_folder, safe_artifact_name, kml_rows, stripped_headers, kml_columns)
 
             elif output_types != 'none':
                 logfunc(f"No data found for {artifact_name}")
@@ -1739,7 +1740,12 @@ def _kml_has_point(lat, lon):
     return bool(lat and lon)
 
 
-def kmlgen(report_folder, kmlactivity, data_list, data_headers):
+def kmlgen(report_folder, kmlactivity, data_list, data_headers, kml_columns=()):
+    """Write a KML point for each row with coordinates.
+
+    kml_columns names columns whose values are added to the point's description. The first
+    one with a value also names a point whose row holds no time.
+    """
     if 'Longitude' not in data_headers or 'Latitude' not in data_headers:
         return
 
@@ -1761,6 +1767,13 @@ def kmlgen(report_folder, kmlactivity, data_list, data_headers):
                         break
             pnt.name = times
             pnt.description = f"{times_header}: {times} - {kmlactivity}"
+            labels = [(column, modifiedDict[column]) for column in kml_columns
+                      if modifiedDict.get(column) not in (None, '')]
+            if labels:
+                # viewers such as Google Earth render a description as HTML
+                pnt.description += ''.join(f' - {column}: {esc(value)}' for column, value in labels)
+                if times in ('N/A', '', None):
+                    pnt.name = str(labels[0][1])
             pnt.coords = [(lon, lat)]
             # Python's text for the coordinates, as the .kml file carries: bound as floats,
             # the text SQLite stores depends on its version (see lavafuncs._python_text).
