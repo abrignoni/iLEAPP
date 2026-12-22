@@ -237,60 +237,110 @@ __artifacts_v2__ = {
     },
     "knowledgeC_AppUsage": {
         "name": "knowledgeC - App Usage",
-        "description": "parses /app/usage events from knowledgeC Database",
+        "description": "Rows of the /app/usage stream in knowledgeC.db, with the application as stored "
+                       "and the source device where one is recorded.",
         "author": "mxkrt@lsjam.nl",
         "creation_date": "2025-09-13",
-        "last_update_date": "2025-09-13",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "",
+        "notes": "One row per row of the /app/usage stream. Start Time and End Time are ZSTARTDATE and "
+                 "ZENDDATE. Times are converted from Cocoa seconds to UTC and shown to the whole second; a "
+                 "stored fraction of .9995 or more, seen in Time Added on 5 of the tested rows, shows the "
+                 "next second. Application is ZVALUESTRING as stored; 19 of the tested values are a single "
+                 "word and not a dotted identifier. Source Device ID is ZSOURCE.ZDEVICEID and is blank "
+                 "when none is recorded. Names in Apple's CoreDuet code (macOS 27.2.1, 26B131) use a "
+                 "source device ID to identify a peer device; the iOS code of the tested images was not "
+                 "read. A row that has one should not be read as use of this device. On the 25 images in "
+                 "sample_data 124 of the 9,580 rows have one, on 4 images (81 of the 152 rows on "
+                 "felix_ios17). On those 4 images knowledgeC - Sync Peers lists all 6 of these IDs, 3 of "
+                 "them with a model. Time Added is ZCREATIONDATE, and on rows with a Source Device ID it "
+                 "should not be read as when the row reached this store: on all 124, ZLOCALCREATIONDATE "
+                 "(not reported) is later, and on the 9,456 rows without one the two are equal. The name "
+                 "suggests the time the row was written to this store, which is not established for iOS. "
+                 "On 2 of those images some rows with a Source Device ID overlap in time with rows that "
+                 "have none.",
         "paths": ('*/mobile/Library/CoreDuet/Knowledge/knowledgeC.db*',),
         "output_types": "standard",
         "artifact_icon": "activity",
         "sample_data": {
+            "abe_ios16": "iOS 16.5 | 1467 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 342 rows",
+            "belkactf6_tar": "iOS 16.3 | 83 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 67 rows",
             "ctf2020_ios12": "iOS 12.4 | 691 rows",
             "dexter_ios18": "iOS 18.3.2 | 363 rows",
+            "falken_ios26": "iOS 26.2.1 | 296 rows",
+            "felix23_ios16": "iOS 16.5 | 116 rows",
             "felix_ios17": "iOS 17.6.1 | 152 rows",
             "fsfull002_ios17": "iOS 17.1 | 65 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 148 rows",
             "hc_ios18_7": "iOS 18.7.8 | 184 rows",
-            "iphone11_ios17": "iOS 17.3 | 435 rows",
-            "iphone14plus_ios18": "iOS 18.0 | 143 rows",
-            "otto_ios17": "iOS 17.5.1 | 676 rows",
-            "abe_ios16": "iOS 16.5 | 1467 rows",
-            "felix23_ios16": "iOS 16.5 | 116 rows",
+            "hc_ios26": "iOS 26.5.2 | 133 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 708 rows",
             "hickman_ios13": "iOS 13.3.1 | 623 rows",
             "hickman_ios14": "iOS 14.3 | 611 rows",
+            "hickman_ios15": "iOS 15.3.1 | 997 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 261 rows",
+            "iphone11_ios17": "iOS 17.3 | 435 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 143 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 380 rows",
             "jess_ios15": "iOS 15.0.2 | 162 rows",
             "magnet_ios16": "iOS 16.1.1 | 202 rows",
+            "otto_ios17": "iOS 17.5.1 | 676 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 275 rows",
         }
     },
     "knowledgeC_AppUsage_EndTime": {
         "name": "knowledgeC - App Usage End",
-        "description": "include End Time in timeline for /app/usage events from knowledgeC Database",
+        "description": "Rows of the /app/usage stream in knowledgeC.db placed on the timeline at their End "
+                       "Time, with the source device where one is recorded.",
         "author": "mxkrt@lsjam.nl",
         "creation_date": "2025-09-13",
-        "last_update_date": "2025-09-13",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "",
+        "notes": "The rows of knowledgeC - App Usage with End Time first, written to the timeline only, so "
+                 "that the end of each row has its own timeline entry. Source Device ID is "
+                 "ZSOURCE.ZDEVICEID and is blank when none is recorded. Names in Apple's CoreDuet code "
+                 "(macOS 27.2.1, 26B131) use a source device ID to identify a peer device; the iOS code of "
+                 "the tested images was not read. A row that has one should not be read as use of this "
+                 "device. On the 25 images in sample_data 124 of the 9,580 rows have one, on 4 images (81 "
+                 "of the 152 rows on felix_ios17). On those 4 images knowledgeC - Sync Peers lists all 6 "
+                 "of these IDs, 3 of them with a model. Time Added is ZCREATIONDATE, and on rows with a "
+                 "Source Device ID it should not be read as when the row reached this store: on all 124, "
+                 "ZLOCALCREATIONDATE (not reported) is later, and on the 9,456 rows without one the two "
+                 "are equal. The name suggests the time the row was written to this store, which is not "
+                 "established for iOS.",
         "paths": ('*/mobile/Library/CoreDuet/Knowledge/knowledgeC.db*',),
         "output_types": "timeline",
         "artifact_icon": "activity",
         "sample_data": {
+            "abe_ios16": "iOS 16.5 | 1467 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 342 rows",
+            "belkactf6_tar": "iOS 16.3 | 83 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 67 rows",
             "ctf2020_ios12": "iOS 12.4 | 691 rows",
             "dexter_ios18": "iOS 18.3.2 | 363 rows",
+            "falken_ios26": "iOS 26.2.1 | 296 rows",
+            "felix23_ios16": "iOS 16.5 | 116 rows",
             "felix_ios17": "iOS 17.6.1 | 152 rows",
             "fsfull002_ios17": "iOS 17.1 | 65 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 148 rows",
             "hc_ios18_7": "iOS 18.7.8 | 184 rows",
-            "iphone11_ios17": "iOS 17.3 | 435 rows",
-            "iphone14plus_ios18": "iOS 18.0 | 143 rows",
-            "otto_ios17": "iOS 17.5.1 | 676 rows",
-            "abe_ios16": "iOS 16.5 | 1467 rows",
-            "felix23_ios16": "iOS 16.5 | 116 rows",
+            "hc_ios26": "iOS 26.5.2 | 133 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 708 rows",
             "hickman_ios13": "iOS 13.3.1 | 623 rows",
             "hickman_ios14": "iOS 14.3 | 611 rows",
+            "hickman_ios15": "iOS 15.3.1 | 997 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 261 rows",
+            "iphone11_ios17": "iOS 17.3 | 435 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 143 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 380 rows",
             "jess_ios15": "iOS 15.0.2 | 162 rows",
             "magnet_ios16": "iOS 16.1.1 | 202 rows",
+            "otto_ios17": "iOS 17.5.1 | 676 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 275 rows",
         }
     },
     "knowledgeC_isLocked": {
@@ -575,7 +625,7 @@ import struct
 from datetime import datetime, timedelta, timezone
 from urllib.parse import unquote
 from scripts.ilapfuncs import artifact_processor, open_sqlite_db_readonly, \
-    convert_ts_human_to_utc, logfunc
+    convert_ts_human_to_utc, logfunc, null_absent_columns
 
 _COCOA_EPOCH = datetime(2001, 1, 1, tzinfo=timezone.utc)
 # [[NSDate distantFuture] timeIntervalSinceReferenceDate], the end a monitor gives an open event.
@@ -823,14 +873,16 @@ def knowledgeC_AppUsage(context):
     with open_sqlite_db_readonly(db_file) as db:
         cursor = db.cursor()
 
-        cursor.execute('''
+        cursor.execute(null_absent_columns(db_file, '''
             SELECT datetime(ZOBJECT.ZSTARTDATE + 978307200, 'unixepoch') AS 'Start Time',
                    datetime(ZOBJECT.ZENDDATE + 978307200, 'unixepoch') AS 'End Time',
                    datetime(ZOBJECT.ZCREATIONDATE + 978307200, 'unixepoch') AS 'Date Added',
-                   ZVALUESTRING
+                   ZOBJECT.ZVALUESTRING,
+                   ZSOURCE.ZDEVICEID
             FROM ZOBJECT
-            WHERE ZSTREAMNAME = '/app/usage'
-            ORDER BY ZOBJECT.ZSTARTDATE, ZOBJECT.Z_PK''')
+            LEFT JOIN ZSOURCE ON ZSOURCE.Z_PK = ZOBJECT.ZSOURCE
+            WHERE ZOBJECT.ZSTREAMNAME = '/app/usage'
+            ORDER BY ZOBJECT.ZSTARTDATE, ZOBJECT.Z_PK'''))
 
         all_rows = cursor.fetchall()
 
@@ -838,10 +890,11 @@ def knowledgeC_AppUsage(context):
             start_time = convert_ts_human_to_utc(row[0])
             end_time = convert_ts_human_to_utc(row[1])
             added_time = convert_ts_human_to_utc(row[2])
-            data_list.append((start_time, end_time, added_time, row[3]))
+            data_list.append((start_time, end_time, added_time, row[3], row[4]))
 
     data_headers = (
-        ('Start Time', 'datetime'), ('End Time', 'datetime'), ('Time Added', 'datetime'), 'Application')
+        ('Start Time', 'datetime'), ('End Time', 'datetime'), ('Time Added', 'datetime'), 'Application',
+        'Source Device ID')
 
     return data_headers, data_list, db_file
 
@@ -867,14 +920,16 @@ def knowledgeC_AppUsage_EndTime(context):
     with open_sqlite_db_readonly(db_file) as db:
         cursor = db.cursor()
 
-        cursor.execute('''
+        cursor.execute(null_absent_columns(db_file, '''
             SELECT datetime(ZOBJECT.ZENDDATE + 978307200, 'unixepoch') AS 'End Time',
                    datetime(ZOBJECT.ZSTARTDATE + 978307200, 'unixepoch') AS 'Start Time',
                    datetime(ZOBJECT.ZCREATIONDATE + 978307200, 'unixepoch') AS 'Date Added',
-                   ZVALUESTRING
+                   ZOBJECT.ZVALUESTRING,
+                   ZSOURCE.ZDEVICEID
             FROM ZOBJECT
-            WHERE ZSTREAMNAME = '/app/usage'
-            ORDER BY ZOBJECT.ZENDDATE, ZOBJECT.rowid''')
+            LEFT JOIN ZSOURCE ON ZSOURCE.Z_PK = ZOBJECT.ZSOURCE
+            WHERE ZOBJECT.ZSTREAMNAME = '/app/usage'
+            ORDER BY ZOBJECT.ZENDDATE, ZOBJECT.rowid'''))
 
         all_rows = cursor.fetchall()
 
@@ -882,10 +937,11 @@ def knowledgeC_AppUsage_EndTime(context):
             end_time = convert_ts_human_to_utc(row[0])
             start_time = convert_ts_human_to_utc(row[1])
             added_time = convert_ts_human_to_utc(row[2])
-            data_list.append((end_time, start_time, added_time, row[3]))
+            data_list.append((end_time, start_time, added_time, row[3], row[4]))
 
     data_headers = (
-        ('End Time', 'datetime'), ('Start Time', 'datetime'), ('Time Added', 'datetime'), 'Application')
+        ('End Time', 'datetime'), ('Start Time', 'datetime'), ('Time Added', 'datetime'), 'Application',
+        'Source Device ID')
     return data_headers, data_list, db_file
 
 
