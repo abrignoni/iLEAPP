@@ -540,6 +540,7 @@ artifact modules importing any one name from it, or the module itself.
 | 2 | `scripts.artifacts.discordServers` | artifact module |
 | 2 | `scripts.artifacts.whatsAppLID` | artifact module |
 | 1 | `scripts.artifacts.applicationStateDB` | artifact module |
+| 1 | `scripts.artifacts.biomeDKEventStreams` | artifact module |
 | 1 | `scripts.artifacts.googleMaps` | artifact module |
 | 1 | `scripts.artifacts.iosDiagnosticReports` | artifact module |
 | 1 | `scripts.artifacts.keychain` | artifact module |
