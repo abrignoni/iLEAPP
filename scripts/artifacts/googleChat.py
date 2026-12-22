@@ -19,17 +19,17 @@ __artifacts_v2__ = {
                  "found, so the two labels are not established, and any other value is "
                  "reported as stored. Reaction is every emoji the message's reactions column "
                  "holds and Reaction User every user ID stored beside one, joined with a "
-                 "comma; the Google Chat - Reactions artifact gives the time of each, and its "
-                 "notes give the source. The user ID is often not stored. The run log names a "
-                 "message whose reactions could not be read. Filename is the value read from "
-                 "field 10.3 of each entry of the message's annotation protobuf, by field "
-                 "position, and treated as an attachment name; neither the position nor that "
-                 "meaning was sourced, and annotation entries without that field are not "
-                 "reported. Where a message holds several, the names are joined with a comma "
-                 "and Media holds one item per file found. Media shows the file of that name "
-                 "in the app container's tmp folder when the extraction holds it, so a "
-                 "Filename with a blank Media means no file of that name was found there. The "
-                 "container is the GUID-named folder in the database's path inside the "
+                 "comma; for a Live row the Google Chat - Reactions artifact gives the time of "
+                 "each, and its notes give the source. The user ID is often not stored. The "
+                 "run log names a message whose reactions could not be read. Filename is the "
+                 "value read from field 10.3 of each entry of the message's annotation "
+                 "protobuf, by field position, and treated as an attachment name; neither the "
+                 "position nor that meaning was sourced, and annotation entries without that "
+                 "field are not reported. Where a message holds several, the names are joined "
+                 "with a comma and Media holds one item per file found. Media shows the file "
+                 "of that name in the app container's tmp folder when the extraction holds it, "
+                 "so a Filename with a blank Media means no file of that name was found there. "
+                 "The container is the GUID-named folder in the database's path inside the "
                  "extraction; where the path holds none, as in an iTunes backup, which stages "
                  "app files under the bundle id, no attachment is looked for and Media is "
                  "blank. Record Origin. Live rows come from a normal read of the query. A "
@@ -93,33 +93,42 @@ __artifacts_v2__ = {
     "google_chat_reactions": {
         "name": "Google Chat - Reactions",
         "description": "Reactions to Google Chat messages from the topic_messages table of "
-                       "dynamite.db, with the time each was made",
+                       "dynamite.db, with the time stored for each emoji",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-22",
         "last_update_date": "2026-12-22",
-        "requirements": "none",
+        "requirements": "blackboxprotobuf",
         "category": "Messaging",
-        "notes": "Which emoji was put on which message, when, and by whom. One row is one "
-                 "emoji on one message, as the reactions column of topic_messages holds it. "
-                 "Reaction, Count, Current User Participated and Reaction Timestamp are fields "
-                 "1 to 4 of the Reaction message (emoji, count, current_user_participated, "
-                 "create_timestamp) in the reverse-engineered googlechat.proto of the "
-                 "purple-googlechat project "
-                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L1023-L1028); "
-                 "Google does not publish it. Reaction Timestamp is read as Unix microseconds. "
-                 "Where Count is above 1, which of the reactions it dates is not established. "
-                 "Reaction User ID is the user ID stored beside the Reaction. That position is "
-                 "not in the published definition: it was read from the data. iphone11_ios17 "
-                 "and pixel7a_a14 hold the same reaction with the same time: the ID beside it "
-                 "on the first is the pixel7a_a14 account's, and on pixel7a_a14 Current User "
-                 "Participated is Yes. The ID is often not stored, so a blank does not mean "
+        "notes": "Which emoji is stored on which message, the time stored with it, and the "
+                 "user ID stored beside it when there is one. One row is one emoji on one "
+                 "message, as the reactions column of topic_messages holds it. Reaction, "
+                 "Count, Current User Participated and Reaction Timestamp are read from fields "
+                 "1 to 4 of each stored entry. They are named after the Reaction message "
+                 "(emoji, count, current_user_participated, create_timestamp) in the "
+                 "reverse-engineered googlechat.proto of the purple-googlechat project "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L1023-L1028), "
+                 "which is not a definition published by Google. That the database stores that "
+                 "message is taken from the matching layout. Reaction Timestamp is read as "
+                 "Unix microseconds; the proto does not name its unit, and on every tested row "
+                 "it falls 39 to 539 seconds after Message Timestamp, which reads create_time "
+                 "as Unix microseconds as the purple-googlechat client does "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat_events.c#L639). "
+                 "Both are shown to the whole second. Where Count is above 1, which of the "
+                 "reactions it dates is not established. Reaction User ID is the user ID "
+                 "stored beside the Reaction. That position is not in the cited proto; it was "
+                 "read from the data. iphone11_ios17 and pixel7a_a14 hold the same reaction "
+                 "with the same time: the ID beside it on the first is the pixel7a_a14 "
+                 "account's, and on pixel7a_a14 Current User Participated is Yes. On the "
+                 "tested images every stored ID agreed with the user who reacted, 5 of 5; that "
+                 "meaning is not sourced. The ID is often not stored, so a blank does not mean "
                  "that nobody is known to have reacted. Reaction User is that ID's name in the "
                  "users table. A blank Current User Participated means the field is not "
-                 "stored. For a custom emoji Reaction is its shortcode; none was seen on the "
-                 "tested images, and neither was a message with more than one emoji. Rows held "
-                 "only by the write-ahead log's earlier states are not read here. Account is "
-                 "the name of the folder holding the database. Count held 1 on every row of "
-                 "the tested images.",
+                 "stored. For a custom emoji Reaction is the field the same proto names "
+                 "shortcode (lines 163 to 183); none was seen on the tested images, so that "
+                 "path ran only in the unit test. No tested message held more than one emoji. "
+                 "Rows held only by the write-ahead log's earlier states are not read here. "
+                 "Account is the name of the folder holding the database. Count held 1 on "
+                 "every row of the tested images.",
         "paths": ('*/Documents/user_accounts/*/dynamite.db*',),
         "output_types": "standard",
         "artifact_icon": "smile",
@@ -404,7 +413,7 @@ def google_chat(context):
                 reactions = _reactions(row[5])
             except _DECODE_ERRORS as ex:
                 logfunc(f'Google Chat: could not decode reactions for message '
-                        f'{row[7]}: {ex}')
+                        f'{row[10]}: {ex}')
                 reactions = []
             reaction = ', '.join(emoji for emoji, *_ in reactions)
             reactionuser = ', '.join(user for *_, users in reactions for user in users)
@@ -420,7 +429,7 @@ def google_chat(context):
                     protostuff, _ = blackboxprotobuf.decode_message(protobufmedia)
                 except _DECODE_ERRORS as ex:
                     logfunc(f'Google Chat: could not decode media reference for message '
-                            f'{row[7]}: {ex}')
+                            f'{row[10]}: {ex}')
                     protostuff = {'1': {}}
                 # Field 1 holds one annotation, or a list of them when there are several.
                 # Each list entry is read the same way as a single annotation. A list used to
@@ -516,8 +525,8 @@ def google_chat_reactions(context):
                 continue
             for emoji, count, participated, reacted, users in found:
                 data_list.append((
-                    convert_unix_ts_to_utc(reacted) if reacted else '',
-                    convert_unix_ts_to_utc(sent) if sent else '',
+                    convert_unix_ts_to_utc(reacted // 1_000_000) if reacted else '',
+                    convert_unix_ts_to_utc(sent // 1_000_000) if sent else '',
                     emoji,
                     ', '.join(names.get(user) or '' for user in users),
                     ', '.join(users),
