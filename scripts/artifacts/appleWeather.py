@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "per stored coordinate key with its timestamp and products.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-18",
-        "last_update_date": "2026-12-21",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "No Apple documentation of the Weather app's stores was found, so the table and "
@@ -50,7 +50,6 @@ __artifacts_v2__ = {
             "hc_ios18_7": "iOS 18.7.8 | 3 rows",
             "falken_ios26": "iOS 26.2.1 | 5 rows",
             "hc_ios26": "iOS 26.5.2 | 1 row",
-            "hc_ios27": "iOS 27.2 | 1 row",
             "iphone11_ios17": "iOS 17.3 | 0 rows, no lastFetch table",
         },
     },
