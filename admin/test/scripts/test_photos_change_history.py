@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
+import fnmatch
 import sqlite3
 import tempfile
 import unittest
@@ -12,6 +13,8 @@ from scripts.artifacts import photosChangeHistory as parser
 MAIN = 'private/var/mobile/Media/PhotoData/Photos.sqlite'
 SYNDICATION = ('private/var/mobile/Library/Photos/Libraries/Syndication.photoslibrary/'
                'database/Photos.sqlite')
+PLAYGROUND = ('private/var/mobile/Library/Photos/Libraries/Application/com.apple.GenerativePlayground/'
+              '00000000-0000-0000-0000-000000000001.photoslibrary/database/Photos.sqlite')
 
 SCHEMA = (
     'CREATE TABLE ATRANSACTION (Z_PK INTEGER PRIMARY KEY, ZBUNDLEIDTS INTEGER, '
@@ -110,6 +113,16 @@ class TestPhotosChangeHistory(unittest.TestCase):
         log.assert_called_once()
         self.assertEqual(rows[0]['Inserted Entities'], 'entity 55 (1)')
         self.assertEqual((rows[0]['Inserts'], rows[0]['Updates'], rows[0]['Deletes']), (1, 0, 0))
+
+    def test_image_playground_library_is_matched_and_named(self):
+        patterns = parser.__artifacts_v2__['photosChangeHistory']['paths']
+        self.assertTrue(any(fnmatch.fnmatchcase('x/' + PLAYGROUND, pattern) for pattern in patterns))
+        paths = [self.store(path, [(1, 1.0, 4, 1, 2)], [(1, 0, 3, 1)])
+                 for path in (MAIN, SYNDICATION, PLAYGROUND, 'copy/Syndication.photoslibrary/' + MAIN)]
+        rows, source = self.run_parser(*paths)
+        self.assertEqual(sorted(row['Library'] for row in rows),
+                         ['GenerativePlayground', 'Main', 'Main', 'Syndication'])
+        self.assertEqual(set(source.split('\n')), set(paths))
 
     def test_both_libraries_in_time_order(self):
         main = self.store(MAIN, [(1, 30.0, 4, 1, 2), (2, 10.0, 4, 1, 2)])
