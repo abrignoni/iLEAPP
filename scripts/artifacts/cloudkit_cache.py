@@ -2,16 +2,31 @@
 __artifacts_v2__ = {
     "cloudkit_snapshots": {
         "name": "iCloud Backup Snapshots",
-        "description": "Parses the Snapshots table of cloudkit_cache.db and the plist stored with "
-                       "each snapshot. File Count and Total File Size are computed here from the "
-                       "Files rows linked to the snapshot's manifests, including rows flagged "
-                       "deleted.",
-        "author": "@JamesHabben",
+        "description": "Snapshot records from the Snapshots table of cloudkit_cache.db, with values "
+                       "from the plist stored with each snapshot. File Rows and Total File Size are "
+                       "computed here from the Files rows linked to the snapshot's manifests, "
+                       "including rows flagged deleted.",
+        "author": "@JamesHabben, Claude",
         "creation_date": "2023-04-11",
-        "last_update_date": "2026-07-22",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Cloud & Files",
-        "notes": "",
+        "notes": "File Rows counts Files rows of every stored fileType, so folders are counted "
+                 "as well as files. Total File Size is the sum of the stored size of those rows, "
+                 "read as bytes and shown in binary units to two decimals. No vendor source for the unit was found; on six images "
+                 "(abe_ios16, dexter_ios18, hc_ios17_2, iphone11_ios17, magnet_ios16, "
+                 "otto_ios17) 5,606 HomeDomain rows of fileType 0 with a size above 0 had a file "
+                 "at the same relative path under the mobile user folder of the image, and on 4,058 "
+                 "of them that file had exactly that many bytes. A path can be in more than one "
+                 "snapshot, so the rows cover 3,796 paths. That HomeDomain is the mobile user folder "
+                 "is assumed for this comparison. Created Timestamp is the created column of "
+                 "the Snapshots table read as Unix seconds. Snapshot Created Timestamp and "
+                 "Snapshot Modification Timestamp are the SnapshotCreated and "
+                 "SnapshotModificationDate dates in the plist. The two created times were the "
+                 "same on all 15 snapshots of those images. Device UUID, Device Name, Product "
+                 "Version, Backup Type, Backup Reason and Is Backup Allowed On Cellular are "
+                 "plist values as stored. The plist holds other keys that are not reported, "
+                 "among them BuildVersion, SnapshotCommitted and SnapshotQuotaUsed.",
         "paths": ('*/Library/Caches/Backup/cloudkit_cache.db*',),
         "output_types": "standard",
         "artifact_icon": "cloud",
@@ -26,6 +41,7 @@ __artifacts_v2__ = {
             "iphone14plus_ios18": "iOS 18.0 | 3 rows",
             "otto_ios17": "iOS 17.5.1 | 2 rows",
             "abe_ios16": "iOS 16.5 | 3 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 3 rows",
             "felix23_ios16": "iOS 16.5 | 3 rows",
             "hickman_ios13": "iOS 13.3.1 | 3 rows",
             "hickman_ios14": "iOS 14.3 | 3 rows",
@@ -35,32 +51,46 @@ __artifacts_v2__ = {
     },
     "cloudkit_files": {
         "name": "iCloud Backup Files",
-        "description": "Parses file listings from CloudKit cache snapshots",
+        "description": "File and folder rows from the Files table of cloudkit_cache.db, each with the "
+                       "snapshot ID of its manifest, including rows flagged deleted",
         "author": "@JamesHabben, @AlexisBrignoni, Claude",
         "creation_date": "2023-04-11",
-        "last_update_date": "2026-11-05",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Cloud & Files",
-        "notes": "The File Type labels File and Folder are assigned to stored fileType values 0 "
-                 "and 1 without a vendor source; unrecognized values are reported as stored. A "
-                 "manifest with no file rows is reported as one row with empty file columns. "
-                 "Modified is the stored modified value read as Unix seconds; the basis for "
-                 "that reading is not stated here. Field 8 and Field 10 are varint fields 8 "
-                 "and 10 of the protobuf stored in the file column, read as seconds since "
-                 "2001-01-01 UTC; what each one records is not established. Field 9 of that "
-                 "protobuf is not reported. On the 13 corpus images with file rows, where "
-                 "field 9 was present it equalled Modified less 978307200 seconds wherever "
-                 "that difference fitted in 32 bits, and held it truncated or clamped to 32 "
-                 "bits where it did not; it was absent on most rows where Modified was 0. "
-                 "Every value "
-                 "seen in fields 8, 9 and 10 on those images fitted in 32 bits, so a Field 8 "
-                 "or Field 10 date may come from a larger value cut to 32 bits. Modified, "
-                 "Field 8 and Field 10 are left empty when the value is absent, below 1000 "
-                 "Unix seconds, or cannot be converted to a date, and Field 8 and Field 10 "
-                 "also when the protobuf cannot be decoded (not exercised on the corpus); the "
-                 "stored value remains in cloudkit_cache.db. On three corpus images Modified "
-                 "held 9223372036; it is reported as the date it converts to, 2262-04-11, and "
-                 "its meaning is not established.",
+        "notes": "Lists the Files rows whose manifest is in the Manifests table. A Files row "
+                 "whose manifest is not there is not reported: that was 2,700 of the 4,444 rows "
+                 "on magnet_ios16 and none on the five other images checked on 2026-12-22 "
+                 "(abe_ios16, dexter_ios18, hc_ios17_2, iphone11_ios17, otto_ios17). A manifest "
+                 "with no file rows is reported as one row with empty file columns. File and "
+                 "Folder are names given here to stored fileType values 0 and 1, without a "
+                 "vendor source; other values are reported as stored. Values 2 and 3 also occur on "
+                 "those images; what they mean is not established. On those six images field "
+                 "17 of the protobuf in the file column, read as a Unix file mode, was a "
+                 "directory on every row with value 1 and a regular file or 0 on every row with "
+                 "value 0. Deleted is True for a stored 1 and False for a stored 0, the only "
+                 "values on those images. Modified is the modified column read as Unix seconds, "
+                 "on the basis of its agreement with field 9 described below; no vendor source "
+                 "was found. Field 8 and Field 10 are varint fields 8 and 10 of the same "
+                 "protobuf, read as seconds since 2001-01-01 UTC. On the six images Field 8 "
+                 "equalled Modified on 37,140 of 48,263 reported values and Field 10 on 38,023 "
+                 "of 48,273, which supports that reading. What each one records is not "
+                 "established. A negative stored value gives a date before 2001: Field 8 shows "
+                 "one on 1,378 rows of five of the six images (none on magnet_ios16) and Field "
+                 "10 on none. What those early dates mean is not established. Field 9 of that "
+                 "protobuf is not reported. On 13 corpus images with file rows (hc_ios17_2 is "
+                 "not one of them), where field 9 was present it equalled Modified less "
+                 "978307200 seconds wherever that difference fitted in 32 bits, and held it "
+                 "truncated or clamped to 32 bits where it did not; it was absent on most rows "
+                 "where Modified was 0, and on the six images on every row where Modified was 0 "
+                 "or not stored. Every value seen in fields 8, 9 and 10 on the 13 images fitted "
+                 "in 32 bits, so a Field 8 or Field 10 date may come from a larger value cut to "
+                 "32 bits. Modified, Field 8 and Field 10 are left empty when the value is "
+                 "absent, below 1000 Unix seconds, or cannot be converted to a date, and Field 8 "
+                 "and Field 10 also when the protobuf cannot be decoded (not exercised on the "
+                 "corpus); the stored value remains in cloudkit_cache.db. On three of the 13 "
+                 "images Modified held 9223372036; it is reported as the date it converts to, "
+                 "2262-04-11, and its meaning is not established.",
         "paths": ('*/Library/Caches/Backup/cloudkit_cache.db*',),
         "output_types": "standard",
         "artifact_icon": "file-text",
@@ -75,6 +105,7 @@ __artifacts_v2__ = {
             "iphone14plus_ios18": "iOS 18.0 | 3166 rows",
             "otto_ios17": "iOS 17.5.1 | 10037 rows",
             "abe_ios16": "iOS 16.5 | 9037 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 6068 rows",
             "felix23_ios16": "iOS 16.5 | 4672 rows",
             "hickman_ios13": "iOS 13.3.1 | 6432 rows",
             "hickman_ios14": "iOS 14.3 | 9004 rows",
@@ -202,7 +233,7 @@ def cloudkit_snapshots(context):
             snapshot_created = _safe_plist_date(deserialized_plist.get('SnapshotCreated'))
             is_allowed_cellular = deserialized_plist.get('IsBackupAllowedOnCellular')
 
-            # Calculate file count and total size
+            # Count the linked Files rows, folders included, and total their size
             cursor.execute('''
                 SELECT count(*), sum(Files.size)
                 FROM Files
@@ -210,7 +241,7 @@ def cloudkit_snapshots(context):
                 WHERE Manifests.snapshotID = ?
             ''', (snapshot_id,))
             stats = cursor.fetchone()
-            file_count = stats[0] if stats else 0
+            file_rows = stats[0] if stats else 0
             total_size = stats[1] if stats else 0
             formatted_size = format_size(total_size)
 
@@ -226,7 +257,7 @@ def cloudkit_snapshots(context):
                 backup_type,
                 backup_reason,
                 is_allowed_cellular,
-                file_count,
+                file_rows,
                 formatted_size
             ))
 
@@ -244,7 +275,7 @@ def cloudkit_snapshots(context):
         'Backup Type',
         'Backup Reason',
         'Is Backup Allowed On Cellular',
-        'File Count',
+        'File Rows',
         'Total File Size'
     )
 
