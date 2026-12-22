@@ -8,7 +8,7 @@ __artifacts_v2__ = {
 " run and reports no rows.",
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-22',
 'version': '6.0',
 'date': '2026-05-27',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -64,11 +64,11 @@ __artifacts_v2__ = {
 'creation_date': '2026-05-28',
 'version': '6.0',
 'date': '2026-05-27',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-22',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': "Original parser and Photos.sqlite research credited to Scott Koenig. Unsupported-version"
-" diagnostics identify Syndication.photoslibrary; query and output behavior are unchanged. "
+" diagnostics identify Syndication.photoslibrary. A stored sort token of 0 is left blank. "
 "The iOS 26 query was run on hc_ios26 (iOS 26.5.2, 2 rows) and falken_ios26 (iOS 26.2.1, 28 rows)."
 " The hc_ios26 store has no ZISRECENTLYSAVED column on its asset table, and the tool reports that"
 " column empty there. Coded columns such as Local"
@@ -118,7 +118,7 @@ __artifacts_v2__ = {
 " query for iOS 14 through 17.",
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-22',
 'version': '2.0',
 'date': '2026-05-27',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
@@ -358,7 +358,7 @@ def Ph050_1AssetIntResouPhDaPsql(context):
 		zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
 		zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
 		DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
 		DateTime(zIntResou.ZCLOUDMASTERDATECREATED + 978307200, 'UNIXEPOCH') AS 'zIntResou-CldMst Date Created',
@@ -1380,7 +1380,7 @@ def Ph050_1AssetIntResouPhDaPsql(context):
 		zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
 		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -2500,7 +2500,7 @@ def Ph050_1AssetIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -3656,7 +3656,7 @@ def Ph050_1AssetIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -4835,7 +4835,7 @@ def Ph050_1AssetIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -6096,7 +6096,7 @@ def Ph050_1AssetIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date- datetime',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll- datetime',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll- datetime',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -7320,7 +7320,7 @@ def Ph050_2AssetIntResouSyndPL(context):
 		zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
 		zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
 		DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
 		DateTime(zIntResou.ZCLOUDMASTERDATECREATED + 978307200, 'UNIXEPOCH') AS 'zIntResou-CldMst Date Created',
@@ -8342,7 +8342,7 @@ def Ph050_2AssetIntResouSyndPL(context):
 		zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
 		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -9462,7 +9462,7 @@ def Ph050_2AssetIntResouSyndPL(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -10618,7 +10618,7 @@ def Ph050_2AssetIntResouSyndPL(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -11797,7 +11797,7 @@ def Ph050_2AssetIntResouSyndPL(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -13058,7 +13058,7 @@ def Ph050_2AssetIntResouSyndPL(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date- datetime',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll- datetime',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll- datetime',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -14327,7 +14327,7 @@ def Ph050_3AssetIntResouGenPlayPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -15588,7 +15588,7 @@ def Ph050_3AssetIntResouGenPlayPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date- datetime',
-		DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll- datetime',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll- datetime',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
