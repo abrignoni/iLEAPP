@@ -47,10 +47,12 @@ __artifacts_v2__ = {
                  "2001-01-01 UTC). Neither that unit nor what sets the date is sourced here, and no "
                  "sample image has a row to check it against. Type ID is TYPE_ID as stored. The three "
                  "content columns hold the FRONT_FIELD_BUCKETS, BACK_FIELD_BUCKETS and ENCODED_PASS "
-                 "plists as text, with <br> between items; an empty column or a plist that cannot be read "
-                 "gives no text (at most a lone <br>), and one whose top level is a "
-                 "dictionary gives each key with its value. No sample image has a row, so which of "
-                 "the two Wallet writes is not known.",
+                 "plists as text, with <br> between items; an empty column, a plist that cannot be read, "
+                 "or one that holds an empty or false value gives no text (at most a lone <br>). One whose top "
+                 "level is a dictionary gives each key with its value as text. A nested dictionary, list or data "
+                 "value is shown in Python notation. An NSKeyedArchiver plist is unarchived first. None of the "
+                 "three images in sample_data has a row in PASS, so the shape of the stored plists is not known. "
+                 "The dictionary, list and single-value handling was exercised on made-up data only.",
         "paths": ('*/nanopasses.sqlite3*',),
         "output_types": "standard",
         "artifact_icon": "device-watch",
