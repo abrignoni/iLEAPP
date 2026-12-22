@@ -5,18 +5,22 @@ __artifacts_v2__ = {
                        "per stored coordinate key with its timestamp and products.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-18",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "No Apple documentation of the Weather app's stores was found, so the table and "
                  "key names are the only labels used here. Text and coordinate values are reported "
                  "as stored; time columns are converted as described below, and a missing or "
                  "non-positive time shows as blank. One row per row of lastFetch. The table is "
-                 "keyed on latitude, longitude and id, so it holds one row per coordinate key, and "
+                 "keyed on latitude, longitude and id on the iOS 26 and 27 images and on id alone on the iOS 18 "
+                 "images, so it holds one row per coordinate key, and "
                  "a later fetch for a key replaces its timestamp: between the database file and "
                  "its write-ahead log, 3 keys on hill_iphone15pro_ios26 and 2 on "
-                 "wilkerson_iphone16_ios26 keep their key and take a later timestamp. The id "
-                 "repeats the coordinate pair and is not shown. Timestamp is timestamp read as "
+                 "wilkerson_iphone16_ios26 keep their key and take a later timestamp. The id is "
+                 "the coordinate pair, latitude then longitude separated by a comma, and is not shown. The iOS 18 "
+                 "table has no latitude or longitude column, so there both are read from the id. That order comes "
+                 "from the iOS 26 and 27 images, where the id equals the two columns on every row; an id that does "
+                 "not start with two numbers leaves both blank. Timestamp is timestamp read as "
                  "seconds since 1970 UTC; read that way it falls between March or April and "
                  "October 2026 on the two iOS 26 images, the latest on the extraction date or the "
                  "day before, and no source for the epoch was found. Latitude and Longitude hold "
@@ -36,6 +40,14 @@ __artifacts_v2__ = {
         "sample_data": {
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 156 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 817 rows",
+            "dexter_ios18": "iOS 18.3.2 | 187 rows",
+            "iphone12_ios18": "iOS 18.7 | 43 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 32 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 1 row",
+            "hc_ios18_7": "iOS 18.7.8 | 3 rows",
+            "falken_ios26": "iOS 26.2.1 | 5 rows",
+            "hc_ios26": "iOS 26.5.2 | 1 row",
+            "hc_ios27": "iOS 27.2 | 1 row",
             "iphone11_ios17": "iOS 17.3 | 0 rows, no lastFetch table",
         },
     },
@@ -156,7 +168,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 
-from scripts.ilapfuncs import (artifact_processor, does_table_exist_in_db, get_sqlite_db_records,
+from scripts.ilapfuncs import (artifact_processor, does_column_exist_in_db, does_table_exist_in_db, get_sqlite_db_records,
                                is_sqlite_sidecar, logfunc)
 
 _EPOCH_2001 = datetime(2001, 1, 1, tzinfo=timezone.utc)
@@ -226,10 +238,13 @@ def weatherFetchHistory(context):
     data_list, sources = [], []
     for found in _store(context, 'weather-data.db', 'lastFetch'):
         sources.append(found)
+        # iOS 18 keeps the coordinate pair only in the id
+        has_columns = all(does_column_exist_in_db(found, 'lastFetch', name) for name in ('latitude', 'longitude'))
+        coordinates = 'latitude, longitude' if has_columns else 'NULL, NULL'
         for row in get_sqlite_db_records(
-                found, 'SELECT timestamp, latitude, longitude, products, id FROM lastFetch '
-                       'ORDER BY timestamp'):
-            data_list.append((_unix(row[0]), row[1], row[2], _text(row[3])))
+                found, f'SELECT timestamp, {coordinates}, products, id FROM lastFetch ORDER BY timestamp'):
+            latitude, longitude = row[1:3] if has_columns else _lat_lon(row[4])
+            data_list.append((_unix(row[0]), latitude, longitude, _text(row[3])))
     headers = (('Timestamp', 'datetime'), ('Latitude', 'latitude'), ('Longitude', 'longitude'),
                'Products')
     return headers, data_list, '\n'.join(sources)

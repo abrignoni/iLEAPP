@@ -82,6 +82,22 @@ class WeatherDataLocationsTests(unittest.TestCase):
         ])
         self.assertEqual(source, '\n'.join([store, empty, bad]))
 
+    def test_last_fetch_with_and_without_coordinate_columns(self):
+        old = self._db('ios18', [
+            'CREATE TABLE lastFetch (id TEXT, timestamp REAL, products TEXT)',
+            "INSERT INTO lastFetch VALUES ('12.345,-67.891', 1700000000, 'a,b')",
+            "INSERT INTO lastFetch VALUES ('not-a-place', 1700003600, 'a')"])
+        new = self._db('ios26', [
+            'CREATE TABLE lastFetch (latitude REAL, longitude REAL, id TEXT, timestamp REAL, products TEXT)',
+            "INSERT INTO lastFetch VALUES (-10.5, 100.25, '-10.5,100.25', 1700000000, 'c')"])
+        context = SimpleNamespace(get_files_found=lambda: [old, new],
+                                  get_relative_path=lambda p: os.path.relpath(p, self.root))
+        _, rows, source = module.weatherFetchHistory.__wrapped__(context)
+        first = datetime(2023, 11, 14, 22, 13, 20, tzinfo=timezone.utc)
+        self.assertEqual(rows, [(first, 12.345, -67.891, 'a,b'), (first.replace(hour=23), '', '', 'a'),
+                                (first, -10.5, 100.25, 'c')])
+        self.assertEqual(source, '\n'.join([old, new]))
+
 
 if __name__ == '__main__':
     unittest.main()
