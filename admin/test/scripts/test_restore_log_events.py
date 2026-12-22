@@ -25,7 +25,9 @@ class FileContext:
 
 def event(**changes):
     result = {'eventTime': 1700000000, 'originalOSVersion': '21D50',
-              'currentOSVersion': '21F90', 'deviceClass': 'iPhone',
+              'currentOSVersion': '21F90', 'targetOSVersion': '21G80',
+              'result': 'exited', 'otaOutcome': 'opaque_outcome', 'failureReason': 'opaque reason',
+              'deviceClass': 'iPhone',
               'deviceModel': 'N104AP', 'event': 'opaque & <event>',
               'batteryLevel': 0, 'batteryIsCharging': False}
     result.update(changes)
@@ -70,13 +72,16 @@ class RestoreLogEventsTest(unittest.TestCase):
             self.assertEqual(rows[0], (convert_unix_ts_to_utc(1700000000), '21D50',
                                       Context.get_apple_os_version('21D50', 'iPhone'), '21F90',
                                       Context.get_apple_os_version('21F90', 'iPhone'),
-                                      'opaque & <event>', 'iPhone', 'N104AP',
+                                      '21G80', 'opaque & <event>', 'exited', 'opaque_outcome',
+                                      'opaque reason', 'iPhone', 'N104AP',
                                       Context.lookup_metadata('apple_board_id_to_model', 'N104AP'),
                                       0, False))
             self.assertEqual([row[1] for row in rows[4:]], raw_values)
             self.assertEqual([type(row[1]) for row in rows[4:]], [type(v) for v in raw_values])
             self.assertEqual(headers[0], ('Timestamp', 'datetime'))
-            self.assertEqual(len(headers), 11)
+            self.assertEqual(headers[3:10], ('Current OS Build', 'Current OS Version', 'Target OS Build',
+                                             'Event', 'Result', 'OTA Outcome', 'Failure Reason'))
+            self.assertEqual(len(headers), 15)
             self.assertEqual(source, path)
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
             log.assert_not_called()
@@ -100,7 +105,7 @@ class RestoreLogEventsTest(unittest.TestCase):
             messages = [call.args[0] for call in log.call_args_list]
             self.assertEqual(len(messages), 11)
             self.assertIn('line=2 skipped parsed_root_not_object type=null', messages[0])
-            self.assertIn('parsed_root_not_object=5, events_not_array=13, '
+            self.assertIn('invalid_json=0, parsed_root_not_object=5, events_not_array=13, '
                           'event_not_object=5, suppressed_examples=13', messages[-1])
             for message in messages:
                 self.assertNotIn('PRIVATE', message)
@@ -116,6 +121,33 @@ class RestoreLogEventsTest(unittest.TestCase):
             self.assertEqual(len(rows), 1)
             self.assertIn('short/restore.log line=2 event=1 skipped event_not_object type=null',
                           log.call_args_list[0].args[0])
+
+    def test_a_damaged_line_costs_only_that_line(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            Context.set_data_folder(str(root))
+            path = root / 'mobile/MobileSoftwareUpdate/restore.log'
+            path.parent.mkdir(parents=True)
+            good = 'data = ' + json.dumps({'events': [event()]}) + '\n'
+            path.write_text(good + 'data = {"events": [{"PRIVATE\n' + good, encoding='utf-8')
+            with patch.object(module, 'logfunc') as log:
+                _, rows, _ = module.restore_log.__wrapped__(FileContext([path]))
+            self.assertEqual(len(rows), 2)
+            messages = [call.args[0] for call in log.call_args_list]
+            self.assertIn('line=2 skipped invalid_json', messages[0])
+            self.assertIn('invalid_json=1,', messages[-1])
+            self.assertNotIn('PRIVATE', ''.join(messages))
+
+    def test_a_field_the_event_lacks_is_blank(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            Context.set_data_folder(str(root))
+            stored = event()
+            for key in ('targetOSVersion', 'result', 'otaOutcome', 'failureReason'):
+                del stored[key]
+            write_stream(root / 'restore.log', [{'events': [stored]}])
+            _, rows, _ = module.restore_log.__wrapped__(FileContext([root / 'restore.log']))
+            self.assertEqual((rows[0][5], *rows[0][7:10]), ('', '', '', ''))
 
     def test_missing_empty_arrays_and_first_source_selection(self):
         with tempfile.TemporaryDirectory() as folder:

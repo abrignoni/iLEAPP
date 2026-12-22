@@ -3,19 +3,32 @@
 __artifacts_v2__ = {
     'restore_log': {
         'name': 'Mobile Software Update',
-        'description': 'Dictionary events in each "data = " line in restore.log that contain originalOSVersion, with the original and current OS builds as stored and their versions looked up from the tool\'s build table.',
+        'description': 'Dictionary events in each "data = " line in restore.log that contain originalOSVersion, with the original, current and target OS builds and the result as stored, and OS versions looked up from the tool\'s build table.',
         'author': '@AlexisBrignoni, Codex',
         'creation_date': '2021-10-18',
-        'last_update_date': '2026-10-06',
+        'last_update_date': '2026-12-21',
         'requirements': 'none',
         'category': 'Device Information',
         'notes': (
             'Only lines containing "data = " are read. Dictionary entries of each line\'s events '
-            'array are read in stored order, including repeats, when they contain originalOSVersion. Original '
-            'OS Version and Updated OS Version are looked up from the tool\'s build table and are '
-            'not stored values. Updated OS Build is the stored currentOSVersion value. '
-            'Rows do not establish completed updates. Unsupported JSON shapes are skipped with bounded '
-            'diagnostics; JSON parsing, timestamp handling and first-file selection are unchanged. '
+            'array are read in stored order, including repeats, when they contain '
+            'originalOSVersion; other events are not reported. Timestamp is the stored eventTime, '
+            'read as Unix time and shown in UTC to the second; the 13-digit values on the images '
+            'with rows are read as milliseconds. No Apple documentation of the unit was found. '
+            'Original OS Build, Current OS Build and Target OS Build are the stored '
+            'originalOSVersion, currentOSVersion and targetOSVersion. Current OS Build is not '
+            'always the build an update was aiming for: on hickman_ios14 it equals Original OS '
+            'Build on both rows, which hold a different Target OS Build, a Result of exited and a '
+            'Failure Reason. Result, OTA Outcome and Failure Reason are the stored result, '
+            'otaOutcome and failureReason; the meaning of their values is not established, so '
+            'read them together with the builds. Original OS Version and Current OS Version are '
+            'looked up from the tool\'s build table and Device Model from its board table, using '
+            'the stored deviceModel shown in Board ID; they are not stored values. Device Family '
+            'is the stored deviceClass and selects the group of the build table that is searched. '
+            'A blank lookup means no match was found there, as for the original build on '
+            'abe_ios16. A line that is not valid JSON, or a line or event with an unsupported '
+            'shape, is skipped; the first 10 skips are logged one by one and all are counted in a '
+            'summary line. When more than one restore.log is found, only the first is read. '
             'Original parser contribution: @stark4n6.'
         ),
         'paths': ('*/mobile/MobileSoftwareUpdate/restore.log',),
@@ -51,7 +64,7 @@ def restore_log(context):
     data_source = get_file_path(context.get_files_found(), "restore.log")
     data_list = []
     pattern = 'data = '
-    shape_counts = {'parsed_root_not_object': 0, 'events_not_array': 0, 'event_not_object': 0}
+    shape_counts = {'invalid_json': 0, 'parsed_root_not_object': 0, 'events_not_array': 0, 'event_not_object': 0}
     relative_path = json.dumps(context.get_relative_path(str(data_source)), ensure_ascii=True)[1:-1]
     if len(relative_path) > 512:
         suffix = f'...[truncated; length={len(relative_path)}]'
@@ -82,7 +95,12 @@ def restore_log(context):
         data = f.readlines()
         for line_number, line in enumerate(data, 1):
             if pattern in line:
-                dict_line = json.loads(line.split('data = ')[1])
+                stored_text = line.split(pattern, 1)[1]
+                try:
+                    dict_line = json.loads(stored_text)
+                except json.JSONDecodeError:
+                    skip_shape('invalid_json', stored_text, line_number)
+                    continue
                 if not isinstance(dict_line, dict):
                     skip_shape('parsed_root_not_object', dict_line, line_number)
                     continue
@@ -101,7 +119,11 @@ def restore_log(context):
                         original_os_name = context.get_apple_os_version(original_os_build, device_family)
                         current_os_build = events.get("currentOSVersion", "")
                         current_os_name = context.get_apple_os_version(current_os_build, device_family)
+                        target_os_build = events.get("targetOSVersion", "")
                         event = events.get("event", "")
+                        result = events.get("result", "")
+                        ota_outcome = events.get("otaOutcome", "")
+                        failure_reason = events.get("failureReason", "")
                         board_id = events.get("deviceModel", "")
                         device_model = context.lookup_metadata('apple_board_id_to_model', board_id)
                         battery_level = events.get("batteryLevel", "")
@@ -109,12 +131,14 @@ def restore_log(context):
 
                         data_list.append(
                             (event_time, original_os_build, original_os_name, current_os_build,
-                             current_os_name, event, device_family, board_id, device_model,
+                             current_os_name, target_os_build, event, result, ota_outcome,
+                             failure_reason, device_family, board_id, device_model,
                              battery_level, battery_is_charging))
 
     skipped = sum(shape_counts.values())
     if skipped:
         logfunc(f'restoreLog: {relative_path} shape skips: '
+                f'invalid_json={shape_counts["invalid_json"]}, '
                 f'parsed_root_not_object={shape_counts["parsed_root_not_object"]}, '
                 f'events_not_array={shape_counts["events_not_array"]}, '
                 f'event_not_object={shape_counts["event_not_object"]}, '
@@ -122,7 +146,8 @@ def restore_log(context):
 
     data_headers = (
         ('Timestamp', 'datetime'), 'Original OS Build', 'Original OS Version',
-        'Updated OS Build', 'Updated OS Version', 'Event', 'Device Family',
+        'Current OS Build', 'Current OS Version', 'Target OS Build', 'Event', 'Result',
+        'OTA Outcome', 'Failure Reason', 'Device Family',
         'Board ID', 'Device Model', 'Battery Level', 'Battery Is Charging')
 
     return data_headers, data_list, data_source
