@@ -41,7 +41,7 @@ __artifacts_v2__ = {
                  "deleted. On the ten images in sample_data every row matched a separate SQL query of the same "
                  "databases. Where an inserted asset was still in ZASSET and both values were present, the "
                  "client equalled ZIMPORTEDBYBUNDLEIDENTIFIER of the asset's ZADDITIONALASSETATTRIBUTES row on "
-                 "894 of 896 inserts in the main libraries. hickman_ios14 has no such column. Bundle ID was "
+                 "894 of 896 inserts in the main libraries. hickman_ios14 has no such column. On the images in sample_data, Bundle ID was "
                  "com.apple.assetsd on every row except 6 on iphone11_ios17, which held "
                  "com.apple.mobileslideshow, and Process had one value per Bundle ID. Not reported: the author "
                  "string (ZAUTHORTS), whose meaning is not established, and which asset a change names.",
