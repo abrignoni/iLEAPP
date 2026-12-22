@@ -144,8 +144,9 @@ __artifacts_v2__ = {
                  "differ: in the largest chat of otto_ios17, 89 of 122 linked members are the sender "
                  "of no row, and 186 of the 219 members recorded as senders are not linked; most of "
                  "those senders have only system event rows. The conversation view shows Attachment Preview under its own label. It groups messages "
-                 "by the Senders, Interlocutor and Local User column, so two chats with the same "
-                 "names there would be shown as one. Attachment is the file found in a "
+                 "by the Conversation column: the Chat Name, or the names in Senders, Interlocutor and "
+                 "Local User when the chat has none, followed by the ZCONVERSATION key of the chat, so "
+                 "two chats with the same names are kept apart. Attachment is the file found in a "
                  "Documents/Attachments folder whose name equals Attachment Name, and is blank when "
                  "none was found there (6 of 10 on iphone11_ios17, 320 of 559 on otto_ios17, 1 of 3 "
                  "on hickman_ios15). A name with no extension is not searched for (5, 4 and 1 of "
@@ -183,8 +184,8 @@ __artifacts_v2__ = {
         },
         'data_views': {
             'conversation': {
-                'conversationDiscriminatorColumn': 'Senders, Interlocutor and Local User',
-                'conversationLabelColumn': 'Chat Name',
+                'conversationDiscriminatorColumn': 'Conversation',
+                'conversationLabelColumn': 'Conversation',
                 'textColumn': 'Message Content',
                 'directionColumn': 'State',
                 'directionSentValue': 'Outgoing',
@@ -651,6 +652,7 @@ def viber_chats(context):
         'Conversation Marked Favorite',
         'Likes Count',
         'Message Metadata Fragments',
+        'Conversation',
     )
 
     db_records = get_sqlite_db_records(data_source, query)
@@ -990,6 +992,7 @@ def viber_chats(context):
             record[25],
             record[26],
             record[13],
+            f'{record[3] or record[4] or "No name"} (chat {record[28]})' if record[28] is not None else '',
         ))
 
     return data_headers, data_list, data_source

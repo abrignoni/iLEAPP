@@ -195,6 +195,17 @@ class ViberChatsTests(unittest.TestCase):
         rows = self._rows([self.settings])
         self.assertEqual([r['Location Address'] for r in rows], ['1 Example Street', None, None])
 
+    def test_two_chats_with_the_same_names_stay_apart(self):
+        db = sqlite3.connect(self.store)
+        db.execute('INSERT INTO ZCONVERSATION VALUES (3, NULL, 0, 0, NULL, NULL)')
+        db.execute("INSERT INTO ZVIBERMESSAGE (Z_PK, ZCONVERSATION, ZDATE, ZSTATE) VALUES (4, 3, 700000300, 'received')")
+        db.commit()
+        db.close()
+        rows = self._rows([self.settings])
+        self.assertEqual(rows[2]['Senders, Interlocutor and Local User'], rows[3]['Senders, Interlocutor and Local User'])
+        self.assertEqual([row['Conversation'] for row in rows],
+                         ['Group (chat 1)', 'Group (chat 1)', 'Local Name (chat 2)', 'Local Name (chat 3)'])
+
     def test_conversation_view_names_real_columns(self):
         view = module.__artifacts_v2__['viber_chats']['data_views']['conversation']
         names = self._rows([self.settings])[0]
