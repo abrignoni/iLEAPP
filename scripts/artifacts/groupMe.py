@@ -159,6 +159,57 @@ __artifacts_v2__ = {
             'hickman_ios14': 'iOS 14.3 | 1 row',
         },
     },
+    'groupMeCachedPictures': {
+        'name': 'GroupMe - Cached Pictures',
+        'description': "Pictures in the GroupMe app's caches, with where the app's store records each one's address",
+        'author': '@AlexisBrignoni, Claude',
+        'creation_date': '2026-12-22',
+        'last_update_date': '2026-12-22',
+        'requirements': 'none',
+        'category': 'Messaging',
+        'notes': "One row per picture found in the app's caches: Library/Caches/com.groupme.iphone-app"
+                 " and ImageFetch (Cache.db and fsCachedData) and Library/Caches/imagecache. A cached "
+                 "item is listed when its first bytes are those of an image format the tool "
+                 "recognizes, such as JPEG, PNG, GIF, WebP, HEIC or AVIF. A file in fsCachedData with "
+                 "no row in Cache.db is not read; none was seen on the tested images. The "
+                 "Library/Caches/GMImages-ver513 folder seen on hickman_ios14 is not read. When a "
+                 "picture is cached under several addresses one copy is shown. Size is the ending of "
+                 "the address it was cached under: full means no ending, then large, preview and "
+                 "avatar, tried in that order. It is not a measured pixel size. Recorded In lists "
+                 "where GroupMe.sqlite holds the picture's address. Blank means the address is not the"
+                 " value of any of these nine columns: ZGMATTACHMENT.ZURL and ZVIDEOTHUMBNAILURL, "
+                 "ZGMMESSAGE.ZFIRSTIMAGEURL and ZAVATARURL, ZGMGALLERYIMAGE.ZURL and ZAVATARURL, and "
+                 "ZAVATARURL of ZGMCHAT, ZGMMEMBER and ZGMRELATIONSHIP. Other columns are not "
+                 "searched. On iphone11_ios17 one address with a blank Recorded In is inside "
+                 "ZGMMESSAGE.ZGENERICDATA. A blank Recorded In does not show that a message was "
+                 "deleted. Why the app cached a picture whose address the store does not hold is not "
+                 "established. Cached is the earliest time_stamp the URL cache holds for the address "
+                 "of the copy shown, a UTC text time whose column defaults to SQLite's "
+                 "CURRENT_TIMESTAMP. It is the cache's time, not the time the picture was sent, and is"
+                 " blank when the URL cache has no entry for that copy. File Modified is the modified "
+                 "time the tool reads from the input for the file shown. When the input records only a"
+                 " date and time with no zone, as a zip entry with only its DOS time does, File "
+                 "Modified is blank and Modified (no zone, as stored) shows that reading. From a "
+                 "folder copy File Modified can be the copy's time and not the device's. Both are "
+                 "blank when the picture is stored as bytes inside Cache.db. imagecache names follow "
+                 "the rule described in GroupMe - Messages, which is derived from the files. Picture "
+                 "Address is blank when no address in those columns or in the URL cache gives that "
+                 "name; Recorded In is then blank too. Entries from powerups.s3.amazonaws.com (PNG "
+                 "files under /emoji/), powerup.groupme.com, ss3.4sqi.net (place category icons by "
+                 "their path) and images.mxpnl.com are left out. A container with no GroupMe.sqlite is"
+                 " not read.",
+        'paths': (
+            '*/mobile/Containers/Data/Application/*/Library/Application Support/GroupMe.sqlite*',
+            '*/mobile/Containers/Data/Application/*/Documents/GroupMe.sqlite*',
+        ),
+        'output_types': 'standard',
+        'artifact_icon': 'photo',
+        'sample_data': {
+            'iphone11_ios17': 'iOS 17.3 | 34 rows',
+            'hickman_ios15': 'iOS 15.3.1 | 9 rows',
+            'hickman_ios14': 'iOS 14.3 | 2 rows',
+        },
+    },
     'groupMeAccount': {
         'name': 'GroupMe - Account Information',
         'description': 'Local GroupMe account details from the application preferences',
@@ -184,9 +235,14 @@ import os
 import plistlib
 import re
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
+from scripts import filetype
+from scripts.artifacts.spotlightIndex import _file_times
 from scripts.ilapfuncs import artifact_processor, check_in_embedded_media, check_in_media, logfunc, \
+    convert_unix_ts_to_utc, does_column_exist_in_db, does_table_exist_in_db, \
     get_file_path, get_plist_content, get_plist_file_content, get_sqlite_db_records, \
     convert_cocoa_core_data_ts_to_utc, null_absent_columns
 
@@ -265,21 +321,39 @@ def _picture_caches(context, store_path):
     return entries, images
 
 
+def _copies(address, entries, images, sizes=_RENDITIONS):
+    """(size, cache database, file or None, bytes or None) of every cached copy of a picture, the best first."""
+    for size in sizes:
+        for database, path, body in entries.get(address + size, ()):
+            if path and os.path.isfile(path):
+                yield size, database, path, None
+            elif body:
+                yield size, database, None, body
+        key = re.sub(r'[^A-Za-z0-9]', '', address + size)
+        path = images.get(hashlib.sha512(key.encode('utf-8')).hexdigest())
+        if path:
+            yield size, None, path, None
+
+
+def _is_ten_bit_heic(path, body):
+    """True for a HEIC of the 10 bit brand heix, which the shared image matchers do not name."""
+    if path:
+        with open(path, 'rb') as handle:
+            body = handle.read(12)
+    return body[4:12] == b'ftypheix'
+
+
+def _check_in(size, database, path, body):
+    """The media reference of one cached copy."""
+    name = 'GroupMe picture' + size
+    kind = {'force_type': 'image/heic', 'force_extension': 'heic'} if _is_ten_bit_heic(path, body) else {}
+    return check_in_media(path, name, **kind) if path else check_in_embedded_media(database, body, name, **kind)
+
+
 def _picture(address, entries, images):
     """The cached copy of a picture attachment, from the first cache and size that hold it."""
-    for rendition in _RENDITIONS:
-        name = 'GroupMe picture' + rendition
-        for database, path, body in entries.get(address + rendition, ()):
-            reference = None
-            if path and os.path.isfile(path):
-                reference = check_in_media(path, name)
-            elif body:
-                reference = check_in_embedded_media(database, body, name)
-            if reference:
-                return reference
-        key = re.sub(r'[^A-Za-z0-9]', '', address + rendition)
-        path = images.get(hashlib.sha512(key.encode('utf-8')).hexdigest())
-        reference = check_in_media(path, name) if path else None
+    for copy in _copies(address, entries, images):
+        reference = _check_in(*copy)
         if reference:
             return reference
     return ''
@@ -688,3 +762,119 @@ def groupMeAccount(context):
     data_headers = ('Key', 'Value')
 
     return data_headers, data_list, source_path
+
+
+# Where GroupMe.sqlite records a picture's address.
+_ADDRESS_COLUMNS = (
+    ('ZGMATTACHMENT', 'ZURL', 'Message attachment'),
+    ('ZGMATTACHMENT', 'ZVIDEOTHUMBNAILURL', 'Video thumbnail'),
+    ('ZGMMESSAGE', 'ZFIRSTIMAGEURL', 'Message image'),
+    ('ZGMMESSAGE', 'ZAVATARURL', 'Message sender avatar'),
+    ('ZGMGALLERYIMAGE', 'ZURL', 'Gallery'),
+    ('ZGMGALLERYIMAGE', 'ZAVATARURL', 'Gallery sender avatar'),
+    ('ZGMCHAT', 'ZAVATARURL', 'Chat avatar'),
+    ('ZGMMEMBER', 'ZAVATARURL', 'Group member avatar'),
+    ('ZGMRELATIONSHIP', 'ZAVATARURL', 'Contact avatar'),
+)
+_CACHED_SIZES = _RENDITIONS + ('.avatar',)
+# Sticker sheets, place icons and an analytics image: nothing a user sent or set.
+_CATALOGUE_HOSTS = ('powerups.s3.amazonaws.com', 'powerup.groupme.com', 'ss3.4sqi.net', 'images.mxpnl.com')
+
+
+def _full_address(address):
+    """The address without the size the app adds to it."""
+    return re.sub(r'\.(large|preview|avatar)$', '', address)
+
+
+def _is_picture(path, body):
+    """True when a cached copy is an image by its content."""
+    return filetype.image_match(path or body) is not None or _is_ten_bit_heic(path, body)
+
+
+def _recorded_addresses(store_path):
+    """{full address: [where the store records it]}."""
+    recorded = {}
+    for table, column, label in _ADDRESS_COLUMNS:
+        if not does_table_exist_in_db(store_path, table) or not does_column_exist_in_db(store_path, table, column):
+            continue
+        query = f"SELECT DISTINCT {column} AS address FROM {table} WHERE {column} LIKE 'http%'"
+        for record in get_sqlite_db_records(store_path, query):
+            labels = recorded.setdefault(_full_address(record['address']), [])
+            if label not in labels:
+                labels.append(label)
+    return recorded
+
+
+def _cached_times(context, databases):
+    """{address as cached: earliest response time the URL cache databases hold for it}."""
+    times = {}
+    for database in databases:
+        try:
+            for record in get_sqlite_db_records(
+                    database, "SELECT request_key AS address, time_stamp AS cached FROM cfurl_cache_response"):
+                address, cached = str(record['address']), record['cached']
+                if cached and cached < times.get(address, '~'):
+                    times[address] = cached
+        except (sqlite3.DatabaseError, TypeError) as ex:
+            logfunc(f'GroupMe: response times in {context.get_relative_path(database)} not read: {ex}')
+    return times
+
+
+def _utc_reading(text):
+    """A 'YYYY-MM-DD HH:MM:SS' UTC reading as a datetime, '' when it is not one."""
+    try:
+        return datetime.strptime(text, '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return ''
+
+
+@artifact_processor
+def groupMeCachedPictures(context):
+    """One row per picture in the app's caches, whether or not anything in the store points to it."""
+    data_headers = (
+        ('Cached', 'datetime'), ('File Modified', 'datetime'), 'Modified (no zone, as stored)', ('Picture', 'media'), 'Recorded In', 'Picture Address',
+        'Size', 'File Name')
+    data_list, sources, containers = [], [], {}
+    for store_path in _store_paths(context.get_files_found()):
+        match = re.search(r'/Data/Application/([^/]+)/', '/' + context.get_relative_path(store_path).replace('\\', '/'))
+        if match:
+            containers.setdefault(match.group(1), []).append(store_path)
+
+    for stores in containers.values():
+        recorded = {}
+        for store_path in stores:
+            for address, labels in _recorded_addresses(store_path).items():
+                known = recorded.setdefault(address, [])
+                known.extend(label for label in labels if label not in known)
+        entries, images = _picture_caches(context, stores[0])
+        databases = sorted({database for found in entries.values() for database, _, _ in found})
+        sources += stores + databases
+        times = _cached_times(context, databases)
+        named = set()
+        for address in dict.fromkeys([*recorded, *map(_full_address, entries)]):
+            copies = list(_copies(address, entries, images, _CACHED_SIZES))
+            named.update(path for _, _, path, _ in copies)
+            if urlsplit(address).hostname in _CATALOGUE_HOSTS:
+                continue
+            for copy in copies:
+                size, _, path, body = copy
+                reference = _check_in(*copy) if _is_picture(path, body) else None
+                if not reference:
+                    continue
+                modified, no_zone = _file_times(context.get_seeker(), path) if path else (None, '')
+                data_list.append((
+                    _utc_reading(times.get(address + size)), convert_unix_ts_to_utc(modified) or '', no_zone, reference,
+                    ', '.join(recorded.get(address, ())), address, size.lstrip('.') or 'full',
+                    os.path.basename(path) if path else ''))
+                if path:
+                    sources.append(path)
+                break
+        for name, path in sorted(images.items()):
+            if path in named or not os.path.isfile(path) or not _is_picture(path, None):
+                continue
+            reference = _check_in('', None, path, None)
+            if reference:
+                modified, no_zone = _file_times(context.get_seeker(), path)
+                data_list.append(('', convert_unix_ts_to_utc(modified) or '', no_zone, reference, '', '', '', name))
+                sources.append(path)
+    return data_headers, data_list, '\n'.join(dict.fromkeys(sources))
