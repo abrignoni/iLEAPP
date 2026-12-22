@@ -23,8 +23,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 426 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 248 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 124 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
-| 108 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
 | 107 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
+| 107 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
 | 95 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 88 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
 | 88 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
@@ -35,7 +35,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 41 | class `iOS` | | (no docstring) |
 | | `iOS.get_version` | `get_version()` | Return the value of the class property. |
 | | `iOS.set_version` | `set_version(os_version)` | Assign a value to the class property once. |
-| 40 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
+| 39 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
 | 32 | `device_info` | `device_info(category, label, value, source_file='')` | Stores device information in the identifiers dictionary |
 | 27 | `get_sysdiagnose_files` | `get_sysdiagnose_files(files_found, target, text_mode=True, encoding='utf-8')` | Yields (file_object, source_path) for target (string or compiled regex) |
 | 26 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
