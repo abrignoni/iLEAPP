@@ -16,20 +16,25 @@ __artifacts_v2__ = {
         "notes": "Field names are those of the BMDiscoverabilitySignals class, read from "
                  "BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was "
                  "read. The four fields are read with a fixed layout. Content Identifier, Context "
-                 "and OS Build were reported before as Signal, Value and Context ID (raw), and "
-                 "User Info as Payload. Field 3 is the OS build string. The old Context ID (raw) "
-                 "column held a number taken from that string after the schema-less decoder "
-                 "misread it as a submessage, and the old Signal (raw) column held signal names "
-                 "misread the same way. User Info is stored as bytes and is reported as text. On "
-                 "the tested images (9 images, 18,895 written rows) Content Identifier is filled "
-                 "on 18,894 rows, 258 of which had an empty Signal before; OS Build is filled on "
-                 "17,734 rows, where Context ID (raw) held digits on 12,901; Context is filled on "
-                 "1,768 rows, 6 more than Value was. On wilkerson_iphone16_ios26, 64 written "
-                 "records could not be decoded and are logged, not reported. CRC Passed says "
-                 "whether the record's data matched the checksum the SEGB file stores for it. A "
-                 "written record that shows False may not hold what was written. On the tested "
-                 "images it is False on 1 written row, on wilkerson_iphone16_ios26, which has no "
-                 "other value. It is blank on deleted rows, whose data is not decoded.",
+                 "and OS Build were reported before as Signal, Value and Context ID (raw), and User "
+                 "Info as Payload. Field 3 is the OS build string. The old Context ID (raw) column "
+                 "held a number taken from that string after the schema-less decoder misread it as a"
+                 " submessage, and the old Signal (raw) column held signal names misread the same "
+                 "way. User Info is stored as bytes and is reported as text. On the tested images (9"
+                 " images, 18,927 written rows) Content Identifier is filled on 18,926 rows, OS "
+                 "Build on 17,765 and Context on 1,769. On wilkerson_iphone16_ios26, 32 written "
+                 "records could not be decoded and are logged, not reported. CRC Passed says whether"
+                 " the record's data matched the checksum the SEGB file stores for it. A written "
+                 "record that shows False may not hold what was written. On the tested images it is "
+                 "False on 1 written row, on wilkerson_iphone16_ios26, which has no other value. Its"
+                 " data is empty and its Offset is also the Offset of a row that passed. On "
+                 "wilkerson_iphone16_ios26, 32 of the written rows are records that do not start "
+                 "where the record before them in the file ends. Each is read from the first 4-byte "
+                 "boundary at or after the end offset of the entry that follows its own in the "
+                 "trailer, and only because the stored checksum matches the data there. The trailer "
+                 "of that file holds two runs of entries whose end offsets overlap. That fits a data"
+                 " area written a second time, but the cause is not sourced. CRC Passed is blank on "
+                 "deleted rows, whose data is not decoded.",
         "paths": ('*/streams/*/Discoverability.Signals/local/*',),
         "output_types": "standard",
         "artifact_icon": "radio",
@@ -39,7 +44,7 @@ __artifacts_v2__ = {
             "hc_ios26": "26.5.2 | 142 rows",
             "iphone12_ios18": "168 rows",
             "iphone14plus_ios18": "31 rows",
-            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 7022 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 7054 rows",
         },
     }
 }

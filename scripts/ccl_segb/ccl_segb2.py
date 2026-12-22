@@ -128,10 +128,19 @@ def read_segb2_stream(stream: typing.BinaryIO) -> typing.Iterable[Segb2Entry]:
     trailer_reverse_offset = TRAILER_ENTRY_LENGTH * entries_count
     stream.seek(-trailer_reverse_offset, os.SEEK_END)
 
+    # end offset: the different end offsets that come next in the trailer after the entries with that end
+    previous_ends: dict[int, list[int]] = {}
+    written_ends = set()  # end offsets that a Written entry has
+    last_end = None
     for _ in range(entries_count):
         meta_offset = stream.tell()
         trailer_entry_raw = stream.read(TRAILER_ENTRY_LENGTH)
         entry_end_offset, entry_state_raw, entry_timestamp_raw = struct.unpack("<2id", trailer_entry_raw)
+        if last_end is not None and last_end != entry_end_offset:
+            previous_ends.setdefault(last_end, []).append(entry_end_offset)
+        last_end = entry_end_offset
+        if entry_state_raw == EntryState.Written:
+            written_ends.add(entry_end_offset)
         try:
             entry_state = EntryState(entry_state_raw)
         except ValueError:
@@ -141,6 +150,8 @@ def read_segb2_stream(stream: typing.BinaryIO) -> typing.Iterable[Segb2Entry]:
         trailer_list.append(
             EntryMetadata(
                 meta_offset, entry_end_offset, entry_state, decode_cocoa_time(entry_timestamp_raw)))
+
+    previous_ends = {end: starts for end, starts in previous_ends.items() if end in written_ends}
 
     # To read the records, in order, get to the end of the header:
     stream.seek(HEADER_LENGTH, os.SEEK_SET)
@@ -165,23 +176,58 @@ def read_segb2_stream(stream: typing.BinaryIO) -> typing.Iterable[Segb2Entry]:
         # NB end offset is relative to the start of entry area
         entry_length = trailer_entry.end_offset - stream.tell() + HEADER_LENGTH
 
-        # Stale trailer entries (e.g. left behind after the data area was
-        # reused) can point inside a region already consumed by a newer
-        # record; their original data is gone, so they cannot be read.
+        # Some files hold two runs of trailer entries whose end offsets overlap (a
+        # data area written a second time would look like this; not sourced). The
+        # end offset before this one can then belong to the other run, so the record
+        # starts somewhere else: at the first 4-byte boundary at or after the end of
+        # the entry that follows its own in the trailer. That start is used only
+        # when the checksum matches.
         if entry_length < ENTRY_HEADER_LENGTH:
+            # Nothing is left between the two end offsets, so there is only the other start to try.
+            if (entry := _read_from_previous_end(stream, trailer_entry, previous_ends)) is not None:
+                previous_entry = entry  # for the entries that share this end offset
+                yield entry
+            stream.seek(entry_offset, os.SEEK_SET)
             continue
 
         entry_raw = stream.read(entry_length)
         data = entry_raw[ENTRY_HEADER_LENGTH:]
-        crc32_stored, unknown_raw = struct.unpack("Ii", entry_raw[:ENTRY_HEADER_LENGTH])
-        crc32_calculated = calculated_crc = zlib.crc32(data)  # pylint: disable=unused-variable
+        crc32_stored, unknown_raw = struct.unpack("<Ii", entry_raw[:ENTRY_HEADER_LENGTH])
+        calculated_crc = zlib.crc32(data)
 
         # align to 4 bytes
         if (remainder := trailer_entry.end_offset % 4) != 0:
             stream.seek(4 - remainder, os.SEEK_CUR)
 
         previous_entry = Segb2Entry(trailer_entry, entry_offset, crc32_stored, calculated_crc, data, _unknown_value=unknown_raw)
+        if not previous_entry.crc_passed:
+            next_offset = stream.tell()
+            previous_entry = _read_from_previous_end(stream, trailer_entry, previous_ends) or previous_entry
+            stream.seek(next_offset, os.SEEK_SET)
         yield previous_entry
+
+
+def _read_from_previous_end(stream: typing.BinaryIO, trailer_entry: EntryMetadata,
+                            previous_ends: dict[int, list[int]]) -> typing.Optional[Segb2Entry]:
+    """
+    Reads a record from where an entry that comes next in the trailer, after those with this end offset, ends.
+    Only an end offset that a Written entry has is tried. Returns None when no start gives data that matches its checksum.
+    """
+    for previous_end in previous_ends.get(trailer_entry.end_offset, ()):
+        start = previous_end + HEADER_LENGTH + -previous_end % 4
+        length = trailer_entry.end_offset + HEADER_LENGTH - start
+        if start < HEADER_LENGTH or length <= ENTRY_HEADER_LENGTH:
+            continue
+        stream.seek(start, os.SEEK_SET)
+        entry_raw = stream.read(length)
+        if len(entry_raw) != length:
+            continue
+        crc32_stored, unknown_raw = struct.unpack("<Ii", entry_raw[:ENTRY_HEADER_LENGTH])
+        data = entry_raw[ENTRY_HEADER_LENGTH:]
+        calculated_crc = zlib.crc32(data)
+        if crc32_stored == calculated_crc:
+            return Segb2Entry(trailer_entry, start, crc32_stored, calculated_crc, data, _unknown_value=unknown_raw)
+    return None
 
 
 def read_segb2_file(path: pathlib.Path | os.PathLike | str) -> typing.Iterable[Segb2Entry]:
