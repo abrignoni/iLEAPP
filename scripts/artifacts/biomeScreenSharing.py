@@ -24,10 +24,13 @@ __artifacts_v2__ = {
                  "different from type 0, named Unknown. A field absent from the record is blank. "
                  "An iOS version could number the types differently. What the system counts as "
                  "screen sharing is not established, and a row does not say who or what the "
-                 "screen was shared with. Entries whose state is not Written are counted in the "
-                 "run log and not listed. The tombstone folder is not read. Offset is the "
-                 "reader's record offset: the start of the data in SEGB version 1 files and of "
-                 "the 8-byte entry header in version 2 files.",
+                 "screen was shared with. CRC Passed says whether the record's data matched the "
+                 "checksum the SEGB file stores for it. A record that fails the check but still "
+                 "decodes is listed and shows False: its data may have been overwritten, so its "
+                 "values may not be what was written. Entries whose state is not Written are "
+                 "counted in the run log and not listed. The tombstone folder is not read. "
+                 "Offset is the reader's record offset: the start of the data in SEGB version 1 "
+                 "files and of the 8-byte entry header in version 2 files.",
         "paths": ('*/streams/*/Screen.Sharing/local/*', '*/streams/*/ScreenSharing/local/*'),
         "output_types": "standard",
         "artifact_icon": "device-tv",
@@ -91,8 +94,8 @@ def _row(record, filename):
         logfunc(f'Screen Sharing: could not decode record at offset {record.data_start_offset} '
                 f'in {filename}: {error}')
         return None
-    return (record.timestamp1.replace(tzinfo=timezone.utc), is_start, sharing_type, filename,
-            record.data_start_offset)
+    return (record.timestamp1.replace(tzinfo=timezone.utc), is_start, sharing_type,
+            str(record.crc_passed), filename, record.data_start_offset)
 
 
 @artifact_processor
@@ -117,5 +120,5 @@ def biomeScreenSharing(context):
             logfunc(f'Screen Sharing: could not finish reading {filename}: {error}')
     if not_written:
         logfunc(f'Screen Sharing: {not_written} record(s) in a state other than Written are not listed')
-    data_headers = (('SEGB Timestamp', 'datetime'), 'Is Start', 'Type', 'Filename', 'Offset')
+    data_headers = (('SEGB Timestamp', 'datetime'), 'Is Start', 'Type', 'CRC Passed', 'Filename', 'Offset')
     return data_headers, data_list, '\n'.join(sorted(source_dirs))

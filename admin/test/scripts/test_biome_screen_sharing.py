@@ -83,6 +83,14 @@ class BiomeScreenSharingTest(unittest.TestCase):
         self.assertIn('could not decode record', log[1])
         self.assertIn('could not decode record', log[2])
 
+    def test_a_record_that_fails_its_checksum_is_listed_and_marked(self):
+        data = segb((WRITTEN, message({1: 1, 2: 1})), (WRITTEN, message({1: 0, 2: 1})))
+        data = data.replace(message({1: 0, 2: 1}), message({1: 0, 2: 2}))
+        rows, _, _ = self.run_on(sharing, 'biomeScreenSharing', {
+            'Biome/streams/restricted/Screen.Sharing/local/1': data})
+        self.assertEqual([(row['Type'], row['CRC Passed']) for row in rows],
+                         [('Unspecified (1)', 'True'), ('AirPlayMirroring (2)', 'False')])
+
 
 if __name__ == '__main__':
     unittest.main()
