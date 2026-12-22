@@ -12,21 +12,21 @@ from types import SimpleNamespace
 from unittest import mock
 
 from scripts import blackboxprotobuf
-from scripts.artifacts import biomePhotos
+from scripts.artifacts import biomeDKEventStreams, biomePhotos
 from scripts.artifacts.biomeDKEventStreams import TYPESS
 from scripts.ccl_segb.ccl_segb_common import EntryState
 
-LIVE, TRASHED, GONE = (f'0000000{n}-0000-4000-8000-000000000000' for n in (1, 2, 3))
+LIVE, TRASHED, GONE = (f'ABCDEF0{n}-0000-4000-8000-000000000000' for n in (1, 2, 3))
 START = 700000000.25
 # The bundled encoder has no 'str' type, so the stream name is encoded as bytes.
 ENCODE = {**TYPESS, '1': {'type': 'message', 'message_typedef': {'1': {'type': 'bytes', 'name': ''}}, 'name': ''}}
 
 
-def event(identifier, subset=None):
+def event(identifier, subset=None, offset=-14400):
     entries = [{'1': b'_DKPhotosMetadataKey.identifier', '2': {'3': identifier.encode()}}]
     if subset:
         entries.append({'1': b'_DKPhotosMetadataKey.subset', '2': {'3': subset.encode()}})
-    message = {'1': {'1': b'/photos/test'}, '2': START, '3': START, '5': b'guid', '7': entries, '10': -14400}
+    message = {'1': {'1': b'/photos/test'}, '2': START, '3': START, '5': b'guid', '7': entries, '10': offset}
     return bytes(blackboxprotobuf.encode_message(message, ENCODE))
 
 
@@ -48,13 +48,13 @@ class PhotosDKEventTest(unittest.TestCase):
         open(path, 'wb').close()
         self.records[path] = records
 
-    def library(self):
+    def library(self, trashed_date=START + 3):
         path = os.path.join(self.root, 'mobile', 'Media', 'PhotoData', 'Photos.sqlite')
         os.makedirs(os.path.dirname(path))
         db = sqlite3.connect(path)
         db.execute('CREATE TABLE ZASSET (ZUUID TEXT, ZFILENAME TEXT, ZTRASHEDSTATE INTEGER, ZTRASHEDDATE REAL)')
         db.executemany('INSERT INTO ZASSET VALUES (?,?,?,?)',
-                       [(LIVE, 'IMG_1.HEIC', 0, None), (TRASHED, 'IMG_2.MOV', 1, START + 3)])
+                       [(LIVE, 'IMG_1.HEIC', 0, None), (TRASHED, 'IMG_2.MOV', 1, trashed_date)])
         db.commit()
         db.close()
         self.records[path] = None
@@ -89,6 +89,17 @@ class PhotosDKEventTest(unittest.TestCase):
         self.assertEqual(rows[0]['Device UTC Offset'], 'UTC-04:00')
         self.assertEqual(logged, '')
         self.assertIn('Photos.sqlite', source)
+
+    def test_a_value_that_cannot_be_converted_is_left_empty_and_later_rows_are_kept(self):
+        self.library(trashed_date=1e30)
+        self.stream('_DKEvent.Photos.Deletes.All',
+                    [record(8, event(LIVE, offset=2 ** 63 - 1)), record(64, event(TRASHED)), record(128, event(GONE))])
+        with mock.patch.object(biomeDKEventStreams, 'logfunc') as offset_log:
+            rows, logged, _ = self.run_module()
+        self.assertEqual([(r['Offset'], r['Device UTC Offset'], r['Trashed Date']) for r in rows],
+                         [(8, '', ''), (64, 'UTC-04:00', ''), (128, 'UTC-04:00', '')])
+        self.assertIn('out of range', str(offset_log.call_args))
+        self.assertIn('ZTRASHEDDATE could not be converted', logged)
 
     def test_without_photos_sqlite_the_state_is_empty(self):
         self.stream('_DKEvent.Photos.Edit.All', [record(8, event(LIVE))])

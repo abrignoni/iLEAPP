@@ -415,7 +415,11 @@ def _metadata(protostuff):
 def _utc_offset(value):
     if not isinstance(value, int):
         return ''
-    delta = timedelta(seconds=value)
+    try:
+        delta = timedelta(seconds=value)
+    except OverflowError:
+        logfunc(f'DKEvent: device UTC offset {value} is out of range; left empty')
+        return ''
     sign = '-' if delta.total_seconds() < 0 else '+'
     hours, remainder = divmod(abs(delta).seconds + abs(delta).days * 86400, 3600)
     minutes = remainder // 60

@@ -273,7 +273,11 @@ def _asset_state(assets, identifier):
     asset = assets.get(identifier.upper())
     if asset is None:
         return 'Not in Photos.sqlite', '', ''
-    trashed_date = convert_cocoa_core_data_ts_to_utc(asset[2]) if asset[2] else ''
+    try:
+        trashed_date = convert_cocoa_core_data_ts_to_utc(asset[2]) if asset[2] else ''
+    except (OverflowError, ValueError, TypeError, OSError) as error:
+        logfunc(f'Photos.sqlite: a ZTRASHEDDATE could not be converted ({error}); left empty')
+        trashed_date = ''
     return 'Trashed' if asset[1] else 'In library', trashed_date, _text(asset[0])
 
 
