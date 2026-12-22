@@ -7,14 +7,29 @@ __artifacts_v2__ = {
 'https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-22',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'The coded columns show the stored number inside a label the module\'s author assigned; '
-         'no source for the value lists is cited. Labels marked StillTesting are not established, '
-         'and the stored number is the value to rely on.' ' iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample.',
+'notes': "The coded columns show the stored number inside a label the module's author assigned; "
+         "no source for the value lists is cited. Labels that contain StillTesting, Still_Testing or "
+         "STILLTESTING are not established, "
+         "and the stored number is the value to rely on. "
+         "Date columns are stored as seconds since 2001-01-01 UTC and are shown in UTC, cut to the whole "
+         "second. The EXIF string is shown as stored and carries no zone. On most rows tested it "
+         "equals Date Created shifted by the time zone offset stored with the same asset. "
+         "Sort Token is a FLOAT column, not a date column. It is shown as a time because it is within a "
+         "second of Date Created on nearly every row of the PhotoData libraries tested. What it marks, "
+         "and the CameraRoll in its header, are not established. A stored 0 is left blank. "
+         "A Date Created shown as 0000-12-30 00:00:00 is the stored value -63114076800, Foundation's "
+         "distantPast constant, and not a capture time; Sort Token holds the same value on those rows. "
+         "Trashed by Participant is the stored ZTRASHEDBYPARTICIPANT number, and the "
+         "zShareParticipant row its header names is not looked up. "
+         "This module reads the asset UUID and the Syndication Identifier from Photos.sqlite only. It does "
+         "not check the store.cloudphotodb match or the SWY-Files meaning their headers name. "
+         "Unknown-New-Value means only that the stored number is not in the module's list. "
+         "iOS 27 is read with the same query as iOS 26.",
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "photo",
@@ -46,12 +61,29 @@ __artifacts_v2__ = {
 'https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-22',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample.',
+'notes': "The coded columns show the stored number inside a label the module's author assigned; "
+         "no source for the value lists is cited. Labels that contain StillTesting, Still_Testing or "
+         "STILLTESTING are not established, "
+         "and the stored number is the value to rely on. "
+         "Date columns are stored as seconds since 2001-01-01 UTC and are shown in UTC, cut to the whole "
+         "second. The EXIF string is shown as stored and carries no zone. On most rows tested it "
+         "equals Date Created shifted by the time zone offset stored with the same asset. "
+         "Sort Token is a FLOAT column, not a date column. It is shown as a time because it is within a "
+         "second of Date Created on nearly every row of the PhotoData libraries tested. What it marks, "
+         "and the CameraRoll in its header, are not established. A stored 0 is left blank. "
+         "A Date Created shown as 0000-12-30 00:00:00 is the stored value -63114076800, Foundation's "
+         "distantPast constant, and not a capture time; Sort Token holds the same value on those rows. "
+         "Trashed by Participant is the stored ZTRASHEDBYPARTICIPANT number, and the "
+         "zShareParticipant row its header names is not looked up. "
+         "This module reads the asset UUID and the Syndication Identifier from Photos.sqlite only. It does "
+         "not check the store.cloudphotodb match or the SWY-Files meaning their headers name. "
+         "Unknown-New-Value means only that the stored number is not in the module's list. "
+         "iOS 27 is read with the same query as iOS 26.",
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "photo",
@@ -76,12 +108,31 @@ __artifacts_v2__ = {
 'One row per ZASSET row. iOS 18 to 27 are handled; other versions return no rows.',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-22',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 sample of this library was available, so the iOS 27 path has not been run.',
+'notes': "The coded columns show the stored number inside a label the module's author assigned; "
+         "no source for the value lists is cited. Labels that contain StillTesting, Still_Testing or "
+         "STILLTESTING are not established, "
+         "and the stored number is the value to rely on. "
+         "The labels name the PhotoData and Syndication libraries (PhDaPs, SyndPs) and are not "
+         "established for this one. Date columns are stored as seconds since 2001-01-01 UTC and are shown in UTC, cut to the whole "
+         "second. The EXIF string is shown as stored and carries no zone. On most rows tested it "
+         "equals Date Created shifted by the time zone offset stored with the same asset. "
+         "Sort Token is a FLOAT column, not a date column. It is shown as a time because it is within a "
+         "second of Date Created on nearly every row of the PhotoData libraries tested. What it marks, "
+         "and the CameraRoll in its header, are not established. A stored 0 is left blank. "
+         "A Date Created shown as 0000-12-30 00:00:00 is the stored value -63114076800, Foundation's "
+         "distantPast constant, and not a capture time; Sort Token holds the same value on those rows. "
+         "Trashed by Participant is the stored ZTRASHEDBYPARTICIPANT number, and the "
+         "zShareParticipant row its header names is not looked up. "
+         "This module reads the asset UUID and the Syndication Identifier from Photos.sqlite only. It does "
+         "not check the store.cloudphotodb match or the SWY-Files meaning their headers name. "
+         "Unknown-New-Value means only that the stored number is not in the module's list. "
+         "iOS 27 is read with the same query as iOS 26. No iOS 27 sample of this library was "
+         "available, so the iOS 27 path has not been run.",
 'paths': ('*/mobile/Library/Photos/Libraries/Application/com.apple.GenerativePlayground/00000000-0000-0000-0000-000000000001.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "player-play",
@@ -125,7 +176,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -210,7 +261,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -301,7 +352,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -411,7 +462,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -529,7 +580,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -678,7 +729,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -760,7 +811,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -850,7 +901,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -961,7 +1012,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1080,7 +1131,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1097,7 +1148,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr- Imported by Bundle Identifier',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr- Imported By Display Name',
         CASE zAsset.ZISRECENTLYSAVED
-            WHEN 0 THEN '0-Not_Recenlty_Saved_Still_Testing-0'
+            WHEN 0 THEN '0-Not_Recently_Saved_Still_Testing-0'
             WHEN 1 THEN '1-Recently_Saved_Still_Testing-1'	
             ELSE 'Unknown-New-Value!: ' || zAsset.ZISRECENTLYSAVED || ''
         END AS 'zAsset-Is_Recently_Saved',
@@ -1228,7 +1279,7 @@ def Ph001_3AssetBasicDataGenPlayPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(zAsset.ZSORTTOKEN + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
