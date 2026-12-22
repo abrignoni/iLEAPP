@@ -82,10 +82,11 @@ class ConvertedMediaOutOfEvidenceCopyTest(unittest.TestCase):
         report_folder = pathlib.Path(self.output_params.output_folder_base, '_HTML', 'iOS Screens')
         report_folder.mkdir(parents=True)
 
-        _, rows, _ = springboard.posterboard_wallpaper(  # pylint: disable=too-many-function-args
+        headers, rows, _ = springboard.posterboard_wallpaper(  # pylint: disable=too-many-function-args
             [str(heic), str(png)], str(report_folder), seeker, True, 'UTC')
 
         self.assertEqual(tree_digest(data), before)
+        self.assertEqual(headers[2], ('Layer Image', 'media'))
         self.assertEqual(sorted(row[5] for row in rows), ['Converted HEIC to PNG', 'Media checked in'])
         self.assertEqual(len(list(pathlib.Path(self.output_params.media_folder).glob('*.png'))), 2)
         self.assertEqual(list(pathlib.Path(self.output_params.output_folder_base).glob('_converting_*')), [])
