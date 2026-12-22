@@ -110,6 +110,15 @@ class QueuedNotificationTests(unittest.TestCase):
         rows, _ = self._run()
         self.assertEqual([row['Notification ID'] for row in rows], ['id-1', 'id-2'])
 
+    def test_the_copy_handed_to_identity_services_adds_only_what_the_queue_lacks(self):
+        self._write('bulletintmpdata.A', _entry(_request('id-1')))
+        copy = self.root / 'mobile/Library/IdentityServices/files/B/bulletintmpdata.A'
+        copy.parent.mkdir(parents=True)
+        copy.write_bytes(_entry(_request('id-1')) + _entry(_request('id-2')))
+        rows, _ = self._run()
+        self.assertEqual([(row['Notification ID'], row['Device Registry ID']) for row in rows],
+                         [('id-1', REGISTRY), ('id-2', '')])
+
     def test_a_cut_queue_gives_the_notifications_before_the_cut(self):
         whole = _entry(_request('id-1'))
         for cut in (1, 5, 8, 40):

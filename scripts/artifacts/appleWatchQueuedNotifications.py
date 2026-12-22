@@ -12,39 +12,54 @@ __artifacts_v2__ = {
         "category": "Smart Home & Connected Devices",
         "notes": "The iPhone writes each notification meant for the watch to a queue file named "
                  "bulletintmpdata, renames the file by adding an identifier when it sends it, "
-                 "and removes it after sending. It also removes leftover queue files when the "
-                 "service starts. That is from the decompiled iOS 18.2 "
-                 "BulletinDistributorCompanion framework (BLTSendQueueSerializer.m, "
+                 "and removes it after sending. It also removes every file in the folder whose "
+                 "name contains bulletintmpdata when it sets up the send queue. That is from the "
+                 "decompiled iOS 18.2 BulletinDistributorCompanion framework "
+                 "(BLTSendQueueSerializer.m, "
                  "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/BulletinDistributorCompanion.framework/BLTSendQueueSerializer.m), "
-                 "and so are the file layout and the field names. A row shows the notification "
-                 "was queued. It does not show that the watch received it or that anyone read "
-                 "it. Most images have no such file. Notification Date is the notification's own "
-                 "date, stored as Unix seconds. Request Date is the date field of the request "
-                 "that carried the notification, read as Unix seconds; when iOS sets it is not "
-                 "established. Both are shown to the whole second. Message is the field named "
+                 "and so are the file layout and the field names. iphone11_ios17 holds a copy of "
+                 "both queue files in mobile/Library/IdentityServices/files as well; that folder "
+                 "is read too, and a request in both places is reported once. A row shows the "
+                 "notification was queued. It does not show that the watch received it or that "
+                 "anyone read it. Of the 24 sample_data images, one has a queue file. "
+                 "Notification Date is the notification's own date, stored as Unix seconds. "
+                 "Request Date is the date field of the add-bulletin request, stored as Unix "
+                 "seconds. The iOS 18.2 framework sets it to the current time when it builds the "
+                 "request (BLTRemoteGizmoClient.m, same commit); that was not checked on an iOS "
+                 "17 build. Both are shown to the whole second. Message is the field named "
                  "messageTitle, which the framework copies to the message of the notification. "
-                 "Bundle ID is sectionID, App is sectionDisplayName, Notification ID is "
-                 "publisherBulletinID and Thread ID is threadID, each as stored. Sender Handle "
-                 "is the handle of the sender in the notification's communication context, as "
-                 "stored. Picture is the file the notification's attachment URL names. On "
-                 "iphone11_ios17, the one sample_data image with queue files, two files gave 99 "
-                 "rows, all from one app. Each of the 99 Notification ID values is also in a "
-                 "DeliveredNotifications.plist of that image, which the Notifications artifact "
-                 "reads, so the rows there add no new message. This artifact is a second copy to "
-                 "compare when that list is empty or incomplete. There, App, Bundle ID, Sender "
-                 "Handle, Thread ID and Device Registry ID each hold one value on all rows, "
-                 "Sender Handle is equal to Thread ID, Subtitle has no value on any row, and 12 "
-                 "rows have a Picture. The Request Date values fall within three seconds of each "
-                 "other and are later than every Notification Date. Not reported: the action "
-                 "buttons, sound and display settings, the app's own context data, a second "
-                 "picture recorded for the 12 rows (its file has the same bytes as the one "
-                 "shown), and the picture inside the communication context, which was the same "
-                 "on all 99. Queued requests of other types are counted in the log. A cut file "
-                 "gives the notifications before the cut, and the log says where it stopped. The "
-                 "path outside DeviceRegistry is the framework's fallback and was not seen on "
-                 "any image. The other images were checked by file name in their file listings.",
+                 "Bundle ID is sectionID, the notification's section identifier, which on "
+                 "iphone11_ios17 has the form of a bundle ID, App is sectionDisplayName, "
+                 "Notification ID is publisherBulletinID and Thread ID is threadID, each as "
+                 "stored. Sender Handle is the handle of the sender in the notification's "
+                 "communication context, as stored. Picture is the file the notification's "
+                 "attachment URL names. On iphone11_ios17, the one sample_data image with queue "
+                 "files, two files gave 99 rows, all from one app. Each of the 99 Notification "
+                 "ID values is also in a DeliveredNotifications.plist of that image, which the "
+                 "Notifications artifact reads, so the rows there add no new message. On this "
+                 "image the queue is a second copy of notifications that are also in the "
+                 "delivered list. Whether a queue file can hold one the delivered list lacks was "
+                 "not tested. On iphone11_ios17, App, Bundle ID, Sender Handle, Thread ID and "
+                 "Device Registry ID each hold one value on all rows, Sender Handle is equal to "
+                 "Thread ID, Subtitle has no value on any row, and 12 rows have a Picture. The "
+                 "Request Date values fall within three seconds of each other and are later than "
+                 "every Notification Date. Not reported, among other fields: the sender's "
+                 "display name, the publication date (equal to Notification Date on all 99), the "
+                 "request's updateType (1 on all 99), the action buttons, sound and display "
+                 "settings, the app's own context data, a second picture recorded for the 12 "
+                 "rows (its file has the same bytes as the one shown), and the picture inside "
+                 "the communication context, which was the same on all 99. Queued requests of "
+                 "other types are counted in the log. A cut file gives the notifications before "
+                 "the cut, and the log says where it stopped. The path "
+                 "mobile/Library/BulletinDistributor is the framework's fallback and is in none "
+                 "of the sample_data images' file listings. The other images were checked by "
+                 "file name in their file listings, and wilkerson_iphone16_ios26 and "
+                 "cookbook_ios1751 were also run. Device Registry ID is the name of the "
+                 "DeviceRegistry folder that holds the queue file; it is blank for a request "
+                 "found only in IdentityServices/files.",
         "paths": ('*/mobile/Library/DeviceRegistry/*/BulletinDistributor/bulletintmpdata*',
                   '*/mobile/Library/BulletinDistributor/bulletintmpdata*',
+                  '*/mobile/Library/IdentityServices/files/*/bulletintmpdata*',
                   '*/mobile/Library/DeviceRegistry/*/BulletinDistributor/attachments/*'),
         "output_types": "standard",
         "artifact_icon": "bell",
@@ -201,7 +216,10 @@ def _read(context):
     """ (queue paths, [(registry id, request, bulletin)], {evidence key: picture path}) """
     queues, notifications, pictures = [], [], {}
     seen = set()
-    for path in sorted(str(item) for item in context.get_files_found()):
+    seen_anywhere = set()
+    # The copies in IdentityServices/files name no watch, so they are read last.
+    for path in sorted((str(item) for item in context.get_files_found()),
+                       key=lambda item: (not _evidence_key(item)[1], item)):
         name = os.path.basename(path)
         key = _evidence_key(path)
         if not os.path.isfile(path) or name.startswith('._'):
@@ -220,7 +238,10 @@ def _read(context):
             # names can hold the same requests.
             if (key[0], message) in seen:
                 continue
+            if not key[1] and message in seen_anywhere:
+                continue
             seen.add((key[0], message))
+            seen_anywhere.add(message)
             try:
                 request = _fields(message)
                 notifications.append((key[0], request,
