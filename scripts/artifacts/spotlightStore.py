@@ -8,30 +8,38 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "Read from store.db and its .store.db copy in each CoreSpotlight index, with the "
-                 "dbStr map files beside them. An item both files hold is shown once, with the Record "
+        "notes": "Read from store.db and the .store.db file beside it in each CoreSpotlight index, "
+                 "with the dbStr map files. An item both files hold is shown once, with the Record "
                  "Updated time of the first; a version only one of them holds gets its own row. The "
                  "page and map layout follows Joachim Metz's description (https://github.com/libyal/dt"
                  "formats/blob/308ce8c38df2eb95a71b6e832b3f9803f0c4b169/documentation/Apple%20Spotligh"
                  "t%20store%20database%20file%20format.asciidoc). The number encoding, the numbering "
-                 "of attributes and the size of lists of numbers are not in it and were worked out "
-                 "from the files. Attribute names are the index's own. A value shown as (unresolved N)"
-                 " is a number the map files do not define. Index is the CoreSpotlight folder, without"
-                 " its NSFileProtection prefix. Record Updated is the update time in the index record,"
-                 " not the time of the event. Created or Start is the item's content creation date, or"
-                 " its start date when it has none; what it means is up to the app that indexed the "
-                 "item. An app's index entry can stay after the app's own record is gone, and can also"
-                 " be missing. On hc_ios18_7, 11 of 1,014 indexed calls were not in "
-                 "CallHistory.storedata, and on six images 27 of 1,030 indexed text messages were not"
-                 " in sms.db; the reason was not established. The dates of the 2,034 calls and 1,003 "
-                 "messages that were in both agreed. From Me is filled for text messages only. Other "
-                 "Attributes lists the item's remaining attributes; times in it are UTC, and the "
-                 "index's own ranking, scoring, size and version attributes and the search times shown"
-                 " in the other Spotlight artifacts are left out. Left out as whole items: mail (see "
-                 "Spotlight - Mail), podcast episodes with no play count, products Apple Pay offers to"
-                 " set up, and what these bundles index: Preferences, tips, Bridge, searchd, "
-                 "photoanalysisd, shortcuts, application and Spotlight (all com.apple). The app and "
-                 "activity use dates of those bundles are in Spotlight - Item Use.",
+                 "of attributes and the size of lists of numbers are not described in it and were "
+                 "worked out from the files. Attribute names are the index's own. A value shown as "
+                 "(unresolved N) is a number the map files do not define. Index is the CoreSpotlight "
+                 "folder, without its NSFileProtection prefix. Record Updated is the update time in "
+                 "the index record, not the time of the event. Created or Start is the item's content "
+                 "creation date, or its start date when it has none; what it means is up to the app "
+                 "that indexed the item. An index entry can exist with no matching record in the app's"
+                 " own store, and a record in the app's store can have no index entry. On hc_ios18_7, "
+                 "11 of 1,014 indexed calls were not in CallHistory.storedata; the reason was not "
+                 "established. On six images all 1,030 indexed text messages were in sms.db: 1,003 "
+                 "under the Item ID and 27 under the GUID that follows a p:<number>/ prefix in the "
+                 "Item ID. The dates of the 2,034 calls and 1,030 messages in both agreed to the "
+                 "second. From Me is filled only on com.apple.MobileSMS messages and their "
+                 "attachments. Other Attributes lists the attributes not shown in another column, "
+                 "except those the tool leaves out by name: ranking, score, confidence, size, version,"
+                 " embedding, serial number, group ID, persona ID, content type tree, donation, app "
+                 "entity and synonym attributes, bounding boxes, types and areas of scene "
+                 "classifications, split-up date parts, and the use and search engagement attributes. "
+                 "Times in it are UTC. A binary value is shown as its length in bytes. Use dates are "
+                 "in Spotlight - Item Use and search text with its date in Spotlight - Search "
+                 "Engagements. Left out as whole items: mail (see Spotlight - Mail), podcast episodes "
+                 "with a play count of 0 or none, items of type com.apple.paymentsetupproduct, items "
+                 "with no bundle ID, items with nothing to show in any column, and what these bundles "
+                 "index: Preferences, tips, Bridge, searchd, photoanalysisd, shortcuts, application "
+                 "and Spotlight (all com.apple). The app and activity use dates of those bundles are "
+                 "in Spotlight - Item Use.",
         "paths": (
             '*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/store.db',
             '*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/.store.db',
@@ -50,38 +58,43 @@ __artifacts_v2__ = {
             "hickman_ios13": "iOS 13.3.1 | 411 rows",
             "hickman_ios14": "iOS 14.3 | 2037 rows",
             "iphone11_ios17": "iOS 17.3 | 1104 rows",
+            "iphone12_ios18": "iOS 18.7 | 4586 rows",
             "magnet_ios16": "iOS 16.1.1 | 362 rows",
         },
     },
     "spotlightMail": {
         "name": "Spotlight - Mail",
         "description": "Mail messages in the iOS Spotlight search index (store.db), with subject, preview text, "
-                       "sender, recipients and read state.",
+                       "sender, primary recipient addresses and read state.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-22",
         "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Email",
-        "notes": "Read from store.db and its .store.db copy in each CoreSpotlight index, with the "
-                 "dbStr map files beside them. An item both files hold is shown once, with the Record "
+        "notes": "Read from store.db and the .store.db file beside it in each CoreSpotlight index, "
+                 "with the dbStr map files. An item both files hold is shown once, with the Record "
                  "Updated time of the first; a version only one of them holds gets its own row. The "
                  "page and map layout follows Joachim Metz's description (https://github.com/libyal/dt"
                  "formats/blob/308ce8c38df2eb95a71b6e832b3f9803f0c4b169/documentation/Apple%20Spotligh"
                  "t%20store%20database%20file%20format.asciidoc). The number encoding, the numbering "
-                 "of attributes and the size of lists of numbers are not in it and were worked out "
-                 "from the files. Attribute names are the index's own. A value shown as (unresolved N)"
-                 " is a number the map files do not define. Index is the CoreSpotlight folder, without"
-                 " its NSFileProtection prefix. Record Updated is the update time in the index record,"
-                 " not the time of the event. Rows come from com.apple.mobilemail and, on newer "
-                 "versions, com.apple.email.SearchIndexer, so one message can have a row from each. "
-                 "For com.apple.mobilemail, Mail Message ID is the global_message_id and Item ID the "
-                 "ROWID of the messages table in Mail's Envelope Index: all 7,086 rows compared on "
-                 "five images matched on both, on the received date and on the read state. For "
+                 "of attributes and the size of lists of numbers are not described in it and were "
+                 "worked out from the files. Attribute names are the index's own. A value shown as "
+                 "(unresolved N) is a number the map files do not define. Index is the CoreSpotlight "
+                 "folder, without its NSFileProtection prefix. Record Updated is the update time in "
+                 "the index record, not the time of the event. Rows come from com.apple.mobilemail "
+                 "and, on four of the iOS 18 and 26 images checked, also "
+                 "com.apple.email.SearchIndexer, so one message can have a row from each. For "
+                 "com.apple.mobilemail, Mail Message ID is the global_message_id and Item ID the ROWID"
+                 " of the messages table in Mail's Envelope Index: all 7,086 rows compared on five "
+                 "images matched on both, on the received date and on the read state. 14 further rows "
+                 "had an Item ID that is not in the messages table and were not compared. For "
                  "com.apple.email.SearchIndexer what the two IDs refer to is not established. Preview "
-                 "Text is the snippet or description in the index, not the full message. Read, Replied"
-                 " and Flagged are as stored in the index; Flagged was No on every message compared "
-                 "with the Envelope Index, so Yes was not checked. Message-ID Header is blank on "
-                 "versions that do not index it.",
+                 "Text is the snippet or description in the index, not the full message. To Address "
+                 "holds the primary recipients only. Read, Replied and Flagged show Yes for a stored 1"
+                 " and No for a stored 0. Flagged was No on every message compared with the Envelope "
+                 "Index, so Yes was not checked. Replied was not compared. Message-ID Header is blank "
+                 "when the index record does not hold it. A mail record with no received date, subject"
+                 " or sender address is left out; on hc_ios27 that was 462 of 488.",
         "paths": (
             '*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/store.db',
             '*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/.store.db',
@@ -100,6 +113,7 @@ __artifacts_v2__ = {
             "hickman_ios13": "iOS 13.3.1 | 214 rows",
             "hickman_ios14": "iOS 14.3 | 869 rows",
             "iphone11_ios17": "iOS 17.3 | 4042 rows",
+            "iphone12_ios18": "iOS 18.7 | 64 rows",
             "magnet_ios16": "iOS 16.1.1 | 94 rows",
         },
     },
@@ -112,25 +126,27 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "Read from store.db and its .store.db copy in each CoreSpotlight index, with the "
-                 "dbStr map files beside them. An item both files hold is shown once, with the Record "
+        "notes": "Read from store.db and the .store.db file beside it in each CoreSpotlight index, "
+                 "with the dbStr map files. An item both files hold is shown once, with the Record "
                  "Updated time of the first; a version only one of them holds gets its own row. The "
                  "page and map layout follows Joachim Metz's description (https://github.com/libyal/dt"
                  "formats/blob/308ce8c38df2eb95a71b6e832b3f9803f0c4b169/documentation/Apple%20Spotligh"
                  "t%20store%20database%20file%20format.asciidoc). The number encoding, the numbering "
-                 "of attributes and the size of lists of numbers are not in it and were worked out "
-                 "from the files. Attribute names are the index's own. A value shown as (unresolved N)"
-                 " is a number the map files do not define. Index is the CoreSpotlight folder, without"
-                 " its NSFileProtection prefix. Record Updated is the update time in the index record,"
-                 " not the time of the event. Last Used, Use Count and Days Used are the "
-                 "kMDItemLastUsedDate, kMDItemUseCount and kMDItemUsedDates attributes, and App Last "
-                 "Launched and Activity Last Launched are _kMDItemApplicationLastLaunchedDate and "
-                 "_kMDItemRelatedActivityLastLaunchDate. The names are Apple's; what the system counts"
-                 " as a use is not established. Each time in Days Used was on a whole hour on the "
-                 "images checked, at the hour of local midnight on some of them, so read it as a day "
-                 "and not a time. An item whose only use is its own creation time, such as a call or a"
-                 " Maps item, is left out; Spotlight - Indexed Items has that time. For "
-                 "com.apple.application rows Item ID is the app's bundle ID.",
+                 "of attributes and the size of lists of numbers are not described in it and were "
+                 "worked out from the files. Attribute names are the index's own. A value shown as "
+                 "(unresolved N) is a number the map files do not define. Index is the CoreSpotlight "
+                 "folder, without its NSFileProtection prefix. Record Updated is the update time in "
+                 "the index record, not the time of the event. Last Used, Use Count and Days Used are "
+                 "the kMDItemLastUsedDate, kMDItemUseCount and kMDItemUsedDates attributes, and App "
+                 "Last Launched and Activity Last Launched are _kMDItemApplicationLastLaunchedDate and"
+                 " _kMDItemRelatedActivityLastLaunchDate. The names are Apple's; what the system "
+                 "counts as a use is not established. Each time in Days Used was on a whole hour on "
+                 "the images checked, at one or two adjacent UTC hours per image. That fits local "
+                 "midnight, but no device time zone was compared. Read it as a day and not a time. Out"
+                 " Of Spotlight Engagement Dates is _kMDItemRecentOutOfSpotlightEngagementDates; what "
+                 "it counts was not tested. An item whose only use is its own creation time, such as a"
+                 " call or a Maps item, is left out; Spotlight - Indexed Items has that time. For "
+                 "com.apple.application rows Item ID had the form of a bundle ID on every row checked.",
         "paths": (
             '*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/store.db',
             '*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/.store.db',
@@ -149,6 +165,7 @@ __artifacts_v2__ = {
             "hickman_ios13": "iOS 13.3.1 | 248 rows",
             "hickman_ios14": "iOS 14.3 | 1657 rows",
             "iphone11_ios17": "iOS 17.3 | 213 rows",
+            "iphone12_ios18": "iOS 18.7 | 159 rows",
             "magnet_ios16": "iOS 16.1.1 | 66 rows",
         },
     },
@@ -161,22 +178,22 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "Read from store.db and its .store.db copy in each CoreSpotlight index, with the "
-                 "dbStr map files beside them. An item both files hold is shown once, with the Record "
-                 "Updated time of the first; a version only one of them holds gets its own row. The "
-                 "page and map layout follows Joachim Metz's description (https://github.com/libyal/dt"
-                 "formats/blob/308ce8c38df2eb95a71b6e832b3f9803f0c4b169/documentation/Apple%20Spotligh"
-                 "t%20store%20database%20file%20format.asciidoc). The number encoding, the numbering "
-                 "of attributes and the size of lists of numbers are not in it and were worked out "
-                 "from the files. Attribute names are the index's own. A value shown as (unresolved N)"
-                 " is a number the map files do not define. Index is the CoreSpotlight folder, without"
-                 " its NSFileProtection prefix. One row for each search text kept in a "
-                 "_kMDItemRecent...EngagementQueries attribute, with the date at the same position in "
-                 "its matching Dates attribute. Recorded In names the attribute, which says whether it"
-                 " is about Spotlight or about search inside an app. Search Text is what the attribute"
-                 " holds and can be part of a word. The attribute names suggest the item was chosen "
-                 "from the results of that search, which was not tested. The index keeps recent ones "
-                 "only: no image checked had more than 26.",
+        "notes": "Read from store.db and the .store.db file beside it in each CoreSpotlight index, "
+                 "with the dbStr map files. A search text both files hold for an item is shown once. "
+                 "The page and map layout follows Joachim Metz's description (https://github.com/libya"
+                 "l/dtformats/blob/308ce8c38df2eb95a71b6e832b3f9803f0c4b169/documentation/Apple%20Spot"
+                 "light%20store%20database%20file%20format.asciidoc). The number encoding, the "
+                 "numbering of attributes and the size of lists of numbers are not described in it and"
+                 " were worked out from the files. Attribute names are the index's own. A value shown "
+                 "as (unresolved N) is a number the map files do not define. Index is the "
+                 "CoreSpotlight folder, without its NSFileProtection prefix. One row for each search "
+                 "text and date kept in the _kMDItemRecent...EngagementQueries attributes of an item. "
+                 "The date is the one at the same position in the matching Dates attribute; the two "
+                 "lists had the same length in every record checked. Recorded In names the attribute. "
+                 "Its name holds Spotlight or AppSearch; what each one records was not tested. Search "
+                 "Text is what the attribute holds and can be part of a word. The attribute names "
+                 "suggest the item was chosen from the results of that search, which was not tested. "
+                 "No image checked had more than 26 rows.",
         "paths": (
             '*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/store.db',
             '*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/.store.db',
@@ -195,6 +212,7 @@ __artifacts_v2__ = {
             "hickman_ios13": "iOS 13.3.1 | 0 rows",
             "hickman_ios14": "iOS 14.3 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | 0 rows",
+            "iphone12_ios18": "iOS 18.7 | 6 rows",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
         },
     },
@@ -674,23 +692,25 @@ def spotlightItemUse(context):
     """One row per item with a recorded use."""
     data_headers = (
         ('Last Used', 'datetime'), ('App Last Launched', 'datetime'), ('Activity Last Launched', 'datetime'),
-        ('Record Updated', 'datetime'), 'App', 'Title', ('Use Count', 'number'), 'Days Used (as recorded)', 'Item ID',
-        'Index')
+        ('Record Updated', 'datetime'), 'App', 'Title', ('Use Count', 'number'), 'Days Used (UTC)',
+        'Out Of Spotlight Engagement Dates (UTC)', 'Item ID', 'Index')
     data_list, seen, sources = [], set(), set()
     for index_name, record in spotlight_records(context, sources):
         last = record.time('kMDItemLastUsedDate')
         launched = record.time('_kMDItemApplicationLastLaunchedDate')
         activity = record.time('_kMDItemRelatedActivityLastLaunchDate')
         days = record.get('kMDItemUsedDates') or []
-        if not (last or launched or activity or days):
+        outside = record.get('_kMDItemRecentOutOfSpotlightEngagementDates') or []
+        if not (last or launched or activity or days or outside):
             continue
         # A call or a Maps item is "used" once, when it is made: the indexed item already has that time.
-        if last and last == record.time(*CREATED) and len(days) < 2 and not (launched or activity):
+        if last and last == record.time(*CREATED) and len(days) < 2 and not (launched or activity or outside):
             continue
         _add(data_list, seen, (
             last, launched, activity, record.updated_time, record.app, record.text(*TITLE),
             record.get('kMDItemUseCount'),
-            ', '.join(str(_time(day)) for day in days), record.text('_kMDItemExternalID'), index_name), 3)
+            ', '.join(str(_time(day)) for day in days), ', '.join(str(_time(day)) for day in outside),
+            record.text('_kMDItemExternalID'), index_name), 3)
     return data_headers, data_list, '\n'.join(sorted(sources))
 
 

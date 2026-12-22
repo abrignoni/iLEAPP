@@ -37,6 +37,7 @@ ATTRIBUTES = {
     17: ('kMDItemPlayCount', 0x07, 0),
     18: ('kMDItemKind', 0x0f, 3),
     19: ('kMDItemContentType', 0x0f, 0),
+    20: ('_kMDItemRecentOutOfSpotlightEngagementDates', 0x0c, 2),
 }
 VALUES = {1: 'com.example.app', 2: 'com.apple.mobilemail', 3: 'red', 4: 'blue', 5: 'com.apple.tips',
           6: 'com.apple.podcasts', 7: 'Example kind\x16\x02en',
@@ -235,8 +236,14 @@ class SpotlightStoreTest(unittest.TestCase):
                    record(2, {1: 1, 2: 'call', 5: CREATED, 6: CREATED, 7: [day], 8: 1}))
         rows, _ = self.run_artifact(spotlightStore.spotlightItemUse)
         self.assertEqual([(row['Item ID'], row['Use Count']) for row in rows], [('used', 3)])
-        self.assertEqual(rows[0]['Days Used (as recorded)'],
+        self.assertEqual(rows[0]['Days Used (UTC)'],
                          '2026-01-01 06:00:00+00:00, 2026-01-02 06:00:00+00:00')
+
+    def test_engagement_dates_outside_spotlight(self):
+        self.write(record(1, {1: 1, 2: 'person', 3: 'Name', 20: [CREATED]}))
+        rows, _ = self.run_artifact(spotlightStore.spotlightItemUse)
+        self.assertEqual([(row['Item ID'], row['Out Of Spotlight Engagement Dates (UTC)']) for row in rows],
+                         [('person', '2026-01-02 00:00:00.500000+00:00')])
 
     def test_engagements_keep_each_search_with_its_own_date(self):
         self.write(record(1, {1: 1, 3: 'App', 9: ['first', '', 'third'], 10: [CREATED, CREATED + 1, CREATED + 2]}))

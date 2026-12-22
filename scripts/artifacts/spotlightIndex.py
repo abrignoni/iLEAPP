@@ -9,28 +9,29 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "App, Title, Item ID and Item Created or Start come from the index's store.db: a cache file is "
-                 "named with the eight bytes of its item's identifier, lowest first, in hexadecimal. The naming "
-                 "was worked out from the files. They are blank when no item in the index has that identifier. "
-                 "Image shows the .img files, which held PNG or JPEG data on the images checked; they are often "
-                 "a thumbnail or an app's or service's icon and not the full picture. Pictures of the products "
-                 "Apple Pay offers to set up (type com.apple.paymentsetupproduct) are left out. "
-                 "File Modified is the modification time the tool reads from the input for the "
-                 "file as a UTC time, to the whole second, such as from a tar header or a zip "
-                 "entry's NTFS or extended timestamp field. When the tool reads no UTC time, File"
-                 " Modified is blank and Modified (no zone, as stored) shows the date and time "
-                 "the input holds, with no zone conversion. That is the case for a FAT directory "
-                 "entry, an exFAT directory entry (its stored UTC offset is not applied or shown "
-                 "here) and a zip entry with only its DOS date and time. Both columns are blank "
-                 "when the input holds neither, and a recorded time of 0 is treated as no time. "
-                 "For a folder or single-file input File Modified is the time the operating "
-                 "system reports for that file on the examiner's machine, including any "
-                 "conversion it applied, and whatever copied the file there may have set it. The "
-                 "staged copy's own time is not reported. File Modified is not read from the "
-                 "content of the cache file. A raw image of the Data volume alone is expected to "
-                 "have mobile/ at its root, with no var folder in the path; the pattern without "
-                 "var/ is there to match that layout. It was checked against an extraction's path"
-                 " listing with private/var removed, not on a raw image.",
+        "notes": "App, Title, Item ID and Item Created or Start come from the index's store.db or "
+                 ".store.db: a cache file is named with the eight bytes of its item's identifier, "
+                 "lowest first, in hexadecimal. The naming was worked out from the files. They are "
+                 "blank when no item in the index has that identifier; files with a 14-character name "
+                 "(18 on three images) matched no item. Image shows the .img files, which held PNG or "
+                 "JPEG data on the images checked. Most are small: the longest side was 200 pixels or "
+                 "less on 119 of 252 and over 1,000 on one, so do not read one as the full picture. "
+                 "Pictures of items of type com.apple.paymentsetupproduct are left out. File Modified "
+                 "is the modification time the tool reads from the input for the file as a UTC time, "
+                 "to the whole second, such as from a tar header or a zip entry's NTFS or extended "
+                 "timestamp field. When the tool reads no UTC time, File Modified is blank and "
+                 "Modified (no zone, as stored) shows the date and time the input holds, with no zone "
+                 "conversion. That is the case for a FAT directory entry, an exFAT directory entry "
+                 "(its stored UTC offset is not applied or shown here) and a zip entry with only its "
+                 "DOS date and time. Both columns are blank when the input holds neither, and a "
+                 "recorded time of 0 is treated as no time. For a folder or single-file input File "
+                 "Modified is the time the operating system reports for that file on the examiner's "
+                 "machine, including any conversion it applied, and whatever copied the file there may"
+                 " have set it. The staged copy's own time is not reported. File Modified is not read "
+                 "from the content of the cache file. A raw image of the Data volume alone is expected"
+                 " to have mobile/ at its root, with no var folder in the path; the patterns start at "
+                 "mobile/ to match that layout. It was checked against an extraction's path listing "
+                 "with private/var removed, not on a raw image.",
         "paths": ('*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/Cache/*/*.txt',
                   '*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/Cache/*/*.img',
                   '*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/store.db',
@@ -48,7 +49,7 @@ __artifacts_v2__ = {
             "hc_ios27": "iOS 27.2 | 67 rows",
             "iphone11_ios17": "iOS 17.3 | 27 rows",
             "magnet_ios16": "iOS 16.1.1 | 6 rows",
-            "iphone12_ios18": "iOS 18.7 | 126 text rows, pictures not counted",
+            "iphone12_ios18": "iOS 18.7 | 147 rows",
         }
     }
 }
