@@ -299,6 +299,15 @@ class SpotlightStoreTest(unittest.TestCase):
         self.assertEqual([row['Title'] for row in rows], ['Kept'])
         self.assertIn('lists 4294967295 pages', self.log.call_args_list[0].args[0])
 
+    def test_zlib_page_longer_than_stated_is_not_cut_short(self):
+        first = record(1, {1: 1, 3: 'First'})
+        data = bytearray(store([(ZLIB, first + record(2, {1: 1, 3: 'Second'}))]))
+        struct.pack_into('<I', data, 8192 + 16, 20 + len(first))
+        with open(os.path.join(self.folder, 'store.db'), 'wb') as handle:
+            handle.write(data)
+        self.assertEqual(self.run_artifact(spotlightStore.spotlightItems)[0], [])
+        self.assertIn('stated size', self.log.call_args_list[0].args[0])
+
     def test_missing_maps_and_a_foreign_file_are_logged(self):
         self.write(record(1, {1: 1, 3: 'T'}))
         os.remove(os.path.join(self.folder, 'dbStr-2.map.data'))

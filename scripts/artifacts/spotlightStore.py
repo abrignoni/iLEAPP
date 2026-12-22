@@ -513,7 +513,7 @@ def _pages(data):
                 elif kind & 0x2000:
                     body = liblzfse.decompress(body)
                 else:
-                    body = zlib.decompressobj().decompress(body, max(1, full - 20))
+                    body = zlib.decompressobj().decompress(body, max(1, full - 19))  # one more than stated
                 if len(body) != full - 20:
                     raise ValueError('page does not expand to its stated size')
             yield number, body, None
