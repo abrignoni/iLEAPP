@@ -1,17 +1,23 @@
 __artifacts_v2__ = {
     "SMS_Missing_ROWIDs": {
         "name": "SMS - Missing ROWIDs",
-        "description": "Lists the gaps in the ROWID sequence of the message table in sms.db: the size of each gap and the timestamps of the rows before and after it. A gap is a run of ROWID values absent from the table. It does not by itself establish that a message was deleted.",
-        "author": "@AlexisBrignoni, Codex",
+        "description": "Lists the gaps in the ROWID sequence of the message table in sms.db: the size of each gap and the date, guid and ROWID of the live rows before and after it. A gap is a run of ROWID values absent from the table. It does not by itself establish that a message was deleted.",
+        "author": "@AlexisBrignoni, Codex, Claude",
         "creation_date": "2023-03-20",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Number of Missing ROWIDs is the size of the gap: the count of ROWID values absent "
-                 "between the two rows. A final row compares the table "
+                 "between the two rows. When the lowest live ROWID is above 1, one row reports "
+                 "how many values are absent below it, counted from 1. Its Previous cells are blank. A final row compares the table "
                  "using its greatest live ROWID record with the message entry in sqlite_sequence. "
-                 "Only a positive sequence difference is reported, using that record's date and guid, "
-                 "with the text 'Time of Extraction' as its end. This query was the "
+                 "Only a positive sequence difference is reported. In that row ROWID is the "
+                 "sqlite_sequence value, not a live row, so Next Row Date is blank and guid holds the text "
+                 "'No next row at Time of Extraction'. An empty message table gives no row. Previous Row "
+                 "Date and Next Row Date are the message.date values of the live rows on each side of the "
+                 "gap, in UTC, cut to whole seconds. ROWID order is not always date order, so they do not "
+                 "bound when the absent rows were written or removed: on dexter_ios18, 17 of the 52 gaps "
+                 "between live rows have a Previous Row Date later than the Next Row Date. This query was the "
                  "product of research completed by @SQLMcGee (James McGee), Metadata Forensics, LLC, for "
                  "'Lagging for the Win', published by Belkasoft "
                  "https://belkasoft.com/lagging-for-win",
@@ -19,10 +25,11 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "message-circle",
         "sample_data": {
-            "ctf2020_ios12": "iOS 12.4 | 15 rows",
-            "dexter_ios18": "iOS 18.3.2 | 52 rows",
-            "felix_ios17": "iOS 17.6.1 | 9 rows",
+            "ctf2020_ios12": "iOS 12.4 | 16 rows",
+            "dexter_ios18": "iOS 18.3.2 | 53 rows",
+            "felix_ios17": "iOS 17.6.1 | 10 rows",
             "fsfull002_ios17": "iOS 17.1 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 2 rows",
             "hc_ios18_7": "iOS 18.7.8 | 3 rows",
             "iphone11_ios17": "iOS 17.3 | 2 rows",
             "iphone12_ios18": "iOS 18.7 | 0 rows",
@@ -56,23 +63,23 @@ def SMS_Missing_ROWIDs(context):
     SELECT * FROM (
 	    SELECT * FROM (
 	        SELECT 
-	        LAG(message.date,1) OVER (ORDER BY ROWID) AS "Beginning Timestamp",
-            message.date AS "Ending Timestamp",
+	        LAG(message.date,1) OVER (ORDER BY ROWID) AS "Previous Row Date",
+            message.date AS "Next Row Date",
 			LAG (guid,1) OVER (ORDER BY ROWID) AS "Previous guid", 
             guid AS "guid", 
 			LAG (ROWID,1) OVER (ORDER BY ROWID) AS "Previous ROWID", 
 	        ROWID AS "ROWID", 
-	        (ROWID - (LAG (ROWID,1) OVER (ORDER BY ROWID)) - 1) AS "Number of Missing Rows" 
+	        (ROWID - (LAG (ROWID,1,0) OVER (ORDER BY ROWID)) - 1) AS "Number of Missing Rows" 
 	        FROM message) list
-	        WHERE ROWID - "Previous ROWID" > 1
+	        WHERE "Number of Missing Rows" > 0
 
 			UNION ALL
 
             SELECT
-                last_live.date AS "Beginning Timestamp",
-                'Time of Extraction' AS "Ending Timestamp",
+                last_live.date AS "Previous Row Date",
+                NULL AS "Next Row Date",
                 last_live.guid AS "Previous guid",
-                'Unknown' AS "guid",
+                'No next row at Time of Extraction' AS "guid",
                 last_live.live_rowid AS "Previous ROWID",
                 (SELECT last_rowid FROM LastROWID) AS "ROWID",
                 ((SELECT last_rowid FROM LastROWID) - last_live.live_rowid) AS "Number of Missing Rows"
@@ -85,7 +92,7 @@ def SMS_Missing_ROWIDs(context):
             WHERE ((SELECT last_rowid FROM LastROWID) - last_live.live_rowid) > 0)
         WHERE "ROWID" IS NOT NULL;'''
     
-    data_headers = (('Beginning Timestamp', 'datetime'), ('Ending Timestamp', 'datetime'), 'Previous guid', 'guid', 'Previous ROWID', 'ROWID', 'Number of Missing ROWIDs')
+    data_headers = (('Previous Row Date', 'datetime'), ('Next Row Date', 'datetime'), 'Previous guid', 'guid', 'Previous ROWID', 'ROWID', 'Number of Missing ROWIDs')
 
     db_records = get_sqlite_db_records(data_source, query)
     
