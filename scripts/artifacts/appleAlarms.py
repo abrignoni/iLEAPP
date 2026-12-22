@@ -4,36 +4,47 @@ __artifacts_v2__ = {
         "description": "Alarms in com.apple.mobiletimerd.plist, disabled and sleep alarms included",
         "author": "Anna-Mariya Mateyna",
         "creation_date": "2021-01-17",
-        "last_update_date": "2026-10-15",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "Rows come from the MTAlarms list and, for sleep alarms, the MTSleepAlarms list. "
-                 "Alarm Title is blank when no MTAlarmTitle is stored; no sleep alarm in the "
-                 "checked images stored one. Alarm Time and Bedtime are HH:MM text built from "
-                 "MTAlarmHour and MTAlarmMinute, and from MTAlarmBedtimeHour and "
-                 "MTAlarmBedtimeMinute. The stored values are integers; the module zero-pads them "
-                 "and joins them with a colon, and attaches no date or time zone. Some sleep alarm"
-                 " items also carry MTAlarmDay, MTAlarmMonth and MTAlarmYear keys, which this "
-                 "module does not read. Keep Off Until, Snooze Fire Date, Bedtime Fire Date, "
-                 "Bedtime Snooze Fire Date and Bedtime Dismiss Date are read from "
-                 "MTAlarmKeepOffUntilDate, MTAlarmSnoozeFireDate, MTAlarmBedtimeFireDate, "
-                 "MTAlarmBedtimeSnoozeFireDate and MTAlarmBedtimeDismissDate. These key names come "
-                 "from Apple's MobileTimer framework on macOS 27.0.1, whose alarm serializer wrote "
-                 "each key once the matching date was set on an alarm. The column names follow the "
-                 "key names; what sets each date on a device was not tested. Keep Off Until is "
-                 "filled on rows from MTSleepAlarms in abe_ios16, otto_ios17, iphone11_ios17 and "
-                 "hickman_ios14, and is empty on every row in the other images listed in "
-                 "sample_data. Snooze Fire Date, "
-                 "Bedtime Fire Date, Bedtime Snooze Fire Date and Bedtime Dismiss Date are empty in "
-                 "every image listed in sample_data. Bedtime "
-                 "is filled only for rows from MTSleepAlarms, and "
-                 "its meaning is taken from the key names, not compared with the device's display."
-                 " Sleep alarm sounds in the checked images held a sound type and volume but no "
-                 "tone or media item ID, so Alarm Sound is blank for them. The Repeat Schedule "
-                 "labels (1 Monday, 2 Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64"
-                 " Sunday, 127 Every Day, 0 Never) are assigned by this module; no vendor "
-                 "documentation for them was found. The comparison they were derived from is not "
-                 "recorded here.",
+                 "Alarm Title is blank when no MTAlarmTitle is stored; no sleep alarm in the checked "
+                 "images stored one. Alarm Time and Bedtime are HH:MM text built from MTAlarmHour and "
+                 "MTAlarmMinute, and from MTAlarmBedtimeHour and MTAlarmBedtimeMinute. The stored "
+                 "values are integers; the module zero-pads them and joins them with a colon, and "
+                 "attaches no date or time zone. Fire Date, Dismiss Date and Last Modified are "
+                 "MTAlarmFireDate, MTAlarmDismissDate and MTAlarmLastModifiedDate. On the eight images "
+                 "checked (ctf2020_ios12, hickman_ios13, hickman_ios14, hickman_ios15, abe_ios16, "
+                 "iphone11_ios17, otto_ios17 and hc_ios18_7) every Fire Date is at or before Last "
+                 "Modified, on an enabled repeating alarm too, so do not assume it is the next time "
+                 "the alarm will sound; whether the key can hold a future time was not tested. On the "
+                 "16 rows there holding both, Dismiss Date is 3 minutes or less after Fire Date on 14 "
+                 "and days after it on 2 sleep alarms, so the two dates of a row cannot be assumed to "
+                 "belong to the same event. What sets either date on a device was not tested. Dates "
+                 "are cut to the whole second, not rounded; the stored Dismiss Date and Last Modified "
+                 "values also hold a fraction of a second. Keys not read by this module include "
+                 "MTAlarmDay, MTAlarmMonth and MTAlarmYear, carried by some sleep alarms; MTAlarmID, "
+                 "MTAlarmAllowsSnooze and MTAlarmDismissAction; the bedtime keys of regular alarms, "
+                 "which held 0 and 0 on those images; and the plist's own MTAlarmLastTriggerDate and "
+                 "MTAlarmModifiedDate. Keep Off Until, Snooze Fire Date, Bedtime Fire Date, Bedtime "
+                 "Snooze Fire Date and Bedtime Dismiss Date are read from MTAlarmKeepOffUntilDate, "
+                 "MTAlarmSnoozeFireDate, MTAlarmBedtimeFireDate, MTAlarmBedtimeSnoozeFireDate and "
+                 "MTAlarmBedtimeDismissDate. These key names come from Apple's MobileTimer framework "
+                 "on macOS 27.0.1, whose alarm serializer wrote each key once the matching date was "
+                 "set on an alarm. The column names follow the key names; what sets each date on a "
+                 "device was not tested. Keep Off Until is filled on rows from MTSleepAlarms in "
+                 "abe_ios16, otto_ios17, iphone11_ios17 and hickman_ios14, and is empty on every row "
+                 "in the other images listed in sample_data. Snooze Fire Date, Bedtime Fire Date, "
+                 "Bedtime Snooze Fire Date and Bedtime Dismiss Date are empty in every image listed in "
+                 "sample_data. Bedtime is filled only for rows from MTSleepAlarms, and its meaning is "
+                 "taken from the key names, not compared with the device's display. Sleep alarm sounds "
+                 "in the checked images held a sound type and volume but no tone or media item ID, so "
+                 "Alarm Sound is blank for them. The Repeat Schedule labels (1 Monday, 2 Tuesday, 4 "
+                 "Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64 Sunday, 127 Every Day, 0 Never) "
+                 "are assigned by this module; no vendor documentation for them was found. The stored "
+                 "number is not shown; days are combined as a comma-separated list. Those eight images "
+                 "held only 0, 31, 64 and 127, and a number above 127 would not be labeled reliably. "
+                 "The comparison they were derived from is not recorded here.",
         "paths": ('*/mobile/Library/Preferences/com.apple.mobiletimerd.plist',),
         "output_types": "standard",
         "artifact_icon": "clock",
@@ -47,6 +58,7 @@ __artifacts_v2__ = {
             "iphone12_ios18": "iOS 18.7 | 0 rows",
             "iphone14plus_ios18": "iOS 18.0 | 0 rows",
             "otto_ios17": "iOS 17.5.1 | 5 rows",
+            "hickman_ios15": "iOS 15.3.1 | 1 row",
             "abe_ios16": "iOS 16.5 | 3 rows",
             "felix23_ios16": "iOS 16.5 | 0 rows",
             "hickman_ios13": "iOS 13.3.1 | 1 row",
