@@ -335,10 +335,19 @@ def _copies(address, entries, images, sizes=_RENDITIONS):
             yield size, None, path, None
 
 
+def _is_ten_bit_heic(path, body):
+    """True for a HEIC of the 10 bit brand heix, which the shared image matchers do not name."""
+    if path:
+        with open(path, 'rb') as handle:
+            body = handle.read(12)
+    return body[4:12] == b'ftypheix'
+
+
 def _check_in(size, database, path, body):
     """The media reference of one cached copy."""
     name = 'GroupMe picture' + size
-    return check_in_media(path, name) if path else check_in_embedded_media(database, body, name)
+    kind = {'force_type': 'image/heic', 'force_extension': 'heic'} if _is_ten_bit_heic(path, body) else {}
+    return check_in_media(path, name, **kind) if path else check_in_embedded_media(database, body, name, **kind)
 
 
 def _picture(address, entries, images):
@@ -779,7 +788,7 @@ def _full_address(address):
 
 def _is_picture(path, body):
     """True when a cached copy is an image by its content."""
-    return filetype.image_match(path or body) is not None
+    return filetype.image_match(path or body) is not None or _is_ten_bit_heic(path, body)
 
 
 def _recorded_addresses(store_path):
@@ -863,7 +872,7 @@ def groupMeCachedPictures(context):
         for name, path in sorted(images.items()):
             if path in named or not os.path.isfile(path) or not _is_picture(path, None):
                 continue
-            reference = check_in_media(path, 'GroupMe picture')
+            reference = _check_in('', None, path, None)
             if reference:
                 modified, no_zone = _file_times(context.get_seeker(), path)
                 data_list.append(('', convert_unix_ts_to_utc(modified) or '', no_zone, reference, '', '', '', name))

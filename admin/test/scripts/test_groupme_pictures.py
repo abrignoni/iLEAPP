@@ -26,8 +26,8 @@ class GroupMePicturesTest(unittest.TestCase):
             get_files_found=self.files, get_relative_path=lambda path: os.path.relpath(path, self.root),
             get_seeker=lambda: SimpleNamespace(search=lambda pattern: [
                 path for path in self.files() if fnmatch.fnmatch('/' + os.path.relpath(path, self.root), pattern)]))
-        for name, fake in (('check_in_media', lambda path, name='': 'file:' + os.path.basename(path)),
-                           ('check_in_embedded_media', lambda path, data, name='': data.decode()),
+        for name, fake in (('check_in_media', lambda path, name='', **kind: 'file:' + os.path.basename(path) + kind.get('force_type', '')),
+                           ('check_in_embedded_media', lambda path, data, name='', **kind: data.decode()),
                            ('logfunc', lambda *args: None)):
             patch = mock.patch.object(groupMe, name, side_effect=fake)
             patch.start()
@@ -120,6 +120,14 @@ class GroupMePicturesTest(unittest.TestCase):
         self.assertEqual({len(row) for row in rows} or {len(headers)}, {len(headers)})
         names = [name[0] if isinstance(name, tuple) else name for name in headers]
         return [dict(zip(names, row)) for row in rows]
+
+    def test_ten_bit_heic_is_listed_as_heic(self):
+        self.store(URL)
+        heic = b'\x00\x00\x00\x18ftypheix\x00\x00\x00\x00mif1heix'
+        self.put(self.app, 'Library/Caches/imagecache', self.image_name(URL), data=heic)
+        self.put(self.app, 'Library/Caches/imagecache', 'unnamed', data=heic)
+        self.assertEqual([row['Picture'] for row in self.cached()],
+                         ['file:' + self.image_name(URL) + 'image/heic', 'file:unnamedimage/heic'])
 
     def test_time_with_no_zone_is_shown_as_stored(self):
         self.store(URL)
