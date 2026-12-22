@@ -19,6 +19,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
 
 import ileapp  # pylint: disable=wrong-import-position
+import scripts.report as report  # pylint: disable=wrong-import-position
 import scripts.search_files as search_files  # pylint: disable=wrong-import-position
 
 
@@ -75,6 +76,20 @@ class TestArtifactOwnSearchRecorded(unittest.TestCase):
         self.assertEqual(self.files_log.hash_counts, {True: 3})
         self.assertIn("2 files found by the artifact's own search for <i>*/media/*.jpg</i>",
                       self.log.getvalue())
+
+    def test_the_summary_of_a_large_log_keeps_the_search(self):
+        self._by_paths(self.chat, '*/app/chat.db')
+        self.files_log.artifact_starts(self.chat)
+        self.seeker.search('*/media/*.jpg')
+        path = os.path.join(self.tmp, 'ProcessedFilesLog.html')
+        with open(path, 'w', encoding='utf8') as handle:
+            handle.write(f'<b>For Chat artifact</b>{self.log.getvalue()}')
+        with mock.patch.object(report, 'INDEX_TAB_EMBED_LIMIT', 1):
+            summary = report.processed_files_tab_content(path)
+        self.assertIn('1 file for regex <i>*/app/chat.db</i> located at:', summary)
+        self.assertIn("2 files found by the artifact's own search for <i>*/media/*.jpg</i> located at:",
+                      summary)
+        self.assertIn('one.jpg', summary)
 
     def test_a_single_path_is_recorded(self):
         self.files_log.artifact_starts(self.chat)

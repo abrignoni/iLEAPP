@@ -176,7 +176,8 @@ INDEX_TAB_PATHS_PER_PATTERN = 200  # paths kept per search pattern in a summaris
 _ARTIFACT_BLOCK = re.compile(r'<b>For (.*?) artifact</b>(.*?)(?=<b>For |\Z)', re.S)
 _PATTERN_BLOCK = re.compile(
     r'<ul><li>(?:No file found for regex <i>(.*?)</i>'
-    r'|(\d+) files? for regex <i>(.*?)</i> located at:((?:<ul><li>.*?</li></ul>)*))</li></ul>', re.S)
+    r"|(\d+) files? (for regex|found by the artifact's own search for) "
+    r'<i>(.*?)</i> located at:((?:<ul><li>.*?</li></ul>)*))</li></ul>', re.S)
 _PATH_ITEM = re.compile(r'<ul><li>(.*?)</li></ul>', re.S)
 
 
@@ -216,7 +217,7 @@ def processed_files_tab_content(path):
     for block in _ARTIFACT_BLOCK.finditer(text):
         out.append(f'<b>For {block.group(1)} artifact</b>')
         for pattern in _PATTERN_BLOCK.finditer(block.group(2)):
-            missing, count, regex, items = pattern.groups()
+            missing, count, how, regex, items = pattern.groups()
             if missing is not None:
                 out.append(f'<ul><li>No file found for regex <i>{missing}</i></li></ul>')
                 continue
@@ -226,7 +227,7 @@ def processed_files_tab_content(path):
             if more:
                 shown += f'<ul><li><i>{more:,} more in the full list</i></li></ul>'
             noun = 'file' if count == '1' else 'files'
-            out.append(f'<ul><li>{count} {noun} for regex <i>{regex}</i> located at:{shown}</li></ul>')
+            out.append(f'<ul><li>{count} {noun} {how} <i>{regex}</i> located at:{shown}</li></ul>')
     return ''.join(out)
 
 
