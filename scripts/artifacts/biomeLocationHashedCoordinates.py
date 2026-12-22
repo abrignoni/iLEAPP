@@ -11,8 +11,9 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
-        "notes": "One row per written record. SEGB Timestamp is the time the SEGB file stores "
-                 "with the record. Field names and range names are those of the "
+        "notes": "One row per written record that decodes. A record that does not decode is "
+                 "named in the run log and not listed. SEGB Timestamp is the time the SEGB file "
+                 "stores with the record. Field names and range names are those of the "
                  "BMLocationHashedCoordinates class in BiomeLibrary.framework on macOS 27.2.1 "
                  "(26B131), listed in admin/data/biome_framework_reference.json; no iOS copy of "
                  "the class was read. The hashes are fields 1 (locationHashAt300Meters), 2 "
@@ -63,11 +64,16 @@ __artifacts_v2__ = {
                  "ApplePay.Security.Features.sqlite3 are a second place to look; no artifact "
                  "reads them. On the 16 images in sample_data with both, they held the first "
                  "record of each UTC day and group of three hashes, with the number of records "
-                 "in the group, and no record the stream did not have. Records marked deleted "
-                 "are counted in the run log and not listed: their data was all zeros on the "
-                 "images tested. The tombstone folder is not read, and it can hold written "
-                 "records. Offset is the reader's record offset: the start of the data in SEGB "
-                 "version 1 files and of the 8-byte entry header in version 2 files.",
+                 "in the group, and no record the stream did not have. CRC Passed says whether "
+                 "the record's data matched the checksum the SEGB file stores for it, and held "
+                 "True on every row of the tested images. A record that fails the check but "
+                 "still decodes is listed and shows False: its data may have been overwritten, "
+                 "so its values may not be what was written. Entries whose state is not Written "
+                 "are counted in the run log and not listed. On the tested images all of them "
+                 "were marked deleted and their data was all zeros. The tombstone folder is not "
+                 "read, and it can hold written records. Offset is the reader's record offset: "
+                 "the start of the data in SEGB version 1 files and of the 8-byte entry header "
+                 "in version 2 files.",
         "paths": ('*/streams/*/Location.HashedCoordinates/local/*',),
         "output_types": "standard",
         "artifact_icon": "map-pin",
@@ -140,6 +146,8 @@ def _hash(value):
 def _row(record, filename):
     try:
         message, _ = blackboxprotobuf.decode_message(record.data, _TYPEDEF)
+        if any(isinstance(value, list) for value in message.values()):
+            raise ValueError('a field is stored more than once')
     except _DECODE_ERRORS as error:
         logfunc(f'Location Hashed Coordinates: could not decode record at offset '
                 f'{record.data_start_offset} in {filename}: {error}')
@@ -155,6 +163,7 @@ def _row(record, filename):
         ', '.join(f'{place}: {_bucket(_DISTANCE, message[field])}'
                   for field, place in _OTHER_PLACES if message.get(field)),
         message.get('8', ''),
+        str(record.crc_passed),
         filename,
         record.data_start_offset,
     )
@@ -163,7 +172,7 @@ def _row(record, filename):
 @artifact_processor
 def biomeLocationHashedCoordinates(context):
     data_list, source_dirs = [], set()
-    deleted = 0
+    not_written = 0
     for found in sorted(str(found) for found in context.get_files_found()):
         filename = os.path.basename(found)
         if (filename.startswith('.') or not os.path.isfile(found)
@@ -173,17 +182,19 @@ def biomeLocationHashedCoordinates(context):
         try:
             for record in read_segb_file(found):
                 if record.state != EntryState.Written:
-                    deleted += 1
+                    not_written += 1
                     continue
                 row = _row(record, filename)
                 if row:
                     data_list.append(row)
         except (OSError, ValueError, OverflowError, struct.error) as error:
             logfunc(f'Location Hashed Coordinates: could not finish reading {filename}: {error}')
-    if deleted:
-        logfunc(f'Location Hashed Coordinates: {deleted} record(s) marked deleted are not listed')
+    if not_written:
+        logfunc(f'Location Hashed Coordinates: {not_written} record(s) in a state other than Written '
+                'are not listed')
     data_headers = (
         ('SEGB Timestamp', 'datetime'), 'Location Hash (300 m)', 'Location Hash (2500 m)',
         'Location Hash (156 km)', 'Speed Range', 'Altitude Range', 'Distance From Home Range',
-        'Distance From Work, Gym or School Range', 'Floor', 'Filename', 'Offset')
+        'Distance From Work, Gym or School Range', 'Floor', 'CRC Passed',
+        'Filename', 'Offset')
     return data_headers, data_list, '\n'.join(sorted(source_dirs))

@@ -95,7 +95,20 @@ class BiomeLocationHashesTest(unittest.TestCase):
         self.assertEqual(len(log), 3)
         self.assertIn('could not finish reading 0', log[0])
         self.assertIn('could not decode record', log[1])
-        self.assertIn('1 record(s) marked deleted', log[2])
+        self.assertIn('1 record(s) in a state other than Written', log[2])
+
+    def test_a_repeated_field_costs_only_its_own_record(self):
+        good = message({1: 7, 9: 1})
+        for field in (1, 9):
+            rows, _, log = self.hashed({'1': segb((WRITTEN, good), (WRITTEN, good + message({field: 2})), (WRITTEN, good))})
+            self.assertEqual([row['Location Hash (300 m)'] for row in rows], ['7', '7'], field)
+            self.assertIn('stored more than once', log[0])
+
+    def test_a_record_that_fails_its_checksum_is_listed_and_marked(self):
+        data = segb((WRITTEN, message({1: 7})), (WRITTEN, message({1: 8})))
+        rows, _, _ = self.hashed({'1': data.replace(message({1: 8}), message({1: 9}))})
+        self.assertEqual([(row['Location Hash (300 m)'], row['CRC Passed']) for row in rows],
+                         [('7', 'True'), ('9', 'False')])
 
 
 if __name__ == '__main__':
