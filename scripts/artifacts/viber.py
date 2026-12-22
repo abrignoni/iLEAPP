@@ -150,9 +150,15 @@ __artifacts_v2__ = {
                  "none was found there (6 of 10 on iphone11_ios17, 320 of 559 on otto_ios17, 1 of 3 "
                  "on hickman_ios15). A name with no extension is not searched for (5, 4 and 1 of "
                  "those rows). The folder is not limited to Viber's container. Attachment Preview is "
-                 "the file of that name in the AttachmentsPreview folder. It is a preview and not "
-                 "the original file, and on 77 rows of otto_ios17 and 1 of iphone11_ios17 it is the "
-                 "only copy found. Call Type is ZCALLTYPE through a mapping of this module, which "
+                 "the file of that name in the AttachmentsPreview folder or, for a video with none, "
+                 "the file there whose name is the video's with the extension .jpg. That second "
+                 "lookup matched one row, on otto_ios17; the other 3 video rows there have no "
+                 "preview. That Viber names a video's preview this way is not sourced and rests on "
+                 "that one file. It is a preview and not the original file, and on 78 rows of "
+                 "otto_ios17 and 1 of iphone11_ios17 it is the only file found for the attachment. "
+                 "LAVA's conversation view shows it by default in the message, below the "
+                 "Attachment, under the label Attachment Preview; the examiner can turn it off. "
+                 "Call Type is ZCALLTYPE through a mapping of this module, which "
                  "cites no source for its labels; an unmapped value is shown as stored. Latitude and "
                  "Longitude are those of ZVIBERLOCATION, or of the Map entry in the message metadata "
                  "when there is one, as on hickman_ios14. They and Location Address describe a "
@@ -189,7 +195,8 @@ __artifacts_v2__ = {
                 'timeColumn': 'Timestamp',
                 'senderColumn': 'Sender or Called Party (Display Full Name)',
                 'sentMessageStaticLabel': 'Local User',
-                'mediaColumn': 'Attachment'
+                'mediaColumn': 'Attachment',
+                'extraColumns': ['Attachment Preview']
             }
         },
     }
@@ -896,6 +903,9 @@ def viber_chats(context):
 
         attachment = attachments.get(record[15])
         preview = previews.get(record[15])
+        if not preview and record[15] and record[16] == 'video':
+            # The one video with a preview in sample_data has it as a .jpg of the same name
+            preview = previews.get(f'{Path(record[15]).stem}.jpg')
         thumb = check_in_media(attachment, record[15]) if attachment else ''
         preview_thumb = check_in_media(preview, f'Preview of {record[15]}') if preview else ''
 
