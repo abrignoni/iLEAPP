@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Device values from the remotectl_dumpstate.txt in a sysdiagnose (UUID, product type, build, serial, model, region, hardware model, architecture, device and chip identifiers), as stored",
         "author": "@Hexordia",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-09-18",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Sysdiagnose",
         "notes": (
@@ -17,7 +17,15 @@ __artifacts_v2__ = {
             "stored, and the resolved region as Product Region. A file holding all ten lines gives "
             "twelve rows where both lookups resolve; row counts per test image are in sample_data. "
             "The iOS 14.3 test "
-            "sysdiagnose's copy was empty and the iOS 13.3.1 one had no such file."
+            "sysdiagnose's copy was empty and the iOS 13.3.1 one had no such file. The lines are "
+            "taken in file order without checking which device section they sit in. The files read "
+            "on ai16_ios26_sysdiag and felix23_ios16 had one section each and held each of the ten "
+            "lines once; a file with more than one section was not tested. Only these ten lines "
+            "are reported. Those files hold 41 to 47 '=>' property lines each, and the others, "
+            "among them a boot session UUID and an Ethernet MAC address, are not reported. "
+            "Nor are the 'Messaging Protocol Version:' line and the Services list. What the value "
+            "on the 'UUID:' line identifies is not established. On those files it differed from "
+            "the Unique Device ID."
         ),
         "paths": (
             '*/remotectl_dumpstate.txt',
