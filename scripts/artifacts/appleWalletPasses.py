@@ -40,7 +40,7 @@ __artifacts_v2__ = {
                        "type ID, localized description and the text of the stored field and pass plists",
         "author": "@any333",
         "creation_date": "2021-02-17",
-        "last_update_date": "2026-12-20",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Finance & Payments",
         "notes": "The Ingested Date column holds INGESTED_DATE read as Cocoa time (seconds since "
@@ -49,7 +49,8 @@ __artifacts_v2__ = {
                  "content columns hold the FRONT_FIELD_BUCKETS, BACK_FIELD_BUCKETS and ENCODED_PASS "
                  "plists as text, with <br> between items; an empty column or a plist that cannot be read "
                  "gives no text (at most a lone <br>), and one whose top level is a "
-                 "dictionary gives its key names only.",
+                 "dictionary gives each key with its value. No sample image has a row, so which of "
+                 "the two Wallet writes is not known.",
         "paths": ('*/nanopasses.sqlite3*',),
         "output_types": "standard",
         "artifact_icon": "device-watch",
@@ -83,6 +84,12 @@ def get_appleWalletPKPasses(context):
     data_headers = ['Pass Field', 'Field Value', 'Source File']
     return data_headers, data_list, '\n'.join(sorted(source_dirs))
                     
+def _plist_items(blob):
+    """The items of a stored plist. One whose top level is not a list is a single item."""
+    content = get_plist_content(blob) or []
+    return content if isinstance(content, list) else [content]
+
+
 @artifact_processor
 def get_appleWalletNanoPasses(context):
     data_list = []
@@ -113,7 +120,7 @@ def get_appleWalletNanoPasses(context):
                 #typeID = row[2]
                 
                 agg = ''
-                encoded_pass = get_plist_content(row[6]) or []
+                encoded_pass = _plist_items(row[6])
                 for x in encoded_pass:
                     if isinstance(x, list):
                         for a in x:
@@ -126,7 +133,7 @@ def get_appleWalletNanoPasses(context):
                 encoded_pass = agg + '<br>'
                 
                 agg = ''
-                front_field = get_plist_content(row[7]) or []
+                front_field = _plist_items(row[7])
                 for x in front_field:
                     if isinstance(x, list):
                         for a in x:
@@ -139,7 +146,7 @@ def get_appleWalletNanoPasses(context):
                 front_field = agg + '<br>'
                 
                 agg = ''
-                back_field = get_plist_content(row[8]) or []
+                back_field = _plist_items(row[8])
                 for x in back_field:
                     if isinstance(x, list):
                         for a in x:
