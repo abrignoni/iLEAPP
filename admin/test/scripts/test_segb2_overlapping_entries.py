@@ -4,6 +4,7 @@ The end offsets of the two runs interleave, so the end offset before a record's 
 other run and does not say where the record starts.
 """
 import io
+import itertools
 import struct
 import unittest
 import zlib
@@ -62,14 +63,14 @@ class OverlappingTrailerEntries(unittest.TestCase):
         # 20 leaves a wrong start and 28 leaves none, before the record at 12 to 32.
         area = entry(b'aaaa') + entry(b'b' * 12)
         for other in (20, 28):
-            for shared in ([(32, WRITTEN), (32, WRITTEN)], [(32, WRITTEN), (32, DELETED)], [(32, DELETED), (32, WRITTEN)]):
-                for trailer in (shared + [(12, WRITTEN), (other, WRITTEN)],
-                                [shared[0], (other, WRITTEN), shared[1], (12, WRITTEN)]):
-                    if (32, WRITTEN) not in [e for e, after in zip(trailer, trailer[1:]) if after == (12, WRITTEN)]:
-                        continue  # no Written entry says where the record starts
+            for shared in ([WRITTEN, WRITTEN], [WRITTEN, DELETED], [DELETED, WRITTEN]):
+                ends = [(32, shared[0]), (32, shared[1]), (12, WRITTEN), (other, WRITTEN)]
+                for trailer in itertools.permutations(ends):
+                    if not any(a[0] == 32 and b[0] == 12 for a, b in zip(trailer, trailer[1:])):
+                        continue  # the entry that ends where the record starts does not come next
                     with self.subTest(trailer=trailer):
                         got = [row for row in read(area, trailer) if row[0] == b'b' * 12 and row[1]]
-                        self.assertEqual(sorted(row[3] for row in got), sorted(state for _, state in shared))
+                        self.assertEqual(sorted(row[3] for row in got), sorted(shared))
 
 
 if __name__ == '__main__':
