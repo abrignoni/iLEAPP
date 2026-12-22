@@ -128,13 +128,16 @@ def read_segb2_stream(stream: typing.BinaryIO) -> typing.Iterable[Segb2Entry]:
     trailer_reverse_offset = TRAILER_ENTRY_LENGTH * entries_count
     stream.seek(-trailer_reverse_offset, os.SEEK_END)
 
-    previous_ends: dict[int, int] = {}  # trailer offset of an entry: end offset of the entry after it in the trailer
-    for number in range(entries_count):
+    # end offset of a Written entry: end offsets of the entries that follow the Written entries with that end in the trailer
+    previous_ends: dict[int, list[int]] = {}
+    written_end = None  # end offset of the entry just read from the trailer, when it is Written
+    for _ in range(entries_count):
         meta_offset = stream.tell()
         trailer_entry_raw = stream.read(TRAILER_ENTRY_LENGTH)
         entry_end_offset, entry_state_raw, entry_timestamp_raw = struct.unpack("<2id", trailer_entry_raw)
-        if number:
-            previous_ends[meta_offset - TRAILER_ENTRY_LENGTH] = entry_end_offset
+        if written_end is not None:
+            previous_ends.setdefault(written_end, []).append(entry_end_offset)
+        written_end = entry_end_offset if entry_state_raw == EntryState.Written else None
         try:
             entry_state = EntryState(entry_state_raw)
         except ValueError:
@@ -177,6 +180,7 @@ def read_segb2_stream(stream: typing.BinaryIO) -> typing.Iterable[Segb2Entry]:
         if entry_length < ENTRY_HEADER_LENGTH:
             # Nothing is left between the two end offsets, so there is only the other start to try.
             if (entry := _read_from_previous_end(stream, trailer_entry, previous_ends)) is not None:
+                previous_entry = entry  # for the entries that share this end offset
                 yield entry
             stream.seek(entry_offset, os.SEEK_SET)
             continue
@@ -199,27 +203,26 @@ def read_segb2_stream(stream: typing.BinaryIO) -> typing.Iterable[Segb2Entry]:
 
 
 def _read_from_previous_end(stream: typing.BinaryIO, trailer_entry: EntryMetadata,
-                            previous_ends: dict[int, int]) -> typing.Optional[Segb2Entry]:
+                            previous_ends: dict[int, list[int]]) -> typing.Optional[Segb2Entry]:
     """
-    Reads a Written record from where the next trailer entry ends, or returns None when its checksum does not match.
+    Reads a record from where the entry that follows a Written entry with the same end offset ends in the trailer.
+    Returns None when no such start gives data that matches its checksum.
     """
-    previous_end = previous_ends.get(trailer_entry.metadata_offset)
-    if trailer_entry.state != EntryState.Written or previous_end is None:
-        return None
-    start = previous_end + HEADER_LENGTH + -previous_end % 4
-    length = trailer_entry.end_offset + HEADER_LENGTH - start
-    if start < HEADER_LENGTH or length <= ENTRY_HEADER_LENGTH:
-        return None
-    stream.seek(start, os.SEEK_SET)
-    entry_raw = stream.read(length)
-    if len(entry_raw) != length:
-        return None
-    crc32_stored, unknown_raw = struct.unpack("<Ii", entry_raw[:ENTRY_HEADER_LENGTH])
-    data = entry_raw[ENTRY_HEADER_LENGTH:]
-    calculated_crc = zlib.crc32(data)
-    if crc32_stored != calculated_crc:
-        return None
-    return Segb2Entry(trailer_entry, start, crc32_stored, calculated_crc, data, _unknown_value=unknown_raw)
+    for previous_end in previous_ends.get(trailer_entry.end_offset, ()):
+        start = previous_end + HEADER_LENGTH + -previous_end % 4
+        length = trailer_entry.end_offset + HEADER_LENGTH - start
+        if start < HEADER_LENGTH or length <= ENTRY_HEADER_LENGTH:
+            continue
+        stream.seek(start, os.SEEK_SET)
+        entry_raw = stream.read(length)
+        if len(entry_raw) != length:
+            continue
+        crc32_stored, unknown_raw = struct.unpack("<Ii", entry_raw[:ENTRY_HEADER_LENGTH])
+        data = entry_raw[ENTRY_HEADER_LENGTH:]
+        calculated_crc = zlib.crc32(data)
+        if crc32_stored == calculated_crc:
+            return Segb2Entry(trailer_entry, start, crc32_stored, calculated_crc, data, _unknown_value=unknown_raw)
+    return None
 
 
 def read_segb2_file(path: pathlib.Path | os.PathLike | str) -> typing.Iterable[Segb2Entry]:

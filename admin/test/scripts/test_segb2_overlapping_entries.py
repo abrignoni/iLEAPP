@@ -58,6 +58,19 @@ class OverlappingTrailerEntries(unittest.TestCase):
         rows = read(area, [(32, DELETED), (12, WRITTEN), (28, WRITTEN)])
         self.assertNotIn(b'b' * 12, [row[0] for row in rows])
 
+    def test_entries_that_share_an_end_all_get_the_record_in_any_order(self):
+        # 20 leaves a wrong start and 28 leaves none, before the record at 12 to 32.
+        area = entry(b'aaaa') + entry(b'b' * 12)
+        for other in (20, 28):
+            for shared in ([(32, WRITTEN), (32, WRITTEN)], [(32, WRITTEN), (32, DELETED)], [(32, DELETED), (32, WRITTEN)]):
+                for trailer in (shared + [(12, WRITTEN), (other, WRITTEN)],
+                                [shared[0], (other, WRITTEN), shared[1], (12, WRITTEN)]):
+                    if (32, WRITTEN) not in [e for e, after in zip(trailer, trailer[1:]) if after == (12, WRITTEN)]:
+                        continue  # no Written entry says where the record starts
+                    with self.subTest(trailer=trailer):
+                        got = [row for row in read(area, trailer) if row[0] == b'b' * 12 and row[1]]
+                        self.assertEqual(sorted(row[3] for row in got), sorted(state for _, state in shared))
+
 
 if __name__ == '__main__':
     unittest.main()
