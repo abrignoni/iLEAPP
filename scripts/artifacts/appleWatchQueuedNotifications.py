@@ -233,10 +233,10 @@ def _read(context):
 
 
 def _named_picture(registry_id, bulletin):
-    """ The evidence key of the picture the notification's attachment URL names, or None. """
+    """ The evidence key of the picture the notification's attachment URL names. """
     url = unquote(_text(bulletin, _ATTACHMENT_URL))
     named = _evidence_key(url)
-    return (registry_id or named[0], named[1]) if named[1] else None
+    return registry_id or named[0], named[1]
 
 
 def _sender_handle(bulletin):
@@ -256,11 +256,11 @@ def appleWatchQueuedNotifications(context):
     queues, notifications, pictures = _read(context)
     data_list = []
     for registry_id, request, bulletin in notifications:
-        named = _named_picture(registry_id, bulletin)
-        picture = pictures.get(named)
+        folder, name = _named_picture(registry_id, bulletin)
+        picture = pictures.get((folder, name))
         media = check_in_media(picture, os.path.basename(picture)) if picture else None
-        if named and not picture:
-            logfunc(f'The picture {named[1]} of a queued notification is not in the evidence')
+        if name and not picture:
+            logfunc(f'The picture {name} of a queued notification is not in the evidence')
         data_list.append((_date(bulletin, _DATE), _date(request, _REQUEST_DATE),
                           _text(bulletin, _SECTION_NAME), _text(bulletin, _SECTION_ID),
                           _text(bulletin, _TITLE), _text(bulletin, _SUBTITLE),
