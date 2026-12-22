@@ -29,16 +29,16 @@ __artifacts_v2__ = {
                  "here, and is absent on ctf2020_ios12. This Account is the stored is-me value. "
                  "Purchase Account is linked-itunes-account-appleid. Shares Purchases is "
                  "sharingPurchases of the record with the same DSID (ICloudDsid) in "
-                 "com.apple.appstored/JFamilyCircle.plist, a separate cache with its own time, "
-                 "and is empty when that file is absent, as on ctf2020_ios12, or has no such "
-                 "record. Members only in that file are counted in the log and give no row. On "
-                 "the images in sample_data that have rows: Status held Accepted on all rows; "
-                 "List held family-members on all rows, so pending rows were tested only on "
-                 "made-up data; Invite Email was empty on all rows; Organizer and Parent were "
-                 "identical on all rows; Apple ID and Purchase Account were identical on all "
-                 "rows; Child Account and Ask to Buy were identical on all rows. "
-                 "DuetExpertCenter/caches/familyCircleCache is not read; on iphone11_ios17 it "
-                 "held the same 6 members by DSID.",
+                 "com.apple.appstored/JFamilyCircle.plist of the same Caches folder, a separate "
+                 "cache with its own time, and is empty when that file is absent, as on "
+                 "ctf2020_ios12, or has no such record. Members only in that file are counted in "
+                 "the log and give no row. On the images in sample_data that have rows: Status "
+                 "held Accepted on all rows; List held family-members on all rows, so pending "
+                 "rows were tested only on made-up data; Invite Email was empty on all rows; "
+                 "Organizer and Parent were identical on all rows; Apple ID and Purchase Account "
+                 "were identical on all rows; Child Account and Ask to Buy were identical on all "
+                 "rows. DuetExpertCenter/caches/familyCircleCache is not read; on iphone11_ios17 "
+                 "it held the same 6 members by DSID.",
         "paths": ('*/mobile/Library/Caches/FamilyCircle/CircleCache.plist',
                   '*/mobile/Library/Caches/com.apple.appstored/JFamilyCircle.plist'),
         "output_types": "standard",
@@ -80,6 +80,11 @@ def _dict(value):
     return value if isinstance(value, dict) else {}
 
 
+def _caches(path):
+    """The Library/Caches folder both files sit under, so one phone's rows never use another's."""
+    return os.path.dirname(os.path.dirname(path))
+
+
 def _records(value):
     return [record for record in value if isinstance(record, dict)] if isinstance(value, list) else []
 
@@ -117,7 +122,7 @@ def familySharingMembers(context):
             family = _dict(_dict((_load(path) or {}).get('circle')).get('family'))
             for record in _records(family.get('members')):
                 if record.get('ICloudDsid'):
-                    purchases[_text(record['ICloudDsid'])] = record.get('sharingPurchases')
+                    purchases[(_caches(path), _text(record['ICloudDsid']))] = record.get('sharingPurchases')
                     sources.append(path)
     for path in circles:
         cache = _load(path)
@@ -134,7 +139,7 @@ def familySharingMembers(context):
         for name in ('family-members', 'pending-members'):
             for member in _records(circle.get(name)):
                 dsid = _text(member.get('member-dsid'))
-                used.add(dsid)
+                used.add((_caches(path), dsid))
                 joined = member.get('member-join-date-epoch')
                 born = _date(member.get('member-date-of-birth'), 'birth date')
                 data_list.append((
@@ -149,7 +154,7 @@ def familySharingMembers(context):
                     _flag(member.get('member-is-child-account')), _flag(member.get('is-me')),
                     _flag(member.get('is-ask-to-buy-enabled')), _text(member.get('member-status')),
                     name, _text(member.get('member-invite-email')),
-                    _text(member.get('linked-itunes-account-appleid')), _flag(purchases.get(dsid)),
+                    _text(member.get('linked-itunes-account-appleid')), _flag(purchases.get((_caches(path), dsid))),
                     dsid, _text(member.get('member-altDSID'))))
         if len(data_list) == rows:
             logfunc('Family Sharing: CircleCache.plist lists no members')

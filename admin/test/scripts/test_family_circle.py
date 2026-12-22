@@ -24,9 +24,12 @@ class FamilyCircleTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = temp.name
         self.files = []
+        self.phone = 'one'
 
     def add(self, name, content):
-        path = os.path.join(self.root, name)
+        app = 'FamilyCircle' if name == 'CircleCache.plist' else 'com.apple.appstored'
+        path = os.path.join(self.root, self.phone, 'Caches', app, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'wb') as file:
             file.write(content if isinstance(content, bytes) else plistlib.dumps(content))
         self.files.append(path)
@@ -59,6 +62,18 @@ class FamilyCircleTest(unittest.TestCase):
                          ('pending-members', 'Pending', 'x@example.com', ''))
         self.assertIn('1 member(s) only in JFamilyCircle.plist', logged)
         self.assertEqual(len(source.split('\n')), 2)
+
+    def test_two_phones_do_not_share_purchase_settings(self):
+        def purchases(value):
+            self.add('JFamilyCircle.plist', {'circle': {'family': {'members': [
+                {'ICloudDsid': 11, 'sharingPurchases': value}]}}})
+        for phone, value in (('one', True), ('two', False), ('three', None)):
+            self.phone = phone
+            self.circle([MEMBER])
+            if value is not None:
+                purchases(value)
+        rows, _, _ = self.run_module()
+        self.assertEqual([row['Shares Purchases'] for row in rows], ['Yes', 'No', ''])
 
     def test_dates_that_are_not_dates(self):
         self.circle([{**MEMBER, 'member-join-date-epoch': 1, 'member-date-of-birth': 0},
