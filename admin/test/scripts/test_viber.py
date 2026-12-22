@@ -3,6 +3,7 @@ local user read from the Settings.data store of the same com.viber folder, the e
 time, chat members, and the attachment and its preview, which share a file name.
 """
 import pathlib
+import plistlib
 import shutil
 import sqlite3
 import tempfile
@@ -193,6 +194,68 @@ class ViberChatsTests(unittest.TestCase):
     def test_location_address(self):
         rows = self._rows([self.settings])
         self.assertEqual([r['Location Address'] for r in rows], ['1 Example Street', None, None])
+
+    def test_conversation_view_names_real_columns(self):
+        view = module.__artifacts_v2__['viber_chats']['data_views']['conversation']
+        names = self._rows([self.settings])[0]
+        self.assertEqual(view['extraColumns'], ['Attachment Preview'])
+        for column in [value for key, value in view.items() if key.endswith('Column')] + view['extraColumns']:
+            self.assertIn(column, names)
+
+    def test_a_video_message_shows_its_jpg_preview(self):
+        db = sqlite3.connect(self.store)
+        db.execute("UPDATE ZATTACHMENT SET ZNAME = 'small.mp4', ZTYPE = 'video' WHERE Z_PK = 2")
+        db.commit()
+        db.close()
+        row = self._rows([self.settings, *self.files])[1]
+        self.assertEqual((row['Attachment'], row['Attachment Preview']), ('', self.files[1]))
+        self.assertEqual(self._unlinked(self.files[:2]), [])
+
+    def _unlinked(self, files):
+        context = SimpleNamespace(get_source_file_path=lambda name: self.store,
+                                  get_files_found=lambda: [self.store, *files])
+        with mock.patch.object(module, 'check_in_media', side_effect=lambda path, name=None: path):
+            headers, rows, _ = module.viber_unlinked_media.__wrapped__(context)
+        self.assertEqual(len(headers), 5)
+        return [row[1:] for row in rows]
+
+    def _add(self, folder, name):
+        path = folder / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'xy')
+        return str(path)
+
+    def test_files_no_message_names(self):
+        db = sqlite3.connect(self.store)
+        db.execute("INSERT INTO ZATTACHMENT VALUES (3, 'orphan.jpg', 'picture', 10)")
+        db.commit()
+        db.close()
+        apps = self.root / 'private/var/mobile/Containers/Data/Application'
+        for name, identifier in (('B', 'com.viber'), ('C', 'com.example.other')):
+            (apps / name).mkdir(parents=True, exist_ok=True)
+            (apps / name / '.com.apple.mobile_container_manager.metadata.plist').write_bytes(
+                plistlib.dumps({'MCMMetadataIdentifier': identifier}))
+        files = self.files + [
+            self._add(self.root / VIBER / 'AttachmentsPreview', 'orphan.jpg'),
+            self._add(apps / 'B/Documents/Attachments', 'left.jpg'),
+            self._add(apps / 'B/Documents/Attachments', '._left.jpg'),
+            self._add(apps / 'C/Documents/Attachments', 'another_app.jpg'),
+            self._add(apps / 'D/Documents/Attachments', 'unidentified.jpg'),
+            self._add(apps / 'com.viber/Documents/Attachments', 'backup.jpg')]
+        self.assertCountEqual(self._unlinked(files), [
+            ('AttachmentsPreview', 'orphan.jpg', 2, 'Linked to no message'),
+            ('Attachments', 'left.jpg', 2, 'None'),
+            ('Attachments', 'backup.jpg', 2, 'None')])
+
+    def test_nothing_is_reported_when_a_table_cannot_be_read(self):
+        left = self._add(self.root / VIBER / 'AttachmentsPreview', 'left.jpg')
+        self.assertEqual(len(self._unlinked([left])), 1)
+        for table in ('ZATTACHMENT', 'ZVIBERMESSAGE'):
+            db = sqlite3.connect(self.store)
+            db.execute(f'DROP TABLE {table}')
+            db.commit()
+            db.close()
+            self.assertEqual(self._unlinked([left]), [], table)
 
 
 if __name__ == '__main__':

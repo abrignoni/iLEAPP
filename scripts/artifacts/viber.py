@@ -143,15 +143,17 @@ __artifacts_v2__ = {
                  "blank for a chat that has one (8 rows on iphone11_ios17, 3 on otto_ios17). The two "
                  "differ: in the largest chat of otto_ios17, 89 of 122 linked members are the sender "
                  "of no row, and 186 of the 219 members recorded as senders are not linked; most of "
-                 "those senders have only system event rows. The conversation view groups messages "
+                 "those senders have only system event rows. The conversation view shows Attachment Preview under its own label. It groups messages "
                  "by the Senders, Interlocutor and Local User column, so two chats with the same "
                  "names there would be shown as one. Attachment is the file found in a "
                  "Documents/Attachments folder whose name equals Attachment Name, and is blank when "
                  "none was found there (6 of 10 on iphone11_ios17, 320 of 559 on otto_ios17, 1 of 3 "
                  "on hickman_ios15). A name with no extension is not searched for (5, 4 and 1 of "
                  "those rows). The folder is not limited to Viber's container. Attachment Preview is "
-                 "the file of that name in the AttachmentsPreview folder. It is a preview and not "
-                 "the original file, and on 77 rows of otto_ios17 and 1 of iphone11_ios17 it is the "
+                 "the file of that name in the AttachmentsPreview folder, the extension not compared: "
+                 "on the one video row of otto_ios17 that has a preview, the preview ends in .jpg and the name "
+                 "in .mp4. Where both folders hold the name, the two files never had the same bytes in "
+                 "sample_data. On 78 rows of otto_ios17 and 1 of iphone11_ios17 it is the "
                  "only copy found. Call Type is ZCALLTYPE through a mapping of this module, which "
                  "cites no source for its labels; an unmapped value is shown as stored. Latitude and "
                  "Longitude are those of ZVIBERLOCATION, or of the Map entry in the message metadata "
@@ -189,23 +191,74 @@ __artifacts_v2__ = {
                 'timeColumn': 'Timestamp',
                 'senderColumn': 'Sender or Called Party (Display Full Name)',
                 'sentMessageStaticLabel': 'Local User',
-                'mediaColumn': 'Attachment'
+                'mediaColumn': 'Attachment',
+                'extraColumns': ['Attachment Preview']
             }
         },
+    },
+    'viber_unlinked_media': {
+        'name': 'Viber - Media With No Message',
+        'description': "Files in Viber's Attachments and AttachmentsPreview folders that no message row of "
+                       "Contacts.data names, so they are not in the Viber - Chats report.",
+        'author': '@AlexisBrignoni, Claude',
+        'creation_date': '2026-12-21',
+        'last_update_date': '2026-12-21',
+        'requirements': '',
+        'category': 'Messaging',
+        'notes': "A file is reported when its name is not the ZATTACHMENT.ZNAME of any ZVIBERMESSAGE row; for a "
+                 "preview the extension is not compared, because the one video message with a preview on "
+                 "otto_ios17 has a .jpg preview. Why "
+                 "no message names it is not established: a deleted message is one possibility, and nothing "
+                 "here shows that a message existed, who sent the file or when. Folder is the app's folder "
+                 "the file is in. On the 247 names in sample_data found in both folders the two files "
+                 "never had the same bytes; what the app writes to each is not established. Attachment "
+                 "Record is Linked to no message when ZATTACHMENT has a row with that name (for a preview, "
+                 "the name without its extension) that no message points to, and None when it has no such "
+                 "row. Only the Attachments folder of the com.viber container is read, identified by "
+                 "MCMMetadataIdentifier in the container's metadata plist or, in an iTunes backup, by the "
+                 "folder name. An Attachments folder whose container cannot be identified is not read. "
+                 "Nothing is reported when the messages or attachments of Contacts.data cannot be read. "
+                 "Files whose name starts with ._ are skipped: hickman_ios13 and hickman_ios14 hold them beside the media, and "
+                 "there they start with the AppleDouble magic number (00 05 16 07), so they are not "
+                 "media. No image in sample_data produced a row; "
+                 "the artifact was checked on made-up files.",
+        'paths': (
+            '**/com.viber/database/Contacts.data*',
+            '**/Containers/Data/Application/*/Documents/Attachments/*',
+            '**/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
+            '**/com.viber/AttachmentsPreview/*'),
+        'output_types': ['html', 'tsv', 'lava'],
+        'artifact_icon': 'photo',
+        'sample_data': {
+            'hc_ios18_7': 'iOS 18.7.8 | group.viber.share.container | 0 rows',
+            'iphone11_ios17': 'iOS 17.3 | Rakuten Viber Messenger 23.1.3, group.viber.share.container | 0 rows',
+            'otto_ios17': 'iOS 17.5.1 | Rakuten Viber Messenger 23.3.1, group.viber.share.container | 0 rows',
+            'hickman_ios13': 'iOS 13.3.1 | Viber Messenger: Chats & Calls 12.6.0, group.viber.share.container | 0 rows',
+            'hickman_ios14': 'iOS 14.3 | Viber Messenger: Chats & Calls 14.6.1, group.viber.share.container | 0 rows',
+            'hickman_ios15': 'iOS 15.3.1 | group.viber.share.container | 0 rows',
+        }
     }
 
 }
 
 import json
+import os
+import plistlib
 from pathlib import Path
+from xml.parsers.expat import ExpatError
 from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, \
     convert_unix_ts_to_utc, convert_cocoa_core_data_ts_to_utc, get_birthdate_from_unix_ts, \
-    check_in_media
+    check_in_media, logfunc
 
 
 def _join(*values):
     """ The non-empty values, comma separated """
     return ', '.join(str(value) for value in values if value)
+
+
+def _preview_key(name):
+    """ A preview is a .jpg with the name of its attachment, whatever the attachment's extension """
+    return Path(name).stem
 
 
 def _local_user(context, contacts_db):
@@ -602,7 +655,7 @@ def viber_chats(context):
 
     db_records = get_sqlite_db_records(data_source, query)
     linked_members = _linked_members(data_source) if data_source else {}
-    # A preview has the name of its attachment, so the two folders are kept apart here:
+    # A preview has the name of its attachment (a video's differs in the extension), so the two folders are kept apart here:
     # a lookup by name alone could show the preview as the attachment.
     attachments, previews = {}, {}
     for file_found in context.get_files_found():
@@ -610,7 +663,7 @@ def viber_chats(context):
         if folder == 'Attachments':
             attachments.setdefault(name, str(file_found))
         elif folder == 'AttachmentsPreview':
-            previews.setdefault(name, str(file_found))
+            previews.setdefault(_preview_key(name), str(file_found))
     my_user_name, my_phone_number = _local_user(context, data_source)
 
     for record in db_records:
@@ -895,7 +948,7 @@ def viber_chats(context):
             temp_list[2] = my_phone_number
 
         attachment = attachments.get(record[15])
-        preview = previews.get(record[15])
+        preview = previews.get(_preview_key(record[15])) if record[15] else None
         thumb = check_in_media(attachment, record[15]) if attachment else ''
         preview_thumb = check_in_media(preview, f'Preview of {record[15]}') if preview else ''
 
@@ -938,5 +991,64 @@ def viber_chats(context):
             record[26],
             record[13],
         ))
+
+    return data_headers, data_list, data_source
+
+
+def _is_viber_container(container):
+    """ True when an app data container is Viber's, by its metadata plist or its backup folder name """
+    if container.name == 'com.viber':
+        return True
+    try:
+        with open(container / '.com.apple.mobile_container_manager.metadata.plist', 'rb') as handle:
+            metadata = plistlib.load(handle)
+    except (OSError, ValueError, TypeError, OverflowError, ExpatError, plistlib.InvalidFileException):
+        return False
+    return isinstance(metadata, dict) and metadata.get('MCMMetadataIdentifier') == 'com.viber'
+
+
+@artifact_processor
+def viber_unlinked_media(context):
+    """ See artifact description """
+    data_headers = (('Media', 'media'), 'Folder', 'File Name', 'File Size (bytes)', 'Attachment Record')
+    data_source = context.get_source_file_path('Contacts.data')
+    # Without the messages or their attachments every file would look like one no message names
+    if not data_source or not get_sqlite_db_records(data_source, '''
+            SELECT count(ZATTACHMENT.ZNAME) FROM ZVIBERMESSAGE
+            LEFT JOIN ZATTACHMENT ON ZVIBERMESSAGE.ZATTACHMENT = ZATTACHMENT.Z_PK'''):
+        logfunc('Viber - Media With No Message: the messages or attachments could not be read, so no file is reported')
+        return data_headers, [], data_source
+    recorded = {}
+    for name, linked in get_sqlite_db_records(data_source, '''
+        SELECT ZATTACHMENT.ZNAME, max(ZVIBERMESSAGE.Z_PK IS NOT NULL)
+        FROM ZATTACHMENT
+        LEFT JOIN ZVIBERMESSAGE ON ZVIBERMESSAGE.ZATTACHMENT = ZATTACHMENT.Z_PK
+        WHERE ZATTACHMENT.ZNAME IS NOT NULL
+        GROUP BY ZATTACHMENT.ZNAME'''):
+        recorded[name] = linked
+        stem = ('preview', _preview_key(name))
+        recorded[stem] = max(linked, recorded.get(stem, 0))
+
+    data_list = []
+    containers = {}
+    for file_found in sorted(str(f) for f in context.get_files_found()):
+        path = Path(file_found)
+        folder = path.parent.name
+        if folder not in ('Attachments', 'AttachmentsPreview') or path.name.startswith('._') \
+                or not path.is_file():
+            continue
+        if folder == 'Attachments':
+            container = path.parents[2]
+            if container not in containers:
+                containers[container] = _is_viber_container(container)
+            if not containers[container]:
+                continue
+        is_preview = folder == 'AttachmentsPreview'
+        key = ('preview', _preview_key(path.name)) if is_preview else path.name
+        if recorded.get(key):
+            continue
+        label = f'Preview {path.name}' if is_preview else path.name
+        data_list.append((check_in_media(file_found, label), folder, path.name, os.path.getsize(file_found),
+                          'Linked to no message' if key in recorded else 'None'))
 
     return data_headers, data_list, data_source
