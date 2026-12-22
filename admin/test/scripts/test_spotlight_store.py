@@ -5,6 +5,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import zlib
 from datetime import datetime, timezone
 from unittest import mock
 
@@ -13,6 +14,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
 from scripts.artifacts import spotlightIndex, spotlightStore  # pylint: disable=wrong-import-position
 
 INDEX = 'private/var/mobile/Library/Spotlight/CoreSpotlight/NSFileProtectionComplete/index.spotlightV2'
+ZLIB = 0x10009  # a data page this file compresses with zlib; stored as type 9
 UPDATED = 1767268800000000  # 2026-01-01 12:00:00 UTC, in microseconds
 CREATED = 789004800.5  # seconds since 2001-01-01: 2026-01-02 00:00:00.5 UTC
 
@@ -138,8 +140,9 @@ def store(pages):
     struct.pack_into('<I', out, 4096 + 8, len(pages))
     for number, (kind, body) in enumerate(pages):
         struct.pack_into('<QII', out, 4096 + 20 + 16 * number, 0, len(out) // 4096, 0)
-        packed = raw_lz4(body) if kind & 0x1000 else body
-        page = b'2pbd' + struct.pack('<4I', 16384, 20 + len(packed), kind, len(body)) + packed
+        packed = raw_lz4(body) if kind & 0x1000 else zlib.compress(body) if kind == ZLIB else body
+        full = 20 + len(body) if packed is not body else 0
+        page = b'2pbd' + struct.pack('<4I', 16384, 20 + len(packed), kind & 0xffff, full) + packed
         out += page + bytes(-len(page) % 4096)
     return bytes(out)
 
@@ -188,7 +191,7 @@ class SpotlightStoreTest(unittest.TestCase):
     def test_item(self):
         item = record(300, {1: 1, 2: 'item-1', 3: 'A title', 4: 'Some text', 5: CREATED, 11: 1, 12: [1, 300, 70000],
                             16: b'ab', 18: 1})
-        for kind in (0x09, 0x1009):
+        for kind in (0x09, 0x1009, ZLIB):
             with self.subTest(page=hex(kind)):
                 self.write(item, kind=kind)
                 rows, source = self.run_artifact(spotlightStore.spotlightItems)
@@ -271,6 +274,30 @@ class SpotlightStoreTest(unittest.TestCase):
         self.assertEqual([row['Title'] for row in rows], ['Good', 'Later'])
         logged = ' '.join(call.args[0] for call in self.log.call_args_list)
         self.assertIn('1 page(s) and 1 record(s) could not be read', logged)
+
+    def test_uncompressed_page_that_starts_like_zlib(self):
+        length = len(record(1, {1: 1, 3: ''})) - 4
+        first = record(1, {1: 1, 3: 'x' * (120 - length)})
+        self.assertEqual(first[:4], b'\x78\x00\x00\x00')
+        self.write(first, record(2, {1: 1, 3: 'Next'}))
+        rows, _ = self.run_artifact(spotlightStore.spotlightItems)
+        self.assertEqual(len(rows), 2)
+
+    def test_items_that_look_the_same_stay_apart(self):
+        self.write(record(1, {1: 1, 3: 'Same', 9: ['q'], 10: [CREATED]}),
+                   record(2, {1: 1, 3: 'Same', 9: ['q'], 10: [CREATED]}))
+        self.assertEqual(len(self.run_artifact(spotlightStore.spotlightItems)[0]), 2)
+        self.assertEqual(len(self.run_artifact(spotlightStore.spotlightEngagements)[0]), 2)
+
+    def test_damaged_page_count_and_size(self):
+        data = bytearray(store([(0x1009, record(1, {1: 1, 3: 'Lost'})), (0x09, record(2, {1: 1, 3: 'Kept'}))]))
+        struct.pack_into('<I', data, 4096 + 8, 0xffffffff)
+        struct.pack_into('<I', data, 8192 + 16, 21)
+        with open(os.path.join(self.folder, 'store.db'), 'wb') as handle:
+            handle.write(data)
+        rows, _ = self.run_artifact(spotlightStore.spotlightItems)
+        self.assertEqual([row['Title'] for row in rows], ['Kept'])
+        self.assertIn('lists 4294967295 pages', self.log.call_args_list[0].args[0])
 
     def test_missing_maps_and_a_foreign_file_are_logged(self):
         self.write(record(1, {1: 1, 3: 'T'}))

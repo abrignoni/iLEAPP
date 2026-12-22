@@ -495,20 +495,27 @@ def _pages(data):
         raise ValueError('not a Spotlight store')
     base, = struct.unpack_from('<I', data, 36)
     count, = struct.unpack_from('<I', data, base + 8)
-    for number in range(count):
+    room = max(0, (len(data) - base - 20) // 16)
+    if count > room:
+        yield room, b'', ValueError(f'the page table lists {count} pages and the file has room for {room}')
+    for number in range(min(count, room)):
         try:
             _, block, _ = struct.unpack_from('<QII', data, base + 20 + 16 * number)
             start = block * 4096
-            signature, _, used, kind, _ = struct.unpack_from('<4s4I', data, start)
+            signature, _, used, kind, full = struct.unpack_from('<4s4I', data, start)
             if signature != b'2pbd' or kind & 0xff != 0x09 or start + used > len(data):
                 raise ValueError('not a record page')
             body = data[start + 20:start + used]
-            if kind & 0x1000:
-                body = _lz4_frames(body)
-            elif kind & 0x2000:
-                body = liblzfse.decompress(body)
-            elif body[:1] == b'\x78':
-                body = zlib.decompress(body)
+            # The full size counts the 20 byte header and is 0 for a page that is not compressed.
+            if full:
+                if kind & 0x1000:
+                    body = _lz4_frames(body)
+                elif kind & 0x2000:
+                    body = liblzfse.decompress(body)
+                else:
+                    body = zlib.decompressobj().decompress(body, max(1, full - 20))
+                if len(body) != full - 20:
+                    raise ValueError('page does not expand to its stated size')
             yield number, body, None
         except _DECODE_ERRORS as ex:
             yield number, b'', ex
@@ -599,9 +606,9 @@ _INTERNAL = re.compile(r'Ranking|Version|Embedding|LocalParts|_kMDItemContentCre
                        r'kMDItemUsedDates|kMDItemLastUsedDate')
 
 
-def _add(data_list, seen, row, updated):
-    """Append the row unless an earlier one differs from it only in the time at position updated."""
-    key = row[:updated] + row[updated + 1:]
+def _add(data_list, seen, record, row, updated):
+    """Append the row unless one of the same item differs from it only in the time at position updated."""
+    key = (record.identifier, row[:updated] + row[updated + 1:])
     if key not in seen:
         seen.add(key)
         data_list.append(row)
@@ -655,7 +662,7 @@ def spotlightItems(context):
         other = _other(record, used)
         if not any((title, content, sender, recipients, link, other)):
             continue
-        _add(data_list, seen, (
+        _add(data_list, seen, record, (
             record.time(*CREATED), record.time('kMDItemEndDate'), record.updated_time, record.app, title, content,
             sender, recipients, record.flag('com_apple_mobilesms_fromMe'), link, other,
             record.text('_kMDItemDomainIdentifier'), record.text('_kMDItemExternalID'), index_name), 2)
@@ -674,7 +681,7 @@ def spotlightMail(context):
         if record.app not in _MAIL_APPS or not record.get(
                 'com_apple_mail_dateReceived', 'kMDItemSubject', 'kMDItemAuthorEmailAddresses'):
             continue
-        _add(data_list, seen, (
+        _add(data_list, seen, record, (
             record.time('com_apple_mail_dateReceived'), record.time('kMDItemContentCreationDate'),
             record.updated_time, record.text('kMDItemSubject'), record.text('_kMDItemSnippet', 'kMDItemDescription'),
             record.text('kMDItemAuthors'), record.text('kMDItemAuthorEmailAddresses'),
@@ -706,7 +713,7 @@ def spotlightItemUse(context):
         # A call or a Maps item is "used" once, when it is made: the indexed item already has that time.
         if last and last == record.time(*CREATED) and len(days) < 2 and not (launched or activity or outside):
             continue
-        _add(data_list, seen, (
+        _add(data_list, seen, record, (
             last, launched, activity, record.updated_time, record.app, record.text(*TITLE),
             record.get('kMDItemUseCount'),
             ', '.join(str(_time(day)) for day in days), ', '.join(str(_time(day)) for day in outside),
@@ -732,7 +739,7 @@ def spotlightEngagements(context):
         for (date, query), names in found.items():
             row = (_time(date), query, record.app, record.text(*TITLE), record.text('_kMDItemExternalID'),
                    ', '.join(names), index_name)
-            if row not in seen:
-                seen.add(row)
+            if (record.identifier, row) not in seen:
+                seen.add((record.identifier, row))
                 data_list.append(row)
     return data_headers, data_list, '\n'.join(sorted(sources))
