@@ -108,17 +108,25 @@ __artifacts_v2__ = {
                  "Recordings. Point Time is filled only where the segment also stores "
                  "ZNDIMENSIONALDATA and every coordinate in it equals the one in ZPOINTSDATA; it "
                  "is the fourth of the six values stored per point, read as Unix time in hundredths "
-                 "of a second, in UTC. That layout is worked out from the data and not from AllTrails "
-                 "documentation: on jess_ios15 the 620 times all rise and span 3,133 seconds against "
-                 "a stored total time of 3,142. A point with no Point Time has no time of its own; "
-                 "the recording's start and stop are in AllTrails - Recordings and no time is worked "
-                 "out from them. The stored fraction of a second is not shown. The segment table "
+                 "of a second and shown as UTC. That layout is worked out from the data and not from "
+                 "AllTrails documentation: on jess_ios15 the 620 times all rise and span 3,133 "
+                 "seconds against a stored total time of 3,142, and the last one is 12 seconds before "
+                 "the creation time of the recording's map record. No second source shows that the "
+                 "stored value is UTC and not the device's local clock. A point with no Point Time "
+                 "has no time shown for it; the recording's start and stop are in AllTrails - "
+                 "Recordings and no time is worked out from them. The stored fraction of a second is "
+                 "not shown. Segment and Point are counts made by this module, starting at 1, in "
+                 "stored order. The segment table "
                  "has elevation columns (ZINDEXEDELEVATIONDATA holds data on iphone11_ios17) and the "
                  "point data on jess_ios15 holds other values. Their scale and meaning are not "
                  "established, so they are not reported. Linked To Profile is "
-                 "explained in AllTrails - Recordings.",
+                 "explained in AllTrails - Recordings. In the KML each point's description gives its "
+                 "Recording Name when it has one, its Track ID, Segment and Point. A point with no "
+                 "Point Time is named by its Recording Name, or by its Track ID when the recording "
+                 "has no name. Two recordings can share a name, and the Track ID tells them apart.",
         "paths": ('*/Documents/AllTrails.sqlite*',),
         "output_types": "all",
+        "kml_columns": ("Recording Name", "Track ID", "Segment", "Point"),
         "artifact_icon": "map-pin",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | AllTrails: Hike, Bike & Run 18.8.0 | 5682 rows",
