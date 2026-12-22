@@ -190,6 +190,32 @@ class ViberChatsTests(unittest.TestCase):
         self.assertEqual((rows[1]['Attachment'], rows[1]['Attachment Preview']), ('', self.files[1]))
         self.assertEqual((rows[2]['Attachment'], rows[2]['Attachment Preview']), ('', ''))
 
+    def test_preview_of_a_video_is_a_jpg_with_its_name(self):
+        db = sqlite3.connect(self.store)
+        db.executescript('''
+            INSERT INTO ZATTACHMENT VALUES (3, 'clip.mp4', 'video', 10), (4, 'clip.mov', 'file', 10);
+            INSERT INTO ZVIBERMESSAGE (Z_PK, ZCONVERSATION, ZDATE, ZSTATE, ZATTACHMENT) VALUES
+                (4, 1, 700000300, 'received', 3), (5, 1, 700000400, 'received', 4);
+        ''')
+        db.commit()
+        db.close()
+        preview = pathlib.Path(self.files[0]).with_name('clip.jpg')
+        preview.write_bytes(b'x')
+        rows = self._rows([self.settings, *self.files, str(preview)])
+        self.assertEqual([(r['Attachment'], r['Attachment Preview']) for r in rows],
+                         [(self.files[2], self.files[0]), ('', self.files[1]), ('', ''), ('', str(preview)), ('', '')])
+
+        with mock.patch.object(module, 'check_in_media', return_value='') as check_in:
+            module.viber_chats.__wrapped__(SimpleNamespace(
+                get_source_file_path=lambda name: self.store,
+                get_files_found=lambda: [self.store, self.settings, str(preview)]))
+        # The report's copy takes its extension from the name given here
+        check_in.assert_called_once_with(str(preview), 'Preview of clip.jpg')
+
+    def test_conversation_view_shows_the_preview_as_a_preview(self):
+        view = module.__artifacts_v2__['viber_chats']['data_views']['conversation']
+        self.assertEqual((view['mediaColumn'], view['extraColumns']), ('Attachment', ['Attachment Preview']))
+
     def test_location_address(self):
         rows = self._rows([self.settings])
         self.assertEqual([r['Location Address'] for r in rows], ['1 Example Street', None, None])
