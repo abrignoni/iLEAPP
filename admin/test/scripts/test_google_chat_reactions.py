@@ -82,6 +82,8 @@ class GoogleChatReactionsTests(unittest.TestCase):
                                 (b'\xfe\xff\x00', 'none')):
                 db.execute('INSERT INTO topic_messages VALUES (?,?,?,?,?,?,?)',
                            (blob, SENT, '11', 'text', 'g', 't', name))
+            db.execute('INSERT INTO topic_messages VALUES (?,?,?,?,?,?,?)',
+                       (_entry(_emoji('c'), 1, 0, SENT), SENT + 1, 'gone', 'text', 'g', 't', 'm2'))
             db.commit()
             db.close()
 
@@ -97,13 +99,13 @@ class GoogleChatReactionsTests(unittest.TestCase):
 
             headers, rows, source = getattr(googleChat.google_chat_reactions, '__wrapped__')(_Context)
         self.assertEqual(source, str(store))
-        self.assertEqual([len(row) for row in rows], [len(headers)] * 2)
+        self.assertEqual([len(row) for row in rows], [len(headers)] * 3)
         sent = datetime(2023, 11, 14, 22, 13, 20, tzinfo=timezone.utc)
         self.assertEqual(rows[0], (sent.replace(second=25), sent, 'a', 'User A', '11', 'Yes', 1,
                                    'User A', 'text', None, 'g', 'm1', 'owner'))
         self.assertEqual(rows[1], (sent.replace(second=29), sent, 'b', '', '99', '', 3,
                                    'User A', 'text', None, 'g', 'm1', 'owner'))
-
+        self.assertEqual((rows[2][2], rows[2][7], rows[2][11]), ('c', None, 'm2'))
 
 if __name__ == '__main__':
     unittest.main()
