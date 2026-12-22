@@ -880,10 +880,10 @@ def crunch_artifacts(
 
         logfunc('')
         logfunc('Report generation started.')
-        # remove the \\?\ prefix we added to input and output paths, so it does not reflect in report
+        # What is shown goes without the \\?\ prefix added to the input and output paths. The
+        # output folder itself keeps it to the end of the run: on Windows its files can pass
+        # 260 characters, which only the prefix opens.
         if is_platform_windows():
-            if out_params.output_folder_base.startswith('\\\\?\\'):
-                out_params.output_folder_base = out_params.output_folder_base[4:]
             if input_path.startswith('\\\\?\\'):
                 input_path = input_path[4:]
 
@@ -891,7 +891,8 @@ def crunch_artifacts(
         logfunc('Report generation Completed.')
 
         logfunc('')
-        logfunc(f'Report location: {out_params.output_folder_base}')
+        report_location = out_params.output_folder_base.removeprefix('\\\\?\\')
+        logfunc(f'Report location: {report_location}')
 
         return True
     finally:

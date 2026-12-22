@@ -136,3 +136,11 @@ jobs:
 
       - name: Stage case members under the names a run gives them
         run: python admin/test/scripts/test_harness_stages_like_the_seeker.py
+
+      # Windows limits a path without the extended-length prefix to 260 characters unless
+      # LongPathsEnabled is set, so it is turned off for this check. Keep this step last.
+      - name: Build a report in a folder whose files pass 260 characters
+        shell: cmd
+        run: |
+          reg add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem /v LongPathsEnabled /t REG_DWORD /d 0 /f || exit /b 1
+          python admin/test/scripts/test_long_report_folder.py

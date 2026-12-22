@@ -271,7 +271,7 @@ def create_index_html(reportfolderbase, time_in_secs, time_hms, extraction_type,
     case_list += [
         ['Extraction location', image_input_path],
         ['Extraction type', extraction_type],
-        ['Report directory', reportfolderbase],
+        ['Report directory', reportfolderbase.removeprefix('\\\\?\\')],
         ['Run time (wall clock)', f'{time_hms} (Total {time_in_secs} seconds)']
     ]
 
