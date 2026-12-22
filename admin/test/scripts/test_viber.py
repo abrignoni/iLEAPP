@@ -147,8 +147,27 @@ class ViberChatsTests(unittest.TestCase):
 
     def test_outgoing_sender_is_the_local_user(self):
         rows = self._rows([self.settings])
-        self.assertEqual([r['Sender (Display Full Name)'] for r in rows], ['Ann Example', 'Local Name', None])
-        self.assertEqual(rows[1]['Sender (Phone)'], '+15550000000')
+        self.assertEqual([r['Sender or Called Party (Display Full Name)'] for r in rows],
+                         ['Ann Example', 'Local Name', None])
+        self.assertEqual(rows[1]['Sender or Called Party (Phone)'], '+15550000000')
+
+    def test_outgoing_call_shows_the_stored_other_party(self):
+        db = sqlite3.connect(self.store)
+        db.executemany('''INSERT INTO ZVIBERMESSAGE (Z_PK, ZCONVERSATION, ZPHONENUMINDEX, ZDATE, ZSTATE, ZCALLTYPE,
+            ZSYSTEMTYPE) VALUES (?, 1, ?, 700000300, ?, ?, 'systemCallLog')''', [
+            (4, 1, 'send', 'outgoing_viber'),
+            (5, 2, 'delivered', 'outgoing_viber_with_video'),
+            (6, None, 'send', 'outgoing_viber'),
+            (7, 1, 'received', 'incoming')])
+        db.commit()
+        db.close()
+        rows = self._rows([self.settings])
+        shown = [tuple(r[f'Sender or Called Party ({c})'] for c in ('Display Full Name', 'Display Short Name', 'Phone'))
+                 for r in rows]
+        self.assertEqual(shown[1], ('Local Name', '', '+15550000000'))
+        self.assertEqual(shown[3:], [('Ann Example', 'Ann', '+15550000001'), (None, None, '+15550000002'),
+                                     (None, None, None), ('Ann Example', 'Ann', '+15550000001')])
+        self.assertEqual([r['State'] for r in rows[3:]], ['Outgoing', 'Outgoing', 'Outgoing', 'Incoming'])
 
     def test_chat_columns(self):
         rows = self._rows([self.settings])
