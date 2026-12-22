@@ -363,6 +363,14 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | ---: | --- | --- | --- |
 | 2 | `library_label` | `library_label(evidence_path)` | Syndication, GenerativePlayground, or Main for any other Photos.sqlite. |
 
+## `scripts.whatsapp_template`
+
+`scripts/whatsapp_template.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 2 | `template_bodies` | `template_bodies(chat_db)` | {ZWAMESSAGE.Z_PK: body} of the template messages of a ChatStorage.sqlite that have no ZTEXT. |
+
 ## `scripts.chat_rendering`
 
 `scripts/chat_rendering.py`
