@@ -9,7 +9,7 @@ __artifacts_v2__ = {
                        "geotag records linked to each",
         "author": "@KevinPagano, @AlexisBrignoni, Claude",
         "creation_date": "2022-08-23",
-        "last_update_date": "2026-09-12",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Network & Connectivity",
         "notes": (
@@ -36,9 +36,11 @@ __artifacts_v2__ = {
             "(blacklistDate, expireDate, bssid, fenceSize, location) held no record in any tested "
             "store, and those attributes are not reported. The Score records linked to the "
             "networks are not reported: switchedToCount and switchedAwayFromCount held 0 on all "
-            "10 tested Score records, isLongTermNetwork held no value on any, and isMoving, "
-            "isOmniPresent and isTCPGood held at most one distinct value in each tested store, "
-            "with meanings the store does not document. On the iOS 13.3.1 image both network "
+            "10 tested Score records, isLongTermNetwork held no value on any, and isMoving "
+            "and isTCPGood held no value on the iOS 12.4 store and one value each on the iOS 13.3.1 "
+            "and 14.3 stores. isOmniPresent held 1 on 3 of the 7 Score records of the iOS 12.4 store "
+            "and no value on the other 4, and 0 on every record of the other two. The store does not "
+            "document what these values mean. On the iOS 13.3.1 image both network "
             "records existed only in the write-ahead log, on the iOS 12.4 image the log alone "
             "held 1 of the 7, and on the iOS 14.3 image the database file read without its log "
             "held a network record whose Z_PK differs from the reported one. Among the tested "
@@ -66,7 +68,7 @@ __artifacts_v2__ = {
                        "network records they are linked to",
         "author": "@KevinPagano, @AlexisBrignoni, Claude",
         "creation_date": "2026-09-12",
-        "last_update_date": "2026-09-12",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Network & Connectivity",
         "notes": (
@@ -74,9 +76,15 @@ __artifacts_v2__ = {
             "match, read with its write-ahead log when one is present; a database the query "
             "cannot read is logged and skipped. Source File names the database a row came from. "
             "Geotag Date is the record's date attribute, a Core Data date read as seconds since "
-            "2001-01-01 UTC; nothing in the store says what event it marks. Latitude, Longitude "
-            "and BSSID are reported as stored, and the GeoTag entity defines no accuracy "
-            "attribute. The two SSID columns follow the geotag's to-one relationships "
+            "2001-01-01 UTC; nothing in the store says what event it marks. It is cut to the "
+            "whole second, not rounded; the stored value also holds a fraction. Latitude, "
+            "Longitude and BSSID are reported as stored, and the GeoTag entity defines no "
+            "accuracy attribute. Nothing in the store says how the coordinates were obtained or "
+            "what they locate. On the iOS 12.4 image 8 of the 21 stored BSSIDs hold at least one "
+            "octet written as a single hex digit, and no two-digit octet on the three images "
+            "begins with 0. That fits a leading zero that was not written, which no source "
+            "confirms. Compare a stored BSSID with one from another source octet by octet, as "
+            "numbers. The two SSID columns follow the geotag's to-one relationships "
             "higherBandNetwork and lowerBandNetwork, which the model defines as pointing at a "
             "RootNetwork record and the store keeps as that record's Z_PK in ZHIGHERBANDNETWORK "
             "and ZLOWERBANDNETWORK. The two network Record ID columns report those stored values "
