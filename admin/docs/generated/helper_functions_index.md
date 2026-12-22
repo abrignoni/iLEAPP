@@ -19,17 +19,17 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 593 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 431 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 594 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
+| 432 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 248 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 125 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
 | 107 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
-| 106 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
+| 107 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
 | 98 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 89 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
-| 88 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
+| 89 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
 | 87 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
-| 85 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
+| 86 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 45 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
 | 43 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 41 | class `iOS` | | (no docstring) |
@@ -538,6 +538,7 @@ artifact modules importing any one name from it, or the module itself.
 | 4 | `scripts.artifacts.chrome` | artifact module |
 | 4 | `scripts.vendor.ccl.ccl_leveldb` | vendored or generated |
 | 2 | `scripts.artifacts.discordServers` | artifact module |
+| 2 | `scripts.artifacts.tikTok` | artifact module |
 | 2 | `scripts.artifacts.whatsAppLID` | artifact module |
 | 1 | `scripts.artifacts.applicationStateDB` | artifact module |
 | 1 | `scripts.artifacts.biomeDKEventStreams` | artifact module |
@@ -546,7 +547,6 @@ artifact modules importing any one name from it, or the module itself.
 | 1 | `scripts.artifacts.keychain` | artifact module |
 | 1 | `scripts.artifacts.protonMailInbox` | artifact module |
 | 1 | `scripts.artifacts.snapchat` | artifact module |
-| 1 | `scripts.artifacts.tikTok` | artifact module |
 | 1 | `scripts.artifacts.whatsAppExtended` | artifact module |
 | 1 | `scripts.blackboxprotobuf.lib.types.varint` | vendored or generated |
 | 1 | `scripts.ccl.ccl_bplist` | vendored or generated |
