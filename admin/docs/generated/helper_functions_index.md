@@ -31,7 +31,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 86 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
 | 85 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 44 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
-| 42 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
+| 43 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 41 | class `iOS` | | (no docstring) |
 | | `iOS.get_version` | `get_version()` | Return the value of the class property. |
 | | `iOS.set_version` | `set_version(os_version)` | Assign a value to the class property once. |
@@ -354,6 +354,14 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
 | 2 | `read_find_my_cache` | `read_find_my_cache(file_found)` | Return the parsed content of a cache file, or None where it cannot be read (logged). |
+
+## `scripts.photos_library`
+
+`scripts/photos_library.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 2 | `library_label` | `library_label(evidence_path)` | Syndication, GenerativePlayground, or Main for any other Photos.sqlite. |
 
 ## `scripts.chat_rendering`
 
