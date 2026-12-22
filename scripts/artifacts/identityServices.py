@@ -61,18 +61,23 @@ __artifacts_v2__ = {
                        "on which queue, to which destinations, and the stored sent flag",
         "author": "@G33KF, Claude",
         "creation_date": "2026-11-27",
-        "last_update_date": "2026-12-18",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Accounts & Credentials",
         "notes": "One row per row of the outgoing_message table of Library/IdentityServices/ids.db. Created, "
                  "Enqueued and Expires are date, enqueued_date and expiration_date, Mac absolute time in UTC. "
-                 "Queue is queue_one_identifier as stored; it was empty on most rows of the image checked. "
+                 "Queue is queue_one_identifier as stored; it was empty on most rows of iphone11_ios17. "
                  "Destinations are the distinct prefixedURI values linked from the archive root (tel:, mailto:, "
                  "token: or a device), in collection order. Sent and Command are is_sent and command as stored, "
-                 "their meanings not established. The report skips incoming_message and "
+                 "their meanings not established. Local Destination Device is local_destination_device_uuid as "
+                 "stored. Of 23 images checked, 13 had rows here and three had it filled, with one value on each. On iphone11_ios17 and "
+                 "cookbook_ios1751 Biome - Device Syncs reports that value as the IDS Device ID of a Watch. On "
+                 "hickman_ios14, which has no Biome sync.db, it was in ZRAPPORTID of a knowledgeC.db ZSYNCPEER row "
+                 "whose model is a Watch. On all three it was also in ids_id of the nano_pairing table in "
+                 "healthdb.sqlite. No iLEAPP artifact reports those two columns. The report skips incoming_message and "
                  "outgoing_messages_to_delete. The message payload is not decoded. A queued row records "
                  "that the device prepared a delivery to those destinations, not that it reached them. "
-                 "Checked on a public iOS 17.3 full file system image (127 rows); also seen on a private sample. "
+                 "Row layout checked on iphone11_ios17 (127 rows); also seen on a private sample. "
                  "Stores without an outgoing_message table or guid column are skipped and logged; other absent "
                  "columns are reported blank and logged. When more than one store contributes rows, a Source "
                  "File column names the file each row came from.",
@@ -84,7 +89,8 @@ __artifacts_v2__ = {
             "ctf2020_ios12": "iOS 12 | 5 rows",
             "abe_ios16": "iOS 16 | 3 rows",
             "dexter_ios18": "iOS 18 | 8 rows",
-            "iphone11_ios17": "iOS 17.3 | ids.db | 127 rows"
+            "iphone11_ios17": "iOS 17.3 | ids.db | 127 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 60 rows"
         },
         "output_types": "standard",
         "artifact_icon": "send"
