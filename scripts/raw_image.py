@@ -1590,12 +1590,10 @@ def volume_times(walker, node, modified, accessed, created, recorded=None):
     APFS, HFS+ and Btrfs readers give all four, the change time among them, as
     (seconds, nanoseconds) pairs (times), and the record takes all four from
     there, the nanoseconds kept, with ``modified`` used only when times() gives
-    nothing for the node. times() reads the modification time as
-    the file system defines it where entry() does not: an ext inode's signed
-    seconds with the epoch bits of its extra field (entry() reads the 32 bits
-    unsigned), an HFS+ record flagged for expanded times as Unix seconds (entry()
-    always counts from 1904), and an APFS time to the nanosecond (entry() keeps
-    whole seconds and gives 0 for one before 1970-01-01 00:00:01 or from 2100 on).
+    nothing for the node. times() keeps the nanoseconds, where entry() keeps whole
+    seconds. Both read an ext inode's signed seconds with the epoch bits of its
+    extra field, an HFS+ record flagged for expanded times as Unix seconds, and an
+    APFS time as signed.
     A time times() gives as None (an ext inode with no creation time, an HFS+ date
     stored as 0) stays empty; a time stored as 0 is read as none, as for every
     disk image reader (staged_times). HFS+ also stores a backup date, which has no

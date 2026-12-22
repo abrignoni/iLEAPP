@@ -4,10 +4,9 @@ The vendored qnxprobe gives these readers' modification, access, change and crea
 times as (seconds, nanoseconds) pairs (times()), and the staged-file record keeps all
 four as Unix seconds, UTC, the fraction kept, with the source "file system". The
 modification time comes from times() as well, not from the listing (entry()), which
-reads an ext inode's seconds unsigned with no epoch bits and an HFS+ record's dates
-from 1904 whatever its flags say. A time stored as 0 is recorded as none, as for every
-disk image reader. The staged copy's own mtime is the listing's whole seconds, as it
-was before this record took times().
+reads the same instant but keeps whole seconds. A time stored as 0 is recorded as
+none, as for every disk image reader. The staged copy's own mtime is the listing's
+whole seconds, as it was before this record took times().
 
 The images are copies of qnxprobe's fixtures (admin/test/data/raw_images/README.md).
 Every expected value is a literal read by a reader other than qnxprobe:
