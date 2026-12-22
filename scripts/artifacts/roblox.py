@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Account identity and login state recorded by the Roblox iOS client",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-22",
-        "last_update_date": "2026-09-22",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Music, Video & News",
         "notes": "Read from the client's LocalStorage key value store, appStorage.json, paired with "
@@ -29,8 +29,8 @@ __artifacts_v2__ = {
                  "CFBundleShortVersionString of the Roblox application bundle on the same image. "
                  "PreviousAccountsList was present and "
                  "empty on the device tested, so no previous account rows exist here and no artifact "
-                 "reports them. Field mapping was done against a single private sample; no sample "
-                 "data is recorded for it. An extraction can hold more than one Roblox container, so "
+                 "reports them. Field mapping was done against a single private "
+                 "sample, which is the device tested in these notes. An extraction can hold more than one Roblox container, so "
                  "every container is reported rather than the first one found, and each key value "
                  "store is paired with the preferences plist from its own container. A store that "
                  "carries none of the client's own marker keys is skipped and logged, so another "
@@ -40,14 +40,18 @@ __artifacts_v2__ = {
         "paths": ('*/Library/Application Support/LocalStorage/appStorage.json',
                   '*/Library/Preferences/com.roblox.robloxmobile.plist'),
         "output_types": "standard",
-        "artifact_icon": "user"
+        "artifact_icon": "user",
+        "sample_data": {
+            "dexter_ios18": "iOS 18.3.2 | com.roblox.robloxmobile 2.674.782 | 1 row",
+            "hexordia_ios1651": "iOS 16.5.1 | com.roblox.robloxmobile 2.605.660 | 1 row",
+        }
     },
     "robloxAppLaunches": {
         "name": "Roblox - App Launches",
         "description": "Client log files written by the Roblox iOS client, one row per file",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-22",
-        "last_update_date": "2026-09-22",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Music, Video & News",
         "notes": "One row per client log file in Library/Logs/Roblox. The client names each file with "
@@ -59,20 +63,24 @@ __artifacts_v2__ = {
                  "day. How many files the client keeps is not established, so the rows here cannot "
                  "be taken as a full launch history. Log Type is reported as stored so a client "
                  "that wrote another kind of log would show it. Field mapping was done against a "
-                 "single private sample; no sample data is recorded for it. Files whose name does not "
+                 "single private sample, which is the device tested in these notes. Files whose name does not "
                  "match the client's naming pattern are still reported, with the name derived fields "
                  "left blank, rather than being dropped, which was exercised against a constructed "
                  "log rather than against the device tested, where both files matched the pattern.",
         "paths": ('*/Library/Logs/Roblox/*.log',),
         "output_types": "standard",
-        "artifact_icon": "clock"
+        "artifact_icon": "clock",
+        "sample_data": {
+            "dexter_ios18": "iOS 18.3.2 | com.roblox.robloxmobile 2.674.782 | 1 row",
+            "hexordia_ios1651": "iOS 16.5.1 | com.roblox.robloxmobile 2.605.660 | 1 row",
+        }
     },
     "robloxGameActivity": {
         "name": "Roblox - Game Activity",
         "description": "Experience joins and game server connections from the Roblox iOS client logs",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-22",
-        "last_update_date": "2026-09-22",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Music, Video & News",
         "notes": "Read from the client logs in Library/Logs/Roblox. A join is assembled from two "
@@ -108,24 +116,30 @@ __artifacts_v2__ = {
                  "side blank rather than dropped, so a partial record stays visible. Every join on the "
                  "device tested carried both lines, so each unpaired case was exercised against a "
                  "constructed log instead. Field mapping "
-                 "was done against a single private sample; no sample data is recorded for it. The "
+                 "was done against a single private sample, which is the device tested in these notes. The "
                  "device tested held two log files and how many the client keeps is not "
                  "established, so an absent join is not evidence that no "
                  "join happened.",
         "paths": ('*/Library/Logs/Roblox/*.log',),
         "output_types": "standard",
-        "artifact_icon": "player-play"
+        "artifact_icon": "player-play",
+        "sample_data": {
+            "dexter_ios18": "iOS 18.3.2 | com.roblox.robloxmobile 2.674.782 | 0 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | com.roblox.robloxmobile 2.605.660 | 1 row",
+        }
     },
     "robloxCachedAssets": {
         "name": "Roblox - Cached Assets",
         "description": "Content cache index the Roblox iOS client keeps in rbx-storage.db",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-22",
-        "last_update_date": "2026-09-22",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Music, Video & News",
         "notes": "One row per entry in the files table of rbx-storage.db, the client's content cache "
-                 "index. Last Access is the atime column read as Unix milliseconds. Expires is the "
+                 "index. Last Access is the atime column read as Unix milliseconds. It is left "
+                 "blank where the number is too small to be a time after September 2001: the one row on "
+                 "dexter_ios18 holds 3 there. Expires is the "
                  "ttl column read as Unix seconds; that the value is an expiry time is taken from "
                  "the column name. It is left blank where it is zero. Asset URL is read "
                  "from the cached entry itself: an entry begins with the ASCII magic RBXH, a four "
@@ -147,11 +161,15 @@ __artifacts_v2__ = {
                  "chat API metadata responses rather than message content, and no database or cache "
                  "entry in the container carried message bodies, so this module reports no Roblox chat. "
                  "An absent message here is not evidence a conversation did not happen. "
-                 "Field mapping was done against a single private sample; no sample data is recorded "
-                 "for it.",
+                 "Field mapping was done against a single private sample, which is the device tested "
+                 "in these notes.",
         "paths": ('*/Library/Application Support/rbx-storage.db*',),
         "output_types": "standard",
-        "artifact_icon": "package"
+        "artifact_icon": "package",
+        "sample_data": {
+            "dexter_ios18": "iOS 18.3.2 | com.roblox.robloxmobile 2.674.782 | 1 row",
+            "hexordia_ios1651": "iOS 16.5.1 | com.roblox.robloxmobile 2.605.660 | 0 rows; no rbx-storage.db",
+        }
     },
 }
 
@@ -233,6 +251,13 @@ def _ms_to_utc(value):
         return convert_unix_ts_to_utc(int(value) / 1000)
     except (ValueError, TypeError, OverflowError, OSError):
         return ''
+
+
+def _access_time(value):
+    """An atime in Unix milliseconds, or '' for a number too small to be one (before September 2001)."""
+    if not isinstance(value, (int, float)) or value < 10 ** 12:
+        return ''
+    return _ms_to_utc(value)
 
 
 def _roblox_stores(context):
@@ -539,7 +564,7 @@ def robloxCachedAssets(context):
             if isinstance(asset_id, (bytes, bytearray)):
                 asset_id = bytes(asset_id).hex()
             data_list.append((
-                _ms_to_utc(row[4]),
+                _access_time(row[4]),
                 convert_unix_ts_to_utc(row[6]) if row[6] else '',
                 _rbxh_url(row[1]),
                 row[2],
