@@ -8,7 +8,7 @@ __artifacts_v2__ = {
                        "imo.",
         "author": "@abrignoni, @mattiaepi (Mattia Epifani)",
         "creation_date": "2026-07-25",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
         "notes": ("Field names are those of the BMSiriCallHistory class, read from "
@@ -24,8 +24,8 @@ __artifacts_v2__ = {
                  "(groupIdentifier), reported before as Conversation ID, where it showed the text "
                  "{} on 55 of 61 written rows because the field was empty; it is now blank there. "
                  "Group Name was empty on every tested record. Intent Class is field 1.2, which the "
-                 "class names type. Each parameter holds a repeated list of entities and every "
-                 "entity is reported; no tested Call record held more than one. Status and Status (raw) are field 1.5 (status) of BMSiriRemembersInteraction, read from BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was read, and were not reported before. Of the 61 written records, on the 9 of 21 tested images that held written records of this stream, 21 read 1 (Unspecified) and 40 read 4 (Success). On the 23 written records (15 distinct identifiers) whose App Intent Interaction ID equalled the identifier key of an App.Intent record's INInteraction plist on the same image, status 1 sat with intentHandlingStatus 0 (Unspecified) on 3 and status 4 with 3 (Success) on 20. Duration (Seconds) is field 1.9 (durationInSeconds), a double, and was not reported before. It was non-zero on 35 of the 61 written records, from 2 to 155. On the 23 joined records it equalled the App.Intent duration interval with the fraction dropped. 4 of them (2 distinct intervals, each recorded twice) had an interval above 0 and under one second and read 0, and 3 had an interval of 0. A 0 does not establish that a call did not connect. SEGB Timestamp is the record time in the SEGB file; the event time is the second column."),
+                 "class names type. Each parameter holds a repeated list of entities. On the "
+                 "tested images every entity that gave a value or a name is reported, and no Call record held a parameter with more than one. Before this version the type of an entity's field 5 was guessed, and an entity whose field 5 was guessed differently from an earlier one in the record was left out. Fields 3, 5 and 6 are now read as bytes and are not reported. On 5 written records, all on iphone11_ios17, Contacts was empty before and is now filled. Status and Status (raw) are field 1.5 (status) of BMSiriRemembersInteraction, read from BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was read, and were not reported before. Of the 61 written records, on the 9 of 24 tested images that held written records of this stream, 21 read 1 (Unspecified) and 40 read 4 (Success). On the 23 written records (15 distinct identifiers) whose App Intent Interaction ID equalled the identifier key of an App.Intent record's INInteraction plist on the same image, status 1 sat with intentHandlingStatus 0 (Unspecified) on 3 and status 4 with 3 (Success) on 20. Duration (Seconds) is field 1.9 (durationInSeconds), a double, and was not reported before. It was non-zero on 35 of the 61 written records, from 2 to 155. On the 23 joined records it equalled the App.Intent duration interval with the fraction dropped. 4 of them (2 distinct intervals, each recorded twice) had an interval above 0 and under one second and read 0, and 3 had an interval of 0. A 0 does not establish that a call did not connect. SEGB Timestamp is the record time in the SEGB file; the event time is the second column."),
         "paths": (
             '*/streams/*/Siri.Remembers.CallHistory/local/*',
             '*/streams/*/Siri.Remembers.CallHistory/remote/*',
@@ -71,7 +71,9 @@ TYPESS = {
     '2': {'type': 'message', 'name': '', 'message_typedef': {   # entities[]
         '1': _STR,
         '2': {'type': 'message', 'name': '', 'message_typedef': {   # entities[].entities[]
-            '1': _STR, '2': _STR, '4': _STR}}}},
+            # Fields 3, 5 and 6 are not reported. Left unpinned, an entity with one guessed as another
+            # type than an earlier entity's is stored under '2-1' and never read.
+            '1': _STR, '2': _STR, '3': _STR, '4': _STR, '5': _STR, '6': _STR}}}},
 }
 
 
