@@ -7,7 +7,7 @@ __artifacts_v2__ = {
                        "for 17 third party apps. The parser reads no message body field.",
         "author": "@abrignoni, @mattiaepi (Mattia Epifani)",
         "creation_date": "2026-07-25",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
         "notes": ("Field names are those of the BMSiriMessageHistory class, read from "
@@ -19,13 +19,18 @@ __artifacts_v2__ = {
                  "IN...Intent class name on every tested written record. Group Identifier is field "
                  "1.12 (groupIdentifier), reported before as Chat ID, and App Intent Interaction ID "
                  "is field 1.13 (appIntentInteractionIdentifier), reported before as Message GUID. "
-                 "Each parameter in field 2 holds a repeated list of entities, and every entity is "
-                 "now reported: on the tested images 30 written records held a parameter with two "
-                 "or three entities, whose extra recipients were left out before. Field types are "
+                 "Each parameter in field 2 holds a repeated list of entities, and on the tested "
+                 "images every entity that gave a value or a name is reported. 30 written records held "
+                 "a parameter with two to four entities. Before this version the type of an "
+                 "entity's field 5 was guessed, and an entity whose field 5 was guessed differently "
+                 "from an earlier one in the record was left out. Fields 3, 5 and 6 are now read as "
+                 "bytes and are not reported. On 305 written records, "
+                 "on 9 of the 24 tested images, at least one of the sender, recipient, handle and "
+                 "group name columns was empty before and is now filled. Field types are "
                  "now pinned from the class, so a string is never printed as a decoded message: "
                  "Group Identifier showed the text {} on 4,530 written rows and decoded-message "
                  "text on 132 before. On the tested images no parameter or field key named a "
-                 "message body. Status and Status (raw) are field 1.5 (status) of BMSiriRemembersInteraction, read from BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was read, and were not reported before. Of the 6,906 written records, on the 10 of 21 tested images that held written records of this stream, 5,767 read 1 (Unspecified) and 1,139 read 4 (Success). On the 1,653 written records (1,631 distinct identifiers) whose App Intent Interaction ID equalled the identifier key of at least one App.Intent record's INInteraction plist on the same image, status 1 sat with intentHandlingStatus 0 (Unspecified) on 1,348 and status 4 with 3 (Success) on 305. 24 of them matched more than one App.Intent record, and those held the same intentHandlingStatus. SEGB Timestamp is the record time in the SEGB file; the event time is the second column."),
+                 "message body. Status and Status (raw) are field 1.5 (status) of BMSiriRemembersInteraction, read from BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was read, and were not reported before. Of the 6,906 written records, on the 10 of 24 tested images that held written records of this stream, 5,767 read 1 (Unspecified) and 1,139 read 4 (Success). On the 1,653 written records (1,631 distinct identifiers) whose App Intent Interaction ID equalled the identifier key of at least one App.Intent record's INInteraction plist on the same image, status 1 sat with intentHandlingStatus 0 (Unspecified) on 1,348 and status 4 with 3 (Success) on 305. 24 of them matched more than one App.Intent record, and those held the same intentHandlingStatus. SEGB Timestamp is the record time in the SEGB file; the event time is the second column."),
         "paths": (
             '*/streams/*/Siri.Remembers.MessageHistory/local/*',
             '*/streams/*/Siri.Remembers.MessageHistory/remote/*',
@@ -71,7 +76,9 @@ TYPESS = {
     '2': {'type': 'message', 'name': '', 'message_typedef': {   # entities[]
         '1': _STR,
         '2': {'type': 'message', 'name': '', 'message_typedef': {   # entities[].entities[]
-            '1': _STR, '2': _STR, '4': _STR}}}},
+            # Fields 3, 5 and 6 are not reported. Left unpinned, an entity with one guessed as another
+            # type than an earlier entity's is stored under '2-1' and never read.
+            '1': _STR, '2': _STR, '3': _STR, '4': _STR, '5': _STR, '6': _STR}}}},
 }
 
 
