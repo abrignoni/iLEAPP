@@ -6,6 +6,7 @@
   columns whose header is listed, so after a header is renamed its formatting is escaped
   and shown as tags. BeReal listed 'Thumbnail URL' and 'RealMojis', neither of them a
   header of the artifact. The check covers artifacts whose data_headers are literal.
+- The same for a kml_columns entry, which the KML writer would leave out without a word.
 """
 import ast
 import datetime
@@ -66,7 +67,9 @@ class ArtifactMetadataConsistencyTest(unittest.TestCase):
         unknown = []
         for name, tree, block in modules():
             for artifact, info in block.items():
-                columns = info.get('html_columns') if isinstance(info, dict) else None
+                if not isinstance(info, dict):
+                    continue
+                columns = (*(info.get('html_columns') or ()), *(info.get('kml_columns') or ()))
                 if not columns:
                     continue
                 headers = literal_headers(tree, artifact)
