@@ -1,23 +1,27 @@
 __artifacts_v2__ = {
     "fitnessWorkoutsAnalysis": {
         "name": "Fitness Workouts Location Data Analysis",
-        "description": "Per-workout location-capture analysis from healthdb_secure.sqlite (point "
-                       "count, a computed duration by interval figure, capture timespan/average, "
-                       "workout type and times)",
-        "author": "@SQLMcGee, @AlexisBrignoni, Codex",
+        "description": "Location-capture analysis from healthdb_secure.sqlite, one row per location "
+                       "series, with the workout row it joins to (point count, a computed "
+                       "duration by interval figure, capture timespan/average, workout type and "
+                       "times). Workouts without a location series are not listed.",
+        "author": "@SQLMcGee, @AlexisBrignoni, Codex, Claude",
         "creation_date": "2023-05-22",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Health & Fitness",
         "notes": "Queries derived from research by James McGee, Metadata Forensics, LLC, 'Apple "
                  "Fitness Workout Location Data: Leveraging the healthdb_secure.sqlite Database' "
                  "(https://drive.google.com/file/d/1BGY8kLUyMQaosn-eb3Di98CAZSc8ywBg/view, reached "
                  "through https://tinyurl.com/4zyd6z9n). Timestamps are read as seconds since "
-                 "2001-01-01 and are shown as UTC. Elapsed Time and Location Data Capture "
+                 "2001-01-01 and are shown as UTC, to the whole second. Elapsed Time and Location Data Capture "
                  "Timespan are numeric seconds computed from timestamp differences; duration "
                  "and activity_type are reported as stored without assigning names. The 'Duration x Avg Interval "
-                 "(computed)' column is the product of the workout duration and the average "
-                 "location capture interval as computed by the query.",
+                 "(computed)' column is Elapsed Time (workout end minus start, not the stored "
+                 "duration) multiplied by Location Data Capture Average, rounded to a whole "
+                 "number. Location Data Capture Average is the capture timespan divided by the "
+                 "stored point count minus 1. Both are blank when the stored point count is below 2 "
+                 "or absent. The product is also blank when the series joins no workout row.",
         "paths": ('*Health/healthdb_secure.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "activity",
@@ -26,6 +30,7 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | 0 rows",
             "felix_ios17": "iOS 17.6.1 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 0 rows",
             "hc_ios18_7": "iOS 18.7.8 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | 20 rows",
             "iphone12_ios18": "iOS 18.7 | 0 rows",
@@ -44,18 +49,22 @@ __artifacts_v2__ = {
         "description": "Per-point location data in the location_series_data table "
                        "(healthdb_secure.sqlite), with the workout type where the series joins to a "
                        "workout row",
-        "author": "@SQLMcGee, @AlexisBrignoni, Codex",
+        "author": "@SQLMcGee, @AlexisBrignoni, Codex, Claude",
         "creation_date": "2023-05-22",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Health & Fitness",
         "notes": "Queries derived from research by James McGee, Metadata Forensics, LLC, 'Apple "
                  "Fitness Workout Location Data: Leveraging the healthdb_secure.sqlite Database' "
                  "(https://drive.google.com/file/d/1BGY8kLUyMQaosn-eb3Di98CAZSc8ywBg/view, reached "
                  "through https://tinyurl.com/4zyd6z9n). Timestamps are read as seconds since "
-                 "2001-01-01 and are shown as UTC. Vertical, Speed, and Course Accuracy values also "
-                 "exist in the table but are not surfaced. Altitude, Speed, Course and "
-                 "Horizontal Accuracy are reported as stored without truncation. activity_type "
+                 "2001-01-01 and are shown as UTC, to the whole second. Different points "
+                 "can therefore show the same time. Vertical, Speed, and Course Accuracy values and "
+                 "a signal_environment value also exist in the table but are not surfaced; the "
+                 "meaning of signal_environment is not established here. Altitude, Speed, Course and "
+                 "Horizontal Accuracy are reported as stored without truncation, and "
+                 "their units are not established here. Course can be negative (30 rows on "
+                 "iphone11_ios17, all -1.0). activity_type "
                  "is reported as stored without assigning names; a missing workout yields a "
                  "blank value.",
         "paths": ('*Health/healthdb_secure.sqlite*',),
@@ -66,6 +75,7 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | 0 rows",
             "felix_ios17": "iOS 17.6.1 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 0 rows",
             "hc_ios18_7": "iOS 18.7.8 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | 25473 rows",
             "iphone12_ios18": "iOS 18.7 | 0 rows",
@@ -122,12 +132,12 @@ def fitnessWorkoutsAnalysis(context):
             datetime(workout_activities.end_date + 978307200, 'UNIXEPOCH'),
             max(datetime(location_series_data.timestamp + 978307200, 'UNIXEPOCH')),
             data_series.count,
-            round(((workout_activities.end_date - workout_activities.start_date) * ((max(location_series_data.timestamp) - min(location_series_data.timestamp)) / data_series.count))),
+            round((workout_activities.end_date - workout_activities.start_date) * (CASE WHEN data_series.count > 1 THEN (max(location_series_data.timestamp) - min(location_series_data.timestamp)) / (data_series.count - 1) END)),
             activity_type,
             (workout_activities.end_date - workout_activities.start_date),
             workout_activities.duration,
             (max(location_series_data.timestamp) - min(location_series_data.timestamp)),
-            substr(((max(location_series_data.timestamp) - min(location_series_data.timestamp)) / data_series.count),1,5)
+            CASE WHEN data_series.count > 1 THEN (max(location_series_data.timestamp) - min(location_series_data.timestamp)) / (data_series.count - 1) END
             FROM location_series_data
             LEFT OUTER JOIN data_series on data_series.hfd_key = location_series_data.series_identifier
             LEFT OUTER JOIN associations on associations.child_id = data_series.data_id
@@ -143,12 +153,12 @@ def fitnessWorkoutsAnalysis(context):
             datetime(workout_activities.end_date + 978307200, 'UNIXEPOCH'),
             max(datetime(location_series_data.timestamp + 978307200, 'UNIXEPOCH')),
             data_series.count,
-            round(((workout_activities.end_date - workout_activities.start_date) * ((max(location_series_data.timestamp) - min(location_series_data.timestamp)) / data_series.count))),
+            round((workout_activities.end_date - workout_activities.start_date) * (CASE WHEN data_series.count > 1 THEN (max(location_series_data.timestamp) - min(location_series_data.timestamp)) / (data_series.count - 1) END)),
             activity_type,
             (workout_activities.end_date - workout_activities.start_date),
             workout_activities.duration,
             (max(location_series_data.timestamp) - min(location_series_data.timestamp)),
-            substr(((max(location_series_data.timestamp) - min(location_series_data.timestamp)) / data_series.count),1,5)
+            CASE WHEN data_series.count > 1 THEN (max(location_series_data.timestamp) - min(location_series_data.timestamp)) / (data_series.count - 1) END
             FROM location_series_data
             LEFT OUTER JOIN data_series on data_series.hfd_key = location_series_data.series_identifier
             LEFT OUTER JOIN associations on associations.source_object_id = data_series.data_id
