@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "stored placeRequest payloads.",
         "author": '@AlexisBrignoni, @nwish, Codex, Claude, @G33KF',
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-12-14",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "Journey/Map Item addresses are decoded from protobuf BLOBs. Query courtesy of "
@@ -28,7 +28,7 @@ __artifacts_v2__ = {
                  "column from a stored NULL. Query (Sent) and Query (Raw) come from base64 'placeRequest=' "
                  "payloads embedded in the ZROUTEREQUESTSTORAGE and ZMAPITEMSTORAGE BLOBs: Query (Sent) is "
                  "field 8.1.3 of the decoded request and Query (Raw) is field 10000 under 8.1.7, the "
-                 "position the Get Apple Maps search history artifact reads from GeoHistory.mapsdata. Both "
+                 "position the Apple Maps - GeoHistory Records artifact reads from GeoHistory.mapsdata. Both "
                  "are read as text, and distinct values from several payloads on one row are joined with "
                  "'; '. In the contributor's own test, Query (Raw) held the partial text typed before an "
                  "autocomplete suggestion was tapped and was absent when the search was submitted with "
