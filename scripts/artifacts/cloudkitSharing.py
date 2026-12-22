@@ -8,18 +8,33 @@ __artifacts_v2__ = {
                        "item was shared.",
         "author": "@DFIRScience",
         "creation_date": "2022-08-09",
-        "last_update_date": "2026-11-01",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Cloud & Files",
         "notes": "A row is created for each ZICCLOUDSYNCINGOBJECT record whose ZSERVERRECORDDATA "
-                 "holds a RecordID item, whether or not the record has share data. Root Record ID, "
-                 "Container Identifier, Displayed Hostname, Public Permission, Participant "
-                 "Visibility, Allows Anonymous Access and Known To Server are filled only from "
-                 "ZSERVERSHAREDATA. Both values decode as a list of one-key dicts, one per field, which "
-                 "are merged into one record before the fields are read. Before that merge only "
-                 "Record ID was ever filled; on the josh_ios15_ffs test case the record fields are "
-                 "now filled on all 27 rows and the share columns on the 1 row whose object stores "
-                 "share data. A share column is empty when the object stores no share data.",
+                 "or ZSERVERSHAREDATA holds a RecordID item. Both decode as keyed archives whose "
+                 "items carry CloudKit record field names. "
+                 "Record Creation Time and Record Modification Time are the RecordCtime and "
+                 "RecordMtime of the object's own record (ZSERVERRECORDDATA), shown in UTC. They "
+                 "are the CloudKit record's times and not the times the note was created or "
+                 "edited. Apple documents a CKRecord's creationDate as the time CloudKit first "
+                 "saved the record to the server and its modificationDate as the most recent time "
+                 "CloudKit saved it; that RecordCtime and RecordMtime are those two properties is "
+                 "inferred from their names. Share Record Creation Time and Share Record "
+                 "Modification Time are the same two values of the share record "
+                 "(ZSERVERSHAREDATA). What changes a share record's modification time is not "
+                 "established. Record ID, Record Type and the user and device columns describe "
+                 "the object's own record; the share record's ID is in CloudKit Share "
+                 "Participants. If an object stores share data and no record data, Record ID is the "
+                 "share record's ID and the other record columns are empty; no tested image had such "
+                 "an object. The two share times, Root Record ID, Container Identifier, "
+                 "Displayed Hostname, Public Permission, Participant Visibility, Allows Anonymous "
+                 "Access and Known To Server are filled only from the share record, and are empty "
+                 "when the object stores no share data or the share data does not hold the value. "
+                 "The object's own record also stores a DisplayedHostname and a KnownToServer "
+                 "value; they are not reported here, so an empty cell does not mean none is "
+                 "stored. Permission and visibility values are shown as stored and their meaning "
+                 "is not established here.",
         "paths": ('*NoteStore.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "share-2",
@@ -43,15 +58,21 @@ __artifacts_v2__ = {
     },
     "cloudkit_participants": {
         "name": "CloudKit Share Participants",
-        "description": "Processes CloudKit participant data from NoteStore.sqlite",
+        "description": "Lists one row per participant recorded in the CloudKit share data of an "
+                       "object in NoteStore.sqlite.",
         "author": "@DFIRScience",
         "creation_date": "2022-08-09",
-        "last_update_date": "2026-11-01",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Cloud & Files",
-        "notes": "Share Record ID and Root Record ID are read from the same ZSERVERSHAREDATA "
-                 "record as the participants; it decodes as a list of one-key dicts, which are "
-                 "merged before reading. Before that merge both were empty on every row.",
+        "notes": "One row per entry of the Participants list in an object's ZSERVERSHAREDATA. Share "
+                 "Record ID and Root Record ID are read from the same share record as the "
+                 "participants. Root Record ID is empty when the share data holds no RootRecordID "
+                 "record. Participant Type, Acceptance Status, Permission, the Original columns "
+                 "and Invitation Token Status are number codes shown as stored; their meaning is "
+                 "not established here. Has iCloud Account is the HasICloudAccount value of the "
+                 "participant's UserIdentity, or of the participant entry when UserIdentity holds "
+                 "none. On the tested rows it was in UserIdentity.",
         "paths": ('*NoteStore.sqlite*',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
@@ -91,6 +112,14 @@ def deep_get(data, path, default=''):
         if data is None:
             return default
     return data
+
+
+def first_value(data, *keys):
+    """The value of the first key the record holds, '' when it holds none of them."""
+    for key in keys:
+        if key in data:
+            return data[key]
+    return ''
 
 
 def as_dict(data):
@@ -189,7 +218,9 @@ def cloudkit_sharing(context):
                     'mtime': item.get('RecordMtime', ''),
                     'modifier': deep_get(item, ['LastModifiedUserRecordID', 'RecordName']),
                     'device': item.get('ModifiedByDevice', ''),
-                    'root_id': '',  # Filled by share data if available
+                    'share_ctime': '',  # From here on filled by share data if available
+                    'share_mtime': '',
+                    'root_id': '',
                     'container': '',
                     'hostname': '',
                     'permission': '',
@@ -224,6 +255,8 @@ def cloudkit_sharing(context):
                     }
 
                 shares[z_pk].update({
+                    'share_ctime': item.get('RecordCtime', ''),
+                    'share_mtime': item.get('RecordMtime', ''),
                     'root_id': deep_get(item, ['RootRecordID', 'RecordName']),
                     'container': deep_get(item, ['ContainerID', 'ContainerIdentifier']),
                     'hostname': item.get('DisplayedHostname', ''),
@@ -237,7 +270,7 @@ def cloudkit_sharing(context):
         db.close()
 
         for z_pk, s in shares.items():
-            data_list.append((s['ctime'], s['mtime'], 
+            data_list.append((s['ctime'], s['mtime'], s['share_ctime'], s['share_mtime'],
                 context.get_relative_path(file_found), z_pk, s['z_id'], s['record_id'],
                 s['root_id'], s['record_type'],
                 s['creator'], s['modifier'], s['device'],
@@ -246,7 +279,9 @@ def cloudkit_sharing(context):
             ))
 
     data_headers = (
-        ('Creation Date', 'datetime'), ('Modified Date', 'datetime'),
+        ('Record Creation Time', 'datetime'), ('Record Modification Time', 'datetime'),
+        ('Share Record Creation Time', 'datetime'),
+        ('Share Record Modification Time', 'datetime'),
         'Source File', 'Source Z_PK', 'ZIDENTIFIER', 'Record ID', 'Root Record ID', 'Record Type',
         'Creator User Record ID', 
         'Last Modified User Record ID', 'Modified By Device', 'Container Identifier',
@@ -306,15 +341,16 @@ def cloudkit_participants(context):
                         p.get('Type', ''),
                         p.get('AcceptanceStatus', ''),
                         p.get('Permission', ''),
-                        p.get('OriginalType', ''),
+                        first_value(p, 'OriginalParticipantType', 'OriginalType'),
                         p.get('OriginalAcceptanceStatus', ''),
                         p.get('OriginalPermission', ''),
                         p.get('IsCurrentUser', ''),
                         p.get('InviterID', ''),
-                        p.get('HasICloudAccount', ''),
-                        p.get('InvitationTokenStatus', ''),
-                        p.get('WantsNewInvitationToken', ''),
-                        p.get('IsAnonymousInvitedParticipant', ''),
+                        first_value({**p, **ui}, 'HasICloudAccount'),
+                        first_value(p, 'mutableInvitationTokenStatus', 'InvitationTokenStatus'),
+                        first_value(p, 'wantsNewInvitationToken', 'WantsNewInvitationToken'),
+                        first_value(p, 'isAnonymousInvitedParticipant',
+                                    'IsAnonymousInvitedParticipant'),
                         p.get('CreatedInProcess', ''),
                         p.get('AcceptedInProcess', ''),
                         name_priv.get('NS.namePrefix', ''),

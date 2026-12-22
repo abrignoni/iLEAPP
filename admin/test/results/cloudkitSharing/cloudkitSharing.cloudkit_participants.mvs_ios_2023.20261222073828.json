@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/cloudkitSharing/testdata.cloudkitSharing.cloudkit_participants.mvs_ios_2023.zip",
-    "start_time": "2026-05-27T23:07:14.191654+00:00",
-    "end_time": "2026-05-27T23:07:14.446828+00:00",
-    "run_time_seconds": 0.009323835372924805,
+    "start_time": "2026-12-22T07:38:28.953967+00:00",
+    "end_time": "2026-12-22T07:38:28.994608+00:00",
+    "run_time_seconds": 0.0020117759704589844,
     "last_commit": {
-      "hash": "b2a401886e75c564e525dce398cb885d4e7eb2a6",
-      "author_name": "Kevin - Stark 4N6",
-      "author_email": "48143894+stark4n6@users.noreply.github.com",
-      "date": "2025-02-06T19:47:52-05:00",
-      "message": "Minor Fixes"
+      "hash": "c25b2a76752f6782550d46dc417ad623e314209b",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-08T00:14:25-05:00",
+      "message": "Drop timeline output where the first column is not an event time"
     }
   },
   "headers": [
