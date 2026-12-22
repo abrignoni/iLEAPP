@@ -2,12 +2,33 @@ __artifacts_v2__ = {
     'groupMeMessages': {
         'name': 'GroupMe - Messages',
         'description': 'Direct and group messages, attachments and shared locations from GroupMe',
-        'author': '@AlexisBrignoni',
+        'author': '@AlexisBrignoni, Claude',
         'creation_date': '2026-07-25',
-        'last_update_date': '2026-11-01',
+        'last_update_date': '2026-12-22',
         'requirements': 'none',
         'category': 'Messaging',
-        'notes': 'Deletion Status Recorded, System Deleted and Deletion Actor (as stored) '
+        'notes': "Picture is a cached copy of the message's image attachment, found by the"
+                 " attachment's web address (ZGMATTACHMENT.ZURL) in the caches of the same"
+                 " app container. Each size is tried in turn: the address as stored, then "
+                 "with .large added, then with .preview added. For each size the URL cache"
+                 " databases com.groupme.iphone-app/Cache.db and ImageFetch/Cache.db are "
+                 "looked up first, which record the address of each cached response and "
+                 "keep it as a file in fsCachedData or as bytes in the database (every "
+                 "match on the tested images was a file). Then Library/Caches/imagecache "
+                 "is looked up, where the file name is the SHA-512 of the address with "
+                 "every character that is not a letter or digit removed. The imagecache "
+                 "naming is derived from the files, not from the app's code: of the files "
+                 "there, 249 of 252 on iphone11_ios17 and 108 of 109 on hickman_ios15 have"
+                 " the name of an address in GroupMe.sqlite or the URL cache under this "
+                 "rule, as is or with .large or .preview added. Picture was filled on 10 "
+                 "of 18 image messages on iphone11_ios17, 5 of 10 on hickman_ios15 and 2 "
+                 "of 2 on hickman_ios14. On 15 of those 17 the picture has the width and "
+                 "height written in its address; on the other 2 the copy found was a "
+                 ".large one, smaller than that size, and no full-size copy was found in "
+                 "those places. A blank Picture beside an image attachment means no copy "
+                 "was found in those places. The Library/Caches/GMImages-ver513 folder "
+                 "seen on hickman_ios14 is not read. "
+                 'Deletion Status Recorded, System Deleted and Deletion Actor (as stored) '
                  'come from ZGMMESSAGE.ZMESSAGEDELETIONSTATUS, an NSKeyedArchiver archive '
                  'of a GMMessageDeletionStatus object whose keys are isSystemDeleted and '
                  'deletionActor. In the tested images the column is populated only on '
@@ -52,6 +73,7 @@ __artifacts_v2__ = {
                 'conversationDiscriminatorColumn': 'Chat ID',
                 'conversationLabelColumn': 'Conversation',
                 'textColumn': 'Message',
+                'mediaColumn': 'Picture',
                 'directionColumn': 'From Me',
                 'directionSentValue': 1,
                 'timeColumn': 'Timestamp',
@@ -157,10 +179,14 @@ __artifacts_v2__ = {
     },
 }
 
+import hashlib
+import os
 import plistlib
+import re
+import sqlite3
 from pathlib import Path
 
-from scripts.ilapfuncs import artifact_processor, logfunc, \
+from scripts.ilapfuncs import artifact_processor, check_in_embedded_media, check_in_media, logfunc, \
     get_file_path, get_plist_content, get_plist_file_content, get_sqlite_db_records, \
     convert_cocoa_core_data_ts_to_utc, null_absent_columns
 
@@ -192,6 +218,91 @@ def _store_paths(files_found):
     reported, so every copy is read and each row names its store.
     """
     return sorted({path for path in files_found if Path(path).match('GroupMe.sqlite')})
+
+
+# The app asks for a picture at its full address, and for smaller copies at the address with
+# one of these added. The full picture is looked up first.
+_RENDITIONS = ('', '.large', '.preview')
+
+
+def _web_cache(context, database):
+    """{address: (cached file or None, bytes or None)} from one of the app's URL cache databases."""
+    query = """
+    SELECT r.request_key AS address, d.isDataOnFS AS onDisk, d.receiver_data AS body
+    FROM cfurl_cache_response r
+    JOIN cfurl_cache_receiver_data d ON d.entry_ID = r.entry_ID
+    WHERE r.request_key LIKE 'http%'
+    """
+    cached = {}
+    try:
+        for record in get_sqlite_db_records(database, query):
+            body = record['body']
+            if record['onDisk']:
+                name = body.decode('utf-8', 'replace') if isinstance(body, bytes) else str(body)
+                cached[record['address']] = (os.path.join(os.path.dirname(database), 'fsCachedData', name), None)
+            elif isinstance(body, bytes):
+                cached[record['address']] = (None, body)
+    except sqlite3.DatabaseError as ex:
+        logfunc(f'GroupMe: {context.get_relative_path(database)} not read: {ex}')
+    return cached
+
+
+def _picture_caches(context, store_path):
+    """({address: its URL cache entries}, {file name: path} of imagecache) for the container a store sits in."""
+    container = re.search(r'/Data/Application/([^/]+)/', '/' + context.get_relative_path(store_path).replace('\\', '/'))
+    if not container:
+        return {}, {}
+    base = f'*/Data/Application/{container.group(1)}/Library/Caches/'
+    search = context.get_seeker().search
+    entries = {}
+    for folder in ('com.groupme.iphone-app', 'ImageFetch'):
+        search(f'{base}{folder}/fsCachedData/*')
+        for database in sorted(str(path) for path in search(f'{base}{folder}/Cache.db*') or []):
+            if os.path.basename(database) == 'Cache.db':
+                for address, entry in _web_cache(context, database).items():
+                    entries.setdefault(address, []).append((database, *entry))
+    images = {os.path.basename(path).lower(): str(path) for path in search(f'{base}imagecache/*') or []}
+    return entries, images
+
+
+def _picture(address, entries, images):
+    """The cached copy of a picture attachment, from the first cache and size that hold it."""
+    for rendition in _RENDITIONS:
+        name = 'GroupMe picture' + rendition
+        for database, path, body in entries.get(address + rendition, ()):
+            reference = None
+            if path and os.path.isfile(path):
+                reference = check_in_media(path, name)
+            elif body:
+                reference = check_in_embedded_media(database, body, name)
+            if reference:
+                return reference
+        key = re.sub(r'[^A-Za-z0-9]', '', address + rendition)
+        path = images.get(hashlib.sha512(key.encode('utf-8')).hexdigest())
+        reference = check_in_media(path, name) if path else None
+        if reference:
+            return reference
+    return ''
+
+
+def _pictures_by_message(context, path):
+    """Message row id mapped to the media reference of its picture, or a list when it has several."""
+    query = """
+    SELECT ZMESSAGE AS messageRowId, ZURL AS address
+    FROM ZGMATTACHMENT
+    WHERE ZTYPE = 'image' AND ZURL LIKE 'http%'
+    ORDER BY ZMESSAGE, Z_PK
+    """
+    records = list(get_sqlite_db_records(path, null_absent_columns(path, query)))
+    if not records:
+        return {}
+    entries, images = _picture_caches(context, path)
+    found = {}
+    for record in records:
+        reference = _picture(record['address'], entries, images)
+        if reference:
+            found.setdefault(record['messageRowId'], []).append(reference)
+    return {row: references[0] if len(references) == 1 else references for row, references in found.items()}
 
 
 # Resolves both direct messages (ZUSER) and group lines (ZGROUP) to ZGMCHAT.
@@ -324,6 +435,7 @@ def groupMeMessages(context):
     '''
 
     locations_by_store = {path: _locations_by_message(path) for path in store_paths}
+    pictures_by_store = {path: _pictures_by_message(context, path) for path in store_paths}
 
     for source_path, record in (
             (path, record) for path in store_paths
@@ -349,6 +461,7 @@ def groupMeMessages(context):
             record['senderName'],
             conversation,
             record['message'],
+            pictures_by_store[source_path].get(record['messageRowId'], ''),
             record['chatId'],
             chat_type if chat_type is not None else '',
             sender_id,
@@ -375,6 +488,7 @@ def groupMeMessages(context):
         'Sender',
         'Conversation',
         'Message',
+        ('Picture', 'media'),
         'Chat ID',
         'Chat Type (as stored)',
         'Sender ID',
