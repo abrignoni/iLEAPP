@@ -12,7 +12,8 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Cloud & Files",
         "notes": "File Rows counts Files rows of every stored fileType, so folders are counted "
-                 "as well as files. Total File Size is the sum of the stored size of those rows, "
+                 "as well as files. A Files row whose manifest is not in the Manifests table is not in "
+                 "File Rows or Total File Size; magnet_ios16 has 2,700 of them. Total File Size is the sum of the stored size of those rows, "
                  "read as bytes and shown in binary units to two decimals. No vendor source for the unit was found; on six images "
                  "(abe_ios16, dexter_ios18, hc_ios17_2, iphone11_ios17, magnet_ios16, "
                  "otto_ios17) 5,606 HomeDomain rows of fileType 0 with a size above 0 had a file "
@@ -52,20 +53,26 @@ __artifacts_v2__ = {
     "cloudkit_files": {
         "name": "iCloud Backup Files",
         "description": "File and folder rows from the Files table of cloudkit_cache.db, each with the "
-                       "snapshot ID of its manifest, including rows flagged deleted",
+                       "snapshot ID of its manifest when the manifest is in the database, including "
+                       "rows flagged deleted",
         "author": "@JamesHabben, @AlexisBrignoni, Claude",
         "creation_date": "2023-04-11",
         "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Cloud & Files",
-        "notes": "Lists the Files rows whose manifest is in the Manifests table. A Files row "
-                 "whose manifest is not there is not reported: that was 2,700 of the 4,444 rows "
-                 "on magnet_ios16 and none on the five other images checked on 2026-12-22 "
-                 "(abe_ios16, dexter_ios18, hc_ios17_2, iphone11_ios17, otto_ios17). A manifest "
+        "notes": "Lists every row of the Files table. A row whose manifest is not in the Manifests "
+                 "table has an empty Snapshot ID and keeps its ManifestID. That was 2,700 of the 4,444 "
+                 "rows on magnet_ios16, over 48 manifest IDs. None of the 13 other images in "
+                 "sample_data that have file rows had one when read with its write-ahead log. On magnet_ios16 all 2,700 are in the write-ahead log and not in the "
+                 "database file, and 2,544 of the 2,548 with a Modified date are later than the "
+                 "created time of the one snapshot in the Snapshots table. That log adds no row to the "
+                 "Manifests or Snapshots tables. Why their manifests are "
+                 "absent, and whether the files reached iCloud, is not established. A manifest "
                  "with no file rows is reported as one row with empty file columns. File and "
                  "Folder are names given here to stored fileType values 0 and 1, without a "
                  "vendor source; other values are reported as stored. Values 2 and 3 also occur on "
-                 "those images; what they mean is not established. On those six images field "
+                 "six images checked on 2026-12-22 (abe_ios16, dexter_ios18, hc_ios17_2, "
+                 "iphone11_ios17, magnet_ios16, otto_ios17); what they mean is not established. On those six images field "
                  "17 of the protobuf in the file column, read as a Unix file mode, was a "
                  "directory on every row with value 1 and a regular file or 0 on every row with "
                  "value 0. Deleted is True for a stored 1 and False for a stored 0, the only "
@@ -73,8 +80,8 @@ __artifacts_v2__ = {
                  "on the basis of its agreement with field 9 described below; no vendor source "
                  "was found. Field 8 and Field 10 are varint fields 8 and 10 of the same "
                  "protobuf, read as seconds since 2001-01-01 UTC. On the six images Field 8 "
-                 "equalled Modified on 37,140 of 48,263 reported values and Field 10 on 38,023 "
-                 "of 48,273, which supports that reading. What each one records is not "
+                 "equalled Modified on 39,446 of 50,811 reported values and Field 10 on 40,495 "
+                 "of 50,821, which supports that reading. What each one records is not "
                  "established. A negative stored value gives a date before 2001: Field 8 shows "
                  "one on 1,378 rows of five of the six images (none on magnet_ios16) and Field "
                  "10 on none. What those early dates mean is not established. Field 9 of that "
@@ -110,7 +117,7 @@ __artifacts_v2__ = {
             "hickman_ios13": "iOS 13.3.1 | 6432 rows",
             "hickman_ios14": "iOS 14.3 | 9004 rows",
             "jess_ios15": "iOS 15.0.2 | 0 rows",
-            "magnet_ios16": "iOS 16.1.1 | 1744 rows",
+            "magnet_ios16": "iOS 16.1.1 | 4444 rows",
         }
     }
 }
@@ -137,6 +144,28 @@ _APPLE_EPOCH_OFFSET = 978307200
 _NEAR_EPOCH_LIMIT = 1000
 _FILE_TYPEDEF = {'8': {'type': 'int'}, '10': {'type': 'int'}}
 _DECODE_ERRORS = (DecodeError, KeyError, ValueError, TypeError, IndexError)
+# One row of the Files table; ManifestID is read from whichever table holds the row.
+_FILE_ROW_SELECT = '''
+    SELECT
+        Manifests.snapshotID,
+        Files.modified,
+        Files.relativePath,
+        Files.fileID,
+        Files.domain,
+        CASE
+            WHEN Files.deleted = 0 THEN 'False'
+            WHEN Files.deleted = 1 THEN 'True'
+        END AS deleted,
+        CASE
+            WHEN Files.fileType = 0 THEN 'File'
+            WHEN Files.fileType = 1 THEN 'Folder'
+            ELSE Files.fileType
+        END AS file_type,
+        Files.size,
+        Files.protectionClass,
+        COALESCE(Manifests.manifestID, Files.manifestID) AS manifestID,
+        Files.file
+'''
 
 
 def _unix_seconds_to_utc(seconds):
@@ -319,37 +348,29 @@ def cloudkit_files(context):
 
     for file_found in source_files:
 
-        query = '''
-            SELECT 
-                Manifests.snapshotID,
-                Files.modified,
-                Files.relativePath,
-                Files.fileID,
-                Files.domain,
-                CASE
-                    WHEN Files.deleted = 0 THEN 'False'
-                    WHEN Files.deleted = 1 THEN 'True'
-                END AS deleted,
-                CASE
-                    WHEN Files.fileType = 0 THEN 'File'
-                    WHEN Files.fileType = 1 THEN 'Folder'
-                    ELSE Files.fileType
-                END AS file_type,
-                Files.size,
-                Files.protectionClass,
-                Manifests.manifestID,
-                Files.file
+        # The second half adds the Files rows whose manifest is not in Manifests.
+        query = f'''
+            {_FILE_ROW_SELECT}
             FROM Manifests
             LEFT JOIN Files ON Files.manifestID = Manifests.manifestID
+            UNION ALL
+            {_FILE_ROW_SELECT}
+            FROM Files
+            LEFT JOIN Manifests ON Manifests.manifestID = Files.manifestID
+            WHERE Manifests.manifestID IS NULL
         '''
 
         db_records = get_sqlite_db_records(file_found, null_absent_columns(file_found, query))
         undecoded = 0
+        without_manifest = 0
         for record in db_records:
             field_times = _file_field_times(record[10])
             if field_times is None:
                 undecoded += 1
                 field_times = ('', '')
+
+            if record[0] is None:
+                without_manifest += 1
 
             results.add_row((
                 _unix_seconds_to_utc(record[1]),  # Modified
@@ -365,6 +386,9 @@ def cloudkit_files(context):
                 record[8],    # Protection Class
                 record[9]     # ManifestID
             ))
+        if without_manifest:
+            logfunc(f'iCloud Backup Files: {without_manifest} rows in '
+                    f'{context.get_relative_path(file_found)} have no Snapshot ID')
         if undecoded:
             logfunc(f'iCloud Backup Files: {undecoded} file protobufs in '
                     f'{context.get_relative_path(file_found)} could not be decoded; '
