@@ -13,7 +13,7 @@ __artifacts_v2__ = {
                        "reaction entry in ChatStorage.sqlite where one exists.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-22",
-        "last_update_date": "2026-11-22",
+        "last_update_date": "2026-12-21",
         "requirements": "none",
         "category": "Messaging",
         "notes": "One row per receipt_device row in MessagingInfraDB_v2/MessagingInfraDatabase.sqlite, read read-only."
@@ -35,8 +35,10 @@ __artifacts_v2__ = {
                  "on messages with ZISFROMME 0; each has a Send Timestamp within 1 second of the millisecond time "
                  "stored in the entry (field 3) and no Delivered or Read Timestamp. No row matched a field 7.1 entry. "
                  "Every linked Message row on these images has ZISFROMME 1. Delivered and read times were not found in"
-                 " the ZRECEIPTINFO blobs of the 54 linked messages on these two images. Message is blank on 46 of the"
-                 " 87 Message rows; Message Type shows ZMESSAGETYPE as stored, and attachments are not shown here. "
+                 " the ZRECEIPTINFO blobs of the 54 linked messages on these two images. Message is the ZTEXT of the"
+                 " linked message; on a row of ZMESSAGETYPE 19 with no ZTEXT it is the template body from its "
+                 "ZWAMEDIAITEM.ZMETADATA, read as WhatsApp - Messages reads it, which no row on these images needed. "
+                 "Message is blank on 46 of the 87 Message rows; Message Type shows ZMESSAGETYPE as stored, and attachments are not shown here. "
                  "Played Timestamp has no value on any of the 112 rows, so its unit is not measured; it is kept so a "
                  "value stored on another extraction is shown. Device ID held 0 on all 112 rows and its meaning is not"
                  " established; it is kept because it is part of the table's unique index, so it separates rows for "
@@ -75,13 +77,14 @@ from scripts import blackboxprotobuf
 from scripts.artifacts.whatsAppLID import _Lid, _bare
 from scripts.ilapfuncs import (artifact_processor, convert_cocoa_core_data_ts_to_utc, convert_unix_ts_to_utc,
                                does_column_exist_in_db, does_table_exist_in_db, logfunc, open_sqlite_db_readonly)
+from scripts.whatsapp_template import template_bodies
 
 _INFRA = 'MessagingInfraDatabase.sqlite'
 _SIBLINGS = ('ChatStorage.sqlite', 'LID.sqlite', 'ContactsV2.sqlite')
 _DECODE_ERRORS = (DecodeError, struct.error, KeyError, ValueError, TypeError, IndexError)
 _PARENT = ('ZMESSAGEDATE', 'ZMESSAGETYPE', 'ZTEXT', 'ZPARTNERNAME')
 _MESSAGE_QUERY = '''
-    SELECT m.ZSTANZAID, m.ZMESSAGEDATE, m.ZMESSAGETYPE, m.ZTEXT, s.ZCONTACTJID, s.ZPARTNERNAME{extra}
+    SELECT m.Z_PK, m.ZSTANZAID, m.ZMESSAGEDATE, m.ZMESSAGETYPE, m.ZTEXT, s.ZCONTACTJID, s.ZPARTNERNAME{extra}
     FROM ZWAMESSAGE m
     LEFT JOIN ZWACHATSESSION s ON s.Z_PK = m.ZCHATSESSION{join}'''
 
@@ -139,10 +142,17 @@ def _link_index(chat_db, wanted, label):
     messages, reactions = {}, {}
     if not chat_db or not does_table_exist_in_db(chat_db, 'ZWAMESSAGE'):
         return messages, reactions
+    templates = template_bodies(chat_db)
+
+    def parent(row):
+        found = {name: row[name] for name in _PARENT}
+        found['ZTEXT'] = found['ZTEXT'] or templates.get(row['Z_PK'], '')
+        return found
+
     for row in _fetch(chat_db, _MESSAGE_QUERY.format(extra='', join='')):
         key = (row['ZSTANZAID'], row['ZCONTACTJID'])
         if key in wanted:
-            messages[key] = {name: row[name] for name in _PARENT}
+            messages[key] = parent(row)
     unresolved = wanted - messages.keys()
     chats = sorted({chat for _, chat in unresolved})
     if not chats or not does_table_exist_in_db(chat_db, 'ZWAMESSAGEINFO'):
@@ -170,7 +180,7 @@ def _link_index(chat_db, wanted, label):
                         continue
                     key = (_text(entry['1']), chat)
                     if key in unresolved:
-                        reactions[key] = ({name: row[name] for name in _PARENT}, _text(entry.get(emoji_field)))
+                        reactions[key] = (parent(row), _text(entry.get(emoji_field)))
     return messages, reactions
 
 

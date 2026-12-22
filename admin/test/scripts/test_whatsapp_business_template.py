@@ -12,6 +12,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from scripts import whatsapp_template  # noqa: E402  # pylint: disable=wrong-import-position
 from scripts.artifacts import whatsApp as parser  # noqa: E402  # pylint: disable=wrong-import-position
 import synthetic_whatsapp_business_template as fx  # noqa: E402  # pylint: disable=wrong-import-position
 
@@ -143,19 +144,19 @@ class TemplateTests(unittest.TestCase):
         field = fx._field  # pylint: disable=protected-access
         cut_button = field(8, 2, field(2, 2, field(1, 2, 'Track') + field(2, 2, 'https://example.com')))[:-4]
         blob = field(24, 2, field(1, 2, field(6, 2, 'body') + cut_button))
-        self.assertEqual(parser._template(blob), ('body', parser._TEMPLATE_CUT))  # pylint: disable=protected-access
+        self.assertEqual(parser._template(blob), ('body', whatsapp_template._TEMPLATE_CUT))  # pylint: disable=protected-access
 
     def test_a_button_read_before_the_cut_is_kept(self):
         field = fx._field  # pylint: disable=protected-access
         button = field(8, 2, field(1, 2, field(1, 2, 'Stop alerts')))
         blob = field(24, 2, field(1, 2, field(6, 2, 'body') + button + b'\x42\x50\x0a'))
         self.assertEqual(parser._template(blob),  # pylint: disable=protected-access
-                         ('body', '[Button: Stop alerts]\n' + parser._TEMPLATE_CUT))  # pylint: disable=protected-access
+                         ('body', '[Button: Stop alerts]\n' + whatsapp_template._TEMPLATE_CUT))  # pylint: disable=protected-access
 
     def test_a_complete_template_is_not_marked(self):
         blob = fx.template_metadata(fx.BODY_BUTTONS, (('url', fx.BUTTON_URL_TEXT, fx.BUTTON_URL),),
                                     extra_top_fields=True)
-        self.assertNotIn(parser._TEMPLATE_CUT, parser._template(blob)[1])  # pylint: disable=protected-access
+        self.assertNotIn(whatsapp_template._TEMPLATE_CUT, parser._template(blob)[1])  # pylint: disable=protected-access
 
     def test_unknown_app_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:
