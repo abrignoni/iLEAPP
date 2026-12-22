@@ -248,7 +248,7 @@ def _web_cache(context, database):
 
 
 def _picture_caches(context, store_path):
-    """(URL cache entries, {file name: path} of imagecache) for the container a store sits in."""
+    """({address: its URL cache entries}, {file name: path} of imagecache) for the container a store sits in."""
     container = re.search(r'/Data/Application/([^/]+)/', '/' + context.get_relative_path(store_path).replace('\\', '/'))
     if not container:
         return {}, {}
@@ -260,7 +260,7 @@ def _picture_caches(context, store_path):
         for database in sorted(str(path) for path in search(f'{base}{folder}/Cache.db*') or []):
             if os.path.basename(database) == 'Cache.db':
                 for address, entry in _web_cache(context, database).items():
-                    entries.setdefault(address, (database, *entry))
+                    entries.setdefault(address, []).append((database, *entry))
     images = {os.path.basename(path).lower(): str(path) for path in search(f'{base}imagecache/*') or []}
     return entries, images
 
@@ -269,16 +269,17 @@ def _picture(address, entries, images):
     """The cached copy of a picture attachment, from the first cache and size that hold it."""
     for rendition in _RENDITIONS:
         name = 'GroupMe picture' + rendition
-        database, path, body = entries.get(address + rendition, (None, None, None))
-        reference = None
-        if path and os.path.isfile(path):
-            reference = check_in_media(path, name)
-        elif body:
-            reference = check_in_embedded_media(database, body, name)
-        if not reference:
-            key = re.sub(r'[^A-Za-z0-9]', '', address + rendition)
-            path = images.get(hashlib.sha512(key.encode('utf-8')).hexdigest())
-            reference = check_in_media(path, name) if path else None
+        for database, path, body in entries.get(address + rendition, ()):
+            reference = None
+            if path and os.path.isfile(path):
+                reference = check_in_media(path, name)
+            elif body:
+                reference = check_in_embedded_media(database, body, name)
+            if reference:
+                return reference
+        key = re.sub(r'[^A-Za-z0-9]', '', address + rendition)
+        path = images.get(hashlib.sha512(key.encode('utf-8')).hexdigest())
+        reference = check_in_media(path, name) if path else None
         if reference:
             return reference
     return ''

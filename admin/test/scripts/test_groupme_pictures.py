@@ -92,6 +92,12 @@ class GroupMePicturesTest(unittest.TestCase):
         self.web_cache('ImageFetch', (URL, 0, b'inline'), (URL + 'b', 1, 'GONE'))
         self.assertEqual(self.pictures(), ['inline', ''])
 
+    def test_missing_file_in_one_cache_does_not_hide_the_copy_in_the_other(self):
+        self.store(URL)
+        self.web_cache('com.groupme.iphone-app', (URL, 1, 'GONE'))
+        self.web_cache('ImageFetch', (URL, 0, b'inline'))
+        self.assertEqual(self.pictures(), ['inline', ''])
+
     def test_two_pictures_on_one_message(self):
         self.store(URL, URL + 'b')
         self.web_cache('ImageFetch', (URL, 0, b'one'), (URL + 'b', 0, b'two'))
