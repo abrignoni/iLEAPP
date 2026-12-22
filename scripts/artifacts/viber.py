@@ -108,52 +108,61 @@ __artifacts_v2__ = {
     'viber_chats': {
         'name': 'Viber - Chats',
         'description': "One row per ZVIBERMESSAGE row of Contacts.data, call log and system event rows "
-                       "included, with the row's sender and the linked members of its chat. A chat with no "
-                       "message gives no row.",
+                       "included, with the row's sender or called party and the linked members of "
+                       "its chat. A chat with no message gives no row.",
         'author': 'Evangelos Dragonas (@theAtropos4n6), @AlexisBrignoni, Claude',
         'creation_date': '2022-03-09',
         'last_update_date': '2026-12-21',
         'requirements': '',
         'category': 'Messaging',
         'notes': "Timestamp and Message Date are both ZVIBERMESSAGE.ZDATE and Message State Date is "
-                 "ZSTATEDATE; the app's exact semantics are not vendor-documented. State is derived by "
-                 "this module: ZSTATE send or delivered is shown as Outgoing and received as Incoming; "
-                 "other values are shown as stored. On Outgoing rows the sender columns are filled "
-                 "from the _myUserName and _myPhoneNumber values of the Settings.data store beside the "
-                 "database (this module reads no short name from that store). Those are the account "
-                 "settings at extraction, not necessarily at the time of the message. On an outgoing "
-                 "call log row the store records the other party as the sender; the local account "
-                 "replaces it here, so that member is not shown in the sender columns of the row. On a "
-                 "system event row the sender columns show the member the store ties to the event, "
-                 "such as the one who left the chat, who may have sent nothing. Senders, Interlocutor "
-                 "and Local User holds the distinct names of the members recorded as the sender of a "
-                 "row in the chat, system event rows included, or the chat's interlocutor for a row "
-                 "with no sender, followed by the local account name; the Phone(s) column does the "
-                 "same with phone numbers. It is not the member list of the chat. Linked Chat Members "
-                 "is: it lists the members the store's link table ties to the chat, by name or else "
-                 "phone number, with a repeated name kept. A linked member with neither a name nor a "
-                 "phone number is not listed, so the cell can be blank for a chat that has one (8 rows "
-                 "on iphone11_ios17, 3 on otto_ios17). The two differ: in the largest chat of "
-                 "otto_ios17, 89 of 122 linked members are the sender of no row, and 186 of the 219 "
-                 "members recorded as senders are not linked; most of those senders have only system "
-                 "event rows. The conversation view groups messages by the senders column, so two "
-                 "chats with the same names there would be shown as one. Attachment is the file found "
-                 "in a Documents/Attachments folder whose name equals Attachment Name, and is blank "
-                 "when none was found there (6 of 10 on iphone11_ios17, 320 of 559 on otto_ios17, 1 of "
-                 "3 on hickman_ios15). A name with no extension is not searched for (5, 4 and 1 of "
+                 "ZSTATEDATE; the app's exact semantics are not vendor-documented. State is derived "
+                 "by this module: ZSTATE send or delivered is shown as Outgoing and received as "
+                 "Incoming; other values are shown as stored. The three Sender or Called Party "
+                 "columns hold the sender of a message. On an Outgoing row that is not a call log "
+                 "row they are filled from the _myUserName and _myPhoneNumber values of the "
+                 "Settings.data store beside the database (this module reads no short name from that "
+                 "store). Those are the account settings at extraction, not necessarily at the time "
+                 "of the message. On an Outgoing call log row (System Type Description "
+                 "systemCallLog) they hold the member stored on the row, and are blank when the row "
+                 "stores no member (no such row in sample_data). On each of the 10 such rows (2 each "
+                 "on hickman_ios13, hickman_ios14 and hickman_ios15, 4 on iphone11_ios17) that "
+                 "member was not the local account. It was the chat's interlocutor, with the phone "
+                 "number of the ZRECENTSLINE row of the call, so it is read here as the called "
+                 "party. All were in chats with one interlocutor, so a group call is untested. On a "
+                 "system event row that is not Outgoing they show the member the store ties to the "
+                 "event, such as the one who left the chat, who may have sent nothing. An Outgoing "
+                 "system event row that is not a call log row shows the local account, as above. "
+                 "Senders, Interlocutor and Local User holds the distinct names of the members "
+                 "recorded as the sender of a row in the chat, system event rows included, or the "
+                 "chat's interlocutor for a row with no sender, followed by the local account name; "
+                 "the Phone(s) column does the same with phone numbers. It is not the member list of "
+                 "the chat. Linked Chat Members is: it lists the members the store's link table ties "
+                 "to the chat, by name or else phone number, with a repeated name kept. A linked "
+                 "member with neither a name nor a phone number is not listed, so the cell can be "
+                 "blank for a chat that has one (8 rows on iphone11_ios17, 3 on otto_ios17). The two "
+                 "differ: in the largest chat of otto_ios17, 89 of 122 linked members are the sender "
+                 "of no row, and 186 of the 219 members recorded as senders are not linked; most of "
+                 "those senders have only system event rows. The conversation view groups messages "
+                 "by the Senders, Interlocutor and Local User column, so two chats with the same "
+                 "names there would be shown as one. Attachment is the file found in a "
+                 "Documents/Attachments folder whose name equals Attachment Name, and is blank when "
+                 "none was found there (6 of 10 on iphone11_ios17, 320 of 559 on otto_ios17, 1 of 3 "
+                 "on hickman_ios15). A name with no extension is not searched for (5, 4 and 1 of "
                  "those rows). The folder is not limited to Viber's container. Attachment Preview is "
-                 "the file of that name in the AttachmentsPreview folder. It is a preview and not the "
-                 "original file, and on 77 rows of otto_ios17 and 1 of iphone11_ios17 it is the only "
-                 "copy found. Call Type is ZCALLTYPE through a mapping of this module, which cites no "
-                 "source for its labels; an unmapped value is shown as stored. Latitude and Longitude "
-                 "are those of ZVIBERLOCATION, or of the Map entry in the message metadata when there "
-                 "is one, as on hickman_ios14. They and Location Address describe a location carried "
-                 "by the message; nothing here shows it is where the device was. Message Time Bomb "
-                 "Timestamp is ZTIMEBOMBTIMESTAMP, a Core Data time. On the 5 rows of otto_ios17 that "
-                 "hold one it is 365 days after the message whatever the stored duration, so it should "
-                 "not be read as the time the message expires. Message Metadata Fragments holds only "
-                 "the ZMETADATA keys this module selects. Others are not reported, among them edit (10 "
-                 "messages on otto_ios17), locationInfo and 1on1reactions.",
+                 "the file of that name in the AttachmentsPreview folder. It is a preview and not "
+                 "the original file, and on 77 rows of otto_ios17 and 1 of iphone11_ios17 it is the "
+                 "only copy found. Call Type is ZCALLTYPE through a mapping of this module, which "
+                 "cites no source for its labels; an unmapped value is shown as stored. Latitude and "
+                 "Longitude are those of ZVIBERLOCATION, or of the Map entry in the message metadata "
+                 "when there is one, as on hickman_ios14. They and Location Address describe a "
+                 "location carried by the message; nothing here shows it is where the device was. "
+                 "Message Time Bomb Timestamp is ZTIMEBOMBTIMESTAMP, a Core Data time. On the 5 rows "
+                 "of otto_ios17 that hold one it is 365 days after the message whatever the stored "
+                 "duration, so it should not be read as the time the message expires. Message "
+                 "Metadata Fragments holds only the ZMETADATA keys this module selects. Others are "
+                 "not reported, among them edit (10 messages on otto_ios17), locationInfo and "
+                 "1on1reactions.",
         'paths': (
             '**/com.viber/database/Contacts.data*',
             '**/com.viber/settings/Settings.data*',
@@ -178,7 +187,7 @@ __artifacts_v2__ = {
                 'directionColumn': 'State',
                 'directionSentValue': 'Outgoing',
                 'timeColumn': 'Timestamp',
-                'senderColumn': 'Sender (Display Full Name)',
+                'senderColumn': 'Sender or Called Party (Display Full Name)',
                 'sentMessageStaticLabel': 'Local User',
                 'mediaColumn': 'Attachment'
             }
@@ -559,13 +568,13 @@ def viber_chats(context):
     data_headers = (
         ('Timestamp', 'datetime'),
         'State',
-        'Sender (Display Full Name)',
+        'Sender or Called Party (Display Full Name)',
         'Chat Name',
         'Message Content',
         ('Attachment', 'media'),
         ('Attachment Preview', 'media'),
-        'Sender (Display Short Name)',
-        'Sender (Phone)',
+        'Sender or Called Party (Display Short Name)',
+        'Sender or Called Party (Phone)',
         'Senders, Interlocutor and Local User',
         'Senders, Interlocutor and Local User Phone(s)',
         'Linked Chat Members',
@@ -879,7 +888,8 @@ def viber_chats(context):
                 except (KeyError, IndexError):
                     pass
 
-        if temp_list[10] == 'Outgoing':
+        # The member of an outgoing call log row is the other party of the call
+        if temp_list[10] == 'Outgoing' and temp_list[12] != 'systemCallLog':
             temp_list[0] = my_user_name
             temp_list[1] = ''
             temp_list[2] = my_phone_number
