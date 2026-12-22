@@ -1,27 +1,38 @@
 __artifacts_v2__ = {
     "mc_settings_events": {
         "name": "Sysdiagnose - Managed Configuration Settings Events",
-        "description": "Set and remove events recorded per setting in MCSettingsEvents.plist of a sysdiagnose "
-                       "(MCState/Shared), with the process named and the time of each event, as stored",
+        "description": "Set and remove events recorded per stored field in MCSettingsEvents.plist, with the stored "
+                       "process value and time of each event. The file is read from a sysdiagnose or from a "
+                       "file system extraction",
         "author": "@danjethh, Claude",
         "creation_date": "2026-10-25",
-        "last_update_date": "2026-10-25",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Sysdiagnose",
         "notes": (
-            "MCSettingsEvents.plist sits under logs/MCState/Shared in the sysdiagnose; the sysdiagnose does not record where on the device it was copied from. Its top-level "
-            "keys in the tested files are EffectiveSettings, Restrictions, SystemClientRestrictions, "
-            "SystemProfileRestrictions and SystemSettings. One row per dictionary in the file that holds "
-            "an event, a process and a timestamp. Section is the top-level key and Path is the chain of "
-            "keys below it, for example restrictedBool > allowDictation > value. Event is the stored "
-            "event word (set or remove in the tested files), Process is the stored process name and "
-            "Timestamp is the stored time, taken as UTC because property list dates are UTC. The file "
-            "does not say what the process did beyond the event word, and a remove event is the record "
-            "of a value being removed, not of the setting having been used. Each field holds "
-            "one event, so the file shows one event per setting field and is not a sequence of "
-            "changes; 431 rows shared 23 distinct timestamps in the tested file, several settings carry the same time. Settings with no "
-            "event are not listed, and a setting missing here is not evidence that it never changed. "
-            "Observed on three sysdiagnoses: two iOS 26.6 (23G71) of one device and one iOS 26.6.2 (23G90) of another device. On five corpus sysdiagnoses (iOS 13.3.1, 14.3, 17.3, 26.5.2 and 26.6 build 23G71) the artifact ran without error and reported the rows listed in sample_data."
+            "In a sysdiagnose the file sits under logs/MCState/Shared. In the full file system extractions "
+            "listed in sample_data a file of the same name sits under containers/Shared/SystemGroup/"
+            "systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles. Whether one is a copy "
+            "of the other is not established. The key names, words, value shapes and counts below were read on the "
+            "images in sample_data other than hickman_ios13_sysdiag, hickman_ios14_sysdiag and "
+            "rodeo_ios17_sysdiag. The top-level keys seen are EffectiveSettings, Restrictions, "
+            "SystemClientRestrictions, SystemProfileRestrictions and SystemSettings. Not every file has all "
+            "five: SystemProfileRestrictions is in the files of ai16_ios26_sysdiag, dexter_ios18, magnet_ios16 "
+            "and otto_ios17, and holds events only on ai16_ios26_sysdiag. One row per dictionary in the file "
+            "that holds an event, a process and a timestamp. Section is the top-level key and Path is the chain "
+            "of keys below it, for example restrictedBool > allowDictation > value. One setting can have several "
+            "rows, one per stored field, and under SystemClientRestrictions some rows are on keys named clientType, compliant, "
+            "localizedClientDescription or localizedWarning, whose meaning is not established. Event is the "
+            "stored event word (set or remove). Process is the value of the stored process "
+            "key. On most rows it is a Class.method style label, on others a reverse-DNS name, and on two rows of "
+            "hc_ios17_2 a single word. On "
+            "ai16_ios26_sysdiag and hc_ios26_sysdiag some end in a UUID or hex suffix. What the writer records in "
+            "this key is not established. Timestamp is the stored time, taken as UTC because property list dates "
+            "are UTC. The meaning of the event words is not established by a source, and a remove event should "
+            "not be read as use of the setting. Each field holds one event, so the file is not a sequence of "
+            "changes. Many rows share a time: 586 rows hold 50 distinct times on ai16_ios26_sysdiag and 378 rows "
+            "hold 25 on hc_ios26_sysdiag. Settings with no event are not listed, and a setting missing here is "
+            "not evidence that it never changed."
         ),
         "paths": (
             '*/MCSettingsEvents.plist',
@@ -35,25 +46,34 @@ __artifacts_v2__ = {
             "rodeo_ios17_sysdiag": "iOS 17.3 sysdiagnose | 313 rows",
             "ai16_ios26_sysdiag": "iOS 26.5.2 sysdiagnose | 586 rows",
             "hc_ios26_sysdiag": "iOS 26.6 (23G71) sysdiagnose | 378 rows",
+            "abe_ios16": "iOS 16.5 file system | 303 rows",
+            "dexter_ios18": "iOS 18.3.2 file system | 362 rows",
+            "hc_ios17_2": "iOS 17.2.1 file system | 325 rows",
+            "iphone11_ios17": "iOS 17.3 file system | 313 rows",
+            "magnet_ios16": "iOS 16.1.1 file system | 301 rows",
+            "otto_ios17": "iOS 17.5.1 file system | 336 rows",
         },
     },
     "mc_profile_events": {
         "name": "Sysdiagnose - Managed Configuration Profile Events",
-        "description": "Profile operations recorded in MCProfileEvents.plist of a sysdiagnose (MCState/Shared), with "
-                       "the process named and the time, as stored",
+        "description": "Profile operations recorded in MCProfileEvents.plist, with the stored process value and time. "
+                       "The file is read from a sysdiagnose or from a file system extraction",
         "author": "@danjethh, Claude",
         "creation_date": "2026-10-25",
-        "last_update_date": "2026-10-25",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Sysdiagnose",
         "notes": (
-            "One row per entry of the ProfileEvents list: the profile identifier (the key of the entry), "
-            "and its Operation, Process and Timestamp as stored. Timestamp is a property list date, "
-            "taken as UTC. The operation words are shown as stored and are not interpreted. The list "
-            "can be short or empty on a device with few profile operations, and an empty result is not "
-            "evidence that no profile was ever installed. Observed on three sysdiagnoses (two iOS 26.6 of one "
-            "device with 2 entries; 10 entries on the iOS 26.6.2 device)."
-            " On the iOS 26.6.2 file Profile Identifier held one value on every row (one profile, 10 operations). On five corpus sysdiagnoses (iOS 13.3.1, 14.3, 17.3, 26.5.2 and 26.6 build 23G71) the artifact ran without error and reported the rows listed in sample_data. MCProfileEvents.plist is present only in the iOS 26.5.2 one, with an empty ProfileEvents list."
+            "One row per entry of the ProfileEvents list. In a sysdiagnose the file sits under "
+            "logs/MCState/Shared. In a full file system extraction it was seen under containers/Shared/SystemGroup/"
+            "systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles. Profile Identifier is the "
+            "key of the entry, as stored. It is taken to be the profile's identifier from its shape and the name "
+            "of the list; no source was found to confirm that. Operation, Process and Timestamp are as stored. The "
+            "operation words are not interpreted. Process need not be a process name: on otto_ios17, the one image "
+            "in sample_data with a row, it is a phrase with spaces. Timestamp is a property list date, taken as "
+            "UTC. The list can be empty (ai16_ios26_sysdiag, dexter_ios18 and magnet_ios16), and an empty result "
+            "is not evidence that no profile was ever installed. On ai16_ios26_sysdiag the list is empty while the settings events file "
+            "holds 56 events under SystemProfileRestrictions. What that section records is not established."
         ),
         "paths": (
             '*/MCProfileEvents.plist',
@@ -67,6 +87,12 @@ __artifacts_v2__ = {
             "rodeo_ios17_sysdiag": "iOS 17.3 sysdiagnose | 0 rows",
             "ai16_ios26_sysdiag": "iOS 26.5.2 sysdiagnose | 0 rows",
             "hc_ios26_sysdiag": "iOS 26.6 (23G71) sysdiagnose | 0 rows",
+            "abe_ios16": "iOS 16.5 file system | 0 rows",
+            "dexter_ios18": "iOS 18.3.2 file system | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 file system | 0 rows",
+            "iphone11_ios17": "iOS 17.3 file system | 0 rows",
+            "magnet_ios16": "iOS 16.1.1 file system | 0 rows",
+            "otto_ios17": "iOS 17.5.1 file system | 1 rows",
         },
     },
 }
