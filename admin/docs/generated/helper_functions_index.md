@@ -86,7 +86,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 0 | `is_platform_linux` | `is_platform_linux()` | Returns True if running on Linux |
 | 0 | `is_platform_macos` | `is_platform_macos()` | Returns True if running on macOS |
 | 0 | `iter_data_list_with_media` | `iter_data_list_with_media(media_header_info, data_list, html_output=False)` | Stream rows with media reference columns converted for the requested output. |
-| 0 | `kmlgen` | `kmlgen(report_folder, kmlactivity, data_list, data_headers)` | (no docstring) |
+| 0 | `kmlgen` | `kmlgen(report_folder, kmlactivity, data_list, data_headers, kml_columns=())` | Write a KML point for each row with coordinates. |
 | 0 | `lava_only_info` | `lava_only_info(category, artifact_name, table_name, records)` | Stores artifact information in the lava_only_artifacts dictionary |
 | 0 | class `MediaItem` | `MediaItem(id)` | (no docstring) |
 | | `MediaItem.set_values` | `set_values(self, media_info)` | (no docstring) |
