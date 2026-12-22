@@ -10,7 +10,7 @@ __artifacts_v2__ = {
                        "established.",
         "author": "@abrignoni, @mattiaepi (Mattia Epifani)",
         "creation_date": "2026-07-26",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
         "notes": "Field names are those of the BMDiscoverabilitySignals class, read from "
@@ -25,7 +25,11 @@ __artifacts_v2__ = {
                  "on 18,894 rows, 258 of which had an empty Signal before; OS Build is filled on "
                  "17,734 rows, where Context ID (raw) held digits on 12,901; Context is filled on "
                  "1,768 rows, 6 more than Value was. On wilkerson_iphone16_ios26, 64 written "
-                 "records could not be decoded and are logged, not reported.",
+                 "records could not be decoded and are logged, not reported. CRC Passed says "
+                 "whether the record's data matched the checksum the SEGB file stores for it. A "
+                 "written record that shows False may not hold what was written. On the tested "
+                 "images it is False on 1 written row, on wilkerson_iphone16_ios26, which has no "
+                 "other value. It is blank on deleted rows, whose data is not decoded.",
         "paths": ('*/streams/*/Discoverability.Signals/local/*',),
         "output_types": "standard",
         "artifact_icon": "radio",
@@ -35,6 +39,7 @@ __artifacts_v2__ = {
             "hc_ios26": "26.5.2 | 142 rows",
             "iphone12_ios18": "168 rows",
             "iphone14plus_ios18": "31 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 7022 rows",
         },
     }
 }
@@ -108,13 +113,14 @@ def get_biomeDiscoverabilitySignals(context):
                                   _to_str(protostuff.get('2')),
                                   _to_str(protostuff.get('3')),
                                   _to_str(protostuff.get('4')),
-                                  filename, record.data_start_offset))
+                                  str(record.crc_passed), filename, record.data_start_offset))
 
             elif record.state == EntryState.Deleted:
                 data_list.append((ts, record.state.name, None, None, None, None,
-                                  filename, record.data_start_offset))
+                                  None, filename, record.data_start_offset))
 
     data_headers = (('SEGB Timestamp', 'datetime'), 'SEGB State', 'Content Identifier',
-                    'Context', 'OS Build', 'User Info', 'Filename', 'Offset')
+                    'Context', 'OS Build', 'User Info', 'CRC Passed', 'Filename',
+                    'Offset')
 
     return data_headers, data_list, '\n'.join(sorted(source_dirs))

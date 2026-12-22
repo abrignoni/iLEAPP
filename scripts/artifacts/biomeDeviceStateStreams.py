@@ -159,17 +159,22 @@ __artifacts_v2__ = {
                        "biome stream.",
         "author": "@abrignoni, @mattiaepi (Mattia Epifani)",
         "creation_date": "2026-07-25",
-        "last_update_date": "2026-08-20",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
         "notes": "Lock polarity compared with the _DKEvent.Device.IsLockedImputed stream "
                  "on the same device: 146 of 148 overlapping records agree, the exceptions "
-                 "falling on interval boundaries. A small number of records carry a two byte "
-                 "empty payload and are reported with no value.",
+                 "falling on interval boundaries. CRC Passed says whether the record's data "
+                 "matched the checksum the SEGB file stores for it. A written record that shows "
+                 "False may not hold what was written. On the tested images it is False on 20 "
+                 "written rows, 13 on dexter_ios18 and 7 on hc_ios18_7. The data of those 20 "
+                 "records is all zeros and they are reported with no value. It is blank on "
+                 "deleted rows, whose data is not decoded.",
         "paths": ('*/streams/*/Device.ScreenLocked/local/*',),
         "output_types": "standard",
         "artifact_icon": "lock",
         "sample_data": {
+            "dexter_ios18": "iOS 18.3.2 | 1661 rows",
             "hc_ios18_7": "iOS 18.7.8 | 932 rows",
             "iphone11_ios17": "iOS 17.3 | 703 rows",
         },
@@ -402,18 +407,21 @@ def _records(context, label, typess=None):
                 yield ts, record, None, filename
 
 
-def _parse_state(context, label, value_map, value_header='Value'):
-    data_headers = (('SEGB Timestamp', 'datetime'), 'SEGB State', value_header,
-                    f'{value_header} (raw)', 'Filename', 'Offset')
+def _parse_state(context, label, value_map, value_header='Value', show_crc=False):
+    data_headers = ((('SEGB Timestamp', 'datetime'), 'SEGB State', value_header,
+                     f'{value_header} (raw)') + (('CRC Passed',) if show_crc else ()) +
+                    ('Filename', 'Offset'))
     data_list = []
     for ts, record, protostuff, filename in _records(context, label):
         if protostuff is None:
-            data_list.append((ts, record.state.name, None, None, filename,
-                              record.data_start_offset))
+            data_list.append((ts, record.state.name, None, None) +
+                             ((None,) if show_crc else ()) +
+                             (filename, record.data_start_offset))
             continue
         raw = protostuff.get('1', '')
-        data_list.append((ts, record.state.name, value_map.get(raw, ''), raw, filename,
-                          record.data_start_offset))
+        data_list.append((ts, record.state.name, value_map.get(raw, ''), raw) +
+                         ((str(record.crc_passed),) if show_crc else ()) +
+                         (filename, record.data_start_offset))
     return data_headers, data_list, _source_path(context)
 
 
@@ -474,7 +482,7 @@ def get_biomeBatteryTemperature(context):
 
 @artifact_processor
 def get_biomeScreenLocked(context):
-    return _parse_state(context, 'Screen Locked', LOCKED)
+    return _parse_state(context, 'Screen Locked', LOCKED, show_crc=True)
 
 
 @artifact_processor

@@ -7,7 +7,7 @@ __artifacts_v2__ = {
                        "artifact."),
         "author": "@AlexisBrignoni, Claude, Codex",
         "creation_date": "2026-07-11",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
         "notes": ("Field names are those of the BMProactiveHarvestingMail class, read from "
@@ -19,7 +19,7 @@ __artifacts_v2__ = {
                  "equal on 73, within 60 seconds on 633 and more than 60 seconds apart on 32 of the "
                  "738 written records that held both. Sender and Recipient are the From and To "
                  "headers of field 10 (headers). Domain ID is field 2 (domainID), reported before "
-                 "as Message ID, and Message Identifier is field 5 (messageIdentifier). Message Identifier held a string of digits on each of the 1,216 written records that decoded; what store it indexes was not established. 28 written records on dexter_ios18 are not readable as this class (17 raised a decode error and 11 decoded to no reported field) and show their SEGB fields only. "
+                 "as Message ID, and Message Identifier is field 5 (messageIdentifier). Message Identifier held a string of digits on each of the 1,216 written records that decoded; what store it indexes was not established. 28 written records on dexter_ios18 are not readable as this class (17 raised a decode error and 11 decoded to no reported field) and show their SEGB fields only. CRC Passed says whether the record's data matched the checksum the SEGB file stores for it. A written record that shows False may not hold what was written. On the tested images it is False on those 28 rows only. It is blank on deleted rows, whose data is not decoded. "
                  "The SEGB Record Timestamp column is the record's first SEGB timestamp as read by ccl_segb (named creation in SEGB version 2). Deleted rows carry no stored fields."
                  " "
                  "On 4 further staged iOS 16 images (3 of them outside the sample_data keys) the stream is stored under MailContent, which BiomeLibrary.framework on macOS 27.2.1 (26B131) lists as its legacy name, and is read too. 3 of the 4 held written records, 513 in all, which decoded with field numbers that fit the class; none held field 30, so Date Received is blank on them. The tested iOS 15 image held no such folder."),
@@ -86,7 +86,7 @@ __artifacts_v2__ = {
                        "messages service, attachment path and the isFromMe flag)."),
         "author": "@AlexisBrignoni, Claude, Codex",
         "creation_date": "2026-07-11",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
         "notes": ("Field names are those of the BMProactiveHarvestingMessages class, read from "
@@ -100,7 +100,7 @@ __artifacts_v2__ = {
                  "Is From Me is field 22 (isFromMe); it is blank where the record "
                  "does not store it (27 of the 38). Unique ID is field 1 (uniqueID), reported "
                  "before as GUID. Deleted rows and the 5 written records on dexter_ios18 that are not readable as this class carry no Message Date. The SEGB Record Timestamp column is the record's first SEGB timestamp as read by ccl_segb (named creation in SEGB version 2). "
-                 "These fields were not reported before: Sender Handle (11.2, handle), Recipient and Recipient Handle (field 12, toHandles: 12.1 name, 12.2 handle), Messages Service (field 31, messagesService) and Attachment and Attachment Path (field 16, attachment: 16.3 path). Across the 21 staged iOS images, 6 held written records of this stream, 47 in all. 42 of the 47, on 5 images, decoded to fields of this class. Of the 5 on dexter_ios18, 1 raised a decode error and 4 decoded to no reported field. Sender Handle and Recipient Handle were set on the 42; the sender name and handle differed on 1 and the recipient name and handle on 14. Domain ID contained the sender handle on 19 and the recipient handle on 17 of the 42. Messages Service was set on 15, on 3 images, with 2 distinct values; Domain ID contained that value on 12 of the 15. Attachment Path was set on 6, on 2 images, and is the stored file URL. Attachment shows the file that URL names when the extraction holds it, found by its own path under SMS/Attachments, and is empty otherwise; the 5 distinct files those 6 records name were present in the 2 full extractions. The attachment's type field held one value on those 6 and its filename is part of the path, so neither is a separate column."),
+                 "These fields were not reported before: Sender Handle (11.2, handle), Recipient and Recipient Handle (field 12, toHandles: 12.1 name, 12.2 handle), Messages Service (field 31, messagesService) and Attachment and Attachment Path (field 16, attachment: 16.3 path). Across the 21 staged iOS images, 6 held written records of this stream, 47 in all. 42 of the 47, on 5 images, decoded to fields of this class. Of the 5 on dexter_ios18, 1 raised a decode error and 4 decoded to no reported field. Sender Handle and Recipient Handle were set on the 42; the sender name and handle differed on 1 and the recipient name and handle on 14. Domain ID contained the sender handle on 19 and the recipient handle on 17 of the 42. Messages Service was set on 15, on 3 images, with 2 distinct values; Domain ID contained that value on 12 of the 15. Attachment Path was set on 6, on 2 images, and is the stored file URL. Attachment shows the file that URL names when the extraction holds it, found by its own path under SMS/Attachments, and is empty otherwise; the 5 distinct files those 6 records name were present in the 2 full extractions. The attachment's type field held one value on those 6 and its filename is part of the path, so neither is a separate column. CRC Passed says whether the record's data matched the checksum the SEGB file stores for it. A written record that shows False may not hold what was written. On the tested images it is False on 5 written rows, the 5 on dexter_ios18 that are not readable as this class. It is blank on deleted rows, whose data is not decoded."),
         "paths": ('*/[Bb]iome/streams/restricted/ProactiveHarvesting.Messages/local/*',),
         "output_types": "standard",
         "artifact_icon": "message-circle",
@@ -125,7 +125,7 @@ __artifacts_v2__ = {
                        "equals the time a message was read was not tested here)."),
         "author": "@AlexisBrignoni, Claude, Codex",
         "creation_date": "2026-07-11",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
         "notes": ("Field names are those of the BMMessagesRead class, read from "
@@ -140,7 +140,7 @@ __artifacts_v2__ = {
                  "Epifani, '84 Streams Later, Part 2: Inside Apple Biome', "
                  "https://blog.digital-forensics.it/2026/07/84-streams-later-part-2-inside-apple.html"
                  " "
-                 "On 3 tested iOS 16 images the stream is stored under ReadMessage, which BiomeLibrary.framework on macOS 27.2.1 (26B131) lists as its legacy name, and is read too. The tested iOS 15 image held no such folder. Its 78 written records held field 1, and 73 held field 2; Marked Unread was False on all 73."),
+                 "On 3 tested iOS 16 images the stream is stored under ReadMessage, which BiomeLibrary.framework on macOS 27.2.1 (26B131) lists as its legacy name, and is read too. The tested iOS 15 image held no such folder. Its 78 written records held field 1, and 73 held field 2; Marked Unread was False on all 73. CRC Passed says whether the record's data matched the checksum the SEGB file stores for it. A written record that shows False may not hold what was written. On the tested images it is False on 124 written rows, all on dexter_ios18: 108 of them show no IDS Handle and no Marked Unread, 12 show both and 4 show Marked Unread only. It is blank on deleted rows, whose data is not decoded."),
         "paths": ('*/[Bb]iome/streams/restricted/Messages.Read/local/*',
                   '*/[Bb]iome/streams/*/ReadMessage/local/*'),
         "output_types": "standard",
@@ -167,7 +167,7 @@ __artifacts_v2__ = {
                        "timestamp."),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-07-11",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
         "notes": ("Field names are those of the BMScreenTimeAppUsage class, read from "
@@ -178,8 +178,9 @@ __artifacts_v2__ = {
                  "(absoluteTimestamp), which the framework decodes as Unix seconds; on the tested "
                  "images it was within 2 seconds of the SEGB record timestamp on 4,759 of the 4,766 "
                  "written records that held it, and within 10 seconds on the other 7. 10 written "
-                 "records on dexter_ios18 did not decode and are reported with their SEGB fields "
-                 "only. Timestamp is the SEGB record's creation timestamp as read by ccl_segb."),
+                 "records on dexter_ios18 are not readable as this class (2 raised a decode error and 8 "
+                 "decoded to no reported field) and are reported with their SEGB fields only. Timestamp is the SEGB record's creation timestamp as read by ccl_segb. "
+                 "CRC Passed says whether the record's data matched the checksum the SEGB file stores for it. A written record that shows False may not hold what was written. On the tested images it is False on those 10 rows only. It is blank on deleted rows, whose data is not decoded."),
         "paths": ('*/[Bb]iome/streams/restricted/ScreenTime.AppUsage/local/*',),
         "output_types": "standard",
         "artifact_icon": "clock",
@@ -345,8 +346,8 @@ def _source_path(context):
 
 
 def _records(context, typedef=None):
-    """Yields (segb_ts_utc, state_name, decoded_message_or_None, filename, offset)
-    for each non-tombstone SEGB record across the matched stream files."""
+    """Yields (segb_ts_utc, state_name, decoded_message_or_None, crc_passed, filename, offset),
+    crc_passed being None on a deleted record, for each non-tombstone SEGB record across the matched stream files."""
     for file_found in _stream_files(context):
         filename = os.path.basename(file_found)
         for record in read_segb_file(file_found):
@@ -358,9 +359,10 @@ def _records(context, typedef=None):
                     logfunc(f'Skipping {filename} record at offset {record.data_start_offset} '
                             f'due to protobuf decode error: {ex}')
                     message = None
-                yield ts, 'Written', message, filename, record.data_start_offset
+                yield (ts, 'Written', message, str(record.crc_passed), filename,
+                       record.data_start_offset)
             elif record.state == EntryState.Deleted:
-                yield ts, 'Deleted', None, filename, record.data_start_offset
+                yield ts, 'Deleted', None, None, filename, record.data_start_offset
 
 
 # Field types pinned from the BiomeLibrary classes so that a string whose bytes happen to
@@ -382,16 +384,17 @@ SCREENTIME_TYPEDEF = {'1': _INT, '2': _DBL, '3': _STR}
 def biomeProactiveMail(context):
     data_headers = (('SEGB Record Timestamp', 'datetime'), ('Message Date', 'datetime'),
                     ('Date Received', 'datetime'), 'SEGB State', 'Subject', 'Sender', 'Recipient',
-                    'Domain ID', 'Message Identifier', 'Filename', 'Offset')
+                    'Domain ID', 'Message Identifier', 'CRC Passed', 'Filename', 'Offset')
     data_list = []
-    for ts, state, message, filename, offset in _mail_records(context):
+    for ts, state, message, crc_passed, filename, offset in _mail_records(context):
         if message is None:
-            data_list.append((ts, '', '', state, '', '', '', '', '', filename, offset))
+            data_list.append((ts, '', '', state, '', '', '', '', '', crc_passed, filename, offset))
             continue
         data_list.append((ts, _cf_double_to_utc(message.get('3')),
                           _cf_double_to_utc(message.get('30')), state, _txt(message.get('11')),
                           _header(message, 'from'), _header(message, 'to'),
-                          _txt(message.get('2')), _txt(message.get('5')), filename, offset))
+                          _txt(message.get('2')), _txt(message.get('5')), crc_passed, filename,
+                          offset))
     return data_headers, data_list, _source_path(context)
 
 
@@ -400,7 +403,7 @@ def biomeProactiveMailBody(context):
     data_headers = (('SEGB Record Timestamp', 'datetime'), ('Message Date', 'datetime'), 'Subject',
                     'Sender', 'Message Identifier', 'Body (HTML)', 'Filename', 'Offset')
     data_list = []
-    for ts, _state, message, filename, offset in _mail_records(context):
+    for ts, _state, message, _crc_passed, filename, offset in _mail_records(context):
         body = _txt(message.get('14')) if message else ''
         if body:
             data_list.append((ts, _cf_double_to_utc(message.get('3')), _txt(message.get('11')),
@@ -430,12 +433,13 @@ def _attachment_media(context, attachment):
 def biomeProactiveMessages(context):
     data_headers = (('SEGB Record Timestamp', 'datetime'), ('Message Date', 'datetime'), 'SEGB State',
                     'Domain ID', 'Content', 'Sender', 'Sender Handle', 'Recipient', 'Recipient Handle',
-                    'Messages Service', ('Attachment', 'media'), 'Attachment Path', 'Is From Me', 'Unique ID', 'Filename',
-                    'Offset')
+                    'Messages Service', ('Attachment', 'media'), 'Attachment Path', 'Is From Me', 'Unique ID',
+                    'CRC Passed', 'Filename', 'Offset')
     data_list = []
-    for ts, state, message, filename, offset in _records(context, MESSAGES_TYPEDEF):
+    for ts, state, message, crc_passed, filename, offset in _records(context, MESSAGES_TYPEDEF):
         if message is None:
-            data_list.append((ts, '', state, '', '', '', '', '', '', '', None, '', '', '', filename, offset))
+            data_list.append((ts, '', state, '', '', '', '', '', '', '', None, '', '', '', crc_passed,
+                              filename, offset))
             continue
         from_handle = message.get('11', {})
         if not isinstance(from_handle, dict):
@@ -445,33 +449,34 @@ def biomeProactiveMessages(context):
                           _txt(from_handle.get('2')), _joined(message.get('12'), '1'),
                           _joined(message.get('12'), '2'), _txt(message.get('31')),
                           _attachment_media(context, _joined(message.get('16'), '3')),
-                          _joined(message.get('16'), '3'), _bool(message.get('22')), _txt(message.get('1')), filename, offset))
+                          _joined(message.get('16'), '3'), _bool(message.get('22')), _txt(message.get('1')),
+                          crc_passed, filename, offset))
     return data_headers, data_list, _source_path(context)
 
 
 @artifact_processor
 def biomeMessagesRead(context):
     data_headers = (('SEGB Record Timestamp', 'datetime'), 'SEGB State', 'IDS Handle', 'Marked Unread',
-                    'Filename', 'Offset')
+                    'CRC Passed', 'Filename', 'Offset')
     data_list = []
-    for ts, state, message, filename, offset in _records(context, READ_TYPEDEF):
+    for ts, state, message, crc_passed, filename, offset in _records(context, READ_TYPEDEF):
         handle = _txt(message.get('1')) if message else ''
         marked_unread = _bool(message.get('2')) if message else ''
-        data_list.append((ts, state, handle, marked_unread, filename, offset))
+        data_list.append((ts, state, handle, marked_unread, crc_passed, filename, offset))
     return data_headers, data_list, _source_path(context)
 
 
 @artifact_processor
 def biomeScreenTimeAppUsage(context):
     data_headers = (('Timestamp', 'datetime'), ('Absolute Timestamp', 'datetime'), 'SEGB State', 'Bundle ID',
-                    'Starting', 'Filename', 'Offset')
+                    'Starting', 'CRC Passed', 'Filename', 'Offset')
     data_list = []
-    for ts, state, message, filename, offset in _records(context, SCREENTIME_TYPEDEF):
+    for ts, state, message, crc_passed, filename, offset in _records(context, SCREENTIME_TYPEDEF):
         if message is None:
-            data_list.append((ts, '', state, '', '', filename, offset))
+            data_list.append((ts, '', state, '', '', crc_passed, filename, offset))
             continue
         data_list.append((ts, _unix_double_to_utc(message.get('2')), state, _txt(message.get('3')),
-                          _bool(message.get('1')), filename, offset))
+                          _bool(message.get('1')), crc_passed, filename, offset))
     return data_headers, data_list, _source_path(context)
 
 
@@ -539,7 +544,7 @@ def biomeKeyboardTokens(context):
     data_headers = (('Timestamp', 'datetime'), 'SEGB State', 'Token', 'Count', 'Token Type',
                     'Token Type (raw)', 'Locale', 'Filename', 'Offset')
     data_list = []
-    for ts, state, message, filename, offset in _records(context, KEYBOARD_TYPEDEF):
+    for ts, state, message, _crc_passed, filename, offset in _records(context, KEYBOARD_TYPEDEF):
         if message is None:
             data_list.append((ts, state, '', '', '', '', '', filename, offset))
             continue
