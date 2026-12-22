@@ -3,16 +3,16 @@ __artifacts_v2__ = {
     "telegramMessages": {
         "name": "Telegram Messages",
         "description": (
-            "Parses Telegram messages, including text, media, and forwarding information "
-            "from the local cache database. The Chat/Chat ID columns identify the conversation; "
+            "Parses Telegram messages, including text, media, and forwarding information, "
+            "from each account's local Postbox database (postbox/db/db_sqlite). The Chat/Chat ID columns identify the conversation; "
             "the Author/Author ID columns identify the sender of each individual message. "
             "Direction is Incoming when the stored flags carry the Incoming bit and Outgoing "
-            "otherwise. Account ID is the number in the account folder name the database "
+            "otherwise, so Outgoing does not show that a message was delivered. Account ID is the number in the account folder name the database "
             "was read from."
         ),
-        "author": "Stek29 / Victor Oreshkin, updated by @AlexisBrignoni, @JamesHabben",
+        "author": "Stek29 / Victor Oreshkin, updated by @AlexisBrignoni, @JamesHabben, Claude",
         "creation_date": "2023-05-01", # Placeholder, original date unknown
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-22",
         "requirements": "Python packages: mmh3",
         "category": "Messaging",
         "notes": "Original Gist: "
@@ -26,27 +26,55 @@ __artifacts_v2__ = {
                  "name. A database that raises an SQLite error is named in the run log; rows "
                  "read from it before the error are kept. A media entry the decoder cannot "
                  "read, whether embedded in the message or referenced from it, is named in the "
-                 "run log and the row's Action Data says it could not be read; the message row "
-                 "is kept. This handling was exercised on constructed test data; no tested "
-                 "image produced such an entry. The located-at path lists every "
-                 "database read. In the client's "
-                 "TelegramMediaMap record 'bt' is liveBroadcastingTimeout, printed here as "
+                 "run log and the row's Media and Action Details says it could not be read; the "
+                 "message row is kept. This handling was exercised on constructed test data; no "
+                 "tested image produced such an entry. The located-at path lists every "
+                 "database read. Client source lines cited below are at Telegram-iOS 6ad963e5. "
+                 "Timestamp is the time in the key of the message table (t7), in Unix seconds, "
+                 "shown in UTC (key layout: MessageHistoryTable.swift lines 122 to 127). On a message from the server it is the date the server gave "
+                 "(StoreMessage_Telegram.swift line 1485). On a message the client creates the "
+                 "client sets it: its server-adjusted clock for an ordinary Local message (EnqueueMessage.swift "
+                 "line 753), the scheduled time for a ScheduledLocal message and 0 for a "
+                 "QuickReplyLocal one (same file, lines 958 to 970), which shows as 1 January 1970. Original Message "
+                 "Timestamp and Forward From are the date and author in the forward header of a "
+                 "forwarded message. The Telegram API describes that date as when the message was "
+                 "originally sent (core.telegram.org/constructor/messageFwdHeader, read on 22 December 2026), and "
+                 "the client stores it (StoreMessage_Telegram.swift lines 1176 and 1213 to 1217), so it is not "
+                 "the time of forwarding. Media and Action Details shows the message namespace when "
+                 "it is not 0 (Cloud), as the stored number and the client's name for it: 1 Local, "
+                 "2 SecretIncoming, 3 ScheduledCloud, 4 ScheduledLocal, 5 QuickReplyCloud, 6 "
+                 "QuickReplyLocal, 7 EphemeralLocal (SyncCore_Namespaces.swift lines 6 to 13). "
+                 "Local does not by itself mean the device user wrote the message: the client also "
+                 "stores a service notification as an incoming Local message "
+                 "(AccountStateManagementUtils.swift lines 1202 to 1273). 9 rows on abe_ios16 are "
+                 "namespace 1, all Incoming; dexter_ios18, hc_ios17_2, iphone11_ios17 and "
+                 "otto_ios17 hold only namespace 0. The same column names the Unsent, Failed and "
+                 "Sending flags when set (Postbox Message.swift lines 487 to 491). That part "
+                 "follows the source; none of the three flags was set on those 5 images. In the "
+                 "client's TelegramMediaMap record 'bt' is liveBroadcastingTimeout, printed here as "
                  "'bt (liveBroadcastingTimeout)' with the stored number and no unit, and 'hdg' "
-                 "is heading (SyncCore_TelegramMediaMap.swift lines 159 to 189 at "
-                 "Telegram-iOS 6ad963e5). A location is labelled Dynamic Location Update when "
-                 "either is present. Venue details are read from the 've' object of the same "
+                 "is heading (SyncCore_TelegramMediaMap.swift lines 159 to 189). A location is "
+                 "labelled Dynamic Location Update when either is present and Static Location "
+                 "otherwise; both labels are this module's wording, not stored values. Accuracy is "
+                 "printed in meters and heading in degrees, as the Telegram API describes them "
+                 "(core.telegram.org/constructor/geoPoint and messageMediaGeoLive, read on 22 December 2026). Venue details "
+                 "are read from the 've' object of the same "
                  "record: 'ti' title, 'ad' address, 'pr' provider, 'id' and 'ty' type (same "
                  "file, lines 82 to 102). The venue reading follows that source and was not "
-                 "exercised on a tested image. A photo message can reference several representations, each with "
-                 "its own file name, so every representation of an image is offered to the file "
-                 "search rather than the largest alone. When only a file with the _partial suffix "
-                 "is found under the names the message references, that file is attached and the "
-                 "row says so. The row text calls it an incomplete download; what the suffix "
-                 "marks is not sourced here. File, image and webpage IDs shorter than 12 bytes "
+                 "exercised on a tested image. A photo message can reference several representations, "
+                 "each with its own file name, so every representation of an image is offered to the "
+                 "file search rather than the largest alone. When only a file with the _partial "
+                 "suffix is found under the names the message references, that file is attached and "
+                 "the row says so. The client keeps a resource under a partial path ending in "
+                 "_partial and a complete path without it (MediaBox.swift line 241). It also "
+                 "reports a _partial file of the full size as local in one status check (same file, line 478). This "
+                 "module does not check whether a _partial file holds the whole media. "
+                 "File, image and webpage IDs shorter than 12 bytes "
                  "remain unknown; nonempty short IDs are logged with media type and byte length. "
-                 "Message text and independently decoded media metadata are retained. This "
-                 "handling was exercised on constructed test data; no tested image produced "
-                 "a short ID. A database with no message table (t7) gives no rows and is noted in the run log by account id.",
+                 "Message text and independently decoded media metadata are retained. The file ID "
+                 "case was exercised on constructed test data, the image and webpage cases were not; "
+                 "no tested image produced a short ID. A database with no message table (t7) gives "
+                 "no rows and is noted in the run log by account id.",
         "paths": (
             '*/telegram-data/account-*/postbox/db/db_sqlite*',
             '*/telegram-data/account-*/postbox/media/**'
@@ -62,7 +90,7 @@ __artifacts_v2__ = {
                 "timeColumn": "Timestamp",
                 "senderColumn": "Author",
                 "sentMessageLabelColumn": "Author",
-                "mediaColumn": "Thumbnail"
+                "mediaColumn": "Media"
             }
         },
         "artifact_icon": "brand-telegram",
@@ -71,6 +99,7 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Telegram Messenger 11.0.2 | 1 row",
             "fsfull002_ios17": "iOS 17.1 | Telegram Messenger 9.6.3 | 33 rows",
             "hc_ios18_7": "iOS 18.7.8 | Telegram Messenger 12.6.3 | 11 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Telegram Messenger 10.1.2 | 4 rows",
             "iphone11_ios17": "iOS 17.3 | Telegram Messenger 10.14.2 | 250 rows",
             "otto_ios17": "iOS 17.5.1 | Telegram Messenger 11.0 | 1687 rows",
             "abe_ios16": "iOS 16.5 | Telegram Messenger 9.6.3 | 1308 rows",
@@ -99,6 +128,18 @@ from scripts.ilapfuncs import artifact_processor, open_sqlite_db_readonly, check
 MEDIA_DECODE_ERRORS = (ValueError, struct.error)
 UNREADABLE_MEDIA = object()
 
+# Namespaces.Message, SyncCore_Namespaces.swift lines 6 to 13 at Telegram-iOS 6ad963e5.
+CLOUD_NAMESPACE = 0
+MESSAGE_NAMESPACES = {
+    1: 'Local',
+    2: 'SecretIncoming',
+    3: 'ScheduledCloud',
+    4: 'ScheduledLocal',
+    5: 'QuickReplyCloud',
+    6: 'QuickReplyLocal',
+    7: 'EphemeralLocal',
+}
+
 
 def error_name(err):
     """struct.error's own name is the bare word 'error', which says nothing in a log."""
@@ -113,16 +154,16 @@ def telegramMessages(context):
     """ see artifact description """
     data_headers = [
         ('Timestamp', 'datetime'),
-        ('Forward Timestamp', 'datetime'),
+        ('Original Message Timestamp', 'datetime'),
         'Direction',
         'Author',
         'Chat',
         'Text',
-        ('Thumbnail', 'media'),
+        ('Media', 'media'),
         'Chat ID',
         'Thread ID',
         'Author ID',
-        'Action Data',
+        'Media and Action Details',
         'Forward From',
         'Account ID',
     ]
@@ -563,9 +604,9 @@ def telegramMessages(context):
                     found_media_file_path = path
                     break
             if not found_media_file_path:
-                # A _partial file is a download the device started and never
-                # finished. The message referenced the media; the bytes on disk
-                # are incomplete. That is reported rather than dropped.
+                # The client keeps a resource under a name ending in _partial or
+                # under the plain name (MediaBox.swift line 241 at Telegram-iOS
+                # 6ad963e5). The row says when only the _partial one was found.
                 for candidate in media_search_ids:
                     path = media_index_param.get(f'{candidate}_partial')
                     if path and os.path.isfile(path):
@@ -576,7 +617,19 @@ def telegramMessages(context):
             if found_media_file_path:
                 media_item_ref_id = check_in_media(file_path=found_media_file_path)
                 if partial_only:
-                    action_data_parts.append('Media file on device is an incomplete download')
+                    action_data_parts.append('Only a _partial file was found for this media')
+
+        if idx.namespace != CLOUD_NAMESPACE:
+            name = MESSAGE_NAMESPACES.get(idx.namespace)
+            action_data_parts.append(
+                f'Message namespace: {idx.namespace}' + (f' ({name})' if name else '')
+            )
+        send_flags = [
+            flag.name for flag in (MessageFlags.Unsent, MessageFlags.Failed, MessageFlags.Sending)
+            if flag in msg_data['flags']
+        ]
+        if send_flags:
+            action_data_parts.append(f"Message flags: {', '.join(send_flags)}")
 
         final_action_data_text = '; '.join(filter(None, action_data_parts))
         text_content = msg_data.get('text', '')
