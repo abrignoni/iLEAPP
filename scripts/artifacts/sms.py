@@ -247,8 +247,12 @@ class ContactMatcher:
         exact = [name for contact, name in self.phones if contact[1] == number[1]]
         if exact:
             return exact
-        endings = [(_ending_digits(number, contact), name) for contact, name in self.phones]
-        return [f'{name} (last {count} digits)' for count, name in endings if count]
+        endings = {}
+        for contact, name in self.phones:
+            count = _ending_digits(number, contact)
+            if count > endings.get(name, 0):
+                endings[name] = count
+        return [f'{name} (last {count} digits)' for name, count in endings.items()]
 
     def describe(self, handles):
         """'handle: names' for each handle that matches a contact."""

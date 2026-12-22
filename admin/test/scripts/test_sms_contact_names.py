@@ -43,6 +43,11 @@ class ContactMatcherTests(unittest.TestCase):
                                 ('Ana', None, None, PHONE, '212-555-0100'))
         self.assertEqual(matcher.names('+12125550100'), 'Ana (last 10 digits) | Bo (last 7 digits)')
 
+    def test_a_name_is_listed_once_with_its_longest_match(self):
+        matcher = self._matcher(('Ana', None, None, PHONE, '5550100'), ('Ana', None, None, PHONE, '2125550100'),
+                                ('Ana', None, None, PHONE, '5550100'))
+        self.assertEqual(matcher.names('+12125550100'), 'Ana (last 10 digits)')
+
     def test_an_exact_match_leaves_endings_out(self):
         matcher = self._matcher(('Bo', None, None, PHONE, '5550100'), ('Ana', None, None, PHONE, '+12125550100'))
         self.assertEqual(matcher.names('+12125550100'), 'Ana')
