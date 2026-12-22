@@ -127,7 +127,8 @@ class GroupMePicturesTest(unittest.TestCase):
         self.store(URL)
         self.web_cache('com.groupme.iphone-app', (URL + '.large', 1, 'LARGE'), (URL, 1, 'FULL'), (other + '.preview', 1, 'P'),
                        ('https://api.example.com/x', 0, b'{"a": 1}'),
-                       ('https://powerups.s3.amazonaws.com/s.png', 0, jpeg))
+                       ('https://powerups.s3.amazonaws.com/s.png', 0, jpeg),
+                       ('https://i.example.com/v.mp4', 0, b'\x00\x00\x00\x18ftypmp42'))
         for name in ('FULL', 'LARGE', 'P'):
             self.put(self.app, 'Library/Caches/com.groupme.iphone-app/fsCachedData', name, data=jpeg)
         self.put(self.app, 'Library/Caches/imagecache', 'unnamed', data=b'\x89PNG')

@@ -168,20 +168,32 @@ __artifacts_v2__ = {
         'requirements': 'none',
         'category': 'Messaging',
         'notes': "One row per picture found in the app's caches: Library/Caches/com.groupme.iphone-app"
-                 " and ImageFetch (Cache.db and fsCachedData) and Library/Caches/imagecache. When a "
-                 "picture is cached in several sizes one is shown, and Size says which: full first, "
-                 "then the copies whose address ends in .large, .preview or .avatar. Recorded In lists"
-                 " where GroupMe.sqlite holds the picture's address; blank means none of the "
-                 "attachment, message, gallery, chat, member and contact address columns has it. That "
-                 "does not show that a message was deleted: the app also caches pictures it only "
-                 "displayed. Cached is the earliest time_stamp the URL cache still holds for the "
-                 "address, a UTC time the database sets when it stores a response, not the time the "
-                 "picture was sent. It is blank for a picture found only in imagecache. File Modified "
-                 "is the modified time the tool reads from the input for the file shown. imagecache "
-                 "names are hashes of the address (see GroupMe - Messages); Picture Address is blank "
-                 "when no known address gives that name. Sticker sheets, place icons and an analytics "
-                 "image, from powerups.s3.amazonaws.com, powerup.groupme.com, ss3.4sqi.net and "
-                 "images.mxpnl.com, are left out. A container with no GroupMe.sqlite is not read.",
+                 " and ImageFetch (Cache.db and fsCachedData) and Library/Caches/imagecache. A cached "
+                 "item is listed when its first bytes are those of a JPEG, PNG, GIF, WebP, HEIC or "
+                 "AVIF file. A file in fsCachedData with no row in Cache.db is not read; none was seen"
+                 " on the tested images. The Library/Caches/GMImages-ver513 folder seen on "
+                 "hickman_ios14 is not read. When a picture is cached under several addresses one copy"
+                 " is shown. Size is the ending of the address it was cached under: full means no "
+                 "ending, then large, preview and avatar, tried in that order. It is not a measured "
+                 "pixel size. Recorded In lists where GroupMe.sqlite holds the picture's address. "
+                 "Blank means the address is not the value of any of these nine columns: "
+                 "ZGMATTACHMENT.ZURL and ZVIDEOTHUMBNAILURL, ZGMMESSAGE.ZFIRSTIMAGEURL and ZAVATARURL,"
+                 " ZGMGALLERYIMAGE.ZURL and ZAVATARURL, and ZAVATARURL of ZGMCHAT, ZGMMEMBER and "
+                 "ZGMRELATIONSHIP. Other columns are not searched. On iphone11_ios17 one address with "
+                 "a blank Recorded In is inside ZGMMESSAGE.ZGENERICDATA. A blank Recorded In does not "
+                 "show that a message was deleted. Why the app cached a picture whose address the "
+                 "store does not hold is not established. Cached is the earliest time_stamp the URL "
+                 "cache holds for the address of the copy shown, a UTC text time whose column defaults"
+                 " to SQLite's CURRENT_TIMESTAMP. It is the cache's time, not the time the picture was"
+                 " sent, and is blank when the URL cache has no entry for that copy. File Modified is "
+                 "the modified time the tool reads from the input for the file shown. From a folder "
+                 "copy this can be the copy's time and not the device's. It is blank when the picture "
+                 "is stored as bytes inside Cache.db. imagecache names follow the rule described in "
+                 "GroupMe - Messages, which is derived from the files. Picture Address is blank when "
+                 "no address in those columns or in the URL cache gives that name; Recorded In is then"
+                 " blank too. Entries from powerups.s3.amazonaws.com (PNG files under /emoji/), "
+                 "powerup.groupme.com, ss3.4sqi.net (place category icons by their path) and "
+                 "images.mxpnl.com are left out. A container with no GroupMe.sqlite is not read.",
         'paths': (
             '*/mobile/Containers/Data/Application/*/Library/Application Support/GroupMe.sqlite*',
             '*/mobile/Containers/Data/Application/*/Documents/GroupMe.sqlite*',
@@ -765,7 +777,8 @@ def _is_picture(path, body):
     if path:
         with open(path, 'rb') as handle:
             body = handle.read(12)
-    return body.startswith((b'\xff\xd8\xff', b'\x89PNG', b'GIF8')) or body[8:12] == b'WEBP' or body[4:8] == b'ftyp'
+    return body.startswith((b'\xff\xd8\xff', b'\x89PNG', b'GIF8')) or body[8:12] == b'WEBP' \
+        or body[4:12] in (b'ftypheic', b'ftypheix', b'ftypmif1', b'ftypavif')
 
 
 def _recorded_addresses(store_path):
@@ -783,13 +796,13 @@ def _recorded_addresses(store_path):
 
 
 def _cached_times(context, databases):
-    """{full address: earliest response time the URL cache databases hold for any size of it}."""
+    """{address as cached: earliest response time the URL cache databases hold for it}."""
     times = {}
     for database in databases:
         try:
             for record in get_sqlite_db_records(
                     database, "SELECT request_key AS address, time_stamp AS cached FROM cfurl_cache_response"):
-                address, cached = _full_address(str(record['address'])), record['cached']
+                address, cached = str(record['address']), record['cached']
                 if cached and cached < times.get(address, '~'):
                     times[address] = cached
         except (sqlite3.DatabaseError, TypeError) as ex:
@@ -840,7 +853,7 @@ def groupMeCachedPictures(context):
                     continue
                 modified = _file_times(context.get_seeker(), path)[0] if path else None
                 data_list.append((
-                    _utc_reading(times.get(address)), convert_unix_ts_to_utc(modified) or '', reference,
+                    _utc_reading(times.get(address + size)), convert_unix_ts_to_utc(modified) or '', reference,
                     ', '.join(recorded.get(address, ())), address, size.lstrip('.') or 'full',
                     os.path.basename(path) if path else ''))
                 if path:
