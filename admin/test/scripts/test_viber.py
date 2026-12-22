@@ -254,8 +254,8 @@ class ViberChatsTests(unittest.TestCase):
             self._add(apps / 'com.viber/Documents/Attachments', 'backup.jpg')]
         self.assertCountEqual(self._unlinked(files), [
             ('AttachmentsPreview', 'orphan.jpg', 2, 'Linked to no message'),
-            ('Attachments', 'left.jpg', 2, 'None'),
-            ('Attachments', 'backup.jpg', 2, 'None')])
+            ('Attachments', 'left.jpg', 2, 'No attachment record'),
+            ('Attachments', 'backup.jpg', 2, 'No attachment record')])
 
     def test_nothing_is_reported_when_a_table_cannot_be_read(self):
         left = self._add(self.root / VIBER / 'AttachmentsPreview', 'left.jpg')
@@ -278,7 +278,7 @@ class ViberChatsTests(unittest.TestCase):
         db.close()
         folder = self.root / VIBER / 'AttachmentsPreview'
         files = [self._add(folder, 'clip.jpg'), self._add(folder, 'paper.jpg')]
-        self.assertEqual(self._unlinked(files), [('AttachmentsPreview', 'paper.jpg', 2, 'None')])
+        self.assertEqual(self._unlinked(files), [('AttachmentsPreview', 'paper.jpg', 2, 'No attachment record')])
         # Viber - Chats shows the preview with the video's full name, so the .jpg is on no message
         files.append(self._add(folder, 'clip.mp4'))
         self.assertEqual([row[1] for row in self._unlinked(files)], ['clip.jpg', 'paper.jpg'])

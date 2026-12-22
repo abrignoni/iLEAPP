@@ -202,8 +202,9 @@ __artifacts_v2__ = {
     },
     'viber_unlinked_media': {
         'name': 'Viber - Media With No Message',
-        'description': "Files in Viber's Attachments and AttachmentsPreview folders that no message row of "
-                       "Contacts.data names, so they are not in the Viber - Chats report.",
+        'description': "Files in Viber's Attachments and AttachmentsPreview folders whose name is not the "
+                       "attachment name of any message row of Contacts.data. Viber - Chats shows them on no "
+                       "row as an attachment or preview.",
         'author': '@AlexisBrignoni, Claude',
         'creation_date': '2026-12-22',
         'last_update_date': '2026-12-22',
@@ -217,7 +218,8 @@ __artifacts_v2__ = {
                  "the file is in. On the 247 names in sample_data found in both folders the two files "
                  "never had the same bytes; what the app writes to each is not established. Attachment "
                  "Record is Linked to no message when ZATTACHMENT has a row matched that way that no "
-                 "message points to, and None when it has no such row. Only the Attachments folder of the "
+                 "message points to, and No attachment record when it has no such row. A name inside the "
+                 "quoted part of a message is not compared. Only the Attachments folder of the "
                  "com.viber container is read, identified by "
                  "MCMMetadataIdentifier in the container's metadata plist or, in an iTunes backup, by the "
                  "folder name. An Attachments folder whose container cannot be identified is not read. "
@@ -226,7 +228,7 @@ __artifacts_v2__ = {
                  "hickman_ios14 hold them beside the media, and there they start with the AppleDouble "
                  "magic number (00 05 16 07), so they are not "
                  "media. No image in sample_data produced a row; "
-                 "the artifact was checked on made-up files.",
+                 "the reporting path ran only in the module's unit tests, on made-up files.",
         'paths': (
             '**/com.viber/database/Contacts.data*',
             '**/Containers/Data/Application/*/Documents/Attachments/*',
@@ -1057,6 +1059,6 @@ def viber_unlinked_media(context):
             continue
         label = f'Preview {path.name}' if folder == 'AttachmentsPreview' else path.name
         data_list.append((check_in_media(file_found, label), folder, path.name, os.path.getsize(file_found),
-                          'Linked to no message' if linked is not None else 'None'))
+                          'Linked to no message' if linked is not None else 'No attachment record'))
 
     return data_headers, data_list, data_source
