@@ -2,25 +2,31 @@ __artifacts_v2__ = {
     "get_biomeHardware": {
         "name": "Biome - Hardware Reliability",
         "description": "Parses hardware reliability entries from biomes",
-        "author": "@JohnHyla",
+        "author": "@JohnHyla, Claude",
         "creation_date": "2024-10-17",
         "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
         "notes": "Field names are those of the BMOSAnalyticsReliability class, read from "
                  "BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was "
-                 "read. The Reason column was reported before as Hardware. CRC Passed says whether "
+                 "read. CRC Passed says whether "
                  "the record's data matched the checksum the SEGB file stores for it. A written "
-                 "record that shows False may not hold what was written. No row on the tested images"
-                 " shows False. On otto_ios17, 12 written trailer entries at 7 offsets fail the "
+                 "record that shows False may not hold what was written. No row shows False on the 20 "
+                 "images measured, which are the sample_data keys other than iphone12_ios18. On "
+                 "otto_ios17, 12 written trailer entries at 7 offsets fail the "
                  "checksum, did not decode, and are logged, not reported. 3 more written entries in "
                  "that file give no row and no log line. On otto_ios17, 7 of the written rows are "
                  "records that do not start where the record before them in the file ends. Each is "
                  "read from the first 4-byte boundary at or after the end offset of the entry that "
                  "follows its own in the trailer, and only because the stored checksum matches the "
-                 "data there. The trailer of that file holds two runs of entries whose end offsets "
-                 "overlap. That fits a data area written a second time, but the cause is not "
-                 "sourced. CRC Passed is blank on deleted rows, whose data is not decoded.",
+                 "data there. The trailer of that file holds three runs of entries whose end offsets "
+                 "overlap, of 9, 6 and 2,795 entries. That fits a data area written more than once, "
+                 "but the cause is not sourced. CRC Passed is blank on deleted rows, whose data is "
+                 "not decoded. Offset is a byte offset in the file named in Filename. In a SEGB "
+                 "version 1 file it is where the record's data starts; in a version 2 file it is "
+                 "where the record's 8-byte header starts, and the data follows it. Files in the "
+                 "stream's tombstone folder are not read and give no row; on abe_ios16 that folder "
+                 "holds one file with 632 written and 2,659 deleted entries.",
         "paths": ('*/Biome/streams/restricted/OSAnalytics.Hardware.Reliability/local/*'),
         "output_types": "standard",
         "artifact_icon": "cpu",
@@ -36,6 +42,16 @@ __artifacts_v2__ = {
             "abe_ios16": "iOS 16.5 | 4493 rows",
             "felix23_ios16": "iOS 16.5 | 1279 rows",
             "magnet_ios16": "iOS 16.1.1 | 236 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 231 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 263 rows",
+            "falken_ios26": "iOS 26.2.1 | 531 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 772 rows",
+            "hc_ios26": "iOS 26.5.2 | 71 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 687 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 654 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 233 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 1132 rows",
+            "belkactf6_tar": "iOS 16.3 | 378 rows",
         }
     }
 }
