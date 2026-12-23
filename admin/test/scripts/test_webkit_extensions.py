@@ -269,6 +269,19 @@ class WebKitExtensionTests(unittest.TestCase):
         assert row['Salt'] == ''
         assert row['Header Hash Status'] == 'Salt not acquired'
 
+    def test_folder_and_partition_columns_are_filled(self):
+        record, salt = _cache_file(self.tmp_path, 'APP', b'12345678')
+        info = webkit.__artifacts_v2__['webkit_additional_cache_records']
+        for research in (False, True):
+            with mock.patch.dict(info, research_mode=research), \
+                    mock.patch.object(webkit, '_thumbnail', lambda *args: None):
+                row, = _run(self.tmp_path, [record, salt], webkit, 'webkit_additional_cache_records')
+            assert row['Records Folder'] == 'PARTITION'
+            assert row['Container GUID'] == 'APP'
+            assert 'Application GUID' not in row
+        assert row['Partition (as stored)'] == 'example.org'
+        assert row['Partition Flag'] != ''
+
     def test_more_than_one_hundred_response_headers_are_read(self):
         path = self.tmp_path / 'record'
         headers = {f'X-Header-{index}': str(index) for index in range(150)}

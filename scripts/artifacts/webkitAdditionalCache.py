@@ -23,7 +23,7 @@ __artifacts_v2__ = {
         'description': 'Resource URLs and HTTP response metadata from additional WebKit '
                        'NetworkCache stores, including SafariViewService.',
         'author': '@ForensikITGmbH',
-        'creation_date': '2026-10-12', 'last_update_date': '2026-10-12',
+        'creation_date': '2026-10-12', 'last_update_date': '2026-12-23',
         'requirements': 'none', 'category': 'Browsers',
         'notes': 'Complements the original webkit.py artifact without changing it. Records '
                  'under Library/Caches/WebKit/NetworkCache are left to that artifact. '
@@ -39,12 +39,20 @@ __artifacts_v2__ = {
                  'and no decoded fields; no version 18 sample was tested. '
                  'A cache entry is evidence '
                  'of a cached resource, not a user navigation or link click. Timestamp '
-                 'is the stored cache-entry time in Unix seconds. Raw time, byte range '
+                 'is the stored cache-entry time in Unix seconds. Records Folder is the name '
+                 'of the folder under Records that holds the record. Raw time, byte range '
                  'and partial-decoding status are retained. Byte Range held no value on '
                  'any of the 12,158 rows in the four tested images with data. '
                  'Header hashes are checked '
                  'when the corresponding store salt is acquired; persistence checksums '
-                 'are not verified. Research mode exposes additional encoded fields. '
+                 'are not verified. For a record outside an app container, Identifier is the '
+                 'folder name after Library/Caches or Library/WebKit when it starts with com., '
+                 'and Container Type then reads System service; neither comes from owner '
+                 'metadata. Additional encoded fields are shown only in the module\'s research '
+                 'mode, which is off by default. There, Header is the storage version, Meta SHA1 '
+                 'and Body SHA1 are hashes of the store salt plus the data, Encoding Type is the '
+                 'text encoding name, and Has Cookie is Yes when a response header name contains '
+                 'cookie. '
                  'Sources, WebKit at a storage version 17 commit: '
                  'https://github.com/WebKit/WebKit/blob/'
                  'cffd5ed032c478c1dee5311a89b91e64909e8b90/Source/WebKit/'
@@ -81,7 +89,7 @@ _MAX_IMAGE_BYTES = 64 * 1024 * 1024
 
 RESEARCH_HEADERS = (
     ('Timestamp', 'datetime'), 'Raw Timestamp',
-    'Application GUID', 'Records GUID', 'File', 'Salt', 'Header', 'Partition',
+    'Records Folder', 'File', 'Salt', 'Header', 'Partition (as stored)',
     'Partition Flag', 'Type', 'Type Flag', 'URI', 'URI Flag',
     'Filename', 'Foldername', 'Meta SHA1', 'Meta Size',
     'Body SHA1', 'Body Size', 'Is Body Inline', 'Metadata Checksum', 'Start of Meta',
@@ -150,15 +158,10 @@ def cache_record_timestamp(timestamp):
     return unix_timestamp(timestamp)
 
 
-def extract_path_info(file_path):
-    parts = str(file_path).replace('\\', '/').split('/')
-    app_guid = records_guid = ''
-    for index, part in enumerate(parts[:-1]):
-        if part in ('Application', 'PluginKitPlugin', 'AppGroup'):
-            app_guid = parts[index + 1]
-        elif part == 'Records':
-            records_guid = parts[index + 1]
-    return app_guid, records_guid
+def _records_folder(relative_path):
+    """The name of the folder under Records that holds the record."""
+    match = re.search(r'/Records/([^/]+)/Resource/[^/]+$', relative_path)
+    return match[1] if match else ''
 
 
 def _store_root(path):
@@ -275,7 +278,7 @@ def webkit_additional_cache_records(context):
     research = context.get_artifact_info().get('research_mode', False)
     headers = RESEARCH_HEADERS if research else (
         ('Timestamp', 'datetime'), 'Raw Timestamp',
-        'Application GUID', 'Records GUID', 'File', 'Salt', 'URI',
+        'Records Folder', 'File', 'Salt', 'URI',
         'Content Type', 'Body Size', 'Is Body Inline', 'HTTP Headers', 'Response Code',
         'Full File Path', ('Thumbnail', 'media'),
     )
@@ -301,9 +304,9 @@ def webkit_additional_cache_records(context):
         sources.add(evidence_path(context, os.path.dirname(path)))
         salt = salts.get(_store_root(path), b'')
         values, body_offset = _parse_record(path, salt)
-        app_guid, record_guid = extract_path_info(path)
-        values.update({'Application GUID': app_guid, 'Records GUID': record_guid,
-                       'File': Path(path).name, 'Salt': salt.hex(), 'Full File Path': relative})
+        values.update({'Records Folder': _records_folder(relative), 'File': Path(path).name,
+                       'Salt': salt.hex(), 'Full File Path': relative,
+                       'Partition (as stored)': values.get('Partition', '')})
         values['Thumbnail'] = _thumbnail(path, values, body_offset, context)
         values.update(zip(OWNER_HEADERS, resolver.resolve(path)))
         result.add_row(tuple(values.get(header[0] if isinstance(header, tuple) else header, '')
