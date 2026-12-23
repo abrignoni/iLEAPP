@@ -10,15 +10,15 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/appleWifiPlist/testdata.appleWifiPlist.appleWifiScannedPrivate.josh_ios15_ffs.zip",
-    "start_time": "2026-08-25T15:39:10.576735+00:00",
-    "end_time": "2026-08-25T15:39:10.598919+00:00",
-    "run_time_seconds": 0.0001709461212158203,
+    "start_time": "2026-12-23T03:14:56.556052+00:00",
+    "end_time": "2026-12-23T03:14:56.592293+00:00",
+    "run_time_seconds": 0.00026988983154296875,
     "last_commit": {
-      "hash": "fcdf0afcbed8365c188cd997629ef87dc95c0321",
+      "hash": "61bf8f7f0c68da449b6d450a3bda276da9dcb2d7",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-08-20T23:00:52-05:00",
-      "message": "Report real source paths across 83 more modules"
+      "date": "2026-11-28T11:47:58-05:00",
+      "message": "Describe each source of the WiFi sibling rows"
     }
   },
   "headers": [
@@ -30,8 +30,8 @@
     "First Join With New MAC Timestamp",
     "SSID",
     "BSSID",
-    "MAC Used For Network",
-    "Private MAC Computed For Network",
+    "Private MAC Address In Use",
+    "Private MAC Address Value",
     "MAC Valid",
     "In Known Networks",
     "Source File"

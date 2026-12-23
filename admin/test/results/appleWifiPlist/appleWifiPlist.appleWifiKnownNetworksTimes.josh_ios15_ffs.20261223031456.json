@@ -4,27 +4,25 @@
     "artifact_name": "WiFi Known Networks Times",
     "function_name": "appleWifiKnownNetworksTimes",
     "case_number": "josh_ios15_ffs",
-    "number_of_columns": 14,
+    "number_of_columns": 15,
     "number_of_rows": 1,
     "total_data_size_bytes": 146,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/appleWifiPlist/testdata.appleWifiPlist.appleWifiKnownNetworksTimes.josh_ios15_ffs.zip",
-    "start_time": "2026-08-25T15:39:10.457395+00:00",
-    "end_time": "2026-08-25T15:39:10.479779+00:00",
-    "run_time_seconds": 0.0002770423889160156,
+    "start_time": "2026-12-23T03:14:56.517674+00:00",
+    "end_time": "2026-12-23T03:14:56.555182+00:00",
+    "run_time_seconds": 0.0003819465637207031,
     "last_commit": {
-      "hash": "fcdf0afcbed8365c188cd997629ef87dc95c0321",
+      "hash": "61bf8f7f0c68da449b6d450a3bda276da9dcb2d7",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-08-20T23:00:52-05:00",
-      "message": "Report real source paths across 83 more modules"
+      "date": "2026-11-28T11:47:58-05:00",
+      "message": "Describe each source of the WiFi sibling rows"
     }
   },
   "headers": [
     "Last Updated",
-    "SSID",
-    "BSSID",
     "Last Auto Joined",
     "Last Joined",
     "System Joined",
@@ -35,13 +33,14 @@
     "Whitelisted Captive Network Probe Date",
     "Captive Web Sheet Login Date",
     "Previous Joined",
+    "Disabled Timestamp",
+    "SSID",
+    "BSSID",
     "Source File"
   ],
   "data": [
     [
       1684612503,
-      "Matt_Foley",
-      "6a:22:32:98:f4:df",
       "",
       "",
       1684612503,
@@ -52,6 +51,9 @@
       "",
       "",
       1684597975,
+      "",
+      "Matt_Foley",
+      "6a:22:32:98:f4:df",
       "filesystem2/preferences/com.apple.wifi.known-networks.plist"
     ]
   ]
