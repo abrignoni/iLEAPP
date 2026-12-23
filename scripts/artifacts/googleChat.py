@@ -1,9 +1,9 @@
 __artifacts_v2__ = {
     "google_chat": {  # This should match the function name exactly
         "name": "Google Chat",
-        "description": "Messages from the first Google Chat dynamite.db matched, including rows "
-                       "left for deleted messages, and messages and earlier message text another "
-                       "state in its write-ahead log holds and the current state does not",
+        "description": ("Messages from the first Google Chat dynamite.db matched, including Google Meet call "
+                 "entries, rows left for deleted messages, and messages and earlier message text another "
+                 "state in its write-ahead log holds and the current state does not"),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2023-09-03",
         "last_update_date": "2026-12-23",
@@ -39,21 +39,40 @@ __artifacts_v2__ = {
                  "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat_events.c#L639);"
                  " the same unit is assumed for the other two, and on the tested images each falls after "
                  "create_time. Edit Time was set on 10 Live rows, 8 on iphone11_ios17 and 2 on "
-                 "hickman_ios15, none with a Message or a Filename. Each holds an annotation the proto "
-                 "names a Google Meet call with status CALL_ENDED "
-                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L2587-L2622)."
-                 " On the 8, Edit Time falls 2 or 3 seconds after the call end time stored there, compared"
-                 " in whole seconds; the other 2 hold no end time. Those 10 rows held no text in any state"
-                 " read, so Edit Time on them does not show an edit of text. Which change it dates is not "
-                 "established. On the tested images no row with text held an edit_time. These were the "
-                 "only Live rows with both Message and Filename blank, and the call details are not "
-                 "reported. Conversation Name is not unique: on hc_ios17_2 two conversations with "
-                 "different Group IDs have the same name. The conversation view separates them by Group "
-                 "ID. Message Author and Conversation Name are blank where the users or Groups table has "
-                 "no matching row. Is Sent is 1 when the message's creator_id equals the name of the "
-                 "account directory holding the database; it is not a stored flag. Group Type shows Group "
-                 "Message where the stored group_type is 1 and 1-to-1 Message where it is 2, which the "
-                 "proto names ROOM and HUMAN_DM "
+                 "hickman_ios15, none with a Message or a Filename. Each is a Google Meet call entry, "
+                 "described below. On the 8, Edit Time falls 2 or 3 seconds after Call End Time, compared "
+                 "in whole seconds; the other 2 have no Call End Time. Those 10 rows held no text in any "
+                 "state read, so Edit Time on them does not show an edit of text. Which change it dates is"
+                 " not established. On the tested images no row with text held an edit_time. These were "
+                 "the only Live rows with both Message and Filename blank. Call End Time, Call Status and "
+                 "Meeting Link are filled only on a row whose annotation holds call_data, which the proto "
+                 "describes with its status names "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L2580-L2622)"
+                 " and its Timestamp in seconds "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L2295-L2299)."
+                 " Call Status was CALL_ENDED on all 10 call rows of the tested images; the other status "
+                 "names were not seen, and a value the proto does not name is reported as stored. Call End"
+                 " Time is shown in UTC, to the whole second, and is blank on the 2 of hickman_ios15, "
+                 "which hold none. On all call rows Timestamp and Message Author are those of the call "
+                 "entry. Only the first call in an annotation is reported; no tested row held more than "
+                 "one. The image publisher's iOS 17 document "
+                 "(https://digitalcorpora.s3.amazonaws.com/corpora/mobile/iOS17/iOS17-ImageCreation.pdf) "
+                 "lists 8 Google Chat calls that match the 8 on iphone11_ios17 to the minute of Timestamp,"
+                 " once its times (UTC -0500) are converted to UTC, with Is Sent 1 on the 4 it lists as "
+                 "outgoing and 0 on the 4 incoming. On those 8 the time from Timestamp to Call End Time is"
+                 " 94 to 115 seconds, and that document gives approximate lengths of 90 to 100 seconds, "
+                 "each below the figure for its entry. What the difference covers is not established, so "
+                 "it should not be read as the length of the call. It lists 4 of the 8 as audio and 4 as "
+                 "video. The stored status, client type and meeting type are the same on all 8, and "
+                 "nothing found in the entries tells the two kinds apart. The conference name and meeting "
+                 "type stored on the 8, and the meeting code stored on the 2, are not reported. "
+                 "Conversation Name is not unique: on hc_ios17_2 two conversations with different Group "
+                 "IDs have the same name. The conversation view separates them by Group ID. Message Author"
+                 " and Conversation Name are blank where the users or Groups table has no matching row. Is"
+                 " Sent is 1 when the message's creator_id equals the name of the account directory "
+                 "holding the database; it is not a stored flag. Group Type shows Group Message where the "
+                 "stored group_type is 1 and 1-to-1 Message where it is 2, which the proto names ROOM and "
+                 "HUMAN_DM "
                  "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L1481-L1487);"
                  " any other value is reported as stored. The proto does not say that a HUMAN_DM has only "
                  "two people. All 7 conversations with value 2 on hc_ios17_2, hickman_ios15, "
@@ -68,24 +87,24 @@ __artifacts_v2__ = {
                  "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L1327)"
                  " and content_name "
                  "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L1267)."
-                 " Annotation entries without that field are not reported. Where a message holds several, "
-                 "the names are joined with a comma and Media holds one item per file found. Media shows "
-                 "the file of that name in the app container's tmp folder when the extraction holds it, so"
-                 " a Filename with a blank Media means no file of that name was found there. The container"
-                 " is the GUID-named folder in the database's path inside the extraction; where the path "
-                 "holds none, as in an iTunes backup, no attachment is looked for and Media is blank. "
-                 "Recovery Method and Recovery Location are filled in only on Recovered and Earlier "
-                 "version rows. States are read by scripts/sqlite_wal.py: the earlier committed states of "
-                 "the log's current generation (state n is the database after the first n committed "
-                 "transactions, state 0 the database file without its log), the previous generation's "
-                 "left-over frames, and the frames after the last commit. States that cannot be rebuilt "
-                 "exactly are skipped and counted in the run log. Each row is shown as the newest "
-                 "committed state holding it stored it, else as the previous generation did, else as the "
-                 "frames after the last commit do. Recovery Location gives the first and last state the "
-                 "message or the earlier text was read in. It does not show that every state between them "
-                 "held it. Every Recovered and Earlier version row on the tested images came from "
-                 "committed states of the current generation. The other two paths were not exercised on "
-                 "the tested images or by the Google Chat unit tests."),
+                 " Annotation entries that hold neither that field nor call_data are not reported. Where a"
+                 " message holds several file names, the names are joined with a comma and Media holds one"
+                 " item per file found. Media shows the file of that name in the app container's tmp "
+                 "folder when the extraction holds it, so a Filename with a blank Media means no file of "
+                 "that name was found there. The container is the GUID-named folder in the database's path"
+                 " inside the extraction; where the path holds none, as in an iTunes backup, no attachment"
+                 " is looked for and Media is blank. Recovery Method and Recovery Location are filled in "
+                 "only on Recovered and Earlier version rows. States are read by scripts/sqlite_wal.py: "
+                 "the earlier committed states of the log's current generation (state n is the database "
+                 "after the first n committed transactions, state 0 the database file without its log), "
+                 "the previous generation's left-over frames, and the frames after the last commit. States"
+                 " that cannot be rebuilt exactly are skipped and counted in the run log. Each row is "
+                 "shown as the newest committed state holding it stored it, else as the previous "
+                 "generation did, else as the frames after the last commit do. Recovery Location gives the"
+                 " first and last state the message or the earlier text was read in. It does not show that"
+                 " every state between them held it. Every Recovered and Earlier version row on the tested"
+                 " images came from committed states of the current generation. The other two paths were "
+                 "not exercised on the tested images or by the Google Chat unit tests."),
         "paths": ('*/Documents/user_accounts/*/dynamite.db*',
                   '*/Documents/user_accounts/*/tmp/*'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
@@ -246,6 +265,20 @@ _REACTIONS_TYPE = {'1': {'type': 'message', 'name': '', 'message_typedef': {
         '1': {'type': 'bytes', 'name': ''}}}}}}
 
 
+# The call a Google Meet entry of the annotation column holds: field 1 repeats, field 16 is
+# gsuite_integration_metadata and its field 6 call_data in googlechat.proto (see the notes).
+_CALL_TYPE = {'1': {'type': 'message', 'name': '', 'message_typedef': {
+    '16': {'type': 'message', 'name': '', 'message_typedef': {
+        '6': {'type': 'message', 'name': '', 'message_typedef': {
+            '1': {'type': 'message', 'name': '', 'message_typedef': {
+                '1': {'type': 'message', 'name': '', 'message_typedef': {
+                    '2': {'type': 'bytes', 'name': ''}}}}},
+            '2': {'type': 'int', 'name': ''},
+            '3': {'type': 'message', 'name': '', 'message_typedef': {
+                '1': {'type': 'int', 'name': ''}}}}}}}}}}
+_CALL_STATUS = {0: 'CALL_STATUS_UNSPECIFIED', 1: 'CALL_STARTED', 2: 'CALL_MISSED', 3: 'CALL_ENDED'}
+
+
 def _as_list(value):
     """A decoded field as a list: the decoder returns a list only when the field repeats."""
     if value is None:
@@ -272,6 +305,25 @@ def _reactions(blob):
                       [user['1'].decode('utf-8', 'replace') for user in _as_list(entry.get('2'))
                        if user.get('1')]))
     return found
+
+
+def _call(blob):
+    """(end time, status, meeting link) of the first call in an annotation value, '' where not stored.
+
+    Raises one of _DECODE_ERRORS when the value is not the message described above.
+    """
+    if not blob or blob[:3] == b'\xfe\xff\x00':
+        return '', '', ''
+    decoded, _types = blackboxprotobuf.decode_message(blob, _CALL_TYPE)
+    for entry in _as_list(decoded.get('1')):
+        call = entry.get('16', {}).get('6')
+        if call:
+            ended = call.get('3', {}).get('1')
+            status = call.get('2', '')
+            link = call.get('1', {}).get('1', {}).get('2', b'')
+            return (convert_unix_ts_to_utc(ended) if ended else '',
+                    _CALL_STATUS.get(status, status), link.decode('utf-8', 'replace'))
+    return '', '', ''
 
 
 # topic_messages is unique on (group_id, topic_id, id) (its IDXU_ index); row_id is not the
@@ -371,11 +423,14 @@ def google_chat(context):
         ('Timestamp', 'datetime'),
         ('Edit Time', 'datetime'),
         ('Delete Time', 'datetime'),
+        ('Call End Time', 'datetime'),
         'Is Sent',
         'Message Author',
         'Conversation Name',
         'Message',
         ('Media', 'media'),
+        'Call Status',
+        'Meeting Link',
         'Group Type',
         'Group ID',
         'Message ID',
@@ -453,6 +508,12 @@ def google_chat(context):
             reaction = ', '.join(emoji for emoji, *_ in reactions)
             reactionuser = ', '.join(user for *_, users in reactions for user in users)
 
+            try:
+                call_ended, call_status, meeting_link = _call(row[6])
+            except _DECODE_ERRORS as ex:
+                logfunc(f'Google Chat: could not decode a call for message {row[12]}: {ex}')
+                call_ended = call_status = meeting_link = ''
+
             protobufmedia = row[6]
             checkforempty = BytesIO(protobufmedia)
             check = checkforempty.read(3)
@@ -491,11 +552,14 @@ def google_chat(context):
                 timestamp,
                 *(convert_unix_ts_to_utc(value // 1_000_000) if value else ''
                   for value in row[8:10]),
+                call_ended,
                 row[7],
                 row[3],
                 row[2],
                 row[4],
                 media_ref_id,
+                call_status,
+                meeting_link,
                 row[1],
                 row[10],
                 row[12],
