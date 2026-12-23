@@ -4,21 +4,21 @@
     "artifact_name": "WiFi Known Networks Info",
     "function_name": "appleWifiKnownNetworks",
     "case_number": "josh_ios15_ffs",
-    "number_of_columns": 17,
+    "number_of_columns": 20,
     "number_of_rows": 1,
-    "total_data_size_bytes": 127,
+    "total_data_size_bytes": 128,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/appleWifiPlist/testdata.appleWifiPlist.appleWifiKnownNetworks.josh_ios15_ffs.zip",
-    "start_time": "2026-10-31T03:15:50.135232+00:00",
-    "end_time": "2026-10-31T03:15:50.154840+00:00",
-    "run_time_seconds": 0.0003581047058105469,
+    "start_time": "2026-12-23T03:14:56.476379+00:00",
+    "end_time": "2026-12-23T03:14:56.516789+00:00",
+    "run_time_seconds": 0.0004811286926269531,
     "last_commit": {
-      "hash": "3b8bc0f177385c7b3da2f41f6508fce0630d543d",
-      "author_name": "Kevin - Stark 4N6",
-      "author_email": "48143894+stark4n6@users.noreply.github.com",
-      "date": "2026-10-30T11:33:21-04:00",
-      "message": "Update appleWifiPlist.py"
+      "hash": "61bf8f7f0c68da449b6d450a3bda276da9dcb2d7",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-11-28T11:47:58-05:00",
+      "message": "Describe each source of the WiFi sibling rows"
     }
   },
   "headers": [
@@ -38,6 +38,9 @@
     "Add Reason",
     "Bundle ID",
     "Security Type",
+    "Home State (as stored)",
+    "Auto Join Disabled",
+    "Disabled Reason",
     "Source File"
   ],
   "data": [
@@ -58,6 +61,9 @@
       "",
       "",
       "WPA2 Personal",
+      1,
+      "",
+      "",
       "filesystem2/preferences/com.apple.wifi.known-networks.plist"
     ]
   ]

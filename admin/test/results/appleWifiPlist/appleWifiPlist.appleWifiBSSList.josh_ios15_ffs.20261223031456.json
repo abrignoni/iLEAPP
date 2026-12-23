@@ -4,21 +4,21 @@
     "artifact_name": "WiFi BSS List",
     "function_name": "appleWifiBSSList",
     "case_number": "josh_ios15_ffs",
-    "number_of_columns": 10,
+    "number_of_columns": 11,
     "number_of_rows": 9,
     "total_data_size_bytes": 910,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/appleWifiPlist/testdata.appleWifiPlist.appleWifiBSSList.josh_ios15_ffs.zip",
-    "start_time": "2026-11-28T16:41:44.483743+00:00",
-    "end_time": "2026-11-28T16:41:44.533599+00:00",
-    "run_time_seconds": 0.0003261566162109375,
+    "start_time": "2026-12-23T03:14:56.593163+00:00",
+    "end_time": "2026-12-23T03:14:56.630310+00:00",
+    "run_time_seconds": 0.00044798851013183594,
     "last_commit": {
-      "hash": "c593f6d88e35e4c43a790eae253ff6230a5f0204",
+      "hash": "61bf8f7f0c68da449b6d450a3bda276da9dcb2d7",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-11-28T08:32:58-05:00",
-      "message": "Read com.apple.wifi.plist in WiFi BSS List outside an archive too"
+      "date": "2026-11-28T11:47:58-05:00",
+      "message": "Describe each source of the WiFi sibling rows"
     }
   },
   "headers": [
@@ -28,6 +28,7 @@
     "BSSID",
     "Channel Flags",
     "Channel",
+    "IPv4 Network Signature",
     "Location Accuracy",
     "Latitude",
     "Longitude",
@@ -44,6 +45,7 @@
       "",
       "",
       "",
+      "",
       "filesystem2/preferences/com.apple.wifi.known-networks.plist"
     ],
     [
@@ -53,6 +55,7 @@
       "7a:a7:41:e7:7c:9e",
       1040,
       36,
+      "",
       "",
       "",
       "",
@@ -68,6 +71,7 @@
       "",
       "",
       "",
+      "",
       "filesystem2/preferences/com.apple.wifi.known-networks.plist"
     ],
     [
@@ -77,6 +81,7 @@
       "7e:45:58:f7:b3:30",
       10,
       11,
+      "",
       "",
       "",
       "",
@@ -92,6 +97,7 @@
       "",
       "",
       "",
+      "",
       "filesystem2/preferences/com.apple.wifi.known-networks.plist"
     ],
     [
@@ -101,6 +107,7 @@
       "66:22:32:98:f4:de",
       10,
       1,
+      "",
       "",
       "",
       "",
@@ -116,6 +123,7 @@
       "",
       "",
       "",
+      "",
       "filesystem2/preferences/com.apple.wifi.known-networks.plist"
     ],
     [
@@ -128,6 +136,7 @@
       "",
       "",
       "",
+      "",
       "filesystem2/preferences/com.apple.wifi.known-networks.plist"
     ],
     [
@@ -137,6 +146,7 @@
       "6a:22:32:1d:3e:a3",
       1040,
       44,
+      "",
       "",
       "",
       "",
