@@ -126,6 +126,14 @@ class KnownNetworksTimes(unittest.TestCase):
         self.assertEqual([rows[0][name] for name in ('Last Updated', 'User Joined', 'Disabled Timestamp',
                                                      'Previous Joined')], [utc(1), utc(2), utc(3), utc(4)])
 
+    def test_disabled_until_and_home_state_dates(self):
+        _, rows = run('appleWifiKnownNetworksTimes', known=known(
+            NetworkOfInterestHomeStateUpdatedAt=day(1),
+            __OSSpecific__={'WiFiNetworkDisabledUntilDate': day(2)}), listed=listed(addedAt=day(3)))
+        cells = {row['Added At']: (row['Network Of Interest Home State Updated At'],
+                                   row['WiFi Network Disabled Until Date']) for row in rows}
+        self.assertEqual(cells, {'': (utc(1), utc(2)), utc(3): ('', '')})
+
 
 class BssList(unittest.TestCase):
     ROAMED = {'BSSID': 'a:1:2:3:4:5', 'CHANNEL': 6, 'CHANNEL_FLAGS': 10, 'lastRoamed': day(5)}
