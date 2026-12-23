@@ -10,18 +10,24 @@ __artifacts_v2__ = {
         "category": "Device Information",
         "notes": ("MAC Address shows N/A when no address is stored, as on the cellular (pdp_ip) entries of "
                  "hickman_ios13 and hickman_ios14, or when the stored value is empty or is not six bytes. "
-                 "A value of the wrong length is written to the log. Previous MAC Addresses shows the "
-                 "stored MatchingMACs values in stored order and is empty when there are none. In Apple's "
-                 "configd source, when a different address is seen for an entry that is not built in, the "
-                 "earlier address goes to the top of this list. configd can match a device to an entry by "
-                 "type, name and USB product, so the addresses can belong to different adapters of the "
-                 "same model. On hickman_ios13 one entry has three previous addresses and its current "
-                 "address is not one of them. Display Name is the stored UserDefinedName value. configd "
-                 "fills it with the interface's display name, which can come from the system or from a USB"
-                 " product name, so it does not by itself show that a person typed it. Source: configd "
-                 "commit 585b7f2fca293f4642d21d15c5daf187f63c4796, Plugins/InterfaceNamer/ifnamer.c and "
-                 "SystemConfiguration.fproj/SCNetworkInterface.c, "
-                 "https://github.com/apple-oss-distributions/configd"),
+                 "A value of the wrong length is noted in the log, without the value itself. Previous MAC "
+                 "Addresses shows the stored MatchingMACs values in stored order and is empty when there "
+                 "are none. In Apple's configd source, when a different address is seen for an entry that "
+                 "is not built in, the earlier address goes to the top of this list "
+                 "(https://github.com/apple-oss-distributions/configd/blob/585b7f2fca293f4642d21d15c5daf187f63c4796/Plugins/InterfaceNamer/ifnamer.c#L1039-L1081)."
+                 " A MatchingMACs value that is not data is left out, and its type is written to the log. "
+                 "configd can match a device to an entry by type, name and USB product, so the addresses "
+                 "can belong to different adapters of the same model "
+                 "(https://github.com/apple-oss-distributions/configd/blob/585b7f2fca293f4642d21d15c5daf187f63c4796/Plugins/InterfaceNamer/ifnamer.c#L2648-L2683"
+                 " and "
+                 "https://github.com/apple-oss-distributions/configd/blob/585b7f2fca293f4642d21d15c5daf187f63c4796/SystemConfiguration.fproj/SCNetworkInterface.c#L7607-L7625)."
+                 " On hickman_ios13 one entry has three previous addresses and its current address is not "
+                 "one of them. Display Name is the stored UserDefinedName value. configd fills it with the"
+                 " interface's display name "
+                 "(https://github.com/apple-oss-distributions/configd/blob/585b7f2fca293f4642d21d15c5daf187f63c4796/SystemConfiguration.fproj/SCNetworkInterface.c#L7607-L7611),"
+                 " which can come from a Product Name property or from a USB product name "
+                 "(https://github.com/apple-oss-distributions/configd/blob/585b7f2fca293f4642d21d15c5daf187f63c4796/SystemConfiguration.fproj/SCNetworkInterface.c#L1675-L1697),"
+                 " so it does not by itself show that a person typed it."),
         "paths": ('*/preferences/SystemConfiguration/NetworkInterfaces.plist',),
         "output_types": ["html","lava","tsv"],
         "artifact_icon": "wifi",
@@ -70,6 +76,17 @@ def pad_mac_adr(adr):
     return ':'.join([i.zfill(2) for i in adr.split(':')]).upper()
 
 
+def _previous_macs(values):
+    """The stored earlier addresses as text. A value that is not data is logged and left out."""
+    macs = []
+    for value in values if isinstance(values, list) else [values]:
+        if isinstance(value, bytes):
+            macs.append(value.hex(':').upper())
+        elif value is not None:
+            logfunc(f"MatchingMACs value of type {type(value).__name__} left out")
+    return macs
+
+
 @artifact_processor
 def wifiIdentifiers(context):
     files_found = context.get_files_found()
@@ -104,7 +121,7 @@ def wifiIdentifiers(context):
 
                     data_list.append((
                         hexstring,
-                        ', '.join(mac.hex(':').upper() for mac in y.get('MatchingMACs', [])),
+                        ', '.join(_previous_macs(y.get('MatchingMACs'))),
                         userdefinedname,
                         bsdname
                     ))

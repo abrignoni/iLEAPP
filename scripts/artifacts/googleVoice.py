@@ -7,16 +7,17 @@ __artifacts_v2__ = {
         'last_update_date': '2026-12-23',
         'requirements': 'none',
         'category': 'Messaging',
-        'notes': 'Attachment Count is the number of MMSAttachmentInfo records for the message. The '
-                 'attachments themselves are not shown. A message with an attachment can have no text: '
-                 'Message is blank on all 10 such messages on iphone11_ios17. Timestamp is '
-                 'ThreadItem.timestamp read as Unix seconds in UTC and cut to whole seconds; which event '
-                 'it marks, such as sending or receipt, is not established. Every threadingStore.sqlite '
-                 'found is read, and Account Folder is the name of the folder holding it, a 21-digit '
-                 'number on the tested images. That it identifies an account is not established. '
-                 'Conversation Key is Account Folder and Thread Key joined with a slash; the conversation '
-                 'view groups by it, so a Thread Key held by two stores shows as one conversation per '
-                 'store. Each tested image holds one store, so Account Folder held one value on every row.',
+        'notes': ("Attachment Count is the number of MMSAttachmentInfo records for the message. The "
+                 "attachments themselves are not shown. A message with an attachment can have no text: "
+                 "Message is blank on all 10 such messages on iphone11_ios17. Timestamp is "
+                 "ThreadItem.timestamp read as Unix seconds in UTC and cut to whole seconds; which event "
+                 "it marks, such as sending or receipt, is not established. Every threadingStore.sqlite "
+                 "found is read, and Account Folder is the name of the folder holding it, a 21-digit "
+                 "number on the tested images. That it identifies an account is not established. "
+                 "Conversation Key is Account Folder and Thread Key joined with a slash; the conversation "
+                 "view groups by it, so a Thread Key held by two stores shows as one conversation per "
+                 "Account Folder. Each tested image holds one store, so Account Folder held one value on "
+                 "every row."),
         'paths': ('*/mobile/Containers/Shared/AppGroup/*/threadingStore.sqlite*',),
         'output_types': 'standard',
         'artifact_icon': 'message',
