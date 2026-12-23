@@ -1,47 +1,62 @@
 __artifacts_v2__ = {
     "get_biomeSiriUI": {
         "name": "Biome - Siri UI",
-        "description": "Parses Siri interface sessions from the Siri.UI biome stream. In test "
-                       "data records paired: one carrying state 1 with no dismissal reason, "
-                       "followed by one carrying state 0 and a dismissal reason (e.g. "
-                       "HardwareButton), consistent with the Siri interface appearing and "
-                       "being dismissed.",
-        "author": "@abrignoni, @mattiaepi (Mattia Epifani)",
+        "description": ("Lists the records of the Siri.UI biome stream (SiriUI on the tested iOS 15 and 16 "
+                 "images), one row per written or deleted SEGB record. On the tested images written "
+                 "records come in pairs that share a UUID: one with state 1 and no dismissal reason, then "
+                 "one with state 0 and a dismissal reason (e.g. HardwareButton), consistent with the Siri "
+                 "interface appearing and being dismissed."),
+        "author": "@abrignoni, @mattiaepi (Mattia Epifani), Claude",
         "creation_date": "2026-07-26",
-        "last_update_date": "2026-11-18",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Biome",
-        "notes": ("Field names are those of the BMSiriUI class, read from "
-                 "BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was "
-                 "read. Columns reported before as Session ID, Related ID and Presentation "
-                 "(raw) are now UUID, Turn ID and View Mode. The two records of a pair share a "
-                 "UUID, so records can be grouped on it: on the tested images the 154 written records formed 77 UUID pairs, each with one record at field 5 = 1 and one at "
-                 "0. The time between the two records of a pair is the time between their SEGB "
-                 "record timestamps, and that it equals the time the interface was shown was "
-                 "not tested. The framework names field 5 starting, a boolean. On the tested "
-                 "images it was 1 on the record with no dismissal reason and 0 on the record "
-                 "that carries one; the Interface State labels Presented and Dismissed follow "
-                 "that observation. On the tested images all 77 Dismissed records carried a dismissal reason, with eight distinct values, among them HardwareButton, "
-                 "Timeout and TapOutsideOfContent. View Mode is a string in the framework and is reported "
-                 "as stored; on the tested images it was set on the 77 Presented records and empty on the 77 Dismissed records. On the tested images Turn ID was set on 55 of the 154 written records. The framework sessionID field was not present on any written record "
-                 "on the tested images and is not reported. Absolute Timestamp is the framework "
-                 "absoluteTimestamp field (field 6), which the class reads as seconds since "
-                 "2001-01-01 UTC; it was not reported before. It was set on 154 of the 154 written "
-                 "records on the tested images, and on each of them the SEGB Timestamp was later, "
-                 "by 0.004 to 1.74 seconds (median 0.071 seconds for Siri.UI, 0.012 seconds for "
-                 "SiriUI). The carplayPPID field (field 8, present on 6) is not reported."
-                 " "
-                 "On 2 tested iOS 16 images (abe_ios16, felix23_ios16) the stream is stored under SiriUI, which BiomeLibrary.framework on macOS 27.2.1 (26B131) lists as its legacy name, and is read too. The tested iOS 15 image held no such folder. Its 74 written records held fields 2 to 6; none held Turn ID."),
+        "notes": ("A row is one SEGB record, not one Siri session. The stream is Siri.UI, or SiriUI, which "
+                 "BiomeLibrary.framework on macOS 27.2.1 (26B131) lists as its legacy name; the rows of "
+                 "hickman_ios15, abe_ios16 and felix23_ios16 come from SiriUI. Field names are those of "
+                 "the BMSiriUI class in that framework; no iOS copy of the class was read. SEGB Timestamp "
+                 "is the time the SEGB file stores with the record, in seconds since 2001-01-01, shown as "
+                 "UTC. Absolute Timestamp is the record's absoluteTimestamp field, which the class exposes"
+                 " as a date, read here as seconds since 2001-01-01 UTC. Which moment of the Siri "
+                 "interaction either time marks is not established. Rows with SEGB State Deleted are "
+                 "records in the state the SEGB reader (ccl_segb) names Deleted, stored value 3. They show"
+                 " only SEGB Timestamp, SEGB State, Filename and Offset; every byte of their data on the "
+                 "tested images is zero, and why a record was marked is not established. dexter_ios18 and "
+                 "felix_ios17 gave only Deleted rows. A record in another state gives no row. A written "
+                 "record that cannot be decoded gives no row and is logged. Files in the stream's "
+                 "tombstone folder are not read; the written records they hold on the tested images do not"
+                 " decode as this stream's records. The counts that follow are of the 156 written records "
+                 "on ten images: abe_ios16 (70), falken_ios26 (38), cookbook_ios1751 (14), "
+                 "wilkerson_iphone16_ios26 (10), hill_iphone15pro_ios26 (6), otto_ios17 (6), felix23_ios16"
+                 " (4), iphone11_ios17 (4), hc_ios26 (2) and hickman_ios15 (2). They form 78 pairs that "
+                 "share a UUID. In each pair the earlier record has State (raw) 1, a View Mode and no "
+                 "Dismissal Reason, and the later one has State (raw) 0, a Dismissal Reason and no View "
+                 "Mode. The framework names the State (raw) field starting, a boolean; the Interface State"
+                 " labels Presented and Dismissed follow the pattern above. There are nine distinct "
+                 "dismissal reasons, among them HardwareButton, Timeout and TapOutsideOfContent. Turn ID "
+                 "is set on 55 records, all on the four iOS 26 images. SEGB Timestamp is later than "
+                 "Absolute Timestamp on every record, by 0.004 to 1.74 seconds. That the time between the "
+                 "two records of a pair equals the time the interface was shown was not tested. The "
+                 "sessionID field is on none of the 156 records and carplayPPID is on six, all on "
+                 "wilkerson_iphone16_ios26; neither is reported. On jess_ios15 the SiriUI folder is "
+                 "present and holds no stream file."),
         "paths": ('*/streams/*/Siri.UI/local/*', '*/streams/*/SiriUI/local/*'),
         "output_types": "standard",
         "artifact_icon": "mic",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | 294 rows",
-            "dexter_ios18": "11 rows",
-            "felix_ios17": "6 rows",
-            "hc_ios26": "26.5.2 | 2 rows",
-            "iphone11_ios17": "30 rows",
-            "otto_ios17": "111 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 22 rows",
+            "dexter_ios18": "iOS 18.3.2 | 11 rows",
+            "falken_ios26": "iOS 26.2.1 | 50 rows",
+            "felix23_ios16": "iOS 16.5 | 18 rows",
+            "felix_ios17": "iOS 17.6.1 | 6 rows",
+            "hc_ios26": "iOS 26.5.2 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | 2 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 30 rows",
+            "iphone11_ios17": "iOS 17.3 | 30 rows",
+            "jess_ios15": "iOS 15.0.2 | 0 rows",
+            "otto_ios17": "iOS 17.5.1 | 111 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 54 rows",
         },
     }
 }
