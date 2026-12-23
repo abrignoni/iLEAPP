@@ -1,23 +1,22 @@
 __artifacts_v2__ = {
     "keyboardLexicon": {
         "name": "Keyboard Dynamic Lexicon",
-        "description": "Strings of three or more characters found in each dynamic-lexicon.dat "
-                       "file under mobile/Library/Keyboard, one row per file. The file's format is "
-                       "not parsed, and what the presence of a string in the file means is not "
-                       "established.",
+        "description": "Words stored in each dynamic-lexicon.dat file under "
+                       "mobile/Library/Keyboard, one row per file. What the presence of a word in "
+                       "the file means is not established. Keyboard Dated Words gives the words "
+                       "that carry a date one row each.",
         "author": "@any333, Claude",
         "creation_date": "2023-05-24",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "A string is an unbroken run of UTF-8 text that ends at a zero byte or at the "
-                 "end of the file. Text followed by another control character or by a byte that "
-                 "is not UTF-8 is not reported: 99 runs, each of three characters, on the images "
-                 "listed under sample_data. The strings are joined with commas, and a string can "
-                 "hold a comma of its own. A string can begin with characters that are not part "
-                 "of a word. After a byte 0x01, an N, one character from space to @ and one "
-                 "character outside ASCII are left out: they look like part of a stored value, "
-                 "which is not established. Any string that begins DynamicDictionary- is left out.",
+        "notes": "The words are joined with commas in the order the file stores them, and a word "
+                 "can hold a comma of its own. The two layouts read are those of files that begin "
+                 "DynamicDictionary-8 and DynamicDictionary-9, worked out from the files "
+                 "themselves; no published description was found. On the images listed under "
+                 "sample_data, every file read to the number of words its header gives. A file whose records cannot be read is named "
+                 "in the log and searched for text instead: runs of three or more characters that "
+                 "end at a zero byte, which can begin with characters that are not part of a word.",
         "paths": ('*/mobile/Library/Keyboard/*-dynamic.lm/dynamic-lexicon.dat',),
         "output_types": ["html","lava","tsv"],
         "artifact_icon": "vocabulary",
@@ -39,6 +38,60 @@ __artifacts_v2__ = {
             "jess_ios15": "iOS 15.0.2 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | 1 row",
             "otto_ios17": "iOS 17.5.1 | 1 row",
+        },
+    },
+    "keyboardDatedWords": {
+        "name": "Keyboard Dated Words",
+        "description": "Words that carry a date in each dynamic-lexicon.dat file, one row per "
+                       "word, misspelled words included. On two images whose creator published a "
+                       "log of activity, most of these dates fall within four minutes of a logged "
+                       "action that includes the word. The rows do not show which application a word "
+                       "was typed in.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-23",
+        "last_update_date": "2026-12-23",
+        "requirements": "none",
+        "category": "Device Activity",
+        "notes": "What the date records is not established. On hickman_ios13 and hickman_ios14, 57 of the "
+                 "69 words are in the image creator's log, ignoring case. For 47 of the 57 the date is "
+                 "within four minutes of a timed entry that includes the word; giving the words each "
+                 "other's dates at random puts about 7 that close. The entries cover several "
+                 "applications, including messages sent, notes created and files renamed. The nearest "
+                 "entry is not always the first with that word, so the date is not shown to be when the "
+                 "word was first typed. The date is read as seconds since 2001-01-01 in UTC. The "
+                 "comparison with the log covers files that begin DynamicDictionary-9. Dates in "
+                 "DynamicDictionary-8 files (ctf2020_ios12) are read the same way and were not compared "
+                 "with known data. The date is stored as a 4-byte floating point number, which for dates "
+                 "from 2018 to 2034 moves in steps of 64 seconds, so the seconds shown are not exact. "
+                 "Words the file keeps without a date are listed only in Keyboard Dynamic Lexicon. The "
+                 "rows are the words whose number in the file is 12582912 (hexadecimal C00000) or higher. "
+                 "On the images listed under sample_data the lowest such number is 12582913, each of "
+                 "these words has a date, and no other word has one. A word that is not here may still "
+                 "have been typed. The other numbers stored with each word are not reported. Keyboard is "
+                 "the name of the folder the file is in, and holds one value on every image listed under "
+                 "sample_data except felix23_ios16. A file whose records cannot be read is named in the "
+                 "log and gives no rows.",
+        "paths": ('*/mobile/Library/Keyboard/*-dynamic.lm/dynamic-lexicon.dat',),
+        "output_types": "standard",
+        "artifact_icon": "vocabulary",
+        "sample_data": {
+            "abe_ios16": "iOS 16.5 | 59 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 14 rows",
+            "belkactf6_tar": "iOS 16.3 | 4 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 3 rows",
+            "ctf2020_ios12": "iOS 12.4 | 29 rows",
+            "felix23_ios16": "iOS 16.5 | 24 rows",
+            "felix_ios17": "iOS 17.6.1 | 1 row",
+            "hc_ios17_2": "iOS 17.2.1 | 16 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 26 rows",
+            "hickman_ios13": "iOS 13.3.1 | 22 rows",
+            "hickman_ios14": "iOS 14.3 | 47 rows",
+            "hickman_ios15": "iOS 15.3.1 | 49 rows",
+            "iphone11_ios17": "iOS 17.3 | 72 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 105 rows",
+            "jess_ios15": "iOS 15.0.2 | 8 rows",
+            "magnet_ios16": "iOS 16.1.1 | 1 row",
+            "otto_ios17": "iOS 17.5.1 | 37 rows",
         },
     },
     "keyboardAppUsage": {
@@ -337,12 +390,14 @@ __artifacts_v2__ = {
 
 import plistlib
 import re
-from os.path import dirname
+import struct
+from datetime import datetime, timedelta, timezone
+from os.path import basename, dirname
 
 from scripts.ilapfuncs import (
     open_sqlite_db_readonly, convert_ts_human_to_utc, convert_unix_ts_to_utc,
     artifact_processor, does_table_exist_in_db, get_plist_content,
-    get_sqlite_db_records,
+    get_sqlite_db_records, logfunc,
 )
 
 # Control characters, and bytes that are not UTF-8 (surrogateescape gives U+DC80 to U+DCFF).
@@ -360,6 +415,48 @@ def _lexicon_strings(content):
             if not found.startswith('DynamicDictionary-')]
 
 
+# Word numbers from here up are the ones that come with a date.
+_FIRST_DATED_WORD = 0xC00000
+# How many numbers stand between a record's word number and its date.
+_NUMBERS_BEFORE_DATE = {'DynamicDictionary-8': 3, 'DynamicDictionary-9': 4}
+_LEXICON_EPOCH = datetime(2001, 1, 1, tzinfo=timezone.utc)
+_LEXICON_ERRORS = (ValueError, IndexError, OverflowError, struct.error)
+
+
+def _lexicon_number(content, position):
+    """A number whose top two bits give its length: 1, 1, 2 or 4 bytes, big-endian."""
+    length = (1, 1, 2, 4)[content[position] >> 6]
+    stored = content[position:position + length]
+    if len(stored) != length:
+        raise ValueError('a number is cut short')
+    mask = {1: 0x7F, 2: 0x3FFF, 4: 0x3FFFFFFF}[length]
+    return int.from_bytes(stored, 'big') & mask, position + length
+
+
+def _lexicon_words(content):
+    """(word number, seconds since 2001 or 0, word) for every record of a dynamic-lexicon.dat.
+
+    Each record starts where the one before ends, so one that cannot be read raises an error
+    instead of guessing where the next begins.
+    """
+    end = content.index(0)
+    name = content[:end].decode('ascii', 'replace')
+    if name not in _NUMBERS_BEFORE_DATE:
+        raise ValueError('its format is not one this artifact reads')
+    count, = struct.unpack_from('>I', content, end + 1)
+    position = end + 5
+    words = []
+    for _ in range(count):
+        word_number, position = _lexicon_number(content, position)
+        for _ in range(_NUMBERS_BEFORE_DATE[name]):
+            _, position = _lexicon_number(content, position)
+        seconds, = struct.unpack_from('>f', content, position)
+        end = content.index(0, position + 4)
+        words.append((word_number, seconds, content[position + 4:end].decode('utf-8')))
+        position = end + 1
+    return words
+
+
 @artifact_processor
 def keyboardLexicon(context):
     data_list = []
@@ -367,12 +464,42 @@ def keyboardLexicon(context):
     for file_found in files_found:
         if file_found.endswith('dynamic-lexicon.dat'):
             with open(file_found, 'rb') as dat_file:
-                strings_list = _lexicon_strings(dat_file.read())
+                content = dat_file.read()
+            try:
+                strings_list = [word for _, _, word in _lexicon_words(content)]
+            except _LEXICON_ERRORS as ex:
+                logfunc(f'Keyboard Dynamic Lexicon: the records of {context.get_relative_path(file_found)} '
+                        f'could not be read, so it was searched for text ({type(ex).__name__}: {ex})')
+                strings_list = _lexicon_strings(content)
             location_file_found = file_found.split("Keyboard/", 1)[1] if "Keyboard/" in file_found else file_found.split("Keyboard\\", 1)[1]
             data_list.append((','.join(strings_list), location_file_found))
 
     data_headers = ('Found Strings', 'File Location')
     return data_headers, data_list, dirname(files_found[0]).split('Keyboard', 1)[0] + 'Keyboard'
+
+@artifact_processor
+def keyboardDatedWords(context):
+    data_list = []
+    source_paths = []
+    for file_found in context.get_files_found():
+        if not file_found.endswith('dynamic-lexicon.dat'):
+            continue
+        source_paths.append(file_found)
+        keyboard = basename(dirname(file_found))
+        try:
+            with open(file_found, 'rb') as dat_file:
+                words = _lexicon_words(dat_file.read())
+            rows = [(_LEXICON_EPOCH + timedelta(seconds=seconds) if seconds else '', word, keyboard)
+                    for word_number, seconds, word in words if word_number >= _FIRST_DATED_WORD]
+        except (OSError, *_LEXICON_ERRORS) as ex:
+            logfunc(f'Keyboard Dated Words: {context.get_relative_path(file_found)} could not be '
+                    f'read, so none of its words are reported ({type(ex).__name__}: {ex})')
+            continue
+        data_list.extend(rows)
+
+    data_headers = (('Word Date (approximate)', 'datetime'), 'Word', 'Keyboard')
+    return data_headers, data_list, '\n'.join(source_paths)
+
 
 @artifact_processor
 def keyboardAppUsage(context):

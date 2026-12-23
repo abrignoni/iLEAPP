@@ -5,11 +5,13 @@ Every string, application and value here is made up for the test.
 import os
 import plistlib
 import sqlite3
+import struct
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from unittest import mock
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..')))
 
@@ -23,6 +25,69 @@ def column_names(headers):
     return [header[0] if isinstance(header, tuple) else header for header in headers]
 
 
+def lexicon_file(version, *records):
+    """A dynamic-lexicon.dat: each record is the bytes before the date, the date and the word."""
+    body = b''.join(numbers + struct.pack('>f', seconds) + word.encode() + b'\x00'
+                    for numbers, seconds, word in records)
+    return (b'DynamicDictionary-' + version + b'\x00' + struct.pack('>I', len(records)) + body
+            + b'\x56\xa0\x5c\x84')
+
+
+# A number of seconds the 4-byte float holds exactly
+SECONDS = 600000000.0
+DATED = b'\xc0\xc0\x00\x01'  # word number 0xC00001
+
+
+class KeyboardDatedWordsTest(unittest.TestCase):
+    def run_on(self, artifact, *contents):
+        with tempfile.TemporaryDirectory() as folder:
+            paths = []
+            for number, content in enumerate(contents):
+                keyboard_folder = os.path.join(folder, 'mobile', 'Library', 'Keyboard',
+                                               f'k{number}-dynamic.lm')
+                os.makedirs(keyboard_folder)
+                paths.append(os.path.join(keyboard_folder, 'dynamic-lexicon.dat'))
+                with open(paths[-1], 'wb') as file:
+                    file.write(content)
+            with mock.patch.object(keyboard, 'logfunc') as log:
+                _, rows, source = artifact.__wrapped__(SimpleNamespace(
+                    get_files_found=lambda: paths, get_relative_path=os.path.basename))
+        self.assertEqual(source.split('\n') if artifact is keyboard.keyboardDatedWords else paths, paths)
+        return rows, [call.args[0] for call in log.call_args_list]
+
+    def test_dated_words_of_both_layouts(self):
+        when = datetime(2001, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=SECONDS)
+        nine = lexicon_file(b'9',
+                       (b'\x05\x01\x00\x00\x00', 0, 'apple'),              # 1-byte word number
+                       (b'\x84\x33\x80\x9b\x0e\x00\x00', 0, 'pear'),       # 2-byte number and count
+                       (DATED + b'\x01\x00\x00\x01', SECONDS, 'plumm'))
+        eight = lexicon_file(b'8', (DATED + b'\x01\x00\xd0\x00\x00\x00', SECONDS, 'fig'))
+        rows, logged = self.run_on(keyboard.keyboardDatedWords, nine, eight)
+        self.assertEqual(rows, [(when, 'plumm', 'k0-dynamic.lm'), (when, 'fig', 'k1-dynamic.lm')])
+        self.assertEqual(logged, [])
+        rows, logged = self.run_on(keyboard.keyboardLexicon, nine)
+        self.assertEqual(rows[0][0], 'apple,pear,plumm')
+        self.assertEqual(logged, [])
+
+    def test_a_file_that_cannot_be_read_is_named_and_the_others_are_kept(self):
+        good = lexicon_file(b'9', (DATED + b'\x01\x00\x00\x01', SECONDS, 'plumm'))
+        cut_word = good[:good.index(b'plumm') + 3]
+        cut_number = good[:good.index(DATED) + 2]
+        for bad in (cut_word, cut_number, b'', good.replace(b'-9', b'-7'), good.replace(b'plumm', b'\xffluma'),
+                    lexicon_file(b'9', (DATED + b'\x01\x00\x00\x01', float('inf'), 'plumm')),
+                    lexicon_file(b'9', (DATED + b'\x01\x00\x00\x01', float('nan'), 'plumm'))):
+            with self.subTest(bad=bad):
+                rows, logged = self.run_on(keyboard.keyboardDatedWords, bad, good)
+                self.assertEqual([row[1:] for row in rows], [('plumm', 'k1-dynamic.lm')])
+                self.assertEqual(len(logged), 1)
+                self.assertIn('dynamic-lexicon.dat', logged[0])
+
+    def test_the_word_list_falls_back_to_a_text_search(self):
+        rows, logged = self.run_on(keyboard.keyboardLexicon, b'DynamicDictionary-7\x00\x00apple\x00')
+        self.assertEqual(rows[0][0], 'apple')
+        self.assertEqual(len(logged), 1)
+
+
 class KeyboardLexiconTest(unittest.TestCase):
     def strings(self, content):
         with tempfile.TemporaryDirectory() as folder:
@@ -32,7 +97,7 @@ class KeyboardLexiconTest(unittest.TestCase):
             with open(path, 'wb') as file:
                 file.write(content)
             _, rows, _ = keyboard.keyboardLexicon.__wrapped__(  # pylint: disable=no-member
-                SimpleNamespace(get_files_found=lambda: [path]))
+                SimpleNamespace(get_files_found=lambda: [path], get_relative_path=os.path.basename))
         self.assertEqual(len(rows), 1)
         return rows[0][0].split(',') if rows[0][0] else []
 

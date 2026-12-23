@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "module_name": "keyboard",
+    "artifact_name": "Keyboard Dynamic Lexicon",
+    "function_name": "keyboardLexicon",
+    "case_number": "josh_ios15_ffs",
+    "number_of_columns": 2,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 2949,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/keyboard/testdata.keyboard.keyboardLexicon.josh_ios15_ffs.zip",
+    "start_time": "2026-12-23T21:59:42.448111+00:00",
+    "end_time": "2026-12-23T21:59:42.499261+00:00",
+    "run_time_seconds": 0.0010781288146972656,
+    "last_commit": {
+      "hash": "e70b6c0c8e8624d92898714c9306264e885ea1a6",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-23T15:18:21-05:00",
+      "message": "Correct a keyboard credit and add hickman_ios15 row counts"
+    }
+  },
+  "headers": [
+    "Found Strings",
+    "File Location"
+  ],
+  "data": [
+    [
+      "3rd,4fa3,about,acb4,accident,actually,ads,af1a,afternoon,after,against,again,agreed,alarm,Alarm,all,also,amazed,am,Android,and,another,any,an,apparently,appear,apps,app,ap,are,around,as,attached,Attachment,attachment,at,audio,Austin,avatar,awesome,a,backwards,back,bad,Bandit,basic,battery,Beach,beee,been,before,believe,Below,best,better,be,bigger,big,binge,bite,bit,both,breakfast,burned,burner,but,calling,calls,call,canceled,cannot,can't,can,catching,charged,chat,Chinese,chose,close,clue,comes,confusing,cooked,correct,could,covered,cracked,crazy,create,creating,crowded,daily,Daily,data,day,da,deal,decided,Deck,definitely,deleted,delete,devices,didn't,did,dinner,DM's,DMs,DM,doesn't,does,doing,Dominant,Dominion,done,don't,download,down,do,Do,drained,dropped,DS9,dying,eat,edit,eh,emojis,episode,Event,everyone,everything,excuse,experienced,experiencing,extra,f5c4,FaceTime,fair,fam,favorite,features,few,figure,find,finish,first,forgot,for,from,general,generated,generate,generating,getting,get,give,glad,going,gone,good,Google,got,go,grabbed,great,group,Group,guess,Hal,handled,hangs,hang,happened,happens,happen,hard,has,have,ha,head,heard,hearing,heck,hello,here,hey,hide,Hiw,hi,hm,horrendous,horrible,hours,hour,how's,how,huddle,hustle,Ibaudio,if,I'll,ill,Images,image,Image,I'm,incoming,initially,in,Ios15,iOS,iPhone,is,Is,it's,it,I've,I,June,just,keep,keyboard,kids,Kik,Kim,knows,know,lame,last,later,leaning,learn,let's,let,like,lines,list,location,lol,Lol,long,looks,look,lot,lunch,machine,main,make,many,man,may,ma,meetings,meeting,Memes,messages,message,messaging,me,miening,mine,minutes,minute,momentarily,moment,more,morning,mostly,move,much,Murica,myself,my,native,needs,need,never,new,next,nice,nope,note,Note,nothing,noticed,notifications,not,now,no,number,N,odd,off,of,oh,ok,old,ones,one,only,onl,on,open,or,ouch,our,out,overdue,over,own,pain,party,part,pay,PA,people,percent,phone,picture,Pic,pic,plans,please,plot,point,poor,portability,present,private,probably,quick,quite,raining,recall,received,regular,relax,removed,remove,reply,retiring,room,Room,run,sailboat,same,saved,saving,says,season,secure,seems,seem,see,sending,send,sent,server,service,setting,set,shall,should,shows,show,sidetracked,since,sir,sitting,slightly,slowly,slow,something,some,sooo,sorry,sounds,so,Space,speaking,standby,started,start,still,storage,stuck,stuff,sucks,sure,switch,takeout,takeou,takes,tell,testing,Test,test,texts,thank,that's,that,them,then,there's,there,these,they,the,The,things,thing,think,this,thought,though,through,time,today,too,total,towards,to,trashed,trashws,trashy,truck,true,truth,try,turn,TV,two,typo,underrated,unfortunately,unsend,up,use,video,Voice,waffles,waffle,want,wasn't,was,watched,watching,week,welcome,well,we'll,we've,we,what's,what,when,which,Whic,who,why,will,winding,window,with,won't,would,Wrightsville,wss,w,yay,yeah,yea,yep,Yes,yet,you'd,You'reI,You're,you're,your,you",
+      "en-dynamic.lm/dynamic-lexicon.dat"
+    ]
+  ]
+}
