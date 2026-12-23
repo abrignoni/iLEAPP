@@ -1,13 +1,31 @@
 __artifacts_v2__ = {
     "get_bluetoothPairedLE": {
         "name": "Bluetooth Paired LE",
-        "description": "Parses paired Bluetooth Low Energy devices, including name, address and the LastConnectionTime and LastSeenTime values as stored (not converted to dates), from com.apple.MobileBluetooth.ledevices.paired.db, and the devices an earlier state of the database held and the current state does not.",
-        "author": "@JohnHyla, @AlexisBrignoni, Codex",
+        "description": "Parses paired Bluetooth Low Energy devices, including name, address, tags, iCloudIdentifier and the LastConnectionTime and LastSeenTime values as stored (not converted to dates), from com.apple.MobileBluetooth.ledevices.paired.db, and the devices an earlier state of the database held and the current state does not.",
+        "author": "@JohnHyla, @AlexisBrignoni, Codex, Claude",
         "creation_date": "2024-10-21",
-        "last_update_date": "2026-10-30",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
-        "notes": "Record State is Current for a row of the database as SQLite reads it with its -wal, and Not in current state for a device (by UUID) that an earlier state holds and the current state does not: the database file without the log, a committed state of the log, or a left-over commit of the previous log generation. Each such device is listed once, with its values from the newest state holding it; a row with no UUID is compared by all its values. Read From names the first and last states holding it: the database file without its -wal, the log's committed states counted from its first commit, or a left-over commit of the previous log generation. Earlier versions of a current row are counted in the run log and not listed. Reading the log does not establish when or why a row left the current state. Of the 15 images listed, 3 have such a row, one each.",
+        "notes": ("Record State is Current for a row of the database as SQLite reads it with its -wal, and "
+                 "Not in current state for a device (by UUID) that an earlier state holds and the current "
+                 "state does not: the database file without the log, a committed state of the log, or a "
+                 "left-over commit of the previous log generation. Each such device is listed once, with "
+                 "its values from the newest state holding it. Read From names the first and last states "
+                 "in which all the listed values were read: the database file without its -wal, the log's "
+                 "committed states counted from its first commit, or a left-over commit of the previous "
+                 "log generation. An earlier state can hold the same device with other values, and Read "
+                 "From does not name it. Earlier versions of a current row are counted in the run log and "
+                 "not listed. A row with no UUID is listed from an earlier state only when the current "
+                 "state has no row without a UUID. A device read only in log frames after the last commit "
+                 "is not listed. Neither case was seen in the states read on the 25 listed images checked."
+                 " Reading the log does not establish when or why a row left the current state. abe_ios16,"
+                 " dexter_ios18, hexordia_ios1651 and otto_ios17 each have one Not in current state row. "
+                 "Tags and iCloudIdentifier are the stored column values, and what they mean is not "
+                 "established here. iCloudIdentifier is an empty string on some rows. Not reported: the "
+                 "GATTServiceChangeConfig column, the _SqliteDatabaseProperties table, and the "
+                 "CustomProperties table, which has no rows on the 15 checked images that have it. "
+                 "iphone12_ios18 was not checked for these statements."),
         "paths": ('*/com.apple.MobileBluetooth.ledevices.paired.db*'),
         "output_types": ["html","lava","tsv"],
         "artifact_icon": "bluetooth-connected",
@@ -27,12 +45,23 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 3 rows",
             "jess_ios15": "iOS 15.0.2 | 0 rows",
             "magnet_ios16": "iOS 16.1.1 | 1 row",
+            "adams_iphone12mini": "iOS 17.1.1 | 4 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 2 rows",
+            "falken_ios26": "iOS 26.2.1 | 4 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 1 row",
+            "hc_ios26": "iOS 26.5.2 | 1 row",
+            "hexordia_ios1651": "iOS 16.5.1 | 1 row",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 1 row",
+            "hickman_ios15": "iOS 15.3.1 | 3 rows",
         }
     }
 }
 
 from scripts.bluetooth_le_wal import STATE_CURRENT, STATE_NOT_IN_CURRENT, rows_only_in_log
-from scripts.ilapfuncs import artifact_processor, open_sqlite_db_readonly
+from scripts.ilapfuncs import artifact_processor, null_absent_columns, open_sqlite_db_readonly
 
 _QUERY = '''
 select
@@ -42,7 +71,9 @@ NameOrigin,
 Address,
 ResolvedAddress,
 LastSeenTime,
-LastConnectionTime
+LastConnectionTime,
+Tags,
+iCloudIdentifier
 from
 PairedDevices
 '''
@@ -59,22 +90,23 @@ def get_bluetoothPairedLE(context):
             db = open_sqlite_db_readonly(file_found)
             cursor = db.cursor()
 
-            cursor.execute(_QUERY)
+            query = null_absent_columns(file_found, _QUERY)
+            cursor.execute(query)
 
             all_rows = cursor.fetchall()
             for row in all_rows:
-                data_list.append((row[6], row[5], row[0], row[1], row[2], row[3], row[4], STATE_CURRENT, '',
-                                  context.get_relative_path(file_found)))
+                data_list.append((row[6], row[5], row[0], row[1], row[2], row[3], row[4], row[7], row[8],
+                                  STATE_CURRENT, '', context.get_relative_path(file_found)))
 
             db.close()
 
-            for row, read_from in rows_only_in_log(file_found, _QUERY, 0, 'Bluetooth Paired LE'):
-                data_list.append((row[6], row[5], row[0], row[1], row[2], row[3], row[4], STATE_NOT_IN_CURRENT,
-                                  read_from, context.get_relative_path(file_found)))
+            for row, read_from in rows_only_in_log(file_found, query, 0, 'Bluetooth Paired LE'):
+                data_list.append((row[6], row[5], row[0], row[1], row[2], row[3], row[4], row[7], row[8],
+                                  STATE_NOT_IN_CURRENT, read_from, context.get_relative_path(file_found)))
 
     data_headers = ('LastConnectionTime (as stored)', 'LastSeenTime (as stored)',
-                    'UUID', 'Name', 'Name Origin', 'Address', 'Resolved Address', 'Record State', 'Read From',
-                    'Source File')
+                    'UUID', 'Name', 'Name Origin', 'Address', 'Resolved Address', 'Tags (as stored)',
+                    'iCloudIdentifier (as stored)', 'Record State', 'Read From', 'Source File')
 
     return data_headers, data_list, '\n'.join(sorted(source_paths))
 
