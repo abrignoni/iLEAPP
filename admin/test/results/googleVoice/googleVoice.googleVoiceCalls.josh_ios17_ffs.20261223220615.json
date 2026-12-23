@@ -4,26 +4,27 @@
     "artifact_name": "Google Voice - Calls",
     "function_name": "googleVoiceCalls",
     "case_number": "josh_ios17_ffs",
-    "number_of_columns": 10,
+    "number_of_columns": 12,
     "number_of_rows": 29,
-    "total_data_size_bytes": 2877,
+    "total_data_size_bytes": 3834,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/googleVoice/testdata.googleVoice.googleVoiceCalls.josh_ios17_ffs.zip",
-    "start_time": "2026-07-25T22:03:17.824282+00:00",
-    "end_time": "2026-07-25T22:03:17.901553+00:00",
-    "run_time_seconds": 0.0006258487701416016,
+    "start_time": "2026-12-23T22:06:15.974060+00:00",
+    "end_time": "2026-12-23T22:06:16.040938+00:00",
+    "run_time_seconds": 0.0021092891693115234,
     "last_commit": {
-      "hash": "Uncommitted",
-      "author_name": "N/A",
-      "author_email": "N/A",
-      "date": "2026-07-25T17:03:17.897899",
-      "message": "File not yet committed to git"
+      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-11-24T18:01:00-05:00",
+      "message": "Group artifacts into 31 categories"
     }
   },
   "headers": [
     "Timestamp",
     "Direction",
+    "Thread Participants",
     "senderPhoneNumber (as stored)",
     "duration (as stored)",
     "Ring Group Name",
@@ -31,12 +32,14 @@
     "Transferred From",
     "Transferred To",
     "Deleted",
-    "Thread Key"
+    "Thread Key",
+    "Account Folder"
   ],
   "data": [
     [
       1558553738,
       "Outgoing",
+      "+19102697333",
       "+19193355174",
       9.0,
       null,
@@ -44,11 +47,13 @@
       null,
       null,
       0,
-      "c.CihYTVVJTE5IUkhZWVhRVlpSV1NLWE9IS01PTVFOSUpUWEpWU09QT0pSEAE"
+      "c.CihYTVVJTE5IUkhZWVhRVlpSV1NLWE9IS01PTVFOSUpUWEpWU09QT0pSEAE",
+      "116154953456844128063"
     ],
     [
       1559081567,
       "Missed",
+      "+19198126911",
       "+19198126911",
       5.0,
       null,
@@ -56,11 +61,13 @@
       null,
       null,
       0,
-      "c.CihRVVpXV1JaVUtVTE5IUlFKTlBRWFpVWk5aUE5HWk1YSUhNUUxVVUpaEAQ"
+      "c.CihRVVpXV1JaVUtVTE5IUlFKTlBRWFpVWk5aUE5HWk1YSUhNUUxVVUpaEAQ",
+      "116154953456844128063"
     ],
     [
       1559249470,
       "Missed",
+      "+19196992183",
       "+19196992183",
       31.0,
       null,
@@ -68,11 +75,13 @@
       null,
       null,
       0,
-      "c.CihWU1NLT1JVU0dVSkpTSExKTlNHVlFRUVBNWFZQTFVRSlhPTFFSWk9MEAQ"
+      "c.CihWU1NLT1JVU0dVSkpTSExKTlNHVlFRUVBNWFZQTFVRSlhPTFFSWk9MEAQ",
+      "116154953456844128063"
     ],
     [
       1559842651,
       "Missed",
+      "+19192145531",
       "+19192145531",
       10.0,
       null,
@@ -80,11 +89,13 @@
       null,
       null,
       0,
-      "c.CihHUUlZVExaV0dPU0paUExJUU9SWUlZUFdYTU1JTktOTllLSE5aUVJKEAM"
+      "c.CihHUUlZVExaV0dPU0paUExJUU9SWUlZUFdYTU1JTktOTllLSE5aUVJKEAM",
+      "116154953456844128063"
     ],
     [
       1559928217,
       "Missed",
+      "+19192145531",
       "+19192145531",
       7.0,
       null,
@@ -92,11 +103,13 @@
       null,
       null,
       0,
-      "c.CihRUU1NTFpZT1RUSVlMUVdJWUhNUE9JUktJT1NSVk9VWVFSV0tSSVFOEAQ"
+      "c.CihRUU1NTFpZT1RUSVlMUVdJWUhNUE9JUktJT1NSVk9VWVFSV0tSSVFOEAQ",
+      "116154953456844128063"
     ],
     [
       1560184859,
       "Missed",
+      "+19196960334",
       "+19196960334",
       6.0,
       null,
@@ -104,11 +117,13 @@
       null,
       null,
       0,
-      "c.CihQUVlaTlVRSU5XSU1MSVBXUVRLWFROVUhOTFBQUVdLUEpST0dNVk1VEAE"
+      "c.CihQUVlaTlVRSU5XSU1MSVBXUVRLWFROVUhOTFBQUVdLUEpST0dNVk1VEAE",
+      "116154953456844128063"
     ],
     [
       1561044642,
       "Missed",
+      "+19192145531",
       "+19192145531",
       10.0,
       null,
@@ -116,11 +131,13 @@
       null,
       null,
       0,
-      "c.CihPUUhUSkxaTlhWWVVKUlhRUlJSTk9VWUhWTVZWWlhaR0pRTlZSWVZPEAQ"
+      "c.CihPUUhUSkxaTlhWWVVKUlhRUlJSTk9VWUhWTVZWWlhaR0pRTlZSWVZPEAQ",
+      "116154953456844128063"
     ],
     [
       1561390348,
       "Missed",
+      "+19195087558",
       "+19195087558",
       6.0,
       null,
@@ -128,11 +145,13 @@
       null,
       null,
       0,
-      "c.CihNSkhaTk9aR1BYSkxNUkxTTU5HSE9QVVBXWk9OSk1JTk5RUU5QWFFJEAE"
+      "c.CihNSkhaTk9aR1BYSkxNUkxTTU5HSE9QVVBXWk9OSk1JTk5RUU5QWFFJEAE",
+      "116154953456844128063"
     ],
     [
       1561480017,
       "Missed",
+      "+19195087558",
       "+19195087558",
       5.0,
       null,
@@ -140,11 +159,13 @@
       null,
       null,
       0,
-      "c.CihRWldHUlhUVklOV1lIUVJMVVlaU1FZTElQT1lOUlVNS1BHSlBYTFpMEAE"
+      "c.CihRWldHUlhUVklOV1lIUVJMVVlaU1FZTElQT1lOUlVNS1BHSlBYTFpMEAE",
+      "116154953456844128063"
     ],
     [
       1563998760,
       "Missed",
+      "+12254350069",
       "+12254350069",
       10.0,
       null,
@@ -152,11 +173,13 @@
       null,
       null,
       0,
-      "c.CihIWVlUUVFLSUdYWU5QVElST0pJVkpWU0tNUlVJS1lUVk5HR0hMWVNXEAE"
+      "c.CihIWVlUUVFLSUdYWU5QVElST0pJVkpWU0tNUlVJS1lUVk5HR0hMWVNXEAE",
+      "116154953456844128063"
     ],
     [
       1564772403,
       "Missed",
+      "+17067518599",
       "+17067518599",
       11.0,
       null,
@@ -164,11 +187,13 @@
       null,
       null,
       0,
-      "c.CihVSUlTTVlNR1RZV1BZUVJPTlJTUFdOUlBTR1BJVElVVldPVElQWFVMEAE"
+      "c.CihVSUlTTVlNR1RZV1BZUVJPTlJTUFdOUlBTR1BJVElVVldPVElQWFVMEAE",
+      "116154953456844128063"
     ],
     [
       1567194486,
       "Missed",
+      "+13136460768",
       "+13136460768",
       3.0,
       null,
@@ -176,11 +201,13 @@
       null,
       null,
       0,
-      "c.CihVTlZTUlpJV1VITE1LTU1WVFNNS1NSWFBPVVlKV1RTVFBHSE5PWkdOEAQ"
+      "c.CihVTlZTUlpJV1VITE1LTU1WVFNNS1NSWFBPVVlKV1RTVFBHSE5PWkdOEAQ",
+      "116154953456844128063"
     ],
     [
       1568302008,
       "Missed",
+      "+19192661339",
       "+19192661339",
       40.0,
       null,
@@ -188,11 +215,13 @@
       null,
       null,
       0,
-      "c.CihRV1FITFVQSktQT1ZRUUpSS0tKVFVRS1lOSVZUSExXWlJQTFFJUklHEAQ"
+      "c.CihRV1FITFVQSktQT1ZRUUpSS0tKVFVRS1lOSVZUSExXWlJQTFFJUklHEAQ",
+      "116154953456844128063"
     ],
     [
       1573137687,
       "Missed",
+      "+12403515832",
       "+12403515832",
       7.0,
       null,
@@ -200,11 +229,13 @@
       null,
       null,
       0,
-      "c.CihPSFJOUlFPUExOUU5QWUtNTVpYR1RVVFpYR1dJWVdMR0hMTVZSVFFQEAE"
+      "c.CihPSFJOUlFPUExOUU5QWUtNTVpYR1RVVFpYR1dJWVdMR0hMTVZSVFFQEAE",
+      "116154953456844128063"
     ],
     [
       1637525612,
       "Outgoing",
+      "+19198887386",
       "+19106215169",
       85.0,
       null,
@@ -212,11 +243,13 @@
       null,
       null,
       0,
-      "c.PCIFFUR2RJNEU2VC2IVARUBQIAQIAKIAC"
+      "c.PCIFFUR2RJNEU2VC2IVARUBQIAQIAKIAC",
+      "116154953456844128063"
     ],
     [
       1637525765,
       "Incoming",
+      "+19198887386",
       "+19198887386",
       107.0,
       null,
@@ -224,11 +257,13 @@
       null,
       null,
       0,
-      "c.PCIFFSUKDJJLFKUCHKRMRUBQIAQIAKIAC"
+      "c.PCIFFSUKDJJLFKUCHKRMRUBQIAQIAKIAC",
+      "116154953456844128063"
     ],
     [
       1642105817,
       "Missed",
+      "+19103217490",
       "+19103217490",
       0.0,
       null,
@@ -236,23 +271,13 @@
       null,
       null,
       0,
-      "c.PCIFEIRKBKZBFQWCRK5BRUBQIAQIAKIAC"
+      "c.PCIFEIRKBKZBFQWCRK5BRUBQIAQIAKIAC",
+      "116154953456844128063"
     ],
     [
       1654723839,
       "Missed",
       "+19105767101",
-      0.0,
-      null,
-      null,
-      null,
-      null,
-      0,
-      "c.PCIGUKUKOIRME6WKLIFLFUWKGDIEAQBQQAUQAEKAB"
-    ],
-    [
-      1654723875,
-      "Missed",
       "+19105767101",
       0.0,
       null,
@@ -260,11 +285,27 @@
       null,
       null,
       0,
-      "c.PCIGVETKOIVEU4SSZIZCUSQKXDIEAQBQQAUQAEKAB"
+      "c.PCIGUKUKOIRME6WKLIFLFUWKGDIEAQBQQAUQAEKAB",
+      "116154953456844128063"
+    ],
+    [
+      1654723875,
+      "Missed",
+      "+19105767101",
+      "+19105767101",
+      0.0,
+      null,
+      null,
+      null,
+      null,
+      0,
+      "c.PCIGVETKOIVEU4SSZIZCUSQKXDIEAQBQQAUQAEKAB",
+      "116154953456844128063"
     ],
     [
       1657842177,
       "Missed",
+      "+12134366664",
       "+12134366664",
       0.0,
       null,
@@ -272,11 +313,13 @@
       null,
       null,
       0,
-      "c.PCIGVCVCKIRJFGVSELJCVEVSTDIEAQBIQAUQAEKAB"
+      "c.PCIGVCVCKIRJFGVSELJCVEVSTDIEAQBIQAUQAEKAB",
+      "116154953456844128063"
     ],
     [
       1659908497,
       "Missed",
+      "+19106922692",
       "+19106922692",
       0.0,
       null,
@@ -284,11 +327,13 @@
       null,
       null,
       0,
-      "c.PCIGUIQ2XIRMUKVCPI5CFSR2XDIEAQBAQAUQAEKAB"
+      "c.PCIGUIQ2XIRMUKVCPI5CFSR2XDIEAQBAQAUQAEKAB",
+      "116154953456844128063"
     ],
     [
       1669410095,
       "Incoming",
+      "+19195357563",
       "+19195357563",
       85.0,
       null,
@@ -296,11 +341,13 @@
       null,
       null,
       0,
-      "c.PCIGU2RKIKFJVEQKIJFIEORSLDIEAQBIQAUQAEKAB"
+      "c.PCIGU2RKIKFJVEQKIJFIEORSLDIEAQBIQAUQAEKAB",
+      "116154953456844128063"
     ],
     [
       1669410371,
       "Outgoing",
+      "+19195357563",
       "+19106215169",
       46.0,
       null,
@@ -308,11 +355,13 @@
       null,
       null,
       0,
-      "c.PCIGVCVKTKRJE6U2SJZGECVCLDIEAQBAQAUQAEKAB"
+      "c.PCIGVCVKTKRJE6U2SJZGECVCLDIEAQBAQAUQAEKAB",
+      "116154953456844128063"
     ],
     [
       1676568111,
       "Missed",
+      "+19106609995",
       "+19106609995",
       0.0,
       null,
@@ -320,11 +369,13 @@
       null,
       null,
       0,
-      "c.PCIGUCWCEJFGVIWCRJVFFIR2DDIEAQBIQAUQAEKAB"
+      "c.PCIGUCWCEJFGVIWCRJVFFIR2DDIEAQBIQAUQAEKAB",
+      "116154953456844128063"
     ],
     [
       1683317504,
       "Outgoing",
+      "+19198887386",
       "+19108398620",
       96.0,
       null,
@@ -332,11 +383,13 @@
       null,
       null,
       0,
-      "c.PCIFFSWSBLFCFOWCIJNFRUBQIAUIAKIAC"
+      "c.PCIFFSWSBLFCFOWCIJNFRUBQIAUIAKIAC",
+      "116154953456844128063"
     ],
     [
       1683317773,
       "Missed",
+      "+19198887386",
       "+19198887386",
       0.0,
       null,
@@ -344,11 +397,13 @@
       null,
       null,
       0,
-      "c.PCIFFAUSEIZKECV2IK5GRUBQIAUIAKIAC"
+      "c.PCIFFAUSEIZKECV2IK5GRUBQIAUIAKIAC",
+      "116154953456844128063"
     ],
     [
       1704739243,
       "Outgoing",
+      "+19198887386",
       "+19105576476",
       125.0,
       null,
@@ -356,11 +411,13 @@
       null,
       null,
       0,
-      "c.PCIFFKSSEJFAUCQ2TK5CBUBQIAYIAKIAC"
+      "c.PCIFFKSSEJFAUCQ2TK5CBUBQIAYIAKIAC",
+      "116154953456844128063"
     ],
     [
       1709049972,
       "Incoming",
+      "+19104773625",
       "+19104773625",
       69.0,
       null,
@@ -368,11 +425,13 @@
       null,
       null,
       0,
-      "c.PCIGVITSTJ5EEWUCFIFBU2RCRDIEAQBIQAUQAEKAB"
+      "c.PCIGVITSTJ5EEWUCFIFBU2RCRDIEAQBIQAUQAEKAB",
+      "116154953456844128063"
     ],
     [
       1709050266,
       "Outgoing",
+      "+19104773625",
       "+19105576476",
       95.0,
       null,
@@ -380,7 +439,8 @@
       null,
       null,
       0,
-      "c.PCIGUWTKVI5KECRCPJJAUSUSSDIEAQBIQAUQAEKAB"
+      "c.PCIGUWTKVI5KECRCPJJAUSUSSDIEAQBIQAUQAEKAB",
+      "116154953456844128063"
     ]
   ]
 }

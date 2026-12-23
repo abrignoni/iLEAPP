@@ -4,32 +4,33 @@
     "artifact_name": "Google Voice - Voicemails",
     "function_name": "googleVoiceVoicemails",
     "case_number": "josh_ios17_ffs",
-    "number_of_columns": 8,
+    "number_of_columns": 9,
     "number_of_rows": 5,
-    "total_data_size_bytes": 1900,
+    "total_data_size_bytes": 2005,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/googleVoice/testdata.googleVoice.googleVoiceVoicemails.josh_ios17_ffs.zip",
-    "start_time": "2026-07-25T22:03:17.667365+00:00",
-    "end_time": "2026-07-25T22:03:17.745653+00:00",
-    "run_time_seconds": 0.0005831718444824219,
+    "start_time": "2026-12-23T22:06:16.041758+00:00",
+    "end_time": "2026-12-23T22:06:16.145959+00:00",
+    "run_time_seconds": 0.0009009838104248047,
     "last_commit": {
-      "hash": "Uncommitted",
-      "author_name": "N/A",
-      "author_email": "N/A",
-      "date": "2026-07-25T17:03:17.742007",
-      "message": "File not yet committed to git"
+      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-11-24T18:01:00-05:00",
+      "message": "Group artifacts into 31 categories"
     }
   },
   "headers": [
     "Timestamp",
-    "Caller",
-    "Duration (Seconds)",
+    "senderPhoneNumber (as stored)",
+    "duration (as stored)",
     "Transcript",
     "Transcript Confidence",
     "Unread",
     "Deleted",
-    "Thread Key"
+    "Thread Key",
+    "Account Folder"
   ],
   "data": [
     [
@@ -40,7 +41,8 @@
       0.9990000128746033,
       1,
       0,
-      "c.915f09d527a00550fbac5ab07bd024baa4255f4e"
+      "c.915f09d527a00550fbac5ab07bd024baa4255f4e",
+      "116154953456844128063"
     ],
     [
       1637525538,
@@ -50,7 +52,8 @@
       0.9990000128746033,
       1,
       0,
-      "c.2d793a46-6954-441b-bf1e-04031a1795de_welcome_voicemail_"
+      "c.2d793a46-6954-441b-bf1e-04031a1795de_welcome_voicemail_",
+      "116154953456844128063"
     ],
     [
       1683307197,
@@ -60,7 +63,8 @@
       0.9990000128746033,
       1,
       0,
-      "c.22c5d724-d63f-45b2-b89a-490b7bf47489_welcome_voicemail_"
+      "c.22c5d724-d63f-45b2-b89a-490b7bf47489_welcome_voicemail_",
+      "116154953456844128063"
     ],
     [
       1704737431,
@@ -70,7 +74,8 @@
       0.9990000128746033,
       1,
       0,
-      "c.cdc682c0-1398-43f4-9fea-719c31710bd7_welcome_voicemail_"
+      "c.cdc682c0-1398-43f4-9fea-719c31710bd7_welcome_voicemail_",
+      "116154953456844128063"
     ],
     [
       1704739685,
@@ -80,7 +85,8 @@
       null,
       0,
       0,
-      "c.PCIFEYR2YLJIFIWCPKRGRUBQIAQIAKIAC"
+      "c.PCIFEYR2YLJIFIWCPKRGRUBQIAQIAKIAC",
+      "116154953456844128063"
     ]
   ]
 }
