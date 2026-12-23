@@ -265,13 +265,13 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 4 | `guess_mime` | `guess_mime(obj)` | Infers the file type of the given input |
 | 2 | `get_type` | `get_type(mime=None, ext=None)` | Returns the file type instance searching by |
 | 1 | `audio_match` | `audio_match(obj)` | Matches the given input against the available |
+| 1 | `get_signature_bytes` | `get_signature_bytes(path)` | Reads file from disk and returns the first 8192 bytes |
+| 1 | `guess` | `guess(obj)` | Infers the type of the given input. |
 | 0 | `application_match` | `application_match(obj)` | Matches the given input against the available |
 | 0 | `archive_match` | `archive_match(obj)` | Matches the given input against the available |
 | 0 | `document_match` | `document_match(obj)` | Matches the given input against the available |
 | 0 | `font_match` | `font_match(obj)` | Matches the given input against the available |
 | 0 | `get_bytes` | `get_bytes(obj)` | Infers the input type and reads the first 8192 bytes, |
-| 0 | `get_signature_bytes` | `get_signature_bytes(path)` | Reads file from disk and returns the first 8192 bytes |
-| 0 | `guess` | `guess(obj)` | Infers the type of the given input. |
 | 0 | `guess_extension` | `guess_extension(obj)` | Infers the file type of the given input |
 | 0 | `image_match` | `image_match(obj)` | Matches the given input against the available |
 | 0 | `match` | `match(obj, matchers)` | Matches the given input against the available |
