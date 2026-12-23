@@ -5,40 +5,45 @@ __artifacts_v2__ = {
                        "identifiers each row carries.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Dating",
-        "notes": "One row per row of ZSKCACHEDCHATMESSAGE in Library/Application "
-                 "Support/SKOUT/SKCache.sqlite. Each row carries an NSKeyedArchiver blob as well "
-                 "as its columns, and the blob is where the sender, the recipient, the message "
-                 "type and any picture address live, so it is read and its keys are used as it "
-                 "names them. Message Date is a Core Data time, seconds since 2001, reported in "
-                 "UTC, and the nine rows on the one tested image that holds them fall inside "
-                 "thirteen minutes of one day in the period the image covers. Direction is "
-                 "derived from identifiers the store holds: the blob names a from and a to user, "
-                 "the chat row points at the cached user it is a chat with, a message whose "
-                 "sender is that cached user is read as incoming, and any other message with a "
-                 "sender is read as outgoing; the sender is not compared with the device's own "
-                 "account. Where the chat row names no cached user, the message row's own user "
-                 "id column stands in for it. On the tested image that gives 5 outgoing and 4 "
-                 "incoming, and both identifiers are reported so the reading can be checked. "
-                 "Message takes the text column, and falls back to the blob's own description "
-                 "where the column is empty, which is what fills the row that says a picture was "
-                 "sent; two rows are picture messages with no text in either place and are left "
-                 "blank. Three rows carry a picture address, two addresses between them, and all "
-                 "three are shown: the app keeps the picture in its own remote image cache under "
-                 "a name that is the address, and each cache entry is an archive wrapping the "
-                 "image, so the wrapper is opened and the bytes are attached only when they "
-                 "carry a JPEG or PNG signature. An address can have several entries at "
-                 "different sizes and one of them may hold no image, so every entry whose name "
-                 "carries the picture's identifier is read and the largest that yields one is "
-                 "used. That cache folder is named for the image library rather than for the "
-                 "app, so an entry is only used for a store in the same container. One row "
-                 "carries a negative message identifier and no type, and its picture address is "
-                 "the same as another row's, so a picture can be named twice. Chat Partner ID "
-                 "holds one value across all nine rows because the store held one conversation. "
-                 "Deleted Locally read No on all nine rows. The app's container also holds "
-                 "another database under Library/Caches that this module does not read.",
+        "notes": ("One row per row of ZSKCACHEDCHATMESSAGE in Library/Application "
+                 "Support/SKOUT/SKCache.sqlite. Each row carries an NSKeyedArchiver blob as well as its "
+                 "columns, and the blob is where the sender, the recipient, the message type and any "
+                 "picture address live, so it is read and its keys are used as it names them. Message Date"
+                 " is a Core Data time, seconds since 2001, reported in UTC. On the nine rows of the one "
+                 "tested image that holds them it equals the dateTime in the row's archive, which is "
+                 "stored as an NSDate, and they fall inside thirteen minutes of one day. Direction is "
+                 "derived from identifiers the store holds: the blob names a from and a to user, the chat "
+                 "row points at the cached user it is a chat with, a message whose sender is that cached "
+                 "user is read as incoming, and any other message with a sender is read as outgoing; the "
+                 "sender is not compared with the device's own account. Where the chat row names no cached"
+                 " user, the message row's own user id column stands in for it. On the tested image that "
+                 "gives 5 outgoing and 4 incoming, and both identifiers are reported so the reading can be"
+                 " checked. Message takes the text column, and falls back to the blob's own description "
+                 "where the column is empty, which is what fills the row that says a picture was sent; two"
+                 " rows are picture messages with no text in either place and are left blank. Three rows "
+                 "carry a picture address, two addresses between them, and all three are shown: the app "
+                 "keeps the picture in its own remote image cache under a name that is a web address "
+                 "holding the same picture identifier. On the tested image that name has a different host "
+                 "and an added size suffix, so the match is made on the identifier and not on the whole "
+                 "address. On the tested image every entry in Skout's cache is an archive wrapping the "
+                 "image, so the wrapper is opened. An entry that is a bare picture is also read. The bytes"
+                 " are attached only when they carry a JPEG or PNG signature. A picture can have several "
+                 "entries, and the largest by byte count is used. An entry whose name ends in a processor "
+                 "key is a copy the app altered (PINRemoteImageManager.m, pinterest/PINRemoteImage commit "
+                 "58f6a434), so it is used only when no other entry of that picture is cached. That is 10 "
+                 "of the 71 entries in Skout's own cache on the tested image, and none was needed. That "
+                 "cache folder is named for the image library rather than for the app, so an entry is only"
+                 " used for a store in the same container. One row carries a negative message identifier "
+                 "and no type, and its picture address is the same as another row's, so a picture can be "
+                 "named twice. Chat Partner ID holds one value across all nine rows because the store held"
+                 " one conversation. Deleted Locally is the message row's own flag and read No on all nine"
+                 " rows. The chat row has its own ZDELETEDLOCALLY flag, which is not reported; it was 0 on"
+                 " the one chat row. The app's container also holds other databases that this module does "
+                 "not read, among them Library/Caches/com.skout.SKOUT/Cache.db and "
+                 "Library/Caches/com.skout.SKOUT/TMGNetworkCache/Cache.db."),
         "paths": ('*/Containers/Data/Application/*/Library/Application Support/SKOUT/SKCache.sqlite*',
                   '*/Containers/Data/Application/*/Library/Caches/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*'),
         "output_types": "standard",
@@ -64,28 +69,30 @@ __artifacts_v2__ = {
                        "the place and distance each profile carries.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Dating",
-        "notes": "One row per row of ZSKCACHEDUSER in Library/Application "
-                 "Support/SKOUT/SKCache.sqlite. The row carries an NSKeyedArchiver blob and "
-                 "almost everything reported here comes out of it, under the key names the "
-                 "archive itself uses. Cached is the row's ZTIMESTAMP and Last Seen is the "
-                 "archive's lastSeen value, both read as seconds since 2001 and shown in UTC. "
-                 "What ZTIMESTAMP marks is not established. The one tested image that holds the "
-                 "store has a single row, the account the device was chatting with, so this is "
-                 "not an address book and one row cannot show what the table looks like with "
-                 "several. Gender, Online Status, Friend Status, Blocked Status and Favorite "
-                 "Status hold the app's own vocabulary and are reported exactly as stored rather "
-                 "than translated. City, State, Country and Distance come from the profile's "
-                 "location, which on this row names a town, a state and a country with a "
-                 "distance of 0.5 and no coordinates: Latitude and Longitude are present in the "
-                 "archive and empty on this row, so they are reported and blank. Profile Picture "
-                 "URL is the archive's pictureUrl value as stored, and the picture itself is "
-                 "attached from the same image cache the messages use. On the one tested row "
-                 "that address is the app's own default avatar rather than a photograph, so the "
-                 "attached picture is the image cached under that address and not a photograph "
-                 "of the person.",
+        "notes": ("One row per row of ZSKCACHEDUSER in Library/Application Support/SKOUT/SKCache.sqlite. "
+                 "The row carries an NSKeyedArchiver blob and almost everything reported here comes out of"
+                 " it, under the key names the archive itself uses. Name is the archive's firstname value,"
+                 " or the row's ZSKOUTUSERNAME where firstname is empty; on the tested row it is the "
+                 "firstname. Timestamp (ZTIMESTAMP) is the row's ZTIMESTAMP and Last Seen is the archive's"
+                 " lastSeen value, both read as seconds since 2001 and shown in UTC. What ZTIMESTAMP marks"
+                 " is not established. The one tested image that holds the store has a single row, the "
+                 "account the device was chatting with. One row cannot show what the table looks like with"
+                 " several. Gender, Online Status, Friend Status, Blocked Status and Favorite Status hold "
+                 "the app's own vocabulary and are reported as stored, not translated. A null is left "
+                 "blank. City, State, Country and Distance come from the profile's location, which on this"
+                 " row names a town, a state and a country with a distance of 0.5 and no coordinates: "
+                 "Latitude and Longitude are present in the archive and empty on this row, so they are "
+                 "reported and blank. Distance is reported as stored; its unit and the point it is "
+                 "measured from are not established. Profile Picture URL is the archive's pictureUrl value"
+                 " as stored, and the picture itself is attached from the same image cache the messages "
+                 "use. It is matched on the last part of that address, as the messages' pictures are. On "
+                 "the one tested row it is a generic silhouette and not a photograph of the person. The "
+                 "archive also holds a lastMessage object with a message's text, sender, recipient, "
+                 "identifier and time, which is not reported here; on the tested row its identifier is "
+                 "that of a message the Chat Messages artifact reports."),
         "paths": ('*/Containers/Data/Application/*/Library/Application Support/SKOUT/SKCache.sqlite*',
                   '*/Containers/Data/Application/*/Library/Caches/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*'),
         "output_types": "standard",
@@ -110,6 +117,11 @@ _CONTAINER = re.compile(r'(.*/Containers/Data/Application/[^/]+)/', re.I)
 _CACHE = 'com.pinterest.PINDiskCache.PINRemoteImageManagerCache'
 _JPEG = b'\xff\xd8\xff'
 _PNG = b'\x89PNG'
+# PINRemoteImage ends the name of a processed copy with -<processor key>, and staging turns the
+# angle brackets into underscores. pinterest/PINRemoteImage commit
+# 58f6a4342aad64ad6e4b74a0ceee6def22adb50a, Source/Classes/PINRemoteImageManager.m lines 840 to
+# 850 (the processed image is saved) and 1564 to 1566 (its name).
+_PROCESSED = re.compile(r'-[<_][^/]+[>_]$')
 
 
 def _stores(files_found):
@@ -207,8 +219,9 @@ def _cached_image_bytes(path):
     """The picture a cache entry holds, or b''.
 
     An entry is either the picture itself or an NSKeyedArchiver wrapper around one data
-    object, which is what this cache writes, so both forms are read and neither is assumed:
-    the bytes are only returned when they carry a JPEG or PNG signature.
+    object, which is what this cache writes: an NSData, or an NSMutableData whose bytes sit
+    under NS.data. Every form is read and none is assumed: the bytes are only returned when
+    they carry a JPEG or PNG signature.
     """
     try:
         with open(path, 'rb') as handle:
@@ -224,6 +237,8 @@ def _cached_image_bytes(path):
     except Exception:                            # pylint: disable=broad-except
         return b''
     for obj in objects:
+        if isinstance(obj, dict):
+            obj = obj.get('NS.data')
         if isinstance(obj, (bytes, bytearray)):
             data = bytes(obj)
             if data.startswith(_JPEG) or data.startswith(_PNG):
@@ -240,22 +255,26 @@ def _picture_id(url):
 def _cached_picture(images, container, url):
     """The largest readable copy of a picture the app cached, as a media reference, or ''.
 
-    A cache entry is named for the address it was fetched from, so an address can have several
-    entries at different sizes and one of them may hold no image at all. Every entry whose name
-    carries the picture's identifier is read and the largest that yields a JPEG or PNG is used,
-    so the choice does not depend on the order the files were found in.
+    A cache entry is named for the address it was fetched from, so a picture can have several
+    entries at different sizes. Every entry whose name carries the picture's identifier is read
+    and the largest that yields a JPEG or PNG is used, so the choice does not depend on the
+    order the files were found in. A copy the app processed (a circular or blurred redraw) is
+    used only when no other copy is cached, whatever its size: its PNG can take more bytes than
+    a download with more pixels.
     """
     wanted = _picture_id(url)
     if not wanted:
         return ''
     best = b''
     best_path = ''
+    best_rank = (False, 0)
     for (its_container, key, path) in images:
         if its_container != container or wanted not in key:
             continue
         data = _cached_image_bytes(path)
-        if len(data) > len(best):
-            best, best_path = data, path
+        rank = (not _PROCESSED.search(key), len(data))
+        if data and rank > best_rank:
+            best, best_path, best_rank = data, path, rank
     return check_in_embedded_media(best_path, best, wanted) if best else ''
 
 
@@ -337,7 +356,7 @@ def skout_ios_cached_users(context):
 
     data_list.sort(key=lambda row: str(row[0]), reverse=True)
     data_headers = (
-        ('Cached', 'datetime'), ('Last Seen', 'datetime'), 'User ID', 'Name',
+        ('Timestamp (ZTIMESTAMP)', 'datetime'), ('Last Seen', 'datetime'), 'User ID', 'Name',
         'Age (as stored)', 'Gender (as stored)', 'Online Status (as stored)',
         'City', 'State', 'Country', 'Distance (as stored)', 'Latitude', 'Longitude',
         ('Profile Picture', 'media'), 'Profile Picture URL', 'Friend Status (as stored)',
