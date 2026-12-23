@@ -6,25 +6,32 @@ __artifacts_v2__ = {
         "description": "Values from SystemVersion.plist, including the iOS version and build, read "
                        "from the extraction and from sysdiagnose archives in it. Previously named "
                        "Ph99SystemVersionPlist.py",
-        "author": "Scott Koenig",
+        "author": "Scott Koenig, Claude",
         "creation_date": "2025-06-02",
-        "last_update_date": "2026-09-14",
+        "last_update_date": "2026-12-23",
         "requirements": "Acquisition that contains SystemVersion.plist",
         "category": "Device Information",
-        "notes": "Reads System/Library/CoreServices/SystemVersion.plist from the extraction and, inside "
-                 "each sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz archive, logs/SystemVersion/SystemVersion.plist; other "
-                 "SystemVersion.plist members of an archive, such as logs/Splat/OS/SystemVersion.plist, "
-                 "are not read. A copy whose ProductVersion is empty is not reported, and a file matched "
-                 "more than once is read once. When the extraction holds several copies, only those "
-                 "nearest the extraction root are reported. Rows read "
-                 "from an archive name that archive in Source File and hold the values stored in it, "
-                 "which can differ from the extraction's copy: on felix23_ios16 two archives hold 16.0.3 "
-                 "and the extraction's copy holds 16.5. The Device Information entries come from the "
-                 "extraction's copy; only when the extraction has no reported copy do they come from the "
-                 "archive copies, each archive adding the values its own copy holds. That branch was "
-                 "exercised on a constructed tree holding two felix23_ios16 sysdiagnose archives and a "
-                 "MobileAsset copy, not on a registered image. Added parsing of SystemVersion.plist in a "
-                 "sysdiagnose archive by C_Peter",
+        "notes": ("Reads System/Library/CoreServices/SystemVersion.plist from the extraction and, inside "
+                 "each sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz archive, "
+                 "logs/SystemVersion/SystemVersion.plist; other SystemVersion.plist members of an archive,"
+                 " such as logs/Splat/OS/SystemVersion.plist, are not read. A copy whose ProductVersion is"
+                 " empty or missing, or that cannot be read as a plist, is not reported, and a file "
+                 "matched more than once is read once. When the extraction holds several copies, only "
+                 "those nearest the extraction root are reported. The choice is by path depth only, so "
+                 "check the path in Source File: if the system's own copy is missing, another copy can "
+                 "take its place. On ctf2020_ios12 an SDK folder holds a second copy with a different iOS "
+                 "version, which is not reported. Rows read from an archive name that archive in Source "
+                 "File and hold the values stored in it, which can differ from the extraction's copy: on "
+                 "felix23_ios16 two archives hold 16.0.3 and the extraction's copy holds 16.5. "
+                 "ProductVersion, ProductBuildVersion, ProductName, BuildID and SystemImageID also go to "
+                 "Device Information, from each reported extraction copy, or from the archive copies when "
+                 "no extraction copy is reported. ProductVersion from the same copies is the iOS version "
+                 "other artifacts use, unless one was already set; the first copy by path is used, and an "
+                 "archive's version can be older than the one installed at acquisition. The case where no "
+                 "extraction copy is reported was exercised on a constructed tree holding two "
+                 "felix23_ios16 sysdiagnose archives and a MobileAsset copy whose ProductVersion is empty,"
+                 " not on a registered image. Added parsing of SystemVersion.plist in a sysdiagnose "
+                 "archive by C_Peter"),
         "paths": (
             "*/System/Library/CoreServices/SystemVersion.plist",
             "*/sysdiagnose_*.tar.gz", "*/*_sysdiagnose.tar.gz"),
@@ -45,6 +52,16 @@ __artifacts_v2__ = {
             "hickman_ios13": "iOS 13.3.1 | 12 rows",
             "hickman_ios14": "iOS 14.3 | 12 rows",
             "magnet_ios16": "iOS 16.1.1 | 6 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 6 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 6 rows",
+            "falken_ios26": "iOS 26.2.1 | 6 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 6 rows",
+            "hc_ios26": "iOS 26.5.2 | 6 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 6 rows",
+            "hickman_ios15": "iOS 15.3.1 | 6 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 6 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 6 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 6 rows",
         }
     }
 }
