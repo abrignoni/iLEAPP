@@ -13,7 +13,7 @@ __artifacts_v2__ = {
                        "found in CoreAccessories",
         "author": "John Hyla",
         "creation_date": "2023-08-01",
-        "last_update_date": "2026-12-11",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
         "notes": "One row per all_events record; each data plist's keys become the columns, named "
@@ -74,7 +74,7 @@ def get_coreAccessoriesUserEvent(context):
         temp_data.append(pl)
         all_keys.update(pl.keys())
 
-    all_keys.remove(event_time_key)
+    all_keys.discard(event_time_key)  # absent when the table holds no records
     all_keys_list = [event_time_key] + sorted(all_keys)
     data_list = []
     for row in temp_data:
