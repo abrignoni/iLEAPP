@@ -1,81 +1,99 @@
 __artifacts_v2__ = {
     "google_chat": {  # This should match the function name exactly
         "name": "Google Chat",
-        "description": "Messages from the first Google Chat dynamite.db matched, including messages "
-                       "and earlier message text another state in its write-ahead log holds and the "
-                       "current state does not",
-        "author": "@AlexisBrignoni",
+        "description": "Messages from the first Google Chat dynamite.db matched, including rows "
+                       "left for deleted messages, and messages and earlier message text another "
+                       "state in its write-ahead log holds and the current state does not",
+        "author": "@AlexisBrignoni, Claude",
         "creation_date": "2023-09-03",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Only the first dynamite.db matched is read, so a second account's database "
-                 "is not reported. A message with no users row or no Groups row is not "
-                 "reported. Timestamp reads create_time as Unix microseconds; the basis for "
-                 "that unit is not given here. Is Sent is 1 when the message's creator_id "
-                 "equals the name of the account directory holding the database; it is not a "
-                 "stored flag. Group Type shows Group Message where the stored group_type "
-                 "value is 1 and 1-to-1 Message where it is 2; no source for that mapping was "
-                 "found, so the two labels are not established, and any other value is "
-                 "reported as stored. Reaction is every emoji the message's reactions column "
-                 "holds and Reaction User every user ID stored beside one, joined with a "
-                 "comma; for a Live row the Google Chat - Reactions artifact gives the time of "
-                 "each, and its notes give the source. The user ID is often not stored. The "
-                 "run log names a message whose reactions could not be read. Filename is the "
-                 "value read from field 10.3 of each entry of the message's annotation "
-                 "protobuf, by field position, and treated as an attachment name; neither the "
-                 "position nor that meaning was sourced, and annotation entries without that "
-                 "field are not reported. Where a message holds several, the names are joined "
-                 "with a comma and Media holds one item per file found. Media shows the file "
-                 "of that name in the app container's tmp folder when the extraction holds it, "
-                 "so a Filename with a blank Media means no file of that name was found there. "
-                 "The container is the GUID-named folder in the database's path inside the "
-                 "extraction; where the path holds none, as in an iTunes backup, which stages "
-                 "app files under the bundle id, no attachment is looked for and Media is "
-                 "blank. Record Origin. Live rows come from a normal read of the query. A "
-                 "message is the unique index of topic_messages on (group_id, topic_id, id), "
-                 "not row_id: on iphone11_ios17 and hc_ios17_2 some messages held a different "
-                 "row_id in different states. A Recovered row is a message another state in "
-                 "the database's write-ahead log holds and the current topic_messages table "
-                 "does not. An Earlier version row is a non-empty text_body another state held "
-                 "for a message whose current text_body differs, one row per distinct text. A "
-                 "row whose message and text the current state still holds is not reported "
-                 "again. The whole query is run in each state, so a Recovered or Earlier "
-                 "version row's sender and conversation come from the same state as its text. "
-                 "Recovery Method and Recovery Location are filled in only on those rows. Why "
-                 "a message is absent or its text changed is not established here. States are "
-                 "read by scripts/sqlite_wal.py: each readable earlier committed state of the "
-                 "log's current generation (state n is the database after the first n "
-                 "committed transactions, and state 0 the database file without its log; "
-                 "states the reader cannot rebuild exactly are skipped and counted in the run "
-                 "log), the previous generation's left-over frames where its checks pass, and "
-                 "frames after the last commit where SQLite's quick_check passes. Each row is "
-                 "reported as the newest committed state holding it stored it, else the "
-                 "previous generation's newest left-over commit, else the frames after the "
-                 "last commit. Recovery Location names the committed states the row was read "
-                 "in, with their first and last numbers, and the previous log generation with "
-                 "the first and last numbers of its left-over commits; for a row read only "
-                 "after the last commit it names the log's frames after the last commit. "
-                 "Recovery Method is WAL committed states, or WAL uncommitted frames for a row "
-                 "read only after the last commit. The previous-generation and "
-                 "uncommitted-frame paths were not exercised on the tested images or by the "
-                 "unit test. On iphone11_ios17 the run returned 8 Recovered and 2 Earlier "
-                 "version rows, and on hc_ios17_2 2 Earlier version rows, every one from "
-                 "committed states of the current generation and with Message text. On "
-                 "magnet_ios16 Record Origin held Live on every row and Recovery Method and "
-                 "Recovery Location were empty on every row. On those 4 Earlier version "
-                 "messages the current row has an empty text_body, is_tombstone 1 and a "
-                 "delete_time; what the app means by those fields is not established here. "
-                 "Those current rows are not reported as Live: their creator_id matches no "
-                 "users row, so the query's join leaves them out. Filename and Media were "
-                 "empty on every Recovered and Earlier version row.",
+        "notes": ("Only the first dynamite.db matched is read, so a database of a second account or a "
+                 "second app is not reported. Links to googlechat.proto are to the reverse-engineered file"
+                 " of the purple-googlechat project, which is not a definition published by Google. That "
+                 "the database stores the message types in that file is taken from matching names and "
+                 "layout. Record Origin: Live is a row of the current topic_messages table that holds no "
+                 "delete_time. Deleted is a current row that holds a delete_time, a field the proto gives "
+                 "a message "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L1106)."
+                 " Its message-deleted event also carries a message named tombstone_message "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L1947-L1954)."
+                 " All 7 Deleted rows on hc_ios17_2 and iphone11_ios17 had is_tombstone 1, no text, and "
+                 "the word tombstone in place of the sender's ID. For such a row Message, Message Author "
+                 "and Is Sent are blank, so the LAVA conversation view shows it as received whoever sent "
+                 "it. Who deleted the message is not established, and the row's tombstone_metadata column "
+                 "is not reported. A message can have both a Deleted row and an Earlier version row, with "
+                 "the same Group ID and Message ID: 4 of the 7 did, and the Earlier version row holds the "
+                 "text and the sender. The other 3 held no text in any state read. Recovered is a message "
+                 "another state in the database's write-ahead log holds and the current table does not. "
+                 "Only its newest version is shown. Why it is absent is not established. Earlier version "
+                 "is a non-empty text_body another state held for a message whose current text_body "
+                 "differs, one row per distinct text. Its sender and conversation come from the same state"
+                 " as its text, and so do those of a Recovered row. A message is identified by group_id, "
+                 "topic_id and id, not row_id, which changed between states for some messages. A Live row "
+                 "with no Earlier version row does not show that the message was never edited. Timestamp, "
+                 "Edit Time and Delete Time read create_time, edit_time and delete_time as Unix "
+                 "microseconds in UTC, to the whole second. The purple-googlechat client reads create_time"
+                 " in that unit "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat_events.c#L639);"
+                 " the same unit is assumed for the other two, and on the tested images each falls after "
+                 "create_time. Edit Time was set on 10 Live rows, 8 on iphone11_ios17 and 2 on "
+                 "hickman_ios15, none with a Message or a Filename. Each holds an annotation the proto "
+                 "names a Google Meet call with status CALL_ENDED "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L2587-L2622)."
+                 " On the 8, Edit Time falls 2 or 3 seconds after the call end time stored there, compared"
+                 " in whole seconds; the other 2 hold no end time. Those 10 rows held no text in any state"
+                 " read, so Edit Time on them does not show an edit of text. Which change it dates is not "
+                 "established. On the tested images no row with text held an edit_time. These were the "
+                 "only Live rows with both Message and Filename blank, and the call details are not "
+                 "reported. Conversation Name is not unique: on hc_ios17_2 two conversations with "
+                 "different Group IDs have the same name. The conversation view separates them by Group "
+                 "ID. Message Author and Conversation Name are blank where the users or Groups table has "
+                 "no matching row. Is Sent is 1 when the message's creator_id equals the name of the "
+                 "account directory holding the database; it is not a stored flag. Group Type shows Group "
+                 "Message where the stored group_type is 1 and 1-to-1 Message where it is 2, which the "
+                 "proto names ROOM and HUMAN_DM "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L1481-L1487);"
+                 " any other value is reported as stored. The proto does not say that a HUMAN_DM has only "
+                 "two people. All 7 conversations with value 2 on hc_ios17_2, hickman_ios15, "
+                 "iphone11_ios17 and magnet_ios16 had two rows in the members table. So did 5 of the 10 "
+                 "conversations with value 1, so two members rows do not tell the types apart. Reaction is"
+                 " every emoji the message's reactions column holds and Reaction User ID every user ID "
+                 "stored beside one, joined with a comma; for a Live row the Google Chat - Reactions "
+                 "artifact gives the time of each, and its notes give the source. The user ID is often not"
+                 " stored. The run log names a message whose reactions could not be read. Filename is "
+                 "field 10.3 of each entry of the message's annotation column, which the proto names "
+                 "upload_metadata "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L1327)"
+                 " and content_name "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L1267)."
+                 " Annotation entries without that field are not reported. Where a message holds several, "
+                 "the names are joined with a comma and Media holds one item per file found. Media shows "
+                 "the file of that name in the app container's tmp folder when the extraction holds it, so"
+                 " a Filename with a blank Media means no file of that name was found there. The container"
+                 " is the GUID-named folder in the database's path inside the extraction; where the path "
+                 "holds none, as in an iTunes backup, no attachment is looked for and Media is blank. "
+                 "Recovery Method and Recovery Location are filled in only on Recovered and Earlier "
+                 "version rows. States are read by scripts/sqlite_wal.py: the earlier committed states of "
+                 "the log's current generation (state n is the database after the first n committed "
+                 "transactions, state 0 the database file without its log), the previous generation's "
+                 "left-over frames, and the frames after the last commit. States that cannot be rebuilt "
+                 "exactly are skipped and counted in the run log. Each row is shown as the newest "
+                 "committed state holding it stored it, else as the previous generation did, else as the "
+                 "frames after the last commit do. Recovery Location gives the first and last state the "
+                 "message or the earlier text was read in. It does not show that every state between them "
+                 "held it. Every Recovered and Earlier version row on the tested images came from "
+                 "committed states of the current generation. The other two paths were not exercised on "
+                 "the tested images or by the Google Chat unit tests."),
         "paths": ('*/Documents/user_accounts/*/dynamite.db*',
                   '*/Documents/user_accounts/*/tmp/*'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
         "data_views": {
             "conversation": {
                 "directionSentValue": 1,
-                "conversationDiscriminatorColumn": "Conversation Name",
+                "conversationDiscriminatorColumn": "Group ID",
+                "conversationLabelColumn": "Conversation Name",
                 "textColumn": "Message",
                 "directionColumn": "Is Sent",
                 "timeColumn": "Timestamp",
@@ -85,8 +103,9 @@ __artifacts_v2__ = {
         },
         "artifact_icon": "message-circle",
         "sample_data": {
-            "hc_ios17_2": "iOS 17.2.1 | 47 rows (2 Earlier version)",
-            "iphone11_ios17": "iOS 17.3 | Google Chat 0.390 | 106 rows (8 Recovered, 2 Earlier version)",
+            "hc_ios17_2": "iOS 17.2.1 | 50 rows (3 Deleted, 2 Earlier version)",
+            "hickman_ios15": "iOS 15 | 56 rows",
+            "iphone11_ios17": "iOS 17.3 | Google Chat 0.390 | 110 rows (4 Deleted, 8 Recovered, 2 Earlier version)",
             "magnet_ios16": "iOS 16.1.1 | Gmail - Email by Google 6.0.221127 | 5 rows",
         }
     },
@@ -96,40 +115,42 @@ __artifacts_v2__ = {
                        "dynamite.db, with the time stored for each emoji",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-22",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-23",
         "requirements": "blackboxprotobuf",
         "category": "Messaging",
-        "notes": "Which emoji is stored on which message, the time stored with it, and the "
-                 "user ID stored beside it when there is one. One row is one emoji on one "
-                 "message, as the reactions column of topic_messages holds it. Reaction, "
-                 "Count, Current User Participated and Reaction Timestamp are read from fields "
-                 "1 to 4 of each stored entry. They are named after the Reaction message "
-                 "(emoji, count, current_user_participated, create_timestamp) in the "
-                 "reverse-engineered googlechat.proto of the purple-googlechat project "
-                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L1023-L1028), "
-                 "which is not a definition published by Google. That the database stores that "
-                 "message is taken from the matching layout. Reaction Timestamp is read as "
-                 "Unix microseconds; the proto does not name its unit, and on every tested row "
-                 "it falls 39 to 539 seconds after Message Timestamp, which reads create_time "
-                 "as Unix microseconds as the purple-googlechat client does "
-                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat_events.c#L639). "
-                 "Both are shown to the whole second. Where Count is above 1, which of the "
-                 "reactions it dates is not established. Reaction User ID is the user ID "
-                 "stored beside the Reaction. That position is not in the cited proto; it was "
-                 "read from the data. iphone11_ios17 and pixel7a_a14 hold the same reaction "
-                 "with the same time: the ID beside it on the first is the pixel7a_a14 "
-                 "account's, and on pixel7a_a14 Current User Participated is Yes. On the "
-                 "tested images all 5 stored IDs fit that flag: the account's own ID where it "
-                 "is Yes, another user's where it is not. That the ID is the person who "
-                 "reacted is not sourced. The ID is often not stored, so a blank does not mean "
-                 "that nobody is known to have reacted. Reaction User is that ID's name in the "
-                 "users table. A blank Current User Participated means the field is not "
-                 "stored. For a custom emoji Reaction is the field the same proto names "
-                 "shortcode (lines 163 to 183); none was seen on the tested images, so that "
-                 "path ran only in the unit test. No tested message held more than one emoji. "
-                 "Rows held only by the write-ahead log's earlier states are not read here. "
-                 "Account is the name of the folder holding the database. Count held 1 on "
-                 "every row of the tested images.",
+        "notes": ("Which emoji is stored on which message, the time stored with it, and the user ID stored "
+                 "beside it when there is one. One row is one emoji on one message, as the reactions "
+                 "column of topic_messages holds it. Field 1 of each stored entry holds a message, and "
+                 "Reaction, Count, Current User Participated and Reaction Timestamp are read from fields 1"
+                 " to 4 of that message. They are named after the Reaction message (emoji, count, "
+                 "current_user_participated, create_timestamp) in the reverse-engineered googlechat.proto "
+                 "of the purple-googlechat project "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat.proto#L1023-L1028),"
+                 " which is not a definition published by Google. That the database stores that message is"
+                 " taken from the matching layout. Reaction Timestamp is read as Unix microseconds; the "
+                 "proto does not name its unit, and on all 8 rows of the tested images it falls 40 to 539 "
+                 "seconds after Message Timestamp, which reads create_time as Unix microseconds as the "
+                 "purple-googlechat client does "
+                 "(https://github.com/EionRobb/purple-googlechat/blob/ed160654c8f3d57cc88d65fd62ae1fd1e8cda91a/googlechat_events.c#L639)."
+                 " Both are shown to the whole second. Where Count is above 1, which of the reactions it "
+                 "dates is not established. Reaction User ID is the user ID in field 2 of the entry. That "
+                 "position is not in the cited proto; it was read from the data. iphone11_ios17 and "
+                 "pixel7a_a14 hold the same reaction with the same time: the ID beside it on the first is "
+                 "the pixel7a_a14 account's, and on pixel7a_a14 Current User Participated is Yes. On "
+                 "hickman_ios15 and iphone11_ios17, 2 of the 8 rows hold an ID, one on each. Both are "
+                 "another user's, and Current User Participated is blank on the first and No on the "
+                 "second. That the ID is the person who reacted is not sourced. The ID is often not "
+                 "stored, so a blank does not mean that nobody is known to have reacted. Reaction User is "
+                 "that ID's name in the users table. A blank Current User Participated means the field is "
+                 "not stored. For a custom emoji Reaction is the field the same proto names shortcode "
+                 "(lines 163 to 183); none was seen on the tested images, so that path ran only in the "
+                 "unit test. No tested message held more than one emoji. The write-ahead log's earlier "
+                 "states are not read here, and the Google Chat artifact does not report a reaction that "
+                 "changed while the message text did not. On iphone11_ios17 an earlier state held the "
+                 "account's own ID beside an emoji on one message. The current state holds the same emoji "
+                 "on that message with no ID and a stored time about 0.17 seconds later. A blank Reaction "
+                 "User ID does not show that none was ever stored. Account is the name of the folder "
+                 "holding the database. Count held 1 on every row of the tested images."),
         "paths": ('*/Documents/user_accounts/*/dynamite.db*',),
         "output_types": "standard",
         "artifact_icon": "smile",
@@ -156,6 +177,7 @@ from scripts.ilapfuncs import (
     check_in_media,
     convert_ts_human_to_utc,
     convert_unix_ts_to_utc,
+    does_column_exist_in_db,
     logfunc,
 )
 from scripts.sqlite_wal import (KIND_COMMITTED, KIND_EARLIER, KIND_UNCOMMITTED,
@@ -194,8 +216,8 @@ def _container_guid(evidence_path):
 def _attachment_names(annotations):
     """The attachment file names in a decoded annotation field, in stored order.
 
-    The name is read from field 10.3 of each annotation, by position; the position was not
-    sourced. Annotations without it are skipped.
+    The name is read from field 10.3 of each annotation (upload_metadata, content_name; the
+    notes cite the source). Annotations without it are skipped.
     """
     if not isinstance(annotations, list):
         annotations = [annotations]
@@ -257,6 +279,7 @@ def _reactions(blob):
 _KEY = slice(-3, None)
 _WAL_KINDS = (KIND_COMMITTED, KIND_EARLIER, KIND_UNCOMMITTED)
 _ORIGIN_LIVE = 'Live'
+_ORIGIN_DELETED = 'Deleted'
 _ORIGIN_RECOVERED = 'Recovered'
 _ORIGIN_EARLIER = 'Earlier version'
 _METHOD_WAL_STATES = 'WAL committed states'
@@ -303,8 +326,7 @@ def _rows_in_log(db_file, query, text_index, live_texts):
     does not hold (Recovered), and a non-empty text of a message whose current text differs
     (Earlier version).
 
-    live_texts maps each key topic_messages holds now to its current text, read from the table
-    itself rather than the joined query, whose joins can drop a current row. Returns
+    live_texts maps each key topic_messages holds now to its current text. Returns
     [(row, origin, method, location)], one per Recovered key and one per distinct earlier text,
     each as the newest state holding it stored it (a committed state before the previous log
     generation before the frames after the last commit).
@@ -347,15 +369,19 @@ def _rows_in_log(db_file, query, text_index, live_texts):
 def google_chat(context):
     data_headers = (
         ('Timestamp', 'datetime'),
+        ('Edit Time', 'datetime'),
+        ('Delete Time', 'datetime'),
         'Is Sent',
         'Message Author',
+        'Conversation Name',
         'Message',
         ('Media', 'media'),
         'Group Type',
-        'Conversation Name',
+        'Group ID',
+        'Message ID',
         'Filename',
         'Reaction',
-        'Reaction User',
+        'Reaction User ID',
         'Account ID',
         'Record Origin',
         'Recovery Method',
@@ -377,6 +403,9 @@ def google_chat(context):
             logfunc(f'Google Chat: no app container GUID in {evidence_path}; '
                     'attachments cannot be matched for this database')
         account_id = os.path.basename(os.path.dirname(file_found))
+        edit_time, delete_time = (
+            f'topic_messages.{column}' if does_column_exist_in_db(file_found, 'topic_messages', column)
+            else 'NULL' for column in ('edit_time', 'delete_time'))
 
         query = f'''
         SELECT
@@ -393,21 +422,24 @@ def google_chat(context):
             topic_messages.annotation AS "Message Annotation (Possible Attachment Information)",
             CASE
                 WHEN topic_messages.creator_id = '{account_id}' THEN 1
+                WHEN topic_messages.creator_id = 'tombstone' THEN ''
                 ELSE 0
             END is_sent,
+            {edit_time},
+            {delete_time},
             topic_messages.group_id,
             topic_messages.topic_id,
             topic_messages.id
         FROM
         topic_messages
-        JOIN users ON users.user_id=topic_messages.creator_id
-        JOIN Groups ON Groups.group_id=topic_messages.group_id
+        LEFT JOIN users ON users.user_id=topic_messages.creator_id
+        LEFT JOIN Groups ON Groups.group_id=topic_messages.group_id
         ORDER BY "Message Time" ASC
         '''
         db = open_sqlite_db_readonly(file_found)
         live = db.execute(query).fetchall()
         db.close()
-        records = [(row, _ORIGIN_LIVE, '', '') for row in live]
+        records = [(row, _ORIGIN_DELETED if row[9] else _ORIGIN_LIVE, '', '') for row in live]
         records.extend(_rows_in_log(file_found, query, 4, _current_texts(file_found)))
 
         for row, origin, method, location in records:
@@ -416,7 +448,7 @@ def google_chat(context):
                 reactions = _reactions(row[5])
             except _DECODE_ERRORS as ex:
                 logfunc(f'Google Chat: could not decode reactions for message '
-                        f'{row[10]}: {ex}')
+                        f'{row[12]}: {ex}')
                 reactions = []
             reaction = ', '.join(emoji for emoji, *_ in reactions)
             reactionuser = ', '.join(user for *_, users in reactions for user in users)
@@ -432,7 +464,7 @@ def google_chat(context):
                     protostuff, _ = blackboxprotobuf.decode_message(protobufmedia)
                 except _DECODE_ERRORS as ex:
                     logfunc(f'Google Chat: could not decode media reference for message '
-                            f'{row[10]}: {ex}')
+                            f'{row[12]}: {ex}')
                     protostuff = {'1': {}}
                 # Field 1 holds one annotation, or a list of them when there are several.
                 # Each list entry is read the same way as a single annotation. A list used to
@@ -457,12 +489,16 @@ def google_chat(context):
 
             data_list.append((
                 timestamp,
+                *(convert_unix_ts_to_utc(value // 1_000_000) if value else ''
+                  for value in row[8:10]),
                 row[7],
                 row[3],
+                row[2],
                 row[4],
                 media_ref_id,
                 row[1],
-                row[2],
+                row[10],
+                row[12],
                 mediafilename,
                 reaction,
                 reactionuser,
