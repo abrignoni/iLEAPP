@@ -1,13 +1,18 @@
 __artifacts_v2__ = {
     "backupSettings": {
         "name": "Backup Settings",
-        "description": "Extracts Backup settings",
-        "author": "@AlexisBrignoni",
+        "description": "Lists the keys and values stored in com.apple.mobile.ldbackup.plist, such as the "
+                       "last iTunes and cloud backup dates and whether cloud backup is enabled",
+        "author": "@AlexisBrignoni, Claude",
         "creation_date": "2023-10-04",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "",
+        "notes": "One row per key in the file. Last iTunes Backup Date and Last Cloud Backup Date are the "
+                 "stored keys LastiTunesBackupDate and LastCloudBackupDate, kept as seconds since "
+                 "2001-01-01 UTC and shown in UTC. The two time zone rows show the stored text, which is "
+                 "not applied to the dates. Whether a date marks the start or the end of a backup is not "
+                 "established. All other rows show the key and the value as stored.",
         "paths": ('*/mobile/Library/Preferences/com.apple.mobile.ldbackup.plist',),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "device-floppy",
@@ -27,6 +32,17 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 8 rows",
             "jess_ios15": "iOS 15.0.2 | 2 rows",
             "magnet_ios16": "iOS 16.1.1 | 7 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 5 rows",
+            "belkactf6_tar": "iOS 16.3 | 5 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 5 rows",
+            "falken_ios26": "iOS 26.2.1 | 6 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 6 rows",
+            "hc_ios26": "iOS 26.5.2 | 6 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 5 rows",
+            "hickman_ios15": "iOS 15.3.1 | 4 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 5 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 3 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 6 rows",
         }
     }
 }
