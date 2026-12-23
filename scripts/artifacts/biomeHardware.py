@@ -4,15 +4,15 @@ __artifacts_v2__ = {
         "description": "Parses hardware reliability entries from biomes",
         "author": "@JohnHyla, Claude",
         "creation_date": "2024-10-17",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Biome",
         "notes": "Field names are those of the BMOSAnalyticsReliability class, read from "
                  "BiomeLibrary.framework on macOS 27.2.1 (26B131); no iOS copy of the class was "
                  "read. CRC Passed says whether "
                  "the record's data matched the checksum the SEGB file stores for it. A written "
-                 "record that shows False may not hold what was written. No row shows False on the 20 "
-                 "images measured, which are the sample_data keys other than iphone12_ios18. On "
+                 "record that shows False may not hold what was written. No row shows False on the "
+                 "21 images listed under sample_data that have rows. On "
                  "otto_ios17, 12 written trailer entries at 7 offsets fail the "
                  "checksum, did not decode, and are logged, not reported. 3 more written entries in "
                  "that file give no row and no log line. On otto_ios17, 7 of the written rows are "
@@ -41,6 +41,7 @@ __artifacts_v2__ = {
             "otto_ios17": "iOS 17.5.1 | 2795 rows",
             "abe_ios16": "iOS 16.5 | 4493 rows",
             "felix23_ios16": "iOS 16.5 | 1279 rows",
+            "hickman_ios15": "iOS 15.3.1 | 0 rows (file not present)",
             "magnet_ios16": "iOS 16.1.1 | 236 rows",
             "adams_iphone12mini": "iOS 17.1.1 | 231 rows",
             "cookbook_ios1751": "iOS 17.5.1 | 263 rows",

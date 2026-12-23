@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Known WiFi network entries and their stored settings",
         "author": "@AlexisBrignoni, @Hexordia, Claude",
         "creation_date": "2024-10-21",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Network & Connectivity",
         "notes": ("Parses multiple plist files with varying structures. Some fields may be blank. Security "
@@ -53,6 +53,7 @@ __artifacts_v2__ = {
             "felix23_ios16": "iOS 16.5 | 6 rows",
             "hickman_ios13": "iOS 13.3.1 | 2 rows",
             "hickman_ios14": "iOS 14.3 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | 1 row",
             "jess_ios15": "iOS 15.0.2 | 6 rows",
             "magnet_ios16": "iOS 16.1.1 | 5 rows",
             "hickman_ios13_itunes_backup_decrypted": "iOS 13.3.1 | 1 row",
@@ -126,6 +127,7 @@ __artifacts_v2__ = {
             "felix23_ios16": "iOS 16.5 | 6 rows",
             "hickman_ios13": "iOS 13.3.1 | 2 rows",
             "hickman_ios14": "iOS 14.3 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | 1 row",
             "jess_ios15": "iOS 15.0.2 | 6 rows",
             "magnet_ios16": "iOS 16.1.1 | 5 rows",
             "hickman_ios13_itunes_backup_decrypted": "iOS 13.3.1 | 1 row",
@@ -149,7 +151,7 @@ __artifacts_v2__ = {
                        "private MAC address values",
         "author": "@AlexisBrignoni, @Hexordia, Claude",
         "creation_date": "2023-05-24",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Network & Connectivity",
         "notes": ("MAC Valid and In Known Networks are the PRIVATE_MAC_ADDRESS_VALID and "
@@ -194,6 +196,7 @@ __artifacts_v2__ = {
             "abe_ios16": "iOS 16.5 | 47 rows",
             "felix23_ios16": "iOS 16.5 | 6 rows",
             "hickman_ios14": "iOS 14.3 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | 5 rows",
             "hickman_ios13_itunes_backup_decrypted": "iOS 13.3.1 | 0 rows",
             "hickman_ios14_itunes_backup_decrypted": "iOS 14.3 | 1 row",
@@ -214,7 +217,7 @@ __artifacts_v2__ = {
         "description": ("BSS (Basic Service Set) records stored with known and scanned WiFi network entries"),
         "author": "@JamesHabben, @Hexordia, Claude",
         "creation_date": "2023-05-25",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Network & Connectivity",
         "notes": ("Each row is one stored access point record: a BSSList or networkKnownBSSListKey record "
@@ -224,7 +227,7 @@ __artifacts_v2__ = {
                  "Associated/Roamed At is the LastAssociatedAt value of a BSSList record and the "
                  "lastRoamed value of a networkKnownBSSListKey record. What sets either value is not "
                  "established here. IPv4 Network Signature is the IPv4NetworkSignature value, as stored. "
-                 "On the tested images it is text of the form "
+                 "Where a record on the tested images stores it, it is text of the form "
                  "IPv4.Router=address;IPv4.RouterHardwareAddress=address. A plist found more than once, in"
                  " the extraction or inside a sysdiagnose archive, gives rows from each copy that holds "
                  "BSS entries, and each row names its own Source File. On hickman_ios13 the "
@@ -271,6 +274,7 @@ __artifacts_v2__ = {
             "abe_ios16": "iOS 16.5 | 271 rows",
             "felix23_ios16": "iOS 16.5 | 15 rows",
             "hickman_ios14": "iOS 14.3 | 14 rows",
+            "hickman_ios15": "iOS 15.3.1 | 9 rows",
             "jess_ios15": "iOS 15.0.2 | 44 rows",
             "magnet_ios16": "iOS 16.1.1 | 37 rows",
             "ctf2020_ios12": "iOS 12.4 | 52 rows",

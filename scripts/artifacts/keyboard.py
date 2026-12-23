@@ -46,9 +46,9 @@ __artifacts_v2__ = {
         "description": "Entries from app_usage_database.plist, one row per entry in each "
                        "application key's list. What an entry measures is not established, and a "
                        "row does not by itself show that the keyboard was used.",
-        "author": "@yany333, Claude",
+        "author": "@any333, Claude",
         "creation_date": "2023-05-24",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "The units and meanings of the stored fields are not established. startDate is a "
