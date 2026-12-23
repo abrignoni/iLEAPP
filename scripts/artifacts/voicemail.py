@@ -1,34 +1,50 @@
 __artifacts_v2__ = {
     'voicemail': {
         'name': 'Voicemail',
-        'description': 'Extract voicemail',
-        'author': '@JohannPLW - @AlexisBrignoni, Codex',
+        'description': ("Voicemails recorded in voicemail.db with their audio and transcript files, or the audio "
+                 "and transcript files alone when there is no Library/Voicemail/voicemail.db."),
+        'author': '@JohannPLW - @AlexisBrignoni, Codex, Claude',
         'creation_date': '2023-09-30',
-        'last_update_date': '2026-12-04',
+        'last_update_date': '2026-12-23',
         'requirements': "none",
         'category': 'Calls & Contacts',
-        'notes': "Date is voicemail.date read as Unix seconds. On hc_ios17_2 (3 rows) and "
-                 "felix23_ios16 (2 rows) each value fell 6 to 21 seconds before the modification "
-                 "time in the zip's extended timestamp field for that row's <ROWID>.amr. "
-                 "Trashed Date is voicemail.trashed_date read as seconds since 2001-01-01 (Cocoa). "
-                 "The epoch is not sourced. It rests on one row, the only non-zero trashed_date on "
-                 "hc_ios17_2, felix23_ios16 and ctf2020_ios12: it reads about 11 minutes after its "
-                 "own Date that way and in 1992 as Unix seconds. A trashed_date of 0 or NULL is "
-                 "left blank. ICCID receiver is map.account; its meaning is not sourced here. "
-                 "flags is reported as stored without a "
-                 "derived Deleted label. A. Hoog & K. Strzempka, 'iPhone and iOS Forensics' "
-                 "(Syngress, 2011), lists 67 = old, 75 = deleted, 3 = recent; applicability to "
-                 "the tested iOS versions is not established. With voicemail.db, a row's Audio File "
-                 "and Transcript are the files named <ROWID>.amr and <ROWID>.transcript in the "
-                 "folder that holds that voicemail.db. Only Library/Voicemail/voicemail.db is read. "
-                 "On hc_ios17_2 and felix23_ios16 the per-account folders Library/Voicemail/A-<UUID>/ hold their own voicemail.db "
-                 "and audio, whose file names matched that store's own ROWIDs on the tested images, "
-                 "and are not reported when voicemail.db is present; on the 7 tested images "
-                 "with voicemail rows, each of their 11 rows had a row in the top-level store with the "
-                 "same remote_uid, date and sender. Without voicemail.db, audio files "
-                 "are matched to transcripts by stem and metadata comes from the seeker's "
-                 "FileInfo rather than database timestamps. That path has been run only "
-                 "on a constructed tree, not on a registered sample.",
+        'notes': ("Date is voicemail.date read as Unix seconds. On ctf2020_ios12, dexter_ios18, "
+                 "felix23_ios16, felix_ios17, hc_ios17_2, hc_ios18_7, hc_ios26, otto_ios17 and "
+                 "wilkerson_iphone16_ios26 (22 rows, 21 with audio) the modification time the extraction "
+                 "records for a row's <ROWID>.amr is 5 to 22 seconds after Date on 9 rows and 1 to 992 "
+                 "days after it on 12. Which event Date marks is not established. On those 9 rows the gap "
+                 "is shorter than the message, so Date should not be read as the start of the recording. "
+                 "Trashed Date is voicemail.trashed_date read as seconds since 2001-01-01 (Cocoa). The "
+                 "epoch is not sourced. It rests on the only non-zero value in those 22 rows, on "
+                 "hc_ios17_2, which reads about 11 minutes after its own Date that way and in 1992 as Unix"
+                 " seconds. A trashed_date of 0 or NULL is left blank. flags is reported as stored without"
+                 " a derived Deleted label. A. Hoog & K. Strzempka, 'iPhone and iOS Forensics' (Syngress, "
+                 "2011), lists 67 = old, 75 = deleted, 3 = recent; none of the three occurs in those 22 "
+                 "rows. Account is map.account, joined on label. On eight of those images it holds 19 or "
+                 "20 digits starting with 89, the shape of a SIM card number (ICCID); no source for its "
+                 "meaning was found. A database with no map table gives Callback Number "
+                 "(voicemail.callback_num) in its place. Of the nine images with rows that is "
+                 "ctf2020_ios12, where it is NULL on all 5 rows. With a map table callback_num is not "
+                 "reported; hc_ios18_7 and hc_ios26 each hold a value in it on their one row. A row's "
+                 "audio and transcript are the files named <ROWID>.amr and <ROWID>.transcript beside "
+                 "voicemail.db. An .amr there with no row in the database is not reported; ctf2020_ios12 "
+                 "has one. Transcript and Transcript confidence are that file's transcriptionString and "
+                 "confidence; its confidenceRating and its per-segment text, times and confidence are not "
+                 "reported. The per-account folders Library/Voicemail/A-<UUID>/ can hold their own "
+                 "voicemail.db and audio. That voicemail.db is never read, and the audio is not reported "
+                 "when Library/Voicemail/voicemail.db is present. On dexter_ios18, felix23_ios16, "
+                 "felix_ios17, hc_ios17_2, hc_ios18_7, hc_ios26 and otto_ios17 those databases hold 11 "
+                 "rows, and each has a row in Library/Voicemail/voicemail.db with the same remote_uid, "
+                 "date and sender. On the 23 images checked whose voicemail.db has a map table, it also "
+                 "has a table named deleted, which is not read and held 0 rows. ctf2020_ios12 and "
+                 "hickman_ios13 have neither table. Without Library/Voicemail/voicemail.db, each .amr file"
+                 " gives a row, with the .transcript of the same number in the same folder. The "
+                 "per-account folders are included, so one recording can be listed twice; a transcript "
+                 "with no audio file is not reported. File Modified and File Created or Changed are the "
+                 "times iLEAPP read from the input for the audio file, blank when it read none. For a tar "
+                 "the second is blank. For a folder input both belong to the copy in that folder, and on "
+                 "macOS and Linux the second is its inode change time. This path has been run only on "
+                 "constructed trees."),
         'paths': (
             '*/mobile/Library/Voicemail/voicemail.db*',
             '*/mobile/Library/Voicemail/*.amr',
@@ -53,13 +69,14 @@ __artifacts_v2__ = {
             'hickman_ios14': 'iOS 14.3 | 0 rows',
             'jess_ios15': 'iOS 15.0.2 | 0 rows',
             'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+            'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 2 rows',
         }
     }
 }
 
 from pathlib import Path
 from scripts.ilapfuncs import artifact_processor, \
-    get_file_path, does_table_exist_in_db, get_sqlite_db_records, \
+    get_file_path, does_table_exist_in_db, does_column_exist_in_db, get_sqlite_db_records, \
     get_plist_file_content, check_in_media, convert_unix_ts_to_utc, \
     convert_cocoa_core_data_ts_to_utc
 
@@ -116,14 +133,17 @@ def voicemail(context):
             '''
             data_headers = (
                 ('Date', 'datetime'), ('Trashed Date', 'datetime'), 'flags (as stored)', ('Sender', 'phonenumber'),
-                ('Receiver', 'phonenumber'), 'ICCID receiver', 'Duration',
+                ('Receiver', 'phonenumber'), 'Account (map.account)', 'Duration',
                 ('Audio File', 'media'), 'Transcript',
                 'Transcript confidence')
         else:
-            query = '''
+            # a table with no receiver column must still give its rows
+            receiver = 'voicemail.receiver' if does_column_exist_in_db(db_file, 'voicemail', 'receiver') else 'NULL'
+            query = f'''
             SELECT
                 voicemail.date,
                 voicemail.sender,
+                {receiver},
                 voicemail.callback_num,
                 time(voicemail.duration, 'unixepoch'),
                 voicemail.trashed_date, voicemail.flags,
@@ -132,8 +152,8 @@ def voicemail(context):
             '''
             data_headers = (
                 ('Date', 'datetime'), ('Trashed Date', 'datetime'), 'flags (as stored)', ('Sender', 'phonenumber'),
-                ('Callback Number', 'phonenumber'), 'Duration',
-                ('Audio File', 'media'), 'Transcript', 'Transcript confidence',)
+                ('Receiver', 'phonenumber'), ('Callback Number', 'phonenumber'), 'Duration',
+                ('Audio File', 'media'), 'Transcript', 'Transcript confidence')
 
         db_records = get_sqlite_db_records(db_file, query)
 
@@ -161,22 +181,17 @@ def voicemail(context):
             transcription_string = transcript.get('transcriptionString', '')
             transcription_confidence = transcript.get('confidence', '')
 
-            if table_map_exists:
-                data_list.append(
-                    (timestamp, trashed, flags, record[1], record[2], record[3], record[4],
-                     media_item, transcription_string,
-                     transcription_confidence))
-            else:
-                data_list.append(
-                    (timestamp, trashed, flags, record[1], record[2], record[3],
-                     media_item, transcription_string,
-                     transcription_confidence))
+            data_list.append(
+                (timestamp, trashed, flags, record[1], record[2], record[3], record[4],
+                 media_item, transcription_string,
+                 transcription_confidence))
 
     else:
         source_paths = []
         transcriptions_map = {}
         for transcript_path in extracted_transcript_files:
-            t_id = Path(transcript_path).stem
+            # keyed by folder too: each A-<UUID> folder numbers its own files
+            t_id = Path(transcript_path).with_suffix('')
             try:
                 pl = get_plist_file_content(transcript_path)
                 transcriptions_map[t_id] = pl
@@ -186,13 +201,14 @@ def voicemail(context):
 
         for audio_file_path in extracted_audio_files:
             file_name = Path(audio_file_path).name
-            file_id = Path(audio_file_path).stem
+            file_id = Path(audio_file_path).with_suffix('')
             created = ''
             modified = ''
             try:
                 if audio_file_path in seeker.file_infos:
-                    created = convert_unix_ts_to_utc(seeker.file_infos[audio_file_path].creation_date)
-                    modified = convert_unix_ts_to_utc(seeker.file_infos[audio_file_path].modification_date)
+                    # 0 is the seekers' value for a time the input does not record
+                    created = convert_unix_ts_to_utc(seeker.file_infos[audio_file_path].creation_date) or ''
+                    modified = convert_unix_ts_to_utc(seeker.file_infos[audio_file_path].modification_date) or ''
             except (KeyError, AttributeError, TypeError, ValueError):
                 pass
 
@@ -202,8 +218,8 @@ def voicemail(context):
             confidence = transcript_data.get('confidence', '')
 
             data_list.append((
-                created,
                 modified,
+                created,
                 file_name,
                 media_item,
                 transcription_string,
@@ -212,7 +228,7 @@ def voicemail(context):
             source_paths.append(audio_file_path)
 
         data_headers = (
-            ('File Created', 'datetime'), ('File Modified', 'datetime'),
+            ('File Modified', 'datetime'), ('File Created or Changed', 'datetime'),
             'Audio Filename', ('Audio File', 'media'),
             'Transcript', 'Transcript confidence')
         source_file = '\n'.join(source_paths)
