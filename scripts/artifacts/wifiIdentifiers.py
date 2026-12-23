@@ -1,13 +1,27 @@
 __artifacts_v2__ = {
     "wifiIdentifiers": {
         "name": "Network Interface Identifiers",
-        "description": "Extracts MAC addresses of all interfaces listed in NetworkInterfaces.plist (Wi-Fi, Bluetooth, cellular and others)",
-        "author": "@AlexisBrignoni",
+        "description": "Lists the network interfaces recorded in NetworkInterfaces.plist, with the MAC addresses "
+                       "stored for them",
+        "author": "@AlexisBrignoni, Claude",
         "creation_date": "2023-09-30",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "",
+        "notes": ("MAC Address shows N/A when no address is stored, as on the cellular (pdp_ip) entries of "
+                 "hickman_ios13 and hickman_ios14, or when the stored value is empty or is not six bytes. "
+                 "A value of the wrong length is written to the log. Previous MAC Addresses shows the "
+                 "stored MatchingMACs values in stored order and is empty when there are none. In Apple's "
+                 "configd source, when a different address is seen for an entry that is not built in, the "
+                 "earlier address goes to the top of this list. configd can match a device to an entry by "
+                 "type, name and USB product, so the addresses can belong to different adapters of the "
+                 "same model. On hickman_ios13 one entry has three previous addresses and its current "
+                 "address is not one of them. Display Name is the stored UserDefinedName value. configd "
+                 "fills it with the interface's display name, which can come from the system or from a USB"
+                 " product name, so it does not by itself show that a person typed it. Source: configd "
+                 "commit 585b7f2fca293f4642d21d15c5daf187f63c4796, Plugins/InterfaceNamer/ifnamer.c and "
+                 "SystemConfiguration.fproj/SCNetworkInterface.c, "
+                 "https://github.com/apple-oss-distributions/configd"),
         "paths": ('*/preferences/SystemConfiguration/NetworkInterfaces.plist',),
         "output_types": ["html","lava","tsv"],
         "artifact_icon": "wifi",
@@ -27,6 +41,17 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 8 rows",
             "jess_ios15": "iOS 15.0.2 | 3 rows",
             "magnet_ios16": "iOS 16.1.1 | 3 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 3 rows",
+            "belkactf6_tar": "iOS 16.3 | 3 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 3 rows",
+            "falken_ios26": "iOS 26.2.1 | 4 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 3 rows",
+            "hc_ios26": "iOS 26.5.2 | 3 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 3 rows",
+            "hickman_ios15": "iOS 15.3.1 | 3 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 3 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 3 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 3 rows",
         }
     }
 }
@@ -79,13 +104,15 @@ def wifiIdentifiers(context):
 
                     data_list.append((
                         hexstring,
+                        ', '.join(mac.hex(':').upper() for mac in y.get('MatchingMACs', [])),
                         userdefinedname,
                         bsdname
                     ))
 
     data_headers = (
         'MAC Address',
-        'User Defined Name',
+        'Previous MAC Addresses',
+        'Display Name',
         'BSD Name'
         )
     return data_headers, data_list, source_path

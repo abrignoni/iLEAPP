@@ -188,10 +188,6 @@ ALLOWLIST = {
     ('biomeLocationVisit.py', 'get_biomeLocationVisit', 'description', 'every'),
     ('biomeLocationVisit.py', 'get_biomeLocationVisit', 'description', 'visited'),
 
-    # "all interfaces listed in NetworkInterfaces.plist" is scoped to the file
-    # being parsed, not a claim about the interfaces the device ever had.
-    ('wifiIdentifiers.py', 'wifiIdentifiers', 'description', 'all'),
-
     # A Foursquare list is user-created by the definition of the feature, and
     # the artifact reads the account holder's own list table.
 
