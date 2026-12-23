@@ -2,6 +2,7 @@
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -59,12 +60,13 @@ class TestPhotosMigrationRawType(unittest.TestCase):
                 self.assertEqual(source, str(path))
                 self.assertEqual(len(rows), len(values))
                 for i, (row, raw) in enumerate(zip(rows, stored)):
-                    self.assertEqual(len(row), 10)
-                    self.assertIs(type(row[2]), type(raw[0]))
-                    self.assertEqual(row[2], raw[0])
-                    self.assertEqual(row[1], i)
-                    self.assertEqual(row[3:], ('reason', 'source', 'model',
+                    self.assertEqual(len(row), 14)
+                    self.assertIs(type(row[3]), type(raw[0]))
+                    self.assertEqual(row[3], raw[0])
+                    self.assertEqual(row[1:3], (None, i))
+                    self.assertEqual(row[4:], ('reason', 'source', 'model',
                                               '21D50', 'mapped:21D50',
+                                              None, None, None,
                                               'origin', 'uuid'))
 
     def test_missing_columns_and_first_source(self):
@@ -77,10 +79,10 @@ class TestPhotosMigrationRawType(unittest.TestCase):
             _, rows, source = photos_migration.__wrapped__(context([first, second, first]))
             self.assertEqual(source, str(first))
             self.assertEqual(len(rows), 2)
-            self.assertTrue(all(r[2] is None and r[4] is None for r in rows))
+            self.assertTrue(all(r[3] is None and r[5] is None for r in rows))
             _, rows, source = photos_migration.__wrapped__(context([second, first]))
             self.assertEqual(source, str(second))
-            self.assertEqual([r[2] for r in rows], [99])
+            self.assertEqual([r[3] for r in rows], [99])
 
     def test_committed_wal_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -89,7 +91,7 @@ class TestPhotosMigrationRawType(unittest.TestCase):
             try:
                 self.assertGreater(Path(str(path) + '-wal').stat().st_size, 0)
                 _, rows, _ = photos_migration.__wrapped__(context([path]))
-                self.assertEqual([r[2] for r in rows], [0, 99, None])
+                self.assertEqual([r[3] for r in rows], [0, 99, None])
             finally:
                 writer.close()
 
@@ -107,4 +109,29 @@ class TestPhotosMigrationRawType(unittest.TestCase):
             self.assertIsNone(rows[0][0])
             self.assertEqual(rows[1][0], 0)
             self.assertEqual(rows[2][0], rows[3][0])
-            self.assertEqual([r[2] for r in rows], [1, 1, 1, 1])
+            self.assertEqual([r[3] for r in rows], [1, 1, 1, 1])
+
+    def test_device_sync_date_and_cpl_columns(self):
+        """Synthetic records: one from before the four columns existed, then two naming different devices."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'Photos.sqlite'
+            writer = write_fixture(path, [3, 2, 0])
+            for column in ('ZCPLENABLED INTEGER', 'ZINITIALSYNCDATE TIMESTAMP',
+                           'ZDEVICEUNIQUEID VARCHAR', 'ZHARDWAREMODEL VARCHAR'):
+                writer.execute('ALTER TABLE ZMIGRATIONHISTORY ADD COLUMN ' + column)
+            writer.executemany('UPDATE ZMIGRATIONHISTORY SET ZCPLENABLED = ?, ZINITIALSYNCDATE = ?, '
+                               'ZDEVICEUNIQUEID = ?, ZHARDWAREMODEL = ? WHERE Z_PK = ?',
+                               [(0, None, None, None, 1), (1, 86400, 'device-a', 'board-a', 2),
+                                (1, 86400, 'device-b', 'board-b', 3)])
+            writer.commit()
+            writer.close()
+            headers, rows, _ = photos_migration.__wrapped__(context([path]))
+            names = [h[0] if isinstance(h, tuple) else h for h in headers]
+            self.assertEqual(headers[1], ('Initial Sync Date', 'datetime'))
+            picked = [names.index(n) for n in ('Initial Sync Date', 'Hardware Model', 'Device Unique ID',
+                                               'CPL Enabled (as stored)', 'Origin', 'Store UUID')]
+            synced = datetime(2001, 1, 2, tzinfo=timezone.utc)
+            self.assertEqual([tuple(row[i] for i in picked) for row in rows],
+                             [(None, None, None, 0, 'origin', 'uuid'),
+                              (synced, 'board-a', 'device-a', 1, 'origin', 'uuid'),
+                              (synced, 'board-b', 'device-b', 1, 'origin', 'uuid')])
