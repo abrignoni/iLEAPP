@@ -3,50 +3,55 @@ __artifacts_v2__ = {
         "name": "Zoom - Chat Messages",
         'description': 'Chat messages stored in Zoom per-conversation tables, with sentByMe as stored, the existing '
                        'parser direction interpretation and the linked file where resolved.',
-        'author': '@AlexisBrignoni, Codex',
+        'author': '@AlexisBrignoni, Codex, Claude',
         "creation_date": "2026-09-06",
-        'last_update_date': '2026-10-07',
+        'last_update_date': "2026-12-22",
         "requirements": "none",
         "category": "Calls & Contacts",
-        'notes': "One row per row of each per conversation message table in the account's own store that has "
-                 'all the columns the module reads (a table missing one is skipped and named in the run log). '
-                 'The store is Documents/data/<account>@xmpp.zoom.us/<account>@xmpp.zoom.us.asyn.db. The '
-                 'tables are named for the conversation, so they are found by their name pattern rather than '
-                 'listed: the one tested image that holds the store has three of them and only one carries '
-                 "rows, six of them. Timestamp is the row's millisecond time (messageTimestamp), reported in "
-                 "UTC, and where that is empty the row's timeStamp read as Unix seconds. The six fall inside "
-                 'fifteen minutes of one day in the period the image covers. Direction Interpretation retains '
-                 "the existing parser rule: a sentByMe value for which Python str(value) equals the text '1' "
-                 'is displayed as Outgoing; every other value, including NULL and unknown values, is displayed'
-                 ' as Incoming. These labels are not verified meanings for all stored values. The historical '
-                 'tested image gave 3 outgoing and 3 incoming labels, with the sender names agreeing three and'
-                 ' three; that observation does not establish unknown-value meanings. Two messages name a '
-                 'file, and both are attached: the file table in the same store names the message and gives a '
-                 "path for the copy, and a file with that path's file name was found in the account's own "
-                 'folder inside the same container. The match is on the file name, and one file is shown per '
-                 'message. The other four rows name no file. Message Type, Message State and Read are reported'
-                 ' as stored. Conversation ID and Source Table hold one value each across the six rows because'
-                 ' only one conversation table carries any, and Giphy ID is empty on every row, so none of the'
-                 ' six names an entry of the giphy table. Tables in this store that nothing here reads are '
-                 'named so the omission is visible: the device tables, which hold a certificate, a key and a '
-                 "password for the account's device and from which no key material is reported; the "
-                 'configuration table, 52 rows of app settings; the notification store, 11 rows; the session '
-                 'table, whose three rows carry a last update time and a last message identifier on one and '
-                 'zeros on the other two; the buddy, thread time block and file download tables, which repeat '
-                 'identifiers reported elsewhere; and sixteen tables that were empty, among them the end to '
-                 'end encrypted message table for this conversation. sentByMe (As Stored) reports the selected'
-                 ' SQLite value directly, preserving NULL and its native storage class without string '
-                 'conversion or a default. Direction Interpretation is retained for compatibility and does not'
-                 ' establish the device account, ownership or message direction independently. Original parser'
-                 ' and historical research credit: @AlexisBrignoni, Claude. The direction-based conversation '
-                 'view is omitted because it would apply the unverified direction interpretation to '
-                 'sent/received rendering; table rows, media and exports remain available.',
+        "notes": ("One row per row of each per conversation message table (msg_t_*) in "
+                 "Documents/data/<account>@xmpp.zoom.us/<account>@xmpp.zoom.us.asyn.db. Counts are from "
+                 "hickman_ios13, the one tested image with a store this module reads. On hickman_ios14, "
+                 "hickman_ios15 and iphone11_ios17 the store is named asyn.encks.db, does not start with "
+                 "the SQLite header and is not read, so no rows there does not mean the app held none. The"
+                 " hickman_ios13 store has three such tables, and one holds rows (six). A message table "
+                 "that lacks a column the module reads gives no rows. If the file table lacks one, "
+                 "messages are reported without attachments. In both cases the run log names the table and"
+                 " the first missing column. Timestamp is messageTimestamp (Unix milliseconds) or, where "
+                 "that is empty, timeStamp (Unix seconds), shown in UTC. Direction Interpretation is the "
+                 "parser's reading: Outgoing where sentByMe is 1, Incoming for every other value, NULL "
+                 "included. It does not by itself establish who sent an item or from which device. The six"
+                 " rows give three of each label, each label with one sender name. sentByMe (As Stored) "
+                 "shows the stored value with no default; the report holds it as text. Conversation ID is "
+                 "buddyID, or groupID where buddyID is empty; groupID is empty on all six rows. Message "
+                 "Type, Message State and Read show the stored value as text, and their meanings are not "
+                 "established. An empty cell can be a stored NULL or an empty text. An attachment is found"
+                 " through the file table row that names the message, then by file name inside the "
+                 "account's own folder in the same container, and where two subfolders hold a file of that"
+                 " name the first one found is attached. One file is shown per message. Two of the six "
+                 "messages have a file, and both were found. There is no conversation view, because it "
+                 "would present the direction reading as sent and received. Message columns not reported "
+                 "include timeStampMS (up to 1.4 seconds from messageTimestamp), thread_t, expire_t "
+                 "(filled on five rows) and editActionTime (0 on all six). Tables not read: the tables "
+                 "named msg_e2e_t_* (one here, empty); mmkv, 52 rows of settings and other values, among "
+                 "them entries named for blocked users and recent chats and three whose names start with "
+                 "e2e_my and refer to a certificate, a private key and its password; msg_active_devices, "
+                 "one row with its cert, pem and psw columns filled; msg_device_status; "
+                 "zoom_mm_private_store, 11 rows named for notification settings, unread positions, "
+                 "starred sessions and recent chats; zoom_mm_session, three rows; thread_time_block_table,"
+                 " six rows with start and end values; zoom_mm_async_buddy; zoom_mm_file_download_table; "
+                 "and 13 other tables that are empty. The values under those names are stored there and "
+                 "are not reported. Whether they are a usable key and password was not established. Other "
+                 "stores in the account folder (<account>.db, .idx.db, .sync.db and their encks forms) are"
+                 " not read."),
         "paths": ('*/Containers/Data/Application/*/Documents/data/*@xmpp.zoom.us/*.asyn.db*',
                   '*/Containers/Data/Application/*/Documents/data/*@xmpp.zoom.us/*/*'),
         "output_types": "standard",
         "artifact_icon": "message-square",
         "sample_data": {
                            "hickman_ios13": "iOS 13.3.1 | Zoom | 6 rows",
+                           "hickman_ios14": "iOS 14.3 | Zoom | 0 rows, asyn.encks.db is not read",
+                           "hickman_ios15": "iOS 15.3.1 | Zoom | 0 rows, asyn.encks.db is not read",
+                           "iphone11_ios17": "iOS 17.3 | Zoom | 0 rows, asyn.encks.db is not read",
                        },
     },
     "zoom_ios_call_history": {
@@ -55,60 +60,69 @@ __artifacts_v2__ = {
                        "length and state each row stores.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Calls & Contacts",
-        "notes": "One row per row of the call history table in the account's own store. Timestamp "
-                 "is the time column read as Unix seconds and reported in UTC. No source for the "
-                 "unit is cited here. The one tested image that holds the store has a single row, "
-                 "and it carries both party names, a number, and a direction, length, state and "
-                 "call type that are stored as numbers whose meanings nothing here establishes, "
-                 "so all four are reported as stored rather than translated. The caller and "
-                 "callee identifiers are the two accounts the message table shows talking to each "
-                 "other, so the call is between the same two accounts as that conversation. The "
-                 "module reads no column that links the call row to a conversation. One row "
-                 "cannot show what the table looks like on a device with more calls.",
+        "notes": ("One row per row of zoom_mm_call_history in the account's own store. Counts are from "
+                 "hickman_ios13, the one tested image with a store this module reads. On hickman_ios14, "
+                 "hickman_ios15 and iphone11_ios17 the store is named asyn.encks.db, does not start with "
+                 "the SQLite header and is not read, so no rows there does not mean the app held none. The"
+                 " hickman_ios13 store holds one call. Timestamp is the time column read as Unix seconds "
+                 "and shown in UTC. Which moment of the call it marks is not established. Call ID equals "
+                 "the Message ID of one row in Zoom - Chat Messages, whose time is within 4 seconds of it."
+                 " The meanings of the stored direction, length, state and call type numbers are not "
+                 "established, so they are shown as stored. A table that lacks a column the module reads "
+                 "gives no rows, and the run log names the table and the first missing column."),
         "paths": ('*/Containers/Data/Application/*/Documents/data/*@xmpp.zoom.us/*.asyn.db*',),
         "output_types": "standard",
         "artifact_icon": "phone",
         "sample_data": {
                            "hickman_ios13": "iOS 13.3.1 | Zoom | 1 row",
+                           "hickman_ios14": "iOS 14.3 | Zoom | 0 rows, asyn.encks.db is not read",
+                           "hickman_ios15": "iOS 15.3.1 | Zoom | 0 rows, asyn.encks.db is not read",
+                           "iphone11_ios17": "iOS 17.3 | Zoom | 0 rows, asyn.encks.db is not read",
                        },
     },
     "zoom_ios_shared_files": {
         "name": "Zoom - Shared Files",
         'description': 'Zoom file-table entries with sentByMe as stored, the existing parser direction '
                        'interpretation and the linked local copy where resolved.',
-        'author': '@AlexisBrignoni, Codex',
+        'author': '@AlexisBrignoni, Codex, Claude',
         "creation_date": "2026-09-06",
-        'last_update_date': '2026-10-07',
+        'last_update_date': "2026-12-22",
         "requirements": "none",
         "category": "Calls & Contacts",
-        'notes': "One row per row of the file table in the account's own store, joined to the web file and "
-                 'file share tables on the identifier they share for the recorded size, the owner and the time'
-                 ' the file was shared. Shared is a millisecond time, reported in UTC, taken from the share '
-                 'record and falling back to the web file record and then to the file row, which on the two '
-                 'rows here differ from each other by under half a second. Both rows on the one tested image '
-                 'that holds the store were found on the device and are attached. File Bytes equals Recorded '
-                 'Size (as stored) on both, which is the file on disk agreeing with what the store wrote down.'
-                 ' Direction Interpretation retains the existing parser rule: a sentByMe value for which '
-                 "Python str(value) equals the text '1' is displayed as Outgoing and every other value as "
-                 'Incoming. The historical tested image gave one label each way. These labels are not verified'
-                 ' meanings for all stored values, including NULL and unknown values. The file is looked for '
-                 "by the file name of the path the store recorded, inside the account's own folder in the same"
-                 ' container, so a file from another account or another app is not picked up. The match is on '
-                 'the file name alone inside that folder, so where two subfolders hold a file of the same name'
-                 ' the first one found is attached. sentByMe (As Stored) reports the selected SQLite value '
-                 'directly, preserving NULL and its native storage class without string conversion or a '
-                 'default. Direction Interpretation is retained for compatibility and does not establish the '
-                 'device account, ownership or message direction independently. Original parser and historical'
-                 ' research credit: @AlexisBrignoni, Claude.',
+        "notes": ("One row per row of zoom_mm_file in the account's own store, joined on the web file "
+                 "identifier to the web file and file share tables. Counts are from hickman_ios13, the one"
+                 " tested image with a store this module reads. On hickman_ios14, hickman_ios15 and "
+                 "iphone11_ios17 the store is named asyn.encks.db, does not start with the SQLite header "
+                 "and is not read, so no rows there does not mean the app held none. The hickman_ios13 "
+                 "store holds two files. Shared is share_time from the share record. Where that is empty "
+                 "it is create_time from the web file record, then timestamp from the file row; the row "
+                 "does not say which was used, and those two are not established as share times. All three"
+                 " are read as Unix milliseconds and shown in UTC. Both rows here use share_time; "
+                 "create_time is within 0.05 seconds of it, and the file row's timestamp differs by 0.4 "
+                 "and 1.2 seconds. File Name, Recorded Size and Owner come from the file row, or from the "
+                 "web file record where the file row's value is empty. Direction Interpretation is the "
+                 "parser's reading: Outgoing where sentByMe is 1, Incoming for every other value, NULL "
+                 "included. It does not by itself establish who sent an item or from which device. There "
+                 "is one row of each label. sentByMe (As Stored) shows the stored value with no default; "
+                 "the report holds it as text. The file is looked for by the file name of its recorded "
+                 "path, inside the account's own folder in the same container, and where two subfolders "
+                 "hold a file of that name the first one found is attached. Both files were found, and "
+                 "File Bytes equals Recorded Size on both. The meanings of Downloaded and File Type are "
+                 "not established. An empty cell can be a stored NULL or an empty text. A table that lacks"
+                 " a column the module reads is skipped, and the run log names the table and the first "
+                 "missing column."),
         "paths": ('*/Containers/Data/Application/*/Documents/data/*@xmpp.zoom.us/*.asyn.db*',
                   '*/Containers/Data/Application/*/Documents/data/*@xmpp.zoom.us/*/*'),
         "output_types": "standard",
         "artifact_icon": "file",
         "sample_data": {
                            "hickman_ios13": "iOS 13.3.1 | Zoom | 2 rows",
+                           "hickman_ios14": "iOS 14.3 | Zoom | 0 rows, asyn.encks.db is not read",
+                           "hickman_ios15": "iOS 15.3.1 | Zoom | 0 rows, asyn.encks.db is not read",
+                           "iphone11_ios17": "iOS 17.3 | Zoom | 0 rows, asyn.encks.db is not read",
                        },
     },
     "zoom_ios_giphy": {
@@ -117,27 +131,33 @@ __artifacts_v2__ = {
                        "and the copy stored on the device where there is one.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Calls & Contacts",
-        "notes": "One row per row of the giphy table in the account's own store. A row records an "
-                 "animation held in the giphy table, with the page address, the mobile and full "
-                 "size addresses, and two recorded paths for a copy on the device, which are not "
-                 "shown as columns. The copy is looked for under the first path's file name and, "
-                 "where that is not found, under the full size picture path's file name, inside "
-                 "the account's own folder in the same container. All eight rows on the one "
-                 "tested image that holds the store were found on the device and are attached. "
-                 "The table carries no time, so a row does not say when the animation was chosen "
-                 "or whether it was sent. The message table carries a giphy identifier column and "
-                 "no message on this image fills it, so none of these eight is recorded as having "
-                 "been sent in the conversation the store holds. File Present reads Yes on all "
-                 "eight because every one was found.",
+        "notes": ("One row per row of zoom_giphy_info in the account's own store. Counts are from "
+                 "hickman_ios13, the one tested image with a store this module reads. On hickman_ios14, "
+                 "hickman_ios15 and iphone11_ios17 the store is named asyn.encks.db, does not start with "
+                 "the SQLite header and is not read, so no rows there does not mean the app held none. The"
+                 " hickman_ios13 store holds eight animations. The table carries no time, so a row does "
+                 "not say when an animation was chosen or whether it was sent; no message there has a "
+                 "Giphy ID. The device copy is looked for by the file name of localPath, then of "
+                 "bigPicPath, inside the account's own folder in the same container, and where two "
+                 "subfolders hold a file of that name the first one found is attached. All eight were "
+                 "found through localPath; bigPicPath is empty on all eight. Full Size URL is bigPicUrl; "
+                 "that it is the full size version is not established. A fourth address (pcUrl) and three "
+                 "sizes (pcSize, mobileSize, bigPicSize) are not reported. File Bytes equals none of the "
+                 "three sizes on any row, so which version the device copy is was not established. A table"
+                 " that lacks a column the module reads gives no rows, and the run log names the table and"
+                 " the first missing column."),
         "paths": ('*/Containers/Data/Application/*/Documents/data/*@xmpp.zoom.us/*.asyn.db*',
                   '*/Containers/Data/Application/*/Documents/data/*@xmpp.zoom.us/*/*'),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "image",
         "sample_data": {
                            "hickman_ios13": "iOS 13.3.1 | Zoom | 8 rows",
+                           "hickman_ios14": "iOS 14.3 | Zoom | 0 rows, asyn.encks.db is not read",
+                           "hickman_ios15": "iOS 15.3.1 | Zoom | 0 rows, asyn.encks.db is not read",
+                           "iphone11_ios17": "iOS 17.3 | Zoom | 0 rows, asyn.encks.db is not read",
                        },
     },
 }
@@ -191,11 +211,14 @@ def _stored_files(files_found):
 
 
 def _rows(path, table, columns):
-    '''Rows of a table, or nothing when the store does not have it.'''
+    '''Rows of a table, or nothing when the store does not have it or its query fails.'''
     if not does_table_exist_in_db(path, table):
         return []
     try:
-        return list(get_sqlite_db_records(path, f'SELECT {columns} FROM {table}'))
+        records = get_sqlite_db_records(path, f'SELECT {columns} FROM {table}')
+        if not records:                          # [] is a failed query, not a table without rows
+            logfunc(f'Zoom: {table} was not read, its rows are not reported (error above)')
+        return list(records)
     except Exception as error:                   # pylint: disable=broad-except
         logfunc(f'Zoom: could not read {table}: {error}')
         return []

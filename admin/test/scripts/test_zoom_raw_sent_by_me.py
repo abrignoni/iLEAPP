@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 from scripts.artifacts import zoomChat
 
@@ -108,6 +109,27 @@ class TestZoomRawSentByMe(unittest.TestCase):
             context.get_files_found = lambda: [str(main_only)]
             self.assertEqual(inspect.unwrap(zoomChat.zoom_ios_chat_messages)(context)[1], [])
             connection.close()
+
+    def test_table_lacking_a_column_is_named_in_the_log(self):
+        """Synthetic store: one message table lacks a column, one is complete and one is empty."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'a.asyn.db'
+            connection = create_store(path)
+            connection.execute('INSERT INTO msg_t_one VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                               (1700000000, 1700000000000, 'sender', 'text', 1,
+                                'buddy', '', 'id', 1, 0, 0, '', 'thread'))
+            connection.execute('CREATE TABLE msg_t_short(timeStamp, body)')
+            connection.execute("INSERT INTO msg_t_short VALUES(1700000000, 'text')")
+            connection.execute('CREATE TABLE msg_t_empty(' + MESSAGE_COLUMNS + ')')
+            connection.commit()
+            connection.close()
+            context = SimpleNamespace(get_files_found=lambda: [str(path)])
+            with mock.patch.object(zoomChat, 'logfunc') as log:
+                _, rows, _ = inspect.unwrap(zoomChat.zoom_ios_chat_messages)(context)
+            self.assertEqual([row[16] for row in rows], ['msg_t_one'])
+            messages = [call.args[0] for call in log.call_args_list]
+            self.assertEqual(len(messages), 1)
+            self.assertIn('msg_t_short', messages[0])
 
 
 if __name__ == '__main__':
