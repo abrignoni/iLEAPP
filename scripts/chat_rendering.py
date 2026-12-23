@@ -2,6 +2,8 @@
 import os
 import json
 
+from scripts.html_safe import esc, is_linked_media
+
 #
 # This helper renders chat conversations passed as a json dump of a dictionary:
 #     --conversation contact id/name
@@ -199,8 +201,10 @@ def integrateAtt(rec):
               <p><a href="{0}"></a> </p>
             </video>
             """.format(rec['file-path'], content_type)
-        else:
+        elif is_linked_media(filename):
             source = '<a href="{}">{}</a>'.format(rec["file-path"],filename)
+        else:
+            source = f'{esc(rec["file-path"])} (not linked: a browser could run it as a web page)'
         
         return "\n".join([body,mimeTypeIcon[att_type]+' '+source])
     else:

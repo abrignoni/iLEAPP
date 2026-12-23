@@ -1,6 +1,7 @@
 """The HTML report links only to media types on a short list."""
 import unittest
 
+from scripts.chat_rendering import integrateAtt
 from scripts.ilapfuncs import html_media_tag
 
 
@@ -11,6 +12,7 @@ class ReportMediaLinksTests(unittest.TestCase):
             tag = html_media_tag(f'media/{name}', 'image/svg+xml', '', 'logo')
             self.assertIn(f'<img title="logo"  src="media/{name}"', tag)
             self.assertNotIn('<a ', tag)
+            self.assertTrue(tag.endswith(f'<br>media/{name}'), tag)
 
     def test_the_extension_decides_not_the_stored_type(self):
         for name in ('a.html', 'a.None', 'a'):
@@ -23,10 +25,9 @@ class ReportMediaLinksTests(unittest.TestCase):
                 self.assertNotIn('<', tag)
                 self.assertTrue(tag.startswith(f'media/{name} (not linked'), tag)
 
-    def test_only_a_kml_file_the_tool_wrote_is_linked(self):
-        self.assertIn('<a href="media/a.kml"', html_media_tag(
-            'media/a.kml', 'application/vnd.google-earth.kml+xml', ''))
-        self.assertNotIn('<a ', html_media_tag('media/a.kml', None, ''))
+    def test_kml_is_not_linked_whatever_its_type(self):
+        for mimetype in (None, 'application/vnd.google-earth.kml+xml'):
+            self.assertNotIn('<a ', html_media_tag('media/a.kml', mimetype, ''))
 
     def test_an_unlinked_name_is_escaped(self):
         tag = html_media_tag('media/<b>&.html', None, '')
@@ -42,6 +43,15 @@ class ReportMediaLinksTests(unittest.TestCase):
                              f'<a href="media/{name}" target="_blank"> Link to {name} file</a>')
         self.assertIn('<video', html_media_tag('media/a.mp4', 'video/mp4', ''))
         self.assertIn('<audio', html_media_tag('media/a.caf', 'audio/x-caf', ''))
+
+    def test_the_message_thread_page_follows_the_same_list(self):
+        def body(name, content_type):
+            return integrateAtt({'file-path': f'media/{name}', 'content-type': content_type,
+                                 'message': 'hi'})
+        self.assertIn('<a href="media/a.pdf">a.pdf</a>', body('a.pdf', 'application/pdf'))
+        for name in ('a.html', 'a.svg', 'a.None'):
+            self.assertNotIn('<a ', body(name, 'text/html'))
+            self.assertIn(f'media/{name} (not linked', body(name, 'text/html'))
 
 
 if __name__ == '__main__':

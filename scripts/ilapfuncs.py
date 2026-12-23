@@ -585,7 +585,7 @@ def html_media_tag(media_path, mimetype, style, title=''):
     filename = esc(Path(media_path).name)
     # An SVG or HTML file opened from its link can run a script on the examiner's computer, so
     # only a short list of types is linked. A thumbnail runs no script.
-    linked = is_linked_media(Path(media_path).name, mimetype)
+    linked = is_linked_media(Path(media_path).name)
     media_path = safe_local_path(relative_paths(media_path))
 
     if mimetype is None:
@@ -597,6 +597,8 @@ def html_media_tag(media_path, mimetype, style, title=''):
         thumb = f'<img title="{esc(title)}"  src="{media_path}" style="{image_style}"></img>'
         if linked:
             thumb = f'<a href="{media_path}" target="_blank">{thumb}</a>'
+        else:
+            thumb += f'<br>media/{filename}'
     elif 'audio' in mimetype:
         thumb = f'<audio controls><source src="{media_path}" type="audio/ogg"><source src="{media_path}" type="audio/mpeg">Your browser does not support the audio element.</audio>'
     elif linked:

@@ -97,28 +97,22 @@ def safe_local_path(path):
 
 # Media types a report cell links to. Chrome 159 and Firefox 162 on macOS ran no script when an
 # HTML page was saved under each of these extensions and opened from disk. Both run a script in
-# .svg, .svgz, .xml and .html, and Firefox runs one in a page saved with an unknown extension.
+# .svg, .svgz, .xml and .html, and Firefox runs one in .kml and in a page saved with an unknown
+# extension.
 _LINKED_MEDIA_EXTENSIONS = frozenset((
     '.7z', '.aac', '.amr', '.avif', '.bmp', '.csv', '.cur', '.doc', '.docx', '.eml', '.gif',
     '.gz', '.heic', '.heif', '.ico', '.ics', '.jpeg', '.jpg', '.json', '.m4a', '.mov', '.mp3',
     '.mp4', '.opus', '.pdf', '.png', '.ppt', '.pptx', '.tif', '.tiff', '.txt', '.vcf', '.wav',
     '.webp', '.xls', '.xlsx', '.zip'))
-_KML_TYPE = 'application/vnd.google-earth.kml+xml'
 
 
-def is_linked_media(name, mimetype=None):
+def is_linked_media(name):
     """True when a report cell may link to a media file with this name.
 
     The browser picks how to open a file on disk from its extension, so the extension
-    decides here, not the stored MIME type. The exception is .kml, in which Firefox runs a
-    script: only a file checked in with the KML type is linked. Artifacts set that type on
-    route files they write, and the type sniffer does not return it for a file read from
-    the evidence.
+    decides here, not the stored MIME type.
     """
-    extension = os.path.splitext(str(name))[1].lower()
-    if extension == '.kml':
-        return mimetype == _KML_TYPE
-    return extension in _LINKED_MEDIA_EXTENSIONS
+    return os.path.splitext(str(name))[1].lower() in _LINKED_MEDIA_EXTENSIONS
 
 
 def safe_local_link(path, text=None):
