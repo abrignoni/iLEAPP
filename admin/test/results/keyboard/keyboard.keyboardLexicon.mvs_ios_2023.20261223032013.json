@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "module_name": "keyboard",
+    "artifact_name": "Keyboard Dynamic Lexicon",
+    "function_name": "keyboardLexicon",
+    "case_number": "mvs_ios_2023",
+    "number_of_columns": 2,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 36,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/keyboard/testdata.keyboard.keyboardLexicon.mvs_ios_2023.zip",
+    "start_time": "2026-12-23T03:20:13.854508+00:00",
+    "end_time": "2026-12-23T03:20:13.895075+00:00",
+    "run_time_seconds": 0.00011682510375976562,
+    "last_commit": {
+      "hash": "f6fce17eb1e93f2998d07f10367dea3b01dcac7b",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-11-28T11:35:25-05:00",
+      "message": "Cite belkactf6_tar for the remaining BelkaCTF 6 counts"
+    }
+  },
+  "headers": [
+    "Found Strings",
+    "File Location"
+  ],
+  "data": [
+    [
+      "APN",
+      "en-dynamic.lm/dynamic-lexicon.dat"
+    ]
+  ]
+}
