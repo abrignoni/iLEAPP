@@ -1,91 +1,96 @@
 __artifacts_v2__ = {
     "wickr_messages": {
         "name": "Wickr - Messages (Metadata Only)",
-        "description": "NO MESSAGE CONTENT. Wickr stores message text encrypted and it is not "
-                       "recovered here. This artifact reports message metadata only: the "
-                       "timestamp, the conversation, the sending user, the read and delivery "
-                       "timestamps, the stored type values and any attached file",
+        "description": "NO MESSAGE CONTENT. Wickr stores message text encrypted and it is not recovered "
+                       "here. This artifact reports message metadata only: the timestamp, the conversation, "
+                       "the sending user, the read and delivery timestamps, the stored type and visible "
+                       "values and any attached file",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-07",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Read from ZWICKR_MESSAGE in wickrLocal.sqlite, the Core Data store in the Wickr "
-                 "app group container. ZBODY is stored as an encrypted blob and is not decoded, "
-                 "so this artifact reports message metadata only and no message content is "
-                 "recovered here. Conversation and sender are resolved through ZCONVO and "
-                 "ZUSERSENDER; the sender is reported as the stored ZUSERIDHASH value, which is "
-                 "held in the clear. Message Type and Primary Type are the stored ZFULLTYPE and "
-                 "ZPRIMARYTYPE integers; no source for the values was found, so the values ship "
-                 "unlabelled with one exception. ZFULLTYPE 6000 is labelled File Transfer: on the "
-                 "tested image the set of messages carrying a linked file and the set with "
-                 "ZFULLTYPE 6000 are identical and no other value appears among file-linked "
-                 "messages, and the same value is reported independently by Josh Hickman, 'Wickr. "
-                 "Alright. We'll Call It A Draw.', "
-                 "https://thebinaryhick.blog/2019/08/23/wickr-alright-well-call-it-a-draw/ "
-                 "(2019-08-23). The other values present in this table on the tested image (1000, "
-                 "4001, 4007, 7000, 8000) have no such support and are reported as stored. The "
-                 "app's logs carry two further type values, 4006 and 9000, which do not appear in "
-                 "this table at all; see the Wickr - App Log Message Events artifact.\n"
-                 "Timestamps are read as Cocoa Core Data epoch. Flag columns show Yes for a "
-                 "non-zero stored value, No for a stored zero and are blank where the value is "
-                 "null. Read "
-                 "Timestamp, Delivery Timestamp and Read Receipt Status are blank where the app "
-                 "version has no such column. Where a conversation has no stored group id or a "
-                 "sender has no stored hash, the cell shows Convo or User followed by the record "
-                 "number, which is this module's label. On the tested image, where a ZMSGID here "
-                 "also appears in the app's own plaintext logs, the Cocoa timestamp read as UTC "
-                 "and the logged time agree to within a second. The log time carries no zone, so "
-                 "that agreement depends on the zone the log was written in, which is not stated "
-                 "here, and the number of identifiers compared was not recorded.",
+        "notes": ("Read from ZWICKR_MESSAGE in wickrLocal.sqlite, the Core Data store in the Wickr app "
+                 "group container. ZBODY is stored as an encrypted blob and is not decoded. The sender is "
+                 "the stored ZUSERIDHASH value. Where a conversation has no stored group id or a sender "
+                 "has no stored hash, the cell shows Convo or User followed by the record number, which is"
+                 " this module's label. If the extraction holds more than one wickrLocal.sqlite, this and "
+                 "the other database artifacts list the rows of all of them together: no column names the "
+                 "store and the source shown is the last one read.\nMessage Type and Primary Type are the "
+                 "stored ZFULLTYPE and ZPRIMARYTYPE integers. Only ZFULLTYPE 6000 is labelled, as File "
+                 "Transfer: Josh Hickman, 'Wickr. Alright. We'll Call It A Draw.', "
+                 "https://thebinaryhick.blog/2019/08/23/wickr-alright-well-call-it-a-draw/ (2019-08-23), "
+                 "reports it on files sent and received (Wickr 5.22, iOS 12.4), and on hickman_ios13, "
+                 "hickman_ios14, hickman_ios15 and iphone11_ios17 the messages with a linked file are "
+                 "exactly those with that value. No source was found for the other values.\nZISVISIBLE is "
+                 "shown as stored. Hickman found 0 on two messages he deleted inside the app and could not"
+                 " test whether recalling a message also sets 0. The value does not by itself show that a "
+                 "person deleted a message: on iphone11_ios17 the one row of 44 that holds 0 is also the "
+                 "only row of type 4007 and the only row with no Cleanup Time. Cleanup Time is "
+                 "ZCLEANUPTIME, which Hickman describes as the time the message will expire. It does not "
+                 "show that the message was removed.\nTimes are read as Cocoa seconds in UTC. No image "
+                 "tested holds a Read Timestamp or Delivery Timestamp value, so the reading of those two "
+                 "columns is not checked against data. On hickman_ios15 and iphone11_ios17 13 of 35 and 21"
+                 " of 44 message identifiers also appear in the app's logs, and the notification payload "
+                 "line for each is logged less than 2 seconds after this timestamp. Read Timestamp, "
+                 "Delivery Timestamp and Read Receipt Status are blank where the app version has no such "
+                 "column. On iphone11_ios17 both of those times are empty on all 44 rows, so a blank does "
+                 "not show that a message was unread or undelivered. Flag columns show Yes for a non-zero "
+                 "stored value, No for a stored zero and are blank where the value is null."),
         "paths": ('*/wickrLocal.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "message-square",
         "sample_data": {
             "iphone11_ios17": "iOS 17 | AWS Wickr (com.wickr.pro.prod) | 44 rows",
             "felix23_ios16": "iOS 16 | Wickr Me (com.mywickr.wickr) | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Wickr Me (com.mywickr.wickr) | 0 rows",
+            "hickman_ios13": "iOS 13.3.1 | 5 rows",
+            "hickman_ios14": "iOS 14.3 | 21 rows",
+            "hickman_ios15": "iOS 15.3.1 | Wickr (com.wickr.pro.prod) | 35 rows",
         },
     },
     "wickr_conversations": {
         "name": "Wickr - Conversations (No Names)",
-        "description": "NO CONVERSATION NAMES. Wickr stores room names and descriptions encrypted "
-                       "and they are not recovered here. This artifact reports the group "
-                       "identifier, the kind of conversation, the last message and sync "
-                       "timestamps, the users linked to the conversation record and the users "
-                       "linked to the secure room record",
-        "author": '@AlexisBrignoni, Codex',
+        "description": "NO CONVERSATION NAMES. Room names and descriptions are not recovered here. This "
+                       "artifact reports the group identifier, the kind of conversation, the stored last "
+                       "activity and sync timestamps, the users linked to the conversation record and the "
+                       "users linked to the secure room record",
+        "author": "@AlexisBrignoni, Codex, Claude",
         "creation_date": "2026-08-07",
-        "last_update_date": '2026-10-09',
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
-        "notes": 'Read from ZSECEX_CONVO in wickrLocal.sqlite. The Kind column is the Core Data entity '
-                 'name looked up from the Z_PRIMARYKEY table in the same file, which maps each Z_ENT '
-                 'number to an entity name such as Secex_Convo or Secex_Secure_Room. Entity numbers depend'
-                 ' on the model version, so they are resolved from Z_PRIMARYKEY at run time rather than '
-                 'hardcoded. The two join tables that link these records to users are named after those '
-                 'same entity numbers, so they are located at run time by decoding their column names '
-                 'through Z_PRIMARYKEY rather than by name; the file-to-message join table is Z_13MSG on '
-                 "both images tested; Josh Hickman, 'Wickr. Alright. We'll Call It A Draw.', "
-                 'https://thebinaryhick.blog/2019/08/23/wickr-alright-well-call-it-a-draw/ (2019), shows '
-                 'the table as Z_11MSG. Member User ID Hashes lists the users in the join table for '
-                 "Secex_Convo and Secex_User. Secex_Secure_Room User Lookup Values lists the parser's "
-                 'current Secex_Secure_Room-to-Secex_User join lookup values, without assigning a role. '
-                 'The user lookup maps each user Z_PK to its ZUSERIDHASH value or an empty string when '
-                 'that value is falsey; a join user key absent from that lookup falls back to the key '
-                 'rendered as text. Values are joined with comma-space in the order returned by the '
-                 'current query, including repeated join occurrences. The relationship names were not read'
-                 ' from the model and no source establishes an administrator role for these linked rows. '
-                 'Last Timestamp, Last Sync Timestamp and Message Sync Timestamp are read as Unix seconds.'
-                 ' Flag columns show Yes for a non-zero value, No for a stored zero and are blank where '
-                 'the value is null or the column does not exist in that app version. Conversation names and '
-                 'descriptions are stored as encrypted blobs and are not decoded. Original contribution '
-                 'credited to Claude.',
+        "notes": ("Read from ZSECEX_CONVO in wickrLocal.sqlite. Kind is the Core Data entity name read from"
+                 " Z_PRIMARYKEY in the same file. Member User ID Hashes lists the users in the join table "
+                 "for Secex_Convo and Secex_User. Secex_Secure_Room User Lookup Values lists the users in "
+                 "the join table for Secex_Secure_Room and Secex_User. The store names that second table "
+                 "with the word MASTERS (Z_6MASTERS on iphone11_ios17); what rights a user listed there "
+                 "has in the room is not established. A user with no stored hash gives an empty value, and"
+                 " a user key with no user row is shown as the key.\nLast Timestamp, Last Sync Timestamp "
+                 "and Message Sync Timestamp are read as Unix seconds. Josh Hickman, 'Wickr. Alright. "
+                 "We'll Call It A Draw.', "
+                 "https://thebinaryhick.blog/2019/08/23/wickr-alright-well-call-it-a-draw/ (2019-08-23), "
+                 "describes ZLASTTIMESTAMP as the time of the last activity in the conversation, whatever "
+                 "it was. It can be earlier or later than the last stored message: on iphone11_ios17 it "
+                 "runs from 23.5 hours before to 2.3 hours after it. What the two sync times mark is not "
+                 "established.\nConversation names are not decoded. On iphone11_ios17 ZVGROUPTAG holds a "
+                 "blob on the four Secex_Secure_Room rows. ZDESC, ZORIGDESC and ZORIGNAME were null on "
+                 "every row on felix23_ios16, iphone11_ios17 and the hickman_ios13, hickman_ios14 and "
+                 "hickman_ios15 images, so no stored description was seen. ZCHATBLOCKED keeps its stored "
+                 "name because its meaning is not established: it is 1 on every conversation on "
+                 "felix23_ios16, hickman_ios15 and iphone11_ios17, including conversations with stored "
+                 "messages. Flag columns show Yes for a non-zero stored value, No for a stored zero and "
+                 "are blank where the value is null or the app version has no such column."),
         "paths": ('*/wickrLocal.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "users",
         "sample_data": {
             "iphone11_ios17": "iOS 17 | AWS Wickr (com.wickr.pro.prod) | 6 rows",
             "felix23_ios16": "iOS 16 | Wickr Me (com.mywickr.wickr) | 1 row",
+            "hc_ios17_2": "iOS 17.2.1 | Wickr Me (com.mywickr.wickr) | 0 rows",
+            "hickman_ios13": "iOS 13.3.1 | 2 rows",
+            "hickman_ios14": "iOS 14.3 | 1 row",
+            "hickman_ios15": "iOS 15.3.1 | Wickr (com.wickr.pro.prod) | 2 rows",
         },
     },
     "wickr_users": {
@@ -96,51 +101,64 @@ __artifacts_v2__ = {
                        "last activity timestamp",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-07",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Read from ZSECEX_USER in wickrLocal.sqlite. ZUSERNAME, ZUSERALIAS, ZUSERID and "
-                 "ZUSERIMAGE are stored as encrypted blobs and are not decoded; the ZUSERIDHASH "
-                 "and ZUSERALIASHASH columns are stored in the clear and are reported as stored. "
-                 "The Source column is the stored ZSOURCE string, observed as 'ME' on the Wickr "
-                 "Me image and 'PRO' on the AWS Wickr image. Flag columns show Yes for a non-zero "
-                 "stored value, No for a stored zero and are blank where the value is null or the "
-                 "column does not exist in that app version. Last Activity Time is read as Unix seconds.",
+                 "ZUSERIMAGE hold encrypted blobs where they are filled and are not decoded; "
+                 "ZUSERIDHASH and ZUSERALIASHASH are reported as stored. Josh Hickman, 'Wickr. "
+                 "Alright. We'll Call It A Draw.', "
+                 "https://thebinaryhick.blog/2019/08/23/wickr-alright-well-call-it-a-draw/ "
+                 "(2019-08-23), found different hash values for the same users in the iOS and Android "
+                 "stores, so do not use them to match a user between the two. Source is the stored "
+                 "ZSOURCE string.\n"
+                 "Last Activity Time is read as Unix seconds, and a stored zero is blank. What updates "
+                 "it is not established: Hickman saw app activity after the time in the matching "
+                 "Android column, says the iOS values represent the same things and advises against "
+                 "taking it at face value. Flag columns show Yes for a non-zero stored value, No for a "
+                 "stored zero and are blank where the value is null or the app version has no such "
+                 "column.",
         "paths": ('*/wickrLocal.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "user",
         "sample_data": {
             "iphone11_ios17": "iOS 17 | AWS Wickr (com.wickr.pro.prod) | 4 rows",
             "felix23_ios16": "iOS 16 | Wickr Me (com.mywickr.wickr) | 2 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Wickr Me (com.mywickr.wickr) | 0 rows",
+            "hickman_ios13": "iOS 13.3.1 | 3 rows",
+            "hickman_ios14": "iOS 14.3 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | Wickr (com.wickr.pro.prod) | 3 rows",
         },
     },
     "wickr_files": {
         "name": "Wickr - Files (Metadata Only)",
-        "description": "NO FILE NAMES OR CONTENT. Wickr stores file titles and mime types "
-                       "encrypted, and the attachment files themselves are not decoded here. This "
-                       "artifact reports the file GUID, the stored status value and the message "
-                       "each file is linked to",
+        "description": "NO FILE NAMES OR CONTENT. Wickr stores file titles encrypted, and the attachment "
+                       "files themselves are not decoded here. This artifact reports the file GUID, the "
+                       "stored status value and the message each file is linked to",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-07",
-        "last_update_date": "2026-08-07",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Read from ZWICKR_FILE in wickrLocal.sqlite, linked to messages through the Core "
-                 "Data join table for the file and message entities. That table is named after "
-                 "the entity numbers, so it is Z_13MSG on both images tested, and Z_11MSG in Josh "
-                 "Hickman, 'Wickr. Alright. We'll Call It A Draw.', "
-                 "https://thebinaryhick.blog/2019/08/23/wickr-alright-well-call-it-a-draw/ "
-                 "(2019); it is located at run time through Z_PRIMARYKEY rather than by name. "
-                 "ZTITLE and ZMIMETYPE are stored as encrypted blobs and are not decoded. On the "
-                 "tested image each ZGUID matches the name of a file held in the app group "
-                 "container; those files are not decoded here, so they are reported by name and "
-                 "are not checked in as media. Status is the stored ZSTATUS integer.",
+        "notes": "Read from ZWICKR_FILE in wickrLocal.sqlite, linked to messages through the Core Data "
+                 "join table for the file and message entities. The table name carries entity numbers "
+                 "that differ between app versions (Z_11MSG on hickman_ios14, Z_13MSG on "
+                 "hickman_ios15), so it is located at run time through Z_PRIMARYKEY. ZTITLE is stored "
+                 "as an encrypted blob and is not decoded. ZMIMETYPE was null on every file row on "
+                 "hickman_ios13, hickman_ios14, hickman_ios15 and iphone11_ios17. On iphone11_ios17 "
+                 "each ZGUID matches the name of a file in the downloads folder of the app group "
+                 "container; those files are not decoded here and are not checked in as media. Status "
+                 "is the stored ZSTATUS integer.",
         "paths": ('*/wickrLocal.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "file",
         "sample_data": {
             "iphone11_ios17": "iOS 17 | AWS Wickr (com.wickr.pro.prod) | 4 rows",
             "felix23_ios16": "iOS 16 | Wickr Me (com.mywickr.wickr) | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Wickr Me (com.mywickr.wickr) | 0 rows",
+            "hickman_ios13": "iOS 13.3.1 | 1 row",
+            "hickman_ios14": "iOS 14.3 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | Wickr (com.wickr.pro.prod) | 4 rows",
         },
     },
     "wickr_account": {
@@ -150,45 +168,59 @@ __artifacts_v2__ = {
                        "values",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-07",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Read from ZSECEX_ACCOUNT in wickrLocal.sqlite. The account user name, keys and "
-                 "configuration are stored as encrypted blobs and are not decoded; this artifact "
-                 "reports the columns held in the clear, as stored. ZAFENABLE and ZAFSPEED are "
-                 "reported under their stored names. Alongside them the app container holds "
-                 "tmp/aforensics/random.af0 and random.af1, and the app binary carries the class "
-                 "names ForensicsManager, AntiForencisOperation and "
-                 "ManualForensicsSweepOperation; the correspondence is noted, but what the "
-                 "feature does to stored data is not established here. Column availability "
-                 "differs between app versions. Flag columns show Yes for a non-zero stored value, "
-                 "No for a stored zero and are blank where the value is null or the column does "
-                 "not exist in that app version. Network "
-                 "Timestamp is the first ZTIMESTAMP value in ZWICKR_NETWORK read as Unix seconds; "
-                 "what it marks is not established.",
+        "notes": ("Read from ZSECEX_ACCOUNT in wickrLocal.sqlite. The account user name, keys and "
+                 "configuration are stored as encrypted blobs and are not decoded; this artifact reports "
+                 "columns held in the clear. ZAFENABLE, ZAFSPEED, ZWANTSCBACKUP, ZHIGHE, ZLASTAPID and "
+                 "ZIDCPCOUNT keep their stored names because their meaning is not established. On "
+                 "iphone11_ios17 the app container also holds tmp/aforensics/random.af0 and random.af1, "
+                 "and the app binary carries the class names ForensicsManager, AntiForencisOperation and "
+                 "ManualForensicsSweepOperation. Whether ZAFENABLE and ZAFSPEED belong to that feature, "
+                 "and what it does to stored data, is not established. Flag columns show Yes for a "
+                 "non-zero stored value, No for a stored zero and are blank where the value is null or the"
+                 " app version has no such column.\nNetwork Timestamp is the first ZTIMESTAMP value in "
+                 "ZWICKR_NETWORK, shown as Unix seconds because that gives a plausible date. No source or "
+                 "other recorded time was found to confirm the unit, and what the value marks is not "
+                 "established."),
         "paths": ('*/wickrLocal.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "settings",
         "sample_data": {
             "iphone11_ios17": "iOS 17 | AWS Wickr (com.wickr.pro.prod) | 1 row",
             "felix23_ios16": "iOS 16 | Wickr Me (com.mywickr.wickr) | 1 row",
+            "hc_ios17_2": "iOS 17.2.1 | Wickr Me (com.mywickr.wickr) | 0 rows",
+            "hickman_ios13": "iOS 13.3.1 | 1 row",
+            "hickman_ios14": "iOS 14.3 | 1 row",
+            "hickman_ios15": "iOS 15.3.1 | Wickr (com.wickr.pro.prod) | 1 row",
         },
     },
     "wickr_devices": {
         "name": 'Wickr - Secex_App Records',
         "description": 'Rows selected from ZSECEX_APP with linked ZSECEX_USER values from wickrLocal.sqlite.',
-        "author": '@AlexisBrignoni, Codex',
+        "author": "@AlexisBrignoni, Codex, Claude",
         "creation_date": "2026-08-07",
-        "last_update_date": '2026-10-07',
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Read from ZSECEX_APP in wickrLocal.sqlite. The previously examined model names this entity Secex_App in Z_PRIMARYKEY; Kind continues to use the current file's entity-name lookup or the parser's Z_ENT fallback. Rows are LEFT JOINed to ZSECEX_USER through a.ZUSER = u.Z_PK. ZAPPIDHASH is reported through the existing projection; ZSAPPID, ZPUBS and ZPUBSIG are not decoded. The record name does not establish a physical device or ownership. A matching user key can yield multiple joined rows when it is not unique; unmatched app rows are retained. The recorded sample counts of 49 and 2 are historical metadata, not revalidated by this naming correction. Original contribution credited to Claude.",
+        "notes": "Read from ZSECEX_APP in wickrLocal.sqlite, linked to ZSECEX_USER through ZUSER. Kind "
+                 "is the Core Data entity name read from Z_PRIMARYKEY in the same file. ZSAPPID, "
+                 "ZPUBS and ZPUBSIG are not decoded. Josh Hickman, 'Wickr. Alright. We'll Call It A "
+                 "Draw.', https://thebinaryhick.blog/2019/08/23/wickr-alright-well-call-it-a-draw/ "
+                 "(2019-08-23), reports that each ZAPPIDHASH value represents one installation of the "
+                 "app: one phone that was wiped and had Wickr installed three times gave three values "
+                 "for the same user. Do not count these rows as devices or as people.",
         "paths": ('*/wickrLocal.sqlite*',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "smartphone",
         "sample_data": {
             "iphone11_ios17": "iOS 17 | AWS Wickr (com.wickr.pro.prod) | 49 rows",
             "felix23_ios16": "iOS 16 | Wickr Me (com.mywickr.wickr) | 2 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Wickr Me (com.mywickr.wickr) | 0 rows",
+            "hickman_ios13": "iOS 13.3.1 | 6 rows",
+            "hickman_ios14": "iOS 14.3 | 15 rows",
+            "hickman_ios15": "iOS 15.3.1 | Wickr (com.wickr.pro.prod) | 22 rows",
         },
     },
     "wickr_recent_searches": {
@@ -197,19 +229,21 @@ __artifacts_v2__ = {
                        "and its timestamp",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-07",
-        "last_update_date": "2026-08-07",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Read from ZRECENT_SEARCH in wickrLocal.sqlite. ZSEARCHQUERY is one of the few "
-                 "columns in this database held in the clear rather than as an encrypted blob, so "
-                 "the query text is reported as stored. The timestamp is Cocoa Core Data epoch. "
-                 "The table was present in both images tested and populated in one of them.",
+        "notes": "Read from ZRECENT_SEARCH in wickrLocal.sqlite. ZSEARCHQUERY is held as plain text "
+                 "and is reported as stored. The timestamp is read as Cocoa seconds in UTC.",
         "paths": ('*/wickrLocal.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "search",
         "sample_data": {
-            "felix23_ios16": "iOS 16 | Wickr Me (com.mywickr.wickr) | 1 row",
             "iphone11_ios17": "iOS 17 | AWS Wickr (com.wickr.pro.prod) | 0 rows",
+            "felix23_ios16": "iOS 16 | Wickr Me (com.mywickr.wickr) | 1 row",
+            "hc_ios17_2": "iOS 17.2.1 | Wickr Me (com.mywickr.wickr) | 0 rows",
+            "hickman_ios13": "iOS 13.3.1 | 0 rows",
+            "hickman_ios14": "iOS 14.3 | 0 rows",
+            "hickman_ios15": "iOS 15.3.1 | Wickr (com.wickr.pro.prod) | 0 rows",
         },
     },
     "wickr_keychain_account": {
@@ -219,47 +253,73 @@ __artifacts_v2__ = {
                        "Needs a keychain, supplied or carried by the extraction",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-07",
-        "last_update_date": "2026-08-07",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Read from the keychain items in Wickr's access group, which on the tested image "
-                 "is the team identifier W8RC3R952A. These are the only Wickr account strings "
-                 "recovered in the clear on the tested image: the database stores the user name "
-                 "and alias as encrypted blobs, so without a keychain the user is visible only as "
-                 "the hash in the Wickr - Users artifact. The items reported are the "
-                 "wickrusername and userID accounts, the devid account and the baseURL account. "
-                 "All four were stored with the accessible-after-first-unlock-this-device-only "
-                 "protection class on the tested image. Nothing here decrypts the message "
-                 "database; the storage key is not among these items. Requires a keychain, so "
-                 "this artifact is empty when none is supplied and none is found in the "
-                 "extraction.",
+        "notes": "Read from the keychain items whose access group holds the Wickr team identifier "
+                 "W8RC3R952A. Four accounts are reported: !wickrusername!, userID, !devid! and "
+                 "baseURL. The keychain on iphone11_ios17 holds all four; those on felix23_ios16 and "
+                 "hickman_ios15 hold all but baseURL. Other items in that access group are not "
+                 "reported (activeAccount on all three, wickr on felix23_ios16) and what they hold is "
+                 "not established. Nothing here decrypts the message database.\n"
+                 "The source shown is the keychain that was read: its path in the extraction, or its "
+                 "file name alone when it was supplied with --keychain. Without a keychain this "
+                 "artifact is empty. The database stores the user name and alias as encrypted blobs, "
+                 "but the account user name also appears in the clear in the app's logs, on the line "
+                 "after a NetworkWrapper connection line (1 line on felix23_ios16, 6 on hickman_ios15, "
+                 "8 on iphone11_ios17). This module does not report those lines.",
         "paths": ('*/wickrLocal.sqlite*',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "key",
         "sample_data": {
-            "iphone11_ios17": "iOS 17 | AWS Wickr, with the extraction's own keychain | 4 rows",
+            "iphone11_ios17": "iOS 17 | AWS Wickr (com.wickr.pro.prod), with the extraction's own keychain | 4 rows",
+            "felix23_ios16": "iOS 16 | Wickr Me (com.mywickr.wickr), with the extraction's own keychain | 3 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Wickr Me (com.mywickr.wickr), with the extraction's own keychain | 0 rows",
+            "hickman_ios15": "iOS 15.3.1 | Wickr (com.wickr.pro.prod), with the extraction's own keychain | 3 rows",
         },
     },
     "wickr_app_log": {
         "name": "Wickr - App Log Message Events",
         "description": "Notification payload and Download Message lines recorded in the Wickr application logs, with the log timestamp, the message and conversation identifiers, the payload's userId value as decoded from JSON and the logged message type",
-        "author": '@AlexisBrignoni, Codex',
+        "author": "@AlexisBrignoni, Codex, Claude",
         "creation_date": "2026-08-07",
-        "last_update_date": '2026-10-07',
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
-        "notes": 'Read from the plaintext application logs the app writes under its Logs directories. The parsed lines are the notification payloads logged as \'Payload: {"messageId"...}\' and the \'Download Message with Type\' lines, both of which carry identifiers in the clear. The events present are bounded by the log files held in the extraction. Log line timestamps are recorded by the app without a zone and are reported as written.\nOn the tested image, where an identifier here also appears in ZWICKR_MESSAGE, the logged time and the database timestamp read as UTC agree to within a second. The number of identifiers compared was not recorded.\nMost of them do not appear there. On the tested image the logs name 69 distinct message identifiers and 48 of those have no row in ZWICKR_MESSAGE, so this artifact reports logged message events that have no row in the message store, together with the conversation, the payload\'s userId value and the logged type for each. Those 48 include the only occurrences of type values 4006 and 9000 anywhere in the data. Why a logged message has no row is not established here. A log that covers a longer period than the store retains, removal of the rows, or a message type the app does not write to the table would each produce this, and the records do not distinguish them. Payload userId is the JSON-decoded field value; it is not compared with ZUSERIDHASH and does not establish a sender or owner. Missing userId yields an empty string; explicit JSON null remains None in native rows. Download Message lines keep an empty value. Per-row log filenames are not retained; successfully read log paths are returned together, including logs that emit no rows. The 69/48 and time-comparison observations above are previously recorded, not revalidated by this header correction. Original contribution credited to Claude.',
+        "notes": ("Read from the plaintext logs the app writes under its Logs directories. Two kinds of "
+                 "line are parsed: notification payloads ('Payload: {\"messageId\"...}') and 'Download "
+                 "Message' lines. The Wickr Me logs on felix23_ios16 write the Download Message line "
+                 "without a type value, so Message Type is blank there.\nLog Timestamp is the date and time"
+                 " at the start of the log line, to the second. The log also writes milliseconds, which "
+                 "are not shown. It carries no zone. On felix23_ios16, hickman_ios15 and iphone11_ios17 "
+                 "other lines in the same logs print a date with a +0000 offset. Apart from the ConsumeKey"
+                 " lines, which print a later time, each matches its own line prefix to within a second "
+                 "(26, 110 and 142 lines), so the prefix is UTC there. Check this before relying on it for"
+                 " another app version.\nOn iphone11_ios17 the logs name 69 distinct message identifiers. "
+                 "21 have a row in ZWICKR_MESSAGE: their payload lines are logged less than 2 seconds "
+                 "after the message timestamp and their Download Message lines 1 to 119 seconds after it, "
+                 "so a Download Message time is not the message time. The other 48 have no row there and "
+                 "include every occurrence of type values 4006 and 9000. On hickman_ios15 22 of 35 have no"
+                 " row, and on felix23_ios16 all 4. Why a logged message has no row is not established: a "
+                 "log that covers a longer period than the store retains, removal of the rows, or a "
+                 "message type the app does not write to the table would each produce this.\nPayload userId"
+                 " is the value decoded from the JSON. It matches no ZUSERIDHASH value on hickman_ios15 or"
+                 " iphone11_ios17 and does not establish a sender or owner. Rows do not name their log "
+                 "file; the source lists every log read."),
         "paths": ('*/Logs/com.wickr*.log', '*/Logs/com.mywickr*.log'),
         "output_types": "standard",
         "artifact_icon": "file-text",
         "sample_data": {
             "iphone11_ios17": "iOS 17 | AWS Wickr (com.wickr.pro.prod) | 120 rows from 9 log files",
-            "felix23_ios16": "iOS 16 | Wickr Me (com.mywickr.wickr) | 0 rows from 5 log files",
+            "felix23_ios16": "iOS 16 | Wickr Me (com.mywickr.wickr) | 4 rows from 5 log files",
+            "hc_ios17_2": "iOS 17.2.1 | Wickr Me (com.mywickr.wickr) | 0 rows from 1 log file",
+            "hickman_ios15": "iOS 15.3.1 | Wickr (com.wickr.pro.prod) | 50 rows from 6 log files",
         },
     },
 }
 
 import json
+import os
 import re
 
 from scripts.ios_keychain import active_keychain_path, find_keychain_secrets
@@ -268,8 +328,9 @@ from scripts.ilapfuncs import (artifact_processor, convert_cocoa_core_data_ts_to
                                does_table_exist_in_db, get_sqlite_db_records, null_absent_columns, logfunc)
 
 PAYLOAD_RE = re.compile(r'^(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}):\d+\s+Payload: (\{"messageId".*\})\s*$')
-DOWNLOAD_RE = re.compile(r'^(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}):\d+\s+Download Message with Type: (\d+), '
-                         r'ConvoID: (?:Optional\("([^"]*)"\)|nil), MsgID: (\S+)')
+# Wickr Me logs seen on felix23_ios16 leave out the type and the comma before MsgID.
+DOWNLOAD_RE = re.compile(r'^(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}):\d+\s+Download Message (?:with Type: (\d+), )?'
+                         r'ConvoID: (?:Optional\("([^"]*)"\)|nil),? MsgID: (\S+)')
 
 
 def _db_paths(files_found):
@@ -401,7 +462,8 @@ def wickr_messages(context):
         query = f'''
         SELECT m.Z_PK, m.ZTIMESTAMP, {read_ts}, {delivery_ts}, c.ZVGROUPID, u.ZUSERIDHASH,
                m.ZFULLTYPE, m.ZPRIMARYTYPE, m.ZISREAD, m.ZISSTARRED, m.ZISLOCKED, m.ZISSYNCED,
-               {receipt_status}, m.ZCLEANUPTIME, m.ZMSGID, m.ZCONVO, m.ZUSERSENDER
+               {receipt_status}, m.ZCLEANUPTIME, m.ZMSGID, m.ZCONVO, m.ZUSERSENDER,
+               m.ZISVISIBLE
         FROM ZWICKR_MESSAGE m
         LEFT JOIN ZSECEX_CONVO c ON m.ZCONVO = c.Z_PK
         LEFT JOIN ZSECEX_USER u ON m.ZUSERSENDER = u.Z_PK
@@ -420,6 +482,7 @@ def wickr_messages(context):
                 _flag(record[9]),
                 _flag(record[10]),
                 _flag(record[11]),
+                record[17],
                 record[12],
                 _cocoa(record[13]),
                 ', '.join(f for f in files_by_message.get(record[0], []) if f),
@@ -438,6 +501,7 @@ def wickr_messages(context):
         'Is Starred',
         'Is Locked',
         'Is Synced',
+        'ZISVISIBLE (as stored)',
         'Read Receipt Status (as stored)',
         ('Cleanup Time', 'datetime'),
         'Attached File GUIDs',
@@ -482,7 +546,7 @@ def wickr_conversations(context):
                 ', '.join(masters.get(record[0], [])),
                 _flag(record[6]),
                 _flag(record[7]),
-                _flag(record[8]),
+                _text(record[8]),
                 _text(record[9]),
                 _text(record[10]),
                 _flag(record[11]),
@@ -500,7 +564,7 @@ def wickr_conversations(context):
         'Secex_Secure_Room User Lookup Values',
         'Is External',
         'Is Pinned',
-        'Chat Blocked',
+        'ZCHATBLOCKED (as stored)',
         'Unread Messages',
         'Pending Messages',
         'Notifications Enabled',
@@ -678,12 +742,12 @@ def wickr_account(context):
         'Was Recovered',
         'Is New User',
         'Needs Backup',
-        'Wants Cloud Backup',
+        'ZWANTSCBACKUP',
         'Censorship Enabled',
         'Last Message Sequence',
         'ZHIGHE (as stored)',
-        'Last App ID (as stored)',
-        'ID CP Count (as stored)',
+        'ZLASTAPID (as stored)',
+        'ZIDCPCOUNT (as stored)',
     )
     return data_headers, data_list, source_path
 
@@ -777,24 +841,22 @@ def _printable(raw):
 @artifact_processor
 def wickr_keychain_account(context):
     data_list = []
-    source_path = ''
-    for path in _db_paths(context.get_files_found()):
-        source_path = path
-        break
 
     keychain_path = active_keychain_path()
     if not keychain_path:
-        if source_path:
+        if _db_paths(context.get_files_found()):
             logfunc('Wickr: no keychain is available, so the account identity stays hidden. '
                     'The database holds only hashes. Supply a keychain with --keychain or the '
                     'keychain field in the GUI.')
-        return _KEYCHAIN_HEADERS, data_list, source_path
+        return _KEYCHAIN_HEADERS, data_list, ''
 
     for account, label in WICKR_KEYCHAIN_ACCOUNTS:
         for secret in find_keychain_secrets(keychain_path, WICKR_ACCESS_GROUP, account):
             data_list.append((label, account, _printable(secret), len(secret)))
 
-    return _KEYCHAIN_HEADERS, data_list, source_path or keychain_path
+    # A supplied keychain is named by its file name: the folder is the examiner's.
+    source_path = os.path.basename(keychain_path) if context.get_keychain_path() else keychain_path
+    return _KEYCHAIN_HEADERS, data_list, source_path
 
 
 _KEYCHAIN_HEADERS = (
@@ -846,7 +908,7 @@ def wickr_app_log(context):
                     match.group(4),
                     match.group(3) or '',
                     '',
-                    match.group(2),
+                    match.group(2) or '',
                 ))
 
     data_list.sort(key=lambda row: row[0])

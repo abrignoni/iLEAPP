@@ -56,6 +56,16 @@ class TestWickrAppLog(unittest.TestCase):
         self.assertEqual(rows[1], ('2024/01/02 03:04:05', 'Download Message',
                                    'same', '', '', '004001'))
 
+    def test_download_line_without_a_type_value(self):
+        raw = (b'2024/01/02 03:04:05:123  Download Message ConvoID: Optional("group") MsgID: older\n'
+               b'2024/01/02 03:04:06:123  Download Message ConvoID: nil MsgID: older2\n'
+               b'2024/01/02 03:04:07:123  Download Message with Type: 1000, '
+               b'ConvoID: Optional("group"), MsgID: newer\n')
+        self.assertEqual(self.run_logs([raw]), [
+            ('2024/01/02 03:04:05', 'Download Message', 'older', 'group', '', ''),
+            ('2024/01/02 03:04:06', 'Download Message', 'older2', '', '', ''),
+            ('2024/01/02 03:04:07', 'Download Message', 'newer', 'group', '', '1000')])
+
     def test_successful_empty_source_and_caught_read_error(self):
         with tempfile.TemporaryDirectory() as directory:
             empty = Path(directory) / 'empty.log'
