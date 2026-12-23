@@ -1,10 +1,10 @@
 __artifacts_v2__ = {
     "get_burner_accounts": {
         "name": "Burner Accounts",
-        "description": "Parses and extract burner accounts",
-        "author": "Django Faiola (https://djangofaiola.blogspot.com https://www.linkedin.com/in/djangofaiola/)",
+        "description": "Burner app accounts from the ZUSER table of Phoenix.sqlite",
+        "author": "Django Faiola (https://djangofaiola.blogspot.com https://www.linkedin.com/in/djangofaiola/), Claude",
         "creation_date": "2024-03-05",
-        "last_update_date": "2026-06-24",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
         "notes": "The cited research reports testing on app versions 4.0.18, 4.3.3, 5.3.8 and "
@@ -27,28 +27,47 @@ __artifacts_v2__ = {
             "iphone11_ios17": "iOS 17.3 | group.adhoclabs.Burners | 1 row",
             "hickman_ios13": "iOS 13.3.1 | group.adhoclabs.Burners | 1 row",
             "hickman_ios14": "iOS 14.3 | group.adhoclabs.Burners | 1 row",
+            "hickman_ios15": "iOS 15.3.1 | 1 row",
         }
     },
     "get_burner_messages": {
         "name": "Burner Messages",
-        "description": "Parses and extract burner messages",
-        "author": "Django Faiola (https://djangofaiola.blogspot.com https://www.linkedin.com/in/djangofaiola/)",
+        "description": "Text messages, pictures, calls and voicemails recorded in the Burner app's Phoenix.sqlite",
+        "author": "Django Faiola (https://djangofaiola.blogspot.com https://www.linkedin.com/in/djangofaiola/), Claude",
         "creation_date": "2024-03-05",
-        "last_update_date": "2026-06-24",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "The cited research reports testing on app versions 4.0.18, 4.3.3, 5.3.8 and "
-                 "5.4.11, on the public Josh Hickman iOS 13.3.1, 13.4.1, 14.3, 15.3.1, 16.1.2 and "
-                 "17.3 images. Sent is ZDATECREATED read as a Core Data time in UTC. Direction, "
-                 "Read, Message type and the call texts in the Message column are this module's "
-                 "reading of the stored ZDIRECTION, ZREAD, ZTYPE and ZSTATE values, following the "
-                 "cited research: direction 1 incoming and 2 outgoing; read 1; state 3 completed, 4 "
-                 "missed, 5 missed with voicemail; type 1 call or voicemail, 2 text or picture. Any "
-                 "direction other than 1 is shown as Outgoing and any read value other than 1 as "
-                 "Not read, so those two labels can also stand for a missing value. Reference: "
-                 "Django Faiola, 'iOS Burner', "
-                 "https://djangofaiola.blogspot.com/2024/03/ios-burner.html, and 'iOS Burner - "
-                 "Update', https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
+        "notes": ("The cited research reports testing on app versions 4.0.18, 4.3.3, 5.3.8 and 5.4.11, on "
+                 "the public Josh Hickman iOS 13.3.1, 13.4.1, 14.3, 15.3.1, 16.1.2 and 17.3 images. "
+                 "Created is ZDATECREATED read as a Core Data time in UTC and cut to whole seconds. The "
+                 "cited research describes it as the message's creation time; what moment it marks for "
+                 "incoming items, calls and voicemails is not established. Direction, Read, Message type "
+                 "and the call texts in the Message column are this module's reading of the stored "
+                 "ZDIRECTION, ZREAD, ZTYPE and ZSTATE values, following the cited research: direction 1 "
+                 "incoming and 2 outgoing; read 1; state 3 completed, 4 missed, 5 missed with voicemail; "
+                 "type 1 call or voicemail, 2 text or picture. Completed and Missed do not show whether a "
+                 "call was answered. The image publisher's document for hickman_ios13 marks the call shown"
+                 " as Completed outgoing call as not answered, and the one for hickman_ios15 says the "
+                 "phone's own call log showed the 2 calls shown as Missed incoming call as accepted. Any "
+                 "direction other than 1 is shown as Outgoing and any read value other than 1 as Not read,"
+                 " so those two labels can also stand for a missing value. A type 2 row is shown as "
+                 "Picture when it has a stored media URL and as Text when it does not; the file type is "
+                 "not checked. Image and Thumbnail are filled only when the row stores a local file path "
+                 "and that file is in the app's Library/Caches/outgoingPhotos or Library/Caches/thumbnails"
+                 " folder, so a blank Image does not mean no media was sent. None of the 4 Picture rows on"
+                 " iphone11_ios17 or the 2 on hickman_ios15 stores a local path. The report gives "
+                 "Phoenix.sqlite as the media source; it holds only the path, not the file. The Burner "
+                 "number in Sender or Recipient comes from ZBURNER and is blank when that table does not "
+                 "hold it, as on 15 of 32 rows on iphone11_ios17; Burner ID is still shown. Thread is the "
+                 "contact's phone number and name. Following the cited research, a message with no stored "
+                 "thread link is matched to a thread by Burner ID and conversation or contact number, but "
+                 "only when ZMESSAGE has a ZCONVERSATIONID or ZCONTACTID column. Where no contact is "
+                 "linked through a thread and ZMESSAGE has a ZCONTACTID column, the contact is matched by "
+                 "phone number. None of the 32 rows on iphone11_ios17 or the 17 on hickman_ios15 has a "
+                 "stored link. Thread ID is blank when no thread matched. Reference: Django Faiola, 'iOS "
+                 "Burner', https://djangofaiola.blogspot.com/2024/03/ios-burner.html, and 'iOS Burner - "
+                 "Update', https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html"),
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Phoenix.sqlite*',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist',
                   '*/mobile/Containers/Data/Application/*/Library/Caches/outgoingPhotos/**',
@@ -69,6 +88,7 @@ __artifacts_v2__ = {
             "felix23_ios16": "iOS 16.5 | 0 rows",
             "hickman_ios13": "iOS 13.3.1 | 8 rows",
             "hickman_ios14": "iOS 14.3 | 17 rows",
+            "hickman_ios15": "iOS 15.3.1 | 17 rows",
             "jess_ios15": "iOS 15.0.2 | 0 rows",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
         },
@@ -78,7 +98,7 @@ __artifacts_v2__ = {
                 "conversationDiscriminatorColumn": "Thread",
                 "textColumn": "Message",
                 "directionColumn": "Direction",
-                "timeColumn": "Sent",
+                "timeColumn": "Created",
                 "senderColumn": "Sender",
                 "mediaColumn": "Image"
             }
@@ -86,10 +106,10 @@ __artifacts_v2__ = {
     },
     "get_burner_contacts": {
         "name": "Burner Contacts",
-        "description": "Parses and extract burner contacts",
-        "author": "Django Faiola (https://djangofaiola.blogspot.com https://www.linkedin.com/in/djangofaiola/)",
+        "description": "Contacts recorded in the Burner app's Phoenix.sqlite",
+        "author": "Django Faiola (https://djangofaiola.blogspot.com https://www.linkedin.com/in/djangofaiola/), Claude",
         "creation_date": "2024-03-05",
-        "last_update_date": "2026-06-24",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
         "notes": "The cited research reports testing on app versions 4.0.18, 4.3.3, 5.3.8 and "
@@ -106,14 +126,15 @@ __artifacts_v2__ = {
             "iphone11_ios17": "iOS 17.3 | group.adhoclabs.Burners | 3 rows",
             "hickman_ios13": "iOS 13.3.1 | group.adhoclabs.Burners | 3 rows",
             "hickman_ios14": "iOS 14.3 | group.adhoclabs.Burners | 5 rows",
+            "hickman_ios15": "iOS 15.3.1 | 2 rows",
         }
     },
     "get_burner_numbers": {
         "name": "Burner Numbers",
-        "description": "Parses and extract burner numbers",
-        "author": "Django Faiola (https://djangofaiola.blogspot.com https://www.linkedin.com/in/djangofaiola/)",
+        "description": "Burner numbers recorded in the ZBURNER table of the Burner app's Phoenix.sqlite",
+        "author": "Django Faiola (https://djangofaiola.blogspot.com https://www.linkedin.com/in/djangofaiola/), Claude",
         "creation_date": "2024-03-05",
-        "last_update_date": "2026-12-21",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Messaging",
         "notes": "The cited research reports testing on app versions 4.0.18, 4.3.3, 5.3.8 and "
@@ -122,11 +143,17 @@ __artifacts_v2__ = {
                  "Auto-reply enabled labels are this module's reading of the stored "
                  "ZNOTIFICATIONS, ZCALLERIDENABLED, ZUSESIP and ZAUTOREPLYACTIVE flags: 0 is shown "
                  "as Off, Burner Number, Standard Voice and No, and any other value, including a "
-                 "missing one, as On, Caller Number, VoIP and Yes. The cited research describes the "
-                 "ZUSESIP values in two opposite ways, so that label is not established. The cited "
-                 "research reports that the table holds only active numbers and that a number is "
-                 "removed when its subscription expires, so a number absent here is not evidence it "
-                 "was never held. Reference: Django Faiola, 'iOS Burner', "
+                 "missing one, as On, Caller Number, VoIP and Yes. The cited research describes "
+                 "the ZUSESIP values in two opposite ways, so that label is not established. "
+                 "Account phone number and User ID are those of the account ZBURNER links to. They "
+                 "are blank when ZBURNER has no ZUSER column (iphone11_ios17) or the column is "
+                 "empty (hickman_ios15), which does not mean there is no account: see Burner "
+                 "Accounts. In the Remaining/Total columns a missing value is shown as 0. On "
+                 "iphone11_ios17 and hickman_ios15 both totals are stored as 0 while the remaining "
+                 "values are above 0, so a total of 0 does not mean there was no allowance. The "
+                 "cited research reports that the table holds only active numbers and that a "
+                 "number is removed when its subscription expires, so a number absent here is not "
+                 "evidence it was never held. Reference: Django Faiola, 'iOS Burner', "
                  "https://djangofaiola.blogspot.com/2024/03/ios-burner.html, and 'iOS Burner - "
                  "Update', https://djangofaiola.blogspot.com/2024/09/ios-burner-update.html",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/Phoenix.sqlite*',),
@@ -136,6 +163,7 @@ __artifacts_v2__ = {
             "iphone11_ios17": "iOS 17.3 | group.adhoclabs.Burners | 1 row",
             "hickman_ios13": "iOS 13.3.1 | group.adhoclabs.Burners | 1 row",
             "hickman_ios14": "iOS 14.3 | group.adhoclabs.Burners | 1 row",
+            "hickman_ios15": "iOS 15.3.1 | 1 row",
         }
     }
 }
@@ -181,7 +209,7 @@ def _checkin_asset(asset_url, media_paths, source_file):
 @artifact_processor
 def get_burner_accounts(context):
     data_headers = (('Created', 'datetime'), ('Phone number', 'phonenumber'), 'Country code', 'Number of burners',
-                    'Burner numbers', 'Burner IDs', 'Do not distub', 'Voicemail URL', 'User ID')
+                    'Burner numbers', 'Burner IDs', 'Do not disturb', 'Voicemail URL', 'User ID')
     data_list = []
     source_path = _find_phoenix(context)
     if not source_path:
@@ -239,7 +267,7 @@ def get_burner_accounts(context):
 
 @artifact_processor
 def get_burner_contacts(context):
-    data_headers = (('Phone number', 'phonenumber'), 'Full name', 'Other phones', 'Notes', 'Verified', 'Blocked',
+    data_headers = (('Phone number', 'phonenumber'), 'Name', 'Other phones', 'Notes', 'Verified', 'Blocked',
                     'Muted', ('Image', 'media'), ('Thumbnail', 'media'), 'Image URL',
                     'Thumbnail URL', 'Contact ID')
     data_list = []
@@ -298,7 +326,7 @@ def get_burner_numbers(context):
                     'Display name', ('Subscription Expires', 'datetime'), 'Notifications',
                     'Inbound caller ID', 'In-App calling (VoIP)', 'Auto-reply enabled',
                     'Auto-reply message', 'Remaining/Total minutes', 'Remaining/Total messages',
-                    ('Phone number', 'phonenumber'), 'User ID', 'Burner ID')
+                    ('Account phone number', 'phonenumber'), 'User ID', 'Burner ID')
     data_list = []
     source_path = _find_phoenix(context)
     if not source_path:
@@ -361,7 +389,7 @@ def get_burner_numbers(context):
 @artifact_processor
 def get_burner_messages(context):
     data_headers = (
-        ('Sent', 'datetime'),
+        ('Created', 'datetime'),
         'Direction',
         'Sender',
         'Message',
