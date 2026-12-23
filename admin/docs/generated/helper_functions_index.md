@@ -37,8 +37,8 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | | `iOS.set_version` | `set_version(os_version)` | Assign a value to the class property once. |
 | 40 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
 | 32 | `device_info` | `device_info(category, label, value, source_file='')` | Stores device information in the identifiers dictionary |
+| 27 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
 | 27 | `get_sysdiagnose_files` | `get_sysdiagnose_files(files_found, target, text_mode=True, encoding='utf-8')` | Yields (file_object, source_path) for target (string or compiled regex) |
-| 26 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
 | 21 | `is_sqlite_sidecar` | `is_sqlite_sidecar(path)` | True for the -wal, -shm or -journal file SQLite keeps beside a database. |
 | 18 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
 | 15 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
