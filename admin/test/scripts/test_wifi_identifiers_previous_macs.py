@@ -42,6 +42,23 @@ class TestPreviousMacAddresses(unittest.TestCase):
         self.assertEqual([call.args[2] for call in device_info.call_args_list],
                          ['Synthetic Wi-Fi: 02:00:00:00:00:01', 'Synthetic adapter: 02:00:00:00:00:10'])
 
+    def test_a_value_that_is_not_data_is_logged_and_the_rows_are_kept(self):
+        good = bytes.fromhex('02000000000f')
+        interfaces = [
+            {'BSD Name': 'en3', 'MatchingMACs': ['not data', good]},
+            {'BSD Name': 'en4', 'MatchingMACs': 5},
+            {'BSD Name': 'en5'},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'NetworkInterfaces.plist'
+            path.write_bytes(plistlib.dumps({'Interfaces': interfaces}))
+            context = SimpleNamespace(get_files_found=lambda: [str(path)])
+            with patch.object(wifiIdentifiers, 'logfunc') as log:
+                _, rows, _ = wifiIdentifiers.wifiIdentifiers.__wrapped__(context)
+        self.assertEqual([(row[1], row[3]) for row in rows],
+                         [('02:00:00:00:00:0F', 'en3'), ('', 'en4'), ('', 'en5')])
+        self.assertEqual(log.call_count, 2)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -8,12 +8,13 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Calls & Contacts",
-        "notes": "One row per entry in the block list. Block List Revision Timestamp is one value stored "
-                 "for the whole list (__kCMFBlockListStoreRevisionTimestampKey), shown in UTC and repeated "
-                 "on every row. It does not show when any one entry was blocked, and which event it marks "
-                 "is not established. On adams_iphone12mini, hickman_ios14, hickman_ios15 and "
-                 "iphone11_ios17 the entries hold no time of their own, and Country Code is a stored "
-                 "two-letter code, not a dialing prefix.",
+        "notes": ("One row per entry in the block list. Block List Revision Timestamp is one value stored "
+                 "for the whole list (__kCMFBlockListStoreRevisionTimestampKey), shown in UTC and repeated"
+                 " on every row. On the images named below it is the only time stored with the block list,"
+                 " so it gives a date to compare with other activity. It does not show when any one entry "
+                 "was blocked, and which event it marks is not established. On adams_iphone12mini, "
+                 "hickman_ios14, hickman_ios15 and iphone11_ios17 the entries hold no time of their own, "
+                 "and Country Code is a stored two-letter code, not a dialing prefix."),
         "paths": ('*/mobile/Library/Preferences/com.apple.cmfsyncagent.plist',),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "user-x",
