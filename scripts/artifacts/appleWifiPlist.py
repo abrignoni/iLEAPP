@@ -74,14 +74,20 @@ __artifacts_v2__ = {
         "description": "Parses time-related data for known WiFi networks",
         "author": "@AlexisBrignoni, @Hexordia, Claude",
         "creation_date": "2024-10-21",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-23",
         "requirements": "none",
         "category": "Network & Connectivity",
         "notes": ("Parses multiple plist files with varying structures. Some fields may be blank. System "
                  "Joined and User Joined are the stored JoinedBySystemAt and JoinedByUserAt values; what "
                  "sets each is not established here. Disabled Timestamp is the networkDisabledTimestamp "
-                 "value, stored with the Disabled Reason shown in WiFi Known Networks Info. Each date "
-                 "column is named for its stored key. What sets each date is not established here. Dates "
+                 "value, stored with the Disabled Reason shown in WiFi Known Networks Info. WiFi Network "
+                 "Disabled Until Date and Network Of Interest Home State Updated At are the "
+                 "WiFiNetworkDisabledUntilDate and NetworkOfInterestHomeStateUpdatedAt values. "
+                 "They are read from com.apple.wifi.known-networks.plist only and are blank on rows from "
+                 "the other plists. An entry can store a Home State, shown in WiFi Known Networks Info, "
+                 "without its date. The date columns take their names from the stored keys; Last Updated "
+                 "is UpdatedAt in com.apple.wifi.known-networks.plist and lastUpdated in the others. "
+                 "What sets each date is not established here. Dates "
                  "are plist dates shown in UTC to the whole second; the stored fraction of a second is "
                  "dropped. A plist in the extraction and a same-named plist inside a sysdiagnose archive "
                  "each give their own rows, and the two can differ. On hickman_ios13 and hickman_ios14 one"
@@ -93,7 +99,8 @@ __artifacts_v2__ = {
                  "with one of the plist names this artifact reads, at any depth and with any prefix before"
                  " the name, and also when it ends with com.apple.wifi-networks.plist or with the "
                  ".plist.backup form of any of these names; Source File then names the archive and the "
-                 "member. BSSID is shown with every octet as two hexadecimal digits (an octet can be "
+                 "member. A member whose file name starts with ._ is not read. "
+                 "BSSID is shown with every octet as two hexadecimal digits (an octet can be "
                  "stored without its leading zero), in the case stored."),
         "paths": ('*/com.apple.wifi.plist', 
                   '*/com.apple.wifi-networks.plist.backup', 
@@ -434,7 +441,7 @@ def appleWifiKnownNetworksTimes(context):
 
                 data_list.append([last_updated, last_auto_joined, last_joined, '', '', wnpmd, '', added_at,
                                     whitelisted_probe_date, captive_web_sheet_login_date, prev_joined,
-                                    disabled_timestamp, ssid, bssid, rel])
+                                    disabled_timestamp, '', '', ssid, bssid, rel])
 
         if 'com.apple.wifi.known-networks.plist' in rel:
             for _, known_network in deserialized.items():
@@ -454,17 +461,21 @@ def appleWifiKnownNetworksTimes(context):
                 wnpmd = _safe_plist_date(os_specific.get('WiFiNetworkPasswordModificationDate', ''))
                 prev_joined = _safe_plist_date(os_specific.get('prevJoined', ''))
                 disabled_timestamp = _safe_plist_date(os_specific.get('networkDisabledTimestamp', ''))
+                disabled_until = _safe_plist_date(os_specific.get('WiFiNetworkDisabledUntilDate', ''))
+                home_state_updated = _safe_plist_date(known_network.get('NetworkOfInterestHomeStateUpdatedAt', ''))
 
                 data_list.append([last_updated, '', '', system_joined, user_joined, wnpmd,
                                     last_discovered, added_at, whitelisted_probe_date, captive_web_sheet_login_date,
-                                    prev_joined, disabled_timestamp, ssid, bssid, rel])
+                                    prev_joined, disabled_timestamp, disabled_until, home_state_updated,
+                                    ssid, bssid, rel])
 
     data_headers = (('Last Updated', 'datetime'), ('Last Auto Joined', 'datetime'),
                     ('Last Joined', 'datetime'), ('System Joined', 'datetime'), ('User Joined', 'datetime'),
                     ('WiFi Network Password Modification Date', 'datetime'), ('Last Discovered', 'datetime'),
                     ('Added At', 'datetime'), ('Whitelisted Captive Network Probe Date', 'datetime'),
                     ('Captive Web Sheet Login Date', 'datetime'), ('Previous Joined', 'datetime'),
-                    ('Disabled Timestamp', 'datetime'), 'SSID', 'BSSID', 'Source File')
+                    ('Disabled Timestamp', 'datetime'), ('WiFi Network Disabled Until Date', 'datetime'),
+                    ('Network Of Interest Home State Updated At', 'datetime'), 'SSID', 'BSSID', 'Source File')
 
     return data_headers, data_list, '\n'.join(sorted(source_files))
 
