@@ -126,6 +126,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 3 | `safe_source` | `safe_source(text)` | Escape an evidence text/document body for display as source on the HTML page. |
 | 2 | `safe_url` | `safe_url(url, text=None, target=None)` | Render an evidence URL as escaped text. **Never returns a link.** |
 | 1 | `safe_local_path` | `safe_local_path(path)` | Percent-encode a report-relative path for use in an ``href``/``src`` attribute. |
+| 0 | `is_linked_media` | `is_linked_media(name)` | True when a report cell may link to a media file with this name. |
 | 0 | `safe_local_link` | `safe_local_link(path, text=None)` | Build an ``<a href>`` to a file inside the report folder. |
 
 ## `scripts.ios_keychain`
