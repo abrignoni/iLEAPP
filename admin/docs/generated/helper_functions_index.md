@@ -31,7 +31,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 87 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
 | 86 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 46 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
-| 44 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
+| 45 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 41 | class `iOS` | | (no docstring) |
 | | `iOS.get_version` | `get_version()` | Return the value of the class property. |
 | | `iOS.set_version` | `set_version(os_version)` | Assign a value to the class property once. |
