@@ -65,7 +65,7 @@ from PIL import Image
 import heicreader
 
 from html import escape as _html_escape
-from scripts.html_safe import esc, safe_local_path
+from scripts.html_safe import esc, is_linked_media, safe_local_path
 from scripts.lavafuncs import lava_process_artifact, lava_insert_sqlite_data, lava_iter_artifact_rows, \
     lava_get_media_item, \
     lava_insert_sqlite_media_item, lava_insert_sqlite_media_references, lava_get_media_references, \
@@ -583,6 +583,9 @@ def html_media_tag(media_path, mimetype, style, title=''):
     # fallback link text. Before this, a crafted attachment filename broke out of the
     # title attribute and ran in the examiner's report (CWE-79).
     filename = esc(Path(media_path).name)
+    # An SVG or HTML file opened from its link can run a script on the examiner's computer, so
+    # only a short list of types is linked. A thumbnail runs no script.
+    linked = is_linked_media(Path(media_path).name)
     media_path = safe_local_path(relative_paths(media_path))
 
     if mimetype is None:
@@ -591,11 +594,17 @@ def html_media_tag(media_path, mimetype, style, title=''):
         thumb = f'<video width="320" height="240" controls="controls"><source src="{media_path}" type="video/mp4" preload="none">Your browser does not support the video tag.</video>'
     elif 'image' in mimetype:
         image_style = esc(style) if style else "max-height:300px; max-width:400px;"
-        thumb = f'<a href="{media_path}" target="_blank"><img title="{esc(title)}"  src="{media_path}" style="{image_style}"></img></a>'
+        thumb = f'<img title="{esc(title)}"  src="{media_path}" style="{image_style}"></img>'
+        if linked:
+            thumb = f'<a href="{media_path}" target="_blank">{thumb}</a>'
+        else:
+            thumb += f'<br>media/{filename}'
     elif 'audio' in mimetype:
         thumb = f'<audio controls><source src="{media_path}" type="audio/ogg"><source src="{media_path}" type="audio/mpeg">Your browser does not support the audio element.</audio>'
-    else:
+    elif linked:
         thumb = f'<a href="{media_path}" target="_blank"> Link to {filename} file</a>'
+    else:
+        thumb = f'media/{filename} (not linked: a browser could run it as a web page)'
     return thumb
 
 def get_data_list_with_media(media_header_info, data_list):
