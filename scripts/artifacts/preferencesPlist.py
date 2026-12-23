@@ -4,17 +4,23 @@ __artifacts_v2__ = {
         "description": "Extract Device information",
         "author": "@AlexisBrignoni, @G33KF, Claude",
         "creation_date": "2023-09-29",
-        "last_update_date": "2026-12-10",
+        "last_update_date": "2026-12-22",
         "version": "0.3",
         "date": "2023-09-30",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Model is the top-level key of that name; Local Host Name, Device/Computer Name and Host "
-                 "Name are System/Network/HostNames/LocalHostName, System/System/ComputerName and "
-                 "System/System/HostName. A key the plist does not hold gives no row (the run log names it) "
-                 "instead of failing the artifact; a missing key is not evidence that the device had no such "
-                 "name. Seen on a private sample, where the plist held "
-                 "neither Model nor System/Network.",
+        "notes": ("Model is the top-level key of that name, as stored. On abe_ios16 and ctf2020_ios12 it is"
+                 " a short code, not the marketing name of the device. Apple's configd source (tag "
+                 "configd-1405.100.8, "
+                 "https://github.com/apple-oss-distributions/configd/blob/585b7f2fca293f4642d21d15c5daf187f63c4796/SystemConfiguration.fproj/SCPOpen.c#L508-L545)"
+                 " compares this key with the hardware model the system reports and, by default, clears "
+                 "the configuration it has loaded when they differ. Whether older iOS versions do the same"
+                 " was not checked. Local Host Name, Device/Computer Name and Host Name are "
+                 "System/Network/HostNames/LocalHostName, System/System/ComputerName and "
+                 "System/System/HostName. A key the plist does not hold gives no row and the run log names"
+                 " it; a missing key is not evidence that the device had no such name. Only the first "
+                 "matching preferences.plist the file search returns is read; if the extraction holds more"
+                 " than one, the values in the others are not shown."),
         "paths": ('*preferences/SystemConfiguration/preferences.plist', ),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "settings",
