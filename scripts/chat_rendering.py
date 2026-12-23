@@ -72,6 +72,11 @@ chat_HTML= """
 
 js = """
 <script>
+function escapeHtml(value){
+    return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 function createDivMessages (m){
 
     var messType = '<div class="message my-message">';
@@ -92,7 +97,7 @@ function createDivMessages (m){
     res += m["data-time"];
     res += '</span> &nbsp; &nbsp;';
     res += '<span class="message-data-name" >';
-    res += name;
+    res += escapeHtml(name);
     res += '</span>';
     res += '</div>';
     res += messType;
@@ -119,11 +124,11 @@ function createPeopleList(list){
     var res = '';
     for (let p in list){
         res += '<li class="clearfix" id="';
-        res += list[p];
+        res += escapeHtml(list[p]);
         res += '">';
         res +=  '<div class="about">';
         res +=    '<div class="name">';
-        res += list[p];
+        res += escapeHtml(list[p]);
         res += '</div>';
         res +=  '</div>';
         res += '</li>';
@@ -132,7 +137,7 @@ function createPeopleList(list){
 }
 
 function updateHeader(name, num){
-    $("#chat-with").html(name);
+    $("#chat-with").text(name);
     $("#chat-num-messages").html("Total: "+num)
     return false;
 }
@@ -163,7 +168,11 @@ mimeTypeIcon = {
 }
 
 def render_js_chat(chat_json):
-    """Format the JS block to include in the report HTML."""
+    """Format the JS block to include in the report HTML.
+
+    Every "<" is written as a JSON escape, so message text cannot close the script tag.
+    """
+    chat_json = chat_json.replace('<', '\\u003c')
     json_js = """
     <script>
      var json = {0!r};
@@ -172,9 +181,13 @@ def render_js_chat(chat_json):
     return '\n'.join([json_js,js])
 
 def integrateAtt(rec):
-    """Render a message body together with its attachment markup."""
+    """Render a message body together with its attachment markup.
+
+    The page inserts the result as HTML, so every value from the evidence is escaped here.
+    """
+    body = esc(rec["message"]) if isinstance(rec["message"], str) else ''
     if not isinstance(rec["file-path"], str) or not rec["file-path"]:
-        return rec["message"] if isinstance(rec["message"], str) else ''
+        return body
 
     if rec["file-path"]:
         # When every row's mime type is NULL, pandas types the column as float64
@@ -183,9 +196,9 @@ def integrateAtt(rec):
         content_type = rec["content-type"] if isinstance(rec["content-type"], str) else None
         att_type = content_type.split('/')[0] if content_type else 'application'
         filename = os.path.basename(rec["file-path"])
-        body = rec["message"] if isinstance(rec["message"], str) else ''
+        file_path = esc(rec["file-path"])
         if att_type == 'image':               
-            source = '<img src="{}" width="256" height="256"/>'.format(rec["file-path"])
+            source = '<img src="{}" width="256" height="256"/>'.format(file_path)
         
         elif att_type == 'audio':
             source = """
@@ -193,22 +206,20 @@ def integrateAtt(rec):
               <source src="{0}" type="{1}">
               <p><a href="{0}"></a> </p>
             </audio>
-            """.format(rec['file-path'], content_type)
+            """.format(file_path, esc(content_type))
         elif att_type == 'video':
             source = """
             <video controls width="256">
               <source src="{0}" type="{1}">
               <p><a href="{0}"></a> </p>
             </video>
-            """.format(rec['file-path'], content_type)
+            """.format(file_path, esc(content_type))
         elif is_linked_media(filename):
-            source = '<a href="{}">{}</a>'.format(rec["file-path"],filename)
+            source = '<a href="{}">{}</a>'.format(file_path, esc(filename))
         else:
-            source = f'{esc(rec["file-path"])} (not linked: a browser could run it as a web page)'
+            source = f'{file_path} (not linked: a browser could run it as a web page)'
         
         return "\n".join([body,mimeTypeIcon[att_type]+' '+source])
-    else:
-        return rec["message"]
 
 
 def render_chat(df):
