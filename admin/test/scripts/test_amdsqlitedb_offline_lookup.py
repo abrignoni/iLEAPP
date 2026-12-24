@@ -10,7 +10,8 @@ uninstalled apps), both inside the extraction.
 
 These tests pin the offline resolution order, the guard for old storeUser.db
 schemas without purchase_history_apps, the no-storeUser.db fallback, and that
-the module performs no network I/O.
+the module performs no network I/O. They also pin one row per stored event when a
+storeUser.db table holds several rows for one app or account. All data is synthetic.
 """
 import pathlib
 import shutil
@@ -50,8 +51,8 @@ class TestAmdSqliteDbOfflineLookup(unittest.TestCase):
         db = sqlite3.connect(db_path)
         db.execute('CREATE TABLE AMDAppStoreUsageEvents '
                    '(time INTEGER, type TEXT, adamId INTEGER, appVersion TEXT, '
-                   'foregroundDuration REAL, userId INTEGER)')
-        db.executemany('INSERT INTO AMDAppStoreUsageEvents VALUES (?, "2", ?, "1.0", 12.5, 42)',
+                   'foregroundDuration REAL, userId TEXT)')
+        db.executemany('INSERT INTO AMDAppStoreUsageEvents VALUES (?, "2", ?, "1.0", 12.5, "42")',
                        [(TS, adam_id) for adam_id in adam_ids])
         db.commit()
         db.close()
@@ -119,6 +120,68 @@ class TestAmdSqliteDbOfflineLookup(unittest.TestCase):
         """Resolution must never multiply or drop event rows."""
         _headers, rows, _ = self._run([INSTALLED, INSTALLED, UNINSTALLED, UNRESOLVED])
         self.assertEqual(len(rows), 4)
+
+    def _add_rows(self, table, rows):
+        db = sqlite3.connect(pathlib.Path(self.tmpdir) / 'storeUser.db')
+        db.executemany(f"INSERT INTO {table} VALUES ({','.join('?' * len(rows[0]))})", rows)
+        db.commit()
+        db.close()
+
+    def _rows_with(self, table, extra):
+        files = [self._make_amd_db([INSTALLED, UNINSTALLED]), self._make_store_user_db()]
+        self._add_rows(table, extra)
+        Context.set_files_found(files)
+        headers, rows, _source = AMDSQLiteDB_UsageEvents.__wrapped__(Context)
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        return [dict(zip(names, row)) for row in rows]
+
+    def test_apple_id_is_matched_across_the_text_and_number_columns(self):
+        headers, rows, _ = self._run([INSTALLED])
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        self.assertEqual(rows[0][names.index('Apple ID')], 'user@example.com')
+
+    def test_several_version_rows_for_an_app_do_not_repeat_the_event(self):
+        same = (INSTALLED, 'Installed App', 'com.example.installed', 'Example Vendor')
+        rows = self._rows_with('current_apps', [same, same])
+        self.assertEqual([r['App Name'] for r in rows], ['Installed App', 'Removed App'])
+        self.assertEqual(rows[0]['Bundle ID'], 'com.example.installed')
+        self.assertEqual(rows[0]['Vendor Name'], 'Example Vendor')
+
+    def test_different_names_for_an_app_are_all_shown_on_one_row(self):
+        rows = self._rows_with('current_apps', [
+            (INSTALLED, 'Renamed App', 'com.example.installed', None)])
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]['App Name'], 'Installed App; Renamed App')
+        self.assertEqual(rows[0]['Bundle ID'], 'com.example.installed')
+        self.assertEqual(rows[0]['Vendor Name'], 'Example Vendor')
+
+    def test_repeated_account_rows_do_not_repeat_the_event(self):
+        rows = self._rows_with('account_events', [(42, 'user@example.com')])
+        self.assertEqual([r['Apple ID'] for r in rows], ['user@example.com'] * 2)
+
+    def test_different_apple_ids_for_an_account_are_all_shown_on_one_row(self):
+        rows = self._rows_with('account_events', [(42, 'second@example.com')])
+        self.assertEqual([r['Apple ID'] for r in rows], ['user@example.com; second@example.com'] * 2)
+
+    def test_missing_ids_match_nothing(self):
+        files = [self._make_amd_db([None]), self._make_store_user_db()]
+        db = sqlite3.connect(files[0])
+        db.execute('UPDATE AMDAppStoreUsageEvents SET userId = NULL')
+        db.commit()
+        db.close()
+        self._add_rows('current_apps', [(None, 'Other App', 'com.example.other', 'Other Vendor')])
+        self._add_rows('purchase_history_apps', [(None, 'Other App', 'com.example.other', 'Other Vendor')])
+        self._add_rows('account_events', [(None, 'other@example.com')])
+        Context.set_files_found(files)
+        headers, rows, _source = AMDSQLiteDB_UsageEvents.__wrapped__(Context)
+        row = dict(zip([h[0] if isinstance(h, tuple) else h for h in headers], rows[0]))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((row['App Name'], row['Bundle ID'], row['Vendor Name'], row['Apple ID']),
+                         ('Unknown (None)', '', '', None))
+
+    def test_two_events_alike_stay_two_rows(self):
+        _headers, rows, _ = self._run([INSTALLED, INSTALLED])
+        self.assertEqual(len(rows), 2)
 
     def test_module_performs_no_network_io(self):
         """The offline guarantee: no url-opening machinery in the module."""
