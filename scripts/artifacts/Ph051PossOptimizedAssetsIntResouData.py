@@ -85,7 +85,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created-4QueryStart',
 		zAsset.Z_PK AS 'zAsset-zPK',
 		zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-		zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+		zAsset.ZUUID AS 'zAsset-UUID',
 		zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint',
 		zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint',
 		CASE zIntResou.ZLOCALAVAILABILITY
@@ -276,7 +276,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zCldMast.ZCLOUDLOCALSTATE || ''
 		END AS 'zCldMast-Cloud Local State',
 		DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
-		DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+		DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
 		zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
 		DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Alt Import Image Date',
 		zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID- AirDrop-StillTesting',
@@ -609,7 +609,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			WHEN 0 THEN '0-No-Adjustments-0'
 			WHEN 1 THEN '1-Yes-Adjustments-1'
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZHASADJUSTMENTS || ''
-		END AS 'zAsset-Has Adjustments-Camera-Effects-Filters',
+		END AS 'zAsset-Has Adjustments',
 		DateTime(zAsset.ZADJUSTMENTTIMESTAMP + 978307200, 'UNIXEPOCH') AS 'zAsset-Adjustment Timestamp',
 		zAddAssetAttr.ZEDITORBUNDLEID AS 'zAddAssetAttr-Editor Bundle ID',
 		zAddAssetAttr.ZMONTAGE AS 'zAddAssetAttr-Montage',
@@ -626,7 +626,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
 			WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-		END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+		END AS 'zAsset-Trashed State-RecentlyDeleted',
 		DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
 		CASE zIntResou.ZTRASHEDSTATE
 			WHEN 0 THEN '0-zIntResou-Not In Trash-Recently Deleted-0'
@@ -714,7 +714,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		END AS 'zAddAssetAttr-Orig Resource Choice',
 		zAddAssetAttr.ZSPATIALOVERCAPTUREGROUPIDENTIFIER AS 'zAddAssetAttr-Spatial Over Capture Group ID',
 		zAddAssetAttr.ZPLACEANNOTATIONDATA AS 'zAddAssetAttr-Place Annotation Data',
-		zAddAssetAttr.ZDISTANCEIDENTITY AS 'zAddAssetAttr-Distance Identity-HEX',
+		zAddAssetAttr.ZDISTANCEIDENTITY AS 'zAddAssetAttr-Distance Identity',
 		zAddAssetAttr.ZEDITEDIPTCATTRIBUTES AS 'zAddAssetAttr-Edited IPTC Attributes',
 		zAddAssetAttr.ZTITLE AS 'zAddAssetAttr-Title-Comments via Cloud Website',
 		zAddAssetAttr.ZACCESSIBILITYDESCRIPTION AS 'zAddAssetAttr-Accessibility Description',
@@ -819,7 +819,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         data_headers = (('zAsset-Date Created-4QueryStart-0', 'datetime'),
         'zAsset-zPK-7',
         'zAddAssetAttr-zPK-8',
-        'zAsset-UUID = store.cloudphotodb-9',
+        'zAsset-UUID-9',
         'zAddAssetAttr-Master Fingerprint-10',
         'zIntResou-Fingerprint-11',
         'zIntResou-Local Availability-4QueryStart-1',
@@ -863,7 +863,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         ('zAsset-Last Shared Date-44', 'datetime'),
         'zCldMast-Cloud Local State-45',
         ('zCldMast-Import Date-46', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-47', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-47', 'datetime'),
         'zAddAssetAttr-Import Session ID-48',
         ('zAddAssetAttr-Alt Import Image Date-49', 'datetime'),
         'zCldMast-Import Session ID- AirDrop-StillTesting-50',
@@ -936,13 +936,13 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         'zAsset-Deferred Processing Needed-117',
         'zAddAssetAttr-Deferred Photo Identifier-118',
         'zAddAssetAttr-Deferred Processing Candidate Options-119',
-        'zAsset-Has Adjustments-Camera-Effects-Filters-120',
+        'zAsset-Has Adjustments-120',
         ('zAsset-Adjustment Timestamp-121', 'datetime'),
         'zAddAssetAttr-Editor Bundle ID-122',
         'zAddAssetAttr-Montage-123',
         'zAsset-Favorite-124',
         'zAsset-Hidden-125',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-126',
+        'zAsset-Trashed State-RecentlyDeleted-126',
         ('zAsset-Trashed Date-127', 'datetime'),
         'zIntResou-Trash State-128',
         ('zIntResou-Trashed Date-129', 'datetime'),
@@ -1067,7 +1067,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created-4QueryStart',
 		zAsset.Z_PK AS 'zAsset-zPK',
 		zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-		zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+		zAsset.ZUUID AS 'zAsset-UUID',
 		zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint',
 		zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint',
 		CASE zIntResou.ZLOCALAVAILABILITY
@@ -1258,7 +1258,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		zAsset.ZFILENAME AS 'zAsset-Filename',
 		zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
 		zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
 		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
@@ -1284,7 +1284,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zCldMast.ZCLOUDLOCALSTATE || ''
 		END AS 'zCldMast-Cloud Local State',
 		DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
-		DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+		DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
 		zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
 		DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Alt Import Image Date',
 		zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID- AirDrop-StillTesting',
@@ -1660,7 +1660,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			WHEN 0 THEN '0-No-Adjustments-0'
 			WHEN 1 THEN '1-Yes-Adjustments-1'
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZHASADJUSTMENTS || ''
-		END AS 'zAsset-Has Adjustments-Camera-Effects-Filters',
+		END AS 'zAsset-Has Adjustments',
 		DateTime(zAsset.ZADJUSTMENTTIMESTAMP + 978307200, 'UNIXEPOCH') AS 'zAsset-Adjustment Timestamp',
 		zAddAssetAttr.ZEDITORBUNDLEID AS 'zAddAssetAttr-Editor Bundle ID',
 		zAddAssetAttr.ZMONTAGE AS 'zAddAssetAttr-Montage',
@@ -1677,7 +1677,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
 			WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-		END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+		END AS 'zAsset-Trashed State-RecentlyDeleted',
 		DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
 		CASE zIntResou.ZTRASHEDSTATE
 			WHEN 0 THEN '0-zIntResou-Not In Trash-Recently Deleted-0'
@@ -1778,7 +1778,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		END AS 'zAddAssetAttr-Orig Resource Choice',
 		zAddAssetAttr.ZSPATIALOVERCAPTUREGROUPIDENTIFIER AS 'zAddAssetAttr-Spatial Over Capture Group ID',
 		zAddAssetAttr.ZPLACEANNOTATIONDATA AS 'zAddAssetAttr-Place Annotation Data',
-		zAddAssetAttr.ZDISTANCEIDENTITY AS 'zAddAssetAttr-Distance Identity-HEX',
+		zAddAssetAttr.ZDISTANCEIDENTITY AS 'zAddAssetAttr-Distance Identity',
 		zAddAssetAttr.ZEDITEDIPTCATTRIBUTES AS 'zAddAssetAttr-Edited IPTC Attributes',
 		zAddAssetAttr.ZTITLE AS 'zAddAssetAttr-Title-Comments via Cloud Website',
 		zAddAssetAttr.ZACCESSIBILITYDESCRIPTION AS 'zAddAssetAttr-Accessibility Description',
@@ -1886,7 +1886,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         data_headers = (('zAsset-Date Created-4QueryStart-0', 'datetime'),
         'zAsset-zPK-7',
         'zAddAssetAttr-zPK-8',
-        'zAsset-UUID = store.cloudphotodb-9',
+        'zAsset-UUID-9',
         'zAddAssetAttr-Master Fingerprint-10',
         'zIntResou-Fingerprint-11',
         'zIntResou-Local Availability-4QueryStart-1',
@@ -1921,7 +1921,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         'zAsset-Filename-35',
         'zAddAssetAttr- Original Filename-36',
         'zCldMast- Original Filename-37',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-38',
+        'zAddAssetAttr- Syndication Identifier-SWY-38',
         ('zAsset-Added Date-39', 'datetime'),
         ('zAsset- SortToken -CameraRoll-40', 'datetime'),
         'zAddAssetAttr-Date Created Source-41',
@@ -1936,7 +1936,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         ('zAsset-Last Shared Date-50', 'datetime'),
         'zCldMast-Cloud Local State-51',
         ('zCldMast-Import Date-52', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-53', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-53', 'datetime'),
         'zAddAssetAttr-Import Session ID-54',
         ('zAddAssetAttr-Alt Import Image Date-55', 'datetime'),
         'zCldMast-Import Session ID- AirDrop-StillTesting-56',
@@ -2017,13 +2017,13 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         'zAsset-Video Deferred Processing Needed-131',
         'zAddAssetAttr-Deferred Photo Identifier-132',
         'zAddAssetAttr-Deferred Processing Candidate Options-133',
-        'zAsset-Has Adjustments-Camera-Effects-Filters-134',
+        'zAsset-Has Adjustments-134',
         ('zAsset-Adjustment Timestamp-135', 'datetime'),
         'zAddAssetAttr-Editor Bundle ID-136',
         'zAddAssetAttr-Montage-137',
         'zAsset-Favorite-138',
         'zAsset-Hidden-139',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-140',
+        'zAsset-Trashed State-RecentlyDeleted-140',
         ('zAsset-Trashed Date-141', 'datetime'),
         'zIntResou-Trash State-142',
         ('zIntResou-Trashed Date-143', 'datetime'),
@@ -2158,7 +2158,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created-4QueryStart',
 		zAsset.Z_PK AS 'zAsset-zPK',
 		zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-		zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+		zAsset.ZUUID AS 'zAsset-UUID',
 		zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint',
 		zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint',
 		CASE zIntResou.ZLOCALAVAILABILITY
@@ -2349,7 +2349,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		zAsset.ZFILENAME AS 'zAsset-Filename',
 		zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
 		zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
 		CASE zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE
 			WHEN 0 THEN '0-Asset-Not-In-Active-SPL-0'
 			WHEN 1 THEN '1-Asset-In-Active-SPL-1'
@@ -2384,7 +2384,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zCldMast.ZCLOUDLOCALSTATE || ''
 		END AS 'zCldMast-Cloud Local State',
 		DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
-		DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+		DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
 		zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
 		DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Alt Import Image Date',
 		zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID- AirDrop-StillTesting',
@@ -2764,7 +2764,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			WHEN 0 THEN '0-No-Adjustments-0'
 			WHEN 1 THEN '1-Yes-Adjustments-1'
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZHASADJUSTMENTS || ''
-		END AS 'zAsset-Has Adjustments-Camera-Effects-Filters',
+		END AS 'zAsset-Has Adjustments',
 		DateTime(zAsset.ZADJUSTMENTTIMESTAMP + 978307200, 'UNIXEPOCH') AS 'zAsset-Adjustment Timestamp',
 		zAddAssetAttr.ZEDITORBUNDLEID AS 'zAddAssetAttr-Editor Bundle ID',
 		zAddAssetAttr.ZMONTAGE AS 'zAddAssetAttr-Montage',
@@ -2781,7 +2781,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
 			WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-		END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+		END AS 'zAsset-Trashed State-RecentlyDeleted',
 		DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
 		zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zSharePartic_zPK',
 		CASE zAsset.ZDELETEREASON
@@ -2901,7 +2901,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		END AS 'zAddAssetAttr-Orig Resource Choice',
 		zAddAssetAttr.ZSPATIALOVERCAPTUREGROUPIDENTIFIER AS 'zAddAssetAttr-Spatial Over Capture Group ID',
 		zAddAssetAttr.ZPLACEANNOTATIONDATA AS 'zAddAssetAttr-Place Annotation Data',
-		zAddAssetAttr.ZDISTANCEIDENTITY AS 'zAddAssetAttr-Distance Identity-HEX',
+		zAddAssetAttr.ZDISTANCEIDENTITY AS 'zAddAssetAttr-Distance Identity',
 		zAddAssetAttr.ZEDITEDIPTCATTRIBUTES AS 'zAddAssetAttr-Edited IPTC Attributes',
 		zAddAssetAttr.ZTITLE AS 'zAddAssetAttr-Title-Comments via Cloud Website',
 		zAddAssetAttr.ZACCESSIBILITYDESCRIPTION AS 'zAddAssetAttr-Accessibility Description',
@@ -3012,7 +3012,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         data_headers = (('zAsset-Date Created-4QueryStart-0', 'datetime'),
         'zAsset-zPK-7',
         'zAddAssetAttr-zPK-8',
-        'zAsset-UUID = store.cloudphotodb-9',
+        'zAsset-UUID-9',
         'zAddAssetAttr-Master Fingerprint-10',
         'zIntResou-Fingerprint-11',
         'zIntResou-Local Availability-4QueryStart-1',
@@ -3047,7 +3047,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         'zAsset-Filename-35',
         'zAddAssetAttr- Original Filename-36',
         'zCldMast- Original Filename-37',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-38',
+        'zAddAssetAttr- Syndication Identifier-SWY-38',
         'zAsset-Active Library Scope Participation State-39',
         'zAsset-Library Scope Share State- StillTesting-40',
         ('zAsset-Added Date-41', 'datetime'),
@@ -3064,7 +3064,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         ('zAsset-Last Shared Date-52', 'datetime'),
         'zCldMast-Cloud Local State-53',
         ('zCldMast-Import Date-54', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-55', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-55', 'datetime'),
         'zAddAssetAttr-Import Session ID-56',
         ('zAddAssetAttr-Alt Import Image Date-57', 'datetime'),
         'zCldMast-Import Session ID- AirDrop-StillTesting-58',
@@ -3146,13 +3146,13 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         'zAsset-Video Deferred Processing Needed-134',
         'zAddAssetAttr-Deferred Photo Identifier-135',
         'zAddAssetAttr-Deferred Processing Candidate Options-136',
-        'zAsset-Has Adjustments-Camera-Effects-Filters-137',
+        'zAsset-Has Adjustments-137',
         ('zAsset-Adjustment Timestamp-138', 'datetime'),
         'zAddAssetAttr-Editor Bundle ID-139',
         'zAddAssetAttr-Montage-140',
         'zAsset-Favorite-141',
         'zAsset-Hidden-142',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-143',
+        'zAsset-Trashed State-RecentlyDeleted-143',
         ('zAsset-Trashed Date-144', 'datetime'),
         'zAsset-Trashed by Participant= zSharePartic_zPK-145',
         'zAsset-Delete-Reason-146',
@@ -3293,7 +3293,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created-4QueryStart',
 		zAsset.Z_PK AS 'zAsset-zPK',
 		zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-		zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+		zAsset.ZUUID AS 'zAsset-UUID',
 		zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint',
 		zAddAssetAttr.ZADJUSTEDFINGERPRINT AS 'zAddAssetAttr.Adjusted Fingerprint',
 		zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint',
@@ -3485,7 +3485,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		zAsset.ZFILENAME AS 'zAsset-Filename',
 		zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
 		zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
 		CASE zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE
 			WHEN 0 THEN '0-Asset-Not-In-Active-SPL-0'
 			WHEN 1 THEN '1-Asset-In-Active-SPL-1'
@@ -3520,7 +3520,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zCldMast.ZCLOUDLOCALSTATE || ''
 		END AS 'zCldMast-Cloud Local State',
 		DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
-		DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+		DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
 		zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
 		DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Alt Import Image Date',
 		zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID- AirDrop-StillTesting',
@@ -3916,7 +3916,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			WHEN 0 THEN '0-No-Adjustments-0'
 			WHEN 1 THEN '1-Yes-Adjustments-1'
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZHASADJUSTMENTS || ''
-		END AS 'zAsset-Has Adjustments-Camera-Effects-Filters',
+		END AS 'zAsset-Has Adjustments',
 		DateTime(zAsset.ZADJUSTMENTTIMESTAMP + 978307200, 'UNIXEPOCH') AS 'zAsset-Adjustment Timestamp',
 		zAddAssetAttr.ZEDITORBUNDLEID AS 'zAddAssetAttr-Editor Bundle ID',
 		zAddAssetAttr.ZMONTAGE AS 'zAddAssetAttr-Montage',
@@ -3933,7 +3933,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
 			WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-		END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+		END AS 'zAsset-Trashed State-RecentlyDeleted',
 		DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
 		zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zSharePartic_zPK',
 		CASE zAsset.ZDELETEREASON
@@ -4057,7 +4057,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		END AS 'zAsset-Spatial Type',
 		zAddAssetAttr.ZSPATIALOVERCAPTUREGROUPIDENTIFIER AS 'zAddAssetAttr-Spatial Over Capture Group ID',
 		zAddAssetAttr.ZPLACEANNOTATIONDATA AS 'zAddAssetAttr-Place Annotation Data',
-		zAddAssetAttr.ZDISTANCEIDENTITY AS 'zAddAssetAttr-Distance Identity-HEX',
+		zAddAssetAttr.ZDISTANCEIDENTITY AS 'zAddAssetAttr-Distance Identity',
 		zAddAssetAttr.ZEDITEDIPTCATTRIBUTES AS 'zAddAssetAttr-Edited IPTC Attributes',
 		zAddAssetAttr.ZTITLE AS 'zAddAssetAttr-Title-Comments via Cloud Website',
 		zAddAssetAttr.ZACCESSIBILITYDESCRIPTION AS 'zAddAssetAttr-Accessibility Description',
@@ -4170,7 +4170,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         data_headers = (('zAsset-Date Created-4QueryStart-0', 'datetime'),
         'zAsset-zPK-1',
         'zAddAssetAttr-zPK-2',
-        'zAsset-UUID = store.cloudphotodb-3',
+        'zAsset-UUID-3',
         'zAddAssetAttr-Master Fingerprint-4',
         'zAddAssetAttr.Adjusted Fingerprint-5',
         'zIntResou-Fingerprint-6',
@@ -4206,7 +4206,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         'zAsset-Filename-36',
         'zAddAssetAttr- Original Filename-37',
         'zCldMast- Original Filename-38',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-39',
+        'zAddAssetAttr- Syndication Identifier-SWY-39',
         'zAsset-Active Library Scope Participation State-40',
         'zAsset-Library Scope Share State- StillTesting-41',
         ('zAsset-Added Date-42', 'datetime'),
@@ -4223,7 +4223,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         ('zAsset-Last Shared Date-53', 'datetime'),
         'zCldMast-Cloud Local State-54',
         ('zCldMast-Import Date-55', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-56', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-56', 'datetime'),
         'zAddAssetAttr-Import Session ID-57',
         ('zAddAssetAttr-Alt Import Image Date-58', 'datetime'),
         'zCldMast-Import Session ID- AirDrop-StillTesting-59',
@@ -4309,13 +4309,13 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         'zAsset-Video Deferred Processing Needed-139',
         'zAddAssetAttr-Deferred Photo Identifier-140',
         'zAddAssetAttr-Deferred Processing Candidate Options-141',
-        'zAsset-Has Adjustments-Camera-Effects-Filters-142',
+        'zAsset-Has Adjustments-142',
         ('zAsset-Adjustment Timestamp-143', 'datetime'),
         'zAddAssetAttr-Editor Bundle ID-144',
         'zAddAssetAttr-Montage-145',
         'zAsset-Favorite-146',
         'zAsset-Hidden-147',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-148',
+        'zAsset-Trashed State-RecentlyDeleted-148',
         ('zAsset-Trashed Date-149', 'datetime'),
         'zAsset-Trashed by Participant= zSharePartic_zPK-150',
         'zAsset-Delete-Reason-151',
@@ -4458,7 +4458,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created-4QueryStart',
 		zAsset.Z_PK AS 'zAsset-zPK',
 		zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-		zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+		zAsset.ZUUID AS 'zAsset-UUID',
 		zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Original Stable Hash-iOS18',
 		zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint',
 		zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash-iOS18',
@@ -4665,7 +4665,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		zAsset.ZFILENAME AS 'zAsset-Filename',
 		zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
 		zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
 		CASE zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE
 			WHEN 0 THEN '0-Asset-Not-In-Active-SPL-0'
 			WHEN 1 THEN '1-Asset-In-Active-SPL-1'
@@ -4700,7 +4700,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zCldMast.ZCLOUDLOCALSTATE || ''
 		END AS 'zCldMast-Cloud Local State',
 		DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
-		DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+		DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
 		zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
 		DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Alt Import Image Date',
 		zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID- AirDrop-StillTesting',
@@ -5134,7 +5134,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
 			WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-		END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+		END AS 'zAsset-Trashed State-RecentlyDeleted',
 		DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
 		zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zSharePartic_zPK',
 		CASE zAsset.ZDELETEREASON
@@ -5276,7 +5276,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		END AS 'zAsset-Spatial Type',
 		zAddAssetAttr.ZSPATIALOVERCAPTUREGROUPIDENTIFIER AS 'zAddAssetAttr-Spatial Over Capture Group ID',
 		zAddAssetAttr.ZPLACEANNOTATIONDATA AS 'zAddAssetAttr-Place Annotation Data',
-		zAddAssetAttr.ZDISTANCEIDENTITY AS 'zAddAssetAttr-Distance Identity-HEX',
+		zAddAssetAttr.ZDISTANCEIDENTITY AS 'zAddAssetAttr-Distance Identity',
 		zAddAssetAttr.ZEDITEDIPTCATTRIBUTES AS 'zAddAssetAttr-Edited IPTC Attributes',
 		zAddAssetAttr.ZTITLE AS 'zAddAssetAttr-Title-Comments via Cloud Website',
 		zAddAssetAttr.ZACCESSIBILITYDESCRIPTION AS 'zAddAssetAttr-Accessibility Description',
@@ -5404,7 +5404,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         data_headers = (('zAsset-Date Created-4QueryStart-0', 'datetime'),
         'zAsset-zPK-1',
         'zAddAssetAttr-zPK-2',
-        'zAsset-UUID = store.cloudphotodb-3',
+        'zAsset-UUID-3',
         'zAddAssetAttr-Original Stable Hash-iOS18-4',
         'zIntResou-Fingerprint-5',
         'zAddAssetAttr.Adjusted Stable Hash-iOS18-6',
@@ -5446,7 +5446,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         'zAsset-Filename-42',
         'zAddAssetAttr- Original Filename-43',
         'zCldMast- Original Filename-44',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-45',
+        'zAddAssetAttr- Syndication Identifier-SWY-45',
         'zAsset-Active Library Scope Participation State-46',
         'zAsset-Library Scope Share State- StillTesting-47',
         ('zAsset-Added Date-48', 'datetime'),
@@ -5463,7 +5463,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         ('zAsset-Last Shared Date-59', 'datetime'),
         'zCldMast-Cloud Local State-60',
         ('zCldMast-Import Date-61', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-62', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-62', 'datetime'),
         'zAddAssetAttr-Import Session ID-63',
         ('zAddAssetAttr-Alt Import Image Date-64', 'datetime'),
         'zCldMast-Import Session ID- AirDrop-StillTesting-65',
@@ -5552,7 +5552,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         'zAsset-Video Deferred Processing Needed-148',
         'zAddAssetAttr-Deferred Photo Identifier-149',
         'zAddAssetAttr-Deferred Processing Candidate Options-150',
-        'zAsset-Adjustments_State-Camera-Effects-Filters-iOS18-151',
+        'zAsset-Adjustments_State-iOS18-151',
         ('zAsset-Adjustment Timestamp-152', 'datetime'),
         ('zCompSyncAttr-Cloud_Compute_State_Last_Updated_Date-iOS18-153', 'datetime'),
         'zAddAssetAttr-Editor Bundle ID-154',
@@ -5560,7 +5560,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         'zCompSyncAttr-Local_Analysis_Major_Version-iOS18-156',
         'zAsset-Favorite-157',
         'zAsset-Hidden-158',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-159',
+        'zAsset-Trashed State-RecentlyDeleted-159',
         ('zAsset-Trashed Date-160', 'datetime'),
         'zAsset-Trashed by Participant= zSharePartic_zPK-161',
         'zAsset-Delete-Reason-162',
@@ -5720,7 +5720,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created-4QueryStart- datetime',
 		zAsset.Z_PK AS 'zAsset-zPK',
 		zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-		zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+		zAsset.ZUUID AS 'zAsset-UUID',
 		zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Original Stable Hash',
 		zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint',
 		zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash',
@@ -5927,7 +5927,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		zAsset.ZFILENAME AS 'zAsset-Filename',
 		zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
 		zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+		zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
 		CASE zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE
 			WHEN 0 THEN '0-Asset-Not-In-Active-SPL-0'
 			WHEN 1 THEN '1-Asset-In-Active-SPL-1'
@@ -5962,7 +5962,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zCldMast.ZCLOUDLOCALSTATE || ''
 		END AS 'zCldMast-Cloud Local State',
 		DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date- datetime',
-		DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files- datetime',
+		DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY- datetime',
 		zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
 		DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Alt Import Image Date- datetime',
 		zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID- AirDrop-StillTesting',
@@ -6382,7 +6382,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
 			WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-		END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+		END AS 'zAsset-Trashed State-RecentlyDeleted',
 		DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date- datetime',
 		zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zSharePartic_zPK',
 		CASE zAsset.ZDELETEREASON
@@ -6524,7 +6524,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 		END AS 'zAsset-Spatial Type',
 		zAddAssetAttr.ZSPATIALOVERCAPTUREGROUPIDENTIFIER AS 'zAddAssetAttr-Spatial Over Capture Group ID',
 		zAddAssetAttr.ZPLACEANNOTATIONDATA AS 'zAddAssetAttr-Place Annotation Data',
-		zAddAssetAttr.ZDISTANCEIDENTITY AS 'zAddAssetAttr-Distance Identity-HEX',
+		zAddAssetAttr.ZDISTANCEIDENTITY AS 'zAddAssetAttr-Distance Identity',
 		zAddAssetAttr.ZEDITEDIPTCATTRIBUTES AS 'zAddAssetAttr-Edited IPTC Attributes',
 		zAddAssetAttr.ZTITLE AS 'zAddAssetAttr-Title-Comments via Cloud Website',
 		zAddAssetAttr.ZACCESSIBILITYDESCRIPTION AS 'zAddAssetAttr-Accessibility Description',
@@ -6652,7 +6652,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         data_headers = (('zAsset-Date Created-4QueryStart- datetime-0',  'datetime'),
         'zAsset-zPK-1',
         'zAddAssetAttr-zPK-2',
-        'zAsset-UUID = store.cloudphotodb-3',
+        'zAsset-UUID-3',
         'zAddAssetAttr-Original Stable Hash-4',
         'zIntResou-Fingerprint-5',
         'zAddAssetAttr.Adjusted Stable Hash-6',
@@ -6694,7 +6694,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         'zAsset-Filename-42',
         'zAddAssetAttr- Original Filename-43',
         'zCldMast- Original Filename-44',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-45',
+        'zAddAssetAttr- Syndication Identifier-SWY-45',
         'zAsset-Active Library Scope Participation State-46',
         'zAsset-Library Scope Share State- StillTesting-47',
         ('zAsset-Added Date- datetime-48',  'datetime'),
@@ -6711,7 +6711,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         ('zAsset-Last Shared Date- datetime-59',  'datetime'),
         'zCldMast-Cloud Local State-60',
         ('zCldMast-Import Date- datetime-61',  'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files- datetime-62',  'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY- datetime-62',  'datetime'),
         'zAddAssetAttr-Import Session ID-63',
         ('zAddAssetAttr-Alt Import Image Date- datetime-64',  'datetime'),
         'zCldMast-Import Session ID- AirDrop-StillTesting-65',
@@ -6806,7 +6806,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
         'zCompSyncAttr-Local_Analysis_Major_Version-154',
         'zAsset-Favorite-155',
         'zAsset-Hidden-156',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-157',
+        'zAsset-Trashed State-RecentlyDeleted-157',
         ('zAsset-Trashed Date- datetime-158',  'datetime'),
         'zAsset-Trashed by Participant= zSharePartic_zPK-159',
         'zAsset-Delete-Reason-160',

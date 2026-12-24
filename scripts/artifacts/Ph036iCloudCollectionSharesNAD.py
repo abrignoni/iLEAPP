@@ -5,7 +5,7 @@ __artifacts_v2__ = {
 ' participant and asset counts. The records seen in testing were shared albums.',
 'author': '@AlexisBrignoni, Claude',
 'creation_date': '2026-11-24',
-'last_update_date': '2026-11-24',
+'last_update_date': '2026-12-24',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': 'Built on the Photos.sqlite research of Scott Koenig,'
@@ -20,8 +20,8 @@ __artifacts_v2__ = {
 ' ZCOLLECTIONSHAREKIND, ZPUBLICPERMISSION, ZCURRENTPARTICIPANTROLE and ZTRASHEDSTATE columns are reported'
 ' as stored; no meaning is assigned to their values. Start Date and End Date are ZSTARTDATE and ZENDDATE'
 ' converted from Cocoa time to UTC; what they mark for an album is not established.'
-' Evidence: data-proven on a private iOS 27.2.1 full file system extraction (field mapped from a private'
-' sample) holding a shared album made on the device. Creation Date agreed with the time'
+' Evidence: data-proven on one iOS 27.2.1 full file system extraction'
+' holding a shared album made on the device. Creation Date agreed with the time'
 ' recorded when the album was made, and Last Modified Date with the time of the last comment posted to it,'
 ' each within five seconds. Expiry Date and Trashed Date were empty on that album, which was not made'
 ' temporary and was not deleted. The CollectionShare entity also exists on the tested iOS 26 image, which'
@@ -43,7 +43,7 @@ __artifacts_v2__ = {
 ' post and asset, with the contributor and the asset media found in the extraction.',
 'author': '@AlexisBrignoni, Claude',
 'creation_date': '2026-11-24',
-'last_update_date': '2026-11-29',
+'last_update_date': '2026-12-24',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': 'Built on the Photos.sqlite research of Scott Koenig,'
@@ -66,8 +66,8 @@ __artifacts_v2__ = {
 ' in that extraction, so the original photo (ZUNIFORMTYPEIDENTIFIER public.heic) and its original video'
 ' were not in it. ZINTERNALRESOURCE.ZLOCALAVAILABILITY is not used: it held the same value on the missing'
 ' originals and on the masters JPEG that was present.'
-' Evidence: data-proven on a private iOS 27.2.1 full file system extraction (field mapped from a private'
-' sample) with a post by the device account. Post Creation Date agreed with the time the album was made,'
+' Evidence: data-proven on one iOS 27.2.1 full file system extraction'
+' with a post by the device account. Post Creation Date agreed with the time the album was made,'
 ' and each Asset Date Created with the time its photo was taken, each within five seconds. Post Creation'
 ' Date, Album Title, Post Cloud GUID, zSharePost-zPK,'
 ' zShare-zPK, Contributor Email, Contributor User ID, Contributor Is Current User, Asset Saved Asset Type'
@@ -94,7 +94,7 @@ __artifacts_v2__ = {
 ' media.',
 'author': '@AlexisBrignoni, Claude',
 'creation_date': '2026-11-24',
-'last_update_date': '2026-11-29',
+'last_update_date': '2026-12-24',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': 'Built on the Photos.sqlite research of Scott Koenig,'
@@ -108,8 +108,8 @@ __artifacts_v2__ = {
 ' in the tested extraction had no comment text, a NULL ZCOMMENTTYPE and ZISLIKE 0, so Ph011 did not list'
 ' them. The participant is the ZSHAREPARTICIPANT row named by ZSHAREPARTICIPANT on the comment row. Is My'
 ' Comment and Participant Is Current User are reported as stored.'
-' Evidence: data-proven on a private iOS 27.2.1 full file system extraction (field mapped from a private'
-' sample) with reactions and comments on photos, all made by the device account. Kind, the reaction, the'
+' Evidence: data-proven on one iOS 27.2.1 full file system extraction'
+' with reactions and comments on photos, all made by the device account. Kind, the reaction, the'
 ' comment text, the photo each one names and the Comment Date agreed with what was recorded when each was'
 ' made, Comment Date within five seconds. Is My Comment, Participant Is Current User, Album Title,'
 ' zShare-zPK, zSharePost-zPK, Participant Email and Contributor User ID each held one value on every row.'
@@ -122,9 +122,9 @@ __artifacts_v2__ = {
 ' Photos.sqlite is one conversation, labelled by Album Title. When a run reads more than one Photos.sqlite,'
 ' records with the same zShare-zPK are shown together; that case is unexercised. A row whose Is My Comment'
 ' is 1 is shown as sent; any other value, or an empty one, is shown as received, and what a value other'
-' than 1 means is not established. In the private extraction every comment and reaction was made by the'
-' device account and Is My Comment held 1 on each; a row by another participant is unexercised. In the'
-' private extraction the reaction rows had no Comment Text, so their bubble shows the photo and, by'
+' than 1 means is not established. In that extraction every comment and reaction was made by the'
+' device account and Is My Comment held 1 on each; a row by another participant is unexercised. In'
+' that extraction the reaction rows had no Comment Text, so their bubble shows the photo and, by'
 ' default, the Kind and Reaction columns; the examiner can turn those off in the conversation view'
 ' options.',
 'paths': ('*/PhotoData/Photos.sqlite*', '*/PhotoData/UBF/scopes/collectionshare/resources/derivatives/*'),

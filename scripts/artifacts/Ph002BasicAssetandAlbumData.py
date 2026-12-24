@@ -21,7 +21,7 @@ __artifacts_v2__ = {
 ' Empty-NULL labels, which only show whether the field holds a value. Labels marked StillTesting,'
 ' Still_Testing or STILLTESTING are unconfirmed. The Syndication State labels for values 2, 8 and'
 ' 10 are interpretations with no cited source. The store records the state value. It does not'
-' record who changed it.' ' iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the album join table and its columns (Z_33ASSETS and Z_33ALBUMS on iOS 26) take the Album entity number from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers Album higher than iOS 26.5.2 does.',
+' record who changed it.' ' iOS 27.2 is read with the same query as iOS 26. No image in sample_data is iOS 27. On iOS 27 the album join table and its columns (Z_33ASSETS and Z_33ALBUMS on iOS 26) take the Album entity number from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers Album higher than iOS 26.5.2 does.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "photo",
@@ -64,7 +64,7 @@ __artifacts_v2__ = {
 ' Empty-NULL labels, which only show whether the field holds a value. Labels marked StillTesting,'
 ' Still_Testing or STILLTESTING are unconfirmed. The Syndication State labels for values 2, 8 and'
 ' 10 are interpretations with no cited source. The store records the state value. It does not'
-' record who changed it.' ' iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the album join table and its columns (Z_33ASSETS and Z_33ALBUMS on iOS 26) take the Album entity number from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers Album higher than iOS 26.5.2 does.',
+' record who changed it.' ' iOS 27.2 is read with the same query as iOS 26. No image in sample_data is iOS 27. On iOS 27 the album join table and its columns (Z_33ASSETS and Z_33ALBUMS on iOS 26) take the Album entity number from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers Album higher than iOS 26.5.2 does.',
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "photo",
@@ -163,7 +163,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
@@ -307,7 +307,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAsset-Filename-8',
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-11',
+        'zAsset-Trashed State-RecentlyDeleted-11',
         ('zAsset-Trashed Date-12', 'datetime'),
         'zAsset-Saved Asset Type-13',
         'zAddAssetAttr- Creator Bundle ID-14',
@@ -372,7 +372,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
@@ -516,7 +516,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAsset-Filename-8',
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-11',
+        'zAsset-Trashed State-RecentlyDeleted-11',
         ('zAsset-Trashed Date-12', 'datetime'),
         'zAsset-Saved Asset Type-13',
         'zAddAssetAttr- Creator Bundle ID-14',
@@ -584,7 +584,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
             WHEN 1 THEN '1-StillTesting-1'
@@ -658,7 +658,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -794,7 +794,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAddAssetAttr- Original Filename-11',
         'zCldMast- Original Filename-12',
         ('zAsset-Trashed Date-13', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-14',
+        'zAsset-Trashed State-RecentlyDeleted-14',
         'zAsset-Saved Asset Type-15',
         'zAddAssetAttr- Creator Bundle ID-16',
         'zAddAssetAttr-Imported by-17',
@@ -807,7 +807,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAddAssetAttr-Share Type-24',
         'zCldMast-Cloud Local State-25',
         ('zCldMast-Import Date-26', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-27', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-27', 'datetime'),
         'zAddAssetAttr-Import Session ID-28',
         ('zAddAssetAttr-Alt Import Image Date-29', 'datetime'),
         'zCldMast-Import Session ID-30',
@@ -877,7 +877,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
             WHEN 1 THEN '1-StillTesting-1'
@@ -959,7 +959,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -1101,7 +1101,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAddAssetAttr- Original Filename-11',
         'zCldMast- Original Filename-12',
         ('zAsset-Trashed Date-13', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-14',
+        'zAsset-Trashed State-RecentlyDeleted-14',
         'zAsset-Saved Asset Type-15',
         'zAddAssetAttr-Creator Bundle ID-16',
         'zAddAssetAttr-Imported By Display Name-17',
@@ -1118,7 +1118,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAddAssetAttr-Share Type-28',
         'zCldMast-Cloud Local State-29',
         ('zCldMast-Import Date-30', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-31', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-31', 'datetime'),
         'zAddAssetAttr-Import Session ID-32',
         ('zAddAssetAttr-Alt Import Image Date-33', 'datetime'),
         'zCldMast-Import Session ID-34',
@@ -1186,7 +1186,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -1204,7 +1204,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
             WHEN 1 THEN '1-StillTesting-1'
@@ -1286,7 +1286,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -1436,12 +1436,12 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAsset-Filename-10',
         'zAddAssetAttr- Original Filename-11',
         'zCldMast- Original Filename-12',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-13',
+        'zAddAssetAttr- Syndication Identifier-SWY-13',
         'zAsset- Conversation= zGenAlbum_zPK-14',
         'SWYConverszGenAlbum- Import Session ID-15',
         'zAsset-Syndication State-16',
         ('zAsset-Trashed Date-17', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-18',
+        'zAsset-Trashed State-RecentlyDeleted-18',
         'zAsset-Saved Asset Type-19',
         'zAddAssetAttr-Imported by Bundle ID-20',
         'zAddAssetAttr-Imported By Display Name-21',
@@ -1458,7 +1458,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAddAssetAttr-Share Type-32',
         'zCldMast-Cloud Local State-33',
         ('zCldMast-Import Date-34', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-35', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-35', 'datetime'),
         'zAddAssetAttr-Import Session ID-36',
         ('zAddAssetAttr-Alt Import Image Date-37', 'datetime'),
         'zCldMast-Import Session ID-38',
@@ -1527,7 +1527,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -1545,7 +1545,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
@@ -1628,7 +1628,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -1783,12 +1783,12 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAsset-Filename-10',
         'zAddAssetAttr- Original Filename-11',
         'zCldMast- Original Filename-12',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-13',
+        'zAddAssetAttr- Syndication Identifier-SWY-13',
         'zAsset- Conversation= zGenAlbum_zPK-14',
         'SWYConverszGenAlbum- Import Session ID-15',
         'zAsset-Syndication State-16',
         ('zAsset-Trashed Date-17', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-18',
+        'zAsset-Trashed State-RecentlyDeleted-18',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-19',
         'zAsset-Saved Asset Type-20',
         'zAddAssetAttr-Imported by Bundle ID-21',
@@ -1806,7 +1806,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAddAssetAttr-Share Type-33',
         'zCldMast-Cloud Local State-34',
         ('zCldMast-Import Date-35', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-36', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-36', 'datetime'),
         'zAddAssetAttr-Import Session ID-37',
         ('zAddAssetAttr-Alt Import Image Date-38', 'datetime'),
         'zCldMast-Import Session ID-39',
@@ -1877,7 +1877,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -1895,7 +1895,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
@@ -1978,7 +1978,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -2134,12 +2134,12 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAsset- Conversation= zGenAlbum_zPK-15',
         'SWYConverszGenAlbum- Import Session ID-16',
         'zAsset-Syndication State-17',
         ('zAsset-Trashed Date-18', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-19',
+        'zAsset-Trashed State-RecentlyDeleted-19',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-20',
         'zAsset-Saved Asset Type-21',
         'zAddAssetAttr-Imported by Bundle ID-22',
@@ -2157,7 +2157,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAddAssetAttr-Share Type-34',
         'zCldMast-Cloud Local State-35',
         ('zCldMast-Import Date-36', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-37', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-37', 'datetime'),
         'zAddAssetAttr-Import Session ID-38',
         ('zAddAssetAttr-Alt Import Image Date-39', 'datetime'),
         'zCldMast-Import Session ID-40',
@@ -2228,7 +2228,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -2246,7 +2246,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
@@ -2329,7 +2329,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -2485,12 +2485,12 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAsset- Conversation= zGenAlbum_zPK-15',
         'SWYConverszGenAlbum- Import Session ID-16',
         'zAsset-Syndication State-17',
         ('zAsset-Trashed Date-18', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-19',
+        'zAsset-Trashed State-RecentlyDeleted-19',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-20',
         'zAsset-Saved Asset Type-21',
         'zAddAssetAttr-Imported by Bundle ID-22',
@@ -2508,7 +2508,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAddAssetAttr-Share Type-34',
         'zCldMast-Cloud Local State-35',
         ('zCldMast-Import Date-36', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-37', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-37', 'datetime'),
         'zAddAssetAttr-Import Session ID-38',
         ('zAddAssetAttr-Alt Import Image Date-39', 'datetime'),
         'zCldMast-Import Session ID-40',
@@ -2579,7 +2579,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -2597,7 +2597,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         CASE zAsset.ZISRECENTLYSAVED
             WHEN 0 THEN '0-Not_Recenlty_Saved_Still_Testing-0'
@@ -2686,7 +2686,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -2844,12 +2844,12 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAsset- Conversation= zGenAlbum_zPK-15',
         'SWYConverszGenAlbum- Import Session ID-16',
         'zAsset-Syndication State-17',
         ('zAsset-Trashed Date-18', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-19',
+        'zAsset-Trashed State-RecentlyDeleted-19',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-20',
         'zAsset-Is_Recently_Saved-21',
         'zAsset-Saved Asset Type-22',
@@ -2869,7 +2869,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAddAssetAttr-Share Type-36',
         'zCldMast-Cloud Local State-37',
         ('zCldMast-Import Date-38', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-39', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-39', 'datetime'),
         'zAddAssetAttr-Import Session ID-40',
         ('zAddAssetAttr-Alt Import Image Date-41', 'datetime'),
         'zCldMast-Import Session ID-42',
@@ -2941,7 +2941,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -2959,7 +2959,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         CASE zAsset.ZISRECENTLYSAVED
             WHEN 0 THEN '0-Not_Recenlty_Saved_Still_Testing-0'
@@ -3048,7 +3048,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -3206,12 +3206,12 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAsset- Conversation= zGenAlbum_zPK-15',
         'SWYConverszGenAlbum- Import Session ID-16',
         'zAsset-Syndication State-17',
         ('zAsset-Trashed Date-18', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-19',
+        'zAsset-Trashed State-RecentlyDeleted-19',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-20',
         'zAsset-Is_Recently_Saved-21',
         'zAsset-Saved Asset Type-22',
@@ -3231,7 +3231,7 @@ def Ph002_1AssetBasicGenAlbumDataPhDaPsql(context):
         'zAddAssetAttr-Share Type-36',
         'zCldMast-Cloud Local State-37',
         ('zCldMast-Import Date-38', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-39', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-39', 'datetime'),
         'zAddAssetAttr-Import Session ID-40',
         ('zAddAssetAttr-Alt Import Image Date-41', 'datetime'),
         'zCldMast-Import Session ID-42',
@@ -3324,7 +3324,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
@@ -3469,7 +3469,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAsset-Filename-8',
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-11',
+        'zAsset-Trashed State-RecentlyDeleted-11',
         ('zAsset-Trashed Date-12', 'datetime'),
         'zAsset-Saved Asset Type-13',
         'zAddAssetAttr- Creator Bundle ID-14',
@@ -3534,7 +3534,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
@@ -3679,7 +3679,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAsset-Filename-8',
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-11',
+        'zAsset-Trashed State-RecentlyDeleted-11',
         ('zAsset-Trashed Date-12', 'datetime'),
         'zAsset-Saved Asset Type-13',
         'zAddAssetAttr- Creator Bundle ID-14',
@@ -3747,7 +3747,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
             WHEN 1 THEN '1-StillTesting-1'
@@ -3821,7 +3821,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -3958,7 +3958,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAddAssetAttr- Original Filename-11',
         'zCldMast- Original Filename-12',
         ('zAsset-Trashed Date-13', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-14',
+        'zAsset-Trashed State-RecentlyDeleted-14',
         'zAsset-Saved Asset Type-15',
         'zAddAssetAttr- Creator Bundle ID-16',
         'zAddAssetAttr-Imported by-17',
@@ -3971,9 +3971,9 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAddAssetAttr-Share Type-24',
         'zCldMast-Cloud Local State-25',
         ('zCldMast-Import Date-26', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-27', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-27', 'datetime'),
         'zAddAssetAttr-Import Session ID-28',
-        'zAddAssetAttr-Alt Import Image Date-29',
+        ('zAddAssetAttr-Alt Import Image Date-29', 'datetime'),
         'zCldMast-Import Session ID-30',
         ('zAsset-Cloud Batch Publish Date-31', 'datetime'),
         ('zAsset-Cloud Server Publish Date-32', 'datetime'),
@@ -4041,7 +4041,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
             WHEN 1 THEN '1-StillTesting-1'
@@ -4123,7 +4123,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -4265,7 +4265,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAddAssetAttr- Original Filename-11',
         'zCldMast- Original Filename-12',
         ('zAsset-Trashed Date-13', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-14',
+        'zAsset-Trashed State-RecentlyDeleted-14',
         'zAsset-Saved Asset Type-15',
         'zAddAssetAttr-Creator Bundle ID-16',
         'zAddAssetAttr-Imported By Display Name-17',
@@ -4282,7 +4282,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAddAssetAttr-Share Type-28',
         'zCldMast-Cloud Local State-29',
         ('zCldMast-Import Date-30', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-31', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-31', 'datetime'),
         'zAddAssetAttr-Import Session ID-32',
         ('zAddAssetAttr-Alt Import Image Date-33', 'datetime'),
         'zCldMast-Import Session ID-34',
@@ -4350,7 +4350,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -4368,7 +4368,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
             WHEN 1 THEN '1-StillTesting-1'
@@ -4450,7 +4450,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -4601,12 +4601,12 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAsset-Filename-10',
         'zAddAssetAttr- Original Filename-11',
         'zCldMast- Original Filename-12',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-13',
+        'zAddAssetAttr- Syndication Identifier-SWY-13',
         'zAsset- Conversation= zGenAlbum_zPK-14',
         'SWYConverszGenAlbum- Import Session ID-15',
         'zAsset-Syndication State-16',
         ('zAsset-Trashed Date-17', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-18',
+        'zAsset-Trashed State-RecentlyDeleted-18',
         'zAsset-Saved Asset Type-19',
         'zAddAssetAttr-Imported by Bundle ID-20',
         'zAddAssetAttr-Imported By Display Name-21',
@@ -4623,7 +4623,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAddAssetAttr-Share Type-32',
         'zCldMast-Cloud Local State-33',
         ('zCldMast-Import Date-34', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-35', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-35', 'datetime'),
         'zAddAssetAttr-Import Session ID-36',
         ('zAddAssetAttr-Alt Import Image Date-37', 'datetime'),
         'zCldMast-Import Session ID-38',
@@ -4692,7 +4692,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -4710,7 +4710,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
@@ -4793,7 +4793,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -4949,12 +4949,12 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAsset-Filename-10',
         'zAddAssetAttr- Original Filename-11',
         'zCldMast- Original Filename-12',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-13',
+        'zAddAssetAttr- Syndication Identifier-SWY-13',
         'zAsset- Conversation= zGenAlbum_zPK-14',
         'SWYConverszGenAlbum- Import Session ID-15',
         'zAsset-Syndication State-16',
         ('zAsset-Trashed Date-17', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-18',
+        'zAsset-Trashed State-RecentlyDeleted-18',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-19',
         'zAsset-Saved Asset Type-20',
         'zAddAssetAttr-Imported by Bundle ID-21',
@@ -4972,7 +4972,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAddAssetAttr-Share Type-33',
         'zCldMast-Cloud Local State-34',
         ('zCldMast-Import Date-35', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-36', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-36', 'datetime'),
         'zAddAssetAttr-Import Session ID-37',
         ('zAddAssetAttr-Alt Import Image Date-38', 'datetime'),
         'zCldMast-Import Session ID-39',
@@ -5043,7 +5043,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -5061,7 +5061,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
@@ -5144,7 +5144,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -5300,12 +5300,12 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAsset- Conversation= zGenAlbum_zPK-15',
         'SWYConverszGenAlbum- Import Session ID-16',
         'zAsset-Syndication State-17',
         ('zAsset-Trashed Date-18', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-19',
+        'zAsset-Trashed State-RecentlyDeleted-19',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-20',
         'zAsset-Saved Asset Type-21',
         'zAddAssetAttr-Imported by Bundle ID-22',
@@ -5323,7 +5323,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAddAssetAttr-Share Type-34',
         'zCldMast-Cloud Local State-35',
         ('zCldMast-Import Date-36', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-37', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-37', 'datetime'),
         'zAddAssetAttr-Import Session ID-38',
         ('zAddAssetAttr-Alt Import Image Date-39', 'datetime'),
         'zCldMast-Import Session ID-40',
@@ -5394,7 +5394,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -5412,7 +5412,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         CASE zAsset.ZSAVEDASSETTYPE
             WHEN 0 THEN '0-Saved-via-other-source-0'
@@ -5495,7 +5495,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -5651,12 +5651,12 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAsset- Conversation= zGenAlbum_zPK-15',
         'SWYConverszGenAlbum- Import Session ID-16',
         'zAsset-Syndication State-17',
         ('zAsset-Trashed Date-18', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-19',
+        'zAsset-Trashed State-RecentlyDeleted-19',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-20',
         'zAsset-Saved Asset Type-21',
         'zAddAssetAttr-Imported by Bundle ID-22',
@@ -5674,7 +5674,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAddAssetAttr-Share Type-34',
         'zCldMast-Cloud Local State-35',
         ('zCldMast-Import Date-36', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-37', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-37', 'datetime'),
         'zAddAssetAttr-Import Session ID-38',
         ('zAddAssetAttr-Alt Import Image Date-39', 'datetime'),
         'zCldMast-Import Session ID-40',
@@ -5745,7 +5745,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -5763,7 +5763,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         CASE zAsset.ZISRECENTLYSAVED
             WHEN 0 THEN '0-Not_Recenlty_Saved_Still_Testing-0'
@@ -5852,7 +5852,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -6010,12 +6010,12 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAsset- Conversation= zGenAlbum_zPK-15',
         'SWYConverszGenAlbum- Import Session ID-16',
         'zAsset-Syndication State-17',
         ('zAsset-Trashed Date-18', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-19',
+        'zAsset-Trashed State-RecentlyDeleted-19',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-20',
         'zAsset-Is_Recently_Saved-21',
         'zAsset-Saved Asset Type-22',
@@ -6035,7 +6035,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAddAssetAttr-Share Type-36',
         'zCldMast-Cloud Local State-37',
         ('zCldMast-Import Date-38', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-39', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-39', 'datetime'),
         'zAddAssetAttr-Import Session ID-40',
         ('zAddAssetAttr-Alt Import Image Date-41', 'datetime'),
         'zCldMast-Import Session ID-42',
@@ -6107,7 +6107,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -6125,7 +6125,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         CASE zAsset.ZISRECENTLYSAVED
             WHEN 0 THEN '0-Not_Recenlty_Saved_Still_Testing-0'
@@ -6214,7 +6214,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -6372,12 +6372,12 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAsset- Conversation= zGenAlbum_zPK-15',
         'SWYConverszGenAlbum- Import Session ID-16',
         'zAsset-Syndication State-17',
         ('zAsset-Trashed Date-18', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-19',
+        'zAsset-Trashed State-RecentlyDeleted-19',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-20',
         'zAsset-Is_Recently_Saved-21',
         'zAsset-Saved Asset Type-22',
@@ -6397,7 +6397,7 @@ def Ph002_2AssetBasicConversationDataSyndPL(context):
         'zAddAssetAttr-Share Type-36',
         'zCldMast-Cloud Local State-37',
         ('zCldMast-Import Date-38', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-39', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-39', 'datetime'),
         'zAddAssetAttr-Import Session ID-40',
         ('zAddAssetAttr-Alt Import Image Date-41', 'datetime'),
         'zCldMast-Import Session ID-42',
@@ -6489,7 +6489,7 @@ def Ph002_3AssetBasicGenAlbumGenPlayPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -6507,7 +6507,7 @@ def Ph002_3AssetBasicGenAlbumGenPlayPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         CASE zAsset.ZISRECENTLYSAVED
             WHEN 0 THEN '0-Not_Recenlty_Saved_Still_Testing-0'
@@ -6596,7 +6596,7 @@ def Ph002_3AssetBasicGenAlbumGenPlayPsql(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -6754,12 +6754,12 @@ def Ph002_3AssetBasicGenAlbumGenPlayPsql(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAsset- Conversation= zGenAlbum_zPK-15',
         'SWYConverszGenAlbum- Import Session ID-16',
         'zAsset-Syndication State-17',
         ('zAsset-Trashed Date-18', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-19',
+        'zAsset-Trashed State-RecentlyDeleted-19',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-20',
         'zAsset-Is_Recently_Saved-21',
         'zAsset-Saved Asset Type-22',
@@ -6779,7 +6779,7 @@ def Ph002_3AssetBasicGenAlbumGenPlayPsql(context):
         'zAddAssetAttr-Share Type-36',
         'zCldMast-Cloud Local State-37',
         ('zCldMast-Import Date-38', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-39', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-39', 'datetime'),
         'zAddAssetAttr-Import Session ID-40',
         ('zAddAssetAttr-Alt Import Image Date-41', 'datetime'),
         'zCldMast-Import Session ID-42',
@@ -6851,7 +6851,7 @@ def Ph002_3AssetBasicGenAlbumGenPlayPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         SWYConverszGenAlbum.ZIMPORTSESSIONID AS 'SWYConverszGenAlbum- Import Session ID',
         CASE zAsset.ZSYNDICATIONSTATE
@@ -6869,7 +6869,7 @@ def Ph002_3AssetBasicGenAlbumGenPlayPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         CASE zAsset.ZISRECENTLYSAVED
             WHEN 0 THEN '0-Not_Recenlty_Saved_Still_Testing-0'
@@ -6958,7 +6958,7 @@ def Ph002_3AssetBasicGenAlbumGenPlayPsql(context):
         END AS 'zCldMast-Cloud Local State',
         DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date',
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH')
-         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         AS 'zAddAssetAttr-Last Upload Attempt Date-SWY',
         zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID',
         DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH')
          AS 'zAddAssetAttr-Alt Import Image Date',
@@ -7116,12 +7116,12 @@ def Ph002_3AssetBasicGenAlbumGenPlayPsql(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAsset- Conversation= zGenAlbum_zPK-15',
         'SWYConverszGenAlbum- Import Session ID-16',
         'zAsset-Syndication State-17',
         ('zAsset-Trashed Date-18', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-19',
+        'zAsset-Trashed State-RecentlyDeleted-19',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-20',
         'zAsset-Is_Recently_Saved-21',
         'zAsset-Saved Asset Type-22',
@@ -7141,7 +7141,7 @@ def Ph002_3AssetBasicGenAlbumGenPlayPsql(context):
         'zAddAssetAttr-Share Type-36',
         'zCldMast-Cloud Local State-37',
         ('zCldMast-Import Date-38', 'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-39', 'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY-39', 'datetime'),
         'zAddAssetAttr-Import Session ID-40',
         ('zAddAssetAttr-Alt Import Image Date-41', 'datetime'),
         'zCldMast-Import Session ID-42',

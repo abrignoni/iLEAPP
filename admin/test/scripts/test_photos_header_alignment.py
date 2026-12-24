@@ -10,12 +10,6 @@ ARTIFACTS = Path(__file__).resolve().parents[3] / 'scripts' / 'artifacts'
 # Ph036 builds its SQL from the columns each store has, so it holds no fixed list to compare.
 QUERY_BUILT_AT_RUN_TIME = {'Ph036iCloudCollectionSharesNAD'}
 
-# Date types are only checked here. Other Ph modules still have a date without the type or a
-# coded column with it.
-DATE_TYPES_CHECKED = ('Ph006ViewedPlayData', 'Ph016AssetPeopleandDetFaces', 'Ph021AlbumsNonSharedNAD',
-                      'Ph033AssetsIniCldSPLfromOtherContrib',
-                      'Ph051PossOptimizedAssetsIntResouData')
-
 
 def selected_columns(query):
     """The (SQL expression, alias) of every column in the outer SELECT list, in order."""
@@ -111,6 +105,17 @@ def misplaced(columns, cells, headers):
     return problems
 
 
+def wrong_share_numbers(columns, cells, headers):
+    """zNNSHARE headers over a column that is not ZNN_SHARE."""
+    problems = []
+    for cell, (header, _) in zip(cells, headers):
+        named = re.search(r'z(\d+)SHARE', header)
+        read = set() if cell is None else set(re.findall(r'\bZ(\d+)_SHARE\b', columns[cell][0]))
+        if named and read != {named.group(1)}:
+            problems.append(f'{header!r} is over {sorted(read)}')
+    return problems
+
+
 def wrong_date_types(columns, cells, headers):
     """Headers typed as a date over something else, or not typed over a date."""
     return [f'{header!r} is typed {kind}' for cell, (header, kind) in zip(cells, headers)
@@ -146,11 +151,19 @@ class TestPhotosHeaderAlignment(unittest.TestCase):
                                      'a query was not compared')
 
     def test_date_types_cover_only_dates(self):
-        for name in DATE_TYPES_CHECKED:
-            source = (ARTIFACTS / f'{name}.py').read_text(encoding='utf-8')
-            for ios, columns, cells, headers in branches(source):
-                with self.subTest(module=name, ios=ios):
+        for path in sorted(ARTIFACTS.glob('Ph*.py')):
+            for ios, columns, cells, headers in branches(path.read_text(encoding='utf-8')):
+                with self.subTest(module=path.stem, ios=ios):
                     self.assertEqual(wrong_date_types(columns, cells, headers), [])
+
+    def test_share_headers_carry_the_number_of_the_column_they_read(self):
+        compared = 0
+        for path in sorted(ARTIFACTS.glob('Ph*.py')):
+            for ios, columns, cells, headers in branches(path.read_text(encoding='utf-8')):
+                compared += sum('SHARE' in header for header, _ in headers)
+                with self.subTest(module=path.stem, ios=ios):
+                    self.assertEqual(wrong_share_numbers(columns, cells, headers), [])
+        self.assertGreater(compared, 0)
 
     def test_spelling_passes_but_a_swap_or_a_shift_does_not(self):
         def problems(old='', new=''):

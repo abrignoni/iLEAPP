@@ -18,11 +18,17 @@ __artifacts_v2__ = {
 'date': '2026-05-25',
 'requirements': 'Acquisition that contains PhotoData/Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The headers of the two share participant entity columns keep the iOS 26 number. No iOS 27 participant record was available, so an iOS 27 value was not seen there. The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z66SHARE and SPLzSharePartic-z66SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes and zUserFeedback dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAssetAnalyState-Sort Token is a FLOAT column, not a date column. It is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so the seconds shown are not exact. What it marks is not established. A stored 0 is left blank. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on falken_ios26, hill_iphone15pro_ios26, hc_ios26 and wilkerson_iphone16_ios26, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns. The number at the end of a header is the column\'s position in the '
+'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No image in sample_data is iOS 27. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The headers of the two share participant entity columns keep the iOS 26 number. No iOS 27 participant record was available, so an iOS 27 value was not seen there. The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z66SHARE and SPLzSharePartic-z66SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes and zUserFeedback dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAssetAnalyState-Sort Token is a FLOAT column, not a date column. It is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so the seconds shown are not exact. What it marks is not established. A stored 0 is left blank. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on falken_ios26, hill_iphone15pro_ios26, hc_ios26 and wilkerson_iphone16_ios26, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns. The number at the end of a header is the column\'s position in the '
 'original query; zAsset-Added Date leads the row and keeps its number, 44.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
-"artifact_icon": "database"
+"artifact_icon": "database",
+'sample_data': {
+'falken_ios26': 'iOS 26.2.1 | 261 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 1975 rows',
+'hc_ios26': 'iOS 26.5.2 | 219 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 5409 rows',
+},
 },
 'Ph126_2iOS26RefforAssetAnalysisSyndPL': {
 'name': 'Ph126.2-iOS26_Ref_for_Asset_Analysis-SyndPL',
@@ -44,11 +50,17 @@ __artifacts_v2__ = {
 'date': '2026-05-25',
 'requirements': 'Acquisition that contains Syndication.photoslibrary/database/Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The headers of the two share participant entity columns keep the iOS 26 number. No iOS 27 participant record was available, so an iOS 27 value was not seen there. The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z66SHARE and SPLzSharePartic-z66SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes and zUserFeedback dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAssetAnalyState-Sort Token is a FLOAT column, not a date column. It is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so the seconds shown are not exact. What it marks is not established. A stored 0 is left blank. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on falken_ios26, hill_iphone15pro_ios26, hc_ios26 and wilkerson_iphone16_ios26, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns. The number at the end of a header is the column\'s position in the '
+'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No image in sample_data is iOS 27. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The headers of the two share participant entity columns keep the iOS 26 number. No iOS 27 participant record was available, so an iOS 27 value was not seen there. The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z66SHARE and SPLzSharePartic-z66SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes and zUserFeedback dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAssetAnalyState-Sort Token is a FLOAT column, not a date column. It is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so the seconds shown are not exact. What it marks is not established. A stored 0 is left blank. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on falken_ios26, hill_iphone15pro_ios26, hc_ios26 and wilkerson_iphone16_ios26, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns. The number at the end of a header is the column\'s position in the '
 'original query; zAsset-Added Date leads the row and keeps its number, 44.',
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
-"artifact_icon": "database"
+"artifact_icon": "database",
+'sample_data': {
+'falken_ios26': 'iOS 26.2.1 | 30 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 25 rows',
+'hc_ios26': 'iOS 26.5.2 | 2 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 67 rows',
+},
 },
 'Ph126_3iOS26RefforAssetAnalysisGenPlayPsql': {
 'name': 'Ph126.3-iOS26_Ref_for_Asset_Analysis-GenPlayPsql',
@@ -74,7 +86,10 @@ __artifacts_v2__ = {
 'original query; zAsset-Added Date leads the row and keeps its number, 44.',
 'paths': ('*/mobile/Library/Photos/Libraries/Application/com.apple.GenerativePlayground/00000000-0000-0000-0000-000000000001.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
-"artifact_icon": "database"
+"artifact_icon": "database",
+'sample_data': {
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 21 rows',
+},
 }
 }
 
@@ -180,7 +195,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
           END AS 'zAsset Complete',
           zAsset.Z_PK AS 'zAsset-zPK-4QueryStart',
           zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK-4QueryStart',
-          zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb-4QueryStart',
+          zAsset.ZUUID AS 'zAsset-UUID-4QueryStart',
           zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Original Stable Hash-4QueryStart',
           zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint-4QueryStart',
           zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash-4QueryStart',
@@ -310,7 +325,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
           zAsset.ZFILENAME AS 'zAsset-Filename',
           zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
           zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-          zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+          zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
           CASE zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE
             WHEN 0 THEN '0-Asset-Not-In-Active-SPL-0'
             WHEN 1 THEN '1-Asset-In-Active-SPL-1'
@@ -347,7 +362,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zCldMast.ZCLOUDLOCALSTATE || ''
           END AS 'zCldMast-Cloud Local State',
           DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date - datetime',
-          DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files - datetime',
+          DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY - datetime',
           zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID-4QueryStart',
           DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Alt Import Image Date - datetime',
           zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID- AirDrop-StillTesting- 4QueryStart',
@@ -636,7 +651,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zIntResou.ZREMOTEAVAILABILITYTARGET || ''
           END AS 'zIntResou-Remote Availability Target',
           zIntResou.ZSIDECARINDEX AS 'zIntResou-Side Car Index',
-          zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb-4TableStart',
+          zAsset.ZUUID AS 'zAsset-UUID-4TableStart',
           zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Orignial Stable Hash-4TableStart',
           zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint-4TableStart',
           zIntResou.ZSTABLEHASH AS 'zIntResou-Stable Hash-4TableStart',
@@ -839,7 +854,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
             WHEN 2 THEN '2-Yes-Adjustments_needs_update_Decoding-2'
             WHEN 3 THEN '3-Yes-Adjustments_needs_update_Decoding-3'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZADJUSTMENTSSTATE || ''
-          END AS 'zAsset-Adjustments_State-Camera-Effects-Filters',
+          END AS 'zAsset-Adjustments_State',
           zUnmAdj.ZUUID AS 'zUnmAdj-UUID-4TableStart',
           zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash-4TableStart',
           zUnmAdj.ZOTHERADJUSTMENTSFINGERPRINT AS 'zUnmAdj-Other Adjustments Fingerprint-4TableStart',
@@ -894,7 +909,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-          END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+          END AS 'zAsset-Trashed State-RecentlyDeleted',
           DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date - datetime',
           zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zSharePartic_zPK-4QueryStart',
           CASE zAsset.ZDELETEREASON
@@ -2650,7 +2665,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
           zAsset.ZICONICSCORE AS 'zAsset-Iconic Score',
           zAsset.ZMEDIAANALYSISATTRIBUTES AS 'zAsset-Media Analysis Attributes Key',
           zAsset.ZMEDIAGROUPUUID AS 'zAsset-Media Group UUID',
-          zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+          zAsset.ZUUID AS 'zAsset-UUID',
           zAsset.ZCLOUDASSETGUID AS 'zAsset-Cloud_Asset_GUID = store.cloudphotodb',
           zAsset.ZCLOUDCOLLECTIONGUID AS 'zAsset.Cloud Collection GUID',
           zAsset.ZAVALANCHEUUID AS 'zAsset-Avalanche UUID',
@@ -3157,7 +3172,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'zAsset Complete-0',
         'zAsset-zPK-4QueryStart-1',
         'zAddAssetAttr-zPK-4QueryStart-2',
-        'zAsset-UUID = store.cloudphotodb-4QueryStart-3',
+        'zAsset-UUID-4QueryStart-3',
         'zAddAssetAttr-Original Stable Hash-4QueryStart-4',
         'zIntResou-Fingerprint-4QueryStart-5',
         'zAddAssetAttr.Adjusted Stable Hash-4QueryStart-6',
@@ -3193,7 +3208,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'zAsset-Filename-36',
         'zAddAssetAttr- Original Filename-37',
         'zCldMast- Original Filename-38',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-39',
+        'zAddAssetAttr- Syndication Identifier-SWY-39',
         'zAsset-Active Library Scope Participation State -4QueryStart-40',
         'zAsset-Library Scope Share State- StillTesting -4QueryStart-41',
         'SPLzShare-Cloud Photo Count-SPL -4QueryStart-42',
@@ -3212,7 +3227,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         ('zAsset-Last Shared Date - datetime-56',  'datetime'),
         'zCldMast-Cloud Local State-57',
         ('zCldMast-Import Date - datetime-58',  'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files - datetime-59',  'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY - datetime-59',  'datetime'),
         'zAddAssetAttr-Import Session ID-4QueryStart-60',
         ('zAddAssetAttr-Alt Import Image Date - datetime-61',  'datetime'),
         'zCldMast-Import Session ID- AirDrop-StillTesting- 4QueryStart-62',
@@ -3308,7 +3323,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'zIntResou-Remote Availability-152',
         'zIntResou-Remote Availability Target-153',
         'zIntResou-Side Car Index-154',
-        'zAsset-UUID = store.cloudphotodb-4TableStart-155',
+        'zAsset-UUID-4TableStart-155',
         'zAddAssetAttr-Orignial Stable Hash-4TableStart-156',
         'zIntResou-Fingerprint-4TableStart-157',
         'zIntResou-Stable Hash-4TableStart-158',
@@ -3348,7 +3363,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'zAsset-Video Deferred Processing Needed-192',
         'zAddAssetAttr-Deferred Photo Identifier-4QueryStart-193',
         'zAddAssetAttr-Deferred Processing Candidate Options-194',
-        'zAsset-Adjustments_State-Camera-Effects-Filters-195',
+        'zAsset-Adjustments_State-195',
         'zUnmAdj-UUID-4TableStart-196',
         'zAddAssetAttr.Adjusted Stable Hash-4TableStart-197',
         'zUnmAdj-Other Adjustments Fingerprint-4TableStart-198',
@@ -3369,7 +3384,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'zCompSyncAttr-Local_Analysis_Major_Version-213',
         'zAsset-Favorite-214',
         'zAsset-Hidden-215',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-216',
+        'zAsset-Trashed State-RecentlyDeleted-216',
         ('zAsset-Trashed Date - datetime-217',  'datetime'),
         'zAsset-Trashed by Participant= zSharePartic_zPK-4QueryStart-218',
         'zAsset-Delete-Reason-219',
@@ -4122,7 +4137,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'zAsset-Iconic Score-966',
         'zAsset-Media Analysis Attributes Key-967',
         'zAsset-Media Group UUID-968',
-        'zAsset-UUID = store.cloudphotodb-969',
+        'zAsset-UUID-969',
         'zAsset-Cloud_Asset_GUID = store.cloudphotodb-970',
         'zAsset.Cloud Collection GUID-971',
         'zAsset-Avalanche UUID-972',
@@ -4448,7 +4463,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
           END AS 'zAsset Complete',
           zAsset.Z_PK AS 'zAsset-zPK-4QueryStart',
           zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK-4QueryStart',
-          zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb-4QueryStart',
+          zAsset.ZUUID AS 'zAsset-UUID-4QueryStart',
           zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Original Stable Hash-4QueryStart',
           zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint-4QueryStart',
           zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash-4QueryStart',
@@ -4578,7 +4593,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
           zAsset.ZFILENAME AS 'zAsset-Filename',
           zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
           zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-          zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+          zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
           CASE zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE
             WHEN 0 THEN '0-Asset-Not-In-Active-SPL-0'
             WHEN 1 THEN '1-Asset-In-Active-SPL-1'
@@ -4615,7 +4630,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
             ELSE 'Unknown-New-Value!: ' || zCldMast.ZCLOUDLOCALSTATE || ''
           END AS 'zCldMast-Cloud Local State',
           DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date - datetime',
-          DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files - datetime',
+          DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY - datetime',
           zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID-4QueryStart',
           DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Alt Import Image Date - datetime',
           zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID- AirDrop-StillTesting- 4QueryStart',
@@ -4904,7 +4919,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
             ELSE 'Unknown-New-Value!: ' || zIntResou.ZREMOTEAVAILABILITYTARGET || ''
           END AS 'zIntResou-Remote Availability Target',
           zIntResou.ZSIDECARINDEX AS 'zIntResou-Side Car Index',
-          zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb-4TableStart',
+          zAsset.ZUUID AS 'zAsset-UUID-4TableStart',
           zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Orignial Stable Hash-4TableStart',
           zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint-4TableStart',
           zIntResou.ZSTABLEHASH AS 'zIntResou-Stable Hash-4TableStart',
@@ -5107,7 +5122,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
             WHEN 2 THEN '2-Yes-Adjustments_needs_update_Decoding-2'
             WHEN 3 THEN '3-Yes-Adjustments_needs_update_Decoding-3'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZADJUSTMENTSSTATE || ''
-          END AS 'zAsset-Adjustments_State-Camera-Effects-Filters',
+          END AS 'zAsset-Adjustments_State',
           zUnmAdj.ZUUID AS 'zUnmAdj-UUID-4TableStart',
           zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash-4TableStart',
           zUnmAdj.ZOTHERADJUSTMENTSFINGERPRINT AS 'zUnmAdj-Other Adjustments Fingerprint-4TableStart',
@@ -5162,7 +5177,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-          END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+          END AS 'zAsset-Trashed State-RecentlyDeleted',
           DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date - datetime',
           zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zSharePartic_zPK-4QueryStart',
           CASE zAsset.ZDELETEREASON
@@ -6918,7 +6933,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
           zAsset.ZICONICSCORE AS 'zAsset-Iconic Score',
           zAsset.ZMEDIAANALYSISATTRIBUTES AS 'zAsset-Media Analysis Attributes Key',
           zAsset.ZMEDIAGROUPUUID AS 'zAsset-Media Group UUID',
-          zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+          zAsset.ZUUID AS 'zAsset-UUID',
           zAsset.ZCLOUDASSETGUID AS 'zAsset-Cloud_Asset_GUID = store.cloudphotodb',
           zAsset.ZCLOUDCOLLECTIONGUID AS 'zAsset.Cloud Collection GUID',
           zAsset.ZAVALANCHEUUID AS 'zAsset-Avalanche UUID',
@@ -7425,7 +7440,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'zAsset Complete-0',
         'zAsset-zPK-4QueryStart-1',
         'zAddAssetAttr-zPK-4QueryStart-2',
-        'zAsset-UUID = store.cloudphotodb-4QueryStart-3',
+        'zAsset-UUID-4QueryStart-3',
         'zAddAssetAttr-Original Stable Hash-4QueryStart-4',
         'zIntResou-Fingerprint-4QueryStart-5',
         'zAddAssetAttr.Adjusted Stable Hash-4QueryStart-6',
@@ -7461,7 +7476,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'zAsset-Filename-36',
         'zAddAssetAttr- Original Filename-37',
         'zCldMast- Original Filename-38',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-39',
+        'zAddAssetAttr- Syndication Identifier-SWY-39',
         'zAsset-Active Library Scope Participation State -4QueryStart-40',
         'zAsset-Library Scope Share State- StillTesting -4QueryStart-41',
         'SPLzShare-Cloud Photo Count-SPL -4QueryStart-42',
@@ -7480,7 +7495,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         ('zAsset-Last Shared Date - datetime-56',  'datetime'),
         'zCldMast-Cloud Local State-57',
         ('zCldMast-Import Date - datetime-58',  'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files - datetime-59',  'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY - datetime-59',  'datetime'),
         'zAddAssetAttr-Import Session ID-4QueryStart-60',
         ('zAddAssetAttr-Alt Import Image Date - datetime-61',  'datetime'),
         'zCldMast-Import Session ID- AirDrop-StillTesting- 4QueryStart-62',
@@ -7576,7 +7591,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'zIntResou-Remote Availability-152',
         'zIntResou-Remote Availability Target-153',
         'zIntResou-Side Car Index-154',
-        'zAsset-UUID = store.cloudphotodb-4TableStart-155',
+        'zAsset-UUID-4TableStart-155',
         'zAddAssetAttr-Orignial Stable Hash-4TableStart-156',
         'zIntResou-Fingerprint-4TableStart-157',
         'zIntResou-Stable Hash-4TableStart-158',
@@ -7616,7 +7631,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'zAsset-Video Deferred Processing Needed-192',
         'zAddAssetAttr-Deferred Photo Identifier-4QueryStart-193',
         'zAddAssetAttr-Deferred Processing Candidate Options-194',
-        'zAsset-Adjustments_State-Camera-Effects-Filters-195',
+        'zAsset-Adjustments_State-195',
         'zUnmAdj-UUID-4TableStart-196',
         'zAddAssetAttr.Adjusted Stable Hash-4TableStart-197',
         'zUnmAdj-Other Adjustments Fingerprint-4TableStart-198',
@@ -7637,7 +7652,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'zCompSyncAttr-Local_Analysis_Major_Version-213',
         'zAsset-Favorite-214',
         'zAsset-Hidden-215',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-216',
+        'zAsset-Trashed State-RecentlyDeleted-216',
         ('zAsset-Trashed Date - datetime-217',  'datetime'),
         'zAsset-Trashed by Participant= zSharePartic_zPK-4QueryStart-218',
         'zAsset-Delete-Reason-219',
@@ -8390,7 +8405,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'zAsset-Iconic Score-966',
         'zAsset-Media Analysis Attributes Key-967',
         'zAsset-Media Group UUID-968',
-        'zAsset-UUID = store.cloudphotodb-969',
+        'zAsset-UUID-969',
         'zAsset-Cloud_Asset_GUID = store.cloudphotodb-970',
         'zAsset.Cloud Collection GUID-971',
         'zAsset-Avalanche UUID-972',
@@ -8717,7 +8732,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
           END AS 'zAsset Complete',
           zAsset.Z_PK AS 'zAsset-zPK-4QueryStart',
           zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK-4QueryStart',
-          zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb-4QueryStart',
+          zAsset.ZUUID AS 'zAsset-UUID-4QueryStart',
           zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Original Stable Hash-4QueryStart',
           zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint-4QueryStart',
           zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash-4QueryStart',
@@ -8847,7 +8862,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
           zAsset.ZFILENAME AS 'zAsset-Filename',
           zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
           zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-          zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+          zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
           CASE zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE
             WHEN 0 THEN '0-Asset-Not-In-Active-SPL-0'
             WHEN 1 THEN '1-Asset-In-Active-SPL-1'
@@ -8884,7 +8899,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
             ELSE 'Unknown-New-Value!: ' || zCldMast.ZCLOUDLOCALSTATE || ''
           END AS 'zCldMast-Cloud Local State',
           DateTime(zCldMast.ZIMPORTDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Import Date - datetime',
-          DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY_Files - datetime',
+          DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Upload Attempt Date-SWY - datetime',
           zAddAssetAttr.ZIMPORTSESSIONID AS 'zAddAssetAttr-Import Session ID-4QueryStart',
           DateTime(zAddAssetAttr.ZALTERNATEIMPORTIMAGEDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Alt Import Image Date - datetime',
           zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID- AirDrop-StillTesting- 4QueryStart',
@@ -9173,7 +9188,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
             ELSE 'Unknown-New-Value!: ' || zIntResou.ZREMOTEAVAILABILITYTARGET || ''
           END AS 'zIntResou-Remote Availability Target',
           zIntResou.ZSIDECARINDEX AS 'zIntResou-Side Car Index',
-          zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb-4TableStart',
+          zAsset.ZUUID AS 'zAsset-UUID-4TableStart',
           zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Orignial Stable Hash-4TableStart',
           zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint-4TableStart',
           zIntResou.ZSTABLEHASH AS 'zIntResou-Stable Hash-4TableStart',
@@ -9376,7 +9391,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
             WHEN 2 THEN '2-Yes-Adjustments_needs_update_Decoding-2'
             WHEN 3 THEN '3-Yes-Adjustments_needs_update_Decoding-3'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZADJUSTMENTSSTATE || ''
-          END AS 'zAsset-Adjustments_State-Camera-Effects-Filters',
+          END AS 'zAsset-Adjustments_State',
           zUnmAdj.ZUUID AS 'zUnmAdj-UUID-4TableStart',
           zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash-4TableStart',
           zUnmAdj.ZOTHERADJUSTMENTSFINGERPRINT AS 'zUnmAdj-Other Adjustments Fingerprint-4TableStart',
@@ -9431,7 +9446,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-          END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+          END AS 'zAsset-Trashed State-RecentlyDeleted',
           DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date - datetime',
           zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zSharePartic_zPK-4QueryStart',
           CASE zAsset.ZDELETEREASON
@@ -11187,7 +11202,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
           zAsset.ZICONICSCORE AS 'zAsset-Iconic Score',
           zAsset.ZMEDIAANALYSISATTRIBUTES AS 'zAsset-Media Analysis Attributes Key',
           zAsset.ZMEDIAGROUPUUID AS 'zAsset-Media Group UUID',
-          zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+          zAsset.ZUUID AS 'zAsset-UUID',
           zAsset.ZCLOUDASSETGUID AS 'zAsset-Cloud_Asset_GUID = store.cloudphotodb',
           zAsset.ZCLOUDCOLLECTIONGUID AS 'zAsset.Cloud Collection GUID',
           zAsset.ZAVALANCHEUUID AS 'zAsset-Avalanche UUID',
@@ -11694,7 +11709,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'zAsset Complete-0',
         'zAsset-zPK-4QueryStart-1',
         'zAddAssetAttr-zPK-4QueryStart-2',
-        'zAsset-UUID = store.cloudphotodb-4QueryStart-3',
+        'zAsset-UUID-4QueryStart-3',
         'zAddAssetAttr-Original Stable Hash-4QueryStart-4',
         'zIntResou-Fingerprint-4QueryStart-5',
         'zAddAssetAttr.Adjusted Stable Hash-4QueryStart-6',
@@ -11730,7 +11745,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'zAsset-Filename-36',
         'zAddAssetAttr- Original Filename-37',
         'zCldMast- Original Filename-38',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-39',
+        'zAddAssetAttr- Syndication Identifier-SWY-39',
         'zAsset-Active Library Scope Participation State -4QueryStart-40',
         'zAsset-Library Scope Share State- StillTesting -4QueryStart-41',
         'SPLzShare-Cloud Photo Count-SPL -4QueryStart-42',
@@ -11749,7 +11764,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         ('zAsset-Last Shared Date - datetime-56',  'datetime'),
         'zCldMast-Cloud Local State-57',
         ('zCldMast-Import Date - datetime-58',  'datetime'),
-        ('zAddAssetAttr-Last Upload Attempt Date-SWY_Files - datetime-59',  'datetime'),
+        ('zAddAssetAttr-Last Upload Attempt Date-SWY - datetime-59',  'datetime'),
         'zAddAssetAttr-Import Session ID-4QueryStart-60',
         ('zAddAssetAttr-Alt Import Image Date - datetime-61',  'datetime'),
         'zCldMast-Import Session ID- AirDrop-StillTesting- 4QueryStart-62',
@@ -11845,7 +11860,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'zIntResou-Remote Availability-152',
         'zIntResou-Remote Availability Target-153',
         'zIntResou-Side Car Index-154',
-        'zAsset-UUID = store.cloudphotodb-4TableStart-155',
+        'zAsset-UUID-4TableStart-155',
         'zAddAssetAttr-Orignial Stable Hash-4TableStart-156',
         'zIntResou-Fingerprint-4TableStart-157',
         'zIntResou-Stable Hash-4TableStart-158',
@@ -11885,7 +11900,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'zAsset-Video Deferred Processing Needed-192',
         'zAddAssetAttr-Deferred Photo Identifier-4QueryStart-193',
         'zAddAssetAttr-Deferred Processing Candidate Options-194',
-        'zAsset-Adjustments_State-Camera-Effects-Filters-195',
+        'zAsset-Adjustments_State-195',
         'zUnmAdj-UUID-4TableStart-196',
         'zAddAssetAttr.Adjusted Stable Hash-4TableStart-197',
         'zUnmAdj-Other Adjustments Fingerprint-4TableStart-198',
@@ -11906,7 +11921,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'zCompSyncAttr-Local_Analysis_Major_Version-213',
         'zAsset-Favorite-214',
         'zAsset-Hidden-215',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-216',
+        'zAsset-Trashed State-RecentlyDeleted-216',
         ('zAsset-Trashed Date - datetime-217',  'datetime'),
         'zAsset-Trashed by Participant= zSharePartic_zPK-4QueryStart-218',
         'zAsset-Delete-Reason-219',
@@ -12659,7 +12674,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'zAsset-Iconic Score-966',
         'zAsset-Media Analysis Attributes Key-967',
         'zAsset-Media Group UUID-968',
-        'zAsset-UUID = store.cloudphotodb-969',
+        'zAsset-UUID-969',
         'zAsset-Cloud_Asset_GUID = store.cloudphotodb-970',
         'zAsset.Cloud Collection GUID-971',
         'zAsset-Avalanche UUID-972',

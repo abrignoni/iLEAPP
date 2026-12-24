@@ -7,7 +7,7 @@ __artifacts_v2__ = {
 'https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-22',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -27,7 +27,7 @@ __artifacts_v2__ = {
          "Trashed by Participant is the stored ZTRASHEDBYPARTICIPANT number, and the "
          "zShareParticipant row its header names is not looked up. "
          "This module reads the asset UUID and the Syndication Identifier from Photos.sqlite only. It does "
-         "not check the store.cloudphotodb match or the SWY-Files meaning their headers name. "
+         "not check the Shared with You (SWY) meaning the Syndication Identifier header names. "
          "Unknown-New-Value means only that the stored number is not in the module's list. "
          "iOS 27 is read with the same query as iOS 26.",
 'paths': ('*/PhotoData/Photos.sqlite*',),
@@ -61,7 +61,7 @@ __artifacts_v2__ = {
 'https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-22',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
@@ -81,7 +81,7 @@ __artifacts_v2__ = {
          "Trashed by Participant is the stored ZTRASHEDBYPARTICIPANT number, and the "
          "zShareParticipant row its header names is not looked up. "
          "This module reads the asset UUID and the Syndication Identifier from Photos.sqlite only. It does "
-         "not check the store.cloudphotodb match or the SWY-Files meaning their headers name. "
+         "not check the Shared with You (SWY) meaning the Syndication Identifier header names. "
          "Unknown-New-Value means only that the stored number is not in the module's list. "
          "iOS 27 is read with the same query as iOS 26.",
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
@@ -108,7 +108,7 @@ __artifacts_v2__ = {
 'One row per ZASSET row. iOS 18 to 27 are handled; other versions return no rows.',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-22',
+'last_update_date': '2026-12-24',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
@@ -129,7 +129,7 @@ __artifacts_v2__ = {
          "Trashed by Participant is the stored ZTRASHEDBYPARTICIPANT number, and the "
          "zShareParticipant row its header names is not looked up. "
          "This module reads the asset UUID and the Syndication Identifier from Photos.sqlite only. It does "
-         "not check the store.cloudphotodb match or the SWY-Files meaning their headers name. "
+         "not check the Shared with You (SWY) meaning the Syndication Identifier header names. "
          "Unknown-New-Value means only that the stored number is not in the module's list. "
          "iOS 27 is read with the same query as iOS 26. No iOS 27 sample of this library was "
          "available, so the iOS 27 path has not been run.",
@@ -209,7 +209,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         END AS 'zAsset-Visibility State',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZGENERICASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -242,7 +242,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         'zAsset-Visibility State-15',
         'zAsset-zPK-16',
         'zAddAssetAttr-zPK-17',
-        'zAsset-UUID = store.cloudphotodb-18',
+        'zAsset-UUID-18',
         'zAddAssetAttr-Master Fingerprint-19')
     # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
     # NOTE: commenting it out because it overwrites the previously processed
@@ -300,7 +300,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         END AS 'zAsset-Visibility State',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -335,7 +335,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         'zAsset-Visibility State-17',
         'zAsset-zPK-18',
         'zAddAssetAttr-zPK-19',
-        'zAsset-UUID = store.cloudphotodb-20',
+        'zAsset-UUID-20',
         'zAddAssetAttr-Master Fingerprint-21')
 
     # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
@@ -364,7 +364,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files', 
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY', 
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr- Imported by Bundle Identifier',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr- Imported By Display Name',
         CASE zAsset.ZSAVEDASSETTYPE
@@ -409,7 +409,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         END AS 'zAsset-Visibility State',       
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -436,7 +436,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         'zAsset-Filename-10',
         'zAddAssetAttr- Original Filename-11',
         'zCldMast- Original Filename-12',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-13',
+        'zAddAssetAttr- Syndication Identifier-SWY-13',
         'zAddAssetAttr- Imported by Bundle Identifier-14',
         'zAddAssetAttr- Imported By Display Name-15',
         'zAsset-Saved Asset Type-16',
@@ -446,7 +446,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         'zAsset-Visibility State-20',
         'zAsset-zPK-21',
         'zAddAssetAttr-zPK-22',
-        'zAsset-UUID = store.cloudphotodb-23',
+        'zAsset-UUID-23',
         'zAddAssetAttr-Master Fingerprint-24')
     # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -475,7 +475,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr- Imported by Bundle Identifier',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr- Imported By Display Name',
         CASE zAsset.ZSAVEDASSETTYPE
@@ -525,7 +525,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         END AS 'zAsset-Visibility State',       
         zAsset.Z_PK AS 'zAsset-zPK',      
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -553,7 +553,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAddAssetAttr- Imported by Bundle Identifier-15',
         'zAddAssetAttr- Imported By Display Name-16',
         'zAsset-Saved Asset Type-17',
@@ -564,7 +564,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         'zAsset-Visibility State-22',
         'zAsset-zPK-23',
         'zAddAssetAttr-zPK-24',
-        'zAsset-UUID = store.cloudphotodb-25',
+        'zAsset-UUID-25',
         'zAddAssetAttr-Master Fingerprint-26')
     # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -593,7 +593,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr- Imported by Bundle Identifier',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr- Imported By Display Name',
         CASE zAsset.ZISRECENTLYSAVED
@@ -648,7 +648,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         END AS 'zAsset-Visibility State',       
         zAsset.Z_PK AS 'zAsset-zPK',      
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Original Stable Hash',
         zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash'
         FROM ZASSET zAsset
@@ -679,7 +679,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAddAssetAttr- Imported by Bundle Identifier-15',
         'zAddAssetAttr- Imported By Display Name-16',
         'zAsset-Is_Recently_Saved-17',
@@ -691,7 +691,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         'zAsset-Visibility State-23',
         'zAsset-zPK-24',
         'zAddAssetAttr-zPK-25',
-        'zAsset-UUID = store.cloudphotodb-26',
+        'zAsset-UUID-26',
         'zAddAssetAttr-Original Stable Hash-27',
         'zAddAssetAttr.Adjusted Stable Hash-28')
 
@@ -762,7 +762,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         END AS 'zAsset-Visibility State',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZGENERICASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -795,7 +795,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         'zAsset-Visibility State-15',
         'zAsset-zPK-16',
         'zAddAssetAttr-zPK-17',
-        'zAsset-UUID = store.cloudphotodb-18',
+        'zAsset-UUID-18',
         'zAddAssetAttr-Master Fingerprint-19')
     # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -850,7 +850,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         END AS 'zAsset-Visibility State',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -885,7 +885,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         'zAsset-Visibility State-17',
         'zAsset-zPK-18',
         'zAddAssetAttr-zPK-19',
-        'zAsset-UUID = store.cloudphotodb-20',
+        'zAsset-UUID-20',
         'zAddAssetAttr-Master Fingerprint-21')
     # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -913,7 +913,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files', 
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY', 
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr- Imported by Bundle Identifier',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr- Imported By Display Name',
         CASE zAsset.ZSAVEDASSETTYPE
@@ -958,7 +958,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         END AS 'zAsset-Visibility State',       
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -986,7 +986,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         'zAsset-Filename-10',
         'zAddAssetAttr- Original Filename-11',
         'zCldMast- Original Filename-12',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-13',
+        'zAddAssetAttr- Syndication Identifier-SWY-13',
         'zAddAssetAttr- Imported by Bundle Identifier-14',
         'zAddAssetAttr- Imported By Display Name-15',
         'zAsset-Saved Asset Type-16',
@@ -996,7 +996,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         'zAsset-Visibility State-20',
         'zAsset-zPK-21',
         'zAddAssetAttr-zPK-22',
-        'zAsset-UUID = store.cloudphotodb-23',
+        'zAsset-UUID-23',
         'zAddAssetAttr-Master Fingerprint-24')
     # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -1025,7 +1025,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr- Imported by Bundle Identifier',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr- Imported By Display Name',
         CASE zAsset.ZSAVEDASSETTYPE
@@ -1075,7 +1075,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         END AS 'zAsset-Visibility State',       
         zAsset.Z_PK AS 'zAsset-zPK',      
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -1104,7 +1104,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAddAssetAttr- Imported by Bundle Identifier-15',
         'zAddAssetAttr- Imported By Display Name-16',
         'zAsset-Saved Asset Type-17',
@@ -1115,7 +1115,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         'zAsset-Visibility State-22',
         'zAsset-zPK-23',
         'zAddAssetAttr-zPK-24',
-        'zAsset-UUID = store.cloudphotodb-25',
+        'zAsset-UUID-25',
         'zAddAssetAttr-Master Fingerprint-26')
     # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -1144,7 +1144,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr- Imported by Bundle Identifier',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr- Imported By Display Name',
         CASE zAsset.ZISRECENTLYSAVED
@@ -1199,7 +1199,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         END AS 'zAsset-Visibility State',       
         zAsset.Z_PK AS 'zAsset-zPK',      
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Original Stable Hash',
         zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash'
         FROM ZASSET zAsset
@@ -1230,7 +1230,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAddAssetAttr- Imported by Bundle Identifier-15',
         'zAddAssetAttr- Imported By Display Name-16',
         'zAsset-Is_Recently_Saved-17',
@@ -1242,7 +1242,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         'zAsset-Visibility State-23',
         'zAsset-zPK-24',
         'zAddAssetAttr-zPK-25',
-        'zAsset-UUID = store.cloudphotodb-26',
+        'zAsset-UUID-26',
         'zAddAssetAttr-Original Stable Hash-27',
         'zAddAssetAttr.Adjusted Stable Hash-28')
     # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
@@ -1292,7 +1292,7 @@ def Ph001_3AssetBasicDataGenPlayPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr- Imported by Bundle Identifier',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr- Imported By Display Name',
         CASE zAsset.ZISRECENTLYSAVED
@@ -1347,7 +1347,7 @@ def Ph001_3AssetBasicDataGenPlayPsql(context):
         END AS 'zAsset-Visibility State',       
         zAsset.Z_PK AS 'zAsset-zPK',      
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Original Stable Hash',
         zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash'
         FROM ZASSET zAsset
@@ -1378,7 +1378,7 @@ def Ph001_3AssetBasicDataGenPlayPsql(context):
         'zAsset-Filename-11',
         'zAddAssetAttr- Original Filename-12',
         'zCldMast- Original Filename-13',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-14',
+        'zAddAssetAttr- Syndication Identifier-SWY-14',
         'zAddAssetAttr- Imported by Bundle Identifier-15',
         'zAddAssetAttr- Imported By Display Name-16',
         'zAsset-Is_Recently_Saved-17',
@@ -1390,7 +1390,7 @@ def Ph001_3AssetBasicDataGenPlayPsql(context):
         'zAsset-Visibility State-23',
         'zAsset-zPK-24',
         'zAddAssetAttr-zPK-25',
-        'zAsset-UUID = store.cloudphotodb-26',
+        'zAsset-UUID-26',
         'zAddAssetAttr-Original Stable Hash-27',
         'zAddAssetAttr.Adjusted Stable Hash-28')
 
