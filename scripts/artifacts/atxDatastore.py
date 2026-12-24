@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "name": "iOS ATXDatastore",
         "description": (
             "Rows of the alog table in _ATXDataStore.db that have a matching alogAction row, with "
-            "their action type. Latitude and Longitude are those of the routined learned location "
+            "their action type and app. Latitude and Longitude are those of the routined learned location "
             "of interest (Local.sqlite) whose identifier equals the row's location value. They are "
             "the coordinates of a learned place, not a position fix at Timestamp, and are blank "
             "when none matches."),
@@ -19,25 +19,26 @@ __artifacts_v2__ = {
                  " the row is written, and Timestamp is the start date of the logged event, which is "
                  "earlier. On the sample_data images 130 of the 1,205 rows with coordinates were written "
                  "more than 5 minutes after Timestamp (creationDateInMilliseconds, which is not reported)."
-                 " Timestamp falls in a visit recorded in Local.sqlite for 821 of the 1,205. On 85 of "
-                 "those the visit is at a different learned place, and 78 of the 85 were written within 5 "
-                 "minutes of Timestamp, so the delay does not explain most of them. Location and Previous "
-                 "Location are 16-byte identifiers in hex. When Local.sqlite was read in full, a Location "
-                 "with no coordinates has no match in it. Previous Location is not looked up. When "
-                 "Local.sqlite is missing or cannot be read, as on ctf2020_ios12, the rows are reported "
-                 "without coordinates. If only part of it can be read, the places read are used and the "
-                 "log says so. The app of each row (alog.bundleId) is not reported, and some Type values "
-                 "are used by more than one app. The geohash, coarseGeohash and motionType values are not "
-                 "reported and their encoding is not established. Rows that match in every column except "
-                 "ID are separate records. Reference for the code: a third-party decompile of iOS 18.2. "
-                 "Learned place: "
+                 " Timestamp falls in a visit recorded in Local.sqlite for 821 of the 1,205. Location and "
+                 "Previous Location are 16-byte identifiers in hex. When Local.sqlite was read in full, a "
+                 "Location with no coordinates has no match in it. Previous Location is not looked up. "
+                 "When Local.sqlite is missing or cannot be read, as on ctf2020_ios12, the rows are "
+                 "reported without coordinates. If only part of it can be read, the places read are used "
+                 "and the log says so. Bundle ID is the name stored in alogBundleId for the row's app "
+                 "number, the join iOS 18.2 code makes. It is blank when the number has no entry or the "
+                 "table cannot be read. The geohash, coarseGeohash and motionType values are not reported "
+                 "and their encoding is not established. Rows that match in every column except ID are "
+                 "separate records. Reference for the code: a third-party decompile of iOS 18.2. Learned "
+                 "place: "
                  "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AppPredictionInternal.framework/ATXPredictionContextBuilder.m#L148-L180"
                  " and "
                  "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AppPredictionInternal.framework/ATXAppIntentMonitor.m#L1250-L1267."
                  " Timestamp: "
                  "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AppPredictionInternal.framework/ATXAppIntentMonitor.m#L1487-L1489."
                  " Values as written: "
-                 "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AppPredictionInternal.framework/ATXDataStore.m#L3236-L3296."),
+                 "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AppPredictionInternal.framework/ATXDataStore.m#L3236-L3296."
+                 " App: "
+                 "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AppPredictionInternal.framework/ATXDataStore.m#L3655."),
         "paths": (
             '*DuetExpertCenter/_ATXDataStore.db*', 
             '*routined/Local.sqlite*'
@@ -104,6 +105,17 @@ def _learned_places(localdb):
     return places
 
 
+def _bundle_ids(atxdb):
+    """{number: bundle id}, read apart from the alog rows so that damage here costs names and not rows."""
+    names = {}
+    try:
+        for row in get_sqlite_db_records(atxdb, 'SELECT id, bundleId FROM alogBundleId'):
+            names[row[0]] = row[1]
+    except sqlite3.DatabaseError as error:
+        logfunc(f'ATXDatastore: alogBundleId could not be read in full ({error}), so Bundle ID can be blank')
+    return names
+
+
 @artifact_processor
 def atx_datastore(context):
     """ see artifact description """
@@ -112,6 +124,7 @@ def atx_datastore(context):
         ('Timestamp', 'datetime'),
         ('AppSessionStartDate', 'datetime'),
         ('AppSessionEndDate', 'datetime'),
+        'Bundle ID',
         'Type',
         'Latitude',
         'Longitude',
@@ -145,6 +158,7 @@ def atx_datastore(context):
     query = '''
     SELECT
         alog.id AS Id,
+        alog.bundleId AS app,
         alogAction.actionType AS ptype,
         alog.date AS date,
         alog.appSessionStartDate AS appSessionStartDate,
@@ -156,6 +170,7 @@ def atx_datastore(context):
     INNER JOIN alogAction ON alogAction.id = alog.actionType
     '''
 
+    bundle_ids = _bundle_ids(atxdb)
     all_rows = get_sqlite_db_records(atxdb, query)
 
     for row in all_rows:
@@ -165,7 +180,7 @@ def atx_datastore(context):
         enddate = convert_cocoa_core_data_ts_to_utc(row['appSessionEndDate']) \
             if row['appSessionEndDate'] is not None else ''
         for latitude, longitude in places.get(row['place'], [(None, None)]):
-            data_list.append((timestamp, startdate, enddate, row['ptype'], latitude, longitude,
-                              row['location'], row['prevLocation'], row['Id']))
+            data_list.append((timestamp, startdate, enddate, bundle_ids.get(row['app'], ''), row['ptype'],
+                              latitude, longitude, row['location'], row['prevLocation'], row['Id']))
 
     return data_headers, data_list, '\n'.join(sources)
