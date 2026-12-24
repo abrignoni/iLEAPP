@@ -9,7 +9,7 @@ __artifacts_v2__ = {
                        'A row is one asset, detected face and album combination, not one asset.',
         "author": "@abrignoni",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-14",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": 'Supported schemas: iOS 12-14 queries; on iOS 14 and later the iOS 14 query is run, '
@@ -39,6 +39,8 @@ __artifacts_v2__ = {
                  'ZHASADJUSTMENTS, ZMASTERFINGERPRINT and ZADJUSTEDFINGERPRINT are absent. Other '
                  'columns added after iOS 14 are not read here (see the Ph* artifact series for '
                  'current schemas). Reverse-location bplists are written to the report folder. '
+                 'Horizontal Accuracy is ZADDITIONALASSETATTRIBUTES.ZGPSHORIZONTALACCURACY; its unit, and what '
+                 'a stored -1 means, are not established here. '
                  'Saved Asset Type, Visibility State, Age Type Estimate, Gender, Glasses Type, Facial '
                  'Hair Type and Baldness hold the integers stored in ZSAVEDASSETTYPE, '
                  'ZVISIBILITYSTATE, ZAGETYPE, ZGENDERTYPE, ZGLASSESTYPE, ZFACIALHAIRTYPE and '
@@ -216,6 +218,7 @@ _QUERY_IOS12 = """
                                 WHEN - 180.0 THEN
                                 '' ELSE ZGENERICASSET.ZLONGITUDE
                         END AS 'Longitude',
+                        ZADDITIONALASSETATTRIBUTES.ZGPSHORIZONTALACCURACY AS 'HorizontalAccuracy',
                 CASE
                                 ZADDITIONALASSETATTRIBUTES.ZSHIFTEDLOCATIONISVALID
                                 WHEN 0 THEN
@@ -397,6 +400,7 @@ _QUERY_IOS13 = """
                                 WHEN - 180.0 THEN
                                 '' ELSE ZGENERICASSET.ZLONGITUDE
                         END AS 'Longitude',
+                        ZADDITIONALASSETATTRIBUTES.ZGPSHORIZONTALACCURACY AS 'HorizontalAccuracy',
                 CASE
                                 ZADDITIONALASSETATTRIBUTES.ZSHIFTEDLOCATIONISVALID
                                 WHEN 0 THEN
@@ -579,6 +583,7 @@ _QUERY_IOS14 = """
                                 WHEN - 180.0 THEN
                                 '' ELSE ZASSET.ZLONGITUDE
                         END AS 'Longitude',
+                        ZADDITIONALASSETATTRIBUTES.ZGPSHORIZONTALACCURACY AS 'HorizontalAccuracy',
                 CASE
                                 ZADDITIONALASSETATTRIBUTES.ZSHIFTEDLOCATIONISVALID
                                 WHEN 0 THEN
@@ -655,7 +660,7 @@ _HEADERS_IOS12 = (
     'File Modification Date',
     'Has Adjustments?', 'Adjustment Timestamp', 'Original File Size', 'File Height', 'Org File Height',
     'File Width', 'Org File Width', 'Orientation', 'Org Orientation', 'Timezone Name', 'Timezone Offset',
-    'File Location Data', 'Latitude', 'Longitude', 'Shifted Location Valid',
+    'File Location Data', 'Latitude', 'Longitude', ('Horizontal Accuracy (as stored)', 'number'), 'Shifted Location Valid',
     'Reverse Location Data is Valid',
     'Org File Reverse Location Data', 'Thumbnail Index', 'Embedded Thumbnail Width',
     'Embedded Thumbnail Height', 'Embedded Thumbnail Offset', 'Embedded Thumbnail Length', 'Moment PK',
@@ -677,7 +682,7 @@ _HEADERS_IOS13 = (
     'Last Shared Date', 'File Modification Date', 'Has Adjustments?', 'Adjustment Timestamp',
     'Original File Size', 'File Height', 'Org File Height', 'File Width', 'Org File Width', 'Orientation',
     'Org Orientation', 'Timezone Name', 'Timezone Offset', 'Infered Timezone Offset', 'File Location Data',
-    'Latitude', 'Longitude', 'Shifted Location Valid', 'Reverse Location Data is Valid',
+    'Latitude', 'Longitude', ('Horizontal Accuracy (as stored)', 'number'), 'Shifted Location Valid', 'Reverse Location Data is Valid',
     'Org File Reverse Location Data', 'Thumbnail Index', 'Embedded Thumbnail Width',
     'Embedded Thumbnail Height', 'Embedded Thumbnail Offset', 'Embedded Thumbnail Lenght', 'Moment PK',
     'Moment Start Date', 'Moment Representative Date', 'Moment Modification Date', 'Moment End Date',
@@ -698,7 +703,7 @@ _HEADERS_IOS14 = (
     'Last Shared Date', 'File Modification Date', 'Has Adjustments?', 'Adjustment Timestamp',
     'Original File Size', 'File Height', 'Org File Height', 'File Width', 'Org File Width', 'Orientation',
     'Org Orientation', 'Timezone Name', 'Timezone Offset', 'Infered Timezone Offset', 'File Location Data',
-    'Latitude', 'Longitude', 'Shifted Location Valid', 'Reverse Location Data is Valid',
+    'Latitude', 'Longitude', ('Horizontal Accuracy (as stored)', 'number'), 'Shifted Location Valid', 'Reverse Location Data is Valid',
     'Org File Reverse Location Data', 'Thumbnail Index', 'Embedded Thumbnail Width',
     'Embedded Thumbnail Height', 'Embedded Thumbnail Offset', 'Embedded Thumbnail Lenght', 'Moment PK',
     'Moment Title', 'Moment Start Date', 'Moment Representative Date', 'Moment Modification Date',
@@ -838,11 +843,11 @@ def photosMetadata(context):
         return _HEADERS_IOS14, data_list, context.get_relative_path(source_file)
 
     if version.parse(ios_version) >= version.parse("14"):
-        headers, query, postal_idx, thumb_idx = _HEADERS_IOS14, _QUERY_IOS14, 62, None
+        headers, query, postal_idx, thumb_idx = _HEADERS_IOS14, _QUERY_IOS14, 63, None
     elif version.parse(ios_version) >= version.parse("13"):
-        headers, query, postal_idx, thumb_idx = _HEADERS_IOS13, _QUERY_IOS13, 62, (15, 9)
+        headers, query, postal_idx, thumb_idx = _HEADERS_IOS13, _QUERY_IOS13, 63, (15, 9)
     elif version.parse(ios_version) >= version.parse("12"):
-        headers, query, postal_idx, thumb_idx = _HEADERS_IOS12, _QUERY_IOS12, 60, (14, 8)
+        headers, query, postal_idx, thumb_idx = _HEADERS_IOS12, _QUERY_IOS12, 61, (14, 8)
     else:
         logfunc(f"Unsupported iOS version for Photos.sqlite metadata: {ios_version}")
         return _HEADERS_IOS14, data_list, context.get_relative_path(source_file)

@@ -31,7 +31,7 @@ class DateTimeOriginalTests(unittest.TestCase):
             exif.get_ifd(0x8769)[36867] = '2024:01:02 03:00:00'
             Image.new('RGB', (8, 8), 'gray').save(path, format='JPEG', exif=exif)
 
-            dt, dt_original, _lat, _lon, tags = photosDbexif._read_file_exif(path)  # pylint: disable=protected-access
+            dt, dt_original, _lat, _lon, tags, *_more = photosDbexif._read_file_exif(path)  # pylint: disable=protected-access
 
         self.assertEqual(dt, '2024:01:02 03:04:05')
         self.assertEqual(dt_original, '2024:01:02 03:00:00')
@@ -44,13 +44,13 @@ class DateTimeOriginalTests(unittest.TestCase):
             exif[306] = '2024:01:02 03:04:05'
             Image.new('RGB', (8, 8), 'gray').save(path, format='JPEG', exif=exif)
 
-            _dt, dt_original, _lat, _lon, _tags = photosDbexif._read_file_exif(path)  # pylint: disable=protected-access
+            _dt, dt_original, _lat, _lon, _tags, *_more = photosDbexif._read_file_exif(path)  # pylint: disable=protected-access
 
         self.assertEqual(dt_original, '')
 
     @unittest.skipUnless(heicreader.available(), 'heicreader has no helper for this platform')
     def test_a_heic_is_read_through_heicreader_with_its_stored_orientation(self):
-        dt, _dto, _lat, _lon, tags = photosDbexif._read_file_exif(  # pylint: disable=protected-access
+        dt, _dto, _lat, _lon, tags, *_more = photosDbexif._read_file_exif(  # pylint: disable=protected-access
             HEIC_FIXTURES / 'orientation.heic')
         self.assertEqual(dt, '2026:11:07 10:00:00')
         self.assertIn('Orientation: 6', tags)
@@ -66,7 +66,7 @@ class ReaderByContentTests(unittest.TestCase):
             exif[306] = '2024:01:02 03:04:05'
             Image.new('RGB', (8, 8), 'gray').save(path, format='JPEG', exif=exif)
 
-            dt, _dto, _lat, _lon, tags = photosDbexif._read_file_exif(path)  # pylint: disable=protected-access
+            dt, _dto, _lat, _lon, tags, *_more = photosDbexif._read_file_exif(path)  # pylint: disable=protected-access
 
         self.assertEqual(dt, '2024:01:02 03:04:05')
         self.assertIn('DateTime: 2024:01:02 03:04:05', tags)
@@ -77,7 +77,7 @@ class ReaderByContentTests(unittest.TestCase):
             path = pathlib.Path(tmp) / 'IMG_0002.JPG'
             path.write_bytes((HEIC_FIXTURES / 'orientation.heic').read_bytes())
 
-            dt, _dto, _lat, _lon, tags = photosDbexif._read_file_exif(path)  # pylint: disable=protected-access
+            dt, _dto, _lat, _lon, tags, *_more = photosDbexif._read_file_exif(path)  # pylint: disable=protected-access
 
         self.assertEqual(dt, '2026:11:07 10:00:00')
         self.assertIn('Orientation: 6', tags)
