@@ -15,21 +15,25 @@ OS History",
                        "latest objects.creation_date for each product type and OS build. The "
                        "Source ID column is one source id from that group and is not a "
                        "grouping key.",
-        "author": "@SQLMcGee",
+        "author": "@SQLMcGee, Claude",
         'creation_date': '2025-01-30',
-        'last_update_date': '2025-09-29',
+        'last_update_date': '2026-12-24',
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Queries derived from research by Metadata Forensics, LLC; no published "
-                 "reference is cited. Rows give the product type, model, OS build and the "
-                 "earliest and latest object creation time per product type and build. Source "
-                 "ID is one source id from the group and is not a grouping key: on felix_ios17 "
-                 "1 of 13 reported groups held more than one source id, and on iphone11_ios17 7 "
-                 "of 15 did (up to 6), on runs of 3 Oct 2026. Provenances with product type "
-                 "iPhone0,0 or UnknownDevice are left out, as are objects with a creation_date "
-                 "of 0 or less, and a product type and build with a single creation time is not "
-                 "reported. Device Model and OS Version are looked up by this tool from the "
-                 "product type and build and are not stored values.",
+        "notes": "Queries derived from research by Metadata Forensics, LLC; no published reference is "
+                 "cited. Rows come from the recorded origin of Health objects. A row is not a pairing or "
+                 "connection record: it shows that objects in this store name that product type and "
+                 "build as their origin. The phone's own product type can be among the rows; on "
+                 "fsfull002_ios17 all 8 rows have it. A matching product type does not show that it is "
+                 "the same device. Start Time and End Time are the earliest and latest object creation "
+                 "times for the product type and build, not the start and end of a connection or of use. "
+                 "Source ID is one source id from the group and is not a grouping key: on felix_ios17 1 "
+                 "of 13 reported groups held more than one source id, and on iphone11_ios17 7 of 15 did "
+                 "(up to 6). Provenances with product type iPhone0,0 or UnknownDevice are left out, as "
+                 "are objects with a creation_date of 0 or less, and a product type and build with a "
+                 "single creation time is not reported. Device Model and OS Version are looked up by "
+                 "this tool from the product type and build. The store also records an origin OS "
+                 "version, which Health - Provenances shows and this artifact does not.",
         "paths": ('*Health/healthdb_secure.sqlite*'),
         "output_types": "standard",
         "artifact_icon": "device-mobile",
@@ -58,17 +62,21 @@ History",
                        "with the earliest and latest objects.creation_date recorded for each "
                        "product type in healthdb_secure.sqlite; devices of the same product "
                        "type are not told apart.",
-        "author": "@SQLMcGee",
+        "author": "@SQLMcGee, Claude",
         'creation_date': '2025-01-30',
-        'last_update_date': '2025-09-29',
+        'last_update_date': '2026-12-24',
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Queries derived from research by Metadata Forensics, LLC; no published "
-                 "reference is cited. Rows are grouped by origin product type, with the "
-                 "earliest and latest objects.creation_date for each. Device Model is looked up "
-                 "by this tool from the product type. Provenances with product type iPhone0,0 "
-                 "or UnknownDevice are left out, as are objects with a creation_date of 1 or "
-                 "less, and devices of the same product type are not told apart.",
+        "notes": "Queries derived from research by Metadata Forensics, LLC; no published reference is "
+                 "cited. Rows come from the recorded origin of Health objects, grouped by origin product "
+                 "type. A row is not a pairing or connection record: it shows that objects in this store "
+                 "name that product type as their origin. The phone's own product type can be among the "
+                 "rows; on fsfull002_ios17 it is the only row. Start Time and End Time are the earliest "
+                 "and latest objects.creation_date for the product type, not the start and end of a "
+                 "connection or of use. Device Model is looked up by this tool from the product type. "
+                 "Provenances with product type iPhone0,0 or UnknownDevice are left out, as are objects "
+                 "with a creation_date of 1 or less, and devices of the same product type are not told "
+                 "apart.",
         "paths": ('*Health/healthdb_secure.sqlite*'),
         "output_types": "standard",
         "artifact_icon": "device-mobile",
@@ -95,13 +103,16 @@ History",
         "description": "Rows of the device_context table of healthdb.sqlite, with each row's "
                        "product type, OS version and modified time, and the device model this "
                        "tool looks up from the product type.",
-        "author": "@SQLMcGee",
+        "author": "@SQLMcGee, Claude",
         'creation_date': '2025-01-30',
-        'last_update_date': '2025-09-29',
+        'last_update_date': '2026-12-24',
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Queries derived from research by Metadata Forensics, LLC; no published "
-                 "reference is cited.",
+        "notes": "Queries derived from research by Metadata Forensics, LLC; no published reference is "
+                 "cited. A row does not show that a separate device was connected. On dexter_ios18, "
+                 "felix_ios17, fsfull002_ios17, iphone11_ios17 and otto_ios17 the only row has the "
+                 "phone's own product type. Origin Product Type is the stored product_type_name; the "
+                 "table has no origin column. What sets Modified Time (date_modified) is not established.",
         "paths": ('*Health/healthdb.sqlite*'),
         "output_types": "standard",
         "artifact_icon": "device-mobile",
