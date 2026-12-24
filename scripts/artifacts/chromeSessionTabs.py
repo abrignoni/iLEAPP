@@ -6,42 +6,58 @@ __artifacts_v2__ = {
                        "the tab it belongs to.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-04",
-        "last_update_date": "2026-09-04",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Browsers",
-        "notes": "Read from the Sessions/Tabs_<number> files a Chromium browser writes under "
-                 "Library/Application Support, with the vendored snss_parser. The pattern carries "
-                 "no bundle name because an app's data container is named by an identifier, so "
-                 "the Browser column reports the vendor and browser folders the file sits under "
-                 "and the same pattern covers Chrome and Edge.\n"
-                 "One row per navigation entry that decodes, taken from the command Chromium "
-                 "calls kCommandUpdateTabNavigation; an entry that does not decode is skipped. "
-                 "Timestamp is the entry's stored time, microseconds "
-                 "since 1601. Tab ID and Index identify the tab and the position of the entry in "
-                 "that tab's back and forward list, so several rows with one Tab ID are one tab's "
-                 "history. Transition Type (as stored) and Referrer Policy (as stored) are "
-                 "integers Chromium defines and are reported as stored. Reference: Chromium, "
-                 "'components/sessions/core/serialized_navigation_entry.cc' (WriteToPickle sets "
-                 "the field order), "
-                 "https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/serialized_navigation_entry.cc "
-                 "and 'components/sessions/core/tab_restore_service_impl.cc' "
-                 "(kCommandUpdateTabNavigation = 1, kCommandSelectedNavigationInTab = 4), "
-                 "https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/tab_restore_service_impl.cc\n"
-                 "The format also carries an HTTP status, an original request URL, a post data "
-                 "flag, a user agent override flag and a page state blob holding form and scroll "
-                 "state. On every one of the 19 entries across the tested images those were "
-                 "empty, zero or false, which is why they are not reported here. "
-                 "Every Chrome entry consumed its record exactly. The Edge entries left four "
-                 "trailing bytes unread, one further value the format allows after the fields "
-                 "read here, which Chromium's own reader also treats as optional; the reported "
-                 "fields decode the same way in both browsers.\n"
-                 "This is the browser's own restore file, so a row means the page was in a tab "
-                 "the browser was holding, not that it was open when the device was seized, and Chromium's "
-                 "tab restore service caps the entries it keeps (kMaxEntries = 25, "
-                 "https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/tab_restore_service_helper.h), "
-                 "so the file is not a full history; whether the iOS browsers apply that cap to this file "
-                 "was not checked. A page here "
-                 "need not appear in the browser's History database.",
+        "notes": ("Read from the Sessions/Tabs_<number> files a Chromium browser writes under "
+                 "Library/Application Support, with iLEAPP's scripts/snss_parser.py. The pattern carries "
+                 "no bundle name because an app's data container is named by an identifier, so the Browser"
+                 " column reports the vendor and browser folders the file sits under and the same pattern "
+                 "covers Chrome and Edge.\nChromium's source describes the service that writes this file as"
+                 " keeping the most recently closed tabs and windows "
+                 "(https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/tab_restore_service.h#L37-L43),"
+                 " so a row means the page was in the back and forward list of a tab that was recorded "
+                 "when it was closed. It does not show that the page was open when the device was seized. "
+                 "When a closed item is reopened Chromium writes a kCommandRestoredEntry record, which "
+                 "this artifact does not read "
+                 "(https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/tab_restore_service_impl.cc#L846-L858);"
+                 " no tested file held one.\nOne row per navigation entry, taken from the command Chromium "
+                 "calls kCommandUpdateTabNavigation. An entry that cannot be read as far as its transition"
+                 " type is skipped; one that ends after that is reported with the unread fields blank. Tab"
+                 " ID and Index identify the tab and the position of the entry in that tab's back and "
+                 "forward list. The rows with one Tab ID can be only part of that list: Chromium writes at"
+                 " most 6 entries before the selected one and collects at most 7 after it "
+                 "(gMaxPersistNavigationCount, "
+                 "https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/session_constants.cc#L26,"
+                 " "
+                 "https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/tab_restore_service_helper.cc#L97-L99"
+                 " and "
+                 "https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/tab_restore_service_impl.cc#L1008-L1018)."
+                 " Chromium's restore service also holds at most 25 closed items in its list (kMaxEntries,"
+                 " "
+                 "https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/tab_restore_service_helper.h#L69-L70),"
+                 " and the file is rewritten from that list from time to time "
+                 "(https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/tab_restore_service_impl.cc#L764-L773),"
+                 " so the file is not a full history. Between rewrites the file can hold more than 25. "
+                 "These statements come from Chromium's source. Edge's own code was not checked. The rows "
+                 "were not compared with the browser's History database.\nTimestamp is the entry's stored "
+                 "time, microseconds since 1601 in UTC. Chromium's iOS source sets it when a navigation "
+                 "completes, which includes a reload "
+                 "(https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/ios/web/public/navigation/navigation_item.h#L120-L122),"
+                 " and also when it creates an entry for a page already in the web view's back and forward"
+                 " list "
+                 "(https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/ios/web/navigation/navigation_manager_impl.mm#L1570-L1595)."
+                 " It is therefore not necessarily when the page was opened: on dexter_ios18 the three "
+                 "entries of one tab carry times within 21 microseconds of each other.\nTransition Type (as"
+                 " stored) and Referrer Policy (as stored) are integers Chromium defines and are reported "
+                 "as stored. The field order is set by WriteToPickle "
+                 "(https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/serialized_navigation_entry.cc#L116-L171)."
+                 " The format also carries an HTTP status, an original request URL, a post data flag, a "
+                 "user agent override flag and a page state blob. On all 50 entries of dexter_ios18, "
+                 "hickman_ios15, iphone11_ios17 and wilkerson_iphone16_ios26 those were empty, zero or "
+                 "false, which is why they are not reported here. The 6 Edge entries are each four bytes "
+                 "longer than Chromium's format. The four bytes left at the end are zero. What they mean "
+                 "is not established."),
         "paths": ('*/Library/Application Support/*/Sessions/Tabs_*',),
         "output_types": "standard",
         "artifact_icon": "browser",
@@ -59,11 +75,11 @@ __artifacts_v2__ = {
             "fsfull002_ios17": "iOS 17.1 | 0 rows",
             "hc_ios18_7": "iOS 18.7.8 | 0 rows",
             "hc_ios26": "iOS 26.5.2 | 0 rows",
-            "hc_ios26_sysdiag": "iOS 26 | 0 rows",
+            "hc_ios26_sysdiag": "iOS 26.6 | 0 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
             "hickman_ios13": "iOS 13.3.1 | 0 rows",
             "hickman_ios14": "iOS 14.3 | 0 rows",
-            "hickman_ios15": "iOS 15 | 6 rows",
+            "hickman_ios15": "iOS 15.3.1 | 6 rows",
             "iphone11_ios17": "iOS 17.3 | 6 rows",
             "iphone12_ios18": "iOS 18.7 | 0 rows",
             "iphone14plus_ios18": "iOS 18.0 | 0 rows",
@@ -72,30 +88,38 @@ __artifacts_v2__ = {
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
             "otto_ios17": "iOS 17.5.1 | 0 rows",
             "rodeo_ios17_sysdiag": "iOS 17.3 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 31 rows",
         },
     },
     "chrome_session_tab_state": {
         "name": "Chromium Session Tabs - Tab State",
-        "description": "The entry each tab was sitting on in the tab restore file, with the "
-                       "timestamp the browser stored against it.",
+        "description": "The tabs recorded in the tab restore file of a Chromium browser: the position "
+                       "of each tab's selected entry and the timestamp stored for the tab.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-04",
-        "last_update_date": "2026-09-04",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Browsers",
-        "notes": "Read from the same Tabs_<number> files, from the command Chromium calls "
-                 "kCommandSelectedNavigationInTab. Unlike the navigation entries this record is "
-                 "not a pickle but a fixed structure of a tab id, the selected navigation index "
-                 "and a timestamp, microseconds since 1601. Chromium's source describes that "
-                 "timestamp as the time the tab was closed and says it is not always set "
-                 "(Reference: Chromium, 'components/sessions/core/tab_restore_types.h', "
-                 "https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/tab_restore_types.h); "
-                 "a zero is reported blank. One row per record that decodes; a record that does not decode "
-                 "is skipped.\n"
-                 "Selected Index refers to the Index column of the navigation entries artifact "
-                 "for the same Tab ID, so within one Source File the two join on Tab ID to show which entry "
-                 "the record points at; whether a Tab ID repeats across files was not measured. Browser "
-                 "reports the vendor and browser folders the file sits under.",
+        "notes": ("Read from the same Tabs_<number> files, from the command Chromium calls "
+                 "kCommandSelectedNavigationInTab: a tab id, the selected navigation index and a "
+                 "timestamp, microseconds since 1601 in UTC. The timestamp belongs to the tab, not to a "
+                 "page. Chromium's source describes it as the time the tab was closed and says it is not "
+                 "always set "
+                 "(https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/tab_restore_types.h#L71-L74);"
+                 " a zero is reported blank. One row per record that decodes; a record that does not "
+                 "decode is skipped.\nSelected Index is the position of the selected entry among the "
+                 "entries written for that tab, counted from zero. It is not the Index column of the "
+                 "navigation entries artifact: Chromium writes the number of entries kept before the "
+                 "selected one "
+                 "(https://github.com/chromium/chromium/blob/c0a4e90e444306fce9f8493d05d1717dcab52504/components/sessions/core/tab_restore_service_impl.cc#L1008-L1023),"
+                 " while Index is the position in the tab's full list. The two agree only when the first "
+                 "entry written has Index 0. On wilkerson_iphone16_ios26 they differ on 2 of 7 tabs. To "
+                 "find the selected entry, sort the rows with the same Tab ID and Source File by Index and"
+                 " count from zero. An entry that could not be read has no row, and the log does not say "
+                 "so; in that case the count can point to the wrong entry. These statements come from "
+                 "Chromium's source. Edge's own code was not checked. No Tab ID was in more than one file "
+                 "on the tested images. Browser reports the vendor and browser folders the file sits "
+                 "under."),
         "paths": ('*/Library/Application Support/*/Sessions/Tabs_*',),
         "output_types": "standard",
         "artifact_icon": "browser-check",
@@ -113,11 +137,11 @@ __artifacts_v2__ = {
             "fsfull002_ios17": "iOS 17.1 | 0 rows",
             "hc_ios18_7": "iOS 18.7.8 | 0 rows",
             "hc_ios26": "iOS 26.5.2 | 0 rows",
-            "hc_ios26_sysdiag": "iOS 26 | 0 rows",
+            "hc_ios26_sysdiag": "iOS 26.6 | 0 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
             "hickman_ios13": "iOS 13.3.1 | 0 rows",
             "hickman_ios14": "iOS 14.3 | 0 rows",
-            "hickman_ios15": "iOS 15 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | 2 rows",
             "iphone11_ios17": "iOS 17.3 | 2 rows",
             "iphone12_ios18": "iOS 18.7 | 0 rows",
             "iphone14plus_ios18": "iOS 18.0 | 0 rows",
@@ -126,6 +150,7 @@ __artifacts_v2__ = {
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
             "otto_ios17": "iOS 17.5.1 | 0 rows",
             "rodeo_ios17_sysdiag": "iOS 17.3 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 7 rows",
         },
     },
 }
