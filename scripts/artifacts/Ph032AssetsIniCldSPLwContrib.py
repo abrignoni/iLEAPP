@@ -10,12 +10,12 @@ __artifacts_v2__ = {
 "https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/",
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-22',
+'last_update_date': '2026-12-24',
 'version': '5.0',
 'date': '2026-05-27',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen. The iOS 27.2 store has no ZSHAREPARTICIPANT.ZROLE; that column is reported empty. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established.',
+'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen. The iOS 27.2 store has no ZSHAREPARTICIPANT.ZROLE; that column is reported empty. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. On iOS 16 and 17 the participant share entity column shows the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. No image read has rows there.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "cloud-upload",
@@ -42,6 +42,7 @@ __artifacts_v2__ = {
 import os
 from packaging import version
 from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS
+from scripts.artifacts.Ph126iOS26REFforAssetAnalysis import name_photos_entities
 
 @artifact_processor
 def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
@@ -208,13 +209,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL',
         SPLzShare.ZCOUNTOFASSETSADDEDBYCAMERASMARTSHARING AS 'SPLzShare-Assets AddedByCamera SmartSharing',
         SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL',
-        CASE SPLzSharePartic.Z54_SHARE
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.Z54_SHARE || ''
-        END AS 'SPLzSharePartic-z54SHARE',
+        IFNULL(SPLzSharePartic.Z54_SHARE || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = SPLzSharePartic.Z54_SHARE), SPLzSharePartic.Z54_SHARE) AS 'SPLzSharePartic-z54SHARE',
         CASE SPLzShare.ZSTATUS
             WHEN 1 THEN '1-Active_Share-CMM_or_SPL-1'
             WHEN 3 THEN '3-SPL-Actively-Sharing-3'
@@ -237,7 +232,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         ORDER BY zAsset.ZDATECREATED     
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, query)))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -446,13 +441,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL',
         SPLzShare.ZCOUNTOFASSETSADDEDBYCAMERASMARTSHARING AS 'SPLzShare-Assets AddedByCamera SmartSharing',
         SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL',
-        CASE SPLzSharePartic.Z55_SHARE
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.Z55_SHARE || ''
-        END AS 'SPLzSharePartic-z55SHARE',
+        IFNULL(SPLzSharePartic.Z55_SHARE || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = SPLzSharePartic.Z55_SHARE), SPLzSharePartic.Z55_SHARE) AS 'SPLzSharePartic-z55SHARE',
         CASE SPLzShare.ZSTATUS
             WHEN 1 THEN '1-Active_Share-CMM_or_SPL-1'
             WHEN 3 THEN '3-SPL-Actively-Sharing-3'
@@ -475,7 +464,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         ORDER BY zAsset.ZDATECREATED     
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, query)))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
