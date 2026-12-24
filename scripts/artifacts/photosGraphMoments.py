@@ -16,44 +16,44 @@ __artifacts_v2__ = {
                  "one iphone12_ios18 row holds such values. Latitude, Longitude, Photo Count and Relevance"
                  " are its lat, lng, noa and relevance. Moment Identifier is the lclid of the node the "
                  "edge starts from. Address and its coordinates are the name, lat and lng of the node it "
-                 "points to. The graph's own Label table labels that node Address on all 980 rows of the "
-                 "19 images other than hickman_ios14. The name is empty on 2 abe_ios16 rows and absent on "
-                 "the 3 hickman_ios14 rows. A moment can link to more than one place, one row each, so a "
-                 "Moment Identifier can repeat. Column meanings come from the attribute names and from "
-                 "comparison with Photos.sqlite, not from Apple documentation. Counts here were measured "
-                 "on 983 rows (883 moments counted per image, 877 distinct) from the 20 images with rows "
-                 "in sample_data. Latitude and Longitude equalled the average of the coordinates of the "
-                 "located photos in the window on all 957 rows where the photo count agrees, so on a row "
-                 "with several photos the point may not be where any one photo was taken. What Relevance "
-                 "measures is not established. Every lclid matched a ZMOMENT.ZUUID and every window lay "
-                 "inside that moment's ZSTARTDATE to ZENDDATE, often covering only part of it. This is "
-                 "consistent with the window being the time span of the photos at that place; no source "
-                 "states it. Photos in Window lists, in capture order, the ZDIRECTORY / ZFILENAME of the "
-                 "moment's ZASSET rows whose ZDATECREATED falls inside the window and whose ZLATITUDE is "
+                 "points to. The name is empty on 2 abe_ios16 rows and absent on the 3 hickman_ios14 rows."
+                 " A moment can link to more than one place, one row each, so a Moment Identifier can "
+                 "repeat. Column meanings come from the attribute names and from comparison with "
+                 "Photos.sqlite, not from Apple documentation. Counts here were measured on 983 rows (883 "
+                 "moments counted per image, 877 distinct) from the 20 images with rows in sample_data. "
+                 "Latitude and Longitude equalled the average of the coordinates of the located photos in "
+                 "the window on all 957 rows where the photo count agrees, so on a row with several photos"
+                 " the point may not be where any one photo was taken. What Relevance measures is not "
+                 "established. Photos in Window lists, in capture order, the ZDIRECTORY / ZFILENAME of the"
+                 " moment's ZASSET rows whose ZDATECREATED falls inside the window and whose ZLATITUDE is "
                  "not -180, read here as no location (no source for that value was found). It includes "
                  "videos, and noa counts them too. This is a match on time: no column read here names "
                  "which photo belongs to which place. The list equalled noa on 957 rows, held more photos "
                  "on 22 and fewer on 1, and 3 rows (hickman_ios14) have no noa. When the counts differ or "
                  "noa is absent, the photos are listed but not attached, and Photo Check says so. When "
                  "they agree, Photo Media attaches a photo only when exactly one file exists at its stored"
-                 " path (compared without regard to letter case) inside the same Media folder as the "
-                 "Photos.sqlite being read, and its size equals the stored ZORIGINALFILESIZE; Photo Check "
-                 "names any other photo and why. No file hash is compared, so this does not prove the "
-                 "file's content. Only Media/DCIM is searched for photos. A photo stored elsewhere "
-                 "(PhotoData/CPLAssets on these images) is not searched for, and Photo Check says so when "
-                 "the counts agree: look for it in the extraction. When the original is absent, check "
-                 "PhotoData/Thumbnails/V2 for a folder of the same path: it held a file for 747 of 748 "
-                 "such photos on abe_ios16, dexter_ios18, felix_ios17, hickman_ios15 and iphone11_ios17. A"
-                 " HEIC still is attached as a JPEG copy made for the report (PNG when it has "
+                 " path inside the same Media folder as the Photos.sqlite being read (letter case is "
+                 "ignored for Media/DCIM and must match for Media/PhotoData), and its size equals the "
+                 "stored ZORIGINALFILESIZE; Photo Check names any other photo and why. No file hash is "
+                 "compared, so this does not prove the file's content. Photos are searched for under "
+                 "Media/DCIM and Media/PhotoData only. When the original of a photo stored under PhotoData"
+                 " is not attached, Thumbnail (not the original) shows the JPG kept in "
+                 "PhotoData/Thumbnails/V2 in the folder named by the same stored path, and Photo Check "
+                 "says so. On 7 of the sample_data images, 645 photos stored under PhotoData are listed on"
+                 " rows whose counts agree: 74 have the original, 570 a thumbnail, and 1 neither. A "
+                 "thumbnail is usually smaller than the original, it is a still for a video, and it can "
+                 "look different from the original file. On 6 of these images, 1,089 photos on those rows,"
+                 " most of them under Media/DCIM, have both files and were compared as small grayscale "
+                 "copies: 6 did not match. All 6 were among the 25 whose ZHASADJUSTMENTS or "
+                 "ZADJUSTMENTSSTATE value in Photos.sqlite is not 0. No source for those columns is cited."
+                 " A HEIC still is attached as a JPEG copy made for the report (PNG when it has "
                  "transparency); one that cannot be converted is attached as it is and may not display. "
                  "The Photos columns are empty when Photos.sqlite is not in the extraction. The photos may"
                  " not have been taken on this device; a row does not establish that the device was at the"
-                 " place. Moment approximate locations are also reported per asset by the Photos "
-                 "REFforAssetAnalysis artifacts for iOS 14, 16, 17, 18 and 26, not by the iOS 15 one. Not "
-                 "covered: edges without a lat (scenes, people, dates and others), the tombstone tables, "
-                 "and the iOS 13 layout, which keeps each attribute in its own table (hickman_ios13 holds "
-                 "2 located edges and gives no rows). Reference: Cellebrite, 'Was it actually there? "
-                 "Locations Cheat Sheet' (May 2026), Media: photosgraph.kgdb."),
+                 " place. Not covered: edges without a lat (scenes, people, dates and others), the "
+                 "tombstone tables, and the iOS 13 layout, which keeps each attribute in its own table "
+                 "(hickman_ios13 holds 2 located edges and gives no rows). Reference: Cellebrite, 'Was it "
+                 "actually there? Locations Cheat Sheet' (May 2026), Media: photosgraph.kgdb."),
         "paths": ('*/PhotoData/Caches/GraphService/PhotosGraph/photosgraph.kgdb*',
                   '*/mobile/Media/PhotoData/Photos.sqlite*',
                   '*/mobile/Media/DCIM/*/*'),
@@ -89,6 +89,7 @@ __artifacts_v2__ = {
     }
 }
 
+import glob
 import os
 from datetime import datetime, timezone
 
@@ -114,6 +115,25 @@ def _media_root(photos_db):
     return norm[:i] if i >= 0 else None
 
 
+def _under_photodata(relative):
+    return relative.lower().startswith('photodata/')
+
+
+def _staged(seeker, media_path):
+    """The files at one path under mobile/Media, staged by a search for that path alone. The
+    PhotoData folders hold the whole library, so they are not in the artifact's paths."""
+    return [str(p) for p in seeker.search('*/mobile/Media/' + media_path) if os.path.isfile(p)]
+
+
+def _thumbnails(seeker, media_root, relative):
+    """The JPG files Photos keeps in Thumbnails/V2 in the folder named by the photo's own stored
+    ZDIRECTORY / ZFILENAME, in the same Media folder as the Photos.sqlite being read."""
+    folder = f'PhotoData/Thumbnails/V2/{relative}'
+    want = f'{media_root}/{folder.lower()}'
+    return sorted(p for p in _staged(seeker, glob.escape(folder) + '/*.JPG')
+                  if _norm(os.path.dirname(p)) == want)
+
+
 def _resolve(media_root, found, relative, stored_size):
     """(path, reason) for one photo. The file must be the one at the stored ZDIRECTORY /
     ZFILENAME inside the same Media folder as the Photos.sqlite being read, exactly one such
@@ -123,8 +143,10 @@ def _resolve(media_root, found, relative, stored_size):
     want = f'{media_root}/{relative.lower()}'
     hits = [p for p in found if _norm(p) == want]
     if not hits:
-        if not relative.lower().startswith('dcim/'):        # paths asks only for Media/DCIM
-            return None, 'not searched for: outside Media/DCIM'
+        if _under_photodata(relative):
+            return None, 'no file could be read at that path'
+        if not relative.lower().startswith('dcim/'):
+            return None, 'not searched for: outside Media/DCIM and Media/PhotoData'
         return None, 'no file found at that path under Media/DCIM'
     if len(hits) > 1:
         return None, 'more than one file at that path'
@@ -177,14 +199,18 @@ def _in_window(entries, start, end):
 
 
 def _unix_utc(value):
-    """Unix seconds to UTC; None for a missing or non-positive value."""
+    """Unix seconds to UTC; None for a missing or non-positive value, and for one no date can hold."""
     if value is None:
         return None
     try:
         value = float(value)
     except (TypeError, ValueError):
         return None
-    return datetime.fromtimestamp(value, tz=timezone.utc) if value > 0 else None
+    try:
+        return datetime.fromtimestamp(value, tz=timezone.utc) if value > 0 else None
+    except (OverflowError, OSError, ValueError):
+        logfunc(f'photosgraph.kgdb: a time was left blank because no date can hold it: {value}')
+        return None
 
 
 def _values(db, table, element_id, wanted):
@@ -206,7 +232,7 @@ def photosGraphMoments(context):
                     'Latitude', 'Longitude', 'Photo Count (noa, as stored)', 'Address (as stored)',
                     'Address Latitude', 'Address Longitude', 'Moment Identifier (lclid)',
                     'Relevance (as stored)', 'Photos in Window (from Photos.sqlite)', 'Photo Check',
-                    ('Photo Media', 'media'))
+                    ('Photo Media', 'media'), ('Thumbnail (not the original)', 'media'))
     data_list = []
     found = [str(f) for f in context.get_files_found()]
     sources = [f for f in found if f.endswith('.kgdb')]
@@ -214,34 +240,71 @@ def photosGraphMoments(context):
     photos = _photos_by_moment(photos_db)
     media_root = _media_root(photos_db) if photos_db else None
 
+    seeker = context.get_seeker()
     attached = {}               # one check-in (and HEIC conversion) per photo across rows
 
+    def attach(relative, stored_size):
+        """(media ref or None, thumbnail refs, why the photo was not attached) for one photo.
+        An error on one photo is logged and named in the reason, so the other rows stay."""
+        in_photodata = _under_photodata(relative)
+        ref, thumbnails = None, []
+        try:
+            files = _staged(seeker, glob.escape(relative)) if in_photodata else found
+            path, reason = _resolve(media_root, files, relative, stored_size)
+            ref = _attach(path, relative) if path else None
+            if not ref:
+                reason = reason or 'could not be attached'
+        except Exception as ex:  # pylint: disable=broad-exception-caught
+            logfunc(f'Error reading a photo listed in photosgraph.kgdb: {type(ex).__name__}')
+            reason = 'error while reading it'
+        if ref or not in_photodata:
+            return ref, thumbnails, reason
+        note = '; no thumbnail could be read'
+        try:
+            files = _thumbnails(seeker, media_root, relative)
+        except Exception as ex:  # pylint: disable=broad-exception-caught
+            logfunc(f'Error reading a thumbnail of a photo listed in photosgraph.kgdb: {type(ex).__name__}')
+            files, note = [], '; error while reading its thumbnail'
+        for path in files:
+            try:
+                # named by the thumbnail's own path, so the copy keeps the .JPG extension
+                thumbnail = _attach(path, f'Thumbnail of {relative}/{os.path.basename(path)}')
+            except Exception as ex:  # pylint: disable=broad-exception-caught
+                logfunc(f'Error reading a thumbnail of a photo listed in photosgraph.kgdb: {type(ex).__name__}')
+                note = '; error while reading its thumbnail'
+                continue
+            if thumbnail:
+                thumbnails.append(thumbnail)
+        return ref, thumbnails, reason + ('; thumbnail shown' if thumbnails else note)
+
     def media(entries, noa):
-        """(media refs or None, check text) for the photos listed on one row."""
+        """(media refs or None, thumbnail refs or None, check text) for the photos listed on one row."""
         if not photos_db:
-            return None, None
+            return None, None, None
         if noa is None:
-            return None, (f'located photos in the window: {len(entries)}, the graph records no count; '
-                          'not attached')
+            return None, None, (f'located photos in the window: {len(entries)}, the graph records no count; '
+                                'not attached')
         if len(entries) != noa:
-            return None, (f'located photos in the window: {len(entries)}, the graph counts {noa}; '
-                          'not attached because the counts differ')
+            return None, None, (f'located photos in the window: {len(entries)}, the graph counts {noa}; '
+                                'not attached because the counts differ')
         if not entries:
-            return None, None
-        refs, problems = [], []
+            return None, None, None
+        refs, thumbnails, problems = [], [], []
         for relative, stored_size, _created, _located in entries:
             if relative not in attached:
-                path, reason = _resolve(media_root, found, relative, stored_size)
-                attached[relative] = (_attach(path, relative) if path else None, reason)
-            ref, reason = attached[relative]
+                attached[relative] = attach(relative, stored_size)
+            ref, thumbs, reason = attached[relative]
             if ref:
                 refs.append(ref)
             else:
-                problems.append(f'{relative} ({reason or "could not be attached"})')
+                thumbnails.extend(thumbs)
+                problems.append(f'{relative} ({reason})')
         check = f'{len(refs)} of {len(entries)} attached by path and size'
         if problems:
             check += '; not attached: ' + ', '.join(problems)
-        return refs or None, check
+        return refs or None, thumbnails or None, check
+
+    edge_rows = []              # (edge values, moment values, place values, photos in the window)
     for source in sources:
         if not all(does_table_exist_in_db(source, t) for t in ('Attribute', 'Edge', 'EdgeValue', 'NodeValue')):
             continue
@@ -264,17 +327,24 @@ def photosGraphMoments(context):
                 edge = _values(db, 'EdgeValue', edge_id, edge_wanted)
                 moment = _values(db, 'NodeValue', source_node, node_wanted)
                 place = _values(db, 'NodeValue', target_node, node_wanted)
-                entries = _in_window(photos.get(moment.get('lclid'), []),
-                                     edge.get('utcs'), edge.get('utce'))
-                refs, check = media(entries, edge.get('noa'))
-                data_list.append((_unix_utc(edge.get('utcs')), _unix_utc(edge.get('utce')),
-                                  edge.get('lat'), edge.get('lng'), edge.get('noa'),
-                                  place.get('name'), place.get('lat'), place.get('lng'),
-                                  moment.get('lclid'), edge.get('relevance'),
-                                  ', '.join(e[0] for e in entries) or None, check, refs))
+                edge_rows.append((edge, moment, place,
+                                  _in_window(photos.get(moment.get('lclid'), []),
+                                             edge.get('utcs'), edge.get('utce'))))
         except Exception as ex:  # pylint: disable=broad-exception-caught
             logfunc(f'Error reading photosgraph.kgdb moment locations: {ex}')
         finally:
             db.close()
+
+    searched = {e[0] for edge, _moment, _place, entries in edge_rows if len(entries) == edge.get('noa')
+                for e in entries if _under_photodata(e[0])}
+    if searched:
+        logfunc(f'Looking for {len(searched)} photos stored under PhotoData, one search for each')
+    for edge, moment, place, entries in edge_rows:
+        refs, thumbnails, check = media(entries, edge.get('noa'))
+        data_list.append((_unix_utc(edge.get('utcs')), _unix_utc(edge.get('utce')),
+                          edge.get('lat'), edge.get('lng'), edge.get('noa'),
+                          place.get('name'), place.get('lat'), place.get('lng'),
+                          moment.get('lclid'), edge.get('relevance'),
+                          ', '.join(e[0] for e in entries) or None, check, refs, thumbnails))
     data_list.sort(key=lambda r: (r[0] is None, r[0] or datetime.min.replace(tzinfo=timezone.utc)))
     return data_headers, data_list, '\n'.join(sources + ([photos_db] if photos_db else []))

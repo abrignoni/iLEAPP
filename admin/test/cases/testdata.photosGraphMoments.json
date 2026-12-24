@@ -1,6 +1,6 @@
 {
   "felix_ios17": {
-    "description": "Cellebrite CTF Felix public iOS 17.6.1 subset: photosgraph.kgdb and Photos.sqlite with their sidecars, and the three DCIM files the image holds. 11 one-place moments; all 25 listed photos are stored under PhotoData/CPLAssets, which the artifact does not search, and Photo Check says so.",
+    "description": "Cellebrite CTF Felix public iOS 17.6.1 subset: photosgraph.kgdb and Photos.sqlite with their sidecars, and the three DCIM files the image holds. 11 one-place moments; all 25 listed photos are stored under PhotoData/CPLAssets. This subset holds neither those files nor their thumbnails and the test harness does not search for files, so Photo Check says none was found.",
     "maker": "",
     "make_data": {
       "input_data_path": "EXTRACTION_FFS.zip",
