@@ -5,31 +5,36 @@ __artifacts_v2__ = {
                        "stored time and headline of each.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Music, Video & News",
         "notes": "One row per entry of the app's recently viewed list, which it keeps in "
                  "Library/Application Support/productionNewsreaderDatabase.sqlite. That file is "
-                 "a YapDatabase, so its rows are a collection name, a key and a serialised "
-                 "value, and the list is the single row of the RecentlyViewedList collection; "
-                 "the value is an NSKeyedArchiver archive and is resolved with the reader "
-                 "vendored at scripts/nska_deserialize.py. Each entry carries a stored date "
-                 "(the readDate key, shown as Read Date; the column takes the key's name and "
-                 "what the app does to set it is not established) along with the headline, "
-                 "byline, summary and address the app held for it; a row records an entry in "
-                 "the app's recently viewed list with that date. The stored dates are NSDate "
-                 "values, which are seconds since 2001 in UTC, and are reported as UTC. The "
-                 "archive carries a maximumNumberOfRecentEntries value, which the artifact "
-                 "reports on each row; it was 200 on the tested image. Capping was not "
-                 "exercised on a tested image, and the oldest row is not established as the "
-                 "first article ever read. The tested image held one entry, so this artifact is "
-                 "proven on a single row and its columns are otherwise the ones the archive "
-                 "declares. Nothing else in the same database is reported here: the Resource "
-                 "(3,265 rows), Article (250), ImageContent (263) and Video (7) collections on "
-                 "the tested image are not reported, and neither are the Section, "
-                 "FeedSectionItems, FeedCollection, ChannelGroups and configuration collections. "
-                 "The sibling userSettingsDatabase.sqlite is not read either. Kicker held no "
-                 "value on the single entry of the tested image and is reported as stored.",
+                 "a YapDatabase, which stores each record under a collection name and a key. The "
+                 "list is read from the RecentlyViewedList collection, which held one row on "
+                 "ctf2020_ios12; the value is an NSKeyedArchiver archive and is resolved with "
+                 "the nska_deserialize Python package. Each entry carries a stored date (the "
+                 "readDate key, shown as Read Date; the column takes the key's name and what the "
+                 "app does to set it is not established) along with the headline, byline, "
+                 "summary and address held in the entry itself; a row records an entry in the "
+                 "app's recently viewed list with that date. The Article collection can hold "
+                 "another version of the same article, which is not reported: on ctf2020_ios12 "
+                 "its headline, byline and summary differ from the ones in the entry. Article "
+                 "Last Updated is the lastUpdateDate key of the entry's own copy. On "
+                 "ctf2020_ios12 the version in the Article collection holds a later "
+                 "lastUpdateDate, by more than 9 hours, so this column is not the latest update "
+                 "time the app stored. The stored dates are NSDate values, which are seconds "
+                 "since 2001 in UTC, and are reported as UTC. List Capacity is the archive's "
+                 "maximumNumberOfRecentEntries value, repeated on each row; it was 200 on "
+                 "ctf2020_ios12. ctf2020_ios12 held one entry, so this artifact has been run on "
+                 "a single row. The entry also holds fields that are not reported: two image "
+                 "crops, and a kind value and a fingerprint date in the asset identifier record. "
+                 "What the fingerprint date marks is not established. Content Source Kind is the "
+                 "number stored under the kind key of the entry's contentSource record; what its "
+                 "values mean is not established. Kicker held a null on the single entry and is "
+                 "shown blank; a stored empty string would look the same. Nothing else in the "
+                 "same database is reported here. On ctf2020_ios12 the Article collection held "
+                 "250 rows. The sibling userSettingsDatabase.sqlite is not read either.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/productionNewsreaderDatabase.sqlite*',),
         "output_types": ["html", "tsv", "timeline", "lava"],
         "artifact_icon": "book-open",
