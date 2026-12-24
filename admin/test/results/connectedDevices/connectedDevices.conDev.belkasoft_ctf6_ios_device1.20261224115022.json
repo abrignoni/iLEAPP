@@ -7,16 +7,18 @@
     "number_of_columns": 4,
     "number_of_rows": 2,
     "total_data_size_bytes": 66,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/connectedDevices/testdata.connectedDevices.conDev.belkasoft_ctf6_ios_device1.zip",
-    "start_time": "2024-10-23T17:45:02.496483+00:00",
-    "end_time": "2024-10-23T17:45:02.541042+00:00",
-    "run_time_seconds": 0.00015616416931152344,
+    "start_time": "2026-12-24T11:50:22.047383+00:00",
+    "end_time": "2026-12-24T11:50:22.116488+00:00",
+    "run_time_seconds": 0.00044798851013183594,
     "last_commit": {
-      "hash": "69ac7b29473ce1c743e18b67d635970f1d54742a",
-      "author_name": "James Habben",
-      "author_email": "james@wmif.net",
-      "date": "2024-10-23T09:34:15-07:00",
-      "message": "Update connectedDevices.py"
+      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-11-24T18:01:00-05:00",
+      "message": "Group artifacts into 31 categories"
     }
   },
   "headers": [
@@ -35,7 +37,7 @@
     [
       "user",
       "DESKTOP-0CBP2ID",
-      "661",
+      "576",
       "iTunesPrefs"
     ]
   ]
