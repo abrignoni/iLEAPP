@@ -4,10 +4,12 @@ __artifacts_v2__ = {
 'description': 'Parses asset records from PhotoData-Photos.sqlite on iOS 14 only; no rows are returned'
 ' on other versions. One asset appears on more than one row when it has more than one'
 ' internal resource, album, face, person, memory, share participant or suggestion, among'
-' other joined tables, so the row count is not an asset count. Integer codes, except'
-' entity numbers, are shown with labels taken from the research of Scott Koenig; a value with no label is shown as'
-' Unknown-New-Value! with the stored number. Some labels are marked by the author as'
-' still being tested. The output has 1,270 columns. The TSV export is easier to search'
+' other joined tables, so the row count is not an asset count. Many integer codes are'
+' shown with labels taken from the research of Scott Koenig; others are shown as the stored number.'
+' A value missing from a label list is shown as Unknown-New-Value! with the stored number, or in'
+' zAsset-Depth_Type as Portrait: and in SBRAzSugg-Type as StillTesting-New-Value! with the number.'
+' Some labels are marked by the author as still being tested. What RT at the end of a label means'
+' is not established. The output has 1,270 columns. The TSV export is easier to search'
 ' and filter than the HTML page.'
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, Claude',
@@ -17,7 +19,7 @@ __artifacts_v2__ = {
 'date': '2025-01-05',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM and SPLzShare-zENT-SPL show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAsset- SortToken -CameraRoll and zAssetAnalyState-Sort Token are FLOAT columns, not date columns. The first is shown as a time because it is close to Date Created on most PhotoData assets. The second is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so its seconds are not exact. What either one marks, and the CameraRoll in the first header, are not established. A stored 0 is left blank in both. ZCLOUDRESOURCE and ZASSETANALYSISSTATE are empty on hickman_ios14, so no real value has been seen in the zCldRes date columns or in the zAssetAnalyState columns.',
+'notes': 'The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM and SPLzShare-zENT-SPL show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAsset- SortToken -CameraRoll and zAssetAnalyState-Sort Token are FLOAT columns, not date columns. The first is shown as a time because it is close to Date Created on most PhotoData assets. The second is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so its seconds are not exact. What either one marks, and the CameraRoll in the first header, are not established. A stored 0 is left blank in both. These headers do not match the column read. zMedAnlyAstAttr-zPK is the key in zAsset.ZMEDIAANALYSISATTRIBUTES, CMzCldMastMedData-zPK is the zCldMast media metadata key only, AAAzCldMastMedData-zPK is the zAddAssetAttr one only, z26Asset-FOK-3Assets is Z_26ASSETS.Z_FOK_3ASSETS, zFaceCrop-Face Area Points comes from zAsset.ZFACEAREAPOINTS, and zGenAlbum-Cloud Contribution Date is the album\'s last contribution date. zDetFace-Hidden-Asset Hidden and zDetFace-In Trash-Recently Deleted are the hidden and trash flags of the face record. zCldRes-UniID is the uniform type identifier. The zCldSharedComment-Liked columns, zCldSharedComment-CldFeedLikeCommentEntry Key and zCldSharedComment-FOK-Cld-Feed-Like-Comment-Entry-Key come from the like record, not from the comment on the same row. zAsset-Face Adjustment Version is shown as the stored number, which is seconds since 2001-01-01 UTC: on hickman_ios14 and mvs2021_ios14 it equals Date Created or the Adjustment Timestamp on all 130 assets that have it. What this time marks is not established. Five columns say only whether data is present: Shifted Location Data, Reverse Location Data, AAAzCldMastMedData-Data, CMzCldMastMedData-Data and Face Area Points. Face Area Points Not Detected covers a stored 0, a stored -100 and no value; what -100 means is not established. Memory columns are filled only from a memory\'s curated asset list, so a blank does not show that the asset is in no memory. Face crops are joined by person and can belong to another asset: compare zFaceCrop-Asset Key with zAsset-zPK. A latitude and longitude of -180.0 is shown as stored and is not a position. On hickman_ios14 and mvs2021_ios14, 396 of the 1,270 columns are blank on every row. Their memory, suggestion, share, share participant, shared comment, extended attribute, face crop, asset description, ZCLOUDRESOURCE and ZASSETANALYSISSTATE tables are empty, so no real value has been seen in the columns read from them. ZIMPORTEDBYDISPLAYNAME, the ZCLOUDMASTER ZIMPORTEDBYBUNDLEIDENTIFIER and the album ZCREATORBUNDLEID do not exist in those stores.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "database",
@@ -35,6 +37,7 @@ __artifacts_v2__ = {
 'felix23_ios16': 'iOS 16.5 | 0 rows',
 'hickman_ios13': 'iOS 13.3.1 | 0 rows',
 'hickman_ios14': 'iOS 14.3 | 381 rows',
+'mvs2021_ios14': 'iOS 14.4 | 60 rows',
 'jess_ios15': 'iOS 15.0.2 | 0 rows',
 'magnet_ios16': 'iOS 16.1.1 | 0 rows',
 }
@@ -45,9 +48,11 @@ __artifacts_v2__ = {
 ' only; no rows are returned on other versions. One asset appears on more than one row'
 ' when it has more than one internal resource, album, face, person, memory, share'
 ' participant or suggestion, among other joined tables, so the row count is not an asset'
-' count. Integer codes, except entity numbers, are shown with labels taken from the research of Scott Koenig; a'
-' value with no label is shown as Unknown-New-Value! with the stored number. Some labels'
-' are marked by the author as still being tested. sample_data records 0 rows on twelve'
+' count. Many integer codes are shown with labels taken from the research of Scott Koenig; others'
+' are shown as the stored number. A value missing from a label list is shown as Unknown-New-Value!'
+' with the stored number, or in zAsset-Depth_Type as Portrait: and in SBRAzSugg-Type as'
+' StillTesting-New-Value! with the number. Some labels are marked by the author as still being'
+' tested. What RT at the end of a label means is not established. sample_data records 0 rows on twelve'
 ' images, none of which runs iOS 14, so no recorded image has exercised this query. The'
 ' output has 1,270 columns. The TSV export is easier to search and filter than the HTML'
 ' page. https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
@@ -58,7 +63,7 @@ __artifacts_v2__ = {
 'date': '2025-01-05',
 'requirements': 'Acquisition that contains Syndication.photoslibrary-database-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM and SPLzShare-zENT-SPL show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAsset- SortToken -CameraRoll and zAssetAnalyState-Sort Token are FLOAT columns, not date columns. The first is shown as a time because it is close to Date Created on most PhotoData assets. The second is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so its seconds are not exact. What either one marks, and the CameraRoll in the first header, are not established. A stored 0 is left blank in both.',
+'notes': 'The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM and SPLzShare-zENT-SPL show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAsset- SortToken -CameraRoll and zAssetAnalyState-Sort Token are FLOAT columns, not date columns. The first is shown as a time because it is close to Date Created on most PhotoData assets. The second is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so its seconds are not exact. What either one marks, and the CameraRoll in the first header, are not established. A stored 0 is left blank in both. These headers do not match the column read. zMedAnlyAstAttr-zPK is the key in zAsset.ZMEDIAANALYSISATTRIBUTES, CMzCldMastMedData-zPK is the zCldMast media metadata key only, AAAzCldMastMedData-zPK is the zAddAssetAttr one only, z26Asset-FOK-3Assets is Z_26ASSETS.Z_FOK_3ASSETS, zFaceCrop-Face Area Points comes from zAsset.ZFACEAREAPOINTS, and zGenAlbum-Cloud Contribution Date is the album\'s last contribution date. zDetFace-Hidden-Asset Hidden and zDetFace-In Trash-Recently Deleted are the hidden and trash flags of the face record. zCldRes-UniID is the uniform type identifier. The zCldSharedComment-Liked columns, zCldSharedComment-CldFeedLikeCommentEntry Key and zCldSharedComment-FOK-Cld-Feed-Like-Comment-Entry-Key come from the like record, not from the comment on the same row. zAsset-Face Adjustment Version is shown as the stored number, which in PhotoData on hickman_ios14 and mvs2021_ios14 is seconds since 2001-01-01 UTC. What this time marks is not established. Five columns say only whether data is present: Shifted Location Data, Reverse Location Data, AAAzCldMastMedData-Data, CMzCldMastMedData-Data and Face Area Points. Face Area Points Not Detected covers a stored 0, a stored -100 and no value; what -100 means is not established. Memory columns are filled only from a memory\'s curated asset list, so a blank does not show that the asset is in no memory. Face crops are joined by person and can belong to another asset: compare zFaceCrop-Asset Key with zAsset-zPK. A latitude and longitude of -180.0 is shown as stored and is not a position. hickman_ios14 and mvs2021_ios14, the iOS 14 images checked, hold no file at the path this artifact reads.',
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "database",
@@ -117,6 +122,7 @@ def Ph094_1iOS14RefforAssetAnalysisPhDaPsql(context):
 		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAsset.ZCOMPLETE
 			WHEN 1 THEN '1-Yes-1'
+			ELSE 'Unknown-New-Value!: ' || zAsset.ZCOMPLETE || ''
 		END AS 'zAsset Complete',
 		zAsset.Z_PK AS 'zAsset-zPK-4QueryStart',
 		zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK-4QueryStart',
@@ -378,11 +384,12 @@ def Ph094_1iOS14RefforAssetAnalysisPhDaPsql(context):
 			WHEN 6 THEN '6-Vertical-Camera-(top)-6'
 			WHEN 7 THEN '7-Vertical-Camera-(bottom)-7'
 			WHEN 8 THEN '8-Vertical-Camera-(bottom)-8'
-			ELSE 'Unknown-New-Value!: ' || zAsset.ZORIENTATION || ''
+			ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZORIGINALORIENTATION || ''
 		END AS 'zAddAssetAttr-Original Orientation',
 		CASE zAsset.ZKIND
 			WHEN 0 THEN '0-Photo-0'
 			WHEN 1 THEN '1-Video-1'
+			ELSE 'Unknown-New-Value!: ' || zAsset.ZKIND || ''
 		END AS 'zAsset-Kind',
 		CASE zAsset.ZKINDSUBTYPE
 			WHEN 0 THEN '0-Still-Photo-0'
@@ -672,6 +679,7 @@ def Ph094_1iOS14RefforAssetAnalysisPhDaPsql(context):
 		CASE zAsset.ZFAVORITE
 			WHEN 0 THEN '0-Asset Not Favorite-0'
 			WHEN 1 THEN '1-Asset Favorite-1'
+			ELSE 'Unknown-New-Value!: ' || zAsset.ZFAVORITE || ''
 		END AS 'zAsset-Favorite',
 		CASE zAsset.ZHIDDEN
 			WHEN 0 THEN '0-Asset Not Hidden-0'
@@ -1538,6 +1546,7 @@ def Ph094_1iOS14RefforAssetAnalysisPhDaPsql(context):
 		CASE zMemory.ZFAVORITE
 			WHEN 0 THEN 'Memory Not Favorite-0'
 			WHEN 1 THEN 'Memory Favorite-1'
+			ELSE 'Unknown-New-Value!: ' || zMemory.ZFAVORITE || ''
 		END AS 'zMemory-Favorite Memory',
 		zMemory.ZSCORE AS 'zMemory-Score',
 		zMemory.ZVIEWCOUNT AS 'zMemory-View Count',
@@ -1632,7 +1641,7 @@ def Ph094_1iOS14RefforAssetAnalysisPhDaPsql(context):
 		zMoment.ZAPPROXIMATELONGITUDE AS 'zMoment-Approx Longitude',
 		CASE zMoment.ZGPSHORIZONTALACCURACY
 			WHEN -1.0 THEN '-1.0'
-			ELSE 'Unknown-New-Value!: ' || zMoment.ZGPSHORIZONTALACCURACY || ''
+			ELSE zMoment.ZGPSHORIZONTALACCURACY
 		END AS 'zMoment-GPS Horizontal Accuracy',
 		zMoment.ZCACHEDCOUNT AS 'zMoment-Cache Count',
 		zMoment.ZCACHEDPHOTOSCOUNT AS 'zMoment-Cached Photos Count',
@@ -4619,6 +4628,7 @@ def Ph094_2iOS14RefforAssetAnalysisSyndPL(context):
 		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
 		CASE zAsset.ZCOMPLETE
 			WHEN 1 THEN '1-Yes-1'
+			ELSE 'Unknown-New-Value!: ' || zAsset.ZCOMPLETE || ''
 		END AS 'zAsset Complete',
 		zAsset.Z_PK AS 'zAsset-zPK-4QueryStart',
 		zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK-4QueryStart',
@@ -4880,11 +4890,12 @@ def Ph094_2iOS14RefforAssetAnalysisSyndPL(context):
 			WHEN 6 THEN '6-Vertical-Camera-(top)-6'
 			WHEN 7 THEN '7-Vertical-Camera-(bottom)-7'
 			WHEN 8 THEN '8-Vertical-Camera-(bottom)-8'
-			ELSE 'Unknown-New-Value!: ' || zAsset.ZORIENTATION || ''
+			ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZORIGINALORIENTATION || ''
 		END AS 'zAddAssetAttr-Original Orientation',
 		CASE zAsset.ZKIND
 			WHEN 0 THEN '0-Photo-0'
 			WHEN 1 THEN '1-Video-1'
+			ELSE 'Unknown-New-Value!: ' || zAsset.ZKIND || ''
 		END AS 'zAsset-Kind',
 		CASE zAsset.ZKINDSUBTYPE
 			WHEN 0 THEN '0-Still-Photo-0'
@@ -5174,6 +5185,7 @@ def Ph094_2iOS14RefforAssetAnalysisSyndPL(context):
 		CASE zAsset.ZFAVORITE
 			WHEN 0 THEN '0-Asset Not Favorite-0'
 			WHEN 1 THEN '1-Asset Favorite-1'
+			ELSE 'Unknown-New-Value!: ' || zAsset.ZFAVORITE || ''
 		END AS 'zAsset-Favorite',
 		CASE zAsset.ZHIDDEN
 			WHEN 0 THEN '0-Asset Not Hidden-0'
@@ -6040,6 +6052,7 @@ def Ph094_2iOS14RefforAssetAnalysisSyndPL(context):
 		CASE zMemory.ZFAVORITE
 			WHEN 0 THEN 'Memory Not Favorite-0'
 			WHEN 1 THEN 'Memory Favorite-1'
+			ELSE 'Unknown-New-Value!: ' || zMemory.ZFAVORITE || ''
 		END AS 'zMemory-Favorite Memory',
 		zMemory.ZSCORE AS 'zMemory-Score',
 		zMemory.ZVIEWCOUNT AS 'zMemory-View Count',
@@ -6134,7 +6147,7 @@ def Ph094_2iOS14RefforAssetAnalysisSyndPL(context):
 		zMoment.ZAPPROXIMATELONGITUDE AS 'zMoment-Approx Longitude',
 		CASE zMoment.ZGPSHORIZONTALACCURACY
 			WHEN -1.0 THEN '-1.0'
-			ELSE 'Unknown-New-Value!: ' || zMoment.ZGPSHORIZONTALACCURACY || ''
+			ELSE zMoment.ZGPSHORIZONTALACCURACY
 		END AS 'zMoment-GPS Horizontal Accuracy',
 		zMoment.ZCACHEDCOUNT AS 'zMoment-Cache Count',
 		zMoment.ZCACHEDPHOTOSCOUNT AS 'zMoment-Cached Photos Count',
