@@ -4,22 +4,43 @@ __artifacts_v2__ = {
         'description': 'Rows of the device_list table in the Apple authentication daemon (akd) '
                        'database, with device name, model, OS, serial number, the trusted flag '
                        'and the circle status value',
-        'author': '@AlexisBrignoni',
+        'author': '@AlexisBrignoni, Claude',
         'creation_date': '2026-07-29',
-        'last_update_date': '2026-10-24',
+        'last_update_date': '2026-12-24',
         'requirements': 'none',
         'category': 'Accounts & Credentials',
-        'notes': ("The list is read from the akd database; when it was last refreshed and "
-                  "whether it matches the account state at extraction time are not established. "
-                  "Trusted shows a stored 1 as Yes and 0 as No, and any other value as stored. "
-                  "Columns mid, dc, clcg, "
-                  'clbg, clhs and dec are reported with their database names because no source '
-                  'establishing their meaning was found.'),
+        'notes': (
+            'The list is a copy kept by akd. Whether it matches the account state at extraction '
+            'time is not established. Last Cache Updated is the device clock time when akd saved '
+            'the row, and Last Updated is the lastUpdatedDate value that came with the list '
+            '(decompiled akd, iOS 18.2, '
+            'https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit.m#L54725-L55160). '
+            'Which event Last Updated marks is not established, and it should not be read as the '
+            'last time the device was used. Both are stored as Unix seconds and shown in UTC '
+            'without the fraction of a second. Trusted shows a stored 1 as Yes and 0 as No, and any '
+            'other value as stored. Circle Status is shown as stored. AuthKit reads it as a yes or '
+            'no value named inCircle '
+            '(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AKRemoteDevice.m#L192-L201). '
+            'Which circle is meant is not established. Columns mid, dc, clcg, clbg, clhs and dec '
+            "keep their database names. In Apple's AuthKit code (class AKRemoteDevice, decompiled "
+            'iOS 18.2) keys of these names are read into machineId, colorCode, coverGlassColorCode, '
+            'backingColorCode, housingColorCode and enclosureColorCode '
+            '(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AKRemoteDevice.m#L143-L261). '
+            'IMEI is read from the phones list in additional_info, which is shown in full in '
+            'Additional Info. It is blank when no IMEI is stored there.'),
         'paths': ('*/mobile/Library/Application Support/com.apple.akd/devicelist.db*',),
         'output_types': 'standard',
         'artifact_icon': 'devices',
         'sample_data': {
-            'hc_ios18_7': 'iOS 18.7.8 | 1 row; additional_info held an IMEI',
+            'hc_ios18_7': 'iOS 18.7.8 | 1 row',
+            'adams_iphone12mini': 'iOS 17.1.1 | 0 rows',
+            'dexter_ios18': 'iOS 18.3.2 | 2 rows',
+            'falken_ios26': 'iOS 26.2.1 | 3 rows',
+            'fsfull002_ios17': 'iOS 17.1 | 0 rows',
+            'hc_ios26': 'iOS 26.5.2 | 2 rows',
+            'hill_iphone15pro_ios26': 'iOS 26.3.1 | 1 row',
+            'iphone12_ios18': 'iOS 18.7 | 2 rows',
+            'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 2 rows',
         },
     },
     'appleAccountDeletedDeviceList': {
@@ -27,21 +48,41 @@ __artifacts_v2__ = {
         'description': "Rows of the deleted_device_list table in the Apple authentication daemon "
                        "(akd) database, with deleted date and last updated date read as Unix "
                        "seconds and the reason as stored",
-        'author': '@AlexisBrignoni',
+        'author': '@AlexisBrignoni, Claude',
         'creation_date': '2026-07-29',
-        'last_update_date': '2026-10-24',
+        'last_update_date': '2026-12-24',
         'requirements': 'none',
         'category': 'Accounts & Credentials',
-        'notes': ('The reason column is an integer; no source for its values was found, so it is '
-                  'reported as stored. The table was empty on the recorded image (hc_ios18_7), so '
-                  'the Unix seconds reading of the two dates is not exercised on real data. '
-                  'The mid column is reported with its database name because no source for its '
-                  'meaning was found.'),
+        'notes': (
+            'Reason Code is the stored integer. AuthKit reads this value into a property named '
+            'removalReason '
+            '(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AKRemoteDevice.m#L322-L330). '
+            'No source for its values was found. Deleted and Last Updated are written as Unix '
+            'seconds by akd (decompiled iOS 18.2, '
+            'https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit.m#L41227-L41334) '
+            'and are shown in UTC. The table was empty or absent on the images listed in '
+            'sample_data, so this reading was not exercised on real data. akd also deletes old '
+            'entries from this table, with a limit of 14 days when the account supplies no other '
+            'value (decompiled iOS 18.2, '
+            'https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit.m#L41594-L41640). '
+            'Which date it compares is not visible in the decompiled code. An empty table or a '
+            'missing device does not show that no device was removed. The mid column keeps its '
+            "database name. In Apple's AuthKit code (class AKRemoteDevice, decompiled iOS 18.2) the "
+            'key of this name is read into machineId '
+            '(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AKRemoteDevice.m#L143-L153).'),
         'paths': ('*/mobile/Library/Application Support/com.apple.akd/devicelist.db*',),
         'output_types': 'standard',
         'artifact_icon': 'device-mobile-off',
         'sample_data': {
-            'hc_ios18_7': 'iOS 18.7.8 | 0 rows (table present but empty)',
+            'hc_ios18_7': 'iOS 18.7.8 | 0 rows',
+            'adams_iphone12mini': 'iOS 17.1.1 | 0 rows',
+            'dexter_ios18': 'iOS 18.3.2 | 0 rows',
+            'falken_ios26': 'iOS 26.2.1 | 0 rows',
+            'fsfull002_ios17': 'iOS 17.1 | 0 rows',
+            'hc_ios26': 'iOS 26.5.2 | 0 rows',
+            'hill_iphone15pro_ios26': 'iOS 26.3.1 | 0 rows',
+            'iphone12_ios18': 'iOS 18.7 | 0 rows',
+            'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 0 rows',
         },
     },
 }
