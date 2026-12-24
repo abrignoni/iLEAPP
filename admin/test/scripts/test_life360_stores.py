@@ -398,7 +398,7 @@ class Life360StoreTests(unittest.TestCase):
 
     @unittest.skipIf(sqlite3.sqlite_version_info < (3, 35, 0), 'DROP COLUMN needs SQLite 3.35')
     def test_places_without_category_column_keeps_rows(self):
-        # The Life360 24.x ZPLACEMODEL has no ZCATEGORY column.
+        # The Life360 24.28.0 to 25.37.0 ZPLACEMODEL has no ZCATEGORY column.
         expected = _run(stores, 'life360Places', self.root)
         path = self.root / 'Library/Application Support/L360CoreDataStore.sqlite'
         with sqlite3.connect(path) as connection:
@@ -407,6 +407,19 @@ class Life360StoreTests(unittest.TestCase):
         self.assertEqual(len(rows), len(expected))
         self.assertEqual({row['Name'] for row in rows}, {row['Name'] for row in expected})
         self.assertTrue(all(row['Category'] == '' for row in rows))
+
+    @unittest.skipIf(sqlite3.sqlite_version_info < (3, 35, 0), 'DROP COLUMN needs SQLite 3.35')
+    def test_drives_without_rideshare_column_keep_rows(self):
+        # The Life360 25.37.0 ZDRIVEMODEL has no ZRIDESHAREVENDOR column.
+        path = self.root / 'Library/Application Support/DriveModelStore.sqlite'
+        with sqlite3.connect(path) as connection:
+            connection.execute("UPDATE ZDRIVEMODEL SET ZRIDESHAREVENDOR='synthetic vendor' WHERE Z_PK=1")
+        expected = _run(stores, 'life360CircleDrives', self.root)
+        self.assertEqual([row['Rideshare Vendor'] for row in expected], ['synthetic vendor', '', ''])
+        with sqlite3.connect(path) as connection:
+            connection.execute('ALTER TABLE ZDRIVEMODEL DROP COLUMN ZRIDESHAREVENDOR')
+        rows = _run(stores, 'life360CircleDrives', self.root)
+        self.assertEqual(rows, [dict(row, **{'Rideshare Vendor': ''}) for row in expected])
 
     def test_preference_shape_and_setting_decode_failures_are_logged(self):
         path = self.root / 'Library/Preferences/com.life360.safetymap.plist'
