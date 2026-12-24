@@ -1,16 +1,27 @@
 __artifacts_v2__ = {
     "uber_account": {
         "name": "Uber - Account",
-        "description": "Parses the Uber client file (name, phone, email, user id). City, client "
-                       "status time and the targetLocationSynced coordinates are read from the "
-                       "city, clientStatus and targetLocationSynced files beside it, where "
-                       "present. What the coordinates record is not established.",
-        "author": "Django Faiola",
+        "description": "Parses the Uber client file (name, phone, email, user id, trip count). "
+                       "City, client status time and the targetLocationSynced coordinates are read "
+                       "from the city, clientStatus and targetLocationSynced files beside it, where"
+                       " present. What the coordinates record is not established.",
+        "author": "Django Faiola, Claude",
         "creation_date": "2024-05-30",
-        "last_update_date": "2026-12-07",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": "",
+        "notes": "Client File Last Modified is meta.lastModifiedTimeMs of the client file and "
+                 "Client Status Last Modified is the same key of the clientStatus file, both read "
+                 "as milliseconds since 1970 (UTC). On dexter_ios18 and felix_ios17 each is within "
+                 "a second of its file's modification time. On belkactf6_tar Client File Last "
+                 "Modified is about 50 days later than its file and Client Status Last Modified "
+                 "about 75 days later than its file. The reason is not established. The coordinates"
+                 " come from a third file, which stores no time, so when they were recorded is not "
+                 "established. The KML point is labelled with Client Status Last Modified or, when "
+                 "that is blank, with Client File Last Modified. Completed Trips Count is "
+                 "totalCompletedRidersTripsCount as stored; which trips Uber counts in it is not "
+                 "established. Mobile Country Code (ISO) is mobileCountryIso2 as stored. It is read"
+                 " from the client file, not from the city file.",
         "paths": (
             '*/Library/Application Support/PersistentStorage/BootstrapStore/RealtimeRider.StreamModelKey/client',
             '*/Library/Application Support/PersistentStorage/BootstrapStore/RealtimeRider.StreamModelKey/city',
@@ -22,17 +33,26 @@ __artifacts_v2__ = {
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 1 row",
             "felix_ios17": "iOS 17.6.1 | Uber - Request a ride 3.629.10000 | 1 row",
+            "belkactf6_tar": "iOS 16.3 | 1 row",
         }
     },
     "uber_vehicles": {
         "name": "Uber - Nearby Vehicles",
-        "description": "Parses nearby vehicles data from Eyeball cache.",
-        "author": "Django Faiola",
+        "description": "Reports the path points listed under nearbyVehicles in the eyeball file.",
+        "author": "Django Faiola, Claude",
         "creation_date": "2024-05-30",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": "",
+        "notes": "Timestamp is the epoch value of the path point read as milliseconds since 1970 "
+                 "(UTC). What event it marks is not established. On belkactf6_tar 1,600 of 1,607 "
+                 "points fall in the 31 seconds before meta.lastModifiedTimeMs of the clientStatus "
+                 "file, and the other 7 have an epoch of 0 and no course, so Timestamp and Course "
+                 "are blank there. The 1,600 times and that clientStatus time are about 75 days "
+                 "later than the modification time of the eyeball and clientStatus files. The "
+                 "reason is not established. The points are stored under nearbyVehicles: do not "
+                 "read one as a position of the examined device. The eyeball file on felix_ios17 "
+                 "lists no vehicle.",
         "paths": (
             '*/Library/Application Support/PersistentStorage/BootstrapStore/RealtimeRider.StreamModelKey/eyeball',
         ),
@@ -40,18 +60,20 @@ __artifacts_v2__ = {
         "artifact_icon": "truck",
         "sample_data": {
             "felix_ios17": "iOS 17.6.1 | Uber - Request a ride 3.629.10000 | 0 rows",
+            "belkactf6_tar": "iOS 16.3 | 1607 rows",
         }
     },
     "uber_user_address": {
         "name": "Uber - Reverse Geocode Address",
         "description": "Parses the reverseGeocode entry (coordinates and address) of the eyeball "
                        "file. What position the entry was computed for is not established.",
-        "author": "Django Faiola",
+        "author": "Django Faiola, Claude",
         "creation_date": "2024-05-30",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": "",
+        "notes": "An entry with no address is still reported: the one row on felix_ios17 and the "
+                 "one on belkactf6_tar have zero coordinates and a blank Address and ID.",
         "paths": (
             '*/Library/Application Support/PersistentStorage/BootstrapStore/RealtimeRider.StreamModelKey/eyeball',
         ),
@@ -59,17 +81,25 @@ __artifacts_v2__ = {
         "artifact_icon": "map-pin",
         "sample_data": {
             "felix_ios17": "iOS 17.6.1 | Uber - Request a ride 3.629.10000 | 1 row",
+            "belkactf6_tar": "iOS 16.3 | 1 row",
         }
     },
     "uber_payment_profiles": {
         "name": "Uber - Payment Profiles",
         "description": "Parses Uber payment methods and profiles.",
-        "author": "Django Faiola",
+        "author": "Django Faiola, Claude",
         "creation_date": "2024-05-30",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": "",
+        "notes": "Updated At is updatedAt, an ISO 8601 time shown in UTC. What change it records is"
+                 " not established, so do not read it as the last use of the payment method. "
+                 "Expires is cardExpirationEpoch read as a Unix time (UTC). Of the 9 items on "
+                 "dexter_ios18, felix_ios17 and belkactf6_tar 1 has it, set to the last second of a"
+                 " month, so read it as an expiry month. Display Name is displayable.displayName "
+                 "and Token Type is tokenType: both are filled on all 9 items, while Card type is "
+                 "blank on 4. cardNumber (as stored) is a word on 4 of the 5 items that have it and"
+                 " four digits on the other. Billing Country Code (ISO) is billingCountryIso2.",
         "paths": (
             '*/Library/Application Support/PersistentStorage/Store/PaymentFoundation.PaymentStreamModelKey/profiles',
         ),
@@ -78,14 +108,15 @@ __artifacts_v2__ = {
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 2 rows",
             "felix_ios17": "iOS 17.6.1 | Uber - Request a ride 3.629.10000 | 4 rows",
+            "belkactf6_tar": "iOS 16.3 | 3 rows",
         }
     },
     "uber_searched_rides": {
-        "name": "Uber - Place Search Hits",
+        "name": "Uber - Place Hits",
         "description": "Parses the hits table of database.db joined to its place rows.",
         "author": "Django Faiola, @AlexisBrignoni, Claude",
         "creation_date": "2024-05-30",
-        "last_update_date": "2026-12-15",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "notes": "Timestamp is hits.timestamp_ms read as seconds since 1970 (UTC), despite the "
@@ -107,7 +138,7 @@ __artifacts_v2__ = {
         "description": "Parses cached locations from database.db.",
         "author": 'Django Faiola, @AlexisBrignoni, Codex, Claude',
         "creation_date": "2024-05-30",
-        "last_update_date": '2026-12-15',
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "notes": "Timestamp is place.timestamp_ms read as seconds since 1970 (UTC), despite the "
@@ -131,42 +162,58 @@ __artifacts_v2__ = {
         }
     },
     "uber_ur_locations": {
-        "name": "Uber - UR Message Locations (ur_message.db)",
-        "description": "Parses location data from ur_message.db.",
-        "author": "Django Faiola",
+        "name": "Uber - UR Messages",
+        "description": "Rows of the message table in ur_message.db, with selected time, location "
+                       "and event fields from its JSON content. Many rows have no coordinates.",
+        "author": "Django Faiola, Claude",
         "creation_date": "2024-05-30",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": "",
+        "notes": "Timestamp is meta.time_ms, GPS timestamp is meta.location.gps_time_ms and UI "
+                 "Timestamp is data.ui_state.timestamp_ms, read as milliseconds since 1970 (UTC) "
+                 "and shown in whole seconds. On dexter_ios18, felix_ios17 and belkactf6_tar the "
+                 "latest meta.time_ms is within 3 seconds of the modification time of "
+                 "ur_message.db-wal. Latitude and Longitude are filled on 278 of 643 rows on "
+                 "felix_ios17 and on none of the 301 rows on dexter_ios18 or the 467 on "
+                 "belkactf6_tar. The 278 rows hold 11 distinct coordinate pairs, their GPS "
+                 "timestamp is up to 507 seconds before Timestamp, and the KML labels each point "
+                 "with Timestamp, so a row does not show a new position at that time. City is "
+                 "filled without coordinates on 175 rows of dexter_ios18. Speed is as stored and is"
+                 " -1 on 264 of the 278 rows. Coordinates come from meta.location only. Some "
+                 "messages also hold coordinates in data.value_map, which are not reported here: on"
+                 " felix_ios17, 1 message under targetLocation and 2 under userLocationInfo. Data "
+                 "Name is data.name, and UI State Metadata and UI State Scene are the metadata and "
+                 "scene of data.ui_state.",
         "paths": ('*/Documents/ur_message.db*',),
         "output_types": "all",
         "artifact_icon": "navigation",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 301 rows",
             "felix_ios17": "iOS 17.6.1 | Uber - Request a ride 3.629.10000 | 643 rows",
+            "belkactf6_tar": "iOS 16.3 | 467 rows",
         }
     },
     "uber_metadata_leveldb": {
         "name": "Uber - Metadata LevelDB",
         "description": "Reads records keyed UBLocationNode.__DEFAULT_INDEX from the __METADATA "
                        "LevelDB store and reports the location plist they hold. The path pattern "
-                       "matches the files of the store folder, so the .ldb tables and the .log "
-                       "file are both read. The sample_data counts were recorded when only the "
-                       ".ldb files were matched, and neither registered corpus produced a row "
-                       "then.",
-        "author": "Django Faiola",
+                       "matches the files of the store folder, so the .ldb tables and the .log file"
+                       " are both read.",
+        "author": "Django Faiola, Claude",
         "creation_date": "2024-05-30",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": "",
+        "notes": "No row on dexter_ios18, felix_ios17 or belkactf6_tar: the store holds 2, 4 and "
+                 "4 records there, none with that key, and its .log file is empty.",
         "paths": ('*/Library/Application Support/com.ubercab.UberClient/__METADATA/*',),
         "output_types": "all",
         "artifact_icon": "database",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | Uber - Request a ride 3.688.10004 | 0 rows",
             "felix_ios17": "iOS 17.6.1 | Uber - Request a ride 3.629.10000 | 0 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
         }
     }
 }
@@ -236,6 +283,20 @@ def _unix_seconds_to_utc(value):
         return ''
 
 
+def _iso_to_utc(value):
+    if not value:
+        return ''
+    try:
+        parsed = datetime.fromisoformat(value)
+        if parsed.tzinfo is None:
+            logfunc('Uber: a payment profile has an updatedAt with no UTC offset')
+            return ''
+        return parsed.astimezone(timezone.utc)
+    except (TypeError, ValueError, OverflowError):
+        logfunc('Uber: a payment profile has an updatedAt that cannot be read as a time')
+        return ''
+
+
 def format_location(location, values, item, key,
                     sep_split: str = chr(29), sep_item=' ', sep_key=': ', sep_val=', ', sep_items='; ',
                     group_kv=True, brackets='()') -> str:
@@ -272,7 +333,7 @@ def uber_account(context):
         return (), [], ''
 
     data_list = []
-    row = [None] * 17
+    row = [None] * 19
 
     json_data = _load_json_file(source_path)
     if json_data:
@@ -286,6 +347,8 @@ def uber_account(context):
         row[7] = json_data.get('mobileCountryIso2')
         row[15] = json_data.get('lastSelectedPaymentProfileUUID')
         row[16] = json_data.get('uuid')
+        row[17] = convert_unix_ts_to_utc((json_data.get('meta') or {}).get('lastModifiedTimeMs'))
+        row[18] = json_data.get('totalCompletedRidersTripsCount')
 
     # 2. Process sibling files 'city', 'clientStatus', 'targetLocationSynced'
     base_dir = os.path.dirname(source_path)
@@ -318,19 +381,20 @@ def uber_account(context):
         row[14] = json_data.get('longitude')
 
     if any(row):
-        # row[12], the client status time, leads the output
-        data_list.append((row[12], *row[:12], *row[13:]))
+        # row[12], the client status time, leads the output, then row[17], the client file time
+        data_list.append((row[12], row[17], *row[:12], *row[13:17], row[18]))
 
     data_headers = (
         ('Client Status Last Modified', 'datetime'),
+        ('Client File Last Modified', 'datetime'),
         'First name', 'Last name',
         ('Mobile phone', 'phonenumber'),
         'Email', 'Share code',
         'Profile picture url', 'Profile type',
-        'Country code', 'City ID', 'City',
+        'Mobile Country Code (ISO)', 'City ID', 'City',
         'Currency code', 'Timezone',
         'Latitude', 'Longitude',
-        'Last payment profile ID', 'User ID'
+        'Last Selected Payment Profile ID', 'User ID', 'Completed Trips Count'
     )
 
     return data_headers, data_list, context.get_relative_path(source_path)
@@ -368,7 +432,7 @@ def uber_vehicles(context):
                         location
                     ))
 
-    data_headers = (('Timestamp', 'datetime'), 'Latitude', 'Longitude', 'Course', 'Location')
+    data_headers = (('Timestamp', 'datetime'), 'Latitude', 'Longitude', 'Course', 'Record Reference')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 
@@ -393,7 +457,7 @@ def uber_user_address(context):
                 location
             ))
 
-    data_headers = ('Latitude', 'Longitude', 'Address', 'ID', 'Location')
+    data_headers = ('Latitude', 'Longitude', 'Address', 'ID', 'Record Reference')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 
@@ -413,12 +477,15 @@ def uber_payment_profiles(context):
 
             location = f'[{i}]'
             data_list.append((
+                _iso_to_utc(item.get('updatedAt')),
+                expires,
+                (item.get('displayable') or {}).get('displayName'),
+                item.get('tokenType'),
                 item.get('cardType'),
                 item.get('accountName'),
                 item.get('cardBin'),
                 item.get('cardNumber'),
                 item.get('cardCategory'),
-                expires,
                 item.get('status'),
                 item.get('useCase'),
                 item.get('billingCountryIso2'),
@@ -426,7 +493,11 @@ def uber_payment_profiles(context):
                 location
             ))
 
-    data_headers = ('Card type', 'Account name', 'Card BIN', 'Number', 'Category', ('Expires', 'datetime'), 'Status', 'Using type', 'Country code', 'ID', 'Location')
+    data_headers = (
+        ('Updated At', 'datetime'), ('Expires', 'datetime'), 'Display Name', 'Token Type',
+        'Card type', 'Account name', 'Card BIN', 'cardNumber (as stored)', 'Category', 'Status',
+        'Use Case', 'Billing Country Code (ISO)', 'ID', 'Record Reference'
+    )
     return data_headers, data_list, context.get_relative_path(source_path)
 
 
@@ -461,7 +532,7 @@ def uber_searched_rides(context):
 
         data_list.append((ts, row[2], row[3], row[4], row[5], row[6], row[7], location))
 
-    data_headers = (('Timestamp', 'datetime'), 'timestamp_ms (as stored)', 'Tag', 'Title', 'Address', 'Latitude', 'Longitude', 'Location')
+    data_headers = (('Timestamp', 'datetime'), 'timestamp_ms (as stored)', 'Tag', 'Title', 'Address', 'Latitude', 'Longitude', 'Record Reference')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 # --- Artefacto 6: Cached Locations ---
@@ -496,7 +567,7 @@ def uber_cached_locations(context):
 
         data_list.append((_unix_seconds_to_utc(row[1]), stored, row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9], location))
 
-    data_headers = (('Timestamp', 'datetime'), 'timestamp_ms (as stored)', 'Type', 'Tag', 'Name', 'Address', 'Latitude', 'Longitude', 'Categories', 'Uber ID', 'Location')
+    data_headers = (('Timestamp', 'datetime'), 'timestamp_ms (as stored)', 'Type', 'Tag', 'Name', 'Address', 'Latitude', 'Longitude', 'Categories', 'Uber ID', 'Record Reference')
     return data_headers, data_list, context.get_relative_path(source_path)
 
 
@@ -538,16 +609,14 @@ def uber_ur_locations(context):
         location = format_location('', row[0], 'message', 'auto_row_id')
 
         data_list.append((
-            timestamp, row[2], gps_timestamp, row[4], row[5], row[6], row[7], row[8], row[9],
-            ui_timestamp, row[11], row[12], row[13], row[14], location
+            timestamp, gps_timestamp, ui_timestamp, row[2], row[4], row[5], row[6], row[7],
+            row[8], row[9], row[11], row[12], row[13], row[14], location
         ))
 
     data_headers = (
-        ('Timestamp', 'datetime'), 'Type',
-        ('GPS timestamp', 'datetime'), 'City', 'Latitude', 'Longitude',
-        'Horizontal acc.', 'Speed', 'Object name',
-        ('UI Timestamp', 'datetime'), 'Metadata', 'Scene',
-        'App type value map','Active trips', 'Location'
+        ('Timestamp', 'datetime'), ('GPS timestamp', 'datetime'), ('UI Timestamp', 'datetime'),
+        'Type', 'City', 'Latitude', 'Longitude', 'Horizontal acc.', 'Speed', 'Data Name',
+        'UI State Metadata', 'UI State Scene', 'App type value map', 'Active trips', 'Record Reference'
     )
     return data_headers, data_list, context.get_relative_path(source_path)
 
@@ -602,7 +671,7 @@ def uber_metadata_leveldb(context):
 
     data_headers = (
         ('Timestamp', 'datetime'), 'Latitude', 'Longitude', 'Horizontal acc.',
-        'Altitude', 'Vertical acc.', 'Course', 'Speed', 'State', 'Location',
+        'Altitude', 'Vertical acc.', 'Course', 'Speed', 'State', 'Record Reference',
         'Source File'
     )
 
