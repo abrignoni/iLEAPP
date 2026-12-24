@@ -41,6 +41,11 @@ def _call_data(status, ended=None):
             + (_field(3, _field(1, ended) + _field(2, 5)) if ended else b''))
 
 
+def ended_call():
+    """The annotation column of a message whose call ended at ENDED."""
+    return _entry(_call_data(3, ENDED))
+
+
 def _call(blob):
     return googleChat._call(blob)  # pylint: disable=protected-access
 
@@ -48,7 +53,7 @@ def _call(blob):
 class GoogleChatCallTests(unittest.TestCase):
 
     def test_an_ended_call_with_its_end_time(self):
-        self.assertEqual(_call(_entry(_call_data(3, ENDED))), (ENDED_UTC, 'CALL_ENDED', LINK))
+        self.assertEqual(_call(ended_call()), (ENDED_UTC, 'CALL_ENDED', LINK))
 
     def test_a_call_with_no_end_time(self):
         self.assertEqual(_call(_entry(_call_data(2))), ('', 'CALL_MISSED', LINK))
