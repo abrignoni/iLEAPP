@@ -1,21 +1,30 @@
 __artifacts_v2__ = {
 'Ph025_1SWYConversationRecordswithNADPhDaPsql': {
 'name': 'Ph025.1-SWY Conversation Records NAD-PhDaPsql',
-'description': "Parses ZGENERICALBUM records of kind 1509 (Shared with You conversation albums) "
-"found in PhotoData/Photos.sqlite. One row per album record: the query joins the asset "
-"table and the album-asset table and groups on the album's Z_PK, so an album linked to "
-"several assets is reported once. The only asset column reported is the conversation "
-"key of a linked asset, which equals the album's Z_PK and is blank when no asset links "
-"to the album. Queries exist for iOS 15 through 27; other versions return no rows. "
-"https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/",
+'description': ("Parses ZGENERICALBUM records of kind 1509 found in PhotoData/Photos.sqlite. The original "
+                 "parser labels them Shared with You (SWY) conversations. One row per conversation record: the "
+                 "query joins the asset table and the album-asset table and groups on the record's Z_PK, so a "
+                 "record linked to several assets is reported once. The only asset column reported is the "
+                 "conversation key of a linked asset, which equals the record's Z_PK and is blank when no "
+                 "asset links to the record. Queries exist for iOS 15 through 27; other versions return no "
+                 "rows. https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/"),
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-27',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen. On iOS 27 the join table and column names of the AlbumList, Asset, GenericAlbum and Album entities (Z_<n>ASSETS, Z_<n>ALBUMS, Z_<n>ALBUMLISTS) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers GenericAlbum and Album higher than iOS 26.5.2 does.',
+'notes': ("No image in sample_data gave a row, so the output of this artifact has not been seen. "
+                 "The 23 images on iOS 15.0.2 to 26.5.2 were queried. The 3 on iOS 12 to 14 are older than"
+                 " the queries and were not. The columns are the same as in Ph025.2, which reads the "
+                 "Syndication library and did give rows. Its notes say what is known about the dates, the "
+                 "text labels and the Import Session ID. Date columns are stored as seconds since "
+                 "2001-01-01 UTC and are reported in UTC to the whole second. iOS 27 is read with the same"
+                 " query as iOS 26. No image in sample_data is iOS 27. On iOS 27 the join table and column"
+                 " names of the AlbumList, Asset, GenericAlbum and Album entities (Z_<n>ASSETS, "
+                 "Z_<n>ALBUMS, Z_<n>ALBUMLISTS) are renumbered by entity name from the Z_PRIMARYKEY table "
+                 "of the store before the query runs."),
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "message",
@@ -35,18 +44,29 @@ __artifacts_v2__ = {
 'hickman_ios14': 'iOS 14.3 | 0 rows',
 'jess_ios15': 'iOS 15.0.2 | 0 rows',
 'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+'hickman_ios15': 'iOS 15.3.1 | 0 rows',
+'belkactf6_tar': 'iOS 16.3 | 0 rows',
+'hexordia_ios1651': 'iOS 16.5.1 | 0 rows',
+'adams_iphone12mini': 'iOS 17.1.1 | 0 rows',
+'hc_ios17_2': 'iOS 17.2.1 | 0 rows',
+'cookbook_ios1751': 'iOS 17.5.1 | 0 rows',
+'iphone14plus_ios18_mvs2025': 'iOS 18.0 | 0 rows',
+'falken_ios26': 'iOS 26.2.1 | 0 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 0 rows',
+'hc_ios26': 'iOS 26.5.2 | 0 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 0 rows',
 }
 },
 'Ph025_2SWYConversationRecordswithNADSyndPL': {
 'name': 'Ph025.2-SWY Conversation Records NAD-SyndPL',
-'description': "Parses ZGENERICALBUM records of kind 1509 (Shared with You conversation albums) "
-"found in the Syndication.photoslibrary Photos.sqlite. One row per album record: the "
-"query joins the asset table and the album-asset table and groups on the album's Z_PK, "
-"so an album linked to several assets is reported once. The only asset column reported "
-"is the conversation key of a linked asset, which equals the album's Z_PK and is blank "
-"when no asset links to the album. Queries exist for iOS 15 through 27; other versions "
-"return no rows. "
-"https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/",
+'description': ("Parses ZGENERICALBUM records of kind 1509 found in the Syndication.photoslibrary "
+                 "Photos.sqlite. The store's Z_PRIMARYKEY table names these records Conversation. The original "
+                 "parser labels them Shared with You (SWY) conversations. One row per conversation record: the "
+                 "query joins the asset table and the album-asset table and groups on the record's Z_PK, so a "
+                 "record linked to several assets is reported once. The only asset column reported is the "
+                 "conversation key of a linked asset, which equals the record's Z_PK and is blank when no "
+                 "asset links to the record. Queries exist for iOS 15 through 27; other versions return no "
+                 "rows. https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/"),
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
 'last_update_date': '2026-12-24',
@@ -54,7 +74,31 @@ __artifacts_v2__ = {
 'date': '2026-05-27',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No image in sample_data is iOS 27. On iOS 27 the join table and column names of the AlbumList, Asset, GenericAlbum and Album entities (Z_<n>ASSETS, Z_<n>ALBUMS, Z_<n>ALBUMLISTS) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers GenericAlbum and Album higher than iOS 26.5.2 does.',
+'notes': ("A row does not by itself show that media was shared: 334 of the 392 rows on the 21 "
+                 "images with rows have no linked asset. Creation Date is the stored date of the record in"
+                 " this library. It does not show when the conversation began. On 368 of the 381 rows "
+                 "whose chat has messages in sms.db, it is more than a minute later than the first of "
+                 "them. On hc_ios26, 34 of 35 rows have the same second. What Start Date and End Date "
+                 "record is not established. They are filled on 60 rows. On the 58 of those with linked "
+                 "assets, both matched the first and last Date Created of the assets on 26 rows and the "
+                 "first and last Added Date on 34. 24 rows matched both pairs and 22 matched neither. Of "
+                 "the 59 filled rows whose chat has messages in sms.db, both were within a minute of the "
+                 "first and last message on 9. Chats that share an Import Session ID were counted "
+                 "together. On the 21 images with rows, Import Session ID equals a chat_identifier in "
+                 "sms.db on 374 of 392 rows, a group_id on 9 and neither on 9. No column here ties an "
+                 "asset to a message. The Syndication Identifier in Ph026.2 can, as its notes explain. The"
+                 " text labels beside coded values are interpretations carried in the query. The research "
+                 "page linked in the description describes kind 1509 as a Shared with You conversation. It"
+                 " does not explain the other codes. A label containing StillTesting is marked in the "
+                 "query as still being tested. A code with no label is shown as Unknown-New-Value! "
+                 "followed by the stored number. Syndicate reads Unknown-New-Value!: 0 on 129 of the 392 "
+                 "rows, which means only that the query has no label for 0. The stored number is the value"
+                 " to rely on. Date columns are stored as seconds since 2001-01-01 UTC and are reported in"
+                 " UTC to the whole second. The images with rows run iOS 15.0.2 to 26.5.2. iOS 27 is read "
+                 "with the same query as iOS 26. No image in sample_data is iOS 27. On iOS 27 the join "
+                 "table and column names of the AlbumList, Asset, GenericAlbum and Album entities "
+                 "(Z_<n>ASSETS, Z_<n>ALBUMS, Z_<n>ALBUMLISTS) are renumbered by entity name from the "
+                 "Z_PRIMARYKEY table of the store before the query runs."),
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "message",
@@ -71,6 +115,17 @@ __artifacts_v2__ = {
 'felix23_ios16': 'iOS 16.5 | 8 rows',
 'jess_ios15': 'iOS 15.0.2 | 7 rows',
 'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+'hickman_ios15': 'iOS 15.3.1 | 15 rows',
+'belkactf6_tar': 'iOS 16.3 | 0 rows',
+'hexordia_ios1651': 'iOS 16.5.1 | 4 rows',
+'adams_iphone12mini': 'iOS 17.1.1 | 7 rows',
+'hc_ios17_2': 'iOS 17.2.1 | 14 rows',
+'cookbook_ios1751': 'iOS 17.5.1 | 6 rows',
+'iphone14plus_ios18_mvs2025': 'iOS 18.0 | 6 rows',
+'falken_ios26': 'iOS 26.2.1 | 10 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 12 rows',
+'hc_ios26': 'iOS 26.5.2 | 35 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 50 rows',
 }
 }
 }
