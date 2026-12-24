@@ -3,22 +3,29 @@ __artifacts_v2__ = {
     "subscriberInfo": {
         "name": "Subscriber Info",
         "description": "Subscriber records from the subscriber_info table of CellularUsage.db",
-        "author": "@Johann-PLW",
+        "author": "@Johann-PLW, Claude",
         "creation_date": "2024-11-20",
         "version": "0.1",
         "date": "2024-11-19",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "The cited post reports that CellularUsage.db keeps SIM card ICCIDs and "
-                 "sometimes the phone number (MSISDN), and warns that the number may be absent "
-                 "and is editable on the SIM. It does not name the columns, so subscriber_id and "
-                 "subscriber_mdn are reported as stored under their column names, here and in the "
-                 "Device Info line. That subscriber_id holds the ICCID and subscriber_mdn the "
-                 "MSISDN is not established here. Last update time is last_update_time read as Cocoa (2001 "
-                 "epoch) seconds; no source for that reading is cited. Reference: pr3cur50r (Salt "
-                 "Forensics), 'A Few Interesting iOS Forensic Artefacts', "
-                 "https://salt4n6.com/2018/05/15/a-few-interesting-ios-forensic-artefacts/",
+        "notes": ("The cited post reports that CellularUsage.db keeps a list of the ICCIDs of SIM cards "
+                 "that have been present in the iPhone and sometimes the phone number (MSISDN), and warns "
+                 "that the number may be absent and is editable on the SIM. Several rows can have the same"
+                 " Slot ID, and no reported column shows which row, if any, was the SIM in the phone at "
+                 "extraction. A table pictured in the post has the headings last Updated UTC, ICCID and "
+                 "MSISDN, but the post does not name the database columns, so subscriber_id and "
+                 "subscriber_mdn are reported as stored under their column names, here and on the Device "
+                 "details tab of the HTML report. That subscriber_id holds the ICCID and subscriber_mdn "
+                 "the MSISDN is not established here. Last update time is last_update_time read as seconds"
+                 " since 2001-01-01 UTC. The newest one is within one second of the database file's "
+                 "modified time on dexter_ios18, fsfull002_ios17, hickman_ios13 and hickman_ios14. On "
+                 "abe_ios16, felix_ios17, iphone11_ios17 and otto_ios17 it is between 4 hours and 3 days "
+                 "earlier. What change sets it is not established, so it is not shown to be when a SIM was"
+                 " inserted or activated. Reference: pr3cur50r (Salt Forensics), 'A Few Interesting iOS "
+                 "Forensic Artefacts', "
+                 "https://salt4n6.com/2018/05/15/a-few-interesting-ios-forensic-artefacts/"),
         "paths": ('*/wireless/Library/Databases/CellularUsage.db*',),
         "output_types": "standard",
         "artifact_icon": "settings",
