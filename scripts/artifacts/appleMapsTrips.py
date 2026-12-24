@@ -81,42 +81,59 @@ __artifacts_v2__ = {
     },
     "appleMapsSignificantLocationsVisits": {
         "name": "Apple Maps Significant Locations (routined)",
-        "description": "Learned places from the routined caches (ZRTLEARNEDPLACEMO inner joined to "
-                       "its map item and address rows), with name, category, address fields, "
-                       "coordinates and creation date, followed by one row per "
-                       "ZRTLEARNEDLOCATIONOFINTERESTMO record with coordinates and place creation "
-                       "date only. The two sets are not joined to each other. A learned place with "
-                       "no matching address and map item row is not reported; the Google Maps Link "
-                       "column repeats the coordinates as text and is not a stored value.",
-        "author": "ogmini",
+        "description": ("Learned places (ZRTLEARNEDPLACEMO) and ZRTLEARNEDLOCATIONOFINTERESTMO records from the "
+                 "routined caches, one row each. The second kind has coordinates and a creation date only."
+                 " The two kinds are not joined to each other and one place can have a row of each kind, "
+                 "so the row count is not a count of places. Each ZRTLEARNEDPLACEMO row is joined to the "
+                 "map item its ZMAPITEM value names (ZRTMAPITEMMO.Z_PK), which gives the name, category "
+                 "and coordinates, and to that map item's address row. Created DateTime is the "
+                 "ZCREATIONDATE or ZPLACECREATIONDATE value of the record, and the event it marks is not "
+                 "established. The Google Maps Link column repeats the coordinates as text and is not a "
+                 "stored value."),
+        "author": "ogmini, Claude",
         "creation_date": "2026-03-04",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "On abe_ios16 and otto_ios17 the named rows came from Cloud-V2.sqlite (145 of 211 "
-                 "and 101 of 161 learned places) and the unnamed rows from Local.sqlite (191 and "
-                 "140).",
+        "notes": ("Every learned place is reported. One with no map item row shows only its creation date, "
+                 "and one whose map item has no address row has blank address columns. On abe_ios16 and "
+                 "otto_ios17 the learned place rows came from Cloud-V2.sqlite (211 and 161) and the "
+                 "ZRTLEARNEDLOCATIONOFINTERESTMO rows from Local.sqlite (191 and 140). Each of those 191 "
+                 "and 140 names a place that also has a learned place row, and the two creation dates "
+                 "differ on 189 and 138 of them. A learned place can belong to another device's record in "
+                 "the store (on otto_ios17 the places are split between two iPhone models), and this "
+                 "artifact does not report the device, so a row does not by itself show that this phone "
+                 "was there."),
         "paths": ('*/Library/Caches/com.apple.routined/Local.sqlite*',
                   '*/Library/Caches/com.apple.routined/Cloud-V2.sqlite*'),
         "output_types": ["html", "tsv", "lava", "kml"],
         "html_columns": ["Google Maps Link"],
         "artifact_icon": "map-pin",
         "sample_data": {
-            "ctf2020_ios12": "iOS 12.4 | 0 rows",
-            "dexter_ios18": "iOS 18.3.2 | 136 rows",
-            "felix_ios17": "iOS 17.6.1 | 38 rows",
-            "fsfull002_ios17": "iOS 17.1 | 5 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 13 rows",
-            "iphone11_ios17": "iOS 17.3 | 103 rows",
+            "ctf2020_ios12": "iOS 12.4 | 0 rows, Local.sqlite is not a readable database",
+            "dexter_ios18": "iOS 18.3.2 | 253 rows",
+            "felix_ios17": "iOS 17.6.1 | 50 rows",
+            "fsfull002_ios17": "iOS 17.1 | 9 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 19 rows",
+            "iphone11_ios17": "iOS 17.3 | 160 rows",
             "iphone12_ios18": "iOS 18.7 | 2 rows",
             "iphone14plus_ios18": "iOS 18.0 | 3 rows",
-            "otto_ios17": "iOS 17.5.1 | 241 rows",
-            "abe_ios16": "iOS 16.5 | 336 rows",
+            "otto_ios17": "iOS 17.5.1 | 301 rows",
+            "abe_ios16": "iOS 16.5 | 402 rows",
             "felix23_ios16": "iOS 16.5 | 22 rows",
-            "hickman_ios13": "iOS 13.3.1 | 11 rows",
-            "hickman_ios14": "iOS 14.3 | 31 rows",
+            "hickman_ios13": "iOS 13.3.1 | 13 rows",
+            "hickman_ios14": "iOS 14.3 | 43 rows",
             "jess_ios15": "iOS 15.0.2 | 0 rows",
             "magnet_ios16": "iOS 16.1.1 | 26 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 19 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 2 rows",
+            "falken_ios26": "iOS 26.2.1 | 11 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 40 rows",
+            "hc_ios26": "iOS 26.5.2 | 39 rows",
+            "hickman_ios15": "iOS 15.3.1 | 63 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 118 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 26 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 240 rows",
         }
     }
 }
@@ -221,12 +238,13 @@ def appleMapsSignificantLocationsVisits(context):
         LocalDB = LocalDB_found[i]
         
         all_rows = get_sqlite_db_records(LocalDB, null_absent_columns(LocalDB, '''
-        SELECT m.ZNAME, m.ZCATEGORY, a.ZSUBTHOROUGHFARE || ' ' || a.ZTHOROUGHFARE as Address, a.ZLOCALITY, a.ZADMINISTRATIVEAREA, a.ZADMINISTRATIVEAREACODE, 
+        SELECT m.ZNAME, m.ZCATEGORY,
+            NULLIF(TRIM(COALESCE(a.ZSUBTHOROUGHFARE, '') || ' ' || COALESCE(a.ZTHOROUGHFARE, '')), '') as Address, a.ZLOCALITY, a.ZADMINISTRATIVEAREA, a.ZADMINISTRATIVEAREACODE, 
             a.ZCOUNTRY, a.ZPOSTALCODE, a.ZSUBLOCALITY, a.ZAREASOFINTEREST, m.ZLATITUDE, m.ZLONGITUDE, 
             datetime(p.ZCREATIONDATE + 978307200, 'unixepoch') as CreationDateTime
-        FROM ZRTLEARNEDPLACEMO as p INNER JOIN
-        ZRTADDRESSMO as a on p.ZMAPITEM = a.ZMAPITEM AND p.ZDEVICE = a.ZDEVICE INNER JOIN 
-        ZRTMAPITEMMO as m on p.ZDEVICE = m.ZDEVICE AND p.ZMAPITEM = m.ZPLACE
+        FROM ZRTLEARNEDPLACEMO as p LEFT JOIN
+        ZRTMAPITEMMO as m on m.Z_PK = p.ZMAPITEM LEFT JOIN
+        ZRTADDRESSMO as a on a.ZMAPITEM = p.ZMAPITEM
         '''))
         for row in all_rows:
             row = list(row)
