@@ -10,16 +10,27 @@ __artifacts_v2__ = {
     "waze_account": {
         "name": "Waze - Account",
         "description": "Parses and extracts account information",
-        "author": "@djangofaiola",
+        "author": "@djangofaiola, Claude",
         "creation_date": "2024-02-02",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "First Use comes from the General.First use key of the user file. On the row read from "
-                 "cached_data it is field 10 of the profile message, whose meaning is not established. "
-                 "Reference: Django Faiola, 'Comprehensive Waze Forensic Parsing for iOS', "
+        "notes": ("The user file and cached_data each give one row, so one account can appear twice. Email,"
+                 " Profile Picture URL and the Provider columns are read only from cached_data; Invisible "
+                 "Mode and Dynamic Splash Screen Last Shown are read only from the user file. Email is the"
+                 " profile email, or the provider email when the profile has none. First Use comes from "
+                 "the General.First use key of the user file. On the row read from cached_data it is field"
+                 " 10 of the profile message, whose meaning is not established. It is 367 days earlier "
+                 "than the user file value on iphone11_ios17 and 125 days earlier on hickman_ios15. Do not"
+                 " read it as the first use. Compare it with General.First use in the user file or the "
+                 "session file. Fields 12 and 25 of that message, a number and a pair of numbers, are not "
+                 "reported and their meaning is not established. Invisible Mode is On for a stored 1, N/A "
+                 "for an empty value and Off for any other value. It is blank when the user file has no "
+                 "such key. The cited research gives a meaning only for 1. A stored 0 in First Use or "
+                 "Dynamic Splash Screen Last Shown is left empty. Reference: Django Faiola, 'Comprehensive"
+                 " Waze Forensic Parsing for iOS', "
                  "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html "
-                 "(in Italian).",
+                 "(in Italian)."),
         "paths": ("*/mobile/Containers/Data/Application/*/Preferences/com.waze.iphone.plist"),
         "output_types": [ "standard" ],
         "html_columns": [ "Profile Picture URL" ],
@@ -28,27 +39,38 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Waze Navigation & Live Traffic 5.11.5 | 1 row",
             "iphone11_ios17": "iOS 17.3 | Waze Navigation & Live Traffic 4.100.0 | 2 rows",
             "otto_ios17": "iOS 17.5.1 | Waze Navigation & Live Traffic 4.106.2 | 2 rows",
-            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.91.0 | 1 row",
+            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.95.1 | 1 row",
+            "adams_iphone12mini": "iOS 17.1.1 | Waze Navigation & Live Traffic 5.15.5 | 2 rows",
+            "falken_ios26": "iOS 26.2.1 | Waze Navigation & Live Traffic 5.15.5 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | Waze client version 4.94.0.3 | 2 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Waze Navigation & Live Traffic 5.24.5 | 2 rows",
         }
     },
     "waze_session_info": {
         "name": "Waze - Session Info",
         "description": "Parses and extracts session information",
-        "author": "@djangofaiola",
+        "author": "@djangofaiola, Claude",
         "creation_date": "2024-02-02",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "Reads the key and value lines of the Waze Documents/session file. Only the keys this "
-                 "module lists are reported, and lines with an empty value are skipped. Field is the key "
-                 "as stored. Friendly Name is a label added by this module; no Waze source for the labels "
-                 "is cited. Coordinates are the stored integers divided by 1,000,000. Timestamps are read "
-                 "as Unix time, and a value of more than ten digits is scaled to seconds by its size. A "
-                 "stored 0 leaves Timestamp empty and is kept in Value. A stored 0,0 position is shown as "
-                 "0.000000, 0.000000; the module does not establish whether it is a position or an unset "
-                 "value. Reference: Django Faiola, 'Comprehensive Waze Forensic Parsing for iOS', "
-                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html "
-                 "(in Italian).",
+        "notes": "Reads the key and value lines of the Waze Documents/session file. Only the keys this"
+                 " module lists are reported, and lines with an empty value are skipped. Field is the "
+                 "key as stored. Friendly Name is a label added by this module; no Waze source for the"
+                 " labels is cited. Coordinates are the stored integers divided by 1,000,000. "
+                 "Timestamps are read as Unix time, and a value of more than ten digits is scaled to "
+                 "seconds by its size. A stored 0 leaves Timestamp empty and is kept in Value. A "
+                 "stored 0,0 position is shown as 0.000000, 0.000000; the module does not establish "
+                 "whether it is a position or an unset value. Home Position and Work Position can hold"
+                 " a pair that does not show a home or work address: on abe_ios16, dexter_ios18, "
+                 "hickman_ios15, iphone11_ios17 and otto_ios17 one or both hold the same non-zero "
+                 "pair, which is also in HoldLock.Position and preview_pin.Position. Compare the "
+                 "stored value with those two keys in the session file. Keys that are not reported "
+                 "include Navigation.Navigate time, Navigation.Times navigated, Parking.Dest position "
+                 "and Parking.Dest name; read them in the session file. Reference: Django Faiola, "
+                 "'Comprehensive Waze Forensic Parsing for iOS', "
+                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html"
+                 " (in Italian).",
         "paths": ("*/mobile/Containers/Data/Application/*/Preferences/com.waze.iphone.plist"),
         "output_types": [ "all" ],
         "artifact_icon": "navigation",
@@ -56,32 +78,37 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Waze Navigation & Live Traffic 5.11.5 | 20 rows",
             "iphone11_ios17": "iOS 17.3 | Waze Navigation & Live Traffic 4.100.0 | 25 rows",
             "otto_ios17": "iOS 17.5.1 | Waze Navigation & Live Traffic 4.106.2 | 22 rows",
-            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.91.0 | 25 rows",
+            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.95.1 | 25 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | Waze Navigation & Live Traffic 5.15.5 | 24 rows",
+            "falken_ios26": "iOS 26.2.1 | Waze Navigation & Live Traffic 5.15.5 | 23 rows",
+            "hickman_ios15": "iOS 15.3.1 | Waze client version 4.94.0.3 | 26 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Waze Navigation & Live Traffic 5.24.5 | 16 rows",
         }
     },
     "waze_track_gps_quality": {
         "name": "Waze - Track GPS Quality",
         "description": "Parses and extracts track GPS quality information",
-        "author": "@djangofaiola",
+        "author": "@djangofaiola, Claude",
         "creation_date": "2024-02-02",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "Read from GPS_QUALITY entries in the spdlog.*logdata files under the Waze Documents "
-                 "folder. Two log layouts are read. When an older single-line entry is followed by a newer "
-                 "block whose timestamp is within 250 ms, only the newer block is reported; that pairing "
-                 "rule is this module's and is not taken from a Waze source. Timestamp is the entry's "
-                 "TIMESTAMP_MS value or, on the newer layout, the first seconds and nanos values in the "
-                 "block; the cited research shows those under event_client_timestamp. Counts and accuracy "
-                 "values are reported as logged, with N/A where an entry has none. Position Provider is "
-                 "the logged value. On the newer layout the text LOCATION_PROVIDER_ is removed from it. "
-                 "Duplicate Sample Count is read from a dup_sample_count or duplicate_sample_count line. "
-                 "The accuracy columns combine the ACC_MIN/ACC_AVG/ACC_MAX fields, which carry no unit in "
-                 "the log, with the accuracy_min_meters/accuracy_avg_meters/accuracy_max_meters fields, "
-                 "whose names carry a unit of meters. Reference: Django Faiola, 'Comprehensive Waze "
-                 "Forensic Parsing for iOS', "
-                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html "
-                 "(in Italian).",
+        "notes": ("Read from GPS_QUALITY entries in the spdlog.*logdata files under the Waze Documents "
+                 "folder. Two log layouts are read. When an older single-line entry is followed by a newer"
+                 " block whose timestamp is within 250 ms, only the newer block is reported; that pairing "
+                 "rule is this module's and is not taken from a Waze source. Timestamp is read from the "
+                 "entry's TIMESTAMP_MS value or, on the newer layout, from the first seconds and nanos "
+                 "values in the block; the cited research shows those under event_client_timestamp. "
+                 "Timestamp is cut to the whole second. Timestamp (ms) keeps the milliseconds. Counts and "
+                 "accuracy values are reported as logged, with N/A where an entry has none. Position "
+                 "Provider is the logged value. On the newer layout the text LOCATION_PROVIDER_ is removed"
+                 " from it. Duplicate Sample Count is the DUP_SAMPLE_COUNT field on the older layout, and "
+                 "a dup_sample_count or duplicate_sample_count line on the newer one. The accuracy columns"
+                 " combine the ACC_MIN/ACC_AVG/ACC_MAX fields, which carry no unit in the log, with the "
+                 "accuracy_min_meters/accuracy_avg_meters/accuracy_max_meters fields, whose names carry a "
+                 "unit of meters. Reference: Django Faiola, 'Comprehensive Waze Forensic Parsing for iOS',"
+                 " https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html "
+                 "(in Italian)."),
         "paths": ("*/mobile/Containers/Data/Application/*/Documents/spdlog.*logdata"),
         "output_types": [ "all" ],
         "artifact_icon": "navigation",
@@ -89,24 +116,32 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Waze Navigation & Live Traffic 5.11.5 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Waze Navigation & Live Traffic 4.100.0 | 7 rows",
             "otto_ios17": "iOS 17.5.1 | Waze Navigation & Live Traffic 4.106.2 | 37 rows",
-            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.91.0 | 0 rows",
+            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.95.1 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | Waze Navigation & Live Traffic 5.15.5 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | Waze Navigation & Live Traffic 5.15.5 | 30 rows",
+            "hickman_ios15": "iOS 15.3.1 | Waze client version 4.94.0.3 | 14 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Waze Navigation & Live Traffic 5.24.5 | 7 rows",
         }
     },
     "waze_search_history": {
         "name": 'Waze - PLACES Table Entries',
         "description": 'Reports the rows of the PLACES table in the Waze user.db. The query applies no search-event filter; a row alone does not establish a search, navigation, visit, or user interaction.',
-        "author": '@AlexisBrignoni, Codex',
+        "author": "@AlexisBrignoni, Codex, Claude",
         "creation_date": "2024-02-02",
-        "last_update_date": '2026-11-17',
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "Every row of the PLACES table in user.db is reported with no filter. The module's own "
-                 "documentation says the table includes searched and referenced places, so a row is not by "
-                 "itself a record of a search. Reference: Django Faiola, 'Comprehensive Waze Forensic "
-                 "Parsing for iOS', "
+        "notes": ("Every row of the PLACES table in user.db is reported with no filter. RECENTS and "
+                 "FAVORITES point to these rows by place_id, and a row can be linked from FAVORITES and "
+                 "not from RECENTS, so a row is not by itself a record of a search. Updated is "
+                 "PLACES.updated_time; it is empty on every row when the database has no such column, as "
+                 "on abe_ios16, hickman_ios15, iphone11_ios17 and otto_ios17. A stored 0 in Updated or "
+                 "Created is left empty. Residential Status is PLACES.is_residential, with 0 shown as No "
+                 "and 1 as Yes; N/A means no stored value, and NULL is text stored in the database. "
+                 "Reference: Django Faiola, 'Comprehensive Waze Forensic Parsing for iOS', "
                  "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html "
                  "(in Italian). Original contribution and Waze research credited to Django Faiola "
-                 "(@djangofaiola).",
+                 "(@djangofaiola)."),
         "paths": ("*/mobile/Containers/Data/Application/*/Preferences/com.waze.iphone.plist"),
         "output_types": [ "all" ],
         "artifact_icon": "search",
@@ -114,25 +149,29 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Waze Navigation & Live Traffic 5.11.5 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Waze Navigation & Live Traffic 4.100.0 | 7 rows",
             "otto_ios17": "iOS 17.5.1 | Waze Navigation & Live Traffic 4.106.2 | 12 rows",
-            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.91.0 | 25 rows",
+            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.95.1 | 25 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | Waze Navigation & Live Traffic 5.15.5 | 3 rows",
+            "falken_ios26": "iOS 26.2.1 | Waze Navigation & Live Traffic 5.15.5 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | Waze client version 4.94.0.3 | 3 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Waze Navigation & Live Traffic 5.24.5 | 1 row",
         }
     },
     "waze_recent_locations": {
         "name": "Waze - Recent Locations",
         "description": "Parses and extracts recent locations information",
-        "author": "@djangofaiola",
+        "author": "@djangofaiola, Claude",
         "creation_date": "2024-02-02",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "Type shows a label this module assigns to the stored RECENTS.type integer (0 User "
-                 "Search, 1 Advertising, 2 Map Interaction, 3 Shared, 4 Navigation History); -1 is shown "
-                 "as N/A and any other value is shown as stored. The labels follow Django Faiola, "
-                 "'Comprehensive Waze Forensic Parsing for iOS', "
-                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html "
-                 "(in Italian), which says the classification comes from empirical analysis and not from "
-                 "Waze documentation. A label is not by itself a record of what a person did. A stored 0 "
-                 "in Last Waypoint Access leaves it empty.",
+                 "Search, 1 Advertising, 2 Map Interaction, 3 Shared, 4 Navigation History); -1 is "
+                 "shown as N/A and any other value is shown as stored. The labels follow Django "
+                 "Faiola, 'Comprehensive Waze Forensic Parsing for iOS', "
+                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html"
+                 " (in Italian), which says the classification comes from empirical analysis and not "
+                 "from Waze documentation. A label is not by itself a record of what a person did. A "
+                 "stored 0 in a time column is left empty.",
         "paths": ("*/mobile/Containers/Data/Application/*/Preferences/com.waze.iphone.plist"),
         "output_types": [ "all" ],
         "artifact_icon": "map-pin",
@@ -140,27 +179,42 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Waze Navigation & Live Traffic 5.11.5 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Waze Navigation & Live Traffic 4.100.0 | 6 rows",
             "otto_ios17": "iOS 17.5.1 | Waze Navigation & Live Traffic 4.106.2 | 11 rows",
-            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.91.0 | 21 rows",
+            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.95.1 | 21 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | Waze Navigation & Live Traffic 5.15.5 | 3 rows",
+            "falken_ios26": "iOS 26.2.1 | Waze Navigation & Live Traffic 5.15.5 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | Waze client version 4.94.0.3 | 3 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Waze Navigation & Live Traffic 5.24.5 | 0 rows",
         }
     },
     "waze_favorite_locations": {
         "name": "Waze - Favorite Locations",
         "description": "Parses and extracts favorite locations information",
-        "author": "@djangofaiola",
+        "author": "@djangofaiola, Claude",
         "creation_date": "2024-02-02",
-        "last_update_date": "2026-11-17",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "Type shows a label this module assigns to the stored type integer, which is "
-                 "FAVORITES.type in user.db (0 Custom, 1 Home, 2 Work, 3 Events, 4 Saved POI); -1 is shown "
-                 "as N/A. On rows read from cached_data the integer is field 3 of the saved place "
-                 "message. Any other value is shown as stored by both readers (the cached data reader and "
-                 "the user.db reader). Modified is FAVORITES.modified_time on rows read from user.db. On "
-                 "rows read from cached_data it is field 10 of the place message, which the cited research "
-                 "describes as the last modification time; no Waze source for that is cited. The labels "
-                 "follow Django Faiola, 'Comprehensive Waze Forensic Parsing for iOS', "
+        "notes": ("Rows come from user.db and from cached_data, so a favorite saved in both gives two rows "
+                 "with the same Server ID. This module does not fill Last Access, Created, Last Waypoint "
+                 "Access and Rank on rows read from cached_data, and their Location gives the field the "
+                 "place was read from and its number in the order read. On the sample images saved places "
+                 "are in fields 1 and 2 of the saved places message: the one place on otto_ios17 is in "
+                 "field 1 with type 1 and the one on iphone11_ios17 is in field 2 with type 2. What "
+                 "separates the two fields is not established. A saved place that cannot be decoded is not"
+                 " reported. The log gives its number and field, or says that the saved places as a whole "
+                 "could not be read. Field 5 of the saved place, a 13 digit number on otto_ios17, and "
+                 "field 11 of the place, a text, are not reported. Their meaning is not established. A "
+                 "stored 0 in a time column is left empty. Type shows a label this module assigns to the "
+                 "stored type integer, which is FAVORITES.type in user.db (0 Custom, 1 Home, 2 Work, 3 "
+                 "Events, 4 Saved POI); -1 is shown as N/A. On rows read from cached_data the integer is "
+                 "field 3 of the saved place message. Any other value is shown as stored by both readers "
+                 "(the cached data reader and the user.db reader). Modified is FAVORITES.modified_time on "
+                 "rows read from user.db. On rows read from cached_data it is field 10 of the place "
+                 "message, which the cited research describes as the last modification time; no Waze "
+                 "source for that is cited. The labels follow Django Faiola, 'Comprehensive Waze Forensic "
+                 "Parsing for iOS', "
                  "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html "
-                 "(in Italian); no Waze source for them is cited.",
+                 "(in Italian); no Waze source for them is cited."),
         "paths": ("*/mobile/Containers/Data/Application/*/Preferences/com.waze.iphone.plist"),
         "output_types": [ "all" ],
         "artifact_icon": "star",
@@ -168,20 +222,30 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Waze Navigation & Live Traffic 5.11.5 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Waze Navigation & Live Traffic 4.100.0 | 2 rows",
             "otto_ios17": "iOS 17.5.1 | Waze Navigation & Live Traffic 4.106.2 | 2 rows",
-            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.91.0 | 4 rows",
+            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.95.1 | 4 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | Waze Navigation & Live Traffic 5.15.5 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | Waze Navigation & Live Traffic 5.15.5 | 0 rows",
+            "hickman_ios15": "iOS 15.3.1 | Waze client version 4.94.0.3 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Waze Navigation & Live Traffic 5.24.5 | 1 row",
         }
     },
     "waze_shared_locations": {
         "name": "Waze - Shared Locations",
         "description": "Parses and extracts shared locations information",
-        "author": "@djangofaiola",
+        "author": "@djangofaiola, Claude",
         "creation_date": "2024-02-02",
-        "last_update_date": "2026-10-14",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "Reference: Django Faiola, 'Comprehensive Waze Forensic Parsing for iOS', "
-                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html "
-                 "(in Italian).",
+        "notes": "Reads the SHARED_PLACES table of user.db and the linked PLACES row. No sample image "
+                 "held a row, so this artifact is unexercised. A row does not by itself show whether "
+                 "the user sent or received the place. Waze User ID is the last part of "
+                 "SHARED_PLACES.owner_id and is not necessarily the account on this phone; compare it "
+                 "with Waze User ID in Waze - Account. The share identifier in shared_id is not "
+                 "reported; read it in user.db. A stored 0 in a time column is left empty. Reference: "
+                 "Django Faiola, 'Comprehensive Waze Forensic Parsing for iOS', "
+                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html"
+                 " (in Italian).",
         "paths": ("*/mobile/Containers/Data/Application/*/Preferences/com.waze.iphone.plist"),
         "output_types": [ "all" ],
         "artifact_icon": "map-pin",
@@ -189,25 +253,29 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Waze Navigation & Live Traffic 5.11.5 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Waze Navigation & Live Traffic 4.100.0 | 0 rows",
             "otto_ios17": "iOS 17.5.1 | Waze Navigation & Live Traffic 4.106.2 | 0 rows",
-            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.91.0 | 0 rows",
+            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.95.1 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | Waze Navigation & Live Traffic 5.15.5 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | Waze Navigation & Live Traffic 5.15.5 | 0 rows",
+            "hickman_ios15": "iOS 15.3.1 | Waze client version 4.94.0.3 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Waze Navigation & Live Traffic 5.24.5 | 0 rows",
         }
     },
     "waze_planned_events": {
         "name": "Waze - Planned Events",
         "description": "Parses and extracts the EVENTS_PLACES table and its linked place records.",
-        "author": "@djangofaiola",
+        "author": "@djangofaiola, Claude",
         "creation_date": "2026-06-13",
-        "last_update_date": "2026-10-14",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "Type shows a label this module assigns to the stored EVENTS_PLACES.type integer "
-                 "(1 Calendar, 2 Partner, 6 Reservation); any other value is shown as stored and "
-                 "a missing value as N/A. The labels follow Django Faiola, 'Comprehensive Waze "
-                 "Forensic Parsing for iOS', "
-                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html "
-                 "(in Italian), which says the classification comes from empirical analysis and "
-                 "not from Waze documentation. No registered test image held a row, so this "
-                 "artifact is unexercised on the registered images.",
+        "notes": "Type shows a label this module assigns to the stored EVENTS_PLACES.type integer (1 "
+                 "Calendar, 2 Partner, 6 Reservation); any other value is shown as stored and a "
+                 "missing value as N/A. The labels follow Django Faiola, 'Comprehensive Waze Forensic "
+                 "Parsing for iOS', "
+                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html"
+                 " (in Italian), which says the classification comes from empirical analysis and not "
+                 "from Waze documentation. A stored 0 in a time column is left empty. No sample image "
+                 "held a row, so this artifact is unexercised.",
         "paths": ("*/mobile/Containers/Data/Application/*/Preferences/com.waze.iphone.plist"),
         "output_types": [ "all" ],
         "html_columns": [ "Image URL" ],
@@ -216,27 +284,32 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Waze Navigation & Live Traffic 5.11.5 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Waze Navigation & Live Traffic 4.100.0 | 0 rows",
             "otto_ios17": "iOS 17.5.1 | Waze Navigation & Live Traffic 4.106.2 | 0 rows",
-            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.91.0 | 0 rows",
+            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.95.1 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | Waze Navigation & Live Traffic 5.15.5 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | Waze Navigation & Live Traffic 5.15.5 | 0 rows",
+            "hickman_ios15": "iOS 15.3.1 | Waze client version 4.94.0.3 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Waze Navigation & Live Traffic 5.24.5 | 0 rows",
         }
     },
     "waze_tts": {
         "name": "Waze - Text-To-Speech Navigation",
         "description": "Parses and extracts text-to-speech navigation information",
-        "author": "@djangofaiola",
+        "author": "@djangofaiola, Claude",
         "creation_date": "2024-02-02",
-        "last_update_date": "2026-10-14",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "Reads the text, type and update time of each row in the tables whose name "
-                 "passes this module's name check in the Waze text-to-speech cache "
+        "notes": "Reads the text, type and update time of each row in the tables whose name passes "
+                 "this module's name check in the Waze text-to-speech cache "
                  "(Library/Caches/tts/tts.db). Text Type shows a label this module assigns to the "
-                 "stored text_type integer (0 Prompt, 1 Maneuver, 2 Route, 3 Alert); any other "
-                 "value is shown as stored and a missing value as N/A. The labels follow Django "
-                 "Faiola, 'Comprehensive Waze Forensic Parsing for iOS', "
-                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html "
-                 "(in Italian), which says the classification comes from empirical analysis and "
-                 "not from Waze documentation. A row shows the cache held that text with that "
-                 "update time; it does not by itself show the text was played.",
+                 "stored text_type integer (0 Prompt, 1 Maneuver, 2 Route, 3 Alert); any other value "
+                 "is shown as stored and a missing value as N/A. The labels follow Django Faiola, "
+                 "'Comprehensive Waze Forensic Parsing for iOS', "
+                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html"
+                 " (in Italian), which says the classification comes from empirical analysis and not "
+                 "from Waze documentation. A row shows the cache held that text with that update time;"
+                 " it does not by itself show the text was played. A stored 0 update time is left "
+                 "empty.",
         "paths": ("*/mobile/Containers/Data/Application/*/Preferences/com.waze.iphone.plist"),
         "output_types": [ "standard" ],
         "artifact_icon": "volume-2",
@@ -244,7 +317,11 @@ __artifacts_v2__ = {
             "dexter_ios18": "iOS 18.3.2 | Waze Navigation & Live Traffic 5.11.5 | 76 rows",
             "iphone11_ios17": "iOS 17.3 | Waze Navigation & Live Traffic 4.100.0 | 536 rows",
             "otto_ios17": "iOS 17.5.1 | Waze Navigation & Live Traffic 4.106.2 | 63 rows",
-            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.91.0 | 1053 rows",
+            "abe_ios16": "iOS 16.5 | Waze Navigation & Live Traffic 4.95.1 | 1053 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | Waze Navigation & Live Traffic 5.15.5 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | Waze Navigation & Live Traffic 5.15.5 | 0 rows",
+            "hickman_ios15": "iOS 15.3.1 | Waze client version 4.94.0.3 | 256 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | Waze Navigation & Live Traffic 5.24.5 | 0 rows",
         }
     }
 }
@@ -252,6 +329,7 @@ __artifacts_v2__ = {
 import re
 import html
 import sqlite3
+import struct
 from pathlib import Path
 from urllib.parse import urlparse
 from math import log10
@@ -428,6 +506,13 @@ def _search_user_db(context, app_identifier):
         if str(path).endswith('user.db'):
             return path
     return None
+
+
+def _stored_time(value):
+    """A stored Unix time in UTC. A missing value or a stored 0 is left empty."""
+    if value in (None, '', 0, '0'):
+        return None
+    return convert_unix_ts_to_utc(value)
 
 
 def get_device_file_path(file_path: str, context) -> str:
@@ -669,115 +754,37 @@ def split_coordinates(value: str | None, divisor: int | float = 1.0,
     return '', ''
 
 
-# Complete message_type schema for Waze cached_data
+def _text_fields(*numbers):
+    return {number: {'type': 'str', 'name': ''} for number in numbers}
+
+
+def _message(fields):
+    return {'type': 'message', 'name': '', 'message_typedef': fields}
+
+
+# Saved place: 1 place (1 server id, 2 coordinates, 3 to 9 and 11 text, 10 modified time),
+# 2 name, 3 type. Seen under field 1 and under field 2 of the saved places message.
+SAVED_PLACE_MESSAGE_TYPE = {
+    '1': _message(_text_fields('3', '4', '5', '6', '7', '8', '9', '11')),
+    **_text_fields('2')
+}
+
+# Text fields of cached_data. A length-delimited field that is not declared is guessed by the
+# decoder, and a short text can parse as a nested message, so every text the module reads is
+# declared here. The decoder looks field numbers up as strings. Numbers need no declaration.
 CACHED_DATA_MESSAGE_TYPE = {
-    # account_root
-    1: {
-        'type': 'message',
-        'name': 'account_root',
-        'message_typedef': {
-            # user_profile
-            1: {
-                'type': 'message',
-                'name': 'user_profile',
-                'message_typedef': {
-                    1: {'type': 'string', 'name': 'first_name'},
-                    2: {'type': 'string', 'name': 'last_name',
-                        'message_typedef': {
-                            1: {'type': 'string', 'name': 'value'},
-                            9: {'type': 'int', 'name': 'ref_id'}
-                        }
-                    },
-                    4: {'type': 'string', 'name': 'email'},
-                    5: {'type': 'int', 'name': 'is_verified'},
-                    9: {'type': 'int', 'name': 'ref_id'},   # last_name->ref_id
-                    10: {'type': 'int', 'name': 'registration_timestamp'},
-                    12: {'type': 'int', 'name': 'last_updated_timestamp'},
-                    13: {'type': 'string', 'name': 'user_name'},
-                    # last_known_position
-                    25: {
-                        'type': 'message',
-                        'name': 'last_known_position',
-                        'message_typedef': {
-                            1: {'type': 'sint', 'name': 'lon_e6'},
-                            2: {'type': 'sint', 'name': 'lat_e6'
-                            }
-                        }
-                    }
-                }
-            },
-            # social_profile
-            2: {
-                'type': 'message',
-                'name': 'social_profile',
-                'message_typedef': {
-                    3: {'type': 'string', 'name': 'profile_picture_url'},
-                    # oauth_provider
-                    4: {
-                        'type': 'message',
-                        'name': 'oauth_provider',
-                        'message_typedef': {
-                            1: {'type': 'string', 'name': 'provider_name'},
-                            4: {'type': 'string', 'name': 'provider_user_id'},
-                            10: {'type': 'string', 'name': 'provider_email'},
-                            11: {'type': 'string', 'name': 'provider_first_name'},
-                            12: {'type': 'string', 'name': 'provider_last_name'}
-                        }
-                    },
-                    5: {'type': 'int', 'name': 'social_rank'},
-                    9: {'type': 'int', 'name': 'profile_state'}
-                }
-            }
-        }
-    },
-    # saved_places_root
-    5: {
-        'type': 'message',
-        'name': 'saved_places_root',
-        'message_typedef': {
-            # repeated saved_place
-            1: {
-                'type': 'message',
-                'name': 'saved_place',
-                'repeated': True,
-                'message_typedef': {
-                    # place_details
-                    1: {
-                        'type': 'message',
-                        'name': 'place_details',
-                        'message_typedef': {
-                            1: {'type': 'int', 'name': 'server_id'},
-                            # coords
-                            2: {
-                                'type': 'message',
-                                'name': 'coords',
-                                'message_typedef': {
-                                    101: {'type': 'sint', 'name': 'lon_e6'},
-                                    102: {'type': 'sint', 'name': 'lat_e6'}
-                                }
-                            },
-                            3: {'type': 'string', 'name': 'full_address'},
-                            4: {'type': 'string', 'name': 'street_name'},
-                            5: {'type': 'string', 'name': 'city'},
-                            6: {'type': 'string', 'name': 'region'},
-                            7: {'type': 'string', 'name': 'country'},
-                            8: {'type': 'string', 'name': 'house_number'},
-                            9: {'type': 'string', 'name': 'place_id'},
-                            #10: {}, Possible timestamp field
-                            #11: {}, Field observed in samples but semantic meaning unknown
-                        }
-                    },
-                    2: {'type': 'string', 'name': 'place_label'},
-                    3: {'type': 'int', 'name': 'place_type'},
-                }
-            },
-            3: {'type': 'int', 'name': 'places_count'}
-        }
-    },
-    # top-level fields
-    9: {'type': 'int', 'name': 'global_user_id'},
-    11: {'type': 'string', 'name': 'persistent_id'},
-    13: {'type': 'string', 'name': 'user_name'}
+    '1': _message({
+        # Profile: 1 first name, 2 last name, 4 email, 13 user name
+        '1': _message(_text_fields('1', '2', '4', '13')),
+        # 3 picture URL. Provider: 1 name, 4 user id, 10 email, 11 first name, 12 last name
+        '2': _message({**_text_fields('3'),
+                       '4': _message(_text_fields('1', '4', '10', '11', '12'))}),
+        # Saved places are kept as bytes and decoded one by one, so a place whose bytes
+        # cannot be decoded does not lose the others or the account
+        '5': _message({'1': {'type': 'bytes', 'name': ''}, '2': {'type': 'bytes', 'name': ''}}),
+        # 11 persistent id, 13 user name
+        **_text_fields('11', '13')
+    })
 }
 
 
@@ -824,7 +831,29 @@ def _pbget(d, key, default=None):
     sk = str(key)
     if sk in d:
         return d[sk]
+    # a value of another type than declared, and every message around it, is filed under "13-1"
+    for name, value in d.items():
+        if str(name).startswith(f'{sk}-'):
+            return value
     return default
+
+
+def _log_unexpected_types(message, at, context):
+    """
+    Log the fields the decoder filed under an alternate key such as "13-1".
+
+    It does that when a value, or one inside it, does not have the type declared or first seen for
+    its field. When a field has both keys, _pbget() returns only the first one.
+    """
+
+    for key, values in message.items():
+        field = f"{at}.{key}".lstrip('.')
+        if '-' in str(key):
+            logfunc(f"[{context.get_artifact_name()}] Field {field.rsplit('-', 1)[0]} of cached_data "
+                    "holds a value of another type than expected; compare the row with the file")
+        for value in values if isinstance(values, list) else [values]:
+            if isinstance(value, dict):
+                _log_unexpected_types(value, field, context)
 
 
 def _get_cached_data(source_path, context):
@@ -856,12 +885,15 @@ def _get_cached_data(source_path, context):
             CACHED_DATA_MESSAGE_TYPE
         )
 
+        _log_unexpected_types(decoded_data, '', context)
+
         WAZE_CACHED_DATA['data'] = decoded_data
         WAZE_CACHED_DATA['path'] = device_path
 
         return decoded_data
 
-    except (DecodeError, ValueError, TypeError, AttributeError, KeyError, IndexError, OverflowError) as ex:
+    except (DecodeError, struct.error, ValueError, TypeError, AttributeError, KeyError, IndexError,
+            OverflowError) as ex:
         logfunc(
             f"[{context.get_artifact_name()}] "
             f"Failed to parse cached_data protobuf: {str(ex)}"
@@ -925,12 +957,7 @@ def _parse_account_cached(source_path: str, context, data_list: list, data_list_
 
         # Names
         fields[F_FIRST_NAME] = _safe_str(_pbget(profile, 1))
-        last_name_data = _pbget(profile, 2)
-        if isinstance(last_name_data, dict):
-            ref_id = _safe_str(_pbget(last_name_data, 9))
-            fields[F_LAST_NAME] = f"ID_REF:{ref_id}" if ref_id else "UNKNOWN"
-        else:
-            fields[F_LAST_NAME] = _safe_str(last_name_data)
+        fields[F_LAST_NAME] = _safe_str(_pbget(profile, 2))
 
         # Email
         fields[F_EMAIL] = _safe_str(_pbget(profile, 4))
@@ -1100,7 +1127,7 @@ def _parse_account_user(source_path: str, context, data_list: list, data_list_ht
 @artifact_processor
 def waze_account(context):
     """
-    Extracts Waze account information from the user configuration file.
+    Extracts Waze account information from the user file and from cached_data.
     """
 
     data_headers = (
@@ -1658,8 +1685,8 @@ def waze_search_history(context):
                 place_id = record[0]
 
                 # Convert timestamps to UTC
-                fields[F_UPDATED] = convert_unix_ts_to_utc(record[1])
-                fields[F_CREATED] = convert_unix_ts_to_utc(record[11])
+                fields[F_UPDATED] = _stored_time(record[1])
+                fields[F_CREATED] = _stored_time(record[11])
 
                 # Name
                 fields[F_NAME] = record[2]
@@ -1817,10 +1844,9 @@ def waze_recent_locations(context):
             place_id = record[1]
 
             # Convert timestamps to UTC
-            fields[F_LAST_ACCESS] = convert_unix_ts_to_utc(record[2])
-            fields[F_CREATED] = convert_unix_ts_to_utc(record[12])
-            fields[F_LAST_WAYPOINT_ACCESS] = (convert_unix_ts_to_utc(record[13])
-                                              if record[13] not in (0, '0') else None)
+            fields[F_LAST_ACCESS] = _stored_time(record[2])
+            fields[F_CREATED] = _stored_time(record[12])
+            fields[F_LAST_WAYPOINT_ACCESS] = _stored_time(record[13])
 
             # Location Type
             fields[F_LOCATION_TYPE] = record[3]
@@ -1882,6 +1908,115 @@ def waze_recent_locations(context):
     return data_headers, data_list, source_path
 
 
+def _favorite_cached_row(saved_place, field, i, device_path):
+    """
+    The row of one decoded saved place. Raises ValueError when it holds no place message.
+    """
+
+    place_details = _pbget(saved_place, 1)
+    if not isinstance(place_details, dict) or not place_details:
+        raise ValueError('no place message')
+
+    # Initialize output fields
+    fields = {
+        F_LAST_ACCESS: None,
+        F_LOCATION_TYPE: None,
+        F_NAME: None,
+        F_PLACE_NAME: None,
+        F_HOUSE_NUM: None,
+        F_STREET: None,
+        F_CITY: None,
+        F_STATE: None,
+        F_COUNTRY: None,
+        F_LAT: None,
+        F_LON: None,
+        F_CREATED: None,
+        F_MODIFIED: None,
+        F_LAST_WAYPOINT_ACCESS: None,
+        F_RANK: None,
+        F_SERVER_ID: None,
+        F_VENUE_ID: None,
+        F_DEVICE_PATH: None,
+        F_LOCATION: None
+    }
+
+    # coords = field 2 of the place
+    coords = _pbget(place_details, 2, {})
+    lat_e6 = _pbget(coords, 102)
+    fields[F_LAT] = float(lat_e6) / 1_000_000.0 if lat_e6 is not None else None
+    lon_e6 = _pbget(coords, 101)
+    fields[F_LON] = float(lon_e6) / 1_000_000.0 if lon_e6 is not None else None
+
+    # Favorite Name
+    fields[F_NAME] = _safe_str(_pbget(saved_place, 2))
+
+    # Location Address
+    fields[F_PLACE_NAME] = _safe_str(_pbget(place_details, 3)).strip()
+    fields[F_STREET] = _safe_str(_pbget(place_details, 4))
+    fields[F_CITY] = _safe_str(_pbget(place_details, 5))
+    fields[F_STATE] = _safe_str(_pbget(place_details, 6))
+    fields[F_COUNTRY] = _safe_str(_pbget(place_details, 7))
+    fields[F_HOUSE_NUM] = _safe_str(_pbget(place_details, 8))
+
+    # Location Type and Label
+    #loc_type_str = _safe_str(_pbget(saved_place, 2))
+    loc_type = _safe_str(_pbget(saved_place, 3))
+    if loc_type == '-1':
+        loc_type_str = 'N/A'
+    elif loc_type == '0':
+        loc_type_str = 'Custom'
+    elif loc_type == '1':
+        loc_type_str = 'Home'
+    elif loc_type == '2':
+        loc_type_str = 'Work'
+    elif loc_type == '3':
+        loc_type_str = 'Events'
+    elif loc_type == '4':
+        loc_type_str = 'Saved POI'
+    else:
+        loc_type_str = f"{loc_type}"
+
+    fields[F_LOCATION_TYPE] = loc_type_str
+
+    # Convert timestamps to UTC
+    #created = convert_unix_ts_to_utc(_pbget(place_details, ))
+    fields[F_MODIFIED] = _stored_time(_pbget(place_details, 10))
+
+    # Server Identifier
+    fields[F_SERVER_ID] = _safe_str(_pbget(place_details, 1))
+
+    # Venue Identifier
+    fields[F_VENUE_ID] = _safe_str(_pbget(place_details, 9))
+
+    # Precise location within the protobuf data for validation
+    fields[F_LOCATION] = f"Tag: 1.5.{field} (place {i})"
+
+    # Device Path
+    fields[F_DEVICE_PATH] = device_path
+
+    return (
+        fields[F_LAST_ACCESS],
+        fields[F_LOCATION_TYPE],
+        fields[F_NAME],
+        fields[F_PLACE_NAME],
+        fields[F_HOUSE_NUM],
+        fields[F_STREET],
+        fields[F_CITY],
+        fields[F_STATE],
+        fields[F_COUNTRY],
+        fields[F_LAT],
+        fields[F_LON],
+        fields[F_CREATED],
+        fields[F_MODIFIED],
+        fields[F_LAST_WAYPOINT_ACCESS],
+        fields[F_RANK],
+        fields[F_SERVER_ID],
+        fields[F_VENUE_ID],
+        fields[F_DEVICE_PATH],
+        fields[F_LOCATION]
+    )
+
+
 def _parse_favorite_cached(source_path: str, context, data_list: list) -> None:
     """
     Parse favorite locations from cached_data.
@@ -1890,149 +2025,40 @@ def _parse_favorite_cached(source_path: str, context, data_list: list) -> None:
     # Shared cached protobuf decode
     decoded_data = _get_cached_data(source_path, context)
     if not decoded_data:
-        return None
+        return
 
     # Device Path
     device_path = WAZE_CACHED_DATA.get('path')
 
-    try:
-        # Top-level account_root
-        account_root = _pbget(decoded_data, 1, {})
+    # Saved places message = field 1.5
+    saved_places_root = _pbget(_pbget(decoded_data, 1, {}), 5, {})
+    if not isinstance(saved_places_root, dict):
+        logfunc(f"[{context.get_artifact_name()}] "
+                f"The saved places in {device_path} could not be read and are not reported")
+        return
 
-        # saved_places_root
-        saved_places_root = _pbget(account_root, 5, {})
+    # A field that occurs once is a single value and one that repeats is a list. Places are
+    # declared as bytes in fields 1 and 2. A message in another field is read only when its own
+    # field 1 is a message; no sample image had one.
+    saved_places = []
+    for field, values in saved_places_root.items():
+        for value in values if isinstance(values, list) else [values]:
+            if field in ('1', '2') or isinstance(_pbget(value, 1), dict):
+                saved_places.append((field, value))
 
-        # Iterate through the saved places collection
-        raw_places = _pbget(saved_places_root, 1)
-        if isinstance(raw_places, list):
-            saved_places_iter = enumerate(raw_places, start=1)
-        elif isinstance(raw_places, dict):
-            saved_places_iter = saved_places_root.items()
-        else:
-            saved_places_iter = enumerate(saved_places_root.values(), start=1)
-
-        for i, saved_place in saved_places_iter:
-            # field 1.5.i
-            if not isinstance(saved_place, dict):
-                continue
-
-            # place_details = field 1.5.i.1
-            place_details = _pbget(saved_place, 1, {})
-            if not place_details:
-                continue
-
-            # Initialize output fields
-            fields = {
-                F_LAST_ACCESS: None,
-                F_LOCATION_TYPE: None,
-                F_NAME: None,
-                F_PLACE_NAME: None,
-                F_HOUSE_NUM: None,
-                F_STREET: None,
-                F_CITY: None,
-                F_STATE: None,
-                F_COUNTRY: None,
-                F_LAT: None,
-                F_LON: None,
-                F_CREATED: None,
-                F_MODIFIED: None,
-                F_LAST_WAYPOINT_ACCESS: None,
-                F_RANK: None,
-                F_SERVER_ID: None,
-                F_VENUE_ID: None,
-                F_DEVICE_PATH: None,
-                F_LOCATION: None
-            }
-
-            # coords = field 1.5.i.1.2
-            coords = _pbget(place_details, 2, {})
-            lat_e6 = _pbget(coords, 102)
-            fields[F_LAT] = float(lat_e6) / 1_000_000.0 if lat_e6 is not None else None
-            lon_e6 = _pbget(coords, 101)
-            fields[F_LON] = float(lon_e6) / 1_000_000.0 if lon_e6 is not None else None
-
-            # Favorite Name
-            fields[F_NAME] = _safe_str(_pbget(saved_place, 2))
-
-            # Location Address
-            fields[F_PLACE_NAME] = _safe_str(_pbget(place_details, 3)).strip()
-            fields[F_STREET] = _safe_str(_pbget(place_details, 4))
-            fields[F_CITY] = _safe_str(_pbget(place_details, 5))
-            fields[F_STATE] = _safe_str(_pbget(place_details, 6))
-            fields[F_COUNTRY] = _safe_str(_pbget(place_details, 7))
-            fields[F_HOUSE_NUM] = _safe_str(_pbget(place_details, 8))
-
-            # Location Type and Label
-            #loc_type_str = _safe_str(_pbget(saved_place, 2))
-            loc_type = _safe_str(_pbget(saved_place, 3))
-            if loc_type == '-1':
-                loc_type_str = 'N/A'
-            elif loc_type == '0':
-                loc_type_str = 'Custom'
-            elif loc_type == '1':
-                loc_type_str = 'Home'
-            elif loc_type == '2':
-                loc_type_str = 'Work'
-            elif loc_type == '3':
-                loc_type_str = 'Events'
-            elif loc_type == '4':
-                loc_type_str = 'Saved POI'
-            else:
-                loc_type_str = f"{loc_type}"
-
-            fields[F_LOCATION_TYPE] = loc_type_str
-
-            # Convert timestamps to UTC
-            #created = convert_unix_ts_to_utc(_pbget(place_details, ))
-            fields[F_MODIFIED] = convert_unix_ts_to_utc(_pbget(place_details, 10))
-
-            # Server Identifier
-            fields[F_SERVER_ID] = _safe_str(_pbget(place_details, 1))
-
-            # Venue Identifier
-            fields[F_VENUE_ID] = _safe_str(_pbget(place_details, 9))
-
-            # Precise location within the protobuf data for validation
-            fields[F_LOCATION] = f"Tag: 1.5.{i}"
-
-            # Device Path
-            fields[F_DEVICE_PATH] = device_path
-
-            # Base row for both lists
-            #base_data = tuple(fields.values())
-            base_data = (
-                fields[F_LAST_ACCESS],
-                fields[F_LOCATION_TYPE],
-                fields[F_NAME],
-                fields[F_PLACE_NAME],
-                fields[F_HOUSE_NUM],
-                fields[F_STREET],
-                fields[F_CITY],
-                fields[F_STATE],
-                fields[F_COUNTRY],
-                fields[F_LAT],
-                fields[F_LON],
-                fields[F_CREATED],
-                fields[F_MODIFIED],
-                fields[F_LAST_WAYPOINT_ACCESS],
-                fields[F_RANK],
-                fields[F_SERVER_ID],
-                fields[F_VENUE_ID],
-                fields[F_DEVICE_PATH],
-                fields[F_LOCATION]
-            )
-
-            # LAVA row
-            data_list.append(base_data)
-
-    except (ValueError, AttributeError, TypeError, KeyError) as ex:
-        logfunc(
-            f"[{context.get_artifact_name()}] "
-            f"Error decoding Waze cached_data protobuf "
-            f"from {source_path}: {str(ex)}"
-        )
-
-    return data_list
+    for i, (field, saved_place) in enumerate(saved_places, start=1):
+        try:
+            if isinstance(saved_place, bytes):
+                saved_place, _ = blackboxprotobuf.decode_message(
+                    saved_place, SAVED_PLACE_MESSAGE_TYPE)
+            data_list.append(_favorite_cached_row(saved_place, field, i, device_path))
+            _log_unexpected_types(saved_place, f'1.5.{field}', context)
+        except (DecodeError, struct.error, ValueError, AttributeError, TypeError, KeyError,
+                IndexError, OverflowError) as ex:
+            # The exception text can quote a stored value, so only its type is logged
+            logfunc(f"[{context.get_artifact_name()}] "
+                    f"Saved place {i} (field 1.5.{field}) in {device_path} could not be read "
+                    f"and is not reported: {type(ex).__name__}")
 
 
 def _parse_favorite_user_db(source_path: str, context, data_list: list) -> None:
@@ -2108,10 +2134,10 @@ def _parse_favorite_user_db(source_path: str, context, data_list: list) -> None:
             place_id = record[1]
 
             # Convert timestamps to UTC
-            fields[F_LAST_ACCESS] = convert_unix_ts_to_utc(record[2])
-            fields[F_CREATED] = convert_unix_ts_to_utc(record[13])
-            fields[F_MODIFIED] = convert_unix_ts_to_utc(record[14])
-            fields[F_LAST_WAYPOINT_ACCESS] = convert_unix_ts_to_utc(record[15])
+            fields[F_LAST_ACCESS] = _stored_time(record[2])
+            fields[F_CREATED] = _stored_time(record[13])
+            fields[F_MODIFIED] = _stored_time(record[14])
+            fields[F_LAST_WAYPOINT_ACCESS] = _stored_time(record[15])
 
             # Location Type
             fields[F_LOCATION_TYPE] = record[3]
@@ -2315,10 +2341,10 @@ def waze_shared_locations(context):
             place_id = record[1]
 
             # Convert timestamps to UTC
-            fields[F_SHARED] = convert_unix_ts_to_utc(record[2])
-            fields[F_CREATED] = convert_unix_ts_to_utc(record[11])
-            fields[F_MODIFIED] = convert_unix_ts_to_utc(record[12])
-            fields[F_LAST_ACCESS] = convert_unix_ts_to_utc(record[13])
+            fields[F_SHARED] = _stored_time(record[2])
+            fields[F_CREATED] = _stored_time(record[11])
+            fields[F_MODIFIED] = _stored_time(record[12])
+            fields[F_LAST_ACCESS] = _stored_time(record[13])
 
             # Name
             fields[F_NAME] = record[3]
@@ -2502,9 +2528,9 @@ def waze_planned_events(context):
                 orig_place_id = record[2]
 
                 # Convert timestamps to UTC
-                fields[F_CREATED] = convert_unix_ts_to_utc(record[3])
-                fields[F_START_TIME] = convert_unix_ts_to_utc(record[6])
-                fields[F_END_TIME] = convert_unix_ts_to_utc(record[7])
+                fields[F_CREATED] = _stored_time(record[3])
+                fields[F_START_TIME] = _stored_time(record[6])
+                fields[F_END_TIME] = _stored_time(record[7])
 
                 # Event metadata
                 fields[F_EVENT_TYPE] = record[4]
@@ -2628,7 +2654,7 @@ def _parse_tts_table(cursor, table_name: str, source_path: str, context, data_li
                 (row_id, raw_ts, text_type, text) = record
 
                 # Convert timestamps to UTC
-                timestamp = convert_unix_ts_to_utc(raw_ts)
+                timestamp = _stored_time(raw_ts)
 
                 # Precise location within the source database table for validation
                 location = f"{table_name} (rowid: {row_id})"
@@ -2661,8 +2687,7 @@ def _parse_tts_table(cursor, table_name: str, source_path: str, context, data_li
 @artifact_processor
 def waze_tts(context):
     """
-    Dynamically scans all tables in tts.db to extract a history of 
-    text-to-speech instructions provided during navigation.
+    Reads the text, type and update time of the rows in the tables of tts.db.
     """
 
     data_headers = (
