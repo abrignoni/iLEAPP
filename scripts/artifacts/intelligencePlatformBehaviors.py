@@ -1,56 +1,60 @@
 __artifacts_v2__ = {
     "intelligencePlatformBehaviors": {
         "name": "Intelligence Platform Knowledge Graph - Behaviors",
-        "description": "A timestamped log of behavior events held in behaviors.db "
-                       "under IntelligencePlatform, each with a category, an "
-                       "identifier and a timestamp as stored.",
+        "description": "A timestamped log of behavior events held in behaviors.db under "
+                       "IntelligencePlatform. Each row has a category this parser derives from "
+                       "the stored behaviorType number, an identifier as stored and a time.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-23",
-        "last_update_date": "2026-09-23",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "Reads behaviors.db under IntelligencePlatform. "
-                 "The behaviorEventsExtended table is a running log of device behaviors, "
-                 "each with a behaviorType code, a behaviorIdentifier and a timestamp. The "
-                 "parser maps a behaviorType code to the histogramKey_<name> table at that "
-                 "1-based position in sqlite_master order and reports that table's name "
-                 "suffix as the category. The comparison behind this mapping was made on "
-                 "the one tested image that held rows (iphone11_ios17, iOS 17.3); the "
-                 "number of codes compared is not recorded here. On the tested image the "
-                 "histogramKey tables were read in the order listed here; the Category "
-                 "column shows each table's name suffix as stored, and the names in this "
-                 "list paraphrase those suffixes: app launch, app intent, "
-                 "point-of-interest "
-                 "category, semantic location, focus mode, CarPlay, device locked, "
-                 "micro-location visit, airplane mode, Wi-Fi event, Bluetooth event, "
-                 "charging event, link action, HomeKit accessory event, location-of-"
-                 "interest visit, person interaction, photos person interaction and entity "
-                 "interaction. The identifier is "
-                 "reported as stored: for an app launch it is a bundle id, for a Wi-Fi "
-                 "event a connect or disconnect with a network name, for a person "
-                 "interaction a handle reference. Some behaviorType codes (seen as 19, 20 "
-                 "and 21) are past the last histogramKey table, so the store does not name "
-                 "them, and on the tested image they are the bulk of the rows; their "
-                 "identifiers there read Enter or Exit followed by a 64-bit number whose "
-                 "meaning "
-                 "is not established, and the code "
-                 "is reported as stored. On the tested images the store held rows on one "
-                 "iOS 17.3 image and was not present on the iOS 18.3 and later images. The "
-                 "behaviors are "
-                 "recorded by the system, so a row is not evidence a person performed the "
-                 "action. behaviors.db is named, without a description of its contents, in "
-                 "0x11 Forensics and Consulting, 'That is one smart Apple', "
-                 "https://0x11forensicssc.com/f/that-is-one-smart-apple, 2026-07-21. The "
-                 "reading of the tables given here is this parser's own.",
+        "notes": ("Each row is a record of the behaviorEventsExtended table. Timestamp is stored as seconds"
+                 " since 2001-01-01 UTC; the fraction of a second is not shown. Of the images tested, 10 "
+                 "(iOS 16.5 to 17.6.1) hold behaviors.db and only iphone11_ios17 (iOS 17.3) and hc_ios17_2"
+                 " (iOS 17.2.1) hold rows in this table; the counts below come from those two. All but 1 "
+                 "of 216 AppLaunch rows fell within one second of the start of an app usage record for the"
+                 " same app in knowledgeC.db. Every AppIntent and DeviceLocked row fell within one second "
+                 "of the start or end of an app intent or lock state record there, compared by time alone."
+                 " The times of the other categories were not compared. The stored behaviorType is a "
+                 "number. Category is the part of the table name after histogramKey_, for the table at "
+                 "that position when the histogramKey tables are counted in the order the database lists "
+                 "them. The data supports 12 of these labels, because every identifier logged under the "
+                 "number is in that table and in no other: AppLaunch, AppIntent, POICategory, "
+                 "UserFocusComputedMode, CarPlay, DeviceLocked, MicrolocationVisit, AirplaneMode, "
+                 "WiFiEvent, ChargingEvent, LOIVisit and PersonInteraction. Six others had no rows, so "
+                 "their labels would rest on position alone: SemanticLocation, BluetoothEvent, LinkAction,"
+                 " HomeKitAccessoryEvent, PhotosPersonInteraction and EntityInteraction. Numbers 19, 20 "
+                 "and 21 have no table and are shown as behaviorType and the number. They are 29,476 of "
+                 "the 30,817 rows; their identifiers read Enter or Exit and a 64-bit number whose meaning "
+                 "is not established. The identifier is reported as stored. For AppLaunch it is a bundle "
+                 "id. For WiFiEvent it is Connect or Disconnect and a network name: the name was in "
+                 "com.apple.wifi.known-networks.plist on all 251 rows. For PersonInteraction it was blank "
+                 "on 113 of 120 rows and otherwise a short prefix and a number whose meaning is not "
+                 "established. Seconds Since Previous Event is not counted from the row above. On all "
+                 "23,949 rows that hold a value it was the time since the last earlier event with the same"
+                 " behaviorType and identifier. It is blank on 6,868 rows, which have no earlier event of "
+                 "that kind. A row does not by itself show that a person performed the action. The "
+                 "histogram, behaviorPopularity and person interaction mechanism tables in the same file "
+                 "are not read. behaviors.db is named, without a description of its contents, in 0x11 "
+                 "Forensics and Consulting, 'That is one smart Apple', "
+                 "https://0x11forensicssc.com/f/that-is-one-smart-apple, 2026-07-21. The reading of the "
+                 "tables given here is this parser's own."),
         "paths": (
             '*/mobile/Library/IntelligencePlatform/behaviors.db*',),
         "output_types": "standard",
         "artifact_icon": "activity",
         "sample_data": {
+            "abe_ios16": "iOS 16.5 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 0 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 0 rows",
+            "felix23_ios16": "iOS 16.5 | 0 rows",
+            "felix_ios17": "iOS 17.6.1 | 0 rows",
+            "fsfull002_ios17": "iOS 17.1 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 5631 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | 25186 rows",
             "otto_ios17": "iOS 17.5.1 | 0 rows",
-            "felix_ios17": "iOS 17.6.1 | 0 rows",
-            "cookbook_ios1751": "iOS 17.5.1 | 0 rows",
         },
     },
 }
@@ -62,10 +66,10 @@ from scripts.ilapfuncs import artifact_processor, get_file_path, \
 def _category_map(cur):
     """Return {behaviorType: category label}. The behaviorType code is the 1-based
     position of the category in the ordered histogramKey_<name> tables shipped in the
-    database. The position was compared with the code on one image that held rows; the
-    number of codes compared is not recorded. The mapping is applied by position alone,
-    so a category whose table is empty is named the same way. Codes past the last table
-    are left unmapped."""
+    database. The identifiers logged under 12 codes on iphone11_ios17, and under 9 of
+    them on hc_ios17_2, are in the table at that position and in no other. A category
+    whose table is empty is named by position alone. Codes past the last table are left
+    unmapped."""
     tables = [row[0] for row in cur.execute(
         "select name from sqlite_master where type='table' "
         "and name like 'histogramKey\\_%' escape '\\' order by rowid")]
