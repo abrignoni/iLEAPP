@@ -157,6 +157,18 @@ class WireJoinOccurrencesTests(unittest.TestCase):
                               ('bb', epoch + datetime.timedelta(seconds=600000010))])
             self.assertEqual([row[3] for row in rows if row[8] is None], ['unmatched'])
 
+    def test_zero_pair_is_no_place(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / 'store.wiredatabase'
+            connection, _, _ = _create(path)
+            connection.executemany('INSERT INTO ZUSER VALUES (?, ?, NULL, NULL, NULL)', [(i, str(i)) for i in range(1, 5)])
+            connection.executemany('INSERT INTO ZUSERCLIENT VALUES (?, NULL, ?, ?)',
+                                   [(1, 0.0, 0.0), (2, 0.0, 7.5), (3, 1.5, 0.0), (4, None, None)])
+            connection.commit()
+            connection.close()
+            _, rows, _ = _users([str(path)])
+        self.assertEqual([row[-2:] for row in rows], [('', ''), (0.0, 7.5), (1.5, 0.0), (None, None)])
+
     def test_own_wal_and_first_input_selection_and_message_sibling(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
