@@ -22,46 +22,39 @@ __artifacts_v2__ = {
         'name': 'WebKit - Additional Cache Records',
         'description': 'Resource URLs and HTTP response metadata from additional WebKit '
                        'NetworkCache stores, including SafariViewService.',
-        'author': '@ForensikITGmbH',
-        'creation_date': '2026-10-12', 'last_update_date': '2026-12-23',
+        'author': '@ForensikITGmbH, Claude',
+        'creation_date': '2026-10-12', 'last_update_date': '2026-12-24',
         'requirements': 'none', 'category': 'Browsers',
-        'notes': 'Complements the original webkit.py artifact without changing it. Records '
-                 'under Library/Caches/WebKit/NetworkCache are left to that artifact. '
-                 'Builds on NetworkCache research by @JamesHabben. '
-                 'The resource decoder reads storage versions 16 and 17. Version 17 was '
-                 'decoded with the version 16 layout on two iOS 18 images. The header '
-                 'hash matched on all 11,866 records and Parse Status read Decoded '
-                 'fields on every record. The WebKit commit that raised the version changed how the '
-                 'key hash is computed and how certificate information is encoded; the '
-                 'positions of the decoded fields were the same in the tested data. '
-                 'Other versions, including version 18 set in WebKit '
-                 'source on 2026-08-28, are listed with an unsupported-version status '
-                 'and no decoded fields; no version 18 sample was tested. '
-                 'A cache entry is evidence '
-                 'of a cached resource, not a user navigation or link click. Timestamp '
-                 'is the stored cache-entry time in Unix seconds. Records Folder is the name '
-                 'of the folder under Records that holds the record. Raw time, byte range '
-                 'and partial-decoding status are retained. Byte Range held no value on '
-                 'any of the 12,158 rows in the four tested images with data. '
-                 'Header hashes are checked '
-                 'when the corresponding store salt is acquired; persistence checksums '
-                 'are not verified. For a record outside an app container, Identifier is the '
-                 'folder name after Library/Caches or Library/WebKit when it starts with com., '
-                 'and Container Type then reads System service; neither comes from owner '
-                 'metadata. Additional encoded fields are shown only in the module\'s research '
-                 'mode, which is off by default. There, Header is the storage version, Meta SHA1 '
-                 'and Body SHA1 are hashes of the store salt plus the data, Encoding Type is the '
-                 'text encoding name, and Has Cookie is Yes when a response header name contains '
-                 'cookie. '
-                 'Sources, WebKit at a storage version 17 commit: '
-                 'https://github.com/WebKit/WebKit/blob/'
-                 'cffd5ed032c478c1dee5311a89b91e64909e8b90/Source/WebKit/'
-                 'NetworkProcess/cache/NetworkCacheStorage.cpp#L739 ; '
-                 'https://github.com/WebKit/WebKit/blob/'
-                 'cffd5ed032c478c1dee5311a89b91e64909e8b90/Source/WebKit/'
-                 'NetworkProcess/cache/NetworkCacheEntry.cpp#L87 ; version 17 change: '
-                 'https://github.com/WebKit/WebKit/commit/'
-                 '484500b2c078b29f80e12b8130c3f95ca698e2d3',
+        'notes': ("Reads WebKit NetworkCache stores outside Library/Caches/WebKit/NetworkCache, which "
+                 "WebKit Cache Records covers. Builds on NetworkCache research by @JamesHabben. A row "
+                 "shows a cached resource, not a page visit or a link click. Timestamp (Unix seconds, "
+                 "shown in UTC) is the device clock when WebKit built the entry: when a response or "
+                 "redirect was stored, or when an entry was updated after a check with the server. It is "
+                 "not necessarily the first load. In the cited WebKit source, Partition (as stored) is the"
+                 " registrable domain of the top-level page's origin. It is empty when WebKit gives none, "
+                 "as on 5 wilkerson_iphone16_ios26 rows. URI can be on another site, and the partition "
+                 "does not show that the user chose to visit that site. Content Type is the MIME type "
+                 "WebKit stored. It can differ from the one in HTTP Headers. Thumbnail is the cached body,"
+                 " shown when Content Type starts with image/ and the record has a body. Header Hash "
+                 "Status is the result of checking the stored response hash, done when the store's salt "
+                 "was acquired. The stored body hash and the persistence checksums are not checked. Byte "
+                 "Range held no value on the 28,971 rows of abe_ios16, dexter_ios18 and "
+                 "wilkerson_iphone16_ios26. Storage versions 16 and 17 are decoded with the same layout; "
+                 "the response hash matched on all 27,843 version 17 records of dexter_ios18 and "
+                 "wilkerson_iphone16_ios26. Records of other versions are listed without decoded fields. "
+                 "Web Data Store reads SafariViewService for a record under "
+                 "SystemData/com.apple.SafariViewService in an app container, and is blank otherwise. "
+                 "Outside a container, Container Type reads System service and Identifier is the folder "
+                 "name when the folder under Library/WebKit or Library/Caches starts with com.; other "
+                 "records there have blank owner columns, as on 421 dexter_ios18 rows under "
+                 "Library/WebClips. More fields are shown in the module's research mode, off by default. "
+                 "Sources: "
+                 "https://github.com/WebKit/WebKit/blob/484500b2c078b29f80e12b8130c3f95ca698e2d3/Source/ "
+                 "with WebKit/NetworkProcess/cache/NetworkCacheEntry.cpp#L43 and NetworkCache.cpp#L552 "
+                 "(time), NetworkCacheStorage.cpp#L542 and #L571 (hashes), "
+                 "WebCore/dom/ScriptExecutionContext.cpp#L653 and "
+                 "WebCore/platform/network/ResourceRequestBase.cpp#L828 (partition), "
+                 "WebCore/platform/WebCorePersistentCoders.cpp#L668 (response)."),
         'paths': (
             '*/NetworkCache/Version*/salt',
             '*/NetworkCache/Version*/Records/*/Resource/*',
@@ -73,11 +66,20 @@ __artifacts_v2__ = {
         ),
         'output_types': 'standard', 'research_mode': False, 'artifact_icon': 'archive',
         'sample_data': {
+            'abe_ios16': 'iOS 16.5 | 1128 rows | storage version 16',
             'ctf2020_ios12': 'iOS 12.4 | 0 rows',
-            'magnet_ios16': 'iOS 16.1.1 | 20 rows | storage version 16',
-            'iphone11_ios17': 'iOS 17.3 | 272 rows | storage version 16',
             'dexter_ios18': 'iOS 18.3.2 | 11862 rows | storage version 17',
+            'falken_ios26': 'iOS 26.2.1 | 385 rows | storage version 17',
+            'felix23_ios16': 'iOS 16.5 | 27 rows | storage version 16',
+            'felix_ios17': 'iOS 17.6.1 | 68 rows | storage version 16',
+            'hc_ios17_2': 'iOS 17.2.1 | 222 rows | storage version 16',
             'hc_ios18_7': 'iOS 18.7.8 | 4 rows | storage version 17',
+            'hexordia_ios1651': 'iOS 16.5.1 | 178 rows | storage version 16',
+            'hickman_ios14': 'iOS 14.3 | 41 rows | storage version 16',
+            'hill_iphone15pro_ios26': 'iOS 26.3.1 | 346 rows | storage version 17',
+            'iphone11_ios17': 'iOS 17.3 | 272 rows | storage version 16',
+            'magnet_ios16': 'iOS 16.1.1 | 20 rows | storage version 16',
+            'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 15981 rows | storage version 17',
         },
     },
 }
@@ -87,6 +89,8 @@ _SUPPORTED_VERSIONS = (16, 17)
 _MAX_STRING_BYTES = 16 * 1024 * 1024
 _MAX_IMAGE_BYTES = 64 * 1024 * 1024
 
+# Header is the storage version, Meta SHA1 and Body SHA1 are hashes of the store salt plus the data, Encoding Type is
+# the text encoding name, and Has Cookie is Yes when a response header name contains cookie.
 RESEARCH_HEADERS = (
     ('Timestamp', 'datetime'), 'Raw Timestamp',
     'Records Folder', 'File', 'Salt', 'Header', 'Partition (as stored)',
@@ -278,7 +282,7 @@ def webkit_additional_cache_records(context):
     research = context.get_artifact_info().get('research_mode', False)
     headers = RESEARCH_HEADERS if research else (
         ('Timestamp', 'datetime'), 'Raw Timestamp',
-        'Records Folder', 'File', 'Salt', 'URI',
+        'Records Folder', 'File', 'Salt', 'URI', 'Partition (as stored)',
         'Content Type', 'Body Size', 'Is Body Inline', 'HTTP Headers', 'Response Code',
         'Full File Path', ('Thumbnail', 'media'),
     )
