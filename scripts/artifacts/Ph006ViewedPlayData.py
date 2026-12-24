@@ -15,14 +15,16 @@ __artifacts_v2__ = {
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'What sets the Last Viewed Date is not established here. It can be blank on a row whose view or'
+'notes': 'Date columns are stored as seconds since 2001-01-01 UTC. The module converts them to UTC, to the whole second.'
+' What sets the Last Viewed Date is not established here. It can be blank on a row whose view or'
 ' play count is above 0, so a blank date does not show that the asset was never viewed. Some'
 ' iOS 16 databases, such as those of magnet_ios16 (iOS 16.1.1) and belkactf6_tar (iOS 16.3), do not'
 ' have that column, and then the date is blank on every row.'
 ' On iOS 16.6 and later a row with a blank Last Viewed Date has no time in the first column and is not'
 ' placed on the LAVA timeline.'
 ' View_Presentation (ZVIEWPRESENTATION, iOS 18 and later) is shown as stored. What its values mean'
-' is not established. iOS 27 is read with the same query as iOS 18 and iOS 26. No image in'
+' is not established. The module does not check the Shared with You (SWY) meaning that the Syndication'
+' Identifier header names. iOS 27 is read with the same query as iOS 18 and iOS 26. No image in'
 ' sample_data is iOS 11 or iOS 27.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
@@ -72,13 +74,15 @@ __artifacts_v2__ = {
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'No image in sample_data produced a row. What sets the Last Viewed Date is not established here.'
+'notes': 'No image in sample_data produced a row. Date columns are stored as seconds since 2001-01-01 UTC.'
+' The module converts them to UTC, to the whole second. What sets the Last Viewed Date is not established here.'
 ' A blank date does not show that the asset was never viewed. Some iOS 16 databases do not have that'
 ' column, and then the date is blank on every row.'
 ' On iOS 16.6 and later a row with a blank Last Viewed Date has no time in the first column and is not'
 ' placed on the LAVA timeline.'
 ' View_Presentation (ZVIEWPRESENTATION, iOS 18 and later) is shown as stored. What its values mean'
-' is not established. iOS 27 is read with the same query as iOS 18 and iOS 26. No image in'
+' is not established. The module does not check the Shared with You (SWY) meaning that the Syndication'
+' Identifier header names. iOS 27 is read with the same query as iOS 18 and iOS 26. No image in'
 ' sample_data is iOS 11 to 14 or iOS 27.',
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
@@ -125,10 +129,12 @@ __artifacts_v2__ = {
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'No image in sample_data produced a row. What sets the Last Viewed Date is not established here.'
+'notes': 'No image in sample_data produced a row. Date columns are stored as seconds since 2001-01-01 UTC.'
+' The module converts them to UTC, to the whole second. What sets the Last Viewed Date is not established here.'
 ' A blank date does not show that the asset was never viewed. A row with a blank Last Viewed Date has'
 ' no time in the first column and is not placed on the LAVA timeline. View_Presentation'
-' (ZVIEWPRESENTATION) is shown as stored. What its values mean is not established. iOS 27 is read'
+' (ZVIEWPRESENTATION) is shown as stored. What its values mean is not established. The module does not'
+' check the Shared with You (SWY) meaning that the Syndication Identifier header names. iOS 27 is read'
 ' with the same query as iOS 18 and iOS 26. No image in sample_data is iOS 27.',
 'paths': ('*/mobile/Library/Photos/Libraries/Application/com.apple.GenerativePlayground/00000000-0000-0000-0000-000000000001.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
@@ -353,7 +359,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
         zAsset.ZUUID AS 'zAsset-UUID',
@@ -382,7 +388,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
         'zAddAssetAttr- Original Filename',
         'zCldMast- Original Filename',
         'zCldMast-Import Session ID',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        'zAddAssetAttr- Syndication Identifier-SWY',
         'zAsset-zPK',
         'zAddAssetAttr-zPK',
         'zAsset-UUID',
@@ -413,7 +419,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
         zAsset.ZUUID AS 'zAsset-UUID',
@@ -443,7 +449,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
         'zAddAssetAttr- Original Filename',
         'zCldMast- Original Filename',
         'zCldMast-Import Session ID',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        'zAddAssetAttr- Syndication Identifier-SWY',
         'zAsset-zPK',
         'zAddAssetAttr-zPK',
         'zAsset-UUID',
@@ -474,7 +480,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
         zAsset.ZUUID AS 'zAsset-UUID',
@@ -504,7 +510,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
         'zCldMast-Import Session ID-11',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-12',
+        'zAddAssetAttr- Syndication Identifier-SWY-12',
         'zAsset-zPK-13',
         'zAddAssetAttr-zPK-14',
         'zAsset-UUID-15',
@@ -536,7 +542,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
         zAsset.ZUUID AS 'zAsset-UUID',
@@ -568,7 +574,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
         'zAddAssetAttr- Original Filename-10',
         'zCldMast- Original Filename-11',
         'zCldMast-Import Session ID-12',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-13',
+        'zAddAssetAttr- Syndication Identifier-SWY-13',
         'zAsset-zPK-14',
         'zAddAssetAttr-zPK-15',
         'zAsset-UUID-16',
@@ -787,7 +793,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
         zAsset.ZUUID AS 'zAsset-UUID',
@@ -816,7 +822,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
         'zAddAssetAttr- Original Filename',
         'zCldMast- Original Filename',
         'zCldMast-Import Session ID',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        'zAddAssetAttr- Syndication Identifier-SWY',
         'zAsset-zPK',
         'zAddAssetAttr-zPK',
         'zAsset-UUID',
@@ -847,7 +853,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
         zAsset.ZUUID AS 'zAsset-UUID',
@@ -877,7 +883,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
         'zAddAssetAttr- Original Filename',
         'zCldMast- Original Filename',
         'zCldMast-Import Session ID',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        'zAddAssetAttr- Syndication Identifier-SWY',
         'zAsset-zPK',
         'zAddAssetAttr-zPK',
         'zAsset-UUID',
@@ -908,7 +914,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
         zAsset.ZUUID AS 'zAsset-UUID',
@@ -938,7 +944,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
         'zCldMast-Import Session ID-11',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-12',
+        'zAddAssetAttr- Syndication Identifier-SWY-12',
         'zAsset-zPK-13',
         'zAddAssetAttr-zPK-14',
         'zAsset-UUID-15',
@@ -970,7 +976,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
         zAsset.ZUUID AS 'zAsset-UUID',
@@ -1002,7 +1008,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
         'zAddAssetAttr- Original Filename-10',
         'zCldMast- Original Filename-11',
         'zCldMast-Import Session ID-12',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-13',
+        'zAddAssetAttr- Syndication Identifier-SWY-13',
         'zAsset-zPK-14',
         'zAddAssetAttr-zPK-15',
         'zAsset-UUID-16',
@@ -1055,7 +1061,7 @@ def Ph006_3ViewandPlayDataGenPlayPsql(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
         zAsset.ZUUID AS 'zAsset-UUID',
@@ -1087,7 +1093,7 @@ def Ph006_3ViewandPlayDataGenPlayPsql(context):
         'zAddAssetAttr- Original Filename-10',
         'zCldMast- Original Filename-11',
         'zCldMast-Import Session ID-12',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-13',
+        'zAddAssetAttr- Syndication Identifier-SWY-13',
         'zAsset-zPK-14',
         'zAddAssetAttr-zPK-15',
         'zAsset-UUID-16',

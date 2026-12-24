@@ -14,14 +14,19 @@ __artifacts_v2__ = {
                  "one, the others are not reported here. On iOS 18 and later the rows are not limited to "
                  "other participants: on dexter_ios18, 801 of 864 rows have Is Current User 1 and 63 have "
                  "0. The text labels beside coded values are interpretations carried in the query. The "
-                 "research page linked in the description does not define the codes. A label containing "
+                 "research page linked in the description does not list what each code means. A label containing "
                  "StillTesting, STILLTESTING or Still_Testing is marked in the query as still being "
                  "tested. A code with no label is shown as Unknown-New-Value! followed by the stored "
-                 "number. The sort token is shown as a date, and a stored 0 is left blank. On dexter_ios18"
-                 " it equals Date Created on all 864 rows. The two can differ on other images. What the "
-                 "sort token marks is not established. Of 26 images run, only dexter_ios18 (iOS 18.3.2) "
-                 "returned rows. The iOS 16 and 17 query returned none on 12 images, so its output has not"
-                 " been seen. iOS 27.2 is read with the same query as iOS 26. Four iOS 26 images (26.2.1 "
+                 "number. The stored number is the value to rely on. Date columns are stored as seconds "
+                 "since 2001-01-01 UTC. The module converts them to UTC, to the whole second. The EXIF "
+                 "string is shown as stored. On dexter_ios18 no stored string carries a zone, and 30 of "
+                 "the 864 rows have no string. The sort token is shown as a date, and a stored 0 is "
+                 "left blank. On dexter_ios18 it equals Date Created on all 864 rows. The two can differ "
+                 "on other images. What the sort token marks, and the CameraRoll in its header, are not "
+                 "established. The module does not check the Shared with You (SWY) meaning that the "
+                 "Syndication Identifier header names. Of 26 images run, only dexter_ios18 (iOS 18.3.2) "
+                 "returned rows. The iOS 16 and 17 query returned none on 12 images, so its output has "
+                 "not been seen. iOS 27.2 is read with the same query as iOS 26. Four iOS 26 images (26.2.1 "
                  "to 26.5.2) returned no rows, and output on iOS 26 and 27 has not been seen. "
                  "ZASSET.ZISRECENTLYSAVED is absent on hc_ios26 and wilkerson_iphone16_ios26 (iOS 26.5.2);"
                  " that column is reported empty there. The iOS 27.2 store has no ZSHAREPARTICIPANT.ZROLE;"
@@ -106,7 +111,7 @@ def Ph033iCldSPLAssetsfromothercontribPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAsset.ZSYNDICATIONSTATE
             WHEN 0 THEN '0-PhDaPs-NA_or_SyndPs-Received-SWY_Synd_Asset-0'
             WHEN 1 THEN '1-SyndPs-Sent-SWY_Synd_Asset-1'
@@ -203,11 +208,11 @@ def Ph033iCldSPLAssetsfromothercontribPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint',
         zAddAssetAttr.ZADJUSTEDFINGERPRINT AS 'zAddAssetAttr.Adjusted Fingerprint',
         CASE SPLzSharePartic.ZISCURRENTUSER
@@ -258,7 +263,7 @@ def Ph033iCldSPLAssetsfromothercontribPhDaPsql(context):
         'zAsset-Filename-4',
         'zAddAssetAttr- Original Filename-5',
         'zCldMast- Original Filename-6',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-7',
+        'zAddAssetAttr- Syndication Identifier-SWY-7',
         'zAsset-Syndication State-8',
         'zAsset-Bundle Scope-9',
         'zAddAssetAttr-Imported by-10',
@@ -279,11 +284,11 @@ def Ph033iCldSPLAssetsfromothercontribPhDaPsql(context):
         'zAsset-Hidden-25',
         'zAsset-Avalanche_Pick_Type-BurstAsset-26',
         'zAddAssetAttr-Cloud_Avalanche_Pick_Type-BurstAsset-27',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-28',
+        'zAsset-Trashed State-RecentlyDeleted-28',
         ('zAsset-Trashed Date-29', 'datetime'),
         'zAsset-Trashed by Participant= zShareParticipant_zPK-30',
         'zAddAssetAttr-zPK-31',
-        'zAsset-UUID = store.cloudphotodb-32',
+        'zAsset-UUID-32',
         'zAddAssetAttr-Master Fingerprint-33',
         'zAddAssetAttr.Adjusted Fingerprint-34',
         'SPLzSharePartic-Is Current User-35',
@@ -323,7 +328,7 @@ def Ph033iCldSPLAssetsfromothercontribPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAsset.ZSYNDICATIONSTATE
             WHEN 0 THEN '0-PhDaPs-NA_or_SyndPs-Received-SWY_Synd_Asset-0'
             WHEN 1 THEN '1-SyndPs-Sent-SWY_Synd_Asset-1'
@@ -441,11 +446,11 @@ def Ph033iCldSPLAssetsfromothercontribPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',       
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Original Stable Hash',
         zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash',
         CASE SPLzSharePartic.ZISCURRENTUSER
@@ -503,7 +508,7 @@ def Ph033iCldSPLAssetsfromothercontribPhDaPsql(context):
         'zAsset-Filename-4',
         'zAddAssetAttr- Original Filename-5',
         'zCldMast- Original Filename-6',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-7',
+        'zAddAssetAttr- Syndication Identifier-SWY-7',
         'zAsset-Syndication State-8',
         'zAsset-Bundle Scope-9',
         'zAddAssetAttr-Imported by-10',
@@ -524,15 +529,15 @@ def Ph033iCldSPLAssetsfromothercontribPhDaPsql(context):
         ('zAsset-Last Shared Date-25', 'datetime'),
         'zAsset-Is_Detected_Screenshot-26',
         'zAsset-Hidden-27',
-        'zAsset-Adjustments_State-Camera-Effects-Filters-28',
+        'zAsset-Adjustments_State-28',
         'zAsset-Avalanche_Kind-29',
         'zAsset-Avalanche_Pick_Type-BurstAsset-30',
         'zAddAssetAttr-Cloud_Avalanche_Pick_Type-BurstAsset-31',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-32',
+        'zAsset-Trashed State-RecentlyDeleted-32',
         ('zAsset-Trashed Date-33', 'datetime'),
         'zAsset-Trashed by Participant= zShareParticipant_zPK-34',
         'zAddAssetAttr-zPK-35',
-        'zAsset-UUID = store.cloudphotodb-36',
+        'zAsset-UUID-36',
         'zAddAssetAttr-Original Stable Hash-37',
         'zAddAssetAttr.Adjusted Stable Hash-38',
         'SPLzSharePartic-Is Current User-39',
