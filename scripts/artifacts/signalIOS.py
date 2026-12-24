@@ -2,23 +2,33 @@ __artifacts_v2__ = {
     "get_signalIOSMessages": {
         "name": "Signal - Messages",
         "description": "Parses the rows of model_TSInteraction in the encrypted Signal database: messages with their direction, author, conversation and body, and other interaction records, which are labelled by their record type.",
-        "author": "Alexis Brignoni",
+        "author": "Alexis Brignoni, Claude",
         "creation_date": "2026-07-26",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Signal encrypts its database with a key held in the iOS keychain. The keychain "
-                 "is captured separately from the file system extraction, so supply it with "
-                 "--keychain or the keychain field in the GUI. Read, Voice Message, View Once and "
-                 "Remotely Deleted show Yes for a stored value other than 0, No for a stored 0, "
-                 "and are blank where the value is NULL or the column is absent from this "
-                 "database version. Reference: Signal-iOS, 'SDSRecordType.swift "
-                 "(incomingMessage = 19, outgoingMessage = 21)', "
-                 "https://github.com/signalapp/Signal-iOS/blob/"
-                 "a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Storage/Database/"
-                 "SDSRecordType.swift#L24-L26 Reference: SQLCipher documentation, "
-                 "'cipher_plaintext_header_size', "
-                 "https://www.zetetic.net/sqlcipher/sqlcipher-api/#cipher_plaintext_header_size",
+        "notes": ("Signal's database is encrypted and needs the device's keychain. When none is supplied "
+                 "with --keychain or the keychain field in the GUI, a keychain the extraction carries as "
+                 "extra/KeychainDump/backup_keychain_v2.plist or keychain-backup.plist is used. Received "
+                 "Timestamp is the stored receivedAtTimestamp. On rows that are not Incoming it is a time "
+                 "the app set for the record, not a receipt by anyone. Conversation With is blank for "
+                 "group conversations; Thread ID keeps the rows of one group together. Other record types "
+                 "are shown by number, among them 9 errorMessage, 10 infoMessage and 20 call. Author reads"
+                 " Signed-in account on Outgoing rows, which store no author. Attachments and Attachment "
+                 "Count cover only files found in the extraction that the model_TSAttachment table links "
+                 "to a message. Newer databases keep attachments in the Attachment and "
+                 "MessageAttachmentReference tables, which are not read, so a 0 does not show that a "
+                 "message had none. Read, Voice Message, View Once and Remotely Deleted show Yes for a "
+                 "stored value other than 0, No for a stored 0, and are blank where the value is NULL or "
+                 "the column is absent from this database version. Voice Message is not stored on Incoming"
+                 " messages, nor Read on Outgoing ones. Reference: Signal-iOS, 'SDSRecordType.swift "
+                 "(errorMessage = 9, infoMessage = 10, incomingMessage = 19, call = 20, outgoingMessage = "
+                 "21)', "
+                 "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Storage/Database/SDSRecordType.swift#L18-L26"
+                 " 'TSInteraction.h (receivedAtTimestamp)', "
+                 "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Messages/Interactions/TSInteraction.h#L97-L109"
+                 " Reference: SQLCipher documentation, 'cipher_plaintext_header_size', "
+                 "https://www.zetetic.net/sqlcipher/sqlcipher-api/#cipher_plaintext_header_size"),
         "paths": ('*/AppGroup/*/grdb*/signal.sqlite*',
                   # attachments are stored in the clear, so they only need locating
                   '*/AppGroup/*/Attachments/*',
@@ -44,22 +54,36 @@ __artifacts_v2__ = {
             "felix23_ios16": "16 rows",
             "iphone11_ios17": "52 rows",
             "otto_ios17": "32 rows",
+            "adams_iphone12mini": "40 rows",
+            "hickman_ios15": "27 rows",
         },
     },
     "get_signalIOSContacts": {
         "name": "Signal - Contacts",
         "description": "Parses Signal recipients, including phone numbers and ACI/PNI identifiers.",
-        "author": "Alexis Brignoni",
+        "author": "Alexis Brignoni, Claude",
         "creation_date": "2026-07-26",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Requires the keychain, supplied with --keychain or the keychain field in the "
-                 "GUI. Unregistered is Yes where unregisteredAtTimestamp holds a value other "
-                 "than 0, No where it is NULL or 0, and blank where the column is absent from "
-                 "this database version. Phone Number Discoverable shows Yes for a stored value "
-                 "other than 0, No for a stored 0, and is blank where the value is NULL or the "
-                 "column is absent.",
+        "notes": ("Signal's database is encrypted and needs the device's keychain. When none is supplied "
+                 "with --keychain or the keychain field in the GUI, a keychain the extraction carries as "
+                 "extra/KeychainDump/backup_keychain_v2.plist or keychain-backup.plist is used. "
+                 "Unregistered is Yes where unregisteredAtTimestamp holds a value other than 0, No where "
+                 "it is NULL or 0, and blank where the column is absent from this database version. "
+                 "Unregistered Timestamp is when Signal marked the recipient unregistered, on this device "
+                 "or on another device or backup of the same account. It is not when an account was "
+                 "closed. It is blank for a stored 1, a placeholder Signal writes for a recipient with no "
+                 "known device (568 of 582 rows on abe_ios16). Unregistered Yes on such a row does not "
+                 "show that the person ever had a Signal account. Phone Number Discoverable shows Yes for "
+                 "a stored value other than 0, No for a stored 0, and is blank where the value is NULL or "
+                 "the column is absent. Reference: Signal-iOS, 'SignalRecipient.swift "
+                 "(distantPastUnregisteredTimestamp = 1)', "
+                 "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Contacts/SignalRecipient/SignalRecipient.swift#L25"
+                 " "
+                 "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Contacts/SignalRecipient/SignalRecipient.swift#L119"
+                 " "
+                 "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Contacts/SignalRecipient/SignalRecipient.swift#L205-L218"),
         "paths": ('*/AppGroup/*/grdb*/signal.sqlite*',
                   # so a keychain the extraction carries is available to decrypt with
                   '*/extra/KeychainDump/backup_keychain_v2.plist',
@@ -73,24 +97,46 @@ __artifacts_v2__ = {
             "felix_ios17": "6 rows",
             "iphone11_ios17": "7 rows",
             "otto_ios17": "39 rows",
+            "adams_iphone12mini": "4 rows",
+            "hickman_ios15": "10 rows",
         },
     },
     "get_signalIOSThreads": {
         "name": "Signal - Conversations",
-        "description": "Parses Signal conversations, including the other party, creation time and archived state.",
-        "author": "Alexis Brignoni",
+        "description": "Parses the thread records of the Signal database, with the contact where one is stored, creation time, archived state and number of interaction records.",
+        "author": "Alexis Brignoni, Claude",
         "creation_date": "2026-07-26",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Requires the keychain, supplied with --keychain or the keychain field in the "
-                 "GUI. Type is Group where the thread's groupModel column holds a value, One "
-                 "to one where that column is present and empty, and blank where this database "
-                 "version has no groupModel column. Conversation With is the thread's "
-                 "contactPhoneNumber or contactUUID and is blank where neither holds a value. "
-                 "Archived and Marked Unread show Yes for a stored value other than 0, No for a "
-                 "stored 0, and are blank where the value is NULL or the column is absent from "
-                 "this database version.",
+        "notes": ("Signal's database is encrypted and needs the device's keychain. When none is supplied "
+                 "with --keychain or the keychain field in the GUI, a keychain the extraction carries as "
+                 "extra/KeychainDump/backup_keychain_v2.plist or keychain-backup.plist is used. A row is a"
+                 " thread record and does not by itself show that messages were exchanged. Archived, "
+                 "Marked Unread and Muted Until are read from the thread_associated_data table, where "
+                 "Signal keeps the current state, and from model_TSThread, whose columns Signal's code "
+                 "names obsolete, only where the database has no such table. Archived and Marked Unread "
+                 "show Yes for a stored value other than 0, No for a stored 0, and are blank where nothing"
+                 " is stored. Muted Until is blank for a stored 0. A mute with no end is stored as the "
+                 "largest signed 64-bit number and shows as 2262-04-11 23:47:16, which is not a real end "
+                 "date. Signal sets that mute itself on its release notes thread. No muted conversation "
+                 "was seen on abe_ios16 or otto_ios17. Type is Group where the thread's groupModel column "
+                 "holds a value, One to one for every other row, and blank where this database version has"
+                 " no groupModel column. One to one therefore includes Signal's private story threads and "
+                 "its release notes thread, which have no Conversation With. Conversation With is the "
+                 "thread's contactPhoneNumber or contactUUID and is blank where neither holds a value; "
+                 "kLocalProfileUniqueId there is Signal's placeholder for the local user. Message Count is"
+                 " the number of model_TSInteraction rows, which include calls, information and error "
+                 "records. Reference: Signal-iOS, 'ThreadAssociatedData.swift (isArchived, isMarkedUnread,"
+                 " mutedUntilTimestamp, alwaysMutedTimestamp)', "
+                 "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Contacts/ThreadAssociatedData.swift#L10-L46"
+                 " 'TSThread.swift (privateStoryThread = 72, isArchivedObsolete, isMarkedUnreadObsolete, "
+                 "mutedUntilTimestampObsolete)', "
+                 "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Contacts/TSThread.swift#L16-L89"
+                 " 'TSReleaseNotesThread.swift', "
+                 "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Threads/TSReleaseNotesThread.swift#L13-L29"
+                 " 'OWSUserProfile.swift (localProfilePhoneNumber)', "
+                 "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Profiles/OWSUserProfile.swift#L177"),
         "paths": ('*/AppGroup/*/grdb*/signal.sqlite*',
                   # so a keychain the extraction carries is available to decrypt with
                   '*/extra/KeychainDump/backup_keychain_v2.plist',
@@ -104,6 +150,8 @@ __artifacts_v2__ = {
             "felix_ios17": "2 rows",
             "iphone11_ios17": "6 rows",
             "otto_ios17": "32 rows",
+            "adams_iphone12mini": "5 rows",
+            "hickman_ios15": "4 rows",
         },
     },
 }
@@ -135,6 +183,10 @@ SIGNAL_HMAC = 'sha512'
 RECORD_TYPE_INCOMING = 19
 RECORD_TYPE_OUTGOING = 21
 MESSAGE_DIRECTIONS = {RECORD_TYPE_INCOMING: 'Incoming', RECORD_TYPE_OUTGOING: 'Outgoing'}
+
+# SignalRecipient.Constants.distantPastUnregisteredTimestamp: stored for a recipient that
+# has no known device, in place of a time
+UNREGISTERED_PLACEHOLDER = 1
 
 _decrypted_cache = {}
 
@@ -370,7 +422,7 @@ def get_signalIOSContacts(context):
                 row[1] or '',
                 row[2] or '',
                 ('Yes' if row[3] else 'No') if 'unregisteredAtTimestamp' in columns else '',
-                convert_unix_ts_to_utc(row[3]) if row[3] else '',
+                convert_unix_ts_to_utc(row[3]) if row[3] not in (None, 0, UNREGISTERED_PLACEHOLDER) else '',
                 _yes_no(row[4]),
                 row[6] or '',
             ))
@@ -397,15 +449,24 @@ def get_signalIOSThreads(context):
         if not columns:
             connection.close()
             continue
+        # Signal moved the thread's state to its own table and calls the old columns obsolete
+        state_table, state_columns, state_join = 'model_TSThread', columns, ''
+        associated_columns = _table_columns(connection, 'thread_associated_data')
+        if associated_columns:
+            state_table, state_columns = 'thread_associated_data', associated_columns
+            state_join = ('LEFT JOIN thread_associated_data '
+                          'ON thread_associated_data.threadUniqueId = model_TSThread.uniqueId')
         cursor = connection.cursor()
         cursor.execute(f'''
         SELECT {_select_list(columns, 'model_TSThread',
                              ['creationDate', 'contactPhoneNumber', 'contactUUID',
-                              'groupModel', 'isArchived', 'isMarkedUnread',
-                              'messageDraft', 'mutedUntilTimestamp', 'uniqueId'])},
+                              'groupModel', 'messageDraft', 'uniqueId'])},
+            {_select_list(state_columns, state_table,
+                          ['isArchived', 'isMarkedUnread', 'mutedUntilTimestamp'])},
             (SELECT count(*) FROM model_TSInteraction
              WHERE model_TSInteraction.uniqueThreadId = model_TSThread.uniqueId)
         FROM model_TSThread
+        {state_join}
         ORDER BY model_TSThread.creationDate
         ''')
         for row in cursor:
@@ -414,11 +475,11 @@ def get_signalIOSThreads(context):
                 row[1] or row[2] or '',
                 ('Group' if row[3] else 'One to one') if 'groupModel' in columns else '',
                 row[9],
-                _yes_no(row[4]),
-                _yes_no(row[5]),
-                row[6] or '',
-                convert_unix_ts_to_utc(row[7]) if row[7] else '',
-                row[8] or '',
+                _yes_no(row[6]),
+                _yes_no(row[7]),
+                row[4] or '',
+                convert_unix_ts_to_utc(row[8]) if row[8] else '',
+                row[5] or '',
             ))
         connection.close()
 
