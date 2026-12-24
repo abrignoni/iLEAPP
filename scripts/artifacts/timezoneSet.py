@@ -4,9 +4,9 @@ __artifacts_v2__ = {
         "name": "Timezone Set",
         "description": "The timezoneset key of com.apple.preferences.datetime.plist, reported as "
                        "stored. What the value records is not established.",
-        "author": "@AlexisBrignoni",
+        "author": "@AlexisBrignoni, Claude",
         "creation_date": "2023-10-04",
-        "last_update_date": "2026-07-21",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Information",
         "notes": "",
@@ -29,6 +29,16 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 1 row",
             "jess_ios15": "iOS 15.0.2 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | 1 row",
+            "adams_iphone12mini": "iOS 17.1.1 | 1 row",
+            "cookbook_ios1751": "iOS 17.5.1 | 1 row",
+            "falken_ios26": "iOS 26.2.1 | 1 row",
+            "hc_ios17_2": "iOS 17.2.1 | 1 row",
+            "hc_ios26": "iOS 26.5.2 | 1 row",
+            "hexordia_ios1651": "iOS 16.5.1 | 1 row",
+            "hickman_ios15": "iOS 15.3.1 | 1 row",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 1 row",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 1 row",
         }
     }
 }
@@ -60,7 +70,7 @@ def timezone_set(context):
         val = pl.get('timezoneset')
         if val is not None:
             device_info("Settings", "Timezone Set", str(val), source_path)
-            data_list.append(('Timezone Set', str(val)))
+            data_list.append(('timezoneset', str(val)))
 
     data_headers = ('Key', 'Value')
     return data_headers, data_list, source_path
