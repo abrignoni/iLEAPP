@@ -13,6 +13,7 @@ QUERY_BUILT_AT_RUN_TIME = {'Ph036iCloudCollectionSharesNAD'}
 # Date types are only checked here. Other Ph modules still have a date without the type or a
 # coded column with it.
 DATE_TYPES_CHECKED = ('Ph016AssetPeopleandDetFaces', 'Ph021AlbumsNonSharedNAD',
+                      'Ph033AssetsIniCldSPLfromOtherContrib',
                       'Ph051PossOptimizedAssetsIntResouData')
 
 

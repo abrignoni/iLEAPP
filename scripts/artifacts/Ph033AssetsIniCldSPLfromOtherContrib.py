@@ -4,12 +4,30 @@ __artifacts_v2__ = {
 'description': 'Reports ZASSET rows selected by version-specific Shared Photo Library predicates in PhotoData/Photos.sqlite, with joined share and participant fields. On iOS 16 and 17, rows require the joined participant ZISCURRENTUSER value to equal 0. On iOS 18 through 27, rows require ZASSET.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE to equal 1 and no participant-current-user predicate is applied. Joined rows may repeat assets. These predicates and stored identifiers do not by themselves establish ownership or who created, added, or contributed an asset. Other versions return no rows. Original query research: Scott Koenig, https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/.',
 'author': '@AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-22',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-27',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'Original contribution and Photos query research credited to Scott Koenig. Artifact naming was neutralized to cover both existing version-specific selections. A stored sort token of 0 is left blank. Historical sample_data entries are retained and are not a claim of fresh validation. Existing enum interpretations and contributor/ownership meanings are not independently established by this metadata change. Existing first-main selection, scattered date columns, unsupported-version behavior, and unrelated repetitive Photos SQL semantics remain outside this scope.' ' iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen. The iOS 27.2 store has no ZSHAREPARTICIPANT.ZROLE; that column is reported empty. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established.',
+'notes': ("Original contribution and Photos query research credited to Scott Koenig. Only the first"
+                 " Photos.sqlite found under a PhotoData folder is read; if an extraction holds more than "
+                 "one, the others are not reported here. On iOS 18 and later the rows are not limited to "
+                 "other participants: on dexter_ios18, 801 of 864 rows have Is Current User 1 and 63 have "
+                 "0. The text labels beside coded values are interpretations carried in the query. The "
+                 "research page linked in the description does not define the codes. A label containing "
+                 "StillTesting, STILLTESTING or Still_Testing is marked in the query as still being "
+                 "tested. A code with no label is shown as Unknown-New-Value! followed by the stored "
+                 "number. The sort token is shown as a date, and a stored 0 is left blank. On dexter_ios18"
+                 " it equals Date Created on all 864 rows. The two can differ on other images. What the "
+                 "sort token marks is not established. Of 26 images run, only dexter_ios18 (iOS 18.3.2) "
+                 "returned rows. The iOS 16 and 17 query returned none on 12 images, so its output has not"
+                 " been seen. iOS 27.2 is read with the same query as iOS 26. Four iOS 26 images (26.2.1 "
+                 "to 26.5.2) returned no rows, and output on iOS 26 and 27 has not been seen. "
+                 "ZASSET.ZISRECENTLYSAVED is absent on hc_ios26 and wilkerson_iphone16_ios26 (iOS 26.5.2);"
+                 " that column is reported empty there. The iOS 27.2 store has no ZSHAREPARTICIPANT.ZROLE;"
+                 " that column is reported empty. The store has ZCPLROLE, ZCPLPERMISSION and "
+                 "ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values "
+                 "is not established."),
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "cloud-download",
@@ -29,6 +47,17 @@ __artifacts_v2__ = {
 'hickman_ios14': 'iOS 14.3 | 0 rows',
 'jess_ios15': 'iOS 15.0.2 | 0 rows',
 'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+'hickman_ios15': 'iOS 15.3.1 | 0 rows',
+'belkactf6_tar': 'iOS 16.3 | 0 rows',
+'hexordia_ios1651': 'iOS 16.5.1 | 0 rows',
+'adams_iphone12mini': 'iOS 17.1.1 | 0 rows',
+'hc_ios17_2': 'iOS 17.2.1 | 0 rows',
+'cookbook_ios1751': 'iOS 17.5.1 | 0 rows',
+'iphone14plus_ios18_mvs2025': 'iOS 18.0 | 0 rows',
+'falken_ios26': 'iOS 26.2.1 | 0 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 0 rows',
+'hc_ios26': 'iOS 26.5.2 | 0 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 0 rows',
 }
 }
 }
