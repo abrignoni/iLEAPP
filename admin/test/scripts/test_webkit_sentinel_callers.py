@@ -189,6 +189,15 @@ class DeviceDatam(unittest.TestCase):
         self.assertEqual(rows['SomeOtherKey'], 'kept')
         self.assertTrue(all(isinstance(v, str) for v in rows.values()))
 
+    def test_breadcrumbs_keep_members_other_than_launch_timestamps(self):
+        rows = self.run_plist({'dataUsageBreadcrumbsSection': {'launchTimestamps': [1700000000],
+                                                               'syntheticMember': 'kept'}})
+        self.assertEqual(rows['dataUsageBreadcrumbsSection'],
+                         "{'launchTimestamps': ['2023-11-14 22:13:20+00:00 (original: 1700000000)'], "
+                         "'syntheticMember': 'kept'}")
+        rows = self.run_plist({'dataUsageBreadcrumbsSection': {'syntheticMember': 'kept'}})
+        self.assertEqual(rows['dataUsageBreadcrumbsSection'], "{'syntheticMember': 'kept'}")
+
     def test_value_that_is_not_a_number_is_reported_as_stored(self):
         rows = self.run_plist({'AccountCreationTimestamp': 'not a number'})
         self.assertEqual(rows, {'AccountCreationTimestamp': 'not a number'})
