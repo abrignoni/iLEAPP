@@ -4,12 +4,20 @@ __artifacts_v2__ = {
     "itunes_backup_info": {
         "name": "iTunes Backup Information",
         "description": "Extract information from the Info.plist file of an iTunes backup",
-        "author": "@AlexisBrignoni - @johannplw",
+        "author": "@AlexisBrignoni - @johannplw, Claude",
         "creation_date": "2023-10-11",
-        "last_update_date": "2026-09-28",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "",
+        "notes": "Lists the top-level Info.plist values stored as text, whole numbers, true or "
+                 "false, or dates. Entries stored as lists, dictionaries or binary data, such as "
+                 "Applications, Installed Applications and iTunes Files, are not shown. The apps "
+                 "are in iTunes Backup - Installed Applications. Last Backup Date is a plist "
+                 "date, which is in UTC. It is shown here without a zone.",
+        "sample_data": {
+            "hickman_ios13_itunes_backup": "iOS 13.3.1 | 18 rows",
+            "hickman_ios14_itunes_backup": "iOS 14.3 | 18 rows",
+        },
         "paths": ("info.plist",),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "refresh"
@@ -21,19 +29,30 @@ __artifacts_v2__ = {
                        "is the AppleID value of the app's download information as "
                        "stored, and the storeCohort Date (decoded) is the ten characters after "
                        "date= read as Unix seconds.",
-        "author": "@johannplw, @AlexisBrignoni, Codex",
+        "author": "@johannplw, @AlexisBrignoni, Codex, Claude",
         "creation_date": "2023-10-11",
-        "last_update_date": "2026-10-16",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Installed Apps",
-        "notes": "The storeCohort date substring's relationship to install time is "
-                 "not documented; the value is reported as decoded. Purchase Date is the "
-                 "purchaseDate under com.apple.iTunesStore.downloadInfo in the app's "
-                 "iTunesMetadata, and Release Date is the top-level releaseDate. In the two "
-                 "corpus backups checked (iOS 13.3.1 and iOS 14.3) both are stored as ISO "
-                 "8601 text ending in Z, which is read as UTC; a plist date is also read as "
-                 "UTC. A value that carries no offset, or that does not parse as a date, is "
-                 "left blank.",
+        "notes": ("storeCohort Date is shown as a UTC calendar day and its time of day is dropped. Purchase"
+                 " Date is the purchaseDate under com.apple.iTunesStore.downloadInfo in the app's "
+                 "iTunesMetadata, and Release Date is the top-level releaseDate. In the two corpus backups"
+                 " checked (hickman_ios13_itunes_backup and hickman_ios14_itunes_backup) both are stored "
+                 "as ISO 8601 text ending in Z, which is read as UTC; a plist date is also read as UTC. A "
+                 "value that carries no offset, or that does not parse as a date, is left blank. What "
+                 "event each of the three dates marks is not established, so none should be read as the "
+                 "install date. Those two backups are of the same device, 313 days apart, and 32 apps are "
+                 "in both. On all 32 the three dates are the same in both backups, while Version differs "
+                 "and Purchased Redownload goes from False to True. So Release Date should not be read as "
+                 "the date of the listed Version. Side Loaded is the stored sideLoadedDeviceBasedVPP "
+                 "value. Its meaning is not established, and False does not show where an app came from. "
+                 "Rows come from the Applications dictionary. If that dictionary or the Installed "
+                 "Applications list is missing or empty, there are no rows. When both are present and the "
+                 "list is longer, an app found in only one of the two is listed with its Bundle ID alone. "
+                 "Otherwise an app that is only in the list is not shown, and neither is an app that has "
+                 "no iTunesMetadata. An app in both that has no iTunesMetadata is never shown. So a "
+                 "missing app was not necessarily absent from the device. In both backups the list and the"
+                 " dictionary hold the same apps and every app has iTunesMetadata."),
         "sample_data": {
             "hickman_ios13_itunes_backup": "iOS 13.3.1 | 38 rows",
             "hickman_ios14_itunes_backup": "iOS 14.3 | 42 rows",
