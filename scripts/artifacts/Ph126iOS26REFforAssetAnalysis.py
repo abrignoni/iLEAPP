@@ -5,7 +5,7 @@ __artifacts_v2__ = {
 ' versions. A row is one result of a query that joins each asset to its internal resources, albums,'
 ' cloud resources, detected faces, comments, share participants, memories and suggestions, so one'
 ' asset can fill more than one row; the row count is not the asset count. The column names and value'
-' labels come from the module author, Scott Koenig. Reference: Scott Koenig, "iLEAPP Parsers &'
+' labels, except entity names, come from the module author, Scott Koenig. Reference: Scott Koenig, "iLEAPP Parsers &'
 ' Photos.sqlite Queries",'
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/. That page lists'
 ' the iOS versions used to build the parsers up to 18.0 Beta 1 and does not mention iOS 26; this'
@@ -13,12 +13,12 @@ __artifacts_v2__ = {
 ' in a spreadsheet or timeline viewer to search and filter it.',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-22',
+'last_update_date': '2026-12-24',
 'version': '1.0',
 'date': '2026-05-25',
 'requirements': 'Acquisition that contains PhotoData/Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The two share participant entity columns (their headers keep the iOS 26 number) are labelled for earlier versions, so an iOS 27 value is shown after Unknown-New-Value!; the same holds for zShare-zENT-CMM and SPLzShare-zENT-SPL. No iOS 27 participant record was available, so this was not seen. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number. The number at the end of a header is the column\'s position in the '
+'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The headers of the two share participant entity columns keep the iOS 26 number. No iOS 27 participant record was available, so an iOS 27 value was not seen there. The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z66SHARE and SPLzSharePartic-z66SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes and zUserFeedback dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAssetAnalyState-Sort Token is a FLOAT column, not a date column. It is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so the seconds shown are not exact. What it marks is not established. A stored 0 is left blank. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on falken_ios26, hill_iphone15pro_ios26, hc_ios26 and wilkerson_iphone16_ios26, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns. The number at the end of a header is the column\'s position in the '
 'original query; zAsset-Added Date leads the row and keeps its number, 44.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
@@ -31,7 +31,7 @@ __artifacts_v2__ = {
 ' rows on other iOS versions. A row is one result of a query that joins each asset to its internal'
 ' resources, albums, cloud resources, detected faces, comments, share participants, memories and'
 ' suggestions, so one asset can fill more than one row; the row count is not the asset count. The'
-' column names and value labels come from the module author, Scott Koenig. Reference: Scott Koenig,'
+' column names and value labels, except entity names, come from the module author, Scott Koenig. Reference: Scott Koenig,'
 ' "iLEAPP Parsers & Photos.sqlite Queries",'
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/. That page lists'
 ' the iOS versions used to build the parsers up to 18.0 Beta 1 and does not mention iOS 26; this'
@@ -39,12 +39,12 @@ __artifacts_v2__ = {
 ' in a spreadsheet or timeline viewer to search and filter it.',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-22',
+'last_update_date': '2026-12-24',
 'version': '1.0',
 'date': '2026-05-25',
 'requirements': 'Acquisition that contains Syndication.photoslibrary/database/Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The two share participant entity columns (their headers keep the iOS 26 number) are labelled for earlier versions, so an iOS 27 value is shown after Unknown-New-Value!; the same holds for zShare-zENT-CMM and SPLzShare-zENT-SPL. No iOS 27 participant record was available, so this was not seen. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number. The number at the end of a header is the column\'s position in the '
+'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The headers of the two share participant entity columns keep the iOS 26 number. No iOS 27 participant record was available, so an iOS 27 value was not seen there. The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z66SHARE and SPLzSharePartic-z66SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes and zUserFeedback dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAssetAnalyState-Sort Token is a FLOAT column, not a date column. It is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so the seconds shown are not exact. What it marks is not established. A stored 0 is left blank. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on falken_ios26, hill_iphone15pro_ios26, hc_ios26 and wilkerson_iphone16_ios26, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns. The number at the end of a header is the column\'s position in the '
 'original query; zAsset-Added Date leads the row and keeps its number, 44.',
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
@@ -57,7 +57,7 @@ __artifacts_v2__ = {
 ' on iOS 26 and 27. Returns no rows on other iOS versions. A row is one result of a query that joins each'
 ' asset to its internal resources, albums, cloud resources, detected faces, comments, share'
 ' participants, memories and suggestions, so one asset can fill more than one row; the row count is'
-' not the asset count. The column names and value labels come from the module author, Scott Koenig.'
+' not the asset count. The column names and value labels, except entity names, come from the module author, Scott Koenig.'
 ' Reference: Scott Koenig, "iLEAPP Parsers & Photos.sqlite Queries",'
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/. That page lists'
 ' the iOS versions used to build the parsers up to 18.0 Beta 1 and does not mention iOS 26; this'
@@ -65,12 +65,12 @@ __artifacts_v2__ = {
 ' in a spreadsheet or timeline viewer to search and filter it.',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-22',
+'last_update_date': '2026-12-24',
 'version': '1.0',
 'date': '2026-05-25',
 'requirements': 'Acquisition that contains the com.apple.GenerativePlayground photoslibrary database/Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 sample of this library was available, so the iOS 27 path has not been run. The renumbering and column notes that follow were measured on the PhotoData and Syndication stores of iOS 27.2 and not seen for this library. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The two share participant entity columns (their headers keep the iOS 26 number) are labelled for earlier versions, so an iOS 27 value is shown after Unknown-New-Value!; the same holds for zShare-zENT-CMM and SPLzShare-zENT-SPL. No iOS 27 participant record was available, so this was not seen. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number. The number at the end of a header is the column\'s position in the '
+'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 sample of this library was available, so the iOS 27 path has not been run. The renumbering and column notes that follow were measured on the PhotoData and Syndication stores of iOS 27.2 and not seen for this library. On iOS 27 the join table, Z_FOK order column and participant column names of the AlbumList, Asset, GenericAlbum, Album, Memory, Share and Suggestion entities (Z_<n>ASSETS, Z_FOK_<n>ALBUMS, Z<n>_SHARE and the memory and suggestion join columns) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers some of those entities higher than iOS 26.5.2 does. Columns the iOS 26.5.2 store has and the iOS 27.2 store does not are reported empty: ZSHARE.ZCLOUDSUBSCRIPTIONDATE, ZSHARE.ZCOLLECTIONSHARECURRENTUSERCONTRIBUTIONSTATE, ZSHAREPARTICIPANT.ZPERMISSION and ZSHAREPARTICIPANT.ZROLE. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. The headers of the two share participant entity columns keep the iOS 26 number. No iOS 27 participant record was available, so an iOS 27 value was not seen there. The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z66SHARE and SPLzSharePartic-z66SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes and zUserFeedback dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAssetAnalyState-Sort Token is a FLOAT column, not a date column. It is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so the seconds shown are not exact. What it marks is not established. A stored 0 is left blank. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on wilkerson_iphone16_ios26, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns. The number at the end of a header is the column\'s position in the '
 'original query; zAsset-Added Date leads the row and keeps its number, 44.',
 'paths': ('*/mobile/Library/Photos/Libraries/Application/com.apple.GenerativePlayground/00000000-0000-0000-0000-000000000001.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
@@ -80,6 +80,7 @@ __artifacts_v2__ = {
 
 import os
 import re
+import sqlite3
 from packaging import version
 from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS
 
@@ -126,6 +127,23 @@ def renumber_photos_entities(source_path, query, iosversion):
         return f'{prefix}{numbers[name]}{suffix}'
 
     return _ENTITY_NUMBERED_NAME.sub(_renumber, query)
+
+
+def name_photos_entities(source_path, query):
+    """Return the query, with its entity name lookups replaced by NULL if Z_PRIMARYKEY gives no names.
+
+    The queries take an entity's name from the store's own Z_PRIMARYKEY, since the numbers differ
+    between iOS versions. Without that table the query would fail and return no rows; with NULL in
+    place of the name the number is shown alone.
+    """
+    try:
+        if list(get_sqlite_db_records(source_path, 'SELECT Z_ENT, Z_NAME FROM Z_PRIMARYKEY')):
+            return query
+    except sqlite3.DatabaseError as ex:
+        logfunc(f"Error reading Z_PRIMARYKEY from {source_path}: {ex}")
+    logfunc(f"No entity names read from {source_path}, entity numbers are shown without a name")
+    return re.sub(r'\(SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = \w+\.\w+\)', 'NULL', query)
+
 
 @artifact_processor
 def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
@@ -416,14 +434,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
             WHEN 1 THEN '1-SWYConverszGenAlbum-Syndicate - SWY-SyncedFile-1'
             ELSE 'Unknown-New-Value!: ' || SWYConverszGenAlbum.ZSYNDICATE || ''
           END AS 'SWYConverszGenAlbum- Syndicate-4QueryStart',
-          CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-          END AS 'zGenAlbum-zENT- Entity- 4QueryStart',
+          IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity- 4QueryStart',
           CASE ParentzGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -1126,34 +1137,10 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
           zAddAssetAttr.ZLIBRARYSCOPEASSETCONTRIBUTORSTOUPDATE AS 'zAddAssetAttr-Library Scope Asset Contributors To Update',
           zShare.ZUUID AS 'zShare-UUID-CMM-4TableStart',
           SPLzShare.ZUUID AS 'SPLzShare-UUID-SPL-4TableStart',
-          CASE zShare.Z_ENT
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || zShare.Z_ENT || ''
-          END AS 'zShare-zENT-CMM',
-          CASE SPLzShare.Z_ENT
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || SPLzShare.Z_ENT || ''
-          END AS 'SPLzShare-zENT-SPL',
-          CASE zSharePartic.Z66_SHARE
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || zSharePartic.Z66_SHARE || ''
-          END AS 'zSharePartic-z66SHARE',
-          CASE SPLzSharePartic.Z66_SHARE
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.Z66_SHARE || ''
-          END AS 'SPLzSharePartic-z66SHARE',
+          IFNULL(zShare.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zShare.Z_ENT), zShare.Z_ENT) AS 'zShare-zENT-CMM',
+          IFNULL(SPLzShare.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = SPLzShare.Z_ENT), SPLzShare.Z_ENT) AS 'SPLzShare-zENT-SPL',
+          IFNULL(zSharePartic.Z66_SHARE || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zSharePartic.Z66_SHARE), zSharePartic.Z66_SHARE) AS 'zSharePartic-z66SHARE',
+          IFNULL(SPLzSharePartic.Z66_SHARE || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = SPLzSharePartic.Z66_SHARE), SPLzSharePartic.Z66_SHARE) AS 'SPLzSharePartic-z66SHARE',
           CASE zShare.ZSTATUS
             WHEN 1 THEN '1-Active_Share-CMM_or_SPL-1'
             WHEN 3 THEN '3-SPL-Actively-Sharing-3'
@@ -1484,14 +1471,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
             WHEN 1 THEN '1-Yes-1'
             ELSE 'Unknown-New-Value!: ' || zAlbumList.ZNEEDSREORDERINGNUMBER || ''
           END AS 'zAlbumList-Needs Reordering Number',
-          CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-          END AS 'zGenAlbum-zENT- Entity',
+          IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity',
           CASE ParentzGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -2561,7 +2541,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
           zAssetAnalyState.ZWORKERTYPE AS 'zAssetAnalyState-Worker Type',
           DateTime(zAssetAnalyState.ZIGNOREUNTILDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Ignore Until Date - datetime',
           DateTime(zAssetAnalyState.ZLASTIGNOREDDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Last Ignored Date - datetime',
-          zAssetAnalyState.ZSORTTOKEN AS 'zAssetAnalyState-Sort Token',
+          DateTime(NULLIF(zAssetAnalyState.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Sort Token',
           zMedAnlyAstAttr.ZCHARACTERRECOGNITIONATTRIBUTES AS 'zMedAnlyAstAttr-Character Recognition Attr',
           zCharRecogAttr.ZALGORITHMVERSION AS 'zCharRecogAttr-Algorithm Version',
           zCharRecogAttr.ZADJUSTMENTVERSION AS 'zCharRecogAttr-Adjustment Version',
@@ -2606,10 +2586,10 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
           zCldRes.ZSOURCETYPE AS 'zCldRes-Source Type',
           zCldRes.ZTYPE AS 'zCldRes-Type',
           zCldRes.ZWIDTH AS 'zCldRes-Width',
-          zCldRes.ZDATECREATED AS 'zCldRes-Date Created',
-          zCldRes.ZLASTONDEMANDDOWNLOADDATE AS 'zCldRes-Last OnDemand Download Date',
-          zCldRes.ZLASTPREFETCHDATE AS 'zCldRes-Last Prefetch Date',
-          zCldRes.ZPRUNEDAT AS 'zCldRes-Prunedat',
+          DateTime(NULLIF(zCldRes.ZDATECREATED, 0) + 978307200, 'UNIXEPOCH') AS 'zCldRes-Date Created',
+          DateTime(NULLIF(zCldRes.ZLASTONDEMANDDOWNLOADDATE, 0) + 978307200, 'UNIXEPOCH') AS 'zCldRes-Last OnDemand Download Date',
+          DateTime(NULLIF(zCldRes.ZLASTPREFETCHDATE, 0) + 978307200, 'UNIXEPOCH') AS 'zCldRes-Last Prefetch Date',
+          DateTime(NULLIF(zCldRes.ZPRUNEDAT, 0) + 978307200, 'UNIXEPOCH') AS 'zCldRes-Prunedat',
           zCldRes.ZFILEPATH AS 'zCldRes-File Path',
           zCldRes.ZFINGERPRINT AS 'zCldRes-Fingerprint',
           zCldRes.ZITEMIDENTIFIER AS 'zCldRes-Item ID',
@@ -2617,7 +2597,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
           zUserFeedback.ZUUID AS 'zUserFeedback-UUID-4TableStart',
           zUserFeedback.ZFEATURE AS 'zUserFeedback-Feature',
           zUserFeedback.ZTYPE AS 'zUserFeedback-Type',
-          zUserFeedback.ZLASTMODIFIEDDATE AS 'zUserFeedback-Last Modified Date',
+          DateTime(NULLIF(zUserFeedback.ZLASTMODIFIEDDATE, 0) + 978307200, 'UNIXEPOCH') AS 'zUserFeedback-Last Modified Date',
           zUserFeedback.ZCONTEXT AS 'zUserFeedback-Context',
           zUserFeedback.ZCLOUDLOCALSTATE AS 'zUserFeedback-Cloud Local State',
           zUserFeedback.ZCLOUDDELETESTATE AS 'zUserFeedback-Cloud Delete State',
@@ -3010,7 +2990,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         ORDER BY zAsset.ZADDEDDATE
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, renumber_photos_entities(source_path, query, iosversion)))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, renumber_photos_entities(source_path, query, iosversion))))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -4033,7 +4013,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'zAssetAnalyState-Worker Type-857',
         ('zAssetAnalyState-Ignore Until Date - datetime-858',  'datetime'),
         ('zAssetAnalyState-Last Ignored Date - datetime-859',  'datetime'),
-        'zAssetAnalyState-Sort Token-860',
+        ('zAssetAnalyState-Sort Token-860', 'datetime'),
         'zMedAnlyAstAttr-Character Recognition Attr-861',
         'zCharRecogAttr-Algorithm Version-862',
         'zCharRecogAttr-Adjustment Version-863',
@@ -4078,10 +4058,10 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'zCldRes-Source Type-902',
         'zCldRes-Type-903',
         'zCldRes-Width-904',
-        'zCldRes-Date Created-905',
-        'zCldRes-Last OnDemand Download Date-906',
-        'zCldRes-Last Prefetch Date-907',
-        'zCldRes-Prunedat-908',
+        ('zCldRes-Date Created-905', 'datetime'),
+        ('zCldRes-Last OnDemand Download Date-906', 'datetime'),
+        ('zCldRes-Last Prefetch Date-907', 'datetime'),
+        ('zCldRes-Prunedat-908', 'datetime'),
         'zCldRes-File Path-909',
         'zCldRes-Fingerprint-910',
         'zCldRes-Item ID-911',
@@ -4089,7 +4069,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'zUserFeedback-UUID-4TableStart-913',
         'zUserFeedback-Feature-914',
         'zUserFeedback-Type-915',
-        'zUserFeedback-Last Modified Date-916',
+        ('zUserFeedback-Last Modified Date-916', 'datetime'),
         'zUserFeedback-Context-917',
         'zUserFeedback-Cloud Local State-918',
         'zUserFeedback-Cloud Delete State-919',
@@ -4427,7 +4407,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'z3MemoryBCAs-56Memories Being Custom User Assets-1251',
         'z3MemoryBCAs-3Custom User Assets-1252',
         'z3MemoryBCAs-FOK-3Custom User Assets-1253')
-        data_list = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, renumber_photos_entities(source_path, query, iosversion))))
+        data_list = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, renumber_photos_entities(source_path, query, iosversion)))))
 
         return data_headers, data_list, source_path
 
@@ -4722,14 +4702,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
             WHEN 1 THEN '1-SWYConverszGenAlbum-Syndicate - SWY-SyncedFile-1'
             ELSE 'Unknown-New-Value!: ' || SWYConverszGenAlbum.ZSYNDICATE || ''
           END AS 'SWYConverszGenAlbum- Syndicate-4QueryStart',
-          CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-          END AS 'zGenAlbum-zENT- Entity- 4QueryStart',
+          IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity- 4QueryStart',
           CASE ParentzGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -5432,34 +5405,10 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
           zAddAssetAttr.ZLIBRARYSCOPEASSETCONTRIBUTORSTOUPDATE AS 'zAddAssetAttr-Library Scope Asset Contributors To Update',
           zShare.ZUUID AS 'zShare-UUID-CMM-4TableStart',
           SPLzShare.ZUUID AS 'SPLzShare-UUID-SPL-4TableStart',
-          CASE zShare.Z_ENT
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || zShare.Z_ENT || ''
-          END AS 'zShare-zENT-CMM',
-          CASE SPLzShare.Z_ENT
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || SPLzShare.Z_ENT || ''
-          END AS 'SPLzShare-zENT-SPL',
-          CASE zSharePartic.Z66_SHARE
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || zSharePartic.Z66_SHARE || ''
-          END AS 'zSharePartic-z66SHARE',
-          CASE SPLzSharePartic.Z66_SHARE
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.Z66_SHARE || ''
-          END AS 'SPLzSharePartic-z66SHARE',
+          IFNULL(zShare.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zShare.Z_ENT), zShare.Z_ENT) AS 'zShare-zENT-CMM',
+          IFNULL(SPLzShare.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = SPLzShare.Z_ENT), SPLzShare.Z_ENT) AS 'SPLzShare-zENT-SPL',
+          IFNULL(zSharePartic.Z66_SHARE || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zSharePartic.Z66_SHARE), zSharePartic.Z66_SHARE) AS 'zSharePartic-z66SHARE',
+          IFNULL(SPLzSharePartic.Z66_SHARE || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = SPLzSharePartic.Z66_SHARE), SPLzSharePartic.Z66_SHARE) AS 'SPLzSharePartic-z66SHARE',
           CASE zShare.ZSTATUS
             WHEN 1 THEN '1-Active_Share-CMM_or_SPL-1'
             WHEN 3 THEN '3-SPL-Actively-Sharing-3'
@@ -5790,14 +5739,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
             WHEN 1 THEN '1-Yes-1'
             ELSE 'Unknown-New-Value!: ' || zAlbumList.ZNEEDSREORDERINGNUMBER || ''
           END AS 'zAlbumList-Needs Reordering Number',
-          CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-          END AS 'zGenAlbum-zENT- Entity',
+          IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity',
           CASE ParentzGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -6867,7 +6809,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
           zAssetAnalyState.ZWORKERTYPE AS 'zAssetAnalyState-Worker Type',
           DateTime(zAssetAnalyState.ZIGNOREUNTILDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Ignore Until Date - datetime',
           DateTime(zAssetAnalyState.ZLASTIGNOREDDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Last Ignored Date - datetime',
-          zAssetAnalyState.ZSORTTOKEN AS 'zAssetAnalyState-Sort Token',
+          DateTime(NULLIF(zAssetAnalyState.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Sort Token',
           zMedAnlyAstAttr.ZCHARACTERRECOGNITIONATTRIBUTES AS 'zMedAnlyAstAttr-Character Recognition Attr',
           zCharRecogAttr.ZALGORITHMVERSION AS 'zCharRecogAttr-Algorithm Version',
           zCharRecogAttr.ZADJUSTMENTVERSION AS 'zCharRecogAttr-Adjustment Version',
@@ -6912,10 +6854,10 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
           zCldRes.ZSOURCETYPE AS 'zCldRes-Source Type',
           zCldRes.ZTYPE AS 'zCldRes-Type',
           zCldRes.ZWIDTH AS 'zCldRes-Width',
-          zCldRes.ZDATECREATED AS 'zCldRes-Date Created',
-          zCldRes.ZLASTONDEMANDDOWNLOADDATE AS 'zCldRes-Last OnDemand Download Date',
-          zCldRes.ZLASTPREFETCHDATE AS 'zCldRes-Last Prefetch Date',
-          zCldRes.ZPRUNEDAT AS 'zCldRes-Prunedat',
+          DateTime(NULLIF(zCldRes.ZDATECREATED, 0) + 978307200, 'UNIXEPOCH') AS 'zCldRes-Date Created',
+          DateTime(NULLIF(zCldRes.ZLASTONDEMANDDOWNLOADDATE, 0) + 978307200, 'UNIXEPOCH') AS 'zCldRes-Last OnDemand Download Date',
+          DateTime(NULLIF(zCldRes.ZLASTPREFETCHDATE, 0) + 978307200, 'UNIXEPOCH') AS 'zCldRes-Last Prefetch Date',
+          DateTime(NULLIF(zCldRes.ZPRUNEDAT, 0) + 978307200, 'UNIXEPOCH') AS 'zCldRes-Prunedat',
           zCldRes.ZFILEPATH AS 'zCldRes-File Path',
           zCldRes.ZFINGERPRINT AS 'zCldRes-Fingerprint',
           zCldRes.ZITEMIDENTIFIER AS 'zCldRes-Item ID',
@@ -6923,7 +6865,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
           zUserFeedback.ZUUID AS 'zUserFeedback-UUID-4TableStart',
           zUserFeedback.ZFEATURE AS 'zUserFeedback-Feature',
           zUserFeedback.ZTYPE AS 'zUserFeedback-Type',
-          zUserFeedback.ZLASTMODIFIEDDATE AS 'zUserFeedback-Last Modified Date',
+          DateTime(NULLIF(zUserFeedback.ZLASTMODIFIEDDATE, 0) + 978307200, 'UNIXEPOCH') AS 'zUserFeedback-Last Modified Date',
           zUserFeedback.ZCONTEXT AS 'zUserFeedback-Context',
           zUserFeedback.ZCLOUDLOCALSTATE AS 'zUserFeedback-Cloud Local State',
           zUserFeedback.ZCLOUDDELETESTATE AS 'zUserFeedback-Cloud Delete State',
@@ -7316,7 +7258,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         ORDER BY zAsset.ZADDEDDATE
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, renumber_photos_entities(source_path, query, iosversion)))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, renumber_photos_entities(source_path, query, iosversion))))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -8339,7 +8281,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'zAssetAnalyState-Worker Type-857',
         ('zAssetAnalyState-Ignore Until Date - datetime-858',  'datetime'),
         ('zAssetAnalyState-Last Ignored Date - datetime-859',  'datetime'),
-        'zAssetAnalyState-Sort Token-860',
+        ('zAssetAnalyState-Sort Token-860', 'datetime'),
         'zMedAnlyAstAttr-Character Recognition Attr-861',
         'zCharRecogAttr-Algorithm Version-862',
         'zCharRecogAttr-Adjustment Version-863',
@@ -8384,10 +8326,10 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'zCldRes-Source Type-902',
         'zCldRes-Type-903',
         'zCldRes-Width-904',
-        'zCldRes-Date Created-905',
-        'zCldRes-Last OnDemand Download Date-906',
-        'zCldRes-Last Prefetch Date-907',
-        'zCldRes-Prunedat-908',
+        ('zCldRes-Date Created-905', 'datetime'),
+        ('zCldRes-Last OnDemand Download Date-906', 'datetime'),
+        ('zCldRes-Last Prefetch Date-907', 'datetime'),
+        ('zCldRes-Prunedat-908', 'datetime'),
         'zCldRes-File Path-909',
         'zCldRes-Fingerprint-910',
         'zCldRes-Item ID-911',
@@ -8395,7 +8337,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'zUserFeedback-UUID-4TableStart-913',
         'zUserFeedback-Feature-914',
         'zUserFeedback-Type-915',
-        'zUserFeedback-Last Modified Date-916',
+        ('zUserFeedback-Last Modified Date-916', 'datetime'),
         'zUserFeedback-Context-917',
         'zUserFeedback-Cloud Local State-918',
         'zUserFeedback-Cloud Delete State-919',
@@ -8733,7 +8675,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'z3MemoryBCAs-56Memories Being Custom User Assets-1251',
         'z3MemoryBCAs-3Custom User Assets-1252',
         'z3MemoryBCAs-FOK-3Custom User Assets-1253')
-        data_list = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, renumber_photos_entities(source_path, query, iosversion))))
+        data_list = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, renumber_photos_entities(source_path, query, iosversion)))))
 
         return data_headers, data_list, source_path
 
@@ -9029,14 +8971,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
             WHEN 1 THEN '1-SWYConverszGenAlbum-Syndicate - SWY-SyncedFile-1'
             ELSE 'Unknown-New-Value!: ' || SWYConverszGenAlbum.ZSYNDICATE || ''
           END AS 'SWYConverszGenAlbum- Syndicate-4QueryStart',
-          CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-          END AS 'zGenAlbum-zENT- Entity- 4QueryStart',
+          IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity- 4QueryStart',
           CASE ParentzGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -9739,34 +9674,10 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
           zAddAssetAttr.ZLIBRARYSCOPEASSETCONTRIBUTORSTOUPDATE AS 'zAddAssetAttr-Library Scope Asset Contributors To Update',
           zShare.ZUUID AS 'zShare-UUID-CMM-4TableStart',
           SPLzShare.ZUUID AS 'SPLzShare-UUID-SPL-4TableStart',
-          CASE zShare.Z_ENT
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || zShare.Z_ENT || ''
-          END AS 'zShare-zENT-CMM',
-          CASE SPLzShare.Z_ENT
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || SPLzShare.Z_ENT || ''
-          END AS 'SPLzShare-zENT-SPL',
-          CASE zSharePartic.Z66_SHARE
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || zSharePartic.Z66_SHARE || ''
-          END AS 'zSharePartic-z66SHARE',
-          CASE SPLzSharePartic.Z66_SHARE
-            WHEN 55 THEN '55-SPL-Entity-55'
-            WHEN 56 THEN '56-CMM-iCloud-Link-Entity-56'
-            WHEN 63 THEN '63-SPL-Active-Participant-63'
-            WHEN 64 THEN '64-CMM-iCloud-Link-64'
-            ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.Z66_SHARE || ''
-          END AS 'SPLzSharePartic-z66SHARE',
+          IFNULL(zShare.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zShare.Z_ENT), zShare.Z_ENT) AS 'zShare-zENT-CMM',
+          IFNULL(SPLzShare.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = SPLzShare.Z_ENT), SPLzShare.Z_ENT) AS 'SPLzShare-zENT-SPL',
+          IFNULL(zSharePartic.Z66_SHARE || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zSharePartic.Z66_SHARE), zSharePartic.Z66_SHARE) AS 'zSharePartic-z66SHARE',
+          IFNULL(SPLzSharePartic.Z66_SHARE || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = SPLzSharePartic.Z66_SHARE), SPLzSharePartic.Z66_SHARE) AS 'SPLzSharePartic-z66SHARE',
           CASE zShare.ZSTATUS
             WHEN 1 THEN '1-Active_Share-CMM_or_SPL-1'
             WHEN 3 THEN '3-SPL-Actively-Sharing-3'
@@ -10097,14 +10008,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
             WHEN 1 THEN '1-Yes-1'
             ELSE 'Unknown-New-Value!: ' || zAlbumList.ZNEEDSREORDERINGNUMBER || ''
           END AS 'zAlbumList-Needs Reordering Number',
-          CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-          END AS 'zGenAlbum-zENT- Entity',
+          IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity',
           CASE ParentzGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -11174,7 +11078,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
           zAssetAnalyState.ZWORKERTYPE AS 'zAssetAnalyState-Worker Type',
           DateTime(zAssetAnalyState.ZIGNOREUNTILDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Ignore Until Date - datetime',
           DateTime(zAssetAnalyState.ZLASTIGNOREDDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Last Ignored Date - datetime',
-          zAssetAnalyState.ZSORTTOKEN AS 'zAssetAnalyState-Sort Token',
+          DateTime(NULLIF(zAssetAnalyState.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Sort Token',
           zMedAnlyAstAttr.ZCHARACTERRECOGNITIONATTRIBUTES AS 'zMedAnlyAstAttr-Character Recognition Attr',
           zCharRecogAttr.ZALGORITHMVERSION AS 'zCharRecogAttr-Algorithm Version',
           zCharRecogAttr.ZADJUSTMENTVERSION AS 'zCharRecogAttr-Adjustment Version',
@@ -11219,10 +11123,10 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
           zCldRes.ZSOURCETYPE AS 'zCldRes-Source Type',
           zCldRes.ZTYPE AS 'zCldRes-Type',
           zCldRes.ZWIDTH AS 'zCldRes-Width',
-          zCldRes.ZDATECREATED AS 'zCldRes-Date Created',
-          zCldRes.ZLASTONDEMANDDOWNLOADDATE AS 'zCldRes-Last OnDemand Download Date',
-          zCldRes.ZLASTPREFETCHDATE AS 'zCldRes-Last Prefetch Date',
-          zCldRes.ZPRUNEDAT AS 'zCldRes-Prunedat',
+          DateTime(NULLIF(zCldRes.ZDATECREATED, 0) + 978307200, 'UNIXEPOCH') AS 'zCldRes-Date Created',
+          DateTime(NULLIF(zCldRes.ZLASTONDEMANDDOWNLOADDATE, 0) + 978307200, 'UNIXEPOCH') AS 'zCldRes-Last OnDemand Download Date',
+          DateTime(NULLIF(zCldRes.ZLASTPREFETCHDATE, 0) + 978307200, 'UNIXEPOCH') AS 'zCldRes-Last Prefetch Date',
+          DateTime(NULLIF(zCldRes.ZPRUNEDAT, 0) + 978307200, 'UNIXEPOCH') AS 'zCldRes-Prunedat',
           zCldRes.ZFILEPATH AS 'zCldRes-File Path',
           zCldRes.ZFINGERPRINT AS 'zCldRes-Fingerprint',
           zCldRes.ZITEMIDENTIFIER AS 'zCldRes-Item ID',
@@ -11230,7 +11134,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
           zUserFeedback.ZUUID AS 'zUserFeedback-UUID-4TableStart',
           zUserFeedback.ZFEATURE AS 'zUserFeedback-Feature',
           zUserFeedback.ZTYPE AS 'zUserFeedback-Type',
-          zUserFeedback.ZLASTMODIFIEDDATE AS 'zUserFeedback-Last Modified Date',
+          DateTime(NULLIF(zUserFeedback.ZLASTMODIFIEDDATE, 0) + 978307200, 'UNIXEPOCH') AS 'zUserFeedback-Last Modified Date',
           zUserFeedback.ZCONTEXT AS 'zUserFeedback-Context',
           zUserFeedback.ZCLOUDLOCALSTATE AS 'zUserFeedback-Cloud Local State',
           zUserFeedback.ZCLOUDDELETESTATE AS 'zUserFeedback-Cloud Delete State',
@@ -11623,7 +11527,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         ORDER BY zAsset.ZADDEDDATE
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, renumber_photos_entities(source_path, query, iosversion)))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, renumber_photos_entities(source_path, query, iosversion))))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -12646,7 +12550,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'zAssetAnalyState-Worker Type-857',
         ('zAssetAnalyState-Ignore Until Date - datetime-858',  'datetime'),
         ('zAssetAnalyState-Last Ignored Date - datetime-859',  'datetime'),
-        'zAssetAnalyState-Sort Token-860',
+        ('zAssetAnalyState-Sort Token-860', 'datetime'),
         'zMedAnlyAstAttr-Character Recognition Attr-861',
         'zCharRecogAttr-Algorithm Version-862',
         'zCharRecogAttr-Adjustment Version-863',
@@ -12691,10 +12595,10 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'zCldRes-Source Type-902',
         'zCldRes-Type-903',
         'zCldRes-Width-904',
-        'zCldRes-Date Created-905',
-        'zCldRes-Last OnDemand Download Date-906',
-        'zCldRes-Last Prefetch Date-907',
-        'zCldRes-Prunedat-908',
+        ('zCldRes-Date Created-905', 'datetime'),
+        ('zCldRes-Last OnDemand Download Date-906', 'datetime'),
+        ('zCldRes-Last Prefetch Date-907', 'datetime'),
+        ('zCldRes-Prunedat-908', 'datetime'),
         'zCldRes-File Path-909',
         'zCldRes-Fingerprint-910',
         'zCldRes-Item ID-911',
@@ -12702,7 +12606,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'zUserFeedback-UUID-4TableStart-913',
         'zUserFeedback-Feature-914',
         'zUserFeedback-Type-915',
-        'zUserFeedback-Last Modified Date-916',
+        ('zUserFeedback-Last Modified Date-916', 'datetime'),
         'zUserFeedback-Context-917',
         'zUserFeedback-Cloud Local State-918',
         'zUserFeedback-Cloud Delete State-919',
@@ -13040,7 +12944,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'z3MemoryBCAs-56Memories Being Custom User Assets-1251',
         'z3MemoryBCAs-3Custom User Assets-1252',
         'z3MemoryBCAs-FOK-3Custom User Assets-1253')
-        data_list = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, renumber_photos_entities(source_path, query, iosversion))))
+        data_list = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, renumber_photos_entities(source_path, query, iosversion)))))
 
         return data_headers, data_list, source_path
 

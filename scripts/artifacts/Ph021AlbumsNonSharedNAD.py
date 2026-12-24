@@ -3,7 +3,7 @@ __artifacts_v2__ = {
 'name': 'Ph021-Non-Shared Album Records NAD-PhDaPsql',
 'description': 'Parses ZGENERICALBUM records whose ZKIND is 2 from PhotoData-Photos.sqlite. The'
 ' cited post reads kind 2 as a non-shared album. The labels shown for this and the other coded'
-' columns were assigned by the module author, the source for each mapping is not established here,'
+' columns, except the entity name, were assigned by the module author, the source for each mapping is not established here,'
 ' and the stored integer is kept in each label. Values labelled StillTesting have no established'
 ' meaning. The code handles iOS 11 through 27; iOS 27 runs the newest branch. Parses Non-Shared Album records only, no'
 ' asset data being parsed. The query reads ZGENERICALBUM only, joined to itself for the parent'
@@ -18,7 +18,7 @@ __artifacts_v2__ = {
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27 is read with the same query as iOS 26. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number.',
+'notes': '' 'iOS 27 is read with the same query as iOS 26. zGenAlbum-zENT- Entity shows the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The numbers can differ between iOS versions.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "book",
@@ -51,6 +51,7 @@ __artifacts_v2__ = {
 import os
 from packaging import version
 from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS
+from scripts.artifacts.Ph126iOS26REFforAssetAnalysis import name_photos_entities
 
 @artifact_processor
 def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
@@ -157,14 +158,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZHASUNSEENCONTENT || ''
         END AS 'zGenAlbum-Has Unseen Content',        
         zGenAlbum.ZUNSEENASSETSCOUNT AS 'zGenAlbum-Unseen Asset Count',        		
-        CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-        END AS 'zGenAlbum-zENT- Entity',        
+        IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity',        
         CASE zGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -218,7 +212,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
         ORDER BY zGenAlbum.ZSTARTDATE
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, query)))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -355,14 +349,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZHASUNSEENCONTENT || ''
         END AS 'zGenAlbum-Has Unseen Content',        
         zGenAlbum.ZUNSEENASSETSCOUNT AS 'zGenAlbum-Unseen Asset Count',        		
-        CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-        END AS 'zGenAlbum-zENT- Entity',        
+        IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity',        
         CASE zGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -421,7 +408,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
         ORDER BY zGenAlbum.ZSTARTDATE
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, query)))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -567,14 +554,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZHASUNSEENCONTENT || ''
         END AS 'zGenAlbum-Has Unseen Content',        
         zGenAlbum.ZUNSEENASSETSCOUNT AS 'zGenAlbum-Unseen Asset Count',        		
-        CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-        END AS 'zGenAlbum-zENT- Entity',        
+        IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity',        
         CASE zGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -637,7 +617,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
         ORDER BY zGenAlbum.ZCREATIONDATE
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, query)))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -793,14 +773,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZHASUNSEENCONTENT || ''
         END AS 'zGenAlbum-Has Unseen Content',        
         zGenAlbum.ZUNSEENASSETSCOUNT AS 'zGenAlbum-Unseen Asset Count',        		
-        CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-        END AS 'zGenAlbum-zENT- Entity',        
+        IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity',        
         CASE zGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -868,7 +841,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
         ORDER BY zGenAlbum.ZCREATIONDATE
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, query)))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -1027,14 +1000,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZHASUNSEENCONTENT || ''
         END AS 'zGenAlbum-Has Unseen Content',        
         zGenAlbum.ZUNSEENASSETSCOUNT AS 'zGenAlbum-Unseen Asset Count',        		
-        CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-        END AS 'zGenAlbum-zENT- Entity',        
+        IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity',        
         CASE zGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -1102,7 +1068,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
         ORDER BY zGenAlbum.ZCREATIONDATE
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, query)))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -1261,14 +1227,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZHASUNSEENCONTENT || ''
         END AS 'zGenAlbum-Has Unseen Content',        
         zGenAlbum.ZUNSEENASSETSCOUNT AS 'zGenAlbum-Unseen Asset Count',        		
-        CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-        END AS 'zGenAlbum-zENT- Entity',        
+        IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity',        
         CASE zGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -1354,7 +1313,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
         ORDER BY zGenAlbum.ZCREATIONDATE
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, query)))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -1517,14 +1476,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZHASUNSEENCONTENT || ''
         END AS 'zGenAlbum-Has Unseen Content',        
         zGenAlbum.ZUNSEENASSETSCOUNT AS 'zGenAlbum-Unseen Asset Count',        		
-        CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-        END AS 'zGenAlbum-zENT- Entity',        
+        IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity',        
         CASE zGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -1610,7 +1562,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
         ORDER BY zGenAlbum.ZCREATIONDATE
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, query)))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -1773,14 +1725,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZHASUNSEENCONTENT || ''
         END AS 'zGenAlbum-Has Unseen Content',        
         zGenAlbum.ZUNSEENASSETSCOUNT AS 'zGenAlbum-Unseen Asset Count',        		
-        CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-        END AS 'zGenAlbum-zENT- Entity',        
+        IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity',        
         CASE zGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -1866,7 +1811,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
         ORDER BY zGenAlbum.ZCREATIONDATE
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, query)))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -2029,14 +1974,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZHASUNSEENCONTENT || ''
         END AS 'zGenAlbum-Has Unseen Content',        
         zGenAlbum.ZUNSEENASSETSCOUNT AS 'zGenAlbum-Unseen Asset Count',        		
-        CASE zGenAlbum.Z_ENT
-            WHEN 27 THEN '27-LPL-SPL-CPL_Album-DecodingVariableBasedOniOS-27'
-            WHEN 28 THEN '28-LPL-SPL-CPL-Shared_Album-DecodingVariableBasedOniOS-28'
-            WHEN 29 THEN '29-Shared_Album-DecodingVariableBasedOniOS-29'
-            WHEN 30 THEN '30-Duplicate_Album-Pending_Merge-30'
-            WHEN 35 THEN '35-SearchIndexRebuild-1600KIND-35'
-            ELSE 'Unknown-New-Value!: ' || zGenAlbum.Z_ENT || ''
-        END AS 'zGenAlbum-zENT- Entity',        
+        IFNULL(zGenAlbum.Z_ENT || '-' || (SELECT Z_NAME FROM Z_PRIMARYKEY WHERE Z_ENT = zGenAlbum.Z_ENT), zGenAlbum.Z_ENT) AS 'zGenAlbum-zENT- Entity',        
         CASE zGenAlbum.ZKIND
             WHEN 2 THEN '2-Non-Shared-Album-2'
             WHEN 1505 THEN '1505-Shared-Album-1505'
@@ -2122,7 +2060,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
         ORDER BY zGenAlbum.ZCREATIONDATE
         '''
 
-        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
+        db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, query)))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
@@ -2179,6 +2117,6 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
         'zGenAlbum-Search Index Rebuild State-45',
         'zGenAlbum-Duplicate Type-46',
         'zGenAlbum-Privacy State-47')
-        data_list = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, query)))
+        data_list = list(get_sqlite_db_records(source_path, null_absent_columns(source_path, name_photos_entities(source_path, query))))
 
         return data_headers, data_list, source_path

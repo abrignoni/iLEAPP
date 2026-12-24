@@ -8,10 +8,7 @@ __artifacts_v2__ = {
 ' module labels those two values as the original-size main asset resource and as not'
 ' available locally, and the post by Scott Koenig linked at the end describes this'
 ' parser as a way to identify assets optimized for iPhone storage whose full-size file'
-' is not available locally on the device. A resource record with any other local'
-' availability value gets no row. On iOS 16 and later no rows are returned when the'
-' ZADDITIONALASSETATTRIBUTES table lacks the ZDUPLICATEDETECTORPERCEPTUALPROCESSINGSTATE'
-' column, so an empty result does not establish that no such assets exist. The output'
+' is not available locally on the device. A resource record with any other local availability value gets no row. A column the store lacks is reported empty. If the store lacks a table the query joins, no rows are returned and the log names the table, so an empty result does not establish that no such assets exist. The output'
 ' has 235 to 303 columns, depending on the iOS version. The TSV export is easier to'
 ' search and filter than the HTML page.'
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
@@ -41,7 +38,7 @@ __artifacts_v2__ = {
 'hickman_ios13': 'iOS 13.3.1 | 0 rows',
 'hickman_ios14': 'iOS 14.3 | 24 rows',
 'jess_ios15': 'iOS 15.0.2 | 0 rows',
-'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+'magnet_ios16': 'iOS 16.1.1 | 1 row',
 'hc_ios26': 'iOS 26.5.2 | 0 rows',
 'falken_ios26': 'iOS 26.2.1 | 0 rows',
 'hickman_ios15': 'iOS 15.3.1 | 60 rows',
@@ -54,7 +51,7 @@ __artifacts_v2__ = {
 
 import os
 from packaging import version
-from scripts.ilapfuncs import artifact_processor, does_column_exist_in_db, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS
+from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS
 
 @artifact_processor
 def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
@@ -76,12 +73,6 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
     if (version.parse(iosversion) <= version.parse("13.7")) or (version.parse(iosversion) >= version.parse("28")):
         logfunc(f"Ph051 reads iOS 14 to 27. This extraction is iOS {iosversion}, so PhotoData-Photos.sqlite was not queried by this artifact.")
         return (), [], source_path
-    # Devices upgraded to iOS 16+ can carry an unmigrated database missing
-    # newer columns (see #1410/#1411); skip cleanly instead of erroring out.
-    if source_path and version.parse(iosversion) >= version.parse("16"):
-        if not does_column_exist_in_db(source_path, 'ZADDITIONALASSETATTRIBUTES', 'ZDUPLICATEDETECTORPERCEPTUALPROCESSINGSTATE'):
-            logfunc('Ph051: ZADDITIONALASSETATTRIBUTES.ZDUPLICATEDETECTORPERCEPTUALPROCESSINGSTATE not found - unmigrated database, skipping')
-            return (), [], source_path
     if (version.parse(iosversion) >= version.parse("14")) & (version.parse(iosversion) < version.parse("15")):
         source_path = get_file_path(files_found, "Photos.sqlite")
         if source_path is None or not os.path.exists(source_path):
