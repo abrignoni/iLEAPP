@@ -248,5 +248,22 @@ class TestPhotosCloudDownloadRequests(unittest.TestCase):
                                   [re.sub(r'-\d+$', '', header) for header in headers if isinstance(header, str)])
 
 
+class TestPhotosOriginalOrientation(unittest.TestCase):
+
+    def test_a_stored_value_with_no_label_shows_its_own_number(self):
+        main = ('14.3', '15.3.1', '16.5', '17.6.1', '18.3.2', '26.5.2')
+        checks = ANALYSIS[2:] + (
+            ('Ph050AssetIntResouData', 'Ph050_1AssetIntResouPhDaPsql', main),
+            ('Ph050AssetIntResouData', 'Ph050_2AssetIntResouSyndPL', main),
+            ('Ph050AssetIntResouData', 'Ph050_3AssetIntResouGenPlayPsql', main[4:]),
+            ('Ph051PossOptimizedAssetsIntResouData', 'Ph051PossibleOptimizedAssetsIntResouPhDaPsql', main))
+        for module, function, versions in checks:
+            for ios in versions:
+                with self.subTest(function=function, ios=ios):
+                    # Every other column holds 1, ZASSET.ZORIENTATION included.
+                    headers, rows = run(module, function, ios, zero={('ZADDITIONALASSETATTRIBUTES', 'ZORIGINALORIENTATION')})
+                    self.assertEqual(by_name(headers, rows[0])['zAddAssetAttr-Original Orientation'], 'Unknown-New-Value!: 0')
+
+
 if __name__ == '__main__':
     unittest.main()
