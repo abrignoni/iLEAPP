@@ -1,8 +1,8 @@
-"""atxDatastore must report the alog rows when the learned locations cannot be read.
+"""atxDatastore must report the alog rows, with their app, when another table cannot be read.
 
 The alog table on the iOS 12.4 image ctf2020_ios12 has no geohash or coarseGeohash column, and
 Local.sqlite can be missing or not a database. The query named the first two and joined the second, so either one
-lost every row. All data here is synthetic.
+lost every row. The app names are a third table, alogBundleId. All data here is synthetic.
 """
 import datetime
 import pathlib
@@ -30,11 +30,13 @@ def _make_atx(folder):
         CREATE TABLE alogAction (id INTEGER PRIMARY KEY, actionType TEXT);
         CREATE TABLE alog (id INTEGER PRIMARY KEY, bundleId INT, actionType INT, date INT,
             location BLOB, prevLocation BLOB, appSessionStartDate INT, appSessionEndDate INT);
+        CREATE TABLE alogBundleId (id INTEGER PRIMARY KEY, bundleId TEXT UNIQUE NOT NULL);
         INSERT INTO alogAction VALUES (7, 'SyntheticIntent');
+        INSERT INTO alogBundleId VALUES (3, 'com.example.synthetic');
     ''')
-    db.executemany('INSERT INTO alog VALUES (?, 1, 7, ?, ?, ?, ?, NULL)', [
-        (1, START_COCOA, PLACE, OTHER_PLACE, START_COCOA),
-        (2, START_COCOA, None, None, None),
+    db.executemany('INSERT INTO alog VALUES (?, ?, 7, ?, ?, ?, ?, NULL)', [
+        (1, 3, START_COCOA, PLACE, OTHER_PLACE, START_COCOA),
+        (2, 4, START_COCOA, None, None, None),
     ])
     db.commit()
     db.close()
@@ -66,11 +68,12 @@ class AtxDatastoreWithoutLocations(unittest.TestCase):
         self.folder = pathlib.Path(folder.name)
         self.atx = _make_atx(self.folder)
 
-    def expected(self, latitude, longitude):
+    def expected(self, latitude, longitude, bundle_id='com.example.synthetic'):
+        """Row 2 names an app number that alogBundleId does not hold."""
         return [
-            (START, START, '', 'SyntheticIntent', latitude, longitude, PLACE.hex().upper(),
+            (START, START, '', bundle_id, 'SyntheticIntent', latitude, longitude, PLACE.hex().upper(),
              OTHER_PLACE.hex().upper(), 1),
-            (START, '', '', 'SyntheticIntent', None, None, '', '', 2),
+            (START, '', '', '', 'SyntheticIntent', None, None, '', '', 2),
         ]
 
     def test_alog_without_geohash_columns(self):
@@ -121,12 +124,36 @@ class AtxDatastoreWithoutLocations(unittest.TestCase):
         db.commit()
         db.close()
         rows, _ = _run([self.atx, local])
-        self.assertEqual([row[4:6] for row in rows], [(1.5, 2.5), (3.5, 4.5), (None, None)])
+        self.assertEqual([row[5:7] for row in rows], [(1.5, 2.5), (3.5, 4.5), (None, None)])
 
     def test_local_sqlite_is_missing(self):
         rows, source = _run([self.atx])
         self.assertEqual(rows, self.expected(None, None))
         self.assertEqual(source, self.atx)
+
+    def test_missing_app_table_costs_the_name_and_not_the_row(self):
+        db = sqlite3.connect(self.atx)
+        db.execute('DROP TABLE alogBundleId')
+        db.commit()
+        db.close()
+        rows, _ = _run([self.atx])
+        self.assertEqual(rows, self.expected(None, None, ''))
+
+    def test_damaged_app_table_costs_the_name_and_not_the_row(self):
+        db = sqlite3.connect(self.atx)
+        page_size = db.execute('PRAGMA page_size').fetchone()[0]
+        page = db.execute("SELECT rootpage FROM sqlite_master WHERE name = 'alogBundleId'").fetchone()[0]
+        db.close()
+        data = bytearray(pathlib.Path(self.atx).read_bytes())
+        data[(page - 1) * page_size:page * page_size] = b'\xff' * page_size
+        pathlib.Path(self.atx).write_bytes(data)
+        rows, _ = _run([self.atx])
+        self.assertEqual(rows, self.expected(None, None, ''))
+
+    def test_bundle_id_header(self):
+        context = types.SimpleNamespace(get_files_found=lambda: [self.atx])
+        headers, rows, _ = atxDatastore.atx_datastore.__wrapped__(context)
+        self.assertEqual(rows[0][headers.index('Bundle ID')], 'com.example.synthetic')
 
 
 if __name__ == '__main__':
