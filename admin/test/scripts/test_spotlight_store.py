@@ -350,6 +350,21 @@ class SpotlightStoreTest(unittest.TestCase):
         self.assertEqual(content['8877665544332211.txt'], ('body of 8877665544332211.txt', ''))
         self.assertEqual(content['8977665544332211.img'], ('', 'media-1'))
 
+    def test_short_cache_names_get_their_item(self):
+        self.write(record(0x0022334455667788, {1: 1, 3: 'Fourteen'}), record(0x1122334455667708, {1: 1, 3: 'Fifteen'}),
+                   record(0x1122334455667788, {1: 1, 3: 'Sixteen'}), record(0x0000000000000022, {1: 1, 3: 'Other'}))
+        cache = os.path.join(self.folder, 'Cache', '223344')
+        os.makedirs(cache)
+        titles = {'22334455667788': 'Fourteen', '877665544332211': 'Fifteen', '8877665544332211': 'Sixteen',
+                  '88776655443322': '',  # lowest byte first is not how a 14-character name is read
+                  '12345678901234': '', '123456789012345': '', '2234': '', 'not-hex-name-x': ''}
+        for name in titles:
+            with open(os.path.join(cache, name + '.txt'), 'w', encoding='utf-8') as handle:
+                handle.write('body')
+        with mock.patch.object(spotlightIndex, '_file_times', return_value=(None, '')):
+            rows, _ = self.run_artifact(spotlightIndex.get_spotlightIndexCache)
+        self.assertEqual({row['Filename'][:-4]: row['Title'] for row in rows}, titles)
+
 
 if __name__ == '__main__':
     unittest.main()

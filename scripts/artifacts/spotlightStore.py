@@ -54,7 +54,6 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | 397 rows",
             "hc_ios18_7": "iOS 18.7.8 | 1460 rows",
             "hc_ios26": "iOS 26.5.2 | 1474 rows",
-            "hc_ios27": "iOS 27.2 | 1754 rows",
             "hickman_ios13": "iOS 13.3.1 | 411 rows",
             "hickman_ios14": "iOS 14.3 | 2037 rows",
             "iphone11_ios17": "iOS 17.3 | 1104 rows",
@@ -71,30 +70,29 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-22",
         "requirements": "none",
         "category": "Email",
-        "notes": "Read from store.db and the .store.db file beside it in each CoreSpotlight index, "
-                 "with the dbStr map files. An item both files hold is shown once, with the Record "
-                 "Updated time of the first; a version only one of them holds gets its own row. The "
-                 "page and map layout follows Joachim Metz's description (https://github.com/libyal/dt"
-                 "formats/blob/308ce8c38df2eb95a71b6e832b3f9803f0c4b169/documentation/Apple%20Spotligh"
-                 "t%20store%20database%20file%20format.asciidoc). The number encoding, the numbering "
-                 "of attributes and the size of lists of numbers are not described in it and were "
-                 "worked out from the files. Attribute names are the index's own. A value shown as "
-                 "(unresolved N) is a number the map files do not define. Index is the CoreSpotlight "
-                 "folder, without its NSFileProtection prefix. Record Updated is the update time in "
-                 "the index record, not the time of the event. Rows come from com.apple.mobilemail "
-                 "and, on four of the iOS 18 and 26 images checked, also "
+        "notes": ("Read from store.db and the .store.db file beside it in each CoreSpotlight index, with "
+                 "the dbStr map files. An item both files hold is shown once, with the Record Updated time"
+                 " of the first; a version only one of them holds gets its own row. The page and map "
+                 "layout follows Joachim Metz's description "
+                 "(https://github.com/libyal/dtformats/blob/308ce8c38df2eb95a71b6e832b3f9803f0c4b169/documentation/Apple%20Spotlight%20store%20database%20file%20format.asciidoc)."
+                 " The number encoding, the numbering of attributes and the size of lists of numbers are "
+                 "not described in it and were worked out from the files. Attribute names are the index's "
+                 "own. A value shown as (unresolved N) is a number the map files do not define. Index is "
+                 "the CoreSpotlight folder, without its NSFileProtection prefix. Record Updated is the "
+                 "update time in the index record, not the time of the event. Rows come from "
+                 "com.apple.mobilemail and, on four of the iOS 18 and 26 images checked, also "
                  "com.apple.email.SearchIndexer, so one message can have a row from each. For "
-                 "com.apple.mobilemail, Mail Message ID is the global_message_id and Item ID the ROWID"
-                 " of the messages table in Mail's Envelope Index: all 7,086 rows compared on five "
-                 "images matched on both, on the received date and on the read state. 14 further rows "
-                 "had an Item ID that is not in the messages table and were not compared. For "
-                 "com.apple.email.SearchIndexer what the two IDs refer to is not established. Preview "
-                 "Text is the snippet or description in the index, not the full message. To Address "
-                 "holds the primary recipients only. Read, Replied and Flagged show Yes for a stored 1"
-                 " and No for a stored 0. Flagged was No on every message compared with the Envelope "
-                 "Index, so Yes was not checked. Replied was not compared. Message-ID Header is blank "
-                 "when the index record does not hold it. A mail record with no received date, subject"
-                 " or sender address is left out; on hc_ios27 that was 462 of 488.",
+                 "com.apple.mobilemail, Mail Message ID is the global_message_id and Item ID the ROWID of "
+                 "the messages table in Mail's Envelope Index: all 7,086 rows compared on five images "
+                 "matched on both, on the received date and on the read state. 14 further rows had an Item"
+                 " ID that is not in the messages table and were not compared. For "
+                 "com.apple.email.SearchIndexer what the two IDs refer to is not established. Preview Text"
+                 " is the snippet or description in the index, not the full message. To Address holds the "
+                 "primary recipients only. Read, Replied and Flagged show Yes for a stored 1 and No for a "
+                 "stored 0. Flagged was No on every message compared with the Envelope Index, so Yes was "
+                 "not checked. Replied was not compared. Message-ID Header is blank when the index record "
+                 "does not hold it. A mail record with no received date, subject or sender address is left"
+                 " out."),
         "paths": (
             '*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/store.db',
             '*/mobile/Library/Spotlight/CoreSpotlight/*/index.spotlightV*/.store.db',
@@ -109,7 +107,6 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | 29 rows",
             "hc_ios18_7": "iOS 18.7.8 | 417 rows",
             "hc_ios26": "iOS 26.5.2 | 641 rows",
-            "hc_ios27": "iOS 27.2 | 26 rows",
             "hickman_ios13": "iOS 13.3.1 | 214 rows",
             "hickman_ios14": "iOS 14.3 | 869 rows",
             "iphone11_ios17": "iOS 17.3 | 4042 rows",
@@ -161,7 +158,6 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | 101 rows",
             "hc_ios18_7": "iOS 18.7.8 | 92 rows",
             "hc_ios26": "iOS 26.5.2 | 99 rows",
-            "hc_ios27": "iOS 27.2 | 105 rows",
             "hickman_ios13": "iOS 13.3.1 | 248 rows",
             "hickman_ios14": "iOS 14.3 | 1657 rows",
             "iphone11_ios17": "iOS 17.3 | 213 rows",
@@ -208,7 +204,6 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | 12 rows",
             "hc_ios18_7": "iOS 18.7.8 | 26 rows",
             "hc_ios26": "iOS 26.5.2 | 1 rows",
-            "hc_ios27": "iOS 27.2 | 0 rows",
             "hickman_ios13": "iOS 13.3.1 | 0 rows",
             "hickman_ios14": "iOS 14.3 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | 0 rows",
