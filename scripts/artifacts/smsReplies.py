@@ -1,31 +1,48 @@
 __artifacts_v2__ = {
     "smsReplies": {
         "name": "SMS & iMessage - Inline Replies",
-        "description": "Messages sent as an inline reply to an earlier message (message.thread_originator_guid "
-                       "in sms.db), with the message they reply to.",
+        "description": (
+            "Messages, sent or received, stored as an inline reply (message.thread_originator_guid "
+            "is set in sms.db), with the message that started the thread where it is found."),
         "author": "@danjethh, Claude",
         "creation_date": "2026-10-25",
-        "last_update_date": "2026-10-25",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "One row per message row whose thread_originator_guid is set (the iOS 14 inline "
-                 "reply feature). Reply Text is message.text, or the text decoded from attributedBody "
-                 "where text is empty. Originator is the message row whose guid equals "
-                 "thread_originator_guid; Originator Found is No when that row is no longer in the "
-                 "database, for example a deleted message, and its columns are then blank. The column "
-                 "holds the guid of the message that started the thread; this artifact does not claim "
-                 "that it is the message directly above a reply. Originator Part is "
-                 "thread_originator_part as stored; it has three colon-separated numbers and the third "
-                 "equals the length of the originator's text in 4,913 of the 6,017 replies whose "
-                 "originator was found, so it is shown as stored and not interpreted. The reply_to_guid "
-                 "column is not used: in the iOS 26.5.2 database checked it holds a 36-character guid on "
-                 "49,981 of 68,136 rows, including messages that are not replies, and it equals "
-                 "thread_originator_guid in only 56 of the 1,360 replies there, so it is not a reply "
-                 "marker on that version. Replies keep their own sender, time and chat as stored. This is "
-                 "what the database stores; it does not establish that the sender read the originator "
-                 "message before replying. Observed on 9 databases from full-filesystem extractions "
-                 "(iOS 18.1.1 and iOS 26.2.1 to 26.6.2): 6,035 replies. The column exists from iOS 14."
-                 " On single databases of the nine Chat Name was empty on every row (no named group chat), Originator Found held one value (Yes) on every row, and Service and Destination Caller ID held one value on every row (one iMessage line). The artifact ran without error on the 22 of 32 corpus iOS images that hold an sms.db (iOS 12.4 to 26.5.2); the other 10 had no sms.db. sample_data lists six of the 22, iOS 14.3 to 26.5.2.",
+        "notes": (
+            "One row per message row whose thread_originator_guid is set, or one per chat if the "
+            "message is linked to more than one. Originator is the message row whose guid equals "
+            "that value. The imessage-exporter project describes it as the first message in a "
+            "thread of replies "
+            "(https://github.com/ReagentX/imessage-exporter/blob/714e6e7a87600e75e6cef8a9c8785554251c06bf/imessage-database/src/tables/messages/message.rs#L281-L282). "
+            "It is not necessarily the message directly above the reply, and several replies can "
+            "name the same originator. Originator Found is No when no message row with that guid "
+            "was read. That does not show why the row is missing or that it was ever in this "
+            "database. Originator Text, Originator Sender and Originator Timestamp are then blank. "
+            "Yes means only that the row exists: a message in Recently Deleted can still have its "
+            "row. Reply Timestamp and Originator Timestamp are message.date converted to UTC. "
+            "imessage-exporter describes message.date as the time the message was written to the "
+            "database "
+            "(https://github.com/ReagentX/imessage-exporter/blob/714e6e7a87600e75e6cef8a9c8785554251c06bf/imessage-database/src/tables/messages/message.rs#L246-L247). "
+            "Whether it equals the time the message was sent is not established. Sender is the "
+            "handle of a received reply and is blank when From Me is 1. Originator Sender is Me "
+            "when the originator has is_from_me set. Chat Contact ID is chat.chat_identifier, which "
+            "in a group chat identifies the chat and not a person. A reply with no "
+            "chat_message_join row, as in Recently Deleted, has blank chat columns. Destination "
+            "Caller ID is message.destination_caller_id as stored. On the listed images it did not "
+            "match the other party's handle on any message that has both, so do not read it as the "
+            "recipient of a sent reply. Reply Text and Originator Text are message.text, or the "
+            "text decoded from attributedBody where text is empty. Attachments are not listed. The "
+            "object replacement character (U+FFFC) in a text marks the place of an attachment "
+            "(https://github.com/ReagentX/imessage-exporter/blob/714e6e7a87600e75e6cef8a9c8785554251c06bf/imessage-database/src/tables/messages/body.rs#L44-L45) "
+            "and can be the whole text. Originator Part is thread_originator_part as stored, three "
+            "numbers separated by colons. imessage-exporter reads the first as the body part the "
+            "reply targets "
+            "(https://github.com/ReagentX/imessage-exporter/blob/714e6e7a87600e75e6cef8a9c8785554251c06bf/imessage-database/src/tables/messages/message.rs#L945-L954). "
+            "The meaning of the other two is not established. The images listed in sample_data hold "
+            "17 replies (16 distinct GUIDs) on 7 images. The rows do not establish that the sender "
+            "read the originator message before replying. A database with no thread_originator_guid "
+            "column gives no rows, as on the iOS 12.4 and 13.3.1 images listed."),
         "paths": ('*/Library/SMS/sms.db*',),
         "output_types": "standard",
         "artifact_icon": "corner-down-right",
@@ -36,6 +53,26 @@ __artifacts_v2__ = {
             "iphone11_ios17": "iOS 17.3 | 3 rows",
             "dexter_ios18": "iOS 18.3.2 | 1 row",
             "hc_ios26": "iOS 26.5.2 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 0 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 0 rows",
+            "ctf2020_ios12": "iOS 12.4 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | 0 rows",
+            "felix23_ios16": "iOS 16.5 | 0 rows",
+            "felix_ios17": "iOS 17.6.1 | 0 rows",
+            "fsfull002_ios17": "iOS 17.1 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 0 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
+            "hickman_ios13": "iOS 13.3.1 | 0 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
+            "iphone12_ios18": "iOS 18.7 | 0 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 0 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 0 rows",
+            "jess_ios15": "iOS 15.0.2 | 0 rows",
+            "magnet_ios16": "iOS 16.1.1 | 0 rows",
+            "otto_ios17": "iOS 17.5.1 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 1 row",
         },
     }
 }
