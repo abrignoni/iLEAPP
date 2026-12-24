@@ -193,6 +193,25 @@ class TestPhotosAnalysisColumns(unittest.TestCase):
                     row = by_name(headers, rows[0])
                     self.assertEqual([row[name] for name in dates], [None] * len(dates))
 
+    def test_ios_14_shows_the_stored_value_that_has_no_label(self):
+        labels = {('ZASSET', 'ZCOMPLETE'): ('zAsset Complete', '1-Yes-1'), ('ZASSET', 'ZKIND'): ('zAsset-Kind', '1-Video-1'),
+                  ('ZASSET', 'ZFAVORITE'): ('zAsset-Favorite', '1-Asset Favorite-1'),
+                  ('ZMEMORY', 'ZFAVORITE'): ('zMemory-Favorite Memory', 'Memory Favorite-1'),
+                  ('ZADDITIONALASSETATTRIBUTES', 'ZORIGINALORIENTATION'):
+                      ('zAddAssetAttr-Original Orientation', '1-Video-Default-Adjustment-Horizontal-Camera-(left)-1')}
+        for stored, accuracy, shown in ((77, 65.5, 65.5), (None, None, None), (1, -1.0, '-1.0')):
+            values = {**VALUES, 'ZMOMENT': {'ZGPSHORIZONTALACCURACY': accuracy}}
+            for table, column in labels:
+                values.setdefault(table, {})[column] = stored
+            for module, function, versions in ANALYSIS[:2]:
+                with self.subTest(function=function, stored=stored), patch.dict(VALUES, values):
+                    headers, rows = run(module, function, versions[0])
+                    row = by_name(headers, rows[0])
+                    self.assertEqual({name: row[name] for name, _ in labels.values()},
+                                     {name: {1: label, None: None, 77: 'Unknown-New-Value!: 77'}[stored]
+                                      for name, label in labels.values()})
+                    self.assertEqual(row['zMoment-GPS Horizontal Accuracy'], shown)
+
     def test_ios_17_suggestions_are_read_through_the_stored_entity_number(self):
         for ios, entity in (('17.0', 58), ('17.5.1', 58), ('17.6.1', 59)):
             for function in (ANALYSIS[6][1], ANALYSIS[7][1]):
