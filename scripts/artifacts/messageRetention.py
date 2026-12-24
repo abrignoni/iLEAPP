@@ -2,37 +2,43 @@
 __artifacts_v2__ = {
     "messageRetention": {
         "name": "iOS Message Retention",
-        "description": "The Keep Messages preference value stored in com.apple.MobileSMS.plist "
-                       "(KeepMessageForDays or SSKeepMessages)",
-        "author": "@AlexisBrignoni",
+        "description": ("Message retention values stored in com.apple.MobileSMS.plist under the keys "
+                 "KeepMessageForDays and SSKeepMessages. One row per key found, or one 'No value' row for "
+                 "a file with neither key."),
+        "author": "@AlexisBrignoni, Claude",
         "creation_date": "2023-10-03",
         "version": "0.5",
         "date": "2023-10-04",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Setting names the file and the stored key the row was read from "
-                 "(KeepMessageForDays or SSKeepMessages). A file can hold both keys and then "
-                 "yields a row for each; which iOS releases write which key is not established "
-                 "here. Data Value reads Forever "
-                 "for a stored 0, 1 Year for 365 and 30 Days for 30, a mapping taken from values "
-                 "seen in the tested corpora; any other value is reported as 'Unrecognized value:' "
-                 "followed by the stored value. A file with neither key yields 'No value', and "
-                 "which setting applies then is not established here. "
-                 "This directory can hold com.apple.MobileSMS.plist and "
-                 "com.apple.mobileSMS.plist as two different files; 6 of the 20 tested images "
-                 "listed in sample_data carry both, iOS 14.3 through 26.5.2. Every found file is "
-                 "read and each row's Setting names the source spelling it was read from. Where "
-                 "the report folder is on a case-insensitive volume, the file seeker preserves "
-                 "the second copy under a name tagged ~case- and the row's path points at the "
-                 "copy holding the bytes it reports; the run log records which source each tagged "
-                 "copy came from. On all 6 of those images the lowercase-spelled file held the "
-                 "same three IMDCKBackupController* keys and no retention key, so it is reported "
-                 "as 'No value'. Row counts are from runs on macOS. A directory input sitting on "
-                 "a case-insensitive volume holds only the single file that extraction kept, so "
-                 "both spellings can only arrive from archive or case-sensitive inputs. "
-                 "Reference: Apple Support, 'Delete messages and attachments', "
-                 "https://support.apple.com/guide/iphone/delete-messages-and-attachments-iph2c9c4bfcb/ios",
+        "notes": ("Setting names the file and, when a retention key was found, the stored key the row was "
+                 "read from (KeepMessageForDays or SSKeepMessages). A file can hold both keys and then "
+                 "yields a row for each. Data Value reads Forever for a stored 0, 1 Year for 365 and 30 "
+                 "Days for 30; any other value is reported as 'Unrecognized value:' followed by the stored"
+                 " value. That mapping is published by Smarter Forensics "
+                 "(https://smarterforensics.com/2024/08/ios-17-the-forever-setting-that-isnt-or-is-it/); "
+                 "no Apple source for the stored numbers was found. The same page reports that on iOS 17 "
+                 "the current setting is in SSKeepMessages and KeepMessageForDays can hold an older one, "
+                 "so when the two rows differ do not treat KeepMessageForDays as the current setting "
+                 "without other support. Which key later releases use is not established. Of the 9 listed "
+                 "images on iOS 18 and 26, 8 hold SSKeepMessages, 5 of them with KeepMessageForDays as "
+                 "well. wilkerson_iphone16_ios26 (iOS 26.5.2) holds KeepMessageForDays and not "
+                 "SSKeepMessages. A file with neither key yields 'No value'. The same page says that on "
+                 "iOS 13 and earlier a missing KeepMessageForDays meant Forever, and that on any version "
+                 "the key may be missing if the default was never changed. Neither statement was tested "
+                 "here. A file that could not be read also yields 'No value', and the run log records the "
+                 "read error. The Preferences folder can hold com.apple.MobileSMS.plist and "
+                 "com.apple.mobileSMS.plist as two different files, as on 7 of the 26 images tested, and "
+                 "every found file is read. On those 7 images the lowercase-spelled file held three "
+                 "IMDCKBackupController* keys and no retention key, so it is reported as 'No value'. Where"
+                 " the report folder is on a case-insensitive volume, whichever of the two is copied "
+                 "second is saved under a name tagged ~case-. The Path of its rows points at that copy, "
+                 "Setting keeps the original file name, and the run log records the source. A folder of "
+                 "extracted files on a case-insensitive volume can hold only one of the two files, so the "
+                 "other may already be missing. Reference: Apple Support, 'Delete messages and "
+                 "attachments', "
+                 "https://support.apple.com/guide/iphone/delete-messages-and-attachments-iph2c9c4bfcb/ios"),
         "paths": ('*/mobile/Library/Preferences/com.apple.[Mm]obileSMS.plist',),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "message-circle",
@@ -57,6 +63,12 @@ __artifacts_v2__ = {
             "cookbook_ios1751": "iOS 17.5.1 | 3 rows; both spellings present",
             "iphone14plus_ios18_mvs2025": "iOS 18.0 | 1 row",
             "hc_ios26": "iOS 26.5.2 | 3 rows; both spellings present",
+            "adams_iphone12mini": "iOS 17.1.1 | 1 row",
+            "belkactf6_tar": "iOS 16.3 | 1 row",
+            "falken_ios26": "iOS 26.2.1 | 1 row",
+            "hc_ios17_2": "iOS 17.2.1 | 1 row",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 2 rows; both spellings present",
         }
     }
 }
@@ -65,7 +77,7 @@ from datetime import datetime
 import os
 from scripts.ilapfuncs import artifact_processor, get_plist_file_content, device_info
 
-# Values observed in tested corpora. Anything else is reported as stored.
+# Values published by Smarter Forensics, linked in the notes. Anything else is reported as stored.
 _KEEP_VALUES = {0: 'Forever', 365: '1 Year', 30: '30 Days'}
 
 # Two keys have been seen holding this preference; both are read and each row
@@ -92,8 +104,8 @@ def messageRetention(context):
     # One bracket class in paths, never one pattern per spelling. os.path.normcase
     # folds case on Windows, so two case-variant patterns compile to the same thing.
     #
-    # Both spellings can be present at once. iOS APFS is case-sensitive and 6 of the
-    # 20 tested images carry com.apple.MobileSMS.plist and com.apple.mobileSMS.plist
+    # Both spellings can be present at once. iOS APFS is case-sensitive and 7 of the
+    # 26 tested images carry com.apple.MobileSMS.plist and com.apple.mobileSMS.plist
     # here as different files. The seeker preserves case-variant copies under
     # distinct destination names, so every found file is read directly; each row
     # labels the source spelling and its path points at the copy holding the bytes
