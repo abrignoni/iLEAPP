@@ -1,47 +1,51 @@
 __artifacts_v2__ = {
     "sysShutdownProcesses": {
         "name": "Sysdiagnose - Shutdown Log Processes",
-        "description": "Parses the processes still running at shutdown from the shutdown.log file "
-                       "in Sysdiagnose logs, based off work by Kaspersky Lab "
-                       "https://github.com/KasperskyLab/iShutdown. Includes the shutdown delay "
-                       "each process appeared under and marks paths under /private/var/db/ and "
-                       "/private/var/tmp/, two directories Kaspersky's research names; a mark is "
-                       "a lead to review, not a finding",
-        "author": "@KevinPagano3, @AlexisBrignoni, Codex",
+        "description": "Client processes that shutdown.log lists as still running during a shutdown, from the "
+                       "live log and from the copy a sysdiagnose holds, based off work by Kaspersky Lab "
+                       "https://github.com/KasperskyLab/iShutdown. Each row is one logged line, so a process "
+                       "listed under several delay notices has several rows. Includes the shutdown delay each "
+                       "line appeared under and marks paths under /private/var/db/ and /private/var/tmp/, two "
+                       "directories Kaspersky's research names; a mark is a lead to review, not a finding",
+        "author": "@KevinPagano3, @AlexisBrignoni, Codex, Claude",
         "creation_date": "2024-02-13",
-        "last_update_date": "2026-10-23",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Sysdiagnose",
         "notes": (
-            "The Location Indicator column marks processes running from /private/var/db/ or "
-            "/private/var/tmp/. Kaspersky reports a Pegasus process ('rolexd') listed in "
-            "Shutdown.log under /private/var/db/, says the Reign path Citizen Lab published is "
-            "similar, and says Predator often uses /private/var/tmp/ "
-            "(https://securelist.com/shutdown-log-lightweight-ios-malware-detection-method/111734/"
-            "). Legitimate software can also run from these paths, so a mark is a lead to review, "
-            "not a finding. Timestamp is the epoch on the block's 'SIGTERM:' line; client lines "
-            "with no SIGTERM line after them are retained with no Timestamp value. This does not "
-            "establish a reboot or a complete log. The log is read from every file the "
-            "paths match: the live shutdown.log and "
-            "the copy a packed sysdiagnose (sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz) holds under "
-            "system_logs.logarchive/Extra. The packed copies on the test images are named "
-            "shutdown.log; the two iOS 26 sysdiagnose images hold the file in that folder as "
-            "shutdown.0.log. A row identical to one already reported from another copy is reported once, from the copy "
-            "read first; entry numbers restart per file. A row with no Timestamp is also dropped "
-            "when a row from another copy has the same entry number, PID, path and delay and "
-            "carries a Timestamp, whichever copy is read first; that time is not given to the "
-            "dropped row. A row with no Timestamp and no such twin is kept. The twin match relies "
-            "on entry numbers lining up between copies. On the three test images holding packed "
-            "sysdiagnoses, each packed copy was a byte prefix of the live log, so they did; copies "
-            "that do not share their opening lines were not tested. On felix23_ios16 and "
-            "hickman_ios14 every process row read from the packed copies repeated a row of the "
-            "live log (265 and 172 rows). On hickman_ios13 the packed copy ends inside a shutdown "
-            "block: 295 of its 375 process rows repeated a live row, and the other 80 have no "
-            "SIGTERM line after them in that copy and each has a dated twin in the live log. On all "
-            "three the counts equal those from the live log alone. Location Indicator was empty "
-            "on every row of the test images except fsfull002_ios17, where it marked 7 of 539 "
-            "rows. On ctf2020_ios12 the live log holds one SIGTERM line, so Timestamp is filled on "
-            "10 of its 626 rows and the other 616 are client lines after it."
+            "Timestamp is the Unix time on the next 'SIGTERM:' line after the client line. The client "
+            "line has no time of its own. The lines before one SIGTERM line can hold more than one "
+            "shutdown sequence, so an earlier row can carry the time of a later shutdown. On "
+            "hickman_ios13 the sysdiagnose copy already held 80 of these lines, and the archive gives "
+            "that copy a modification time more than five days before the time the live log puts on "
+            "them. No published rule for separating the sequences was found, so the rows are reported "
+            "as they are. For the counts here, a new sequence starts when, in Entry Number order "
+            "within one Timestamp, Delay (s) drops, or more than half of the PIDs under a notice were "
+            "not under the notice before it. At least 9 of the 207 SIGTERM lines on the 14 test "
+            "images with rows follow more than one sequence. Six show both signs and three, all on "
+            "hc_ios18_7, show only the new PIDs. A join that shows neither sign is not counted. Rows "
+            "in the earlier sequences: 340 of 537 on hickman_ios13, 91 of 1,064 on hc_ios18_7, 33 of "
+            "79 on iphone12_ios18 and 13 of 188 on otto_ios17. Client lines with no SIGTERM line "
+            "after them are kept with no Timestamp value. This does not establish a reboot or a "
+            "complete log. On ctf2020_ios12 the live log holds one SIGTERM line, so Timestamp is "
+            "filled on 10 of its 626 rows and the other 616 are client lines after it. By the same "
+            "rule those 616 rows hold eight sequences. They are not part of the 9 of 207. The "
+            "Location Indicator column marks processes running from /private/var/db/ or "
+            "/private/var/tmp/. Kaspersky reports a Pegasus process ('rolexd') listed in Shutdown.log "
+            "under /private/var/db/, says the Reign path Citizen Lab published is similar, and says "
+            "Predator often uses /private/var/tmp/ "
+            "(https://securelist.com/shutdown-log-lightweight-ios-malware-detection-method/111734/). "
+            "Legitimate software can also run from these paths, so a mark is a lead to review, not a "
+            "finding. Location Indicator was empty on every row of the test images except "
+            "fsfull002_ios17, where it marked 7 of 539 rows. The log is read from every file the "
+            "paths match: the live shutdown.log and the copy a sysdiagnose, packed "
+            "(sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz) or not, holds under "
+            "system_logs.logarchive/Extra. A row identical to one already reported from another copy "
+            "is reported once, from the copy read first; entry numbers restart per file. A row with "
+            "no Timestamp is also dropped when a row from another copy has the same entry number, "
+            "PID, path and delay and carries a Timestamp. The match relies on entry numbers lining up "
+            "between copies, which held on the three test images with both a live log and a packed "
+            "copy. Copies that do not share their opening lines were not tested."
         ),
         "paths": (
             '*/shutdown*.log',
@@ -69,29 +73,40 @@ __artifacts_v2__ = {
     },
     "sysShutdownReboots": {
         "name": "Sysdiagnose - Shutdown Log Reboots",
-        "description": "Parses reboot events from the shutdown.log file in Sysdiagnose logs, based off "
-                       "work by Kaspersky Lab https://github.com/KasperskyLab/iShutdown. Includes "
-                       "the count of shutdown delay notices and the longest delay per reboot",
-        "author": "@KevinPagano3",
+        "description": "SIGTERM lines in shutdown.log, from the live log and from the copy a sysdiagnose "
+                       "holds, based off work by Kaspersky Lab https://github.com/KasperskyLab/iShutdown, whose "
+                       "script counts each one as a reboot. Includes the count of shutdown delay notices and the "
+                       "longest delay logged since the previous SIGTERM line",
+        "author": "@KevinPagano3, Claude",
         "creation_date": "2024-02-13",
-        "last_update_date": "2026-10-23",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Sysdiagnose",
         "notes": (
-            "Delay Notices counts the 'these clients are still here' messages logged before a "
-            "reboot's SIGTERM. Kaspersky reports two to three delay notices on non-infected phones "
-            "and Pegasus-related processes in more than four, and treats more than four as an "
-            "anomaly to investigate "
-            "(https://securelist.com/shutdown-log-lightweight-ios-malware-detection-method/111734/"
-            "). A high count is a lead to review, not a finding. The log is read from every file the "
-            "paths match: the live shutdown.log and the copy a packed sysdiagnose "
-            "(sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz) holds under system_logs.logarchive/Extra. The packed copies on "
-            "the test images are named shutdown.log; the two iOS 26 sysdiagnose images hold the "
-            "file in that folder as shutdown.0.log. A row identical to one already reported from another "
-            "copy is reported once, from the copy read first; reboot numbers restart per file. On "
-            "the three test images holding packed sysdiagnoses, every reboot row read from the "
-            "packed copies repeated a row of the live log, so the counts equal those "
-            "from the live log alone."
+            "Each row is one 'SIGTERM:' line. Kaspersky's script counts these lines as reboots "
+            "(https://github.com/KasperskyLab/iShutdown/blob/6e1312ce58b99f46bd7a155d234c61e2205409c6/iShutdown_stats.py#L25-L45). "
+            "Timestamp is the Unix time on the line, which Kaspersky's article describes as memory "
+            "buffers being flushed in preparation for a full shutdown. It does not show when the "
+            "phone started again. Reboot Number is assigned by this module and counts the SIGTERM "
+            "lines in a file, so a shutdown with no SIGTERM line in the log is not counted. Delay "
+            "Notices counts the 'these clients are still here' messages since the previous SIGTERM "
+            "line or the start of the file, and Longest Delay (s) is the highest delay among them. "
+            "Both can cover more than one shutdown sequence. By the rule in the Processes notes (a "
+            "delay that drops, or more than half new PIDs) this was seen on at least 9 of the 207 "
+            "rows of the 14 test images with rows. Four of those rows have more than four notices: 14 "
+            "and 13 on hickman_ios13, each three sequences, and 6 on hc_ios18_7 and 5 on otto_ios17, "
+            "each two. Check the PIDs and delays in the Processes artifact before reading a count. "
+            "Delay notices after the last SIGTERM line have no row here (35 of the 36 on "
+            "ctf2020_ios12); their client lines are in the Processes artifact with no Timestamp. "
+            "Kaspersky reports two to three delay notices on non-infected phones and Pegasus-related "
+            "processes in more than four, and treats more than four as an anomaly to investigate "
+            "(https://securelist.com/shutdown-log-lightweight-ios-malware-detection-method/111734/). "
+            "A high count is a lead to review, not a finding. On abe_ios16, felix23_ios16, "
+            "fsfull002_ios17, hickman_ios14 and jess_ios15, 16 rows in all have 5 notices in a single "
+            "sequence. The log is read from every file the paths match: the live shutdown.log and the "
+            "copy a sysdiagnose, packed (sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz) or not, holds "
+            "under system_logs.logarchive/Extra. A row identical to one already reported from another "
+            "copy is reported once, from the copy read first; reboot numbers restart per file."
         ),
         "paths": (
             '*/shutdown*.log',
