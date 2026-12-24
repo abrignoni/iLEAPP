@@ -3,46 +3,40 @@ __artifacts_v2__ = {
         "name": "Line - Messages",
         "description": "Line messages, with the attachment file shown on the message it belongs "
                        "to, and message direction inferred from the absence of a sender reference",
-        "author": "Elliot Glendye",
+        "author": "Elliot Glendye, Claude",
         "creation_date": "2023-11-22",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Direction is inferred: rows without a sender reference (ZSENDER null) are "
-                 "reported as Outgoing and every other row as Incoming. The store holds no user "
-                 "row for the signed in account itself on any tested image, so a message that "
-                 "account sent has no user row to point at, which is what that reading expects. "
-                 "Username names the other party rather than the sender of every row: it was "
-                 "filled on all 66 Incoming rows across the four tested images; it is blank on "
-                 "every Outgoing row (54 rows) by construction, because the name comes from the "
-                 "sender reference. Every Line.sqlite in the extraction is read rather than only "
-                 "the first one found. Each Line.sqlite sits under a folder named for an account, "
-                 "and Account ID carries that name so rows from two accounts on one device stay "
-                 "apart. A store that does not sit under such a folder leaves Account ID blank. "
-                 "Rows from all stores are ordered together, newest first. Timestamp is "
-                 "ZMESSAGE.ZTIMESTAMP read as Unix milliseconds and shown in UTC. Every tested "
-                 "image held one account, so the two account case was checked on a tree built by "
-                 "hand from one of them: the rows doubled to sixteen under each of two accounts, "
-                 "and a message altered in the added copy appeared only against that copy's "
-                 "account. "
-                 "Attachment shows the file the app kept for that message, on the message's own "
-                 "row. The link is one the app recorded rather than a match on size or time: an "
-                 "attachment file is named for the identifier of the message it belongs to with an "
-                 "extension added. Measured across the four tested images, all ten attachment "
-                 "files were named for a message the store beside them holds, and on the two "
-                 "images that also carry an attachment database all four of its rows named one "
-                 "too; each of those ten messages carries text the app itself wrote saying a photo "
-                 "was sent, which is a second record of the same link. A file whose name matches "
-                 "no message is not reported here, so this column does not account for every file "
-                 "in the folder. The files sit in the app's own container while the databases sit "
-                 "in the app group container, so the two are paired on the account the private "
-                 "store folder is named for; a store outside such a folder is paired with nothing. "
-                 "Attachment File Name is taken from the attachment database as well as from the "
-                 "file, so a name can be reported for a file the extraction does not carry, but "
-                 "every recorded row on the two images carrying that database also had its file, "
-                 "so a name with no picture was not seen on any tested image. The separate "
-                 "Line - Message Attachments artifact reports the same files with the sizes, "
-                 "content types and stored timestamps the attachment database carries.",
+        "notes": ("Direction is inferred: rows without a sender reference (ZSENDER null) are reported as "
+                 "Outgoing and every other row as Incoming. The store holds no user row for the account "
+                 "itself on hickman_ios13, hickman_ios14, hickman_ios15 or iphone11_ios17, which is what "
+                 "that reading expects. Outgoing does not by itself show that the account holder wrote the"
+                 " message: on hickman_ios14, hickman_ios15 and iphone11_ios17 one Outgoing row each is a "
+                 "message the app created, with a system message type in its metadata and a blank Message "
+                 "ID. Username is the name (ZUSER.ZNAME) of the sender. It is filled on all 66 Incoming "
+                 "rows of those four images and blank on all 54 Outgoing rows. An Outgoing row does not "
+                 "show which chat it was sent to. The conversation view is keyed on Username, which is "
+                 "blank on Outgoing rows, so it does not show them with the replies. Read Outgoing rows in"
+                 " the table. Timestamp is ZMESSAGE.ZTIMESTAMP read as Unix milliseconds and shown in UTC "
+                 "to the whole second. On call rows it is the end of the call, as in Line - Calls. On "
+                 "other rows, which event it marks (sent, received or handled by the server) is not "
+                 "established. Message is ZMESSAGE.ZTEXT. Calls are listed here as well as in Line - "
+                 "Calls: on the four images every row with an empty Message is an Incoming call, and an "
+                 "Outgoing call shows text the app wrote. Messages of content type 17 (1 on hickman_ios15,"
+                 " 4 on iphone11_ios17) hold only whitespace there, and their stored alternative text is "
+                 "not reported. On the four images messages of content type 100 show an address, some with"
+                 " a place name, and the coordinates stored with them (ZLATITUDE, ZLONGITUDE) are not "
+                 "reported. Every Line.sqlite in the extraction is read, newest row first. Account ID is "
+                 "taken from the account folder the store sits under (PrivateStore/P_<account>), without "
+                 "the P_, and is blank without such a folder. Attachment shows the file the app kept for "
+                 "that message: the file is named for the message's identifier, and all ten attachment "
+                 "files on the four images were named for a stored message. Files are paired with the "
+                 "store of the same account. A file whose name matches no message is not reported here. "
+                 "Attachment File Name also comes from the attachment database, so a name can appear for a"
+                 " file the extraction does not carry. Line - Message Attachments reports the same files, "
+                 "with the size, content type and timestamp that database stores where it has a row for "
+                 "the file."),
         "paths": ('**/Line.sqlite*',
                   '*/Containers/*/*/Library/Application Support/PrivateStore/P_*/Messages/MessageAttachmentInfo.sqlite*',
                   '*/Containers/*/*/Library/Application Support/PrivateStore/P_*/Message Attachments/*'),
@@ -73,26 +67,27 @@ __artifacts_v2__ = {
                        "duration, direction and the other party",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-10-31",
-        "last_update_date": "2026-10-31",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
         "notes": ("One row per message of content type 6 (ZMESSAGE.ZCONTENTTYPE) in each Line.sqlite, the "
-                  "content type that carried every call record on the four tested images. Call Ended is that "
-                  "message's ZTIMESTAMP read as Unix milliseconds; Duration is DURATION from the keyed archive "
-                  "in ZCONTENTMETADATA, stored as milliseconds and shown in seconds; Call Started is Call Ended"
-                  " minus Duration. Type, Result and Cause are TYPE, RESULT and CAUSE from the same archive, as"
-                  " stored (A and V; NORMAL with 16 and CANCELED with 77 seen). Direction follows the Line - "
-                  "Messages reading: a call message with no sender reference is Outgoing. Contact is the name "
-                  "of the first user whose MID matches the chat's ZMID, and Contact MID is that ZMID. These "
-                  "readings were checked against a second record of the same calls, the u<MID>_CallHistory.db "
-                  "keyed archive Line keeps under Library/NCXVoIP in its app group: on the four tested images "
-                  "all 20 calls matched one call message, with the end time within 1 second, the same duration,"
-                  " the same direction, the call's video flag set exactly where TYPE is V, the start time equal"
-                  " to the derived Call Started and the call's peer equal to the chat's ZMID; the 2 CANCELED "
-                  "calls had 0 duration in both records. The call history file itself is not read. No call in a"
-                  " group chat was seen on the tested images, which hold no group chats. A chat whose ZMID has "
-                  "no user row leaves Contact blank. Account ID is the account the private store folder is "
-                  "named for, as in Line - Messages."),
+                 "content type that carried every call record on hickman_ios13, hickman_ios14, "
+                 "hickman_ios15 and iphone11_ios17. Call Ended is that message's ZTIMESTAMP read as Unix "
+                 "milliseconds; Duration is DURATION from the keyed archive in ZCONTENTMETADATA, stored as"
+                 " milliseconds and shown in seconds; Call Started is Call Ended minus Duration. Type, "
+                 "Result and Cause are TYPE, RESULT and CAUSE from the same archive, as stored (A and V; "
+                 "NORMAL with 16 and CANCELED with 77 seen). Direction follows the Line - Messages "
+                 "reading: a call message with no sender reference is Outgoing. Contact is the name of the"
+                 " first user whose MID matches the chat's ZMID, and Contact MID is that ZMID. These "
+                 "readings were checked against a second record of the same calls, the "
+                 "u<MID>_CallHistory.db keyed archive Line keeps under Library/NCXVoIP in its app group: "
+                 "on those four images all 20 calls matched one call message, with the end time within 1 "
+                 "second, the same duration, the same direction, the call's video flag set exactly where "
+                 "TYPE is V, the start time equal to the derived Call Started and the call's peer equal to"
+                 " the chat's ZMID; the 2 CANCELED calls had 0 duration in both records. The call history "
+                 "file itself is not read. No call in a group chat was seen on those images, whose ZGROUP "
+                 "table is empty. A chat whose ZMID has no user row leaves Contact blank. Account ID is "
+                 "the account the private store folder is named for, as in Line - Messages."),
         "paths": ('**/Line.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "phone-call",
