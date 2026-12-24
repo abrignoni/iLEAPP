@@ -6,8 +6,8 @@ __artifacts_v2__ = {
 ' columns, except the entity name, were assigned by the module author, the source for each mapping is not established here,'
 ' and the stored integer is kept in each label. Values labelled StillTesting have no established'
 ' meaning. The code handles iOS 11 through 27; iOS 27 runs the newest branch. Parses Non-Shared Album records only, no'
-' asset data being parsed. The query reads ZGENERICALBUM only, joined to itself for the parent'
-' record, so each kind 2 record gives one row. The record that the ZPARENTFOLDER value of a row'
+' asset data being parsed. The query reads ZGENERICALBUM, joined to itself for the parent'
+' record, and takes the entity name from Z_PRIMARYKEY. Each kind 2 record gives one row. The record that the ZPARENTFOLDER value of a row'
 ' points to is shown'
 ' in the ParentzGenAlbum columns. Records of other kinds, including parent folders, get no row of'
 ' their own. https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
@@ -18,7 +18,25 @@ __artifacts_v2__ = {
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27 is read with the same query as iOS 26. zGenAlbum-zENT- Entity shows the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The numbers can differ between iOS versions.',
+'notes': ("Start Date and End Date are asset dates. They do not show when the album was made. Of "
+                 "the 95 rows on the 18 images with rows, 89 have both dates and 6 have neither. On "
+                 "those 89 they matched the first and last created date of the album's assets that are "
+                 "not hidden or trashed. Creation Date is the stored ZCREATIONDATE value. The iOS 11 "
+                 "and 12 reports do not have it. Many albums share almost the same Creation Date: 12 of "
+                 "32 rows on dexter_ios18, 6 of 10 on iphone11_ios17 and all 6 on fsfull002_ios17 fall "
+                 "within two consecutive seconds. The cause is not established, so the date alone does "
+                 "not show when a person made the album. The cached counts are stored values, not a "
+                 "count made by this artifact, and 0 does not show that an album is empty. On all 95 "
+                 "rows the Cached Count equalled the number of linked assets that are not hidden or "
+                 "trashed. On 5 of them it was lower than the number of linked assets, and 2 of those 5 "
+                 "show 0. Custom Sort Key and Custom Sort Ascending are labelled separately, so a row "
+                 "can read both Sorted_Manually and Sorted_Oldest_First, as 61 of the 95 do. The Custom "
+                 "Sort Ascending label alone does not show the order the album was displayed in. Date "
+                 "columns are stored as seconds since 2001-01-01 UTC and are shown in UTC to the whole "
+                 "second. zGenAlbum-zENT- Entity shows the stored entity number with the name the "
+                 "Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives "
+                 "none. The numbers can differ between iOS versions. iOS 27 is read with the same query "
+                 "as iOS 26. No image in sample_data is iOS 11 or iOS 27."),
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "book",
@@ -44,6 +62,11 @@ __artifacts_v2__ = {
 'falken_ios26': 'iOS 26.2.1 | 0 rows',
 'hill_iphone15pro_ios26': 'iOS 26.3.1 | 1 row',
 'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 4 rows',
+'belkactf6_tar': 'iOS 16.3 | 0 rows',
+'hexordia_ios1651': 'iOS 16.5.1 | 0 rows',
+'adams_iphone12mini': 'iOS 17.1.1 | 0 rows',
+'hc_ios17_2': 'iOS 17.2.1 | 3 rows',
+'cookbook_ios1751': 'iOS 17.5.1 | 0 rows',
 }
 }
 }
