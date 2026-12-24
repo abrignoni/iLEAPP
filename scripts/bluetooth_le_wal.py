@@ -58,12 +58,13 @@ def rows_only_in_log(db_path, query, uuid_index, label):
     newest = {}
     earlier_versions = 0
     for item in found:
-        if item.status == EARLIER_VERSION:
+        uuid = item.values[uuid_index]
+        # Every row with no Uuid shares one key, so one in the current state labels them all EARLIER_VERSION.
+        if item.status == EARLIER_VERSION and uuid is not None:
             earlier_versions += 1
             continue
-        if item.status != NOT_IN_CURRENT:
+        if item.status not in (NOT_IN_CURRENT, EARLIER_VERSION):
             continue
-        uuid = item.values[uuid_index]
         device = ('uuid', uuid) if uuid is not None else ('row', item.values)
         if device not in newest or _rank(item) > _rank(newest[device]):
             newest[device] = item

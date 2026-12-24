@@ -69,6 +69,46 @@ class BluetoothLeWalRowsTest(unittest.TestCase):
             self.assertEqual(rows[1][5], 'com.apple.MobileBluetooth.ledevices.other.db-wal, committed state 2')
             self.assertEqual(rows[1][6], 'snapshot/com.apple.MobileBluetooth.ledevices.other.db')
 
+    def test_removed_row_without_uuid_listed_while_another_is_current(self):
+        """Constructed case: no tested image holds a row with no UUID."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / 'writer/com.apple.MobileBluetooth.ledevices.other.db'
+            writer = wal_writer(path, 'CREATE TABLE OtherDevices(Name, Address, LastSeenTime, Uuid)')
+            writer.executemany('INSERT INTO OtherDevices VALUES (?,?,?,?)',
+                               [('kept', 'a-1', 10, None), ('gone', 'a-2', 20, None)])
+            writer.commit()
+            writer.execute("DELETE FROM OtherDevices WHERE Name = 'gone'")
+            writer.commit()
+            files = snapshot(path, root / 'snapshot')
+            writer.close()
+
+            _, rows, _ = bluetoothOther.get_bluetoothOtherLE.__wrapped__(Context(root, files))
+
+            self.assertEqual([row[:6] for row in rows],
+                             [(10, 'kept', 'a-1', None, 'Current', ''),
+                              (20, 'gone', 'a-2', None, 'Not in current state',
+                               'com.apple.MobileBluetooth.ledevices.other.db-wal, committed state 1')])
+
+    def test_updated_row_without_uuid_lists_its_earlier_version(self):
+        """Constructed case: with no UUID to match on, the values before an update are a row of their own."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / 'writer/com.apple.MobileBluetooth.ledevices.paired.db'
+            writer = wal_writer(path, 'CREATE TABLE PairedDevices(Uuid, Name, NameOrigin, Address, '
+                                      'ResolvedAddress, LastSeenTime, LastConnectionTime)')
+            writer.execute("INSERT INTO PairedDevices VALUES (NULL, 'n', 1, 'a', 'r', 5, 6)")
+            writer.commit()
+            writer.execute('UPDATE PairedDevices SET LastSeenTime = 7')
+            writer.commit()
+            files = snapshot(path, root / 'snapshot')
+            writer.close()
+
+            _, rows, _ = bluetoothPairedLE.get_bluetoothPairedLE.__wrapped__(Context(root, files))
+
+            self.assertEqual([(row[1], row[2], row[9]) for row in rows],
+                             [(7, None, 'Current'), (5, None, 'Not in current state')])
+
     def test_paired_device_only_in_log(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
