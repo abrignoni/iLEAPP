@@ -28,7 +28,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 99 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 94 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
 | 91 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
-| 88 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
+| 89 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
 | 86 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 46 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 46 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
