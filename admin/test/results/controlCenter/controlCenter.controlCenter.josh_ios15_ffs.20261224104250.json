@@ -6,19 +6,19 @@
     "case_number": "josh_ios15_ffs",
     "number_of_columns": 4,
     "number_of_rows": 7,
-    "total_data_size_bytes": 939,
+    "total_data_size_bytes": 945,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/controlCenter/testdata.controlCenter.controlCenter.josh_ios15_ffs.zip",
-    "start_time": "2026-08-25T15:39:13.050380+00:00",
-    "end_time": "2026-08-25T15:39:13.082273+00:00",
-    "run_time_seconds": 0.0001652240753173828,
+    "start_time": "2026-12-24T10:42:50.448035+00:00",
+    "end_time": "2026-12-24T10:42:50.517820+00:00",
+    "run_time_seconds": 0.0002570152282714844,
     "last_commit": {
-      "hash": "fcdf0afcbed8365c188cd997629ef87dc95c0321",
+      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-08-20T23:00:52-05:00",
-      "message": "Report real source paths across 83 more modules"
+      "date": "2026-11-24T18:01:00-05:00",
+      "message": "Group artifacts into 31 categories"
     }
   },
   "headers": [
@@ -67,7 +67,7 @@
     [
       "U-1",
       "com.apple.Home.ControlCenter",
-      "User Toggled",
+      "User Enabled Fixed",
       "filesystem2/mobile/Library/ControlCenter/ModuleConfiguration.plist"
     ]
   ]
