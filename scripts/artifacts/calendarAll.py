@@ -5,24 +5,43 @@ __artifacts_v2__ = {
                        "When the column is present, this report excludes items marked 'gregorian'.",
         "author": "@JohannPLW, @JohnHyla, @G33KF, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2023-11-11",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Productivity",
-        "notes": "Items with calendar_scale 'gregorian' are left out here and reported by Calendar "
-                 "Birthdays. Start Time and End Time are the stored values read as seconds since "
-                 "2001 and shown as UTC. The Timezone column is blank when the store holds _float; "
-                 "what _float means for the stored time was not established, so the UTC reading of "
-                 "those rows is not established. A stored time that SQLite renders as year 0000 cannot be held as a Python date and is left blank; such a creation_date value was seen in one private iOS 26.3.1 sample, and before this was handled one such row made the whole artifact fail. Invitees are the Participant rows with entity_type "
-                 "7. In the HTML report the stored participant status number is shown in square "
-                 "brackets before each invitee; the LAVA and TSV outputs list the invitees without "
-                 "it. Apple's public EKParticipantStatus enum lists the cases unknown, pending, "
-                 "accepted, declined, tentative, delegated, completed and inProcess, in that order; "
-                 "the cited page gives no numeric values, and whether the Calendar database column "
-                 "follows that enum is not established. Reference: Apple EventKit, "
-                 "EKParticipantStatus, "
-                 "https://developer.apple.com/documentation/eventkit/ekparticipantstatus. "
-                 "The run log names missing columns such as calendar_scale, conference_url and "
-                 "Location.address, and the report leaves missing values blank.",
+        "notes": ("Items with calendar_scale 'gregorian' are left out here and reported by Calendar "
+                 "Birthdays. Start Time and End Time are the stored values read as seconds since 2001 and "
+                 "shown as UTC. Timezone is blank when the store holds _float, which is the case for every"
+                 " blank one on the 26 sample_data images. Do not convert the Start Time and End Time of "
+                 "those rows to another time zone, which can move them to a different day. Read a row that"
+                 " starts at 00:00:00 and ends at 23:59:59 as calendar dates. Apple documents that an "
+                 "event with no time zone can also have a time of day "
+                 "(https://developer.apple.com/documentation/eventkit/ekcalendaritem/timezone). Read such "
+                 "a time as a clock time with no zone. On those images all 4,311 such items are all-day "
+                 "items that start at 00:00:00 and end at 23:59:59 as shown. For the 2,182 non-repeating "
+                 "ones that the OccurrenceCache table lists, every listed day is within the dates shown "
+                 "when it is read in the time zone the store records as OccurrenceCacheTimeZone. A "
+                 "repeating item is listed once, with its stored start and end. Occurrences that have no "
+                 "CalendarItem row of their own are not reported, and no column marks the item as "
+                 "repeating; see has_recurrences and the Recurrence table in the source file. Creation "
+                 "Time and Last Modification Time are creation_date and last_modified, read the same way. "
+                 "Whether they mark an action on this device is not established. A stored time that SQLite"
+                 " renders as year 0000 cannot be held as a Python date and is left blank. Invitation From"
+                 " is the item's organizer (organizer_id). It can be the calendar's own account: on the "
+                 "sample_data images 4 of the 8 organizers have the calendar's self_identity_email. So it "
+                 "does not show that an invitation was received. Invitees lists the Participant rows with "
+                 "entity_type 7; no source for that value is cited. Organizers and invitees are identified"
+                 " by name and email. The stored phone_number is not reported. In the HTML report the "
+                 "stored participant status number is shown in square brackets before each invitee; the "
+                 "LAVA and TSV outputs list the invitees without it. Apple's public EKParticipantStatus "
+                 "enum lists the cases unknown, pending, accepted, declined, tentative, delegated, "
+                 "completed and inProcess, in that order; the cited page gives no numeric values, and "
+                 "whether the Calendar database column follows that enum is not established. Reference: "
+                 "Apple EventKit, EKParticipantStatus, "
+                 "https://developer.apple.com/documentation/eventkit/ekparticipantstatus. Conference URL "
+                 "is conference_url_detected when the store has that column, and conference_url is then "
+                 "not reported. An attachment with no stored file name or size is not listed. The run log "
+                 "names missing columns such as calendar_scale, conference_url and Location.address, and "
+                 "the report leaves missing values blank."),
         "paths": ('*/Calendar.sqlitedb*',),
         "html_columns": ['Calendar Name', 'Location Coordinates', 'Invitees'],
         "output_types": "standard",
@@ -43,6 +62,17 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 106 rows",
             "jess_ios15": "iOS 15.0.2 | 149 rows",
             "magnet_ios16": "iOS 16.1.1 | 129 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 453 rows",
+            "belkactf6_tar": "iOS 16.3 | 136 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 137 rows",
+            "falken_ios26": "iOS 26.2.1 | 552 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 136 rows",
+            "hc_ios26": "iOS 26.5.2 | 120 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 136 rows",
+            "hickman_ios15": "iOS 15.3.1 | 133 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 127 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 136 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 126 rows",
         }
     },
     "calendarBirthdays": {
@@ -50,10 +80,13 @@ __artifacts_v2__ = {
         "description": "Calendar items whose calendar_scale value is 'gregorian', with the start date read as a date. That these items are birthdays is not established here; check the Calendar Name of each row",
         "author": "@JohannPLW, @JohnHyla, @G33KF, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2024-10-30",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Productivity",
-        "notes": "Without calendar_scale, this report has no rows and all items appear in Calendar Events.",
+        "notes": "Without calendar_scale, this report has no rows and all items appear in Calendar "
+                 "Events. Start Date is start_date read as seconds since 2001 in UTC. When the "
+                 "stored year is 1604 only the day and month are shown. The placeholder values "
+                 "NSDate.distantPast and NSDate.distantFuture are left blank.",
         "paths": ('*/Calendar.sqlitedb*',),
         "html_columns": ['Calendar Name'],
         "output_types": ["html","lava","tsv"],
@@ -74,6 +107,17 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 0 rows",
             "jess_ios15": "iOS 15.0.2 | 0 rows",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 0 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 2 rows",
+            "falken_ios26": "iOS 26.2.1 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 0 rows",
+            "hc_ios26": "iOS 26.5.2 | 0 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
+            "hickman_ios15": "iOS 15.3.1 | 0 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 0 rows",
         }
     },
     "calendarList": {
@@ -81,15 +125,19 @@ __artifacts_v2__ = {
         "description": "List of calendars",
         "author": "@JohannPLW, @JohnHyla, @G33KF, Claude, @AlexisBrignoni, Codex",
         "creation_date": "2023-11-11",
-        "last_update_date": "2026-12-12",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Productivity",
-        "notes": "Sharing Status shows 'Not shared', 'Shared by me' and 'Shared with me' for the "
-                 "stored values 0, 1 and 2, and the access level in Sharing Participants shows "
-                 "'View Only' and 'View & Edit' for 1 and 2. No source for these mappings is cited "
-                 "and the testing behind them is not recorded here, so treat the labels as "
-                 "unconfirmed; other values are reported as stored. "
-                 "When Calendar.notes is absent the run log names the missing column and Notes is blank.",
+        "notes": ("Sharing Status shows 'Not shared', 'Shared by me' and 'Shared with me' for the stored "
+                 "values 0, 1 and 2, and the access level in Sharing Participants shows 'View Only' and "
+                 "'View & Edit' for 1 and 2. No source for these mappings is cited and the testing behind "
+                 "them is not recorded here, so treat the labels as unconfirmed; other values are reported"
+                 " as stored. Account Email is the calendar's self_identity_email, or its "
+                 "owner_identity_email when the first is absent. No column shows which one was used, so do"
+                 " not assume the address belongs to the user of the device. Sharing Participants shows "
+                 "the address, name and access level. Sharee.status is not reported and its meaning is not"
+                 " established. When Calendar.notes is absent the run log names the missing column and "
+                 "Notes is blank."),
         "paths": ('*/Calendar.sqlitedb*',),
         "html_columns": ['Calendar Name', 'Sharing Participants'],
         "output_types": ["html","lava","tsv"],
@@ -110,6 +158,17 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 14 rows",
             "jess_ios15": "iOS 15.0.2 | 10 rows",
             "magnet_ios16": "iOS 16.1.1 | 10 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 14 rows",
+            "belkactf6_tar": "iOS 16.3 | 7 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 10 rows",
+            "falken_ios26": "iOS 26.2.1 | 17 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 10 rows",
+            "hc_ios26": "iOS 26.5.2 | 11 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 12 rows",
+            "hickman_ios15": "iOS 15.3.1 | 12 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 11 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 13 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 13 rows",
         }
     }
 }
@@ -123,8 +182,8 @@ from scripts.html_safe import esc
 def _utc_or_blank(text):
     """A 'YYYY-MM-DD HH:MM:SS' string from SQLite as UTC; blank when it is not a date Python can hold.
 
-    SQLite renders a stored value of about -6.3e10 seconds (seen in creation_date on some items) as
-    year 0000, which datetime cannot represent, and one such row used to fail the whole artifact.
+    SQLite renders -63114076800 (NSDate.distantPast) as year 0000, which datetime cannot
+    represent. One such value must not stop the artifact.
     """
     try:
         return convert_ts_human_to_utc(text)
