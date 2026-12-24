@@ -1,13 +1,12 @@
 __artifacts_v2__ = {
 'Ph017_1GenAIDetectedPhDaPsql': {
 'name': 'Ph017.1-Gen_AI_Detected-PhDaPsql',
-'description': 'Parses basic asset row data from PhotoData-Photos.sqlite for assets whose'
-' ZEXTENDEDATTRIBUTES.ZGENERATIVEAITYPE value is greater than 0. What the column and its'
-' values record is not established here. This field is reported as stored, without assigning'
-' meanings to its values.'
-' The artifact runs on iOS 18 through 27 only. On earlier iOS versions it returns no rows'
-' without reading the database. The results for this script will contain one row per ZASSET'
-' table Z_PK value.',
+'description': ("Parses basic asset row data from PhotoData-Photos.sqlite for assets whose "
+                 "ZEXTENDEDATTRIBUTES.ZGENERATIVEAITYPE value is greater than 0. What the column and its "
+                 "values record is not established here. This field is reported as stored, without "
+                 "assigning meanings to its values. The artifact runs on iOS 18 through 27 only. On "
+                 "earlier iOS versions it returns no rows without reading the database. The report has one"
+                 " row for each ZASSET row whose value is greater than 0. Other assets are not listed."),
 'author': 'Scott Koenig, @AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
 'last_update_date': '2026-12-24',
@@ -15,11 +14,32 @@ __artifacts_v2__ = {
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen.',
+'notes': ("Date columns are stored as seconds since 2001-01-01 UTC and are shown in UTC to the "
+                 "whole second. The EXIF string is shown as stored and carries no zone. Apart from "
+                 "SortToken, each time header follows the stored column name. Which event each time marks "
+                 "is not established. SortToken is a FLOAT column, not a date column. It is shown as a "
+                 "time because it is within a second of Date Created on every dexter_ios18 asset that "
+                 "stores a value other than 0. On wilkerson_iphone16_ios26 it differs by a second or more "
+                 "on 24 of 471 PhotoData assets, by up to about five days. What it marks, and the "
+                 "CameraRoll in its header, are not established. A stored 0 is left blank. The module does"
+                 " not check the Shared with You (SWY) meaning that the Syndication Identifier header "
+                 "names. The columns numbered 17 to 23 in their headers show the stored number inside a "
+                 "label the module assigns. No source is cited for the value lists, so none of the labels "
+                 "is established here, including those marked StillTesting, Still_Testing or STILLTESTING."
+                 " The stored number is the value to rely on. Labels that name a user action, such as a "
+                 "deletion, are interpretations. Unknown-New-Value means only that the number is not in "
+                 "the module's list. Is_Recently_Saved is blank when the database has no ZISRECENTLYSAVED "
+                 "column, as on wilkerson_iphone16_ios26. The same query is used for iOS 18 through 27. "
+                 "The listed images that produced rows run iOS 18.3.2 and iOS 26.5.2. No iOS 27 data was "
+                 "available that produces rows here, so the iOS 27 output has not been seen."),
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "sparkles",
 'sample_data': {
+'falken_ios26': 'iOS 26.2.1 | 0 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 0 rows',
+'hc_ios26': 'iOS 26.5.2 | 0 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 6 rows',
 'ctf2020_ios12': 'iOS 12.4 | 0 rows (version gate, database not read)',
 'dexter_ios18': 'iOS 18.3.2 | 20 rows',
 'felix_ios17': 'iOS 17.6.1 | 0 rows (version gate, database not read)',
@@ -39,13 +59,12 @@ __artifacts_v2__ = {
 },
 'Ph017_2GenAIDetectedSyndPL': {
 'name': 'Ph017.2-Gen_AI_Detected-SyndPL',
-'description': 'Parses basic asset row data from Syndication.photoslibrary-database-Photos.sqlite for assets'
-' whose ZEXTENDEDATTRIBUTES.ZGENERATIVEAITYPE value is greater than 0. What the column and its'
-' values record is not established here. This field is reported as stored, without assigning'
-' meanings to its values.'
-' The artifact runs on iOS 18 through 27 only. On earlier iOS versions it returns no rows'
-' without reading the database. The results for this script will contain one row per ZASSET'
-' table Z_PK value.',
+'description': ("Parses basic asset row data from Syndication.photoslibrary-database-Photos.sqlite for "
+                 "assets whose ZEXTENDEDATTRIBUTES.ZGENERATIVEAITYPE value is greater than 0. What the "
+                 "column and its values record is not established here. This field is reported as stored, "
+                 "without assigning meanings to its values. The artifact runs on iOS 18 through 27 only. "
+                 "On earlier iOS versions it returns no rows without reading the database. The report has "
+                 "one row for each ZASSET row whose value is greater than 0. Other assets are not listed."),
 'author': 'Scott Koenig, @AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
 'last_update_date': '2026-12-24',
@@ -53,11 +72,35 @@ __artifacts_v2__ = {
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen.',
+'notes': ("Date columns are stored as seconds since 2001-01-01 UTC and are shown in UTC to the "
+                 "whole second. The EXIF string is shown as stored and carries no zone. Apart from "
+                 "SortToken, each time header follows the stored column name. Which event each time marks "
+                 "is not established. SortToken is a FLOAT column, not a date column. It is shown as a "
+                 "time because it is within a second of Date Created on every dexter_ios18 asset that "
+                 "stores a value other than 0. On wilkerson_iphone16_ios26 it differs by a second or more "
+                 "on 24 of 471 PhotoData assets, by up to about five days. What it marks, and the "
+                 "CameraRoll in its header, are not established. A stored 0 is left blank. The module does"
+                 " not check the Shared with You (SWY) meaning that the Syndication Identifier header "
+                 "names. The columns numbered 17 to 23 in their headers show the stored number inside a "
+                 "label the module assigns. No source is cited for the value lists, so none of the labels "
+                 "is established here, including those marked StillTesting, Still_Testing or STILLTESTING."
+                 " The stored number is the value to rely on. Labels that name a user action, such as a "
+                 "deletion, are interpretations. Unknown-New-Value means only that the number is not in "
+                 "the module's list. Is_Recently_Saved is blank when the database has no ZISRECENTLYSAVED "
+                 "column, as on wilkerson_iphone16_ios26. These rows come from a separate library, not "
+                 "from PhotoData/Photos.sqlite. The Visibility State label for a stored 0 mentions the "
+                 "Camera Roll, and does not show that the picture was in the user's Camera Roll. The same "
+                 "query is used for iOS 18 through 27. The listed images that produced rows run iOS 18.3.2"
+                 " and iOS 26.5.2. No iOS 27 data was available that produces rows here, so the iOS 27 "
+                 "output has not been seen."),
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "sparkles",
 'sample_data': {
+'falken_ios26': 'iOS 26.2.1 | 0 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 0 rows',
+'hc_ios26': 'iOS 26.5.2 | 0 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 4 rows',
 'dexter_ios18': 'iOS 18.3.2 | 2 rows',
 'felix_ios17': 'iOS 17.6.1 | 0 rows (version gate, database not read)',
 'fsfull002_ios17': 'iOS 17.1 | 0 rows (version gate, database not read)',
@@ -74,13 +117,12 @@ __artifacts_v2__ = {
 },
 'Ph017_3GenAIDetectedGenPlayPsql': {
 'name': 'Ph017.3-Gen_AI_Detected-GenPlayPsql',
-'description': 'Parses basic asset row data from GenPlay-Photos.sqlite for assets whose'
-' ZEXTENDEDATTRIBUTES.ZGENERATIVEAITYPE value is greater than 0. What the column and its'
-' values record is not established here. This field is reported as stored, without assigning'
-' meanings to its values.'
-' The artifact runs on iOS 18 through 27 only. On earlier iOS versions it produces no rows and'
-' does not read the database. The results for this script will contain one row per ZASSET'
-' table Z_PK value.',
+'description': ("Parses basic asset row data from GenPlay-Photos.sqlite for assets whose "
+                 "ZEXTENDEDATTRIBUTES.ZGENERATIVEAITYPE value is greater than 0. What the column and its "
+                 "values record is not established here. This field is reported as stored, without "
+                 "assigning meanings to its values. The artifact runs on iOS 18 through 27 only. On "
+                 "earlier iOS versions it produces no rows and does not read the database. The report has "
+                 "one row for each ZASSET row whose value is greater than 0. Other assets are not listed."),
 'author': 'Scott Koenig, @AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
 'last_update_date': '2026-12-24',
@@ -88,11 +130,32 @@ __artifacts_v2__ = {
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 sample of this library was available, so the iOS 27 path has not been run.',
+'notes': ("Date columns are stored as seconds since 2001-01-01 UTC and are shown in UTC to the "
+                 "whole second. The EXIF string is shown as stored and carries no zone. Apart from "
+                 "SortToken, each time header follows the stored column name. Which event each time marks "
+                 "is not established. SortToken is a FLOAT column, not a date column. It is shown as a "
+                 "time because it is within a second of Date Created on every dexter_ios18 asset that "
+                 "stores a value other than 0. On wilkerson_iphone16_ios26 it differs by a second or more "
+                 "on 24 of 471 PhotoData assets, by up to about five days. What it marks, and the "
+                 "CameraRoll in its header, are not established. A stored 0 is left blank. The module does"
+                 " not check the Shared with You (SWY) meaning that the Syndication Identifier header "
+                 "names. The columns numbered 17 to 23 in their headers show the stored number inside a "
+                 "label the module assigns. No source is cited for the value lists, so none of the labels "
+                 "is established here, including those marked StillTesting, Still_Testing or STILLTESTING."
+                 " The stored number is the value to rely on. Labels that name a user action, such as a "
+                 "deletion, are interpretations. Unknown-New-Value means only that the number is not in "
+                 "the module's list. Is_Recently_Saved is blank when the database has no ZISRECENTLYSAVED "
+                 "column, as on wilkerson_iphone16_ios26. These rows come from a separate library, not "
+                 "from PhotoData/Photos.sqlite. The Visibility State label for a stored 0 mentions the "
+                 "Camera Roll, and does not show that the picture was in the user's Camera Roll. The same "
+                 "query is used for iOS 18 through 27. The listed images that produced rows run iOS 18.3.2"
+                 " and iOS 26.5.2. No iOS 27 data was available that produces rows here, so the iOS 27 "
+                 "output has not been seen."),
 'paths': ('*/mobile/Library/Photos/Libraries/Application/com.apple.GenerativePlayground/00000000-0000-0000-0000-000000000001.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "sparkles",
 'sample_data': {
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 7 rows',
 'dexter_ios18': 'iOS 18.3.2 | 27 rows',
 }
 }	
