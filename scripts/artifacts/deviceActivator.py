@@ -1,23 +1,52 @@
 __artifacts_v2__ = {
     "deviceActivator": {
         "name": "iOS Device Activator Data",
-        "description": "Extracts device information from activation data",
-        "author": "@abrignoni",
+        "description": ("Properties from the ActivationInfoXML part of a request logged by mobileactivationd "
+                 "(ucrt_oob_request.txt), including device, baseband and SIM identifiers"),
+        "author": "@abrignoni, Claude",
         "creation_date": "2024-10-29",
-        "last_update_date": "2025-11-21",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "In tested data the ucrt_oob_request.txt file appears only on the iOS 14.3 test "
-                 "image (hickman_ios14). It is absent from every other registered corpus image and "
-                 "public path listing checked (iOS 12.4-26.5.2) and from the extractions in Mattia "
-                 "Epifani's 2026-08 comparison (iOS 16.1.1-26.5.2); no public reference for that "
-                 "comparison is given here. A no-file result on those extractions is what was "
-                 "observed; whether other extractions carry the file is not established.",
+        "notes": ("One row per property. Values are the text stored in the decoded ActivationInfoXML, with "
+                 "leading and trailing spaces and line breaks removed. Binary properties are the stored "
+                 "Base64 text, not decoded: on hickman_ios14 these are BasebandSerialNumber, SIMGID1 and "
+                 "UIKCertification. Properties stored as true or false are shown as True or False. The "
+                 "request lines, the RKCertification and RKSignature values and the section each property "
+                 "belongs to are not reported. The values are those in the request when it was logged and "
+                 "may not be current. The artifact reports no time for the request. Of the 26 corpus "
+                 "images in the sample data, iOS 12.4 to 26.5.2, only hickman_ios14 (iOS 14.3) has this "
+                 "file."),
         "paths": ('*/mobile/Library/Logs/mobileactivationd/ucrt_oob_request.txt',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "circle-check",
         "sample_data": {
+            "ctf2020_ios12": "iOS 12.4 | no matching file",
+            "hickman_ios13": "iOS 13.3.1 | no matching file",
             "hickman_ios14": "iOS 14.3 | 39 rows",
+            "jess_ios15": "iOS 15.0.2 | no matching file",
+            "hickman_ios15": "iOS 15.3.1 | no matching file",
+            "magnet_ios16": "iOS 16.1.1 | no matching file",
+            "belkactf6_tar": "iOS 16.3 | no matching file",
+            "abe_ios16": "iOS 16.5 | no matching file",
+            "felix23_ios16": "iOS 16.5 | no matching file",
+            "hexordia_ios1651": "iOS 16.5.1 | no matching file",
+            "fsfull002_ios17": "iOS 17.1 | no matching file",
+            "adams_iphone12mini": "iOS 17.1.1 | no matching file",
+            "hc_ios17_2": "iOS 17.2.1 | no matching file",
+            "iphone11_ios17": "iOS 17.3 | no matching file",
+            "cookbook_ios1751": "iOS 17.5.1 | no matching file",
+            "otto_ios17": "iOS 17.5.1 | no matching file",
+            "felix_ios17": "iOS 17.6.1 | no matching file",
+            "iphone14plus_ios18": "iOS 18.0 | no matching file",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | no matching file",
+            "dexter_ios18": "iOS 18.3.2 | no matching file",
+            "iphone12_ios18": "iOS 18.7 | no matching file",
+            "hc_ios18_7": "iOS 18.7.8 | no matching file",
+            "falken_ios26": "iOS 26.2.1 | no matching file",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | no matching file",
+            "hc_ios26": "iOS 26.5.2 | no matching file",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | no matching file",
         }
     }
 }
@@ -57,7 +86,10 @@ def deviceActivator(context):
     for elem in root:
         for elemx in elem:
             for elemz in elemx:
-                data_list.append(str(elemz.text).strip())
+                if elemz.tag in ('true', 'false'):
+                    data_list.append(elemz.tag.capitalize())
+                else:
+                    data_list.append((elemz.text or '').strip())
 
     it = iter(data_list)     
     results = list(zip(it, it))
