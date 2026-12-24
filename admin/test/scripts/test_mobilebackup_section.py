@@ -65,6 +65,24 @@ class MobileBackupSectionTest(unittest.TestCase):
             headers, rows, source = parser.mobilebackupplist.__wrapped__(context(root, []))
             self.assertEqual((headers, rows, source), (('Key', 'Value', 'Section'), [], ''))
 
+    def test_all_listed_key_names_are_read(self):
+        date = datetime.datetime(2020, 1, 2, 3, 4, 5)
+        volumes = {'SYNTHETIC-VOLUME': 'SYNTHETIC-DATABASE'}
+        data = {'DeviceTransferInfo': {'PreFlightDuration': 1, 'PreflightDuration': 2,
+                                       'PreFlightStartDate': date, 'PreflightStartDate': date},
+                'FSEventState': {'eventDatabaseUUID': 'SYNTHETIC-DATABASE',
+                                 'eventDatabaseUUIDForVolumeUUID': volumes}}
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            path = write(root, 'com.apple.MobileBackup.plist', data, plistlib.PlistFormat.FMT_BINARY)
+            _, rows, _ = parser.mobilebackupplist.__wrapped__(context(root, [path]))
+        self.assertEqual({row[0]: row[1] for row in rows},
+                         {'PreFlightDuration': 1, 'PreflightDuration': 2,
+                          'PreFlightStartDate': '2020-01-02 03:04:05',
+                          'PreflightStartDate': '2020-01-02 03:04:05',
+                          'eventDatabaseUUID': 'SYNTHETIC-DATABASE',
+                          'eventDatabaseUUIDForVolumeUUID': json.dumps(volumes)})
+
 
 if __name__ == '__main__':
     unittest.main()
