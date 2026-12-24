@@ -1,23 +1,36 @@
 __artifacts_v2__ = {
 'Ph020_1AlbumRecordswithNADPhDaPsql': {
 'name': 'Ph020.1-Album Records NAD-PhDaPsql',
-'description': 'Parses Basic Album records found in the PhotoData-Photos.sqlite ZGENERICALBUM'
-' Table. The code handles iOS 11 through 27; iOS 27 runs the newest branch. Parses Album records only no asset data being'
-' parsed. Use 2-Non-Shared-Album-2 in the search to view Non-Shared Albums. Use'
-' 1505-Shared-Album-1505 in the search to view Shared Albums. Search the Album Kind column for'
-' 1509-SWY_Synced_Conversation_Media-1509 to list the rows whose ZKIND is 1509. The album kind'
-' labels were assigned by the module author. The cited post says several kind values are not'
-' decoded. The stored integer is kept in each label. Please see the album type specific scripts to'
-' view more data for each album type.'
-' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
+'description': ("Reads the ZGENERICALBUM table of PhotoData-Photos.sqlite, without a filter, on iOS 11 "
+                 "through 27. No asset data is parsed. Many rows are not user albums. The table also holds"
+                 " Folder, ImportSession, DuplicateAlbum and FetchingAlbum rows, as named in the "
+                 "Z_PRIMARYKEY table. Use 2-Non-Shared-Album-2 in the search to view Non-Shared Albums. "
+                 "Use 1505-Shared-Album-1505 in the search to view Shared Albums. Search the Album Kind "
+                 "column for 1509-SWY_Synced_Conversation_Media-1509 to list the rows whose ZKIND is 1509."
+                 " The album kind labels come from the original parser by Scott Koenig and keep the stored"
+                 " integer. The cited post says several kind values are not decoded. A kind this module "
+                 "has no label for starts with Unknown-New-Value!, which does not mean it is new or "
+                 "unusual. Ph021 and Ph022 give more data for kind 2, Ph023 and Ph024 for kind 1505, and "
+                 "Ph025.1 for kind 1509. "
+                 "https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/"),
 'author': '@AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'Original parser and Photos.sqlite research credited to Scott Koenig. Album Kind uses the same report header across supported version branches; the existing author-assigned ZKIND display labels are unchanged.' ' iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample.',
+'notes': ("Original parser and Photos.sqlite research credited to Scott Koenig. Start Date and End "
+                 "Date are asset dates. They do not show when the album was made. On dexter_ios18 and "
+                 "iphone12_ios18, where filled, they matched the first and last created date of the linked"
+                 " assets that are not hidden for kinds 2 and 1510, and the first and last added date for "
+                 "kind 1506. On abe_ios16, dexter_ios18 and otto_ios17, 4 rows whose linked assets are all"
+                 " hidden have no dates. On ctf2020_ios12, 4 kind 2 rows with linked assets also have no "
+                 "dates. The cached counts are stored values, not a count made by this artifact, and 0 "
+                 "does not show that an album is empty. In 7 kind 2 and kind 1506 rows on abe_ios16, "
+                 "dexter_ios18, iphone11_ios17 and otto_ios17 the Cached Count was lower than the number "
+                 "of linked assets by the number of hidden ones. On hickman_ios14, 3 kind 1506 rows show 0"
+                 " with one linked asset that is not hidden. iOS 27 is read with the same query as iOS 26."),
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "book",
@@ -37,27 +50,50 @@ __artifacts_v2__ = {
 'hickman_ios14': 'iOS 14.3 | 48 rows',
 'jess_ios15': 'iOS 15.0.2 | 41 rows',
 'magnet_ios16': 'iOS 16.1.1 | 45 rows',
+'adams_iphone12mini': 'iOS 17.1.1 | 45 rows',
+'belkactf6_tar': 'iOS 16.3 | 46 rows',
+'cookbook_ios1751': 'iOS 17.5.1 | 45 rows',
+'falken_ios26': 'iOS 26.2.1 | 48 rows',
+'hc_ios17_2': 'iOS 17.2.1 | 48 rows',
+'hc_ios26': 'iOS 26.5.2 | 51 rows',
+'hexordia_ios1651': 'iOS 16.5.1 | 45 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 50 rows',
+'iphone14plus_ios18_mvs2025': 'iOS 18.0 | 49 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 67 rows',
+'hickman_ios15': 'iOS 15.3.1 | 53 rows',
 }
 },
 'Ph020_2AlbumRecordswithNADSyndPL': {
 'name': 'Ph020.2-Album Records NAD-SyndPL',
-'description': 'Parses Basic Album records found in the'
-' Syndication.photoslibrary-database-Photos.sqlite ZGENERICALBUM Table. The code handles'
-' iOS 11 through 27; iOS 27 runs the newest branch. Parses Album records only no asset data being parsed. Use 2-Non-Shared-Album-2'
-' in the search to view Non-Shared Albums. Use 1505-Shared-Album-1505 in the search to view Shared'
-' Albums. Search the Album Kind column for 1509-SWY_Synced_Conversation_Media-1509 to list the rows'
-' whose ZKIND is 1509. The album kind labels were assigned by the module author. The cited post'
-' says several kind values are not decoded. The stored integer is kept in each label. Please see'
-' the album type specific scripts to view more data for each album type.'
-' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
+'description': ("Reads the ZGENERICALBUM table of Syndication.photoslibrary-database-Photos.sqlite, "
+                 "without a filter, on iOS 11 through 27. No asset data is parsed. Most rows are not "
+                 "albums. The table also holds Conversation, Folder and FetchingAlbum rows, as named in "
+                 "the Z_PRIMARYKEY table. Use 2-Non-Shared-Album-2 in the search to view Non-Shared "
+                 "Albums. Use 1505-Shared-Album-1505 in the search to view Shared Albums. Search the Album"
+                 " Kind column for 1509-SWY_Synced_Conversation_Media-1509 to list the rows whose ZKIND is"
+                 " 1509. The album kind labels come from the original parser by Scott Koenig and keep the "
+                 "stored integer. The cited post says several kind values are not decoded. A kind this "
+                 "module has no label for starts with Unknown-New-Value!, which does not mean it is new or"
+                 " unusual. Ph025.2 gives more data for kind 1509. "
+                 "https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/"),
 'author': '@AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'Original parser and Photos.sqlite research credited to Scott Koenig. Album Kind uses the same report header across supported version branches; the existing author-assigned ZKIND display labels are unchanged.' ' iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample.',
+'notes': ("Original parser and Photos.sqlite research credited to Scott Koenig. Import Session ID "
+                 "is the stored ZIMPORTSESSIONID value. On the kind 1509 rows of dexter_ios18 and "
+                 "iphone12_ios18 most values have the shape of a phone number, short code or email "
+                 "address, and some are UUIDs. Whose address it is has not been established. What Start "
+                 "Date and End Date record on kind 1509 rows is not established. On dexter_ios18 both "
+                 "dates matched the first and last created and added dates of the linked assets on 5 of "
+                 "the 10 rows that have dates, and not on the other 5. The cached counts are stored "
+                 "values, and 0 does not show that a conversation has no assets: on dexter_ios18, 10 of 36"
+                 " kind 1509 rows had linked assets and all 10 had a Cached Count of 0. iOS 27 is read "
+                 "with the same query as iOS 26. The queries for iOS 11 to 14 have not been run on a real "
+                 "store: the iOS 12, 13 and 14 images tested do not hold this library."),
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "book",
@@ -74,35 +110,52 @@ __artifacts_v2__ = {
 'felix23_ios16': 'iOS 16.5 | 53 rows',
 'jess_ios15': 'iOS 15.0.2 | 48 rows',
 'magnet_ios16': 'iOS 16.1.1 | 45 rows',
+'adams_iphone12mini': 'iOS 17.1.1 | 52 rows',
+'belkactf6_tar': 'iOS 16.3 | 45 rows',
+'cookbook_ios1751': 'iOS 17.5.1 | 51 rows',
+'falken_ios26': 'iOS 26.2.1 | 58 rows',
+'hc_ios17_2': 'iOS 17.2.1 | 59 rows',
+'hc_ios26': 'iOS 26.5.2 | 83 rows',
+'hexordia_ios1651': 'iOS 16.5.1 | 49 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 60 rows',
+'iphone14plus_ios18_mvs2025': 'iOS 18.0 | 53 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 98 rows',
+'hickman_ios15': 'iOS 15.3.1 | 56 rows',
 }
 },
 'Ph020_3AlbumRecordswithNADGenPlayPsql': {
 'name': 'Ph020.3-Album Records NAD-GenPlayPsql',
-'description': 'Parses Basic Album records found in the GenPlay-Photos.sqlite ZGENERICALBUM Table'
-' and runs on iOS 18 through 27 only. On earlier iOS versions the artifact produces no rows and'
-' does not read the database. Parses Album records only no asset data being parsed. Use'
-' 2-Non-Shared-Album-2 in the search to view Non-Shared Albums. Use 1505-Shared-Album-1505 in the'
-' search to view Shared Albums. Search the Album Kind column for'
-' 1509-SWY_Synced_Conversation_Media-1509 to list the rows whose ZKIND is 1509. The album kind'
-' labels were assigned by the module author. The cited post says several kind values are not'
-' decoded. The stored integer is kept in each label. Please see the album type specific scripts to'
-' view more data for each album type.'
+'description': 'Reads the ZGENERICALBUM table of GenPlay-Photos.sqlite, without a filter, on iOS 18 through 27.'
+' On earlier iOS versions the artifact produces no rows and does not read the database. No asset'
+' data is parsed. Some rows are not albums: the table also holds folders and other entities.'
+' Use 2-Non-Shared-Album-2 in the search to view Non-Shared Albums. Use 1505-Shared-Album-1505 in'
+' the search to view Shared Albums. Search the Album Kind column for'
+' 1509-SWY_Synced_Conversation_Media-1509 to list the rows whose ZKIND is 1509.'
+' The album kind labels come from the original parser by Scott Koenig and keep the stored integer.'
+' The cited post says several kind values are not decoded. A kind this module has no label for'
+' starts with Unknown-New-Value!, which does not mean it is new or unusual.'
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/ (the post'
 ' describes the Ph20AlbumsNAD parser for the PhotoData and Syndication libraries; it does not cover'
-' the GenerativePlayground library, which this artifact reads on iOS 18 through 27 only)',
+' the GenerativePlayground library, which this artifact reads)',
 'author': '@AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'Original parser and Photos.sqlite research credited to Scott Koenig. Album Kind uses the same report header across supported version branches; the existing author-assigned ZKIND display labels are unchanged.' ' iOS 27.2 is read with the same query as iOS 26. No iOS 27 sample of this library was available, so the iOS 27 path has not been run.',
+'notes': ("Original parser and Photos.sqlite research credited to Scott Koenig. The cached counts "
+                 "are stored values, not a count made by this artifact. On dexter_ios18 and "
+                 "wilkerson_iphone16_ios26 no row was kind 2, 1505 or 1509, no row had a linked asset, and"
+                 " all rows in each store were created in the same second. iOS 27 is read with the same "
+                 "query as iOS 26. No iOS 27 sample of this library was available, so the iOS 27 path has "
+                 "not been run."),
 'paths': ('*/mobile/Library/Photos/Libraries/Application/com.apple.GenerativePlayground/00000000-0000-0000-0000-000000000001.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "book",
 'sample_data': {
 'dexter_ios18': 'iOS 18.3.2 | 47 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 48 rows',
 }
 }
 }
@@ -381,20 +434,20 @@ def Ph020_1AlbumRecordswithNADPhDaPsql(context):
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7],
             row[8], row[9], row[10], row[11], row[12], row[13]))
 
-        data_headers = (('zGenAlbum-Creation Date-0', 'datetime'),
-        ('zGenAlbum-Start Date-1', 'datetime'),
-        ('zGenAlbum-End Date-2', 'datetime'),
+        data_headers = (('zGenAlbum-Creation Date', 'datetime'),
+        ('zGenAlbum-Start Date', 'datetime'),
+        ('zGenAlbum-End Date', 'datetime'),
         'zGenAlbum-Album Kind',
-        'zGenAlbum-Title-4',
-        'zGenAlbum-Import Session ID-5',
-        'zGenAlbum-Imported by Bundle Identifier-6',
-        'zGenAlbum-Cached Photos Count-7',
-        'zGenAlbum-Cached Videos Count-8',
-        'zGenAlbum-Cached Count-9',
-        'zGenAlbum-Trashed State-10',
-        ('zGenAlbum-Trash Date-11', 'datetime'),
-        'zGenAlbum-UUID-12',
-        'zGenAlbum-Cloud GUID-13')
+        'zGenAlbum-Title',
+        'zGenAlbum-Import Session ID',
+        'zGenAlbum-Imported by Bundle Identifier',
+        'zGenAlbum-Cached Photos Count',
+        'zGenAlbum-Cached Videos Count',
+        'zGenAlbum-Cached Count',
+        'zGenAlbum-Trashed State',
+        ('zGenAlbum-Trash Date', 'datetime'),
+        'zGenAlbum-UUID',
+        'zGenAlbum-Cloud GUID')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
         return data_headers, data_list, source_path
@@ -672,20 +725,20 @@ def Ph020_2AlbumRecordswithNADSyndPL(context):
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7],
             row[8], row[9], row[10], row[11], row[12], row[13]))
 
-        data_headers = (('zGenAlbum-Creation Date-0', 'datetime'),
-        ('zGenAlbum-Start Date-1', 'datetime'),
-        ('zGenAlbum-End Date-2', 'datetime'),
+        data_headers = (('zGenAlbum-Creation Date', 'datetime'),
+        ('zGenAlbum-Start Date', 'datetime'),
+        ('zGenAlbum-End Date', 'datetime'),
         'zGenAlbum-Album Kind',
-        'zGenAlbum-Title-4',
-        'zGenAlbum-Import Session ID-5',
-        'zGenAlbum-Imported by Bundle Identifier-6',
-        'zGenAlbum-Cached Photos Count-7',
-        'zGenAlbum-Cached Videos Count-8',
-        'zGenAlbum-Cached Count-9',
-        'zGenAlbum-Trashed State-10',
-        ('zGenAlbum-Trash Date-11', 'datetime'),
-        'zGenAlbum-UUID-12',
-        'zGenAlbum-Cloud GUID-13')
+        'zGenAlbum-Title',
+        'zGenAlbum-Import Session ID',
+        'zGenAlbum-Imported by Bundle Identifier',
+        'zGenAlbum-Cached Photos Count',
+        'zGenAlbum-Cached Videos Count',
+        'zGenAlbum-Cached Count',
+        'zGenAlbum-Trashed State',
+        ('zGenAlbum-Trash Date', 'datetime'),
+        'zGenAlbum-UUID',
+        'zGenAlbum-Cloud GUID')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
         return data_headers, data_list, source_path
@@ -763,20 +816,20 @@ def Ph020_3AlbumRecordswithNADGenPlayPsql(context):
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7],
             row[8], row[9], row[10], row[11], row[12], row[13]))
 
-        data_headers = (('zGenAlbum-Creation Date-0', 'datetime'),
-        ('zGenAlbum-Start Date-1', 'datetime'),
-        ('zGenAlbum-End Date-2', 'datetime'),
+        data_headers = (('zGenAlbum-Creation Date', 'datetime'),
+        ('zGenAlbum-Start Date', 'datetime'),
+        ('zGenAlbum-End Date', 'datetime'),
         'zGenAlbum-Album Kind',
-        'zGenAlbum-Title-4',
-        'zGenAlbum-Import Session ID-5',
-        'zGenAlbum-Imported by Bundle Identifier-6',
-        'zGenAlbum-Cached Photos Count-7',
-        'zGenAlbum-Cached Videos Count-8',
-        'zGenAlbum-Cached Count-9',
-        'zGenAlbum-Trashed State-10',
-        ('zGenAlbum-Trash Date-11', 'datetime'),
-        'zGenAlbum-UUID-12',
-        'zGenAlbum-Cloud GUID-13')
+        'zGenAlbum-Title',
+        'zGenAlbum-Import Session ID',
+        'zGenAlbum-Imported by Bundle Identifier',
+        'zGenAlbum-Cached Photos Count',
+        'zGenAlbum-Cached Videos Count',
+        'zGenAlbum-Cached Count',
+        'zGenAlbum-Trashed State',
+        ('zGenAlbum-Trash Date', 'datetime'),
+        'zGenAlbum-UUID',
+        'zGenAlbum-Cloud GUID')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
         return data_headers, data_list, source_path

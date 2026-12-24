@@ -79,6 +79,8 @@ class TestAlbumQueryBranches(unittest.TestCase):
                         self.assertEqual(rows, expected)
                         self.assertEqual(source, str(path))
                         self.assertEqual(len(headers), 12 if int(version.split('.')[0]) < 14 else 14)
+                        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+                        self.assertEqual([n for n in names if re.search(r'-\d+$', n)], [])
                         self.assertEqual([type(v) for row in rows for v in row],
                                          [type(v) for row in expected for v in row])
             finally:
