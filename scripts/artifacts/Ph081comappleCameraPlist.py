@@ -1,20 +1,30 @@
 __artifacts_v2__ = {
     "Ph081ComAppleCameraPlist": {
         "name": "Ph081-Com-Apple-Camera-Plist",
-        "description": "Parses distinct files matched by */mobile/Library/Preferences/com.apple.camera.plist, which is the"
-            " preferences file of the Camera app. Values are reported as stored; four keys that hold"
-            " embedded plists (the three CAMUserPreferenceSharedLibrary location keys and"
-            " CAMUserPreferenceExposureBiasByMode) are shown decoded when they can be read. Scott"
-            " Koenig describes the CAMUserPreferenceTimerDuration key, as observed on iOS 14.7 and"
-            " 15.1, at"
-            " https://theforensicscooter.com/2022/05/02/photos-sqlite-query-documentation-notable-artifacts/"
-            " . What the other keys mean is not established here.",
-        "author": "Scott Koenig, @AlexisBrignoni, Codex",
+        "description": "Lists the top-level keys of distinct files matched by "
+                 "*/mobile/Library/Preferences/com.apple.camera.plist, the preferences file of the "
+                 "Camera app, with their values shown as text.",
+        "author": "Scott Koenig, @AlexisBrignoni, Codex, Claude",
         "creation_date": "2025-01-05",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-24",
         "requirements": "Acquisition that contains com.apple.camera.plist",
         "category": "Photos.sqlite",
-        "notes": "",
+        "notes": ("Values stored as plist dates are UTC and are shown without a zone. Lists and "
+                 "dictionaries are shown in Python's text form. CAMUserPreferenceExposureBiasByMode is "
+                 "shown decoded when it can be read as an embedded plist, as it was on dexter_ios18, "
+                 "felix_ios17, fsfull002_ios17, iphone11_ios17 and otto_ios17. The same decoding is tried "
+                 "on CAMUserPreferenceSharedLibraryLastDiscoveryLocation, "
+                 "CAMUserPreferenceSharedLibraryLastLocation and "
+                 "CAMUserPreferenceSharedLibraryLastUserActionLocation. None of the three was on those "
+                 "images, so what they hold is not established. Scott Koenig, who found the file on iOS "
+                 "14.7 and 15.1, reports that CAMUserPreferenceTimerDuration is 0 for off, 1 for 3 seconds"
+                 " and 2 for 10 seconds, and CAMUserPreferenceDesiredFlashMode is 0 for flash off, 1 for "
+                 "on and 2 for auto. Whether these values hold on other iOS versions is not established "
+                 "here. He also reports that the file holds only the last timer setting used before the "
+                 "Camera app was suspended or closed. It is one value for the app and is not recorded per "
+                 "photo. What the other keys mean, and what each date marks, is not established here. "
+                 "Reference: "
+                 "https://theforensicscooter.com/2022/05/02/photos-sqlite-query-documentation-notable-artifacts/"),
         "paths": ("*/mobile/Library/Preferences/com.apple.camera.plist",),
         "output_types": ["html", "lava", "tsv"],
         "artifact_icon": "settings",
