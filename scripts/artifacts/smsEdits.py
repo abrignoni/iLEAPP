@@ -1,44 +1,39 @@
 __artifacts_v2__ = {
     "smsEditHistory": {
         "name": "SMS & iMessage - Edit History",
-        "description": "The versions stored for an edited iMessage part, read from the edit history in "
+        "description": "The versions stored for an edited message part, read from the edit history in "
                        "message.message_summary_info (key ec), with the time of each version.",
         "author": "@danjethh, Claude",
         "creation_date": "2026-10-25",
-        "last_update_date": "2026-10-25",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "One row per stored version of one edited part of a message whose date_edited is set "
-                 "and whose message_summary_info holds an ec (edit history) entry. Version is the "
-                 "position in the stored list (1 is the first stored version) and Versions in Part is "
-                 "the list length. Version Timestamp is the d value stored with the version, Cocoa "
-                 "seconds converted to UTC. Version Text is the text of the NSAttributedString "
-                 "(typedstream) stored with the version; the text column of an edited message is empty "
-                 "and the current text is in attributedBody. Observed on 9 databases from "
-                 "full-filesystem extractions (iOS 18.1.1 and iOS 26.2.1 to 26.6.2): 466 edited "
-                 "messages, each with one ec entry; 452 lists hold 2 versions and 14 hold 3, so a list "
-                 "is not limited to one edit. 463 of the 466 were edited on part 0, and in all 463 the "
-                 "first version's timestamp equals the message date. In 463 of the 466 the last stored "
-                 "version has the same text as the current attributedBody; the other 3 are edits to a "
-                 "part other than 0 of a message with several parts, where attributedBody holds the "
-                 "whole message. date_edited equals the timestamp of the last stored version in 466 of "
-                 "466 (to within 2 ms). The keys ec, otr, rp, d and t, and the order of the list (the "
-                 "first item is the original text and the last is the current text), follow the layout "
-                 "described in the imessage-exporter project (imessage-database/src/message_types/"
-                 "edited.rs, lines 81 to 96, https://github.com/ReagentX/imessage-exporter/blob/"
-                 "4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/message_types/"
-                 "edited.rs#L81-L96) and match the data counted here. Current Version marks the last "
-                 "stored version. Edit Count is Versions in Part minus 1 and assumes the list holds the "
-                 "original and every later version; the project documents the list that way, but the "
-                 "database itself does not state it. Original Text Length is the le value of the otr entry for the part, as stored; the source does not define le, and it equalled the length of the first stored version's text on 21 of 22 corpus parts. A "
-                 "message with several parts keeps the part number as the dictionary key, shown in Part; "
-                 "Part was 0 on 463 of the 466 messages, so the column is constant on most databases and "
-                 "is kept for the other cases. The ep (edited parts) list is not reported because it "
-                 "repeated Part on every row. This is what the database stores for each "
-                 "version; it does not establish who edited or from which device, and a version that "
-                 "Messages removed from the list is not recoverable here. Not covered: edit history held "
-                 "only in iCloud, edits made before iOS 16 (the feature did not exist), and the euh key, which is not decoded."
-                 " On single databases of the nine Service and Destination Caller ID held one value on every row (one iMessage line), Chat Name was empty on every row (no named group chat was edited), From Me held one value on every row (only received messages were edited), Versions in Part and Edit Count held one value on every row (one edit per message), and Sender and Chat Contact ID were identical on every row (one-to-one chats only). The artifact ran without error on the 22 of 32 corpus iOS images that hold an sms.db (iOS 12.4 to 26.5.2); the other 10 had no sms.db. sample_data lists six of the 22, iOS 14.3 to 26.5.2.",
+        "notes": "One row per stored version of one edited part of a message whose "
+                 "message_summary_info holds an ec (edit history) entry, whether or not date_edited "
+                 "is set. Version is the position in the stored list (1 is the first stored version) "
+                 "and Versions in Part is the list length. Version Timestamp is the d value stored "
+                 "with the version, Cocoa seconds converted to UTC. Last Edited Timestamp is "
+                 "date_edited, converted to UTC, and is blank when date_edited is 0. On the images "
+                 "listed in sample_data, 31 stored messages (28 distinct GUIDs) hold an edit "
+                 "history. On 9 of them (8 on fsfull002_ios17 and 1 on dexter_ios18) date_edited is "
+                 "0, and why is not established. On the other 22 it equals the time of the last "
+                 "stored version to within 2 ms. On all 31 the first version's time equals the "
+                 "message date, also to within 2 ms. Version Text is the text of the "
+                 "NSAttributedString (typedstream) stored with the version. It is blank when the "
+                 "stored text is empty or cannot be decoded. The keys ec, otr, d and t, and the "
+                 "order of the list (the first item is the original text and the last is the current "
+                 "text), follow the imessage-exporter project "
+                 "(https://github.com/ReagentX/imessage-exporter/blob/4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/message_types/edited.rs#L81-L96). "
+                 "Current Version marks the last stored version, whose text equals the one in "
+                 "attributedBody on all 31 messages. Edit Count is Versions in Part minus 1 and "
+                 "relies on that list order. Original Text Length is the le value of the otr entry "
+                 "for the part, as stored. The source does not define le. It equalled the length of "
+                 "the first version's text, counted in UTF-16 units, on all 31 messages. Part is the "
+                 "number of the edited part and was 0 on all 31. The ep (edited parts) list is not "
+                 "reported because it repeated Part. Service is message.service as stored and can be "
+                 "SMS: one edited message on dexter_ios18 has Service SMS and was_downgraded 1. The "
+                 "rows do not establish who edited or from which device. The euh key is not decoded. "
+                 "A database with no date_edited column gives no rows.",
         "paths": ('*/Library/SMS/sms.db*',),
         "output_types": "standard",
         "artifact_icon": "edit",
@@ -47,40 +42,67 @@ __artifacts_v2__ = {
             "hickman_ios15": "iOS 15.3.1 | 0 rows",
             "abe_ios16": "iOS 16.5 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | 8 rows",
-            "dexter_ios18": "iOS 18.3.2 | 4 rows",
+            "dexter_ios18": "iOS 18.3.2 | 6 rows",
             "hc_ios26": "iOS 26.5.2 | 2 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 2 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 0 rows",
+            "ctf2020_ios12": "iOS 12.4 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | 2 rows",
+            "felix23_ios16": "iOS 16.5 | 14 rows",
+            "felix_ios17": "iOS 17.6.1 | 2 rows",
+            "fsfull002_ios17": "iOS 17.1 | 21 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 2 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 2 rows",
+            "hickman_ios13": "iOS 13.3.1 | 0 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows",
+            "iphone12_ios18": "iOS 18.7 | 0 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 0 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 0 rows",
+            "jess_ios15": "iOS 15.0.2 | 0 rows",
+            "magnet_ios16": "iOS 16.1.1 | 0 rows",
+            "otto_ios17": "iOS 17.5.1 | 2 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 0 rows",
         },
     },
     "smsUnsentMessages": {
         "name": "SMS & iMessage - Unsent Message Parts",
-        "description": "Message parts marked retracted (unsent) in message.message_summary_info (key rp), "
-                       "with the time stored in date_edited and the original text length.",
+        "description": ("Message parts marked retracted (unsent) in message.message_summary_info (key rp), with "
+                 "the time stored in date_edited and the length stored for the part (key otr, value le)."),
         "author": "@danjethh, Claude",
         "creation_date": "2026-10-25",
-        "last_update_date": "2026-10-25",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "One row per part listed in the rp (retracted parts) list of message_summary_info, and "
-                 "one per message whose date_retracted column is set. When a part is unsent Messages "
-                 "keeps the row but not the text: in 7 of 9 databases checked (iOS 18.1.1 and iOS 26.2.1 "
-                 "to 26.6.2) 184 messages had an rp entry (192 parts); all 184 had no text, and had no "
-                 "attributedBody unless another part of the message was kept (part_count shows the "
-                 "parts that remain). Original Text Length is the le value of the otr entry for the "
-                 "part, as stored; it is the only trace of the removed text that this artifact reports "
-                 "and the text itself is not recoverable from these columns. Unsent Timestamp is "
-                 "date_edited, converted to UTC. For the 184 messages date_edited was between 2.8 and "
-                 "118.7 seconds after the message date, which agrees with a two-minute unsend window; it "
-                 "is the time stored with the change, and the column does not name the action, so a row "
-                 "is labelled unsent because of the rp entry and not because of the time. "
-                 "date_retracted was 0 on every row of the 9 databases (it is reported as stored in "
-                 "Retracted Timestamp and is blank when 0), so on those versions the rp entry is what "
-                 "marks an unsent part. A message with no rp entry and no date_retracted is not shown, "
-                 "and a message that was deleted from the database leaves no row, so an empty result is "
-                 "not evidence that nothing was unsent. Remaining Text is the text of the kept parts, "
-                 "blank when the whole message was unsent. This artifact does not establish who unsent "
-                 "the message or from which device. Service and Destination Caller ID are the message row's "
-                 "values as stored and are uniform on a device that used one service and one line."
-                 " On single databases of the nine Parts Remaining (as stored) held one value (0) on every row, From Me held one value on every row, Sender was empty on every row (it is filled only for received messages), Chat Name was empty on every row (no named group chat), and Unsent Part and Parts Remaining (as stored) were identical on every row. The artifact ran without error on the 22 of 32 corpus iOS images that hold an sms.db (iOS 12.4 to 26.5.2); the other 10 had no sms.db. sample_data lists six of the 22, iOS 14.3 to 26.5.2.",
+        "notes": "One row per part listed in the rp (retracted parts) list of message_summary_info, "
+                 "whether or not date_edited is set, and one row with a blank Unsent Part for a "
+                 "message whose date_retracted is set and that has no rp entry. The rp and otr keys "
+                 "follow the imessage-exporter project "
+                 "(https://github.com/ReagentX/imessage-exporter/blob/4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/message_types/edited.rs#L81-L96). "
+                 "Unsent Timestamp is date_edited, converted to UTC. It is one time per message, "
+                 "edits set it too, and it does not name the action, so it is the unsend time only "
+                 "when the unsend was the last change to the message. It is blank when date_edited "
+                 "is 0, and the unsend then has no time in this report. On the images listed in "
+                 "sample_data, 19 stored messages (17 distinct GUIDs) hold an rp entry, one part "
+                 "each. On 3 of them (all on fsfull002_ios17) date_edited is 0, and why is not "
+                 "established. On the other 16 it is 3.9 to 83.7 seconds after the message date. The "
+                 "19 messages hold no text and no attributedBody. Original Text Length is the le "
+                 "value of the otr entry for the part, as stored. No source consulted defines le. On "
+                 "the 31 edited messages of the same images, which keep the first version, it "
+                 "equalled the length of that version in UTF-16 units. On an unsent part it cannot "
+                 "be checked, because the text is gone. Remaining Text is the text still stored on "
+                 "the message. It is blank when none is left, and also when the stored text cannot "
+                 "be decoded. Parts Remaining (as stored) is message.part_count. Its meaning is not "
+                 "established: it was 0 on the 19 messages and also on 11 that still hold text (9 "
+                 "distinct GUIDs, on felix23_ios16, felix_ios17 and iphone11_ios17), so a 0 does not "
+                 "show that nothing remains. Retracted Timestamp is date_retracted, converted to UTC "
+                 "on the assumption that it is stored like the other message dates, and blank when "
+                 "0. It was 0 on all 2,410 stored messages of the 21 images that have the column, so "
+                 "neither its unit nor its meaning is confirmed. A message that was deleted from the "
+                 "database leaves no row, so an empty result is not evidence that nothing was "
+                 "unsent. The rows do not establish who unsent the message or from which device. A "
+                 "database with no date_edited column gives no rows.",
         "paths": ('*/Library/SMS/sms.db*',),
         "output_types": "standard",
         "artifact_icon": "message-off",
@@ -91,6 +113,26 @@ __artifacts_v2__ = {
             "iphone11_ios17": "iOS 17.3 | 1 row",
             "dexter_ios18": "iOS 18.3.2 | 0 rows",
             "hc_ios26": "iOS 26.5.2 | 1 row",
+            "adams_iphone12mini": "iOS 17.1.1 | 0 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 0 rows",
+            "ctf2020_ios12": "iOS 12.4 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | 0 rows",
+            "felix23_ios16": "iOS 16.5 | 8 rows",
+            "felix_ios17": "iOS 17.6.1 | 1 row",
+            "fsfull002_ios17": "iOS 17.1 | 4 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 1 row",
+            "hexordia_ios1651": "iOS 16.5.1 | 1 row",
+            "hickman_ios13": "iOS 13.3.1 | 0 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows",
+            "iphone12_ios18": "iOS 18.7 | 0 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 0 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 0 rows",
+            "jess_ios15": "iOS 15.0.2 | 0 rows",
+            "magnet_ios16": "iOS 16.1.1 | 0 rows",
+            "otto_ios17": "iOS 17.5.1 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 0 rows",
         },
     },
 }
@@ -113,8 +155,13 @@ MESSAGE_CONTEXT = '''
 '''
 
 
-def read_rows(source_path, where_template):
-    """Message rows with context for the edit and unsend artifacts; [] when the columns are absent."""
+def read_rows(source_path, key, or_retracted=False):
+    """Rows of the messages whose message_summary_info has the given key, with their context, and
+    with or_retracted also those whose date_retracted is set; [] when the columns are absent.
+
+    The key decides, not date_edited, which can be 0 on a message that holds an edit history. The
+    summaries are read on their own first, so the wide query runs on the matching messages only.
+    """
     db = open_sqlite_db_readonly(source_path)
     if db is None:
         return []
@@ -124,7 +171,12 @@ def read_rows(source_path, where_template):
             return []
         retracted = 'm.date_retracted' if 'date_retracted' in columns else 'NULL'
         part_count = 'm.part_count' if 'part_count' in columns else 'NULL'
-        where = where_template.format(retracted=retracted)
+        rowids = [str(rowid) for rowid, blob in db.execute(
+            'SELECT ROWID, message_summary_info FROM message WHERE message_summary_info IS NOT NULL')
+                  if summary_info(blob).get(key)]
+        where = f'm.ROWID IN ({",".join(rowids)})'
+        if or_retracted:
+            where = f'({where} OR {retracted} > 0)'
         query = null_absent_columns(source_path, MESSAGE_CONTEXT.format(
             retracted=retracted, part_count=part_count, where=where))
         return db.execute(query).fetchall()
@@ -147,7 +199,7 @@ def smsEditHistory(context):
         'From Me', 'Sender', 'Chat Contact ID', 'Chat Name', 'Service', 'Destination Caller ID',
         'Chat ID', 'Message Row ID', 'Message GUID')
     data_list = []
-    rows = read_rows(source_path, 'm.date_edited > 0 AND m.message_summary_info IS NOT NULL')
+    rows = read_rows(source_path, 'ec')
     for row in rows:
         (rowid, guid, date, edited, _retracted, from_me, sender, chat_identifier, chat_name,
          chat_id, service, caller_id, _text, _body, summary_blob, _parts) = row
@@ -186,7 +238,7 @@ def smsUnsentMessages(context):
         'Chat Name', 'Service', 'Destination Caller ID', 'Chat ID', 'Message Row ID',
         'Message GUID')
     data_list = []
-    rows = read_rows(source_path, '(m.date_edited > 0 OR {retracted} > 0)')
+    rows = read_rows(source_path, 'rp', or_retracted=True)
     for row in rows:
         (rowid, guid, date, edited, retracted, from_me, sender, chat_identifier, chat_name,
          chat_id, service, caller_id, text, body, summary_blob, part_count) = row

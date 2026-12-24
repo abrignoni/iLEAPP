@@ -117,6 +117,40 @@ class Ios26Test(SyntheticMessagesTest):
         self.assertEqual(partial['Remaining Text'], 'Kept')
         self.assertEqual(partial['Retracted Timestamp'], '')
 
+    def execute(self, sql, values=()):
+        db = sqlite3.connect(self.path)
+        try:
+            db.execute(sql, values)
+            db.commit()
+        finally:
+            db.close()
+
+    def test_edits_and_unsends_with_no_date_edited_are_reported(self):
+        _names, edits_before = _run(smsEdits.smsEditHistory, self.path)
+        _names, unsent_before = _run(smsEdits.smsUnsentMessages, self.path)
+        self.execute('UPDATE message SET date_edited = 0')
+        for function, before, column in (
+                (smsEdits.smsEditHistory, edits_before, 'Last Edited Timestamp'),
+                (smsEdits.smsUnsentMessages, unsent_before, 'Unsent Timestamp')):
+            _names, rows = _run(function, self.path)
+            self.assertTrue(before)
+            self.assertTrue(all(row[column] for row in before))
+            # the same rows in the same order; only the date_edited column is now blank
+            self.assertEqual(rows, [{**row, column: ''} for row in before], function.__name__)
+
+    def test_a_date_without_an_edit_or_unsend_entry(self):
+        plain = SYNTH.guid('plain-1')
+        self.execute('UPDATE message SET date_edited = ? WHERE guid = ?', (SYNTH.cocoa_ns(5), plain))
+        for function, expected in ((smsEdits.smsEditHistory, 'edit_history_rows'),
+                                   (smsEdits.smsUnsentMessages, 'unsent_rows')):
+            _names, rows = _run(function, self.path)
+            self.assertEqual(len(rows), self.expected[expected], function.__name__)
+        self.execute('UPDATE message SET date_retracted = ? WHERE guid = ?', (SYNTH.cocoa_ns(6), plain))
+        _names, rows = _run(smsEdits.smsUnsentMessages, self.path)
+        self.assertEqual(len(rows), self.expected['unsent_rows'] + 1)
+        added = [row for row in rows if row['Message GUID'] == plain]
+        self.assertEqual([row['Unsent Part'] for row in added], [''])
+
     def test_replies(self):
         _names, rows = _run(smsReplies.smsReplies, self.path)
         self.assertEqual(len(rows), self.expected['replies'])
