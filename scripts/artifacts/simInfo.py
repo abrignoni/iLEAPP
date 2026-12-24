@@ -2,16 +2,20 @@ __artifacts_v2__ = {
     "simInfoUUID": {
         "name": "SIM - UUID",
         "description": "SIM personal wallet entries from com.apple.commcenter.data.plist",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
-        "category": "Device Information", "notes": "Timestamp is the entry's ts value, read as Unix epoch "
-                                         "time and shown in UTC. The tool picks the unit "
-                                         "(seconds or a finer one) from the size of the value; "
-                                         "no source for the unit was located. What the time "
-                                         "marks is not established. Every "
-                                         "com.apple.commcenter.data.plist found is read, and "
-                                         "Source Path names the file each row came from. A "
-                                         "file that does not load as a plist is skipped and "
-                                         "named in the run log.",
+        "author": "@abrignoni, Claude", "creation_date": "2026-06-23", "last_update_date": "2026-12-24", "requirements": "none",
+        "category": "Device Information", "notes": ("ICCID is the key of the PersonalWallet entry, as stored. On dexter_ios18, falken_ios26 "
+                 "and felix_ios17 one key equals the LastKnownICCID value in com.apple.commcenter.plist. "
+                 "otto_ios17 also holds a key made only of zeros. What that entry stands for is not "
+                 "established. The columns from MDN to CB_Ver show the value stored under the matching key"
+                 " (for example label-id-confirmed for Label-ID Confirmed), and what the flags mean is not"
+                 " established. A blank cell means the key is absent or empty, not a stored False. "
+                 "disabled_src, provisioning, country-iso, formatted-mdn and carrier-name are not "
+                 "reported. Timestamp is the entry's ts value, read as Unix time (a 10 digit value as "
+                 "seconds) and shown in UTC. The unit is supported by the data: on dexter_ios18, "
+                 "falken_ios26 and hc_ios18_7 the newest ts in the file is 2 to 8 seconds before the "
+                 "file's modified time. What the time marks is not established. Every "
+                 "com.apple.commcenter.data.plist found is read, and Source Path names the file each row "
+                 "came from. A file that does not load as a plist is skipped and named in the run log."),
         "paths": ('*/com.apple.commcenter.data.plist',),
         "output_types": "standard", "artifact_icon": "credit-card",
         "sample_data": {
@@ -28,21 +32,29 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 1 row",
             "jess_ios15": "iOS 15.0.2 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | 2 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 1 row",
+            "cookbook_ios1751": "iOS 17.5.1 | 2 rows",
+            "falken_ios26": "iOS 26.2.1 | 2 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 1 row",
+            "hc_ios26": "iOS 26.5.2 | 2 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 2 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 2 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 2 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | 1 row",
         }
     },
     "simInfoLabelStore": {
         "name": "SIM - Unique Label Store",
         "description": "SIM unique label store from com.apple.commcenter.data.plist",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-10-09", "requirements": "none",
-        "category": "Device Information", "notes": "Timestamp is the entry's ts value, read as Unix epoch "
-                                         "time and shown in UTC. The tool picks the unit "
-                                         "(seconds or a finer one) from the size of the value; "
-                                         "no source for the unit was located. What the time "
-                                         "marks is not established. Every "
-                                         "com.apple.commcenter.data.plist found is read, and "
-                                         "Source Path names the file each row came from. A "
-                                         "file that does not load as a plist is skipped and "
-                                         "named in the run log.",
+        "author": "@abrignoni, Claude", "creation_date": "2026-06-23", "last_update_date": "2026-12-24", "requirements": "none",
+        "category": "Device Information", "notes": ("Timestamp is the entry's ts value, read as Unix time (a 10 digit value as seconds) and "
+                 "shown in UTC. The unit is supported by the data. On dexter_ios18 this ts is 1 second "
+                 "after the ts of a PersonalWallet entry in the same file. On dexter_ios18, falken_ios26 "
+                 "and hc_ios18_7 the newest PersonalWallet ts is 2 to 8 seconds before the file's modified"
+                 " time. What the time marks is not established. Every com.apple.commcenter.data.plist "
+                 "found is read, and Source Path names the file each row came from. A file that does not "
+                 "load as a plist is skipped and named in the run log."),
         "paths": ('*/com.apple.commcenter.data.plist',),
         "output_types": "standard", "artifact_icon": "tag",
         "sample_data": {
@@ -59,13 +71,21 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 1 row",
             "jess_ios15": "iOS 15.0.2 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | 1 row",
+            "adams_iphone12mini": "iOS 17.1.1 | 1 row",
+            "cookbook_ios1751": "iOS 17.5.1 | 1 row",
+            "falken_ios26": "iOS 26.2.1 | 1 row",
+            "hc_ios17_2": "iOS 17.2.1 | 1 row",
+            "hc_ios26": "iOS 26.5.2 | 1 row",
+            "hexordia_ios1651": "iOS 16.5.1 | 1 row",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 1 row",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 1 row",
+            "hickman_ios15": "iOS 15.3.1 | 1 row",
         }
     }
 }
 
-import plistlib
-
-from scripts.ilapfuncs import artifact_processor, convert_unix_ts_to_utc, logfunc
+from scripts.ilapfuncs import artifact_processor, convert_unix_ts_to_utc, get_plist_file_content, logfunc
 
 
 def _ts(value):
@@ -84,34 +104,31 @@ def _plists(context):
                            if str(file_found).endswith('com.apple.commcenter.data.plist')})
     for source_path in source_paths:
         relative_path = context.get_relative_path(source_path)
-        try:
-            with open(source_path, 'rb') as fp:
-                pl = plistlib.load(fp)
-        except (OSError, ValueError, plistlib.InvalidFileException) as error:
-            logfunc(f'SIM Info: could not read {relative_path}: {type(error).__name__}')
-            continue
-        if isinstance(pl, dict):
+        pl = get_plist_file_content(source_path)  # logs a file it cannot load and returns {}
+        if not isinstance(pl, dict):
+            logfunc(f'SIM Info: {relative_path} root is not a dictionary, not reported')
+        elif pl:
             loaded.append((relative_path, pl))
     return loaded
 
 
 @artifact_processor
 def simInfoUUID(context):
-    data_headers = (('Timestamp', 'datetime'), 'MDN', 'ESIM', 'Type', 'CB_ID', 'No_SRC', 'Label-ID',
-                    'Label-ID Confirmed', 'EAP_AKA', 'CB_Ver', 'Source Path')
+    data_headers = (('Timestamp', 'datetime'), 'ICCID', 'MDN', 'ESIM', 'Type', 'CB_ID', 'No_SRC',
+                    'Label-ID', 'Label-ID Confirmed', 'EAP_AKA', 'CB_Ver', 'Source Path')
     data_list = []
     loaded = _plists(context)
     for relative_path, pl in loaded:
         wallet = pl.get('PersonalWallet', {})
         if not isinstance(wallet, dict):
             continue
-        for sim in wallet.values():
+        for iccid, sim in wallet.items():
             if not isinstance(sim, dict):
                 continue
             for z in sim.values():
                 if not isinstance(z, dict):
                     continue
-                data_list.append((_ts(z.get('ts', '')), z.get('mdn', ''), z.get('esim', ''),
+                data_list.append((_ts(z.get('ts', '')), iccid, z.get('mdn', ''), z.get('esim', ''),
                                   z.get('type', ''), z.get('cb_id', ''), z.get('no_src', ''),
                                   z.get('label-id', ''), z.get('label-id-confirmed', ''),
                                   z.get('eap_aka', ''), z.get('cb_ver', ''), relative_path))
