@@ -1,13 +1,16 @@
 __artifacts_v2__ = {
     "celWireless": {
         "name": "Cellular Wireless",
-        "description": "Extracts cellular wireless information from device preferences",
-        "author": "@abrignoni",
+        "description": "Lists the top-level keys of com.apple.commcenter.plist and "
+                       "com.apple.commcenter.device_specific_nobackup.plist, with their values shown as text",
+        "author": "@abrignoni, Claude",
         "creation_date": "2024-10-22",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Information",
-        "notes": "",
+        "notes": "Values stored as plist dates are UTC and are shown without a zone. Numbers are shown as "
+                 "stored, including those under a key named as a time; Device Data shows some of "
+                 "them converted. What each time marks is not established.",
         "paths": ('*wireless/Library/Preferences/com.apple.commcenter.plist', 
                   '*wireless/Library/Preferences/com.apple.commcenter.device_specific_nobackup.plist'),
         "output_types": ["html","lava","tsv"],
@@ -28,6 +31,17 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 58 rows",
             "jess_ios15": "iOS 15.0.2 | 58 rows",
             "magnet_ios16": "iOS 16.1.1 | 55 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 58 rows",
+            "belkactf6_tar": "iOS 16.3 | 10 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 60 rows",
+            "falken_ios26": "iOS 26.2.1 | 66 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 63 rows",
+            "hc_ios26": "iOS 26.5.2 | 70 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 57 rows",
+            "hickman_ios15": "iOS 15.3.1 | 50 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 74 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 64 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 84 rows",
         }
     }
 }
