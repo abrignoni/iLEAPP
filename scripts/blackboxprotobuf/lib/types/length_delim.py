@@ -1,6 +1,6 @@
 # pylint: skip-file
 # Vendored third-party code (blackboxprotobuf 1.0.1) - kept as released,
-# except for the speculation bound below (see LEAPP note above decode_guess).
+# except for the changes marked LEAPP below.
 """Module for encoding and decoding length delimited fields"""
 import copy
 import sys
@@ -65,15 +65,24 @@ def encode_bytes(value):
     encoded_length = varint.encode_varint(len(value))
     return encoded_length + value
 
+# LEAPP addition: the length is read as a signed varint. A negative one moves
+# the read position back, so decode_message could read the same fields forever.
+def _decode_length(value, pos):
+    """Decode varint for length and reject a negative one"""
+    length, pos = varint.decode_varint(value, pos)
+    if length < 0:
+        raise decoder._DecodeError("Negative Field Length")
+    return length, pos
+
 def decode_bytes(value, pos):
     """Decode varint for length and then the bytes"""
-    length, pos = varint.decode_varint(value, pos)
+    length, pos = _decode_length(value, pos)
     end = pos+length
     return value[pos:end], end
 
 def decode_str(value, pos):
     """Decode varint for length and then the string"""
-    length, pos = varint.decode_varint(value, pos)
+    length, pos = _decode_length(value, pos)
     end = pos+length
     return value[pos:end].decode('utf-8', 'backslashreplace'), end
 
