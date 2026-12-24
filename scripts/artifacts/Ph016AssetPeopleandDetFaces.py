@@ -162,7 +162,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAddAssetAttr.ZCREATORBUNDLEID AS 'zAddAssetAttr-Creator Bundle ID',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr-Imported By Display Name',        
         zCldMast.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zCldMast-Imported by Bundle ID',
@@ -443,7 +443,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         zFaceCrop.ZASSET AS 'zFaceCrop-Asset Key',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -522,7 +522,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
         ('zAsset-Trashed Date-11', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-12',
+        'zAsset-Trashed State-RecentlyDeleted-12',
         'zAddAssetAttr-Creator Bundle ID-13',
         'zAddAssetAttr-Imported By Display Name-14',
         'zCldMast-Imported by Bundle ID-15',
@@ -625,7 +625,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zFaceCrop-Asset Key-112',
         'zAsset-zPK-113',
         'zAddAssetAttr-zPK-114',
-        'zAsset-UUID = store.cloudphotodb-115',
+        'zAsset-UUID-115',
         'zAddAssetAttr-Master Fingerprint-116')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -651,14 +651,14 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZTRASHEDSTATE
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr-Imported by Bundle ID',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr-Imported By Display Name',   
         zCldMast.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zCldMast-Imported by Bundle ID',
@@ -1028,7 +1028,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         zFaceCrop.ZASSET AS 'zFaceCrop-Asset Key',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -1109,10 +1109,10 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zAsset-Filename-8',
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAsset- Conversation= zGenAlbum_zPK-12',
         ('zAsset-Trashed Date-13', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-14',
+        'zAsset-Trashed State-RecentlyDeleted-14',
         'zAddAssetAttr-Imported by Bundle ID-15',
         'zAddAssetAttr-Imported By Display Name-16',
         'zCldMast-Imported by Bundle ID-17',
@@ -1232,7 +1232,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zFaceCrop-Asset Key-131',
         'zAsset-zPK-132',
         'zAddAssetAttr-zPK-133',
-        'zAsset-UUID = store.cloudphotodb-134',
+        'zAsset-UUID-134',
         'zAddAssetAttr-Master Fingerprint-135')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -1258,14 +1258,14 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZTRASHEDSTATE
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr-Imported by Bundle ID',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr-Imported By Display Name',   
@@ -1638,7 +1638,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         zFaceCrop.ZASSET AS 'zFaceCrop-Asset Key',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -1718,10 +1718,10 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zAsset-Filename-8',
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAsset- Conversation= zGenAlbum_zPK-12',
         ('zAsset-Trashed Date-13', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-14',
+        'zAsset-Trashed State-RecentlyDeleted-14',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-15',
         'zAddAssetAttr-Imported by Bundle ID-16',
         'zAddAssetAttr-Imported By Display Name-17',
@@ -1844,7 +1844,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zFaceCrop-Asset Key-134',
         'zAsset-zPK-135',
         'zAddAssetAttr-zPK-136',
-        'zAsset-UUID = store.cloudphotodb-137',
+        'zAsset-UUID-137',
         'zAddAssetAttr-Master Fingerprint-138')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -1870,14 +1870,14 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZTRASHEDSTATE
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr-Imported by Bundle ID',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr-Imported By Display Name',   
@@ -2254,7 +2254,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         zFaceCrop.ZASSET AS 'zFaceCrop-Asset Key',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -2335,10 +2335,10 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zAsset-Filename-8',
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAsset- Conversation= zGenAlbum_zPK-12',
         ('zAsset-Trashed Date-13', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-14',
+        'zAsset-Trashed State-RecentlyDeleted-14',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-15',
         'zAddAssetAttr-Imported by Bundle ID-16',
         'zAddAssetAttr-Imported By Display Name-17',
@@ -2465,7 +2465,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zFaceCrop-Asset Key-138',
         'zAsset-zPK-139',
         'zAddAssetAttr-zPK-140',
-        'zAsset-UUID = store.cloudphotodb-141',
+        'zAsset-UUID-141',
         'zAddAssetAttr-Master Fingerprint-142')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -2491,14 +2491,14 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZTRASHEDSTATE
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr-Imported by Bundle ID',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr-Imported By Display Name',   
@@ -2881,7 +2881,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         zFaceCrop.ZASSET AS 'zFaceCrop-Asset Key',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Original Stable Hash',
         zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash'
         FROM ZASSET zAsset
@@ -2962,10 +2962,10 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zAsset-Filename-8',
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAsset- Conversation= zGenAlbum_zPK-12',
         ('zAsset-Trashed Date-13', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-14',
+        'zAsset-Trashed State-RecentlyDeleted-14',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-15',
         'zAddAssetAttr-Imported by Bundle ID-16',
         'zAddAssetAttr-Imported By Display Name-17',
@@ -3094,7 +3094,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zFaceCrop-Asset Key-140',
         'zAsset-zPK-141',
         'zAddAssetAttr-zPK-142',
-        'zAsset-UUID = store.cloudphotodb-143',
+        'zAsset-UUID-143',
         'zAddAssetAttr-Original Stable Hash-144',
         'zAddAssetAttr.Adjusted Stable Hash-145')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
@@ -3146,7 +3146,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAddAssetAttr.ZCREATORBUNDLEID AS 'zAddAssetAttr-Creator Bundle ID',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr-Imported By Display Name',        
         zCldMast.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zCldMast-Imported by Bundle ID',
@@ -3427,7 +3427,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         zFaceCrop.ZASSET AS 'zFaceCrop-Asset Key',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -3506,7 +3506,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
         ('zAsset-Trashed Date-11', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-12',
+        'zAsset-Trashed State-RecentlyDeleted-12',
         'zAddAssetAttr-Creator Bundle ID-13',
         'zAddAssetAttr-Imported By Display Name-14',
         'zCldMast-Imported by Bundle ID-15',
@@ -3609,7 +3609,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zFaceCrop-Asset Key-112',
         'zAsset-zPK-113',
         'zAddAssetAttr-zPK-114',
-        'zAsset-UUID = store.cloudphotodb-115',
+        'zAsset-UUID-115',
         'zAddAssetAttr-Master Fingerprint-116')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -3635,14 +3635,14 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZTRASHEDSTATE
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr-Imported by Bundle ID',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr-Imported By Display Name',   
         zCldMast.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zCldMast-Imported by Bundle ID',
@@ -4012,7 +4012,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         zFaceCrop.ZASSET AS 'zFaceCrop-Asset Key',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -4093,10 +4093,10 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zAsset-Filename-8',
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAsset- Conversation= zGenAlbum_zPK-12',
         ('zAsset-Trashed Date-13', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-14',
+        'zAsset-Trashed State-RecentlyDeleted-14',
         'zAddAssetAttr-Imported by Bundle ID-15',
         'zAddAssetAttr-Imported By Display Name-16',
         'zCldMast-Imported by Bundle ID-17',
@@ -4216,7 +4216,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zFaceCrop-Asset Key-131',
         'zAsset-zPK-132',
         'zAddAssetAttr-zPK-133',
-        'zAsset-UUID = store.cloudphotodb-134',
+        'zAsset-UUID-134',
         'zAddAssetAttr-Master Fingerprint-135')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -4242,14 +4242,14 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZTRASHEDSTATE
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr-Imported by Bundle ID',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr-Imported By Display Name',   
@@ -4622,7 +4622,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         zFaceCrop.ZASSET AS 'zFaceCrop-Asset Key',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -4702,10 +4702,10 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zAsset-Filename-8',
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAsset- Conversation= zGenAlbum_zPK-12',
         ('zAsset-Trashed Date-13', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-14',
+        'zAsset-Trashed State-RecentlyDeleted-14',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-15',
         'zAddAssetAttr-Imported by Bundle ID-16',
         'zAddAssetAttr-Imported By Display Name-17',
@@ -4828,7 +4828,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zFaceCrop-Asset Key-134',
         'zAsset-zPK-135',
         'zAddAssetAttr-zPK-136',
-        'zAsset-UUID = store.cloudphotodb-137',
+        'zAsset-UUID-137',
         'zAddAssetAttr-Master Fingerprint-138')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -4854,14 +4854,14 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZTRASHEDSTATE
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr-Imported by Bundle ID',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr-Imported By Display Name',   
@@ -5238,7 +5238,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         zFaceCrop.ZASSET AS 'zFaceCrop-Asset Key',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint'
         FROM ZASSET zAsset
             LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
@@ -5319,10 +5319,10 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zAsset-Filename-8',
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAsset- Conversation= zGenAlbum_zPK-12',
         ('zAsset-Trashed Date-13', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-14',
+        'zAsset-Trashed State-RecentlyDeleted-14',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-15',
         'zAddAssetAttr-Imported by Bundle ID-16',
         'zAddAssetAttr-Imported By Display Name-17',
@@ -5449,7 +5449,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zFaceCrop-Asset Key-138',
         'zAsset-zPK-139',
         'zAddAssetAttr-zPK-140',
-        'zAsset-UUID = store.cloudphotodb-141',
+        'zAsset-UUID-141',
         'zAddAssetAttr-Master Fingerprint-142')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
@@ -5475,14 +5475,14 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         zAsset.ZCONVERSATION AS 'zAsset- Conversation= zGenAlbum_zPK ',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZTRASHEDSTATE
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         zAddAssetAttr.ZIMPORTEDBYBUNDLEIDENTIFIER AS 'zAddAssetAttr-Imported by Bundle ID',
         zAddAssetAttr.ZIMPORTEDBYDISPLAYNAME AS 'zAddAssetAttr-Imported By Display Name',   
@@ -5865,7 +5865,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         zFaceCrop.ZASSET AS 'zFaceCrop-Asset Key',
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Original Stable Hash',
         zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash'
         FROM ZASSET zAsset
@@ -5946,10 +5946,10 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zAsset-Filename-8',
         'zAddAssetAttr- Original Filename-9',
         'zCldMast- Original Filename-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAsset- Conversation= zGenAlbum_zPK-12',
         ('zAsset-Trashed Date-13', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-14',
+        'zAsset-Trashed State-RecentlyDeleted-14',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-15',
         'zAddAssetAttr-Imported by Bundle ID-16',
         'zAddAssetAttr-Imported By Display Name-17',
@@ -6078,7 +6078,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zFaceCrop-Asset Key-140',
         'zAsset-zPK-141',
         'zAddAssetAttr-zPK-142',
-        'zAsset-UUID = store.cloudphotodb-143',
+        'zAsset-UUID-143',
         'zAddAssetAttr-Original Stable Hash-144',
         'zAddAssetAttr.Adjusted Stable Hash-145')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))

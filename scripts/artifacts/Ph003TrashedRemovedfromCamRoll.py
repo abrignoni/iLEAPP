@@ -7,7 +7,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -53,7 +53,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
@@ -94,7 +94,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains GenPlay-Photos.sqlite',
@@ -155,7 +155,7 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZDIRECTORY AS 'zAsset-Directory-Path',
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
@@ -178,7 +178,7 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
             row[10]))
 
         data_headers = (('zAsset-Trashed Date-0', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-1',
+        'zAsset-Trashed State-RecentlyDeleted-1',
         'zAsset-Directory-Path-2',
         'zAsset-Filename-3',
         'zAddAssetAttr- Original Filename-4',
@@ -206,7 +206,7 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZDIRECTORY AS 'zAsset-Directory-Path',
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
@@ -229,7 +229,7 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
             row[10]))
 
         data_headers = (('zAsset-Trashed Date-0', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-1',
+        'zAsset-Trashed State-RecentlyDeleted-1',
         'zAsset-Directory-Path-2',
         'zAsset-Filename-3',
         'zAddAssetAttr- Original Filename-4',
@@ -257,13 +257,13 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZDIRECTORY AS 'zAsset-Directory-Path',
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAsset.ZSYNDICATIONSTATE
             WHEN 0 THEN '0-PhDaPs-NA_or_SyndPs-Received-SWY_Synd_Asset-0'
             WHEN 1 THEN '1-SyndPs-Sent-SWY_Synd_Asset-1'
@@ -291,13 +291,13 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
             row[10], row[11], row[12]))
 
         data_headers = (('zAsset-Trashed Date-0', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-1',
+        'zAsset-Trashed State-RecentlyDeleted-1',
         'zAsset-Directory-Path-2',
         'zAsset-Filename-3',
         'zAddAssetAttr- Original Filename-4',
         'zCldMast- Original Filename-5',
         'zCldMast-Import Session ID-6',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-7',
+        'zAddAssetAttr- Syndication Identifier-SWY-7',
         'zAsset-Syndication State-8',
         'zAsset-zPK-9',
         'zAddAssetAttr-zPK-10',
@@ -321,7 +321,7 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         SPLzSharePartic.Z_PK AS 'SPLzSharePartic-zPK= TrashedByParticipant',
         SPLzSharePartic.ZEMAILADDRESS AS 'SPLzSharePartic-Email Address',
@@ -331,7 +331,7 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAsset.ZSYNDICATIONSTATE
             WHEN 0 THEN '0-PhDaPs-NA_or_SyndPs-Received-SWY_Synd_Asset-0'
             WHEN 1 THEN '1-SyndPs-Sent-SWY_Synd_Asset-1'
@@ -361,7 +361,7 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16]))
 
         data_headers = (('zAsset-Trashed Date-0', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-1',
+        'zAsset-Trashed State-RecentlyDeleted-1',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-2',
         'SPLzSharePartic-zPK= TrashedByParticipant-3',
         'SPLzSharePartic-Email Address-4',
@@ -371,7 +371,7 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
         'zAddAssetAttr- Original Filename-8',
         'zCldMast- Original Filename-9',
         'zCldMast-Import Session ID-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAsset-Syndication State-12',
         'zAsset-zPK-13',
         'zAddAssetAttr-zPK-14',
@@ -395,7 +395,7 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         SPLzSharePartic.Z_PK AS 'SPLzSharePartic-zPK= TrashedByParticipant',
         SPLzSharePartic.ZEMAILADDRESS AS 'SPLzSharePartic-Email Address',
@@ -405,7 +405,7 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAsset.ZSYNDICATIONSTATE
             WHEN 0 THEN '0-PhDaPs-NA_or_SyndPs-Received-SWY_Synd_Asset-0'
             WHEN 1 THEN '1-SyndPs-Sent-SWY_Synd_Asset-1'
@@ -436,7 +436,7 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17]))
 
         data_headers = (('zAsset-Trashed Date-0', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-1',
+        'zAsset-Trashed State-RecentlyDeleted-1',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-2',
         'SPLzSharePartic-zPK= TrashedByParticipant-3',
         'SPLzSharePartic-Email Address-4',
@@ -446,7 +446,7 @@ def Ph003_1TrashedRecentlyDeletedPhDaPsql(context):
         'zAddAssetAttr- Original Filename-8',
         'zCldMast- Original Filename-9',
         'zCldMast-Import Session ID-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAsset-Syndication State-12',
         'zAsset-zPK-13',
         'zAddAssetAttr-zPK-14',
@@ -487,7 +487,7 @@ def Ph003_2RemovedfromCameraRollSyndPL(context):
         query = '''
         SELECT
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS
-         'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         'zAddAssetAttr-Last Upload Attempt Date-SWY',
         CASE zAsset.ZSYNDICATIONSTATE
             WHEN 0 THEN '0-PhDaPs-NA_or_SyndPs-Received-SWY_Synd_Asset-0'
             WHEN 1 THEN '1-SyndPs-Sent-SWY_Synd_Asset-1'
@@ -503,13 +503,13 @@ def Ph003_2RemovedfromCameraRollSyndPL(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',               
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',               
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZTRASHEDSTATE
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',           
+        END AS 'zAsset-Trashed State-RecentlyDeleted',           
         zAsset.Z_PK AS 'zAsset-zPK',
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
         zAsset.ZUUID AS 'zAsset-UUID',
@@ -526,16 +526,16 @@ def Ph003_2RemovedfromCameraRollSyndPL(context):
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13]))
 
-        data_headers = (('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-0', 'datetime'),
+        data_headers = (('zAddAssetAttr-Last Upload Attempt Date-SWY-0', 'datetime'),
         'zAsset-Syndication State-1',
         'zAsset-Directory-Path-2',
         'zAsset-Filename-3',
         'zAddAssetAttr- Original Filename-4',
         'zCldMast- Original Filename-5',
         'zCldMast-Import Session ID-6',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-7',
+        'zAddAssetAttr- Syndication Identifier-SWY-7',
         ('zAsset-Trashed Date-8', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-9',
+        'zAsset-Trashed State-RecentlyDeleted-9',
         'zAsset-zPK-10',
         'zAddAssetAttr-zPK-11',
         'zAsset-UUID-12',
@@ -554,7 +554,7 @@ def Ph003_2RemovedfromCameraRollSyndPL(context):
         query = '''
         SELECT
         DateTime(zAddAssetAttr.ZLASTUPLOADATTEMPTDATE + 978307200, 'UNIXEPOCH') AS
-         'zAddAssetAttr-Last Upload Attempt Date-SWY_Files',
+         'zAddAssetAttr-Last Upload Attempt Date-SWY',
          CASE zAsset.ZSYNDICATIONSTATE
             WHEN 0 THEN '0-PhDaPs-NA_or_SyndPs-Received-SWY_Synd_Asset-0'
             WHEN 1 THEN '1-SyndPs-Sent-SWY_Synd_Asset-1'
@@ -570,13 +570,13 @@ def Ph003_2RemovedfromCameraRollSyndPL(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',            
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',            
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         CASE zAsset.ZTRASHEDSTATE
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         SPLzSharePartic.Z_PK AS 'SPLzSharePartic-zPK= TrashedByParticipant',
         SPLzSharePartic.ZEMAILADDRESS AS 'SPLzSharePartic-Email Address',
@@ -599,16 +599,16 @@ def Ph003_2RemovedfromCameraRollSyndPL(context):
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17]))
 
-        data_headers = (('zAddAssetAttr-Last Upload Attempt Date-SWY_Files-0', 'datetime'),
+        data_headers = (('zAddAssetAttr-Last Upload Attempt Date-SWY-0', 'datetime'),
         'zAsset-Syndication State-1',
         'zAsset-Directory-Path-2',
         'zAsset-Filename-3',
         'zAddAssetAttr- Original Filename-4',
         'zCldMast- Original Filename-5',
         'zCldMast-Import Session ID-6',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-7',
+        'zAddAssetAttr- Syndication Identifier-SWY-7',
         ('zAsset-Trashed Date-8', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-9',
+        'zAsset-Trashed State-RecentlyDeleted-9',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-10',
         'SPLzSharePartic-zPK= TrashedByParticipant-11',
         'SPLzSharePartic-Email Address-12',
@@ -635,7 +635,7 @@ def Ph003_2RemovedfromCameraRollSyndPL(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         SPLzSharePartic.Z_PK AS 'SPLzSharePartic-zPK= TrashedByParticipant',
         SPLzSharePartic.ZEMAILADDRESS AS 'SPLzSharePartic-Email Address',
@@ -645,7 +645,7 @@ def Ph003_2RemovedfromCameraRollSyndPL(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAsset.ZSYNDICATIONSTATE
             WHEN 0 THEN '0-PhDaPs-NA_or_SyndPs-Received-SWY_Synd_Asset-0'
             WHEN 1 THEN '1-SyndPs-Sent-SWY_Synd_Asset-1'
@@ -676,7 +676,7 @@ def Ph003_2RemovedfromCameraRollSyndPL(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17]))
 
         data_headers = (('zAsset-Trashed Date-0', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-1',
+        'zAsset-Trashed State-RecentlyDeleted-1',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-2',
         'SPLzSharePartic-zPK= TrashedByParticipant-3',
         'SPLzSharePartic-Email Address-4',
@@ -686,7 +686,7 @@ def Ph003_2RemovedfromCameraRollSyndPL(context):
         'zAddAssetAttr- Original Filename-8',
         'zCldMast- Original Filename-9',
         'zCldMast-Import Session ID-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAsset-Syndication State-12',
         'zAsset-zPK-13',
         'zAddAssetAttr-zPK-14',
@@ -731,7 +731,7 @@ def Ph003_3TrashedRecentlyDeletedGenPlayPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',
         SPLzSharePartic.Z_PK AS 'SPLzSharePartic-zPK= TrashedByParticipant',
         SPLzSharePartic.ZEMAILADDRESS AS 'SPLzSharePartic-Email Address',
@@ -741,7 +741,7 @@ def Ph003_3TrashedRecentlyDeletedGenPlayPsql(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAsset.ZSYNDICATIONSTATE
             WHEN 0 THEN '0-PhDaPs-NA_or_SyndPs-Received-SWY_Synd_Asset-0'
             WHEN 1 THEN '1-SyndPs-Sent-SWY_Synd_Asset-1'
@@ -772,7 +772,7 @@ def Ph003_3TrashedRecentlyDeletedGenPlayPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17]))
 
         data_headers = (('zAsset-Trashed Date-0', 'datetime'),
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-1',
+        'zAsset-Trashed State-RecentlyDeleted-1',
         'zAsset-Trashed by Participant= zShareParticipant_zPK-2',
         'SPLzSharePartic-zPK= TrashedByParticipant-3',
         'SPLzSharePartic-Email Address-4',
@@ -782,7 +782,7 @@ def Ph003_3TrashedRecentlyDeletedGenPlayPsql(context):
         'zAddAssetAttr- Original Filename-8',
         'zCldMast- Original Filename-9',
         'zCldMast-Import Session ID-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAsset-Syndication State-12',
         'zAsset-zPK-13',
         'zAddAssetAttr-zPK-14',

@@ -84,7 +84,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAsset.ZSYNDICATIONSTATE
             WHEN 0 THEN '0-PhDaPs-NA_or_SyndPs-Received-SWY_Synd_Asset-0'
             WHEN 1 THEN '1-SyndPs-Sent-SWY_Synd_Asset-1'
@@ -181,11 +181,11 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',       
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint',
         zAddAssetAttr.ZADJUSTEDFINGERPRINT AS 'zAddAssetAttr.Adjusted Fingerprint',
         CASE SPLzSharePartic.ZISCURRENTUSER
@@ -248,7 +248,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         'zAsset-Filename-4',
         'zAddAssetAttr- Original Filename-5',
         'zCldMast- Original Filename-6',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-7',
+        'zAddAssetAttr- Syndication Identifier-SWY-7',
         'zAsset-Syndication State-8',
         'zAsset-Bundle Scope-9',
         'zAddAssetAttr-Imported by-10',
@@ -269,11 +269,11 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         'zAsset-Hidden-25',
         'zAsset-Avalanche_Pick_Type-BurstAsset-26',
         'zAddAssetAttr-Cloud_Avalanche_Pick_Type-BurstAsset-27',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-28',
+        'zAsset-Trashed State-RecentlyDeleted-28',
         ('zAsset-Trashed Date-29', 'datetime'),
         'zAsset-Trashed by Participant= zShareParticipant_zPK-30',
         'zAddAssetAttr-zPK-31',
-        'zAsset-UUID = store.cloudphotodb-32',
+        'zAsset-UUID-32',
         'zAddAssetAttr-Master Fingerprint-33',
         'zAddAssetAttr.Adjusted Fingerprint-34',
         'SPLzSharePartic-Is Current User-35',
@@ -316,7 +316,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAsset.ZSYNDICATIONSTATE
             WHEN 0 THEN '0-PhDaPs-NA_or_SyndPs-Received-SWY_Synd_Asset-0'
             WHEN 1 THEN '1-SyndPs-Sent-SWY_Synd_Asset-1'
@@ -413,11 +413,11 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',       
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZMASTERFINGERPRINT AS 'zAddAssetAttr-Master Fingerprint',
         zAddAssetAttr.ZADJUSTEDFINGERPRINT AS 'zAddAssetAttr.Adjusted Fingerprint',
         CASE SPLzSharePartic.ZISCURRENTUSER
@@ -480,7 +480,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         'zAsset-Filename-4',
         'zAddAssetAttr- Original Filename-5',
         'zCldMast- Original Filename-6',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-7',
+        'zAddAssetAttr- Syndication Identifier-SWY-7',
         'zAsset-Syndication State-8',
         'zAsset-Bundle Scope-9',
         'zAddAssetAttr-Imported by-10',
@@ -501,11 +501,11 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         'zAsset-Hidden-25',
         'zAsset-Avalanche_Pick_Type-BurstAsset-26',
         'zAddAssetAttr-Cloud_Avalanche_Pick_Type-BurstAsset-27',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-28',
+        'zAsset-Trashed State-RecentlyDeleted-28',
         ('zAsset-Trashed Date-29', 'datetime'),
         'zAsset-Trashed by Participant= zShareParticipant_zPK-30',
         'zAddAssetAttr-zPK-31',
-        'zAsset-UUID = store.cloudphotodb-32',
+        'zAsset-UUID-32',
         'zAddAssetAttr-Master Fingerprint-33',
         'zAddAssetAttr.Adjusted Fingerprint-34',
         'SPLzSharePartic-Is Current User-35',
@@ -548,7 +548,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAsset.ZSYNDICATIONSTATE
             WHEN 0 THEN '0-PhDaPs-NA_or_SyndPs-Received-SWY_Synd_Asset-0'
             WHEN 1 THEN '1-SyndPs-Sent-SWY_Synd_Asset-1'
@@ -666,11 +666,11 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
             WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
             WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
-        END AS 'zAsset-Trashed State-LocalAssetRecentlyDeleted',
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         DateTime(zAsset.ZTRASHEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Trashed Date',
         zAsset.ZTRASHEDBYPARTICIPANT AS 'zAsset-Trashed by Participant= zShareParticipant_zPK',        
         zAddAssetAttr.Z_PK AS 'zAddAssetAttr-zPK',
-        zAsset.ZUUID AS 'zAsset-UUID = store.cloudphotodb',
+        zAsset.ZUUID AS 'zAsset-UUID',
         zAddAssetAttr.ZORIGINALSTABLEHASH AS 'zAddAssetAttr-Original Stable Hash',
         zAddAssetAttr.ZADJUSTEDSTABLEHASH AS 'zAddAssetAttr.Adjusted Stable Hash',
         CASE SPLzSharePartic.ZISCURRENTUSER
@@ -728,7 +728,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         'zAsset-Filename-4',
         'zAddAssetAttr- Original Filename-5',
         'zCldMast- Original Filename-6',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-7',
+        'zAddAssetAttr- Syndication Identifier-SWY-7',
         'zAsset-Syndication State-8',
         'zAsset-Bundle Scope-9',
         'zAddAssetAttr-Imported by-10',
@@ -749,15 +749,15 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         ('zAsset-Last Shared Date-25', 'datetime'),
         'zAsset-Is_Detected_Screenshot-26',
         'zAsset-Hidden-27',
-        'zAsset-Adjustments_State-Camera-Effects-Filters-28',
+        'zAsset-Adjustments_State-28',
         'zAsset-Avalanche_Kind-29',
         'zAsset-Avalanche_Pick_Type-BurstAsset-30',
         'zAddAssetAttr-Cloud_Avalanche_Pick_Type-BurstAsset-31',
-        'zAsset-Trashed State-LocalAssetRecentlyDeleted-32',
+        'zAsset-Trashed State-RecentlyDeleted-32',
         ('zAsset-Trashed Date-33', 'datetime'),
         'zAsset-Trashed by Participant= zShareParticipant_zPK-34',
         'zAddAssetAttr-zPK-35',
-        'zAsset-UUID = store.cloudphotodb-36',
+        'zAsset-UUID-36',
         'zAddAssetAttr-Original Stable Hash-37',
         'zAddAssetAttr.Adjusted Stable Hash-38',
         'SPLzSharePartic-Is Current User-39',

@@ -9,7 +9,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -32,7 +32,7 @@ __artifacts_v2__ = {
 ' value, except the has_Plist and Empty-NULL labels, which only show whether the field holds a'
 " value. Labels marked StillTesting are unconfirmed. zCldMast-Import Session ID reports"
 " ZCLOUDMASTER.ZIMPORTSESSIONID. zAsset-UUID reports the asset table's ZUUID. These stored"
-' values do not establish an AirDrop provenance link or equality with another database.' ' iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample.',
+' values do not establish an AirDrop provenance link or equality with another database.' ' iOS 27.2 is read with the same query as iOS 26. No image in sample_data is iOS 27.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "map-pin",
@@ -63,7 +63,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
@@ -114,7 +114,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
@@ -656,7 +656,7 @@ def Ph005_1AssetshavevalidlocationsPhDaPsql(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAddAssetAttr.ZSHIFTEDLOCATIONISVALID
             WHEN 0 THEN '0-Shifted Location Not Valid-0'
             WHEN 1 THEN '1-Shifted Location Valid-1'
@@ -780,7 +780,7 @@ def Ph005_1AssetshavevalidlocationsPhDaPsql(context):
         'zAddAssetAttr- Original Filename-8',
         'zCldMast- Original Filename-9',
         'zCldMast-Import Session ID-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAddAssetAttr-Shifted Location Valid-12',
         'zAddAssetAttr-Shifted Location Data-HasDataIndicator-13',
         'zAddAssetAttr-Shifted Location Data-bplist_postal_address-14',
@@ -830,7 +830,7 @@ def Ph005_1AssetshavevalidlocationsPhDaPsql(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAddAssetAttr.ZSHIFTEDLOCATIONISVALID
             WHEN 0 THEN '0-Shifted Location Not Valid-0'
             WHEN 1 THEN '1-Shifted Location Valid-1'
@@ -955,7 +955,7 @@ def Ph005_1AssetshavevalidlocationsPhDaPsql(context):
         'zAddAssetAttr- Original Filename-8',
         'zCldMast- Original Filename-9',
         'zCldMast-Import Session ID-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAddAssetAttr-Shifted Location Valid-12',
         'zAddAssetAttr-Shifted Location Data-HasDataIndicator-13',
         'zAddAssetAttr-Shifted Location Data-bplist_postal_address-14',
@@ -1471,7 +1471,7 @@ def Ph005_2AssetshavevalidlocationsSyndPL(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAddAssetAttr.ZSHIFTEDLOCATIONISVALID
             WHEN 0 THEN '0-Shifted Location Not Valid-0'
             WHEN 1 THEN '1-Shifted Location Valid-1'
@@ -1595,7 +1595,7 @@ def Ph005_2AssetshavevalidlocationsSyndPL(context):
         'zAddAssetAttr- Original Filename-8',
         'zCldMast- Original Filename-9',
         'zCldMast-Import Session ID-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAddAssetAttr-Shifted Location Valid-12',
         'zAddAssetAttr-Shifted Location Data-HasDataIndicator-13',
         'zAddAssetAttr-Shifted Location Data-bplist_postal_address-14',
@@ -1645,7 +1645,7 @@ def Ph005_2AssetshavevalidlocationsSyndPL(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAddAssetAttr.ZSHIFTEDLOCATIONISVALID
             WHEN 0 THEN '0-Shifted Location Not Valid-0'
             WHEN 1 THEN '1-Shifted Location Valid-1'
@@ -1770,7 +1770,7 @@ def Ph005_2AssetshavevalidlocationsSyndPL(context):
         'zAddAssetAttr- Original Filename-8',
         'zCldMast- Original Filename-9',
         'zCldMast-Import Session ID-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAddAssetAttr-Shifted Location Valid-12',
         'zAddAssetAttr-Shifted Location Data-HasDataIndicator-13',
         'zAddAssetAttr-Shifted Location Data-bplist_postal_address-14',
@@ -1841,7 +1841,7 @@ def Ph005_3AssetshavevalidlocationsGenPlayPsql(context):
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
         zCldMast.ZORIGINALFILENAME AS 'zCldMast- Original Filename',
         zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID',
-        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY-Files',
+        zAddAssetAttr.ZSYNDICATIONIDENTIFIER AS 'zAddAssetAttr- Syndication Identifier-SWY',
         CASE zAddAssetAttr.ZSHIFTEDLOCATIONISVALID
             WHEN 0 THEN '0-Shifted Location Not Valid-0'
             WHEN 1 THEN '1-Shifted Location Valid-1'
@@ -1966,7 +1966,7 @@ def Ph005_3AssetshavevalidlocationsGenPlayPsql(context):
         'zAddAssetAttr- Original Filename-8',
         'zCldMast- Original Filename-9',
         'zCldMast-Import Session ID-10',
-        'zAddAssetAttr- Syndication Identifier-SWY-Files-11',
+        'zAddAssetAttr- Syndication Identifier-SWY-11',
         'zAddAssetAttr-Shifted Location Valid-12',
         'zAddAssetAttr-Shifted Location Data-HasDataIndicator-13',
         'zAddAssetAttr-Shifted Location Data-bplist_postal_address-14',

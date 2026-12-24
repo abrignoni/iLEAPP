@@ -7,7 +7,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -45,7 +45,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
@@ -102,7 +102,7 @@ def Ph008_1HasAdjustmentPhDaPsql(context):
             WHEN 0 THEN '0-No-Adjustments-0'
             WHEN 1 THEN '1-Yes-Adjustments-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZHASADJUSTMENTS || ''
-        END AS 'zAsset-Has Adjustments-Camera-Effects-Filters',       
+        END AS 'zAsset-Has Adjustments',       
         zAddAssetAttr.ZEDITORBUNDLEID AS 'zAddAssetAttr-Editor Bundle ID',
         zUnmAdj.ZEDITORLOCALIZEDNAME AS 'zUnmAdj-Editor Localized Name',
         zUnmAdj.ZADJUSTMENTFORMATIDENTIFIER AS 'zUnmAdj-Adjustment Format ID',
@@ -151,7 +151,7 @@ def Ph008_1HasAdjustmentPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15]))
 
         data_headers = (('zUnmAdj-Adjustment Timestamp', 'datetime'),
-        'zAsset-Has Adjustments-Camera-Effects-Filters',
+        'zAsset-Has Adjustments',
         'zAddAssetAttr-Editor Bundle ID',
         'zUnmAdj-Editor Localized Name',
         'zUnmAdj-Adjustment Format ID',
@@ -184,7 +184,7 @@ def Ph008_1HasAdjustmentPhDaPsql(context):
             WHEN 0 THEN '0-No-Adjustments-0'
             WHEN 1 THEN '1-Yes-Adjustments-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZHASADJUSTMENTS || ''
-        END AS 'zAsset-Has Adjustments-Camera-Effects-Filters',       
+        END AS 'zAsset-Has Adjustments',       
         zAddAssetAttr.ZEDITORBUNDLEID AS 'zAddAssetAttr-Editor Bundle ID',
         zUnmAdj.ZEDITORLOCALIZEDNAME AS 'zUnmAdj-Editor Localized Name',
         zUnmAdj.ZADJUSTMENTFORMATIDENTIFIER AS 'zUnmAdj-Adjustment Format ID',
@@ -234,7 +234,7 @@ def Ph008_1HasAdjustmentPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16]))
 
         data_headers = (('zUnmAdj-Adjustment Timestamp-0', 'datetime'),
-        'zAsset-Has Adjustments-Camera-Effects-Filters-1',
+        'zAsset-Has Adjustments-1',
         'zAddAssetAttr-Editor Bundle ID-2',
         'zUnmAdj-Editor Localized Name-3',
         'zUnmAdj-Adjustment Format ID-4',
@@ -355,8 +355,8 @@ def Ph008_1HasAdjustmentPhDaPsql(context):
             row[28], row[29], row[30], row[31], row[32]))
 
         data_headers = (('zUnmAdj-Adjustment Timestamp-0', 'datetime'),
-        'zAsset-Adjustments_State/Camera-Effects-Filters-1',
-        'zCompSyncAttr-Cloud_Compute_State_Last_Updated_Date-2',
+        'zAsset-Adjustments_State-1',
+        ('zCompSyncAttr-Cloud_Compute_State_Last_Updated_Date-2', 'datetime'),
         'zCompSyncAttr-Local_Analysis_Major_Version-3',
         'zAddAssetAttr-Editor Bundle ID-4',
         'zUnmAdj-Editor Localized Name-5',
@@ -512,8 +512,8 @@ def Ph008_3HasAdjustmentGenPlayPsql(context):
             row[28], row[29], row[30], row[31], row[32]))
 
         data_headers = (('zUnmAdj-Adjustment Timestamp-0', 'datetime'),
-        'zAsset-Adjustments_State/Camera-Effects-Filters-1',
-        'zCompSyncAttr-Cloud_Compute_State_Last_Updated_Date-2',
+        'zAsset-Adjustments_State-1',
+        ('zCompSyncAttr-Cloud_Compute_State_Last_Updated_Date-2', 'datetime'),
         'zCompSyncAttr-Local_Analysis_Major_Version-3',
         'zAddAssetAttr-Editor Bundle ID-4',
         'zUnmAdj-Editor Localized Name-5',
