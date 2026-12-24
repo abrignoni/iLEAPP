@@ -5,7 +5,7 @@ __artifacts_v2__ = {
         "description": "Parses the place table of the Uber database.db.",
         "author": 'Heather Charpentier, @JamesHabben, @AlexisBrignoni, Codex, Claude',
         "creation_date": "2024-04-10",
-        "last_update_date": '2026-12-15',
+        "last_update_date": '2026-12-24',
         "requirements": "none",
         "category": "Travel & Vehicles",
         "notes": "Timestamp is place.timestamp_ms read as seconds since 1970 (UTC), despite the "
@@ -13,7 +13,7 @@ __artifacts_v2__ = {
                  "of the 4 tested images every value has 10 digits, and on the 3 images whose "
                  "accelerator table has rows it falls within two minutes of that table's "
                  "update_timestamp_ms and last_modified_ms in the same database (the Uber - "
-                 "Cached Locations notes give the detail). What event it "
+                 "Place Table notes give the detail). What event it "
                  "records is not established. Last Used is lastUsedTimeMillis of the first "
                  "preferred vehicle in place_result, converted only when it is ISO 8601 text "
                  "ending in Z (UTC); lastUsedTimeMillis (as stored) keeps the value as written. "

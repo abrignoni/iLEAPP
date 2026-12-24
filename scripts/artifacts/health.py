@@ -14,10 +14,14 @@ __artifacts_v2__ = {
                        "https://dfir.pubpub.org/pub/xqvcn3hj/release/1",
         "author": "@KevinPagano3 - @Johann-PLW - @SQLMcGee",
         "creation_date": "2022-08-15",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Health & Fitness",
-        "notes": "The Fahrenheit assumption for HKWeatherTemperature is inherited "
+        "notes": "Latitude and Longitude are the workout's _HKPrivateWorkoutWeatherLocationCoordinatesLatitude "
+                 "and _HKPrivateWorkoutWeatherLocationCoordinatesLongitude metadata values. The key names tie "
+                 "them to the workout's weather data; no Apple source for their meaning is cited. They are not shown to be a position on "
+                 "the workout's route. "
+                 "The Fahrenheit assumption for HKWeatherTemperature is inherited "
                  "from community queries and unverified. Activity type labels are the "
                  "member names of the HKWorkoutActivityType enumeration and Location Type "
                  "labels (2 Indoor, 3 Outdoor) those of HKWorkoutSessionLocationType, read "
@@ -1442,7 +1446,7 @@ def health_workouts(context):
     db_records = get_sqlite_db_records(data_source, query, attach_query)
 
     for record in db_records:
-        def value(index, default=None):
+        def value(index, default=None, record=record):
             return _record_value(record, index, default)
 
         celcius_temp = None

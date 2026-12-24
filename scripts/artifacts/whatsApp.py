@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         'description': 'Extract call history from WhatsApp',
         'author': '@Vinceckert',
         'creation_date': '2024-05-31',
-        'last_update_date': '2026-12-20',
+        'last_update_date': '2026-12-24',
         'requirements': 'none',
         'category': 'Messaging',
         'notes': "The ZOUTCOME values 0, 1 and 4 are labelled Ended, Missed and Rejected; that mapping "
@@ -31,7 +31,7 @@ __artifacts_v2__ = {
                  "because the database declares it. The file also holds ZWAJOINABLECALLEVENT, present and "
                  "empty on every sample_data image that has the file, and ZWAUPCOMINGCALLEVENT, present "
                  "and empty on all but the iOS 14.3 image, which does not have it; neither is read. "
-                 "Ending Timestamp is the start plus the stored duration, so it equals Starting Timestamp "
+                 "Ending Timestamp (calculated) is the start plus the stored duration, so it equals Starting Timestamp "
                  "on a call of no duration: 7 of the 20 rows have a duration of 00:00:00 and those are "
                  "exactly the rows where the two timestamps are equal, and exactly the rows whose "
                  "Disconnected cause reads Missed. Contact Fullname and Phone Number come from the "
@@ -706,7 +706,7 @@ def whatsAppCallHistory(context):
     files_found = [str(f) for f in context.get_files_found()]
     data_headers = (
         ('Starting Timestamp', 'datetime'),
-        ('Ending Timestamp', 'datetime'),
+        ('Ending Timestamp (calculated)', 'datetime'),
         'Duration H:M:S',
         'Direction',
         'Disconnected cause',

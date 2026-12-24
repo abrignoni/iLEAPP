@@ -109,7 +109,13 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": ("Signal's database is encrypted and needs the device's keychain. When none is supplied "
+        "notes": ("Thread Record Created is the thread's creationDate, which Signal sets from the phone's "
+                 "clock when it makes the thread record "
+                 "(https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/SignalServiceKit/Contacts/TSThread.swift#L227-L246). A transfer from another phone copies the database, so the date can come from the earlier phone ("
+                 "https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/Signal/DeviceTransfer/DeviceTransferRestore.swift#L233-L268). A backup restore makes new thread records, so it can be the time of the restore ("
+                 "https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/SignalServiceKit/Backups/Archiving/Archivers/Chat/BackupArchiveThreadStore.swift#L53-L82). "
+                 "It does not show when the people first wrote to each other. "
+                 "Signal's database is encrypted and needs the device's keychain. When none is supplied "
                  "with --keychain or the keychain field in the GUI, a keychain the extraction carries as "
                  "extra/KeychainDump/backup_keychain_v2.plist or keychain-backup.plist is used. A row is a"
                  " thread record and does not by itself show that messages were exchanged. Archived, "
@@ -527,7 +533,7 @@ def get_signalIOSThreads(context):
         connection.close()
 
     data_headers = (
-        ('Created Timestamp', 'datetime'),
+        ('Thread Record Created', 'datetime'),
         'Conversation With',
         'Group Name',
         'Type',

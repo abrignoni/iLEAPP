@@ -26,9 +26,10 @@ __artifacts_v2__ = {
     },
     "safariTabsiCloud": {
         "name": "Safari Browser - iCloud Tabs",
-        "description": "Rows of cloud_tabs in Safari's CloudTabs.db with the device name stored for each, and the record creation time, modification time and modifying device from the row's CloudKit system fields",
-        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-08-21", "requirements": "none",
-        "category": "Browsers", "notes": "",
+        "description": "Rows of cloud_tabs in Safari's CloudTabs.db with the device name stored for each, and the RecordCtime, RecordMtime and modifying device from the row's CloudKit system fields",
+        "author": "@abrignoni", "creation_date": "2026-06-23", "last_update_date": "2026-12-24", "requirements": "none",
+        "category": "Browsers", "notes": "CloudKit RecordCtime and CloudKit RecordMtime are the RecordCtime and RecordMtime items of the row's system_fields, shown in UTC. "
+                 "That they are the CloudKit record's creation and modification times is inferred from their names. They are not shown to be when a tab was opened or used.",
         "paths": ('**/Safari/CloudTabs.db*',),
         "output_types": "standard", "artifact_icon": "cloud",
         "sample_data": {
@@ -240,7 +241,7 @@ def safariTabsBrowserState(context):
 
 @artifact_processor
 def safariTabsiCloud(context):
-    data_headers = (('Created Timestamp', 'datetime'), ('Modified Timestamp', 'datetime'), 'Title',
+    data_headers = (('CloudKit RecordCtime', 'datetime'), ('CloudKit RecordMtime', 'datetime'), 'Title',
                     'URL', 'Device Name', 'Device UUID', 'Tab UUID', 'Modified By')
     data_list = []
     source_path = _find(context, 'CloudTabs.db')

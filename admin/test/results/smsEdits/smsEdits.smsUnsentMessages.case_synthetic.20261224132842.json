@@ -10,19 +10,19 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/smsEdits/testdata.smsEdits.smsUnsentMessages.case_synthetic.zip",
-    "start_time": "2026-10-25T16:31:52.889634+00:00",
-    "end_time": "2026-10-25T16:31:52.904408+00:00",
-    "run_time_seconds": 0.0008580684661865234,
+    "start_time": "2026-12-24T13:28:42.864350+00:00",
+    "end_time": "2026-12-24T13:28:42.906950+00:00",
+    "run_time_seconds": 0.0013728141784667969,
     "last_commit": {
-      "hash": "03c63559a39e8dbc0191a9e01594e139e9d4307d",
-      "author_name": "danjethh",
-      "author_email": "danjethh@gmail.com",
-      "date": "2026-10-25T07:34:39-04:00",
-      "message": "Messages deep fields: document the empty and single-value columns seen on eight real databases"
+      "hash": "323b1808f1e7be7579737c772b1e9480fa30c649",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-24T08:15:29-05:00",
+      "message": "Name times and places by what the stored value is"
     }
   },
   "headers": [
-    "Unsent Timestamp",
+    "date_edited (edit or unsend)",
     "Message Timestamp",
     "Retracted Timestamp",
     "Unsent Part",

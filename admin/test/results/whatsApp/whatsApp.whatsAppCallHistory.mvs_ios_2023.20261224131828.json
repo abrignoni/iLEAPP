@@ -10,20 +10,20 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/whatsApp/testdata.whatsApp.whatsAppCallHistory.mvs_ios_2023.zip",
-    "start_time": "2026-12-21T03:24:46.361777+00:00",
-    "end_time": "2026-12-21T03:24:46.384317+00:00",
-    "run_time_seconds": 7.009506225585938e-05,
+    "start_time": "2026-12-24T13:18:28.601299+00:00",
+    "end_time": "2026-12-24T13:18:28.664267+00:00",
+    "run_time_seconds": 9.322166442871094e-05,
     "last_commit": {
-      "hash": "86972e10c06b31231fc097bb8dd12c22ed08e8b3",
+      "hash": "323b1808f1e7be7579737c772b1e9480fa30c649",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-12-20T22:24:45-05:00",
-      "message": "WhatsApp: read every store in the six other artifacts"
+      "date": "2026-12-24T08:15:29-05:00",
+      "message": "Name times and places by what the stored value is"
     }
   },
   "headers": [
     "Starting Timestamp",
-    "Ending Timestamp",
+    "Ending Timestamp (calculated)",
     "Duration H:M:S",
     "Direction",
     "Disconnected cause",

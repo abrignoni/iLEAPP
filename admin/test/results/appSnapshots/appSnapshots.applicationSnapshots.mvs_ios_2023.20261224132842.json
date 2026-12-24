@@ -10,21 +10,21 @@
     "media_checkins": 219,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/appSnapshots/testdata.appSnapshots.applicationSnapshots.mvs_ios_2023.zip",
-    "start_time": "2026-11-17T13:08:33.064821+00:00",
-    "end_time": "2026-11-17T13:08:39.684347+00:00",
-    "run_time_seconds": 6.351944208145142,
+    "start_time": "2026-12-24T13:28:42.810875+00:00",
+    "end_time": "2026-12-24T13:28:58.937134+00:00",
+    "run_time_seconds": 15.5691659450531,
     "last_commit": {
-      "hash": "b554f143a1b71b5dd08a0e6cc43bb4e56e4326af",
+      "hash": "323b1808f1e7be7579737c772b1e9480fa30c649",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-11-06T12:21:28-05:00",
-      "message": "Read colon-less sceneID folders in App Snapshots"
+      "date": "2026-12-24T08:15:29-05:00",
+      "message": "Name times and places by what the stored value is"
     }
   },
   "headers": [
     "File Modified Date",
     "Manifest Creation Date",
-    "Manifest Last Used Date",
+    "Manifest lastUsedDate",
     "Bundle ID",
     "Snapshot Group",
     "Snapshot Identifier",

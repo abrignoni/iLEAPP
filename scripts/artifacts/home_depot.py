@@ -95,15 +95,16 @@ __artifacts_v2__ = {
         "artifact_icon": "list",
     },
     "home_depot_last_location": {
-        "name": "Home Depot - Last Known Location",
+        "name": "Home Depot - Stored Location",
         "description": "Location stored under currentLocationKey (an archived CLLocation) in the "
                        "Home Depot app preferences, with the timestamp the archive carries",
         "author": "@jameshabben",
         "creation_date": "2026-06-26",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-24",
         "requirements": "nska_deserialize",
         "category": "Shopping & Marketplaces",
-        "notes": "Parsed from currentLocationKey CLLocation blob. Latitude and Longitude use the "
+        "notes": "What position the app stores under this key is not established. "
+                 "Parsed from currentLocationKey CLLocation blob. Latitude and Longitude use the "
                  "archive's raw coordinate keys when its coordinate keys are missing or empty.",
         "paths": ('*/Containers/Data/Application/*/Library/Preferences/com.thehomedepot.homedepot.plist',),
         "output_types": "all",
