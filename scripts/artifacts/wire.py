@@ -74,7 +74,7 @@ __artifacts_v2__ = {
                        "is not limited to the account signed in on the device.",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2024-01-21",
-        "last_update_date": "2026-11-11",
+        "last_update_date": "2026-12-24",
         "requirements": "",
         "category": "Messaging",
         "notes": "Each result of ZUSER LEFT JOIN ZUSERCLIENT is reported without DISTINCT: a user with several "
@@ -82,7 +82,10 @@ __artifacts_v2__ = {
                  "columns blank. Clients with no matching ZUSER are not selected. Every "
                  "AccountData/<account>/store/store.wiredatabase found is read, and Account is that "
                  "folder's name, uppercased; Latitude and Longitude are blank for a database whose "
-                 "schema lacks them. On iphone11_ios17 Account held one value on all 13 rows, the image's "
+                 "schema lacks them, and where both are stored as 0. Wire's data model gives both attributes a "
+                 "default of 0 (https://github.com/wireapp/wire-ios/blob/9798a9a84b72ddeba5976399a0285f81a9b72bea/wire-ios-data-model/Resources/zmessaging.xcdatamodeld/zmessaging2.101.0.xcdatamodel/contents#L303-L304), "
+                 "and Wire also writes 0 when the server's record of one of the account owner's own clients has no "
+                 "location (https://github.com/wireapp/wire-ios/blob/9798a9a84b72ddeba5976399a0285f81a9b72bea/wire-ios-data-model/Source/Model/UserClient/UserClient.swift#L388-L419). On iphone11_ios17 Account held one value on all 13 rows, the image's "
                  "only account; a tree holding that account twice, under two account folders, gave "
                  "exactly twice the rows, each account's from its own folder. No device with two Wire "
                  "accounts was available. Client ID is ZUSERCLIENT.ZREMOTEIDENTIFIER. Handle is "
@@ -770,13 +773,16 @@ def wireAccount(context):
 
         account = _store_account(source_path)
         for record in get_sqlite_db_records(source_path, query):
+            values = tuple(record)[5:]
+            if has_location_data and values[-2:] == (0, 0):
+                values = (*values[:-2], '', '')  # 0, 0 is the default, and is written when no location was sent
             data_list.append((
                 convert_cocoa_core_data_ts_to_utc(record[0]),
                 convert_cocoa_core_data_ts_to_utc(record[1]),
                 convert_cocoa_core_data_ts_to_utc(record[2]),
                 record[3],
                 _uuid_text(record[4]),
-                *tuple(record)[5:],
+                *values,
                 account,
                 ))
     return tuple(data_headers), data_list, '\n'.join(stores)
