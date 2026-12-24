@@ -34,7 +34,7 @@ def atom(kind, data):
     return struct.pack('>I4s', len(data) + 8, kind) + data
 
 
-def cache_bytes(resource, url=URL, block_size=16384, omit=(), transform=None):
+def cache_bytes(resource, url=URL, block_size=16384, omit=(), transform=None, **stored):
     """Encode independent test resources with reversed physical block order."""
     parts = [resource[start:start + block_size] for start in range(0, len(resource), block_size)]
     records = [(index, len(data), 8192 + (len(parts) - 1 - index) * block_size)
@@ -43,7 +43,7 @@ def cache_bytes(resource, url=URL, block_size=16384, omit=(), transform=None):
         records = transform(records)
     table = struct.pack('>I4sII', 5, b'crab', block_size, len(records))
     table += b''.join(struct.pack('>IIQ', *record) for record in records)
-    identity = plistlib.dumps({'Size': len(resource), 'URL': url, 'Version': 1, 'no-cache': True})
+    identity = plistlib.dumps({'Size': len(resource), 'URL': url, 'Version': 1, 'no-cache': True, **stored})
     metadata = atom(b'verz', struct.pack('>I', 2)) + atom(b'stst', table) + atom(b'stid', identity)
     free = atom(b'frei', b'\x00' * (8192 - len(metadata) - 16))
     payload = b''.join(data.ljust(block_size, b'\x00') for data in reversed(parts))
@@ -401,6 +401,22 @@ class MediaCacheArtifactTests(unittest.TestCase):
         for value in (None, True, 0, -1, float('nan'), float('inf'), 1e100, '700000000'):
             with self.subTest(value=value):
                 self.assertIsNone(artifact.repository_time(value))
+
+    def test_last_modified_of_the_resource_is_kept_apart_from_the_repository_time(self):
+        paths = stage(self.root)
+        for stored, expected in (('Tue, 15 Nov 1994 12:45:26 GMT', datetime(1994, 11, 15, 12, 45, 26, tzinfo=timezone.utc)),
+                                 ('not a date', 'not a date'), (None, ''),
+                                 ('Fri, 31 Dec 9999 23:59:59 -0100', 'Fri, 31 Dec 9999 23:59:59 -0100')):
+            with self.subTest(stored=stored):
+                extra = {'Last-Modified': stored} if stored else {}
+                paths[0].write_bytes(cache_bytes(MEDIA.read_bytes(), **extra))
+                (row,), timeline = run_artifact(FakeContext(self.root, paths))
+                self.assertEqual(row['Resource Last-Modified (HTTP)'], expected)
+                self.assertEqual(json.loads(row['Metadata'])['identity'].get('Last-Modified'), stored)
+                self.assertEqual(row['Repository Last Modified'], datetime(2023, 3, 8, 20, 26, 40, 125000, timezone.utc))
+                self.assertEqual([event[0] for event in timeline.call_args.args[2]], [row['Repository Last Modified']])
+        dates = [header[0] for header in artifact.HEADERS if isinstance(header, tuple) and header[1] == 'datetime']
+        self.assertEqual(dates, ['Repository Last Modified', 'Resource Last-Modified (HTTP)'])
 
     def test_all_zero_entries_keep_repository_urls_with_no_resource_claim(self):
         paths = stage(self.root)

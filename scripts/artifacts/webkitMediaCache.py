@@ -4,49 +4,46 @@ __artifacts_v2__ = {
     'webkit_media_cache': {
         'name': 'Media Cache - CachedMedia',
         'description': 'Rebuilds video and audio stored in CachedMedia files (the media disk '
-                       'cache used by WebKit and other media clients) from their block tables, '
+                       'cache WebKit uses, also found in other folders) from their block tables, '
                        'with the resource URL, the owning app container and the cache '
                        'repository entry.',
         'author': '@ForensikITGmbH, @AlexisBrignoni, Claude',
-        'creation_date': '2026-10-15', 'last_update_date': '2026-10-16',
+        'creation_date': '2026-10-15', 'last_update_date': '2026-12-24',
         'requirements': 'none', 'category': 'Browsers',
-        'notes': 'The repository and block-table strings (diskcacherepository.plist, lastmodtime, '
-                 "checkedinlist, checkedoutlist, crab) are in Apple's MediaToolbox framework, and "
-                 'WebCore holds the CachedMedia- file name (checked on macOS 27.0.1); no writer code '
-                 'was read. Apps keep the cache in tmp/WebKit/MediaCache or under Library/WebKit; it '
-                 'is also found outside app containers, in tmp/MediaCache, Library/WebClips and '
-                 'tmp/com.apple.mediaplaybackd/MediaCache (repository file only, in the corpus). The '
-                 'file layout is read from the files, not from a published specification. A resource '
-                 'is exported only when its block table covers every stored byte once; nothing is '
-                 'padded or filled in. "Incomplete resource" rows have gaps in the table. "Cache '
-                 'header zeroed" rows have zeros where the block table is kept, so the stored bytes '
-                 'cannot be put in order. Both are listed without an export. A complete stored '
-                 'resource can still be a segment or a preview of a longer original. MP4 box structure'
-                 ' and MP3 frame headers are checked; no decoder runs. A cached resource does not show'
-                 ' that it was played or viewed. Repository Last Modified is lastmodtime read as '
-                 'seconds since 2001-01-01 UTC. In the 20 zip-format corpus images, 77 repositories '
-                 'were compared with the modification time the extraction recorded for the plist. Five'
-                 ' had no recorded time and one had a placeholder time at the Unix epoch. Of the other'
-                 ' 71, lastmodtime matched within one second in 48 and was later in 23, never earlier.'
-                 ' The tar images were not compared. It belongs to the repository, not to any one '
-                 'resource, and is written to the timeline once per repository that has one. '
-                 'Identifier and Container GUID come from the container metadata and name the app '
-                 'recorded for that container in the extraction. Application / Service is the app name'
-                 ' from its bundle metadata and is blank when no bundle name for that identifier was '
-                 'found in the extraction. Caches outside an app container have blank owner columns; '
-                 'their folder path is the only pointer to the writer. Web Data Store is '
-                 'SafariViewService for caches under that service and blank otherwise. Container Type '
-                 'held Data/Application on every row with an owner. Covered Bytes equalled Stored '
-                 'Resource Bytes on all 180 exported corpus rows and was smaller on all 23 Incomplete '
-                 'resource rows. Resource URL, Stored Resource Bytes, Covered Bytes, Block Size and '
-                 'Block Count are blank where the cache file has no readable header (all-zero and '
-                 'zeroed-header files) and on rows whose source is the repository plist (a repository '
-                 'with no cache files, or a reference to a cache file not acquired), which also have '
-                 'no Source Bytes. Repository URLs equalled Resource URL on all 203 corpus rows that '
-                 'have both, and is the only URL on rows whose cache file has none. Recovered Media, '
-                 'Media Kind, Duration Seconds, Dimensions, Codecs, Output SHA256, Output MD5, '
-                 'Validation and Recovered File are blank for rows without an export. The block map of'
-                 ' each row is in its Provenance File.',
+        'notes': ("A cached resource does not show that it was played or viewed, and a complete one can "
+                 "still be a segment or a preview of a longer original. The file layout was read from the "
+                 "files; the code that writes them was not read. WebKit source opens an AVAssetCache on "
+                 "its media cache folder and, when it clears the cache, looks there for files whose names "
+                 "start with CachedMedia-: "
+                 "https://github.com/WebKit/WebKit/blob/8a14478fe145329d8e124a97442c98cde1d00701/Source/WebCore/platform/graphics/avfoundation/objc/MediaPlayerPrivateAVFoundationObjC.mm#L304"
+                 " and #L382. Declared Resource Size (Bytes) is the size stated in the cache file, and "
+                 "Covered Bytes is how much of it the block table maps. A resource is exported only when "
+                 "the table covers that size with no gap or overlap; nothing is filled in, and bytes the "
+                 "table does not list are not exported. \"Incomplete resource\" rows have gaps. \"Cache "
+                 "header zeroed\" rows have zeros where the table is kept, so the stored bytes cannot be "
+                 "put in order. For MP4 the box bounds are checked, for MP3 only the first frame header; "
+                 "no decoder runs. Duration Seconds, Dimensions and Codecs come from MP4 boxes and are "
+                 "blank for MP3. Dimensions is the display size and can be fractional. Repository Last "
+                 "Modified is lastmodtime from diskcacherepository.plist, in seconds since 2001-01-01 UTC."
+                 " It was within one second of the plist's own modification time on the 17 repositories of"
+                 " dexter_ios18, iphone11_ios17 and otto_ios17. It belongs to the repository, not to one "
+                 "resource, and is written to the timeline once per repository. Resource Last-Modified "
+                 "(HTTP) is the Last-Modified date stored in the cache file, shown in UTC. Its name and "
+                 "format match the header in which a server says when a resource was last changed (RFC "
+                 "9110, 8.8.2). It is not when the device requested, cached or played the resource: on "
+                 "otto_ios17, 5 of 29 are later than the cache file's own modification time. The stored "
+                 "text is in Metadata. Identifier comes from the container metadata, Container GUID and "
+                 "Container Type from the folder path. Application / Service is the name in Info.plist or "
+                 "iTunesMetadata.plist under Containers/Bundle/Application, blank when none was found "
+                 "there. Outside a container, a folder starting with com. under Library/WebKit or "
+                 "Library/Caches is given as Identifier, with Container Type System service; other caches "
+                 "there have blank owner columns. Web Data Store is SafariViewService for caches under "
+                 "that service and blank otherwise. Repository Association names the repository list that "
+                 "holds the file and how its path and URL matched. It is blank when neither list names the"
+                 " file. What checkedinlist and checkedoutlist mean to the writer is not established. The "
+                 "UUID and equals sign before a checkedoutlist URL are left out of Repository URLs. Rows "
+                 "whose source is the repository plist have no Resource URL or sizes. Provenance File "
+                 "holds the block map when the table could be read."),
         'paths': (
             '*/MediaCache/CachedMedia-*',
             '*/MediaCache/diskcacherepository.plist',
@@ -61,6 +58,7 @@ __artifacts_v2__ = {
         'sample_data': {
             'abe_ios16': 'iOS 16.5 | 30 rows, 24 exported',
             'adams_iphone12mini': 'iOS 17.1.1 | 4 rows, 2 exported',
+            'belkactf6_tar': 'iOS 16.3 | 41 rows, 14 exported',
             'cookbook_ios1751': 'iOS 17.5.1 | 16 rows, 13 exported',
             'ctf2020_ios12': 'iOS 12.4 | 6 rows, 5 exported',
             'dexter_ios18': 'iOS 18.3.2 | 29 rows, 21 exported',
@@ -75,6 +73,7 @@ __artifacts_v2__ = {
             'hickman_ios13': 'iOS 13.3.1 | 4 rows, 2 exported',
             'hickman_ios14': 'iOS 14.3 | 2 rows, 1 exported',
             'hickman_ios15': 'iOS 15.3.1 | 14 rows, 6 exported',
+            'hill_iphone15pro_ios26': 'iOS 26.3.1 | 21 rows, 17 exported',
             'iphone11_ios17': 'iOS 17.3 | 36 rows, 26 exported',
             'iphone12_ios18': 'iOS 18.7 | 4 rows, 2 exported',
             'iphone14plus_ios18': 'iOS 18.0 | 4 rows, 3 exported',
@@ -82,6 +81,7 @@ __artifacts_v2__ = {
             'jess_ios15': 'iOS 15.0.2 | 2 rows, 0 exported',
             'magnet_ios16': 'iOS 16.1.1 | 11 rows, 6 exported',
             'otto_ios17': 'iOS 17.5.1 | 35 rows, 26 exported',
+            'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 70 rows, 51 exported',
         },
     },
 }
@@ -90,6 +90,7 @@ import hashlib
 import json
 import re
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from scripts.ilapfuncs import artifact_processor, check_in_media, logfunc, timeline
@@ -108,10 +109,10 @@ HEADERS = (
     ('Recovered Media', 'media'), 'Recovery Status', 'Media Kind', 'Duration Seconds',
     'Dimensions', 'Codecs', 'Resource URL',
 ) + OWNER_HEADERS + (
-    ('Repository Last Modified', 'datetime'), 'Repository Association', 'Repository URLs',
-    'Source File', 'Repository Source', 'Source Bytes', 'Stored Resource Bytes',
-    'Covered Bytes', 'Block Size', 'Block Count', 'Source SHA256', 'Output SHA256',
-    'Output MD5', 'Recovered File', 'Validation', 'Provenance File', 'Metadata',
+    ('Repository Last Modified', 'datetime'), ('Resource Last-Modified (HTTP)', 'datetime'),
+    'Repository Association', 'Repository URLs', 'Source File', 'Repository Source',
+    'Source Bytes', 'Declared Resource Size (Bytes)', 'Covered Bytes', 'Block Size', 'Block Count',
+    'Source SHA256', 'Output SHA256', 'Output MD5', 'Recovered File', 'Validation', 'Provenance File', 'Metadata',
 )
 
 
@@ -132,6 +133,18 @@ def repository_time(value):
         return _EPOCH + timedelta(seconds=value)
     except (ValueError, OverflowError):
         return None
+
+
+def http_date(value):
+    """UTC time of a stored HTTP date; text that is not one is returned as stored."""
+    if not isinstance(value, str) or not value:
+        return ''
+    try:
+        parsed = parsedate_to_datetime(value)
+        # A zone that is unknown or '-0000' gives a naive datetime; RFC 5322 reads both as Universal Time.
+        return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
+    except (TypeError, ValueError, OverflowError):
+        return value
 
 
 def _repository(path, context):
@@ -194,7 +207,8 @@ def _row(context, resolver, path, cache, repository, references, output_root):
               'Source Bytes': cache.get('source_bytes', ''),
               'Source SHA256': cache.get('source_sha256', ''),
               'Resource URL': cache.get('url', ''),
-              'Stored Resource Bytes': cache.get('resource_bytes', ''),
+              'Resource Last-Modified (HTTP)': http_date(cache.get('identity', {}).get('Last-Modified')),
+              'Declared Resource Size (Bytes)': cache.get('resource_bytes', ''),
               'Covered Bytes': cache.get('covered_bytes', ''),
               'Block Size': cache.get('block_size', ''), 'Block Count': cache.get('block_count', '')}
     values.update(zip(OWNER_HEADERS, resolver.resolve(path)))
