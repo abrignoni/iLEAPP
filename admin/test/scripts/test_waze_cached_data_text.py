@@ -6,7 +6,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from fnmatch import fnmatchcase
 from types import SimpleNamespace
 from unittest import mock
@@ -39,7 +39,7 @@ def _message(*fields):
     return b''.join(_field(number, value) for number, value in fields)
 
 
-def _run(function, files):
+def _run(function, files, html=False):
     """Rows of one artifact as dicts, from {path in the container: bytes or SQL script}."""
     waze.WAZE_CACHED_DATA.update(data=None, path=None)
     with tempfile.TemporaryDirectory() as folder:
@@ -69,7 +69,7 @@ def _run(function, files):
             get_source_file_path=lambda name: staged[0],
             get_relative_path=lambda path: os.path.relpath(path, folder)))
     if isinstance(rows, tuple):
-        rows = rows[0]
+        rows = rows[1 if html else 0]
     names = [header[0] if isinstance(header, tuple) else header for header in headers]
     return [dict(zip(names, row)) for row in rows]
 
@@ -100,6 +100,40 @@ class CachedDataTextTest(unittest.TestCase):
             rows = _run(waze.waze_account, {'Documents/cached_data': _field(1, root)})
         self.assertEqual([row['First Name'] for row in rows], ['Synthetic'])
         self.assertIn('Field 1.1 of cached_data', log.call_args_list[0].args[0])
+
+    def test_the_cached_data_time_is_not_shown_as_first_use(self):
+        url = 'https://example.invalid/?a=1&b=2'
+        root = _message((1, _message((1, 'Synthetic'), (10, TIME))), (2, _field(3, url)))
+        files = {'Documents/cached_data': _field(1, root),
+                 'Documents/user': f'General.First use: {TIME - 60}\n'.encode()}
+        moment = datetime(2020, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
+        for html in (False, True):
+            with self.subTest(html=html):
+                user, cached = _run(waze.waze_account, files, html)
+                self.assertEqual(user['First Use'], moment - timedelta(seconds=60))
+                self.assertIsNone(user['Unidentified Time (cached_data)'])
+                self.assertIsNone(cached['First Use'])
+                self.assertEqual(cached['Unidentified Time (cached_data)'], moment)
+                self.assertEqual(cached['First Name'], 'Synthetic')
+                self.assertIn('example.invalid', cached['Profile Picture URL'])
+                self.assertEqual('&amp;' in cached['Profile Picture URL'], html)
+
+    def test_a_stored_0_in_the_cached_data_time_is_left_empty(self):
+        root = _field(1, _message((1, 'Synthetic'), (10, 0)))
+        rows = _run(waze.waze_account, {'Documents/cached_data': _field(1, root)})
+        self.assertEqual([row['Unidentified Time (cached_data)'] for row in rows], [None])
+
+
+class SharedPlacesTest(unittest.TestCase):
+    def test_the_owner_is_not_headed_as_the_account(self):
+        rows = _run(waze.waze_shared_locations, {'Documents/user.db': PLACES + """
+            CREATE TABLE SHARED_PLACES (id INTEGER, place_id INTEGER, name TEXT, owner_id TEXT,
+                share_time INTEGER, created_time INTEGER, modified_time INTEGER,
+                access_time INTEGER);
+            INSERT INTO SHARED_PLACES (id, owner_id) VALUES (1, 'made|up|SYNTHETIC');
+            """})
+        self.assertEqual([row['Owner ID'] for row in rows], ['SYNTHETIC'])
+        self.assertNotIn('Waze User ID', rows[0])
 
 
 class SavedPlacesTest(unittest.TestCase):

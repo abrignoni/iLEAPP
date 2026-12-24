@@ -11,6 +11,8 @@ app of each form, plus text with no offset, and read back the Purchase Date colu
 stated forms come back as the same UTC datetime; text that states no offset comes back blank.
 releaseDate, at the top level of the same iTunesMetadata, is read the same way into the
 Release Date column.
+
+The sideLoadedDeviceBasedVPP value is read back under a header that names the whole key.
 """
 import datetime
 import pathlib
@@ -37,6 +39,7 @@ def _metadata(purchase_date):
     return plistlib.dumps({
         'itemName': 'Constructed App',
         'releaseDate': purchase_date,
+        'sideLoadedDeviceBasedVPP': False,
         'com.apple.iTunesStore.downloadInfo': {
             'accountInfo': {'AppleID': 'examiner@example.com'},
             'purchaseDate': purchase_date,
@@ -102,6 +105,13 @@ class ITunesBackupPurchaseDateTests(unittest.TestCase):
         self.assertEqual(by_bundle[DATE_APP][release], expected)
         self.assertEqual(by_bundle[STRING_APP][release], expected)
         self.assertEqual(by_bundle[NO_OFFSET_APP][release], '')
+
+    def test_the_side_loaded_header_names_the_whole_key(self):
+        headers, rows, _ = iTunesBackupInfo.itunes_backup_installed_applications.__wrapped__(Context)
+
+        self.assertNotIn('Side Loaded', headers)
+        column = headers.index('Side Loaded Device Based VPP')
+        self.assertEqual([row[column] for row in rows], [False] * 3)
 
 
 if __name__ == '__main__':
