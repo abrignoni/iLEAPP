@@ -4,22 +4,26 @@ __artifacts_v2__ = {
 'description': 'Parses basic asset row data from PhotoData-Photos.sqlite for assets whose ZPENDINGVIEWCOUNT,'
 ' ZVIEWCOUNT, ZPENDINGPLAYCOUNT or ZPLAYCOUNT is above 0, or (iOS 16 and later) whose'
 ' ZLASTVIEWEDDATE is above 0, on iOS 11 through 27. Counts are reported as stored; what increments'
-' them is not established here. On iOS 16 and later a database without the ZLASTVIEWEDDATE column'
-' is skipped and yields no rows. From iOS 16.6 the Last Viewed Date column'
-' (ZADDITIONALASSETATTRIBUTES.ZLASTVIEWEDDATE) is shown. On iOS 16.0 and later versions below 16.6'
-' that field is used to select rows but is not shown. The results contain one row per asset'
-' (ZASSET table, or ZGENERICASSET on iOS 11 to 13).'
+' them is not established here. From iOS 16 the Last Viewed Date column'
+' (ZADDITIONALASSETATTRIBUTES.ZLASTVIEWEDDATE) is shown. The results contain one row per asset that'
+' meets these conditions (ZASSET table, or ZGENERICASSET on iOS 11 to 13).'
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': "Value labels in this report are the module author's working interpretations from testing. The"
-' module cites no source for them. Each label carries the stored value. Labels marked still'
-' testing are unconfirmed.' ' iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample.',
+'notes': 'What sets the Last Viewed Date is not established here. It can be blank on a row whose view or'
+' play count is above 0, so a blank date does not show that the asset was never viewed. Some'
+' iOS 16 databases, such as those of magnet_ios16 (iOS 16.1.1) and belkactf6_tar (iOS 16.3), do not'
+' have that column, and then the date is blank on every row.'
+' On iOS 16.6 and later a row with a blank Last Viewed Date has no time in the first column and is not'
+' placed on the LAVA timeline.'
+' View_Presentation (ZVIEWPRESENTATION, iOS 18 and later) is shown as stored. What its values mean'
+' is not established. iOS 27 is read with the same query as iOS 18 and iOS 26. No image in'
+' sample_data is iOS 11 or iOS 27.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "eye",
@@ -39,26 +43,43 @@ __artifacts_v2__ = {
 'hickman_ios14': 'iOS 14.3 | 67 rows',
 'jess_ios15': 'iOS 15.0.2 | 0 rows',
 'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+'hickman_ios15': 'iOS 15.3.1 | 94 rows',
+'belkactf6_tar': 'iOS 16.3 | 11 rows',
+'hexordia_ios1651': 'iOS 16.5.1 | 16 rows',
+'adams_iphone12mini': 'iOS 17.1.1 | 24 rows',
+'hc_ios17_2': 'iOS 17.2.1 | 15 rows',
+'cookbook_ios1751': 'iOS 17.5.1 | 12 rows',
+'iphone14plus_ios18_mvs2025': 'iOS 18.0 | 2 rows',
+'falken_ios26': 'iOS 26.2.1 | 12 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 74 rows',
+'hc_ios26': 'iOS 26.5.2 | 16 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 132 rows',
 }
 },
 'Ph006_2ViewandPlayDataSyndPL': {
 'name': 'Ph006.2-View and Play Data-SyndPL',
-'description': 'Parses asset rows from Syndication.photoslibrary/database/Photos.sqlite whose view or play'
-' counts are above 0 or (iOS 16 and later) whose ZLASTVIEWEDDATE is above 0. No corpus in'
-" sample_data produced a row, so this artifact's output is unexercised. From iOS 16.6 the Last"
-' Viewed Date column'
-' (ZADDITIONALASSETATTRIBUTES.ZLASTVIEWEDDATE) is shown. On iOS 16.0 and later versions below 16.6'
-' that field is used to select rows but is not shown. The results for this script will contain one'
-' row per ZASSET table Z_PK value.'
+'description': 'Parses asset rows from Syndication.photoslibrary/database/Photos.sqlite whose'
+' ZPENDINGVIEWCOUNT, ZVIEWCOUNT, ZPENDINGPLAYCOUNT or ZPLAYCOUNT is above 0, or (iOS 16 and later)'
+' whose ZLASTVIEWEDDATE is above 0, on iOS 11 through 27. Counts are reported as stored;'
+' what increments them is not established here. From iOS 16 the Last Viewed Date column'
+' (ZADDITIONALASSETATTRIBUTES.ZLASTVIEWEDDATE) is shown. The results contain one row per asset that'
+' meets these conditions (ZASSET table, or ZGENERICASSET on iOS 11 to 13).'
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '1.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen.',
+'notes': 'No image in sample_data produced a row. What sets the Last Viewed Date is not established here.'
+' A blank date does not show that the asset was never viewed. Some iOS 16 databases do not have that'
+' column, and then the date is blank on every row.'
+' On iOS 16.6 and later a row with a blank Last Viewed Date has no time in the first column and is not'
+' placed on the LAVA timeline.'
+' View_Presentation (ZVIEWPRESENTATION, iOS 18 and later) is shown as stored. What its values mean'
+' is not established. iOS 27 is read with the same query as iOS 18 and iOS 26. No image in'
+' sample_data is iOS 11 to 14 or iOS 27.',
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "eye",
@@ -66,35 +87,62 @@ __artifacts_v2__ = {
 'dexter_ios18': 'iOS 18.3.2 | 0 rows',
 'iphone11_ios17': 'iOS 17.3 | 0 rows',
 'abe_ios16': 'iOS 16.5 | 0 rows',
+'jess_ios15': 'iOS 15.0.2 | 0 rows',
+'hickman_ios15': 'iOS 15.3.1 | 0 rows',
+'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+'belkactf6_tar': 'iOS 16.3 | 0 rows',
+'felix23_ios16': 'iOS 16.5 | 0 rows',
+'hexordia_ios1651': 'iOS 16.5.1 | 0 rows',
+'fsfull002_ios17': 'iOS 17.1 | 0 rows',
+'adams_iphone12mini': 'iOS 17.1.1 | 0 rows',
+'hc_ios17_2': 'iOS 17.2.1 | 0 rows',
+'cookbook_ios1751': 'iOS 17.5.1 | 0 rows',
+'otto_ios17': 'iOS 17.5.1 | 0 rows',
+'felix_ios17': 'iOS 17.6.1 | 0 rows',
+'iphone14plus_ios18': 'iOS 18.0 | 0 rows',
+'iphone14plus_ios18_mvs2025': 'iOS 18.0 | 0 rows',
+'iphone12_ios18': 'iOS 18.7 | 0 rows',
+'hc_ios18_7': 'iOS 18.7.8 | 0 rows',
+'falken_ios26': 'iOS 26.2.1 | 0 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 0 rows',
+'hc_ios26': 'iOS 26.5.2 | 0 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 0 rows',
 }
 },
 'Ph006_3ViewandPlayDataGenPlayPsql': {
 'name': 'Ph006.3-View and Play Data-GenPlayPsql',
-'description': 'Parses basic asset row data from GenPlay-Photos.sqlite for assets with view and played data in'
-' iOS. Runs on iOS 18 through 27 and shows the Last Viewed Date'
-' (ZADDITIONALASSETATTRIBUTES.ZLASTVIEWEDDATE). The only corpus in sample_data is at 0 rows. The'
-' results for this script will contain one row per ZASSET table Z_PK value.'
+'description': 'Parses basic asset row data from Photos.sqlite in the com.apple.GenerativePlayground photo'
+' library for assets whose ZPENDINGVIEWCOUNT, ZVIEWCOUNT, ZPENDINGPLAYCOUNT, ZPLAYCOUNT or'
+' ZLASTVIEWEDDATE is above 0, on iOS 18 through 27. Counts are reported as stored; what increments'
+' them is not established here. The Last Viewed Date column'
+' (ZADDITIONALASSETATTRIBUTES.ZLASTVIEWEDDATE) is shown. The results contain one row per ZASSET'
+' asset that meets these conditions.'
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 sample of this library was available, so the iOS 27 path has not been run.',
+'notes': 'No image in sample_data produced a row. What sets the Last Viewed Date is not established here.'
+' A blank date does not show that the asset was never viewed. A row with a blank Last Viewed Date has'
+' no time in the first column and is not placed on the LAVA timeline. View_Presentation'
+' (ZVIEWPRESENTATION) is shown as stored. What its values mean is not established. iOS 27 is read'
+' with the same query as iOS 18 and iOS 26. No image in sample_data is iOS 27.',
 'paths': ('*/mobile/Library/Photos/Libraries/Application/com.apple.GenerativePlayground/00000000-0000-0000-0000-000000000001.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "eye",
 'sample_data': {
 'dexter_ios18': 'iOS 18.3.2 | 0 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 0 rows',
 }
 }
 }
 
 import os
 from packaging import version
-from scripts.ilapfuncs import artifact_processor, does_column_exist_in_db, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS
+from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS
 
 @artifact_processor
 def Ph006_1ViewandPlayDataPhDaPsql(context):
@@ -116,12 +164,6 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
     if (version.parse(iosversion) <= version.parse("10.3.4")) or (version.parse(iosversion) >= version.parse("28")):
         logfunc(f"Ph006.1 reads iOS 11 to 27. This extraction is iOS {iosversion}, so PhotoData-Photos.sqlite was not queried by this artifact.")
         return (), [], source_path
-    # Devices upgraded to iOS 16+ can carry an unmigrated database missing
-    # newer columns (see #1410/#1411); skip cleanly instead of erroring out.
-    if source_path and version.parse(iosversion) >= version.parse("16"):
-        if not does_column_exist_in_db(source_path, 'ZADDITIONALASSETATTRIBUTES', 'ZLASTVIEWEDDATE'):
-            logfunc('Ph006: ZADDITIONALASSETATTRIBUTES.ZLASTVIEWEDDATE not found - unmigrated database, skipping')
-            return (), [], source_path
     if (version.parse(iosversion) >= version.parse("11")) & (version.parse(iosversion) < version.parse("13")):
         source_path = get_file_path(files_found,"Photos.sqlite")
         if source_path is None or not os.path.exists(source_path):
@@ -215,7 +257,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14]))
 
         data_headers = (('zAsset-Modification Date', 'datetime'),
-        'zAsset-Analysis State Modification Date',
+        ('zAsset-Analysis State Modification Date', 'datetime'),
         'zAddAssetAttr- Pending View Count',
         'zAddAssetAttr- View Count',
         'zAddAssetAttr- Pending Play Count',
@@ -272,7 +314,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14]))
 
         data_headers = (('zAsset-Modification Date', 'datetime'),
-        'zAsset-Analysis State Modification Date',
+        ('zAsset-Analysis State Modification Date', 'datetime'),
         'zAddAssetAttr- Pending View Count',
         'zAddAssetAttr- View Count',
         'zAddAssetAttr- Pending Play Count',
@@ -330,7 +372,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15]))
 
         data_headers = (('zAsset-Modification Date', 'datetime'),
-        'zAsset-Analysis State Modification Date',
+        ('zAsset-Analysis State Modification Date', 'datetime'),
         'zAddAssetAttr- Pending View Count',
         'zAddAssetAttr- View Count',
         'zAddAssetAttr- Pending Play Count',
@@ -358,7 +400,8 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
 
         query = '''
         SELECT
-        DateTime(zAsset.ZMODIFICATIONDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Modification Date',        
+        DateTime(zAsset.ZMODIFICATIONDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Modification Date',
+        DateTime(zAddAssetAttr.ZLASTVIEWEDDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Viewed Date',
         DateTime(zAsset.ZANALYSISSTATEMODIFICATIONDATE + 978307200, 'UNIXEPOCH') AS
          'zAsset-Analysis State Modification Date',
         zAddAssetAttr.ZPENDINGVIEWCOUNT AS 'zAddAssetAttr- Pending View Count',
@@ -386,10 +429,11 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
         db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
-            row[10], row[11], row[12], row[13], row[14], row[15]))
+            row[10], row[11], row[12], row[13], row[14], row[15], row[16]))
 
         data_headers = (('zAsset-Modification Date', 'datetime'),
-        'zAsset-Analysis State Modification Date',
+        ('zAddAssetAttr-Last Viewed Date', 'datetime'),
+        ('zAsset-Analysis State Modification Date', 'datetime'),
         'zAddAssetAttr- Pending View Count',
         'zAddAssetAttr- View Count',
         'zAddAssetAttr- Pending Play Count',
@@ -449,7 +493,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16]))
 
         data_headers = (('zAddAssetAttr-Last Viewed Date-0', 'datetime'),
-        'zAsset-Modification Date-1',
+        ('zAsset-Modification Date-1', 'datetime'),
         ('zAsset-Analysis State Modification Date-2', 'datetime'),
         'zAddAssetAttr- Pending View Count-3',
         'zAddAssetAttr- View Count-4',
@@ -486,11 +530,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
         zAddAssetAttr.ZVIEWCOUNT AS 'zAddAssetAttr- View Count',
         zAddAssetAttr.ZPENDINGPLAYCOUNT AS 'zAddAssetAttr- Pending Play Count',
         zAddAssetAttr.ZPLAYCOUNT AS 'zAddAssetAttr- Play Count',
-        CASE zAddAssetAttr.ZVIEWPRESENTATION
-            WHEN 0 THEN '0-Obs in iOS 18 still testing-0'
-            WHEN 1 THEN '1-Obs in iOS 18 still testing-1'	
-            ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZVIEWPRESENTATION || ''
-        END AS 'zAddAssetAttr.View_Presentation',
+        zAddAssetAttr.ZVIEWPRESENTATION AS 'zAddAssetAttr.View_Presentation',
         zAsset.ZDIRECTORY AS 'zAsset-Directory-Path',
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
@@ -516,7 +556,7 @@ def Ph006_1ViewandPlayDataPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18]))
 
         data_headers = (('zAddAssetAttr-Last Viewed Date-0', 'datetime'),
-        'zAsset-Modification Date-1',
+        ('zAsset-Modification Date-1', 'datetime'),
         ('zAsset-Analysis State Modification Date-2', 'datetime'),
         'zAddAssetAttr- Pending View Count-3',
         'zAddAssetAttr- View Count-4',
@@ -558,12 +598,6 @@ def Ph006_2ViewandPlayDataSyndPL(context):
     if (version.parse(iosversion) <= version.parse("10.3.4")) or (version.parse(iosversion) >= version.parse("28")):
         logfunc(f"Ph006.2 reads iOS 11 to 27. This extraction is iOS {iosversion}, so Syndication.photoslibrary was not queried by this artifact.")
         return (), [], source_path
-    # Devices upgraded to iOS 16+ can carry an unmigrated database missing
-    # newer columns (see #1410/#1411); skip cleanly instead of erroring out.
-    if source_path and version.parse(iosversion) >= version.parse("16"):
-        if not does_column_exist_in_db(source_path, 'ZADDITIONALASSETATTRIBUTES', 'ZLASTVIEWEDDATE'):
-            logfunc('Ph006: ZADDITIONALASSETATTRIBUTES.ZLASTVIEWEDDATE not found - unmigrated database, skipping')
-            return (), [], source_path
     if (version.parse(iosversion) >= version.parse("11")) & (version.parse(iosversion) < version.parse("13")):
         source_path = get_file_path(files_found,"Photos.sqlite")
         if source_path is None or not os.path.exists(source_path):
@@ -657,7 +691,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
             row[10], row[11], row[12], row[13], row[14]))
 
         data_headers = (('zAsset-Modification Date', 'datetime'),
-        'zAsset-Analysis State Modification Date',
+        ('zAsset-Analysis State Modification Date', 'datetime'),
         'zAddAssetAttr- Pending View Count',
         'zAddAssetAttr- View Count',
         'zAddAssetAttr- Pending Play Count',
@@ -714,7 +748,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
             row[10], row[11], row[12], row[13], row[14]))
 
         data_headers = (('zAsset-Modification Date', 'datetime'),
-        'zAsset-Analysis State Modification Date',
+        ('zAsset-Analysis State Modification Date', 'datetime'),
         'zAddAssetAttr- Pending View Count',
         'zAddAssetAttr- View Count',
         'zAddAssetAttr- Pending Play Count',
@@ -772,7 +806,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
             row[10], row[11], row[12], row[13], row[14], row[15]))
 
         data_headers = (('zAsset-Modification Date', 'datetime'),
-        'zAsset-Analysis State Modification Date',
+        ('zAsset-Analysis State Modification Date', 'datetime'),
         'zAddAssetAttr- Pending View Count',
         'zAddAssetAttr- View Count',
         'zAddAssetAttr- Pending Play Count',
@@ -800,7 +834,8 @@ def Ph006_2ViewandPlayDataSyndPL(context):
 
         query = '''
         SELECT
-        DateTime(zAsset.ZMODIFICATIONDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Modification Date',        
+        DateTime(zAsset.ZMODIFICATIONDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Modification Date',
+        DateTime(zAddAssetAttr.ZLASTVIEWEDDATE + 978307200, 'UNIXEPOCH') AS 'zAddAssetAttr-Last Viewed Date',
         DateTime(zAsset.ZANALYSISSTATEMODIFICATIONDATE + 978307200, 'UNIXEPOCH') AS
          'zAsset-Analysis State Modification Date',
         zAddAssetAttr.ZPENDINGVIEWCOUNT AS 'zAddAssetAttr- Pending View Count',
@@ -828,10 +863,11 @@ def Ph006_2ViewandPlayDataSyndPL(context):
         db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
-            row[10], row[11], row[12], row[13], row[14], row[15]))
+            row[10], row[11], row[12], row[13], row[14], row[15], row[16]))
 
         data_headers = (('zAsset-Modification Date', 'datetime'),
-        'zAsset-Analysis State Modification Date',
+        ('zAddAssetAttr-Last Viewed Date', 'datetime'),
+        ('zAsset-Analysis State Modification Date', 'datetime'),
         'zAddAssetAttr- Pending View Count',
         'zAddAssetAttr- View Count',
         'zAddAssetAttr- Pending Play Count',
@@ -891,7 +927,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16]))
 
         data_headers = (('zAddAssetAttr-Last Viewed Date-0', 'datetime'),
-        'zAsset-Modification Date-1',
+        ('zAsset-Modification Date-1', 'datetime'),
         ('zAsset-Analysis State Modification Date-2', 'datetime'),
         'zAddAssetAttr- Pending View Count-3',
         'zAddAssetAttr- View Count-4',
@@ -928,11 +964,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
         zAddAssetAttr.ZVIEWCOUNT AS 'zAddAssetAttr- View Count',
         zAddAssetAttr.ZPENDINGPLAYCOUNT AS 'zAddAssetAttr- Pending Play Count',
         zAddAssetAttr.ZPLAYCOUNT AS 'zAddAssetAttr- Play Count',
-        CASE zAddAssetAttr.ZVIEWPRESENTATION
-            WHEN 0 THEN '0-Obs in iOS 18 still testing-0'
-            WHEN 1 THEN '1-Obs in iOS 18 still testing-1'	
-            ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZVIEWPRESENTATION || ''
-        END AS 'zAddAssetAttr.View_Presentation',
+        zAddAssetAttr.ZVIEWPRESENTATION AS 'zAddAssetAttr.View_Presentation',
         zAsset.ZDIRECTORY AS 'zAsset-Directory-Path',
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
@@ -958,7 +990,7 @@ def Ph006_2ViewandPlayDataSyndPL(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18]))
 
         data_headers = (('zAddAssetAttr-Last Viewed Date-0', 'datetime'),
-        'zAsset-Modification Date-1',
+        ('zAsset-Modification Date-1', 'datetime'),
         ('zAsset-Analysis State Modification Date-2', 'datetime'),
         'zAddAssetAttr- Pending View Count-3',
         'zAddAssetAttr- View Count-4',
@@ -1000,12 +1032,6 @@ def Ph006_3ViewandPlayDataGenPlayPsql(context):
     if (version.parse(iosversion) <= version.parse("10.3.4")) or (version.parse(iosversion) >= version.parse("28")):
         logfunc(f"Ph006.3 reads iOS 18 to 27. This extraction is iOS {iosversion}, so GenPlay-Photos.sqlite was not queried by this artifact.")
         return (), [], source_path
-    # Devices upgraded to iOS 16+ can carry an unmigrated database missing
-    # newer columns (see #1410/#1411); skip cleanly instead of erroring out.
-    if source_path and version.parse(iosversion) >= version.parse("16"):
-        if not does_column_exist_in_db(source_path, 'ZADDITIONALASSETATTRIBUTES', 'ZLASTVIEWEDDATE'):
-            logfunc('Ph006: ZADDITIONALASSETATTRIBUTES.ZLASTVIEWEDDATE not found - unmigrated database, skipping')
-            return (), [], source_path
     if (version.parse(iosversion) >= version.parse("18")) & (version.parse(iosversion) < version.parse("28")):
         source_path = get_file_path(files_found,"Photos.sqlite")
         if source_path is None or not os.path.exists(source_path):
@@ -1023,11 +1049,7 @@ def Ph006_3ViewandPlayDataGenPlayPsql(context):
         zAddAssetAttr.ZVIEWCOUNT AS 'zAddAssetAttr- View Count',
         zAddAssetAttr.ZPENDINGPLAYCOUNT AS 'zAddAssetAttr- Pending Play Count',
         zAddAssetAttr.ZPLAYCOUNT AS 'zAddAssetAttr- Play Count',
-        CASE zAddAssetAttr.ZVIEWPRESENTATION
-            WHEN 0 THEN '0-Obs in iOS 18 still testing-0'
-            WHEN 1 THEN '1-Obs in iOS 18 still testing-1'	
-            ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZVIEWPRESENTATION || ''
-        END AS 'zAddAssetAttr.View_Presentation',
+        zAddAssetAttr.ZVIEWPRESENTATION AS 'zAddAssetAttr.View_Presentation',
         zAsset.ZDIRECTORY AS 'zAsset-Directory-Path',
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
@@ -1053,7 +1075,7 @@ def Ph006_3ViewandPlayDataGenPlayPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18]))
 
         data_headers = (('zAddAssetAttr-Last Viewed Date-0', 'datetime'),
-        'zAsset-Modification Date-1',
+        ('zAsset-Modification Date-1', 'datetime'),
         ('zAsset-Analysis State Modification Date-2', 'datetime'),
         'zAddAssetAttr- Pending View Count-3',
         'zAddAssetAttr- View Count-4',
