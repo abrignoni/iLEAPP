@@ -8,26 +8,35 @@ __artifacts_v2__ = {
                        "module from the joined visit rows; it is not a stored value. Reference: "
                        "Ian Whiffin, 'Locations, Locations, Locations', "
                        "https://doubleblak.com/blogPost.php?k=Locations",
-        "author": "ogmini",
+        "author": "ogmini, Claude",
         "creation_date": "2026-03-04",
         "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "Origin Uncertainty and Destination Uncertainty are "
-                 "ZLOCATIONHORIZONTALUNCERTAINTY of the joined visit rows, as stored. The unit is "
-                 "not established here. A cell is blank when no visit row joins or none is stored. The text in the Google Maps Link column labels ZPREDOMINANTMOTIONACTIVITYTYPE 1 "
-                 "as walking and 4 as driving, following Ian Whiffin, 'Locations, Locations, "
-                 "Locations', https://doubleblak.com/blogPost.php?k=Locations, which says '4 "
-                 "appears to be car whereas 1 appears to be walking'. The mapping is not "
-                 "vendor-documented and other values get no label. The stored value is reported in "
-                 "the column headed ZZPREDOMINANTMOTIONACTIVITYTYPE.",
+        "notes": ("Origin Uncertainty and Destination Uncertainty are ZLOCATIONHORIZONTALUNCERTAINTY of the"
+                 " joined visit rows, as stored. The unit is not established here. A cell is blank when no"
+                 " visit row joins, when no value is stored, or when the table has no "
+                 "ZLOCATIONHORIZONTALUNCERTAINTY column. On hickman_ios13 (iOS 13.3.1) the value is stored"
+                 " in ZLOCATIONUNCERTAINTY, which is not read, so both columns are blank there. The column"
+                 " headed ZZPREDOMINANTMOTIONACTIVITYTYPE holds ZPREDOMINANTMOTIONACTIVITYTYPE as stored, "
+                 "and what its values mean is not established. The post named in the description says '4 "
+                 "appears to be car whereas 1 appears to be walking', but on abe_ios16 15 of the 18 trips "
+                 "with value 1 cover more than 50 km at more than 200 km/h, averaged over the straight "
+                 "line between the two places. A start or end time stored as a negative number is shown "
+                 "blank. On each of the 20 images in sample_data that have trips, the trip that ends first"
+                 " has the start -63114076800, which is Foundation's Date.distantPast "
+                 "(https://github.com/swiftlang/swift-foundation/blob/d113ddb6afeda3ca33ee8ad4a113ecd2b9c51371/Sources/FoundationEssentials/Date.swift#L161),"
+                 " and names an origin visit that has no row in Local.sqlite. On the images in sample_data"
+                 " the trips come from Local.sqlite. Cloud-V2.sqlite keeps transitions in "
+                 "ZRTLEARNEDTRANSITIONMO, which is not read: it holds 495 rows on abe_ios16 (370 trips "
+                 "here) and 9 on jess_ios15 (none here)."),
         "paths": ('*/Library/Caches/com.apple.routined/Local.sqlite*',
                   '*/Library/Caches/com.apple.routined/Cloud-V2.sqlite*'),
         "output_types": ["html", "tsv", "lava"],
         "html_columns": ["Google Maps Link"],
         "artifact_icon": "map-pin",
         "sample_data": {
-            "ctf2020_ios12": "iOS 12.4 | 0 rows",
+            "ctf2020_ios12": "iOS 12.4 | 0 rows, Local.sqlite is not a readable database",
             "dexter_ios18": "iOS 18.3.2 | 206 rows",
             "felix_ios17": "iOS 17.6.1 | 45 rows",
             "fsfull002_ios17": "iOS 17.1 | 25 rows",
@@ -42,27 +51,46 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 81 rows",
             "jess_ios15": "iOS 15.0.2 | 0 rows",
             "magnet_ios16": "iOS 16.1.1 | 23 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 15 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | 12 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 79 rows",
+            "hc_ios26": "iOS 26.5.2 | 40 rows",
+            "hickman_ios15": "iOS 15.3.1 | 112 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 81 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 23 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 179 rows",
         }
     },
     "appleMapsSignificantLocations": {
         "name": "Apple Maps Significant Locations Visits (routined)",
         "description": "Significant Location visits from the routined caches "
                        "(ZRTLEARNEDLOCATIONOFINTERESTVISITMO in Local.sqlite and Cloud-V2.sqlite), "
-                       "with entry and exit times, coordinates and uncertainty; the Google Maps "
-                       "Link column repeats the coordinates as text and is not a stored value.",
-        "author": "ogmini",
+                       "not the Apple Maps app, with entry and exit times, coordinates and uncertainty; "
+                       "the Google Maps Link column repeats the coordinates as text and is not a stored value.",
+        "author": "ogmini, Claude",
         "creation_date": "2026-03-04",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "",
+        "notes": ("On the images in sample_data the rows come from Local.sqlite, and this table is empty in"
+                 " every Cloud-V2.sqlite found there. Cloud-V2.sqlite keeps visits in ZRTLEARNEDVISITMO, "
+                 "which can hold visits not shown here: 60 on abe_ios16, 60 on otto_ios17 and 10 on "
+                 "jess_ios15 (no rows here). Routined Learned Visits (Cloud-V2.sqlite) reports that table."
+                 " Uncertainty is ZLOCATIONHORIZONTALUNCERTAINTY as stored, and its unit is not "
+                 "established here. On hickman_ios13 (iOS 13.3.1) the value is stored in "
+                 "ZLOCATIONUNCERTAINTY, which is not read, so Uncertainty is blank there. Vicinity Entry "
+                 "Datetime and Vicinity Exit Datetime are ZENTRYDATE and ZEXITDATE; the word Vicinity is "
+                 "not in the store. Created Datetime is ZCREATIONDATE, and the event it marks is not "
+                 "established. On every visit on the images in sample_data it is at or after the exit "
+                 "time, so it should not be read as a visit time."),
         "paths": ('*/Library/Caches/com.apple.routined/Local.sqlite*',
                   '*/Library/Caches/com.apple.routined/Cloud-V2.sqlite*'),
         "output_types": ["html", "tsv", "lava", "kml"],
         "html_columns": ["Google Maps Link"],
         "artifact_icon": "map-pin",
         "sample_data": {
-            "ctf2020_ios12": "iOS 12.4 | 0 rows",
+            "ctf2020_ios12": "iOS 12.4 | 0 rows, Local.sqlite is not a readable database",
             "dexter_ios18": "iOS 18.3.2 | 206 rows",
             "felix_ios17": "iOS 17.6.1 | 45 rows",
             "fsfull002_ios17": "iOS 17.1 | 25 rows",
@@ -77,19 +105,28 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 81 rows",
             "jess_ios15": "iOS 15.0.2 | 0 rows",
             "magnet_ios16": "iOS 16.1.1 | 23 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 15 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | 12 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 79 rows",
+            "hc_ios26": "iOS 26.5.2 | 40 rows",
+            "hickman_ios15": "iOS 15.3.1 | 112 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 81 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 23 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 179 rows",
         }
     },
     "appleMapsSignificantLocationsVisits": {
         "name": "Apple Maps Significant Locations (routined)",
         "description": ("Learned places (ZRTLEARNEDPLACEMO) and ZRTLEARNEDLOCATIONOFINTERESTMO records from the "
-                 "routined caches, one row each. The second kind has coordinates and a creation date only."
-                 " The two kinds are not joined to each other and one place can have a row of each kind, "
-                 "so the row count is not a count of places. Each ZRTLEARNEDPLACEMO row is joined to the "
-                 "map item its ZMAPITEM value names (ZRTMAPITEMMO.Z_PK), which gives the name, category "
-                 "and coordinates, and to that map item's address row. Created DateTime is the "
-                 "ZCREATIONDATE or ZPLACECREATIONDATE value of the record, and the event it marks is not "
-                 "established. The Google Maps Link column repeats the coordinates as text and is not a "
-                 "stored value."),
+                 "routined caches, not the Apple Maps app, one row each. For the second kind only the "
+                 "coordinates and the creation date are reported. The two kinds are not joined to each "
+                 "other and one place can have a row of each kind, so the row count is not a count of "
+                 "places. Each ZRTLEARNEDPLACEMO row is joined to the map item its ZMAPITEM value names "
+                 "(ZRTMAPITEMMO.Z_PK), which gives the name, category and coordinates, and to that map "
+                 "item's address row. Created DateTime is the ZCREATIONDATE or ZPLACECREATIONDATE value of"
+                 " the record, and the event it marks is not established. The Google Maps Link column "
+                 "repeats the coordinates as text and is not a stored value."),
         "author": "ogmini, Claude",
         "creation_date": "2026-03-04",
         "last_update_date": "2026-12-24",
@@ -103,7 +140,14 @@ __artifacts_v2__ = {
                  "differ on 189 and 138 of them. A learned place can belong to another device's record in "
                  "the store (on otto_ios17 the places are split between two iPhone models), and this "
                  "artifact does not report the device, so a row does not by itself show that this phone "
-                 "was there."),
+                 "was there. Created DateTime should not be read as a visit time: 191 of 191 "
+                 "ZRTLEARNEDLOCATIONOFINTERESTMO records on abe_ios16 and 118 of 119 on dexter_ios18 were "
+                 "created after the first visit linked to them had ended. ZRTLEARNEDLOCATIONOFINTERESTMO "
+                 "stores more than this report shows. On every image in sample_data with such rows it also"
+                 " holds an uncertainty and an expiration date. On hc_ios26 and wilkerson_iphone16_ios26 "
+                 "it also holds a map item name and address values. A blank name or address on those rows "
+                 "does not mean that none is stored. Category is blank on the iOS 13 to 16 images in "
+                 "sample_data because ZRTMAPITEMMO has no ZCATEGORY column there."),
         "paths": ('*/Library/Caches/com.apple.routined/Local.sqlite*',
                   '*/Library/Caches/com.apple.routined/Cloud-V2.sqlite*'),
         "output_types": ["html", "tsv", "lava", "kml"],
@@ -153,8 +197,8 @@ def get_google_map_link(latitude_value, longitude_value):
 
     return f"{esc(latitude_value)}, {esc(longitude_value)}"
 
-def get_google_dir_link(o_latitude_value, o_longitude_value, d_latitude_value, d_longitude_value, mode):
-    """Return the origin, destination and travel mode as escaped text.
+def get_google_dir_link(o_latitude_value, o_longitude_value, d_latitude_value, d_longitude_value):
+    """Return the origin and destination as escaped text.
 
     Formerly a google.com/maps directions anchor; see get_google_map_link().
     """
@@ -164,15 +208,7 @@ def get_google_dir_link(o_latitude_value, o_longitude_value, d_latitude_value, d
     origin = f"{esc(o_latitude_value)}, {esc(o_longitude_value)}"
     destination = f"{esc(d_latitude_value)}, {esc(d_longitude_value)}"
 
-    # Travel mode
-    if mode == 1:
-        travel_mode = " (walking)"
-    elif mode == 4:
-        travel_mode = " (driving)"
-    else:
-        travel_mode = ""
-
-    return f"From {origin} to {destination}{travel_mode}"
+    return f"From {origin} to {destination}"
 
 @artifact_processor
 def appleMapsTrips(context):
@@ -212,7 +248,7 @@ def appleMapsTrips(context):
         for row in all_rows:
             row = list(row)
 
-            link = get_google_dir_link(row[2], row[3], row[4], row[5], row[8])
+            link = get_google_dir_link(row[2], row[3], row[4], row[5])
             data_list.append((row[0], row[1], row[2], row[3], row[6], row[4], row[5], row[7], row[8], link,
                               context.get_relative_path(LocalDB)))
 
