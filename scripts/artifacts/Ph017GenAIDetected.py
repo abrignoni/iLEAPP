@@ -15,7 +15,8 @@ __artifacts_v2__ = {
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': ("Date columns are stored as seconds since 2001-01-01 UTC and are shown in UTC to the "
-                 "whole second. The EXIF string is shown as stored and carries no zone. Apart from "
+                 "whole second. The EXIF string is shown as stored. On the images tested it carries no "
+                 "zone. Apart from "
                  "SortToken, each time header follows the stored column name. Which event each time marks "
                  "is not established. SortToken is a FLOAT column, not a date column. It is shown as a "
                  "time because it is within a second of Date Created on every dexter_ios18 asset that "
@@ -73,7 +74,8 @@ __artifacts_v2__ = {
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': ("Date columns are stored as seconds since 2001-01-01 UTC and are shown in UTC to the "
-                 "whole second. The EXIF string is shown as stored and carries no zone. Apart from "
+                 "whole second. The EXIF string is shown as stored. On the images tested it carries no "
+                 "zone. Apart from "
                  "SortToken, each time header follows the stored column name. Which event each time marks "
                  "is not established. SortToken is a FLOAT column, not a date column. It is shown as a "
                  "time because it is within a second of Date Created on every dexter_ios18 asset that "
@@ -131,7 +133,8 @@ __artifacts_v2__ = {
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': ("Date columns are stored as seconds since 2001-01-01 UTC and are shown in UTC to the "
-                 "whole second. The EXIF string is shown as stored and carries no zone. Apart from "
+                 "whole second. The EXIF string is shown as stored. On the images tested it carries no "
+                 "zone. Apart from "
                  "SortToken, each time header follows the stored column name. Which event each time marks "
                  "is not established. SortToken is a FLOAT column, not a date column. It is shown as a "
                  "time because it is within a second of Date Created on every dexter_ios18 asset that "

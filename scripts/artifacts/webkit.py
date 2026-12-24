@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "response headers and code, and the cached image when the record holds one",
         "author": "@JamesHabben, @G33KF, Claude",
         "creation_date": "2024-10-24",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Browsers",
         "notes": "One row per file in a Resource folder, except -blob body files and files whose name starts with "
@@ -22,7 +22,8 @@ __artifacts_v2__ = {
                  "type does not read as Resource. The URI can be on another site. The partition does not show that"
                  " the user chose to visit that site. HTTP Headers is JSON sorted by header name, not in the "
                  "stored order. If a name repeats, only its last value is shown. Above 100 headers they are not "
-                 "read and the cell says so. Thumbnail is the cached body itself (HEIC is converted for display), "
+                 "read and the cell says so. Thumbnail is the cached body itself (HEIC is "
+                 "converted for display when it can be; otherwise the body is attached as stored), "
                  "filled only when Content Type starts with image/. Its type comes from the first bytes of the "
                  "body; SVG has no signature and is accepted when Content Type says SVG, the first 8,192 bytes "
                  "hold an svg tag and the body does not start as an HTML page. It is blank when the body is empty,"
