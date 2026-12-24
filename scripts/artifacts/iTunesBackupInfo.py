@@ -44,15 +44,15 @@ __artifacts_v2__ = {
                  "install date. Those two backups are of the same device, 313 days apart, and 32 apps are "
                  "in both. On all 32 the three dates are the same in both backups, while Version differs "
                  "and Purchased Redownload goes from False to True. So Release Date should not be read as "
-                 "the date of the listed Version. Side Loaded is the stored sideLoadedDeviceBasedVPP "
-                 "value. Its meaning is not established, and False does not show where an app came from. "
-                 "Rows come from the Applications dictionary. If that dictionary or the Installed "
-                 "Applications list is missing or empty, there are no rows. When both are present and the "
-                 "list is longer, an app found in only one of the two is listed with its Bundle ID alone. "
-                 "Otherwise an app that is only in the list is not shown, and neither is an app that has "
-                 "no iTunesMetadata. An app in both that has no iTunesMetadata is never shown. So a "
-                 "missing app was not necessarily absent from the device. In both backups the list and the"
-                 " dictionary hold the same apps and every app has iTunesMetadata."),
+                 "the date of the listed Version. Side Loaded Device Based VPP is the stored "
+                 "sideLoadedDeviceBasedVPP value. Its meaning is not established, and False does not show "
+                 "where an app came from. Rows come from the Applications dictionary. If that dictionary "
+                 "or the Installed Applications list is missing or empty, there are no rows. When both are"
+                 " present and the list is longer, an app found in only one of the two is listed with its "
+                 "Bundle ID alone. Otherwise an app that is only in the list is not shown, and neither is "
+                 "an app that has no iTunesMetadata. An app in both that has no iTunesMetadata is never "
+                 "shown. So a missing app was not necessarily absent from the device. In both backups the "
+                 "list and the dictionary hold the same apps and every app has iTunesMetadata."),
         "sample_data": {
             "hickman_ios13_itunes_backup": "iOS 13.3.1 | 38 rows",
             "hickman_ios14_itunes_backup": "iOS 14.3 | 42 rows",
@@ -211,8 +211,8 @@ def itunes_backup_installed_applications(context):
                     'Bundle ID', ('App Icon', 'media', 'width: 60px;'), 'Item Name',
                     'Artist Name', 'Version', 'Genre', 'AppleID (as stored)',
                     'Source App', 'Auto Download', 'Purchased Redownload', 'Factory Install',
-                    'Side Loaded', 'Game Center Enabled', 'Game Center Ever Enabled',
-                    'Messages Extension')
+                    'Side Loaded Device Based VPP', 'Game Center Enabled',
+                    'Game Center Ever Enabled', 'Messages Extension')
     data_list = [tuple(row[i] for i in (6, 8, 9, 0, 1, 2, 3, 4, 5, 7, 10, 11, 12,
                                        13, 14, 15, 16, 17)) for row in data_list]
 

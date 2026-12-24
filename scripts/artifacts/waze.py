@@ -18,17 +18,17 @@ __artifacts_v2__ = {
         "notes": ("The user file and cached_data each give one row, so one account can appear twice. Email,"
                  " Profile Picture URL and the Provider columns are read only from cached_data; Invisible "
                  "Mode and Dynamic Splash Screen Last Shown are read only from the user file. Email is the"
-                 " profile email, or the provider email when the profile has none. First Use comes from "
-                 "the General.First use key of the user file. On the row read from cached_data it is field"
-                 " 10 of the profile message, whose meaning is not established. It is 367 days earlier "
-                 "than the user file value on iphone11_ios17 and 125 days earlier on hickman_ios15. Do not"
-                 " read it as the first use. Compare it with General.First use in the user file or the "
-                 "session file. Fields 12 and 25 of that message, a number and a pair of numbers, are not "
-                 "reported and their meaning is not established. Invisible Mode is On for a stored 1, N/A "
-                 "for an empty value and Off for any other value. It is blank when the user file has no "
-                 "such key. The cited research gives a meaning only for 1. A stored 0 in First Use or "
-                 "Dynamic Splash Screen Last Shown is left empty. Reference: Django Faiola, 'Comprehensive"
-                 " Waze Forensic Parsing for iOS', "
+                 " profile email, or the provider email when the profile has none. First Use is the "
+                 "General.First use key of the user file. It is blank on every row read from cached_data. "
+                 "Unidentified Time (cached_data) is field 10 of the profile message in cached_data, read "
+                 "as Unix seconds in UTC. What it marks is not established, so do not read it as the first"
+                 " use. It is 367 days earlier than First Use on iphone11_ios17 and 125 days earlier on "
+                 "hickman_ios15. On otto_ios17 it is 7 seconds later. On adams_iphone12mini, falken_ios26 "
+                 "and wilkerson_iphone16_ios26 it is 134, 8 and 7 seconds later than General.First use in "
+                 "Waze - Session Info. Invisible Mode is On for a stored 1, N/A for an empty value and Off"
+                 " for any other value. It is blank when the user file has no such key. A stored 0 in any "
+                 "of the three times is left empty. Reference: Django Faiola, 'Comprehensive Waze Forensic"
+                 " Parsing for iOS', "
                  "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html "
                  "(in Italian)."),
         "paths": ("*/mobile/Containers/Data/Application/*/Preferences/com.waze.iphone.plist"),
@@ -237,15 +237,15 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "Reads the SHARED_PLACES table of user.db and the linked PLACES row. No sample image "
-                 "held a row, so this artifact is unexercised. A row does not by itself show whether "
-                 "the user sent or received the place. Waze User ID is the last part of "
-                 "SHARED_PLACES.owner_id and is not necessarily the account on this phone; compare it "
-                 "with Waze User ID in Waze - Account. The share identifier in shared_id is not "
-                 "reported; read it in user.db. A stored 0 in a time column is left empty. Reference: "
-                 "Django Faiola, 'Comprehensive Waze Forensic Parsing for iOS', "
-                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html"
-                 " (in Italian).",
+        "notes": ("Reads the SHARED_PLACES table of user.db and the linked PLACES row. No sample image held"
+                 " a row, so this artifact is unexercised. A row does not by itself show whether the user "
+                 "sent or received the place. Owner ID is the last part of SHARED_PLACES.owner_id and is "
+                 "not necessarily the account on this phone; compare it with Waze User ID in Waze - "
+                 "Account. The share identifier in shared_id is not reported; read it in user.db. A stored"
+                 " 0 in a time column is left empty. Reference: Django Faiola, 'Comprehensive Waze "
+                 "Forensic Parsing for iOS', "
+                 "https://djangofaiola.blogspot.com/2026/06/comprehensive-waze-forensic-parsing-for.html "
+                 "(in Italian)."),
         "paths": ("*/mobile/Containers/Data/Application/*/Preferences/com.waze.iphone.plist"),
         "output_types": [ "all" ],
         "artifact_icon": "map-pin",
@@ -432,6 +432,7 @@ F_DEVICE_PATH = 'device_path'
 F_LOCATION = 'location'
 F_TAG = 'tag'
 F_FIRST_USE = 'first_use'
+F_CACHED_TIME = 'cached_time'
 F_FIRST_NAME = 'first_name'
 F_LAST_NAME = 'last_name'
 F_USER_NAME = 'user_name'
@@ -910,6 +911,7 @@ def _parse_account_cached(source_path: str, context, data_list: list, data_list_
     # Initialize output fields
     fields = {
         F_FIRST_USE: None,
+        F_CACHED_TIME: None,
         F_FIRST_NAME: None,
         F_LAST_NAME: None,
         F_USER_NAME: None,
@@ -948,11 +950,11 @@ def _parse_account_cached(source_path: str, context, data_list: list, data_list_
         # oauth_provider
         oauth_provider = _pbget(social_profile, 4, {})
 
-        # Timestamps
-        registration_ts = _pbget(profile, 10)
-        fields[F_FIRST_USE] = (
-            convert_unix_ts_to_utc(registration_ts)
-            if registration_ts else None
+        # Field 10 is read as Unix seconds. What it marks is not established.
+        cached_ts = _pbget(profile, 10)
+        fields[F_CACHED_TIME] = (
+            convert_unix_ts_to_utc(cached_ts)
+            if cached_ts else None
         )
 
         # Names
@@ -997,10 +999,11 @@ def _parse_account_cached(source_path: str, context, data_list: list, data_list_
     # Base row for both lists
     base_data = (
         fields[F_FIRST_USE],
+        fields[F_CACHED_TIME],
         fields[F_FIRST_NAME],
         fields[F_LAST_NAME],
         fields[F_USER_NAME],
-        format_url(fields[F_PIC_URL]),                          # 4 Profile Picture URL (Plain)
+        format_url(fields[F_PIC_URL]),                          # 5 Profile Picture URL (Plain)
         fields[F_EMAIL],
         fields[F_WAZE_ID],
         fields[F_INVISIBLE_MODE],
@@ -1014,9 +1017,9 @@ def _parse_account_cached(source_path: str, context, data_list: list, data_list_
 
     # HTML row
     data_list_html.append((
-        *base_data[:4],
-        format_url(fields[F_PIC_URL], html_format=True),        # Replaces index 4
-        *base_data[5:]
+        *base_data[:5],
+        format_url(fields[F_PIC_URL], html_format=True),        # Replaces index 5
+        *base_data[6:]
     ))
 
     # LAVA row
@@ -1031,6 +1034,7 @@ def _parse_account_user(source_path: str, context, data_list: list, data_list_ht
     # Initialize output fields
     fields = {
         F_FIRST_USE: None,
+        F_CACHED_TIME: None,
         F_FIRST_NAME: None,
         F_LAST_NAME: None,
         F_USER_NAME: None,
@@ -1098,10 +1102,11 @@ def _parse_account_user(source_path: str, context, data_list: list, data_list_ht
     # Base row for both lists
     base_data = (
         fields[F_FIRST_USE],
+        fields[F_CACHED_TIME],
         fields[F_FIRST_NAME],
         fields[F_LAST_NAME],
         fields[F_USER_NAME],
-        format_url(fields[F_PIC_URL]),                          # 4 Profile Picture URL (Plain)
+        format_url(fields[F_PIC_URL]),                          # 5 Profile Picture URL (Plain)
         fields[F_EMAIL],
         fields[F_WAZE_ID],
         fields[F_INVISIBLE_MODE],
@@ -1115,9 +1120,9 @@ def _parse_account_user(source_path: str, context, data_list: list, data_list_ht
 
     # HTML row
     data_list_html.append((
-        *base_data[:4],
-        format_url(fields[F_PIC_URL], html_format=True),        # Replaces index 4
-        *base_data[5:]
+        *base_data[:5],
+        format_url(fields[F_PIC_URL], html_format=True),        # Replaces index 5
+        *base_data[6:]
     ))
 
     # LAVA row
@@ -1132,6 +1137,7 @@ def waze_account(context):
 
     data_headers = (
         ('First Use', 'datetime'),
+        ('Unidentified Time (cached_data)', 'datetime'),
         'First Name',
         'Last Name',
         'User Name',
@@ -2275,7 +2281,7 @@ def waze_shared_locations(context):
         ('Created', 'datetime'),
         ('Modified', 'datetime'),
         ('Last Access', 'datetime'),
-        'Waze User ID',
+        'Owner ID',
         'Venue ID',
         'Location'
     )
@@ -2360,7 +2366,7 @@ def waze_shared_locations(context):
             fields[F_LAT] = record[9]
             fields[F_LON] = record[10]
 
-            # Waze User Identifier
+            # Owner Identifier
             fields[F_WAZE_ID] = str(record[14]).rsplit('|', maxsplit=1)[-1] if record[14] else None
 
             # Identifiers
