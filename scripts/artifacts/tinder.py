@@ -5,43 +5,44 @@ __artifacts_v2__ = {
                        "Tinder2.sqlite, with the sender, the match and the media fields",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-16",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Dating",
         "notes": "Timestamps are Core Data (Cocoa) seconds and are converted to UTC. ZCREATED "
-                 "is reported as the message time and ZCLIENTCREATED alongside it; the two "
-                 "differ, and nothing in the extraction documents what each records.\n"
-                 "Sender is ZFROMUSERID, resolved to a first name through the ZUSER table where "
-                 "a matching row exists. Direction is computed by this module: Outgoing when "
-                 "ZFROMUSERID equals the user id of the ZUSER row flagged ZISCURRENTUSER, "
-                 "Incoming for any other sender id (and for every sender id when no row carries "
-                 "that flag), blank when there is no sender id. Rows whose sender id is "
-                 "com.tinder.inbox.user are therefore labelled Incoming. Rows carrying the "
-                 "literal sender id "
-                 "com.tinder.inbox.user resolve to no ZUSER row; what that identifier represents "
-                 "is not established beyond the literal, and in the tested image every message "
-                 "row carried it, so the person-to-person path of this artifact is implemented "
-                 "and "
-                 "not exercised by a corpus. A sample with real conversations would be welcome.\n"
-                 "ZTYPE and ZSUBTYPE are reported as stored and are blank only when the stored "
-                 "value is NULL or an empty string. They were shown blank on every tested row "
-                 "by the earlier version of this module, which also blanked a stored 0, so "
-                 "which of the three those rows hold was not re-measured. "
-                 "Media columns are reported where present: ZMEDIAURL, ZPHOTOURL and "
-                 "ZLOCALIMAGEURL are reported as stored; no media message existed in the tested "
-                 "image, so what they hold is not established. This artifact renders no media. "
-                 "See the "
-                 "Tinder - Cached Photos artifact for the images present on disk.\n"
-                 "The ZFORMATTINGDATA, ZVERSIONINGDATA and ZANALYTICSINFO columns hold "
-                 "NSKeyedArchiver plists and are not decoded here.\n"
-                 "The WAL sidecar is load-bearing for this database and must travel with it: "
-                 "in the tested image the committed file held 10 message rows and the "
-                 "WAL-applied read held 12.",
+                 "is shown in Created and ZCLIENTCREATED in Client Created; what each records "
+                 "is not established. In the tested image 10 of the 12 rows shared one "
+                 "ZCLIENTCREATED value, and it was later than ZCREATED on every row, so it "
+                 "should not be read as the time a message was written.\n"
+                 "Sender is ZFROMUSERID, resolved to a first name through the ZUSER table "
+                 "where a matching row exists. Direction is computed by this module: Outgoing "
+                 "when ZFROMUSERID equals the user id of the ZUSER row flagged ZISCURRENTUSER, "
+                 "Incoming for any other sender id (and for every sender id when no row "
+                 "carries that flag), blank when there is no sender id. In the tested image "
+                 "every message row carried the literal sender id com.tinder.inbox.user and is "
+                 "therefore labelled Incoming. That id has its own ZUSER row with a stored "
+                 "first name, which fills Sender Name and Match Name; what it represents is "
+                 "not established. The tested image held no messages between two people, so "
+                 "rows of that kind have not been checked.\n"
+                 "ZTYPE and ZSUBTYPE are reported as stored and are blank when the stored "
+                 "value is NULL or an empty string. Both were NULL on all 12 rows of the "
+                 "tested image. A column that the store does not have is also shown blank, and "
+                 "the run log names it.\n"
+                 "ZMEDIAURL, ZPHOTOURL and ZLOCALIMAGEURL are reported as stored; they were "
+                 "empty on all 12 rows of the tested image, so what they hold is not "
+                 "established. This artifact renders no media. See the Tinder - Cached Photos "
+                 "artifact for the images present on disk.\n"
+                 "Link URL is ZLINKURL only. The ZFORMATTINGDATA, ZVERSIONINGDATA and "
+                 "ZANALYTICSINFO columns hold NSKeyedArchiver plists and are not decoded here. "
+                 "In the tested image ZLINKURL was NULL on all 12 rows while ZFORMATTINGDATA "
+                 "held at least one url entry on 11 of them, so a blank Link URL does not mean "
+                 "the message carried no link.\n"
+                 "The WAL sidecar must travel with the database: in the tested image the "
+                 "committed file held 10 message rows and the WAL-applied read held 12.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/Tinder/Tinder2.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "message-circle",
         "sample_data": {
-            "abe_ios16": "iOS 16.4.1 | Tinder 14.9.0 | 12 rows",
+            "abe_ios16": "iOS 16.5 | Tinder 14.11.0 | 12 rows",
         },
         "data_views": {
             "conversation": {
@@ -57,61 +58,84 @@ __artifacts_v2__ = {
     "tinderMatches": {
         "name": "Tinder - Matches",
         "description": "Matches from the ZMATCH table of the Tinder Core Data store "
-                       "Tinder2.sqlite, joined to the matched person's ZUSER row",
+                       "Tinder2.sqlite, joined to the ZUSER row each match links to",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-16",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Dating",
         "notes": "One row per ZMATCH entry. Timestamps are Core Data (Cocoa) seconds. The "
                  "boolean-shaped columns (ZISSUPERLIKEMATCH, ZISFASTMATCH, ZISBOOSTMATCH, "
-                 "ZISEXPIRED, ZMATCHSEEN and the rest) are reported as stored; a blank in those "
-                 "columns is a NULL as stored. Subscription Tier is reported as stored and is "
-                 "blank only for NULL or an empty string. Message Draft is also blank when the "
-                 "stored value is 0 or empty.\nThe match whose ZMATCHID is the literal "
-                 "com.tinder.inbox.match does "
-                 "not resolve to a person's ZUSER row; what it represents is not established "
-                 "beyond the literal, and it was the only match in the tested "
-                 "image, so the person-match path here is implemented and not exercised by a "
-                 "corpus. A sample with real matches would be welcome.\n"
+                 "ZISEXPIRED, ZMATCHSEEN and the rest) are reported as stored; a blank in "
+                 "those columns is a NULL as stored. Subscription Tier is reported as stored "
+                 "and is blank for NULL or an empty string. A column that the store does not "
+                 "have is also shown blank, and the run log names it.\n"
+                 "The only match in the tested image has the literal ZMATCHID "
+                 "com.tinder.inbox.match. It joins to the ZUSER row whose id is the literal "
+                 "com.tinder.inbox.user, so Matched Person and Matched Person ID are filled "
+                 "from that row; what either literal represents is not established. The tested "
+                 "image held no match with a person, so rows of that kind have not been "
+                 "checked.\n"
+                 "Birth Date is ZUSER.ZBIRTHDATE and is not established as a real date of "
+                 "birth; see the Tinder - Recommendations notes for what the tested image "
+                 "showed.\n"
                  "The WAL sidecar must travel with the database; see the Tinder - Messages "
-                 "notes for the counts that show it is load-bearing.",
+                 "notes.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/Tinder/Tinder2.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "heart",
         "sample_data": {
-            "abe_ios16": "iOS 16.4.1 | Tinder 14.9.0 | 1 row",
+            "abe_ios16": "iOS 16.5 | Tinder 14.11.0 | 1 row",
         },
     },
     "tinderRecommendations": {
         "name": "Tinder - Recommendations",
-        "description": "Recommended profiles from the ZRECOMMENDATION table of the Tinder Core "
+        "description": "Profiles in the ZRECOMMENDATION table of the Tinder Core "
                        "Data store Tinder2.sqlite, joined to each profile's ZUSER row",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-16",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Dating",
-        "notes": "Each row is a profile the app had stored as a recommendation, with that "
-                 "person's name, user id, bio, city, distance and school where stored. "
+        "notes": "Each row is a ZRECOMMENDATION entry with the name, user id, bio, city, "
+                 "distance and school of the joined ZUSER row where stored. The table can hold "
+                 "the account holder's own profile: in the tested image 1 of the 18 rows "
+                 "joined to the ZUSER row flagged ZISCURRENTUSER, with a Rec Source of profile "
+                 "where the other 17 held core. Compare User ID with the Tinder - Account "
+                 "artifact before treating a row as another person.\n"
                  "Presence of a row records that the app held the profile locally. It does not "
                  "establish that the profile was displayed to the user, that the user viewed "
                  "it, or that the user acted on it.\n"
-                 "ZRECTYPE, ZRECSOURCE and ZSUBSOURCE are reported as stored; a blank in "
-                 "those columns is a NULL or an empty string. Nothing in the "
-                 "extraction maps their values. ZLIKED and ZSUPERLIKED come from the joined "
-                 "ZUSER row and were NULL on every row in the tested image, so no swipe "
-                 "decision is recoverable from it; a blank is an unset column, not a negative "
-                 "answer. Birth dates are stored as Core Data seconds; in the tested image "
-                 "most carried an identical time of day; whether the value records a date or an "
-                 "instant is not established.\nZDISTANCEMILES is reported as stored; the column "
-                 "name indicates miles, and the point the distance is measured from is not "
-                 "established. It is not a location.",
+                 "School is the name in the linked ZSCHOOL row. Where that gives no name, it "
+                 "is the names in the NSKeyedArchiver list ZUSER.ZSCHOOLS, separated by a "
+                 "semicolon. A list that cannot be read shows blank and leaves an error in the "
+                 "run log. In the tested image ZSCHOOL had no rows and 9 of the 18 profiles "
+                 "held a name in ZSCHOOLS. Job entries in ZUSER.ZJOBS are not reported.\n"
+                 "ZRECTYPE, ZRECSOURCE and ZSUBSOURCE are reported as stored; a blank in those "
+                 "columns is a NULL or an empty string, and what the values mean is not "
+                 "established. The same holds for Gender, which was -1 on 15 of the 18 rows of "
+                 "the tested image. ZLIKED and ZSUPERLIKED come from the joined ZUSER row. In "
+                 "the tested image they were NULL on 17 of the 18 rows; the other row is the "
+                 "account holder's own profile and held 1 in both, and what that records is "
+                 "not established. A blank is an unset column, not a negative answer. A column "
+                 "that the store does not have is also shown blank, and the run log names it.\n"
+                 "Birth Date is ZBIRTHDATE, stored as Core Data seconds and converted to UTC, "
+                 "and is not established as a real date of birth. In the tested image the 17 "
+                 "profiles other than the account holder's shared one month, day and time of "
+                 "day to the second, that time of day was within half a second of the time of "
+                 "day in the profile's ZDOWNLOADED value, and only the year differed.\n"
+                 "Expiration Date is ZEXPIRATIONDATE; what expires is not established. In the "
+                 "tested image 17 of the 18 values matched the profile's ZDOWNLOADED value to "
+                 "the second, and the other was the Core Data distant future placeholder, "
+                 "which is shown blank.\n"
+                 "ZDISTANCEMILES is reported as stored; the column name indicates miles, and "
+                 "the point the distance is measured from is not established. It is not a "
+                 "location.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/Tinder/Tinder2.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "users",
         "sample_data": {
-            "abe_ios16": "iOS 16.4.1 | Tinder 14.9.0 | 18 rows",
+            "abe_ios16": "iOS 16.5 | Tinder 14.11.0 | 18 rows",
         },
     },
     "tinderAccount": {
@@ -121,95 +145,119 @@ __artifacts_v2__ = {
                        "store Tinder2.sqlite",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-16",
-        "last_update_date": "2026-08-16",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Dating",
-        "notes": "The email address, account creation time and login times come from the "
-                 "preferences plist keys Profile.email, Profile.accountCreated, "
-                 "Session.firstConsecutiveLoginDate and Session.lastConsecutiveLoginDate. The "
-                 "Profile.account key holds a JSON document whose apple_id_linked, "
-                 "facebook_id_linked, google_id_linked and line_id_linked values are reported as "
-                 "stored. Phone Number is that document's account_phone_number, and Email falls "
-                 "back to its account_email when Profile.email is absent.\n"
-                 "The name, user id, birth date, gender, city and bio come from the ZUSER row "
-                 "flagged ZISCURRENTUSER. Gender is reported as stored; nothing in the "
-                 "extraction maps its values, and -1 was observed on some rows, with a meaning "
-                 "that is not established.\nA key absent from the plist is reported blank; a "
-                 "blank is absence "
-                 "from the file rather than a zero or a negative finding.",
+        "notes": "Account Created is the preferences plist key Profile.accountCreated. First "
+                 "Consecutive Login and Last Consecutive Login are the keys "
+                 "Session.firstConsecutiveLoginDate and Session.lastConsecutiveLoginDate. What "
+                 "the app counts as consecutive is not established, and First Consecutive "
+                 "Login should not be read as the first login to the account: in the tested "
+                 "image a separate firstLogin key, not reported here, was about six weeks "
+                 "earlier.\n"
+                 "The Profile.account key holds a JSON document whose apple_id_linked, "
+                 "facebook_id_linked, google_id_linked and line_id_linked values are reported "
+                 "as stored. Phone Number is that document's account_phone_number. Email is "
+                 "Profile.email, or that document's account_email when Profile.email is absent "
+                 "or empty; the row does not say which one supplied it.\n"
+                 "The name, user id, birth date, gender, city, bio and Instagram name come "
+                 "from the ZUSER row flagged ZISCURRENTUSER. Gender is reported as stored; "
+                 "what its values mean is not established.\n"
+                 "A blank can mean that a plist key was absent or empty, or that the plist or "
+                 "its Profile.account document was absent or could not be read. For the ZUSER "
+                 "columns it can mean that the value was NULL or empty, that no row was "
+                 "flagged, that the store does not have the column, or that the store was "
+                 "absent or could not be read. The run log names a read failure and a missing "
+                 "column. A blank is not a negative finding.\n"
+                 "The plist can also hold location data that is not reported here. In the "
+                 "tested image the latestPing key held a latitude, a longitude and two time "
+                 "values, and the Session.lastKnownPlaceMark key held rounded coordinates with "
+                 "place names. Review those keys in com.cardify.tinder.plist; what each "
+                 "location records is not established.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Preferences/com.cardify.tinder.plist',
                   '*/mobile/Containers/Data/Application/*/Library/Application Support/Tinder/Tinder2.sqlite*'),
         "output_types": "standard",
         "artifact_icon": "user",
         "sample_data": {
-            "abe_ios16": "iOS 16.4.1 | Tinder 14.9.0 | 1 row",
+            "abe_ios16": "iOS 16.5 | Tinder 14.11.0 | 1 row",
         },
     },
     "tinderCachedPhotos": {
         "name": "Tinder - Cached Photos",
-        "description": "Images in the Tinder PINRemoteImage disk cache, checked in as media "
-                       "and matched to the profile photo URLs stored in Tinder2.sqlite",
+        "description": "Images in the Tinder PINRemoteImage disk cache, checked in as media, "
+                       "with the owning profile where the cache name matches a photo URL "
+                       "stored in Tinder2.sqlite",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-08-16",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Dating",
-        "notes": "The cache file name is the cache key, percent-encoded; where the name decodes "
-                 "to a URL, that URL is reported in the Source URL column. PINCache's "
-                 "PINDiskCache.m encodes the '.', ':', '/' and '%' characters "
-                 "(https://github.com/pinterest/PINCache/blob/00733305a8a808f1adb0e001428e494e10fe03ee/Source/PINDiskCache.m#L484); "
-                 "which release of the library the app embeds is not established. This module "
-                 "decodes those four back in one pass, so a URL that itself holds a percent "
-                 "escape gets its own percent sign back and no other escape is decoded. No "
-                 "cache name holding %25 was measured on the tested image. Where "
-                 "the decoded URL also appears in the ZPHOTO or ZPROCESSEDPHOTO tables of "
-                 "Tinder2.sqlite, the owning profile's name and user id are reported with it, "
-                 "and the Source column says whether the row was matched to the database.\n"
-                 "In the tested image the Tinder container held 79 cache files. 53 carry a "
-                 "percent encoded name that decodes to a URL and 26 carry an opaque cache "
-                 "key that does not, so the Source URL column holds the stored name as is on "
-                 "those 26 rows. 4 of the 79 matched a stored profile photo URL, all of them "
-                 "the account holder's own photos; the other 49 names that decode to a URL point "
-                 "to static-assets, marketing-images and inboxcrm hosts and matched no stored "
-                 "profile photo URL, and the 26 opaque names matched none either; "
-                 "they are reported too rather than dropped. A profile photo URL with no cached "
-                 "file means no copy was found in the extraction; it does not establish that the "
-                 "image was never on the device.\nContent is sniffed from the file header rather "
-                 "than trusted from the URL extension, since the cache stores webp, jpeg and png "
-                 "alike with no extension of its own.\nThe com.pinterest.PINDiskCache directory "
-                 "name is not specific to Tinder, so its name does not say which application "
-                 "wrote a file. Twelve distinct applications were observed carrying this "
-                 "directory across the tested images. Rows are therefore restricted to files "
-                 "sitting under a container that also holds Tinder2.sqlite or "
-                 "com.cardify.tinder.plist, files named for Tinder. "
-                 "Cache files under any other container are skipped and counted in the run log "
-                 "rather than reported here, and where no Tinder container is identified no "
-                 "rows are produced and that is logged. An empty result is not evidence that "
-                 "the cache was empty.",
+        "notes": "The cache file name is the cache key with '.', ':', '/' and '%' "
+                 "percent-encoded by PINCache "
+                 "(https://github.com/pinterest/PINCache/blob/00733305a8a808f1adb0e001428e494e10fe03ee/Source/PINDiskCache.m#L477-L487). "
+                 "The key is the image URL, with a processor key added where the app used one, "
+                 "and PINRemoteImage replaces a key longer than 200 characters with its MD5 in "
+                 "hex (limit: "
+                 "https://github.com/pinterest/PINRemoteImage/blob/58f6a4342aad64ad6e4b74a0ceee6def22adb50a/Source/Classes/PINRemoteImageManager.m#L53 "
+                 "method: "
+                 "https://github.com/pinterest/PINRemoteImage/blob/58f6a4342aad64ad6e4b74a0ceee6def22adb50a/Source/Classes/PINRemoteImageManager.m#L1560-L1595), "
+                 "though the releases the app embeds are not established.\n"
+                 "Each name is decoded and compared with the photo URLs in the ZPHOTO and "
+                 "ZPROCESSEDPHOTO tables of Tinder2.sqlite, and then with the MD5 of each of "
+                 "those URLs that is longer than 200 characters. On a match, Source reads "
+                 "Profile photo in Tinder2.sqlite and the owning profile's name and user id "
+                 "are reported. The owner is the profile that the matching photo row links to. "
+                 "Where the rows for one URL link to different profiles, no owner is shown and "
+                 "the run log says so; where no row links to a profile, the owner is blank. "
+                 "The tested image had neither case. For a name that is an MD5, Source URL is "
+                 "the matching URL from the database, since the name does not hold it. Cache "
+                 "only means that no match was found. It does not show that the image is not a "
+                 "profile photo: the URL may no longer be stored, the app may have used a "
+                 "processor key, or Tinder2.sqlite may be missing or its photo tables not "
+                 "readable; the run log records a failed read. Source URL is then the decoded "
+                 "name, which for a hashed name is the 32-character hash and not a URL.\n"
+                 "In the tested image the Tinder container held 79 cache files. 30 matched a "
+                 "stored photo URL: 4 by URL, all of them the account holder's own photos, and "
+                 "26 by MD5, which belong to 17 other profiles, all of them in Tinder - "
+                 "Recommendations. The other 49 names decode to URLs on static-assets, "
+                 "marketing-images and inboxcrm hosts and matched no stored photo URL; they "
+                 "are reported too rather than dropped. The 18 static-assets names are icon "
+                 "URLs stored in the ZDESCRIPTOR table.\n"
+                 "A cached photo does not establish that it was displayed to the user or that "
+                 "the user acted on the profile. This artifact lists cache files only, and a "
+                 "stored photo URL with no row here does not establish that the image was "
+                 "never on the device.\n"
+                 "The com.pinterest.PINDiskCache directory name is not specific to Tinder, so "
+                 "its name does not say which application wrote a file: two other tested "
+                 "images hold this directory and no Tinder files. Rows are therefore "
+                 "restricted to files sitting under a container that also holds Tinder2.sqlite "
+                 "or com.cardify.tinder.plist, files named for Tinder. Cache files under any "
+                 "other container are skipped and counted in the run log rather than reported "
+                 "here, and where no Tinder container is identified no rows are produced and "
+                 "that is logged. An empty result is not evidence that the cache was empty.",
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Caches/com.pinterest.PINDiskCache.PINRemoteImageManagerCache/*',
                   '*/mobile/Containers/Data/Application/*/Library/Application Support/Tinder/Tinder2.sqlite*',
                   '*/mobile/Containers/Data/Application/*/Library/Preferences/com.cardify.tinder.plist'),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "image",
         "sample_data": {
-            "abe_ios16": "iOS 16.4.1 | Tinder 14.9.0 | 79 rows",
-            "jess_ios15": "iOS 15.0.2 | Tinder not installed | 0 rows",
-            "iphone12_ios18": "iOS 18.7 | Tinder not installed | 0 rows",
+            "abe_ios16": "iOS 16.5 | Tinder 14.11.0 | 79 rows",
+            "jess_ios15": "iOS 15.0.2 | no Tinder files in the image | 0 rows",
+            "iphone12_ios18": "iOS 18.7 | no Tinder files in the image | 0 rows",
         },
     },
 }
 
+import hashlib
 import json
 import os
 import plistlib
 import re
+from xml.parsers.expat import ExpatError
 
 from scripts.ilapfuncs import artifact_processor, check_in_media, \
     convert_cocoa_core_data_ts_to_utc, convert_plist_date_to_utc, get_file_path, \
-    get_sqlite_db_records, logfunc
-
-# The app's own inbox uses these literal identifiers in place of a person.
-_INBOX_USER = 'com.tinder.inbox.user'
+    get_plist_content, get_sqlite_db_records, logfunc, null_absent_columns
 
 _STORE = 'Tinder2.sqlite'
 
@@ -287,11 +335,17 @@ def _records(files_found, query):
     source_path = _store_path(files_found)
     if not source_path:
         return '', []
-    return source_path, list(get_sqlite_db_records(source_path, query))
+    # ZUSER.ZSCHOOLS or another column may be absent from a store written by another release.
+    return source_path, list(get_sqlite_db_records(
+        source_path, null_absent_columns(source_path, query)))
 
 
 _CACHE_NAME_DECODED = {'%2E': '.', '%3A': ':', '%2F': '/', '%25': '%'}
 _CACHE_NAME_ESCAPE = re.compile(r'%(?:2E|3A|2F|25)', re.I)
+
+# PINRemoteImageManagerCacheKeyMaxLength in PINRemoteImageManager.m: a longer key
+# is replaced by its MD5.
+_CACHE_KEY_MAX_LENGTH = 200
 
 
 def _stored(value):
@@ -306,6 +360,15 @@ def _decode_cache_name(name):
     leaving any other percent escape from the URL itself untouched.'''
     return _CACHE_NAME_ESCAPE.sub(
         lambda match: _CACHE_NAME_DECODED[match.group(0).upper()], name)
+
+
+def _school_names(blob):
+    '''The names in ZUSER.ZSCHOOLS, an NSKeyedArchiver list of dictionaries.'''
+    schools = get_plist_content(blob) if blob else []
+    if not isinstance(schools, list):
+        return ''
+    names = [school.get('name') for school in schools if isinstance(school, dict)]
+    return '; '.join(name for name in names if name and isinstance(name, str))
 
 
 def _sniffed_extension(path):
@@ -484,8 +547,8 @@ def tinderRecommendations(context):
                USER.ZCITYNAME, USER.ZUSERLOCATIONNAME, USER.ZDISTANCEMILES,
                USER.ZGENDER, USER.ZCUSTOMGENDER, USER.ZVERIFIED, USER.ZLIKED,
                USER.ZSUPERLIKED, USER.ZINSTAGRAMNAME, USER.ZPUBLICUSERNAME,
-               SCHOOL.ZNAME AS SCHOOL_NAME, REC.ZRECTYPE, REC.ZRECSOURCE,
-               REC.ZSUBSOURCE, REC.ZISNEW, REC.ZDIDREWIND, REC.ZSWIPENOTE,
+               SCHOOL.ZNAME AS SCHOOL_NAME, USER.ZSCHOOLS, REC.ZRECTYPE,
+               REC.ZRECSOURCE, REC.ZSUBSOURCE, REC.ZISNEW, REC.ZDIDREWIND, REC.ZSWIPENOTE,
                REC.ZEXPIRATIONDATE, REC.ZRECOMMENDATIONID
         FROM ZRECOMMENDATION REC
         LEFT JOIN ZUSER USER ON REC.ZUSER = USER.Z_PK
@@ -504,7 +567,7 @@ def tinderRecommendations(context):
             record['ZDISTANCEMILES'],
             record['ZGENDER'],
             record['ZCUSTOMGENDER'] or '',
-            record['SCHOOL_NAME'] or '',
+            record['SCHOOL_NAME'] or _school_names(record['ZSCHOOLS']),
             record['ZINSTAGRAMNAME'] or '',
             record['ZPUBLICUSERNAME'] or '',
             record['ZVERIFIED'],
@@ -560,7 +623,7 @@ def tinderAccount(context):
         try:
             with open(plist_path, 'rb') as f:
                 prefs = plistlib.load(f)
-        except (plistlib.InvalidFileException, ValueError, OSError) as ex:
+        except (OSError, ValueError, TypeError, OverflowError, ExpatError, plistlib.InvalidFileException) as ex:
             logfunc(f'Tinder: could not read {plist_path}: {ex}')
 
     account = {}
@@ -568,18 +631,17 @@ def tinderAccount(context):
     if isinstance(raw_account, bytes):
         try:
             account = json.loads(raw_account)
-        except ValueError:
-            account = {}
+        except ValueError as ex:
+            logfunc(f'Tinder: could not read Profile.account in {plist_path}: {ex}')
     elif isinstance(raw_account, dict):
         account = raw_account
 
     user = {}
-    if store_path:
-        for record in get_sqlite_db_records(store_path, '''
-                SELECT ZUSERID, ZFIRSTNAME, ZBIRTHDATE, ZGENDER, ZBIO, ZCITYNAME,
-                       ZPUBLICUSERNAME, ZINSTAGRAMNAME, ZSNUMBER
-                FROM ZUSER WHERE ZISCURRENTUSER = 1'''):
-            user = record
+    for record in _records(files_found, '''
+            SELECT ZUSERID, ZFIRSTNAME, ZBIRTHDATE, ZGENDER, ZBIO, ZCITYNAME,
+                   ZINSTAGRAMNAME
+            FROM ZUSER WHERE ZISCURRENTUSER = 1''')[1]:
+        user = record
 
     if prefs or user:
         data_list.append((
@@ -630,33 +692,40 @@ def tinderCachedPhotos(context):
     data_list = []
     source_path = ''
 
+    # The profiles each stored photo URL belongs to. The owning profile is on
+    # ZPHOTO.ZMEDIAUSER; ZPHOTO.ZUSER was NULL on every row of the tested image, so
+    # both are tried. The tables are read apart, so one that is absent does not lose
+    # the matches of the other.
     owners = {}
-    store_path = _store_path(files_found)
-    if store_path:
-        # The owning profile is on ZPHOTO.ZMEDIAUSER; ZPHOTO.ZUSER was NULL on every
-        # row of the tested image, so both are tried.
-        for record in get_sqlite_db_records(store_path, '''
-                SELECT PHOTO.ZIMAGEURL AS URL, USER.ZFIRSTNAME AS NAME,
-                       USER.ZUSERID AS USER_ID
-                FROM ZPHOTO PHOTO
-                LEFT JOIN ZUSER USER
-                    ON USER.Z_PK = COALESCE(PHOTO.ZMEDIAUSER, PHOTO.ZUSER)
-                WHERE PHOTO.ZIMAGEURL IS NOT NULL
-                UNION ALL
-                SELECT PROCESSED.ZIMAGEURL, USER.ZFIRSTNAME, USER.ZUSERID
-                FROM ZPROCESSEDPHOTO PROCESSED
-                LEFT JOIN ZPHOTO PHOTO ON PROCESSED.ZPHOTO = PHOTO.Z_PK
-                LEFT JOIN ZUSER USER
-                    ON USER.Z_PK = COALESCE(PHOTO.ZMEDIAUSER, PHOTO.ZUSER)
-                WHERE PROCESSED.ZIMAGEURL IS NOT NULL'''):
-            owners.setdefault(record['URL'],
-                              (record['NAME'] or '', record['USER_ID'] or ''))
+    for query in ('''
+            SELECT PHOTO.ZIMAGEURL AS URL, USER.ZFIRSTNAME AS NAME, USER.ZUSERID AS USER_ID
+            FROM ZPHOTO PHOTO
+            LEFT JOIN ZUSER USER ON USER.Z_PK = COALESCE(PHOTO.ZMEDIAUSER, PHOTO.ZUSER)
+            WHERE PHOTO.ZIMAGEURL IS NOT NULL''', '''
+            SELECT PROCESSED.ZIMAGEURL AS URL, USER.ZFIRSTNAME AS NAME, USER.ZUSERID AS USER_ID
+            FROM ZPROCESSEDPHOTO PROCESSED
+            LEFT JOIN ZPHOTO PHOTO ON PROCESSED.ZPHOTO = PHOTO.Z_PK
+            LEFT JOIN ZUSER USER ON USER.Z_PK = COALESCE(PHOTO.ZMEDIAUSER, PHOTO.ZUSER)
+            WHERE PROCESSED.ZIMAGEURL IS NOT NULL'''):
+        for record in _records(files_found, query)[1]:
+            profiles = owners.setdefault(record['URL'], {})
+            name, user_id = record['NAME'] or '', record['USER_ID'] or ''
+            if name or user_id:
+                profiles.setdefault(user_id or name, (name, user_id))
+    hashed_urls = {hashlib.md5(url.encode('utf-8'), usedforsecurity=False).hexdigest(): url
+                   for url in owners if len(url) > _CACHE_KEY_MAX_LENGTH}
 
     for file_found in _cached_photo_files(files_found):
         source_path = os.path.dirname(file_found)
         name = os.path.basename(file_found)
         url = _decode_cache_name(name)
-        owner_name, owner_id = owners.get(url, ('', ''))
+        if url not in owners:
+            url = hashed_urls.get(name, url)
+        profiles = list(owners.get(url, {}).values())
+        owner_name, owner_id = profiles[0] if len(profiles) == 1 else ('', '')
+        if len(profiles) > 1:
+            logfunc(f'Tinder: the URL of cached photo {name} is stored for {len(profiles)} '
+                    f'profiles, so no owner is reported for it.')
         media_ref = check_in_media(file_found, name,
                                    force_extension=_sniffed_extension(file_found))
         data_list.append((
