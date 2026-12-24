@@ -66,11 +66,11 @@ __artifacts_v2__ = {
     },
     "knowledgeC_AppActivity": {
         "name": "knowledgeC - App Activity",
-        "description": "Rows of the /app/activity stream in knowledgeC.db, with the activity metadata stored on each "
-                       "row.",
+        "description": "Rows of the /app/activity stream in knowledgeC.db, with selected activity metadata stored on "
+                       "each row.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-21",
-        "last_update_date": "2026-11-21",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "KnowledgeC",
         "notes": "Developed independently, working from the store's schema, its data and Apple's frameworks "
@@ -88,7 +88,9 @@ __artifacts_v2__ = {
                  "a bundle ID is not established. Calendar Date Value and Calendar End Date Value are declared "
                  "INTEGER, not TIMESTAMP. They are reported as stored and their epoch is not established. "
                  "Required String and Beginning Of Activity are as stored and their meaning is not "
-                 "established. Beginning Of Activity is absent from 2 tested stores. Title, Source Device ID "
+                 "established. Beginning Of Activity is absent from 2 tested stores. The integer values of "
+                 "ISELIGIBLEFORPREDICTION, ISPUBLICLYINDEXABLE and SHORTCUTAVAILABILITY are not reported and "
+                 "their meaning is not established. Title, Source Device ID "
                  "and Peer Model held no value on all 4,124 rows of the tested images and are kept for stores "
                  "that fill them. When a -wal is beside the store it is applied, so rows the -wal has "
                  "superseded are not reported. One tested image had no -wal and was read from the database "
@@ -186,37 +188,44 @@ __artifacts_v2__ = {
     "knowledgeC_SyncPeers": {
         "name": "knowledgeC - Sync Peers",
         "description": "Devices recorded in the ZSYNCPEER table of knowledgeC.db, with the last seen "
-                       "time, the model where stored, and the events in this store that carry each "
-                       "device's ID.",
+                       "time, the model where stored, and the count, streams and first and last start "
+                       "of the events in this store whose source carries each device's ID.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-22",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "KnowledgeC",
-        "notes": "One row per row of the ZSYNCPEER table. Device ID is ZDEVICEID. Where another knowledgeC "
-                 "artifact shows a Source Device ID, look for the same value here: on the 6 images with "
+        "notes": ("One row per row of the ZSYNCPEER table. Device ID is ZDEVICEID. Where another knowledgeC"
+                 " artifact shows a Source Device ID, look for the same value here: on the 6 images with "
                  "such events, all 12 of those IDs had a row. Events With Device ID counts the ZOBJECT "
                  "rows of this store whose source carries that ID, Event Streams lists their streams with "
                  "the count of each, and First Event Start and Last Event Start are their earliest and "
-                 "latest ZSTARTDATE. A count of 0 means no event with that ID is in this store now, and "
-                 "does not show that none was ever received. Last Seen is ZLASTSEENDATE. Times are Cocoa "
-                 "seconds converted to UTC. Developed independently from the store and from the property "
-                 "names of the _DKSyncPeerMO class in Apple's CoreDuet framework (lastSeenDate, deviceID, "
-                 "model, rapportID; macOS 27.2.1, 26B131; no iOS copy was read). What updates Last Seen is "
-                 "not established, and it should not be read as when that device was last used. On the 25 "
-                 "images in sample_data, 89 of the 111 rows with a Last Seen hold exactly the same value "
-                 "as another row of the same image, and on 4 of the 12 devices with events the latest "
-                 "event starts after Last Seen. Each of the 24 images with rows has exactly one row with "
-                 "no Last Seen, and that row never has a model, a Rapport ID or an event. It may be the "
-                 "device the store came from, which is inferred and not recorded. Model is ZMODEL as "
-                 "stored. The 17 filled values have the form of Apple model identifiers. It is blank on 94 "
-                 "of the 111 rows with a Last Seen, 4 of them devices with events, so most devices are "
-                 "known here only by ID. Rapport ID is ZRAPPORTID, filled on 20 rows. On 12 of them, on 7 "
-                 "images, it equals an IDS Device ID in Biome - Device Syncs on the same image. 6 of the "
-                 "other 8 are on images where that column or database is absent. ZCLOUDID is not reported: "
-                 "on all 130 rows where it was filled it was the text source-device-id: followed by the "
-                 "Device ID. ZVERSION (3.0 on the 18 rows where it was filled) and ZUUID are not reported "
-                 "either. A device removed from the table is not listed.",
+                 "latest ZSTARTDATE. A count of 0 means no row in this store now has a source with that "
+                 "ID, and does not show that none was ever received. Device ID is blank on 2 rows, one "
+                 "each on hc_ios26 and hickman_ios15. They hold a model and a Rapport ID, and their count "
+                 "of 0 says nothing about events. On the sample_data images the /knowledge-sync- streams "
+                 "carry a device ID in the stream name and no source, so they are not counted. Last Seen "
+                 "is ZLASTSEENDATE. Times are Cocoa seconds converted to UTC and cut to the whole second. "
+                 "Developed independently from the store and from the property names of the _DKSyncPeerMO "
+                 "class in Apple's CoreDuet framework (lastSeenDate, deviceID, model, rapportID; macOS "
+                 "27.2.1, 26B131; no iOS copy was read). What updates Last Seen is not established, and it"
+                 " should not be read as when that device was last used. On the 25 images in sample_data, "
+                 "89 of the 111 rows with a Last Seen hold exactly the same stored value as another row of"
+                 " the same image (98 at the whole second shown), and on 4 of the 12 devices with events "
+                 "the latest event starts after Last Seen. Each of the 24 images with rows has exactly one"
+                 " row with no Last Seen, and that row never has a model, a Rapport ID or an event. On all"
+                 " 24 its Device ID equals the string that ZKEYVALUE in the same file holds, as a keyed "
+                 "archive, under the key _DKDeviceIdentifier. The key name suggests it is the ID of the "
+                 "device the store came from. No Apple code for that key was read, so this is not "
+                 "established. The key is not reported here. Model is ZMODEL as stored. The 17 filled "
+                 "values have the form of Apple model identifiers. It is blank on 94 of the 111 rows with "
+                 "a Last Seen, 4 of them devices with events. 91 of the 94 have no Rapport ID either, so "
+                 "they are known here only by Device ID. Rapport ID is ZRAPPORTID, filled on 20 rows. On "
+                 "12 of them, on 7 images, it equals an IDS Device ID in Biome - Device Syncs on the same "
+                 "image. 6 of the other 8 are on images where that column or database is absent. ZCLOUDID "
+                 "is not reported: on all 130 rows where it was filled it was the text source-device-id: "
+                 "followed by the Device ID. ZVERSION (3.0 on the 18 rows where it was filled) and ZUUID "
+                 "are not reported either. A device removed from the table is not listed."),
         "paths": ('*/mobile/Library/CoreDuet/Knowledge/knowledgeC.db*',),
         "output_types": "standard",
         "artifact_icon": "devices",
