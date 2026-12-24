@@ -1,20 +1,43 @@
 __artifacts_v2__ = {
     "duetlocations": {
         "name": "Duet Locations",
-        "description": "Location records decoded from the DuetExpertCenter location stream (SEGB) "
-                       "files",
-        "author": "@abrignoni",
+        "description": (
+            "Location records decoded from the DuetExpertCenter location stream (SEGB) files. Each "
+            "record can carry a software simulator flag that is not shown: see the notes."),
+        "author": "@abrignoni, Claude",
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-06-24",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "One row per record that decodes to a plist holding a latitude and a longitude; "
-                 "other records are skipped. Timestamp is the record's "
-                 "kCLLocationCodingKeyTimestamp read as seconds since 2001-01-01 UTC. The SEGB "
-                 "entry times and entry state are not reported. Rows were produced on the two iOS "
-                 "16.5 test images only (abe_ios16 and felix23_ios16); the iOS 16.1.1, 17 and 18 "
-                 "test images listed in sample_data gave no rows, and whether their files hold "
-                 "records this reader does not read was not established.",
+        "notes": (
+            "One row per record that decodes to a plist holding a latitude and a longitude; other "
+            "records are skipped. Each record also stores values that are not shown. One is a flag "
+            "named kCLLocationCodingKeyFromSoftwareSimulator, inside "
+            "kCLLocationCodingKeySimulationParams. It was True on all 6 records on belkactf6_tar "
+            "and False on all records of abe_ios16 and felix23_ios16. No source for this key was "
+            "found; its name suggests a simulated location. Check it in the source file before "
+            "relying on a location. Others are the course, the vertical accuracy and a second pair "
+            "of coordinates under Raw key names, which was 0.6 to 5.6 meters from the pair shown on "
+            "all 85 records. Which of the two is more accurate is not established. The same "
+            "location can be stored in more than one record, so the row count is not a count of "
+            "separate locations. The 58 rows on abe_ios16 hold 54 distinct records at 6 distinct "
+            "coordinate pairs, and the 21 on felix23_ios16 hold 16 at 13. Timestamp is the record's "
+            "kCLLocationCodingKeyTimestamp read as seconds since 2001-01-01 UTC. The SEGB entry "
+            "times and entry state are not reported. Horizontal Accuracy, Altitude and Speed are "
+            "shown as stored. Apple documents the CLLocation properties of the same names in meters "
+            "(https://developer.apple.com/documentation/corelocation/cllocation/horizontalaccuracy), "
+            "meters above mean sea level and meters per second, and says that a negative speed is "
+            "invalid (https://developer.apple.com/documentation/corelocation/cllocation/speed). "
+            "Speed was -1.0 on 53 of 58 rows on abe_ios16, 20 of 21 on felix23_ios16 and 6 of 6 on "
+            "belkactf6_tar. The stored vertical accuracy was also negative on those 6, and Apple "
+            "documents the altitude as invalid in that case "
+            "(https://developer.apple.com/documentation/corelocation/cllocation/altitude). An empty "
+            "result does not show that no location was recorded. On fsfull002_ios17, hc_ios17_2, "
+            "hexordia_ios1651, iphone11_ios17 and magnet_ios16 the stream file held only deleted "
+            "entries whose content was zeros, 192 to 1,507 of them. The deleted entries still hold "
+            "their SEGB entry times, which can show when a record was written. On the 85 rows the "
+            "first entry time was within 59 seconds of Timestamp. The other images in sample_data "
+            "with 0 rows had the folder but no stream file."),
         "paths": ('*/DuetExpertCenter/streams/location/local/*',),
         "output_types": "all",
         "artifact_icon": "map-pin",
@@ -29,6 +52,16 @@ __artifacts_v2__ = {
             "abe_ios16": "iOS 16.5 | 58 rows",
             "felix23_ios16": "iOS 16.5 | 21 rows",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 0 rows",
+            "belkactf6_tar": "iOS 16.3 | 6 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 0 rows",
+            "hc_ios26": "iOS 26.5.2 | 0 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 0 rows",
         }
     }
 }
