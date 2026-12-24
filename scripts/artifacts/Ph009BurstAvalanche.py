@@ -7,15 +7,25 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-26',
 'reuirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': "Value labels in this report are the module author's working interpretations from testing. The"
-' module cites no source for them. Each label carries the stored value. Labels marked StillTesting'
-' or Still_Testing are unconfirmed. The pick type labels use the words Selected and Picked. The'
-' store records the value. It does not record who or what made a choice.' ' iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen.',
+' module cites no source for any of them, marked StillTesting or not. Each label carries the stored value.'
+' A value with no label is shown as Unknown-New-Value! with the stored number.'
+' The label for 0 (Single_Asset) is also in the cloud pick type column of assets in bursts of several,'
+' on abe_ios16, felix23_ios16 and wilkerson_iphone16_ios26, and the label for 4 (KeyImage) is on up to'
+' 23 assets of one burst on abe_ios16. One asset there has the value 12, which has no label.'
+' It is not established whether a value that a label calls Selected or Picked was set by the user or'
+' by Photos. The module does not define LPL, PL or RT. The author\'s query repository uses PL for Photo'
+' Library (https://github.com/ScottKjr3347/iOS_Local_PL_Photos.sqlite_Queries/blob/860ea4c4ebf80a827bee5c4b639d848bf1350d7b/README.md?plain=1#L1). What RT means is not established.'
+' Date Created is shown to the whole second, so frames of one burst can show the same time. Assets in'
+' the trash (ZTRASHEDSTATE 1) are included and not marked: 537 of the 948 rows on abe_ios16. Ph003.1'
+' lists them. The burst identifier (ZAVALANCHEUUID) is not shown, and an asset that has one but holds 0 in both pick types is not listed.'
+' Rows have been seen on iOS 16, 17 and 26. The iOS 11 to 13 query gave none on the two images tried.'
+' iOS 27 is read with the same query as iOS 26. No iOS 27 image is in sample_data.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "stack-2",
@@ -33,8 +43,20 @@ __artifacts_v2__ = {
 'felix23_ios16': 'iOS 16.5 | 3 rows',
 'hickman_ios13': 'iOS 13.3.1 | 0 rows',
 'hickman_ios14': 'iOS 14.3 | 0 rows',
+'mvs2021_ios14': 'iOS 14.4 | 0 rows',
 'jess_ios15': 'iOS 15.0.2 | 0 rows',
 'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+'hickman_ios15': 'iOS 15.3.1 | 0 rows',
+'belkactf6_tar': 'iOS 16.3 | 0 rows',
+'hexordia_ios1651': 'iOS 16.5.1 | 0 rows',
+'adams_iphone12mini': 'iOS 17.1.1 | 0 rows',
+'hc_ios17_2': 'iOS 17.2.1 | 0 rows',
+'cookbook_ios1751': 'iOS 17.5.1 | 0 rows',
+'iphone14plus_ios18_mvs2025': 'iOS 18.0 | 0 rows',
+'falken_ios26': 'iOS 26.2.1 | 0 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 0 rows',
+'hc_ios26': 'iOS 26.5.2 | 0 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 17 rows',
 }
 },
 'Ph009_3BurstAvalancheGenPlayPsql': {
@@ -45,20 +67,27 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': "Value labels in this report are the module author's working interpretations from testing. The"
-' module cites no source for them. Each label carries the stored value. Labels marked StillTesting'
-' or Still_Testing are unconfirmed. The pick type labels use the words Selected and Picked. The'
-' store records the value. It does not record who or what made a choice.' ' iOS 27.2 is read with the same query as iOS 26. No iOS 27 sample of this library was available, so the iOS 27 path has not been run.',
+' module cites no source for any of them, marked StillTesting or not. Each label carries the stored value.'
+' A value with no label is shown as Unknown-New-Value! with the stored number.'
+' It is not established whether a value that a label calls Selected or Picked was set by the user or'
+' by Photos. The module does not define LPL, PL or RT. The author\'s query repository uses PL for Photo'
+' Library (https://github.com/ScottKjr3347/iOS_Local_PL_Photos.sqlite_Queries/blob/860ea4c4ebf80a827bee5c4b639d848bf1350d7b/README.md?plain=1#L1). What RT means is not established.'
+' Date Created is shown to the whole second, so frames of one burst can show the same time. Assets in'
+' the trash (ZTRASHEDSTATE 1) are included and not marked. The burst identifier (ZAVALANCHEUUID) is'
+' not shown, and an asset that has one but holds 0 in both pick types is not listed.'
+' Of 27 images run, two hold this store (dexter_ios18 and wilkerson_iphone16_ios26), and neither gave rows.',
 'paths': ('*/mobile/Library/Photos/Libraries/Application/com.apple.GenerativePlayground/00000000-0000-0000-0000-000000000001.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "stack-2",
 'sample_data': {
 'dexter_ios18': 'iOS 18.3.2 | 0 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 0 rows',
 }
 }
 }
