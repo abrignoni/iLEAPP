@@ -11,35 +11,32 @@ __artifacts_v2__ = {
         "notes": ("Items with calendar_scale 'gregorian' are left out here and reported by Calendar "
                  "Birthdays. Start Time and End Time are the stored values read as seconds since 2001 and "
                  "shown as UTC. Timezone is blank when the store holds _float, which is the case for every"
-                 " blank one on the 26 sample_data images. Do not convert the Start Time and End Time of "
-                 "those rows to another time zone, which can move them to a different day. Read a row that"
-                 " starts at 00:00:00 and ends at 23:59:59 as calendar dates. Apple documents that an "
-                 "event with no time zone can also have a time of day "
+                 " blank one on the 26 sample_data images. Start Date and End Date are the dates of Start "
+                 "Time and End Time, filled only when the item's all_day value is 1 and the store holds "
+                 "_float. They hold no time and no zone. Use them for those rows, because converting Start"
+                 " Time and End Time to another time zone can move them to a different day. End Date is "
+                 "the last day of the event, not the day after, on these images, where every one of those "
+                 "items ends at 23:59:59. If a stored end is 00:00:00, End Date is that day and may be one"
+                 " day late. Apple documents that an event with no time zone can also have a time of day "
                  "(https://developer.apple.com/documentation/eventkit/ekcalendaritem/timezone). Read such "
-                 "a time as a clock time with no zone. On those images all 4,311 such items are all-day "
-                 "items that start at 00:00:00 and end at 23:59:59 as shown. For the 2,182 non-repeating "
-                 "ones that the OccurrenceCache table lists, every listed day is within the dates shown "
-                 "when it is read in the time zone the store records as OccurrenceCacheTimeZone. A "
-                 "repeating item is listed once, with its stored start and end. Occurrences that have no "
-                 "CalendarItem row of their own are not reported, and no column marks the item as "
-                 "repeating; see has_recurrences and the Recurrence table in the source file. Creation "
-                 "Time and Last Modification Time are creation_date and last_modified, read the same way. "
-                 "Whether they mark an action on this device is not established. A stored time that SQLite"
-                 " renders as year 0000 cannot be held as a Python date and is left blank. Invitation From"
-                 " is the item's organizer (organizer_id). It can be the calendar's own account: on the "
-                 "sample_data images 4 of the 8 organizers have the calendar's self_identity_email. So it "
-                 "does not show that an invitation was received. Invitees lists the Participant rows with "
-                 "entity_type 7; no source for that value is cited. Organizers and invitees are identified"
-                 " by name and email. The stored phone_number is not reported. In the HTML report the "
-                 "stored participant status number is shown in square brackets before each invitee; the "
-                 "LAVA and TSV outputs list the invitees without it. Apple's public EKParticipantStatus "
-                 "enum lists the cases unknown, pending, accepted, declined, tentative, delegated, "
-                 "completed and inProcess, in that order; the cited page gives no numeric values, and "
-                 "whether the Calendar database column follows that enum is not established. Reference: "
-                 "Apple EventKit, EKParticipantStatus, "
-                 "https://developer.apple.com/documentation/eventkit/ekparticipantstatus. Conference URL "
-                 "is conference_url_detected when the store has that column, and conference_url is then "
-                 "not reported. An attachment with no stored file name or size is not listed. The run log "
+                 "a time as a clock time with no zone. On those images all 4,311 items with _float are "
+                 "all-day items that start at 00:00:00 and end at 23:59:59 as shown, and the other 28 have"
+                 " a time zone and are not all-day. For the 2,182 non-repeating _float items that the "
+                 "OccurrenceCache table lists, every listed day is within the dates shown when it is read "
+                 "in the time zone the store records as OccurrenceCacheTimeZone. A repeating item is "
+                 "listed once, with its stored start and end. Occurrences that have no CalendarItem row of"
+                 " their own are not reported, and no column marks the item as repeating; see "
+                 "has_recurrences and the Recurrence table in the source file. Creation Time and Last "
+                 "Modification Time are creation_date and last_modified, read the same way. Whether they "
+                 "mark an action on this device is not established. A stored time that SQLite renders as "
+                 "year 0000 cannot be held as a Python date and is left blank. Organizer (organizer_id) "
+                 "can be the calendar's own account: on the sample_data images 4 of the 8 organizers have "
+                 "the calendar's self_identity_email. Invitees lists the Participant rows with entity_type"
+                 " 7. Organizers and invitees are identified by name and email. The stored phone_number is"
+                 " not reported. In the HTML report the stored participant status number is shown in "
+                 "square brackets before each invitee; the LAVA and TSV outputs list the invitees without "
+                 "it. What the number means is not established. Conference URL is conference_url_detected "
+                 "when the store has that column, and conference_url is then not reported. The run log "
                  "names missing columns such as calendar_scale, conference_url and Location.address, and "
                  "the report leaves missing values blank."),
         "paths": ('*/Calendar.sqlitedb*',),
@@ -132,7 +129,7 @@ __artifacts_v2__ = {
                  "values 0, 1 and 2, and the access level in Sharing Participants shows 'View Only' and "
                  "'View & Edit' for 1 and 2. No source for these mappings is cited and the testing behind "
                  "them is not recorded here, so treat the labels as unconfirmed; other values are reported"
-                 " as stored. Account Email is the calendar's self_identity_email, or its "
+                 " as stored. Calendar Identity Email is the calendar's self_identity_email, or its "
                  "owner_identity_email when the first is absent. No column shows which one was used, so do"
                  " not assume the address belongs to the user of the device. Sharing Participants shows "
                  "the address, name and access level. Sharee.status is not reported and its meaning is not"
@@ -291,8 +288,8 @@ def get_calendar_name(name, color):
 def calendarEvents(context):
     data_list_html = []
     data_list = []
-    data_headers = (('Start Time', 'datetime'), ('End Time', 'datetime'), 'Timezone', 'Calendar Name', 'Account Name', 'Event Title',
-                    'Location Name', 'Location Address', 'Location Coordinates', 'Invitation From', 'Invitees',
+    data_headers = (('Start Time', 'datetime'), ('End Time', 'datetime'), ('Start Date', 'date'), ('End Date', 'date'), 'Timezone', 'Calendar Name', 'Account Name', 'Event Title',
+                    'Location Name', 'Location Address', 'Location Coordinates', 'Organizer', 'Invitees',
                     'Conference URL', 'Attachments', 'Notes', ('Creation Time', 'datetime'), ('Last Modification Time', 'datetime'), 'Source File')
     source_files = set()
 
@@ -348,6 +345,7 @@ def calendarEvents(context):
             {conference_url}
             {attachments}
             CalendarItem.description AS 'Notes',
+            CalendarItem.all_day AS 'All Day',
             datetime('2001-01-01', CalendarItem.creation_date || ' seconds') AS 'Creation Time',
             datetime('2001-01-01', CalendarItem.last_modified || ' seconds') AS 'Last Modification Time'
             FROM CalendarItem
@@ -380,7 +378,14 @@ def calendarEvents(context):
                         modification_time = ''
                     
                     timezone = row[3] if row[3] != '_float' else ''
-                    
+
+                    # An all-day item with no time zone is a calendar date, not an instant. The date
+                    # type has no time or zone, so a time zone conversion cannot move it to another day.
+                    start_date, end_date = '', ''
+                    if row[18] == 1 and row[3] == '_float':
+                        start_date = start_time.date() if start_time else ''
+                        end_date = end_time.date() if end_time else ''
+
                     calendar_name = row[4]
                     calendar_name_tag = get_calendar_name(row[4], row[5])
 
@@ -395,17 +400,17 @@ def calendarEvents(context):
                     else:
                         location_coordinates_tag = ''
 
-                    invitation_from = f'{row[12]} - {row[13]}' if row[12] else row[13]
+                    organizer = f'{row[12]} - {row[13]}' if row[12] else row[13]
 
                     attendees_tag = invitees[0].get(row[0], '')
                     attendees = invitees[1].get(row[0], '')
 
-                    data_list_html.append((start_time, end_time, timezone, calendar_name_tag, row[6], row[7], row[8], 
-                                      row[9], location_coordinates_tag, invitation_from, attendees_tag, row[15], 
+                    data_list_html.append((start_time, end_time, start_date, end_date, timezone, calendar_name_tag, row[6], row[7], row[8], 
+                                      row[9], location_coordinates_tag, organizer, attendees_tag, row[15], 
                                       row[16], row[17], creation_time, modification_time, context.get_relative_path(file_found)))
             
-                    data_list.append((start_time, end_time, timezone, calendar_name, row[6], row[7], row[8], 
-                                      row[9], location_coordinates, invitation_from, attendees, row[15], row[16],
+                    data_list.append((start_time, end_time, start_date, end_date, timezone, calendar_name, row[6], row[7], row[8], 
+                                      row[9], location_coordinates, organizer, attendees, row[15], row[16],
                                       row[17], creation_time, modification_time, context.get_relative_path(file_found)))
                     
 
@@ -461,7 +466,7 @@ def calendarBirthdays(context):
 def calendarList(context):
     data_list_html = []
     data_list = []
-    data_headers = ('Calendar Name', 'Account Name', 'Account Email', 'Owner Name',
+    data_headers = ('Calendar Name', 'Account Name', 'Calendar Identity Email', 'Owner Name',
                     'Owner Email', 'Sharing Status', 'Sharing Participants', 'Notes', 'Source File')
     source_files = set()
 
@@ -483,7 +488,7 @@ def calendarList(context):
             CASE
                 WHEN Calendar.self_identity_email IS NULL THEN Calendar.owner_identity_email
                 ELSE Calendar.self_identity_email
-            END AS 'Account Email',
+            END AS 'Calendar Identity Email',
 			Identity.display_name AS 'Owner Name',
 			Identity.address AS 'Owner Email',
             CASE Calendar.sharing_status

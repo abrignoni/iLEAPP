@@ -9,22 +9,22 @@
     "total_data_size_bytes": 167,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
-    "input_zip_path": "admin\\test\\cases\\data\\calendarAll\\testdata.calendarAll.calendarList.case_synthetic.zip",
-    "start_time": "2026-10-25T11:26:06.902320+00:00",
-    "end_time": "2026-10-25T11:26:07.116082+00:00",
-    "run_time_seconds": 0.002068042755126953,
+    "input_zip_path": "admin/test/cases/data/calendarAll/testdata.calendarAll.calendarList.case_synthetic.zip",
+    "start_time": "2026-12-24T12:11:40.129282+00:00",
+    "end_time": "2026-12-24T12:11:40.227345+00:00",
+    "run_time_seconds": 0.0007600784301757812,
     "last_commit": {
-      "hash": "69b88e17d78112b12fc38f8d073829adc8334a45",
-      "author_name": "danjethh",
-      "author_email": "danjethh@gmail.com",
-      "date": "2026-10-25T06:56:41-04:00",
-      "message": "Calendar Events, LSC clients.plist: record the real-image checks in the notes"
+      "hash": "664196b54f68009e3ea3bf4fb0a9de9a81e8d615",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-24T03:48:13-05:00",
+      "message": "Calendar Events, Birthdays and List: correct the notes"
     }
   },
   "headers": [
     "Calendar Name",
     "Account Name",
-    "Account Email",
+    "Calendar Identity Email",
     "Owner Name",
     "Owner Email",
     "Sharing Status",
