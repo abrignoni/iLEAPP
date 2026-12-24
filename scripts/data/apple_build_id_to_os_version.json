@@ -7,7 +7,8 @@
     "24V526": "HomeView Software 27.2",
     "24V553": "HomeView Software 27.2.1",
     "24V560": "HomeView Software 27.2.2",
-    "24V669": "HomeView Software 27.3"
+    "24V669": "HomeView Software 27.3",
+    "24V690": "HomeView Software 27.3.1"
   },
   "iOS": {
     "1A282j": "iPhone Software 1.0",
@@ -1146,6 +1147,7 @@
     "22H374": "iOS 18.7.10",
     "22H384": "iOS 18.7.11",
     "22H390": "iOS 18.7.12",
+    "22H401": "iOS 18.7.13",
     "23A256": "iOS 26.0",
     "23A257a": "iOS 26.0",
     "23A258": "iOS 26.0",
@@ -1261,11 +1263,14 @@
     "24B91034": "iOS 27.2.1",
     "24C65": "iOS 27.3 RC",
     "24C69": "iOS 27.3",
+    "24C80": "iOS 27.3.1",
+    "24C101": "iOS 27.3.1",
     "24C5037i": "iOS 27.3 beta",
     "24C5049d": "iOS 27.3 beta 2",
     "24C5049f": "iOS 27.3 beta 2",
     "24C5058a": "iOS 27.3 beta 3",
-    "24D5036h": "iOS 27.4 beta"
+    "24D5036h": "iOS 27.4 beta",
+    "24D5036l": "iOS 27.4 beta"
   },
   "iPadOS": {
     "17A844": "iPadOS 13.1",
@@ -1588,6 +1593,7 @@
     "21H446": "iPadOS 17.7.9",
     "21H450": "iPadOS 17.7.10",
     "21H461": "iPadOS 17.7.11",
+    "21H472": "iPadOS 17.7.12",
     "22A302": "iPadOS 18.0",
     "22A3354": "iPadOS 18.0",
     "22A3370": "iPadOS 18.0.1",
@@ -1674,6 +1680,7 @@
     "22H374": "iPadOS 18.7.10",
     "22H384": "iPadOS 18.7.11",
     "22H390": "iPadOS 18.7.12",
+    "22H401": "iPadOS 18.7.13",
     "23A249e": "iPadOS 26.0",
     "23A256": "iPadOS 26.0",
     "23A258a": "iPadOS 26.0",
@@ -1756,6 +1763,7 @@
     "23H128": "iPadOS 26.7.2",
     "23H131": "iPadOS 26.7.3",
     "23H226": "iPadOS 26.7.4",
+    "23H250": "iPadOS 26.7.5",
     "24A301": "iPadOS 27.0",
     "24A324b": "iPadOS 27.0",
     "24A332": "iPadOS 27.0",
@@ -1787,11 +1795,14 @@
     "24B8156": "iPadOS 27.2.1",
     "24C65": "iPadOS 27.3 RC",
     "24C69": "iPadOS 27.3",
+    "24C80": "iPadOS 27.3.1",
+    "24C101": "iPadOS 27.3.1",
     "24C5037i": "iPadOS 27.3 beta",
     "24C5049d": "iPadOS 27.3 beta 2",
     "24C5049f": "iPadOS 27.3 beta 2",
     "24C5058a": "iPadOS 27.3 beta 3",
-    "24D5036h": "iPadOS 27.4 beta"
+    "24D5036h": "iPadOS 27.4 beta",
+    "24D5036l": "iPadOS 27.4 beta"
   },
   "macOS": {
     "1H39": "Mac OS X 10.0 beta",
@@ -4051,6 +4062,7 @@
     "23J619": "macOS 14.8.8 RC 6",
     "23J620": "macOS 14.8.8",
     "23J631": "macOS 14.8.9",
+    "23J643": "macOS 14.8.10",
     "24A240": "macOS 15.0",
     "24A258a": "macOS 15.0",
     "24A270": "macOS 15.0",
@@ -4200,7 +4212,9 @@
     "24H319": "macOS 15.8.4 RC",
     "24H322": "macOS 15.8.4 RC 2",
     "24H326": "macOS 15.8.4",
+    "24H350": "macOS 15.8.5",
     "24H5411b": "macOS 15.8.5 beta",
+    "24H5411c": "macOS 15.8.6 beta",
     "25A247b": "macOS 26.0",
     "25A321": "macOS 26.0",
     "25A353": "macOS 26.0 RC",
@@ -4294,12 +4308,14 @@
     "25G422": "macOS 26.7.4 RC",
     "25G424": "macOS 26.7.4 RC 2",
     "25G429": "macOS 26.7.4",
+    "25G450": "macOS 26.7.5",
     "25G5028f": "macOS 26.6 beta",
     "25G5043d": "macOS 26.6 beta 2",
     "25G5052e": "macOS 26.6 beta 3",
     "25G5057c": "macOS 26.6 beta 4",
     "25G5065a": "macOS 26.6 beta 5",
     "25G5511b": "macOS 26.7.5 beta",
+    "25G5511c": "macOS 26.7.6 beta",
     "26A259": "macOS 27.0",
     "26A260": "macOS 27.0",
     "26A285": "macOS 27.0",
@@ -4350,10 +4366,12 @@
     "26B8132": "macOS 27.2.1",
     "26C60": "macOS 27.3 RC",
     "26C62": "macOS 27.3",
+    "26C91": "macOS 27.3.1",
     "26C5035r": "macOS 27.3 beta",
     "26C5047e": "macOS 27.3 beta 2",
     "26C5056a": "macOS 27.3 beta 3",
-    "26D5036g": "macOS 27.4 beta"
+    "26D5036g": "macOS 27.4 beta",
+    "26D5036l": "macOS 27.4 beta"
   },
   "tvOS": {
     "8C150": "Apple TV Software 4.1",
@@ -4991,13 +5009,15 @@
     "24K157": "tvOS 27.2.1",
     "24K311": "tvOS 27.3 RC",
     "24K312": "tvOS 27.3",
+    "24K330": "tvOS 27.3.1",
     "24K5088l": "tvOS 27.2 beta",
     "24K5093g": "tvOS 27.2 beta 2",
     "24K5103f": "tvOS 27.2 beta 3",
     "24K5286g": "tvOS 27.3 beta",
     "24K5298d": "tvOS 27.3 beta 2",
     "24K5307a": "tvOS 27.3 beta 3",
-    "24K5531f": "tvOS 27.4 beta"
+    "24K5531f": "tvOS 27.4 beta",
+    "24K5531l": "tvOS 27.4 beta"
   },
   "visionOS": {
     "21N307": "visionOS 1.0",
@@ -5143,6 +5163,7 @@
     "24N124": "visionOS 27.2.1",
     "24N310": "visionOS 27.3 RC",
     "24N311": "visionOS 27.3",
+    "24N340": "visionOS 27.3.1",
     "24N5088l": "visionOS 27.2 beta",
     "24N5093f": "visionOS 27.2 beta 2",
     "24N5103f": "visionOS 27.2 beta 3",
@@ -5150,7 +5171,8 @@
     "24N5286r": "visionOS 27.3 beta",
     "24N5298d": "visionOS 27.3 beta 2",
     "24N5307a": "visionOS 27.3 beta 3",
-    "24N5531g": "visionOS 27.4 beta"
+    "24N5531g": "visionOS 27.4 beta",
+    "24N5531k": "visionOS 27.4 beta"
   },
   "watchOS": {
     "12S489": "watchOS 1.0",
@@ -5689,6 +5711,7 @@
     "23T5568a": "watchOS 26.5 beta 4",
     "23U67": "watchOS 26.6",
     "23U95": "watchOS 26.6.1",
+    "23U101": "watchOS 26.6.2",
     "23U5025e": "watchOS 26.6 beta",
     "23U5040d": "watchOS 26.6 beta 2",
     "23U5049c": "watchOS 26.6 beta 3",
@@ -5712,6 +5735,7 @@
     "24S132": "watchOS 27.2.1",
     "24S309": "watchOS 27.3 RC",
     "24S310": "watchOS 27.3",
+    "24S320": "watchOS 27.3.1",
     "24S5086l": "watchOS 27.2 beta",
     "24S5091f": "watchOS 27.2 beta 2",
     "24S5101f": "watchOS 27.2 beta 3",
@@ -5719,7 +5743,8 @@
     "24S5284h": "watchOS 27.3 beta",
     "24S5296d": "watchOS 27.3 beta 2",
     "24S5304a": "watchOS 27.3 beta 3",
-    "24S5531e": "watchOS 27.4 beta"
+    "24S5531e": "watchOS 27.4 beta",
+    "24S5531l": "watchOS 27.4 beta"
   },
   "Windows": {
     "6002": "Windows Vista",
