@@ -5,17 +5,20 @@ __artifacts_v2__ = {
         "description": (
             "Rows of the completion_cache_engagement table in an EngagedCompletions/Cache.db: "
             "the input, completion, transformed and score values and the engagement date, read "
-            "as seconds since 2001. The rows come from the EngagedCompletions store, and some "
-            "completions are bundle IDs; what an engagement record establishes, including "
-            "whether the app was opened, is not established"
+            "as seconds since 2001. The rows come from the EngagedCompletions store; what an "
+            "engagement record establishes, including whether a completion was selected or "
+            "anything was opened, is not established"
         ),
-        "author": "@JohnHyla",
+        "author": "@JohnHyla, Claude",
         "creation_date": "2024-10-17",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "When more than one Cache.db is matched all are read, and the report names only "
-                 "the last one as the source.",
+                 "the last one as the source. Score is blank when the table has no score column, as on "
+                 "ctf2020_ios12, hickman_ios13 and hickman_ios14. The origin, client, type, topic_data "
+                 "and local_data columns, where the table has them, are not reported. Their meaning is "
+                 "not established.",
         "paths": ("**/EngagedCompletions/Cache.db*"),
         "output_types": "standard",
         "artifact_icon": "search",
@@ -35,6 +38,10 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 2 rows",
             "jess_ios15": "iOS 15.0.2 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 1 row",
+            "falken_ios26": "iOS 26.2.1 | 8 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 2 rows",
         },
     }
 }
