@@ -72,6 +72,21 @@ class ResourceLogTest(unittest.TestCase):
             ('topFrameUniqueRedirectsTo', 'example.invalid', 'other.invalid', None, ''),
         ])
 
+    def test_the_domain_form_of_the_plist_is_read(self):
+        path = self.plist({'browsingStatistics': [{
+            'PrevalentResourceDomain': 'example.invalid', 'lastSeen': 1700000000.0,
+            'subframeUnderTopFrameDomains': [{'domain': 'top.invalid'}],
+            'topFrameLinkDecorationsFrom': [{'domain': 'from.invalid'}, {'domain': ''}, {'domain': 5}],
+        }], 'version': 16})
+        (row,), _ = self.run_artifact('webkit_observed_domains', [path])
+        self.assertEqual(row['Domain'], 'example.invalid')
+        rows, _ = self.run_artifact('webkit_domain_relationships', [path])
+        self.assertEqual([(r['Relationship Table'], r['Domain 1 Field'], r['Domain 1'], r['Domain 2 Field'],
+                           r['Domain 2']) for r in rows], [
+            ('subframeUnderTopFrameDomains', 'PrevalentResourceDomain', 'example.invalid', 'domain', 'top.invalid'),
+            ('topFrameLinkDecorationsFrom', 'PrevalentResourceDomain', 'example.invalid', 'domain', 'from.invalid'),
+        ])
+
     def test_an_unreadable_plist_is_logged_and_gives_no_rows(self):
         path = self.plist(b'not a plist')
         rows, log = self.run_artifact('webkit_observed_domains', [path])
@@ -121,6 +136,13 @@ class ResourceLogTest(unittest.TestCase):
         self.assertEqual(json.loads(rows[2]['Stored Values'])['date'], 1699920000.5)
         self.assertEqual(json.loads(rows[3]['Stored Values'])['date'], 'inf')
         self.assertIs(json.loads(rows[4]['Stored Values'])['date'], True)
+
+    def test_a_zero_or_negative_operating_date_is_invalid(self):
+        path = self.plist({'operatingDates': [{'date': 0.0}, {'date': -86400.0}, {'date': 0}, {'date': 86400.0}]})
+        rows, _ = self.run_artifact('webkit_operating_dates', [path])
+        self.assertEqual([(r['Operating Date'], r['Date Status']) for r in rows],
+                         [(None, 'Invalid stored date')] * 3 + [('1970-01-02', 'Valid')])
+        self.assertEqual([json.loads(r['Stored Values'])['date'] for r in rows], [0.0, -86400.0, 0, 86400.0])
 
     def test_authors_keep_the_original_credit(self):
         for name, artifact in module.__artifacts_v2__.items():
