@@ -3,11 +3,12 @@ import plistlib
 import sqlite3
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from scripts import lavafuncs
+from scripts import ilapfuncs, lavafuncs
 from scripts.artifacts import line as module
 
 STORE = 'PrivateStore/P_uaccount/Messages/Line.sqlite'
@@ -54,6 +55,9 @@ def rows_for(messages, columns=MESSAGE, chats=True):
         headers, rows, _ = module.line.__wrapped__(SimpleNamespace(get_files_found=lambda: [str(path)]))
     names = [header[0] if isinstance(header, tuple) else header for header in headers]
     found = [dict(zip(names, row, strict=True)) for row in rows]
+    ids = [row['Message ID'] for row in found]
+    if len(ids) != len(set(ids)):
+        raise AssertionError(f'duplicate Message IDs in rows: {ids}')
     return {row['Message ID']: row for row in found}
 
 
@@ -114,6 +118,40 @@ class LineMessages(unittest.TestCase):
             if key not in lavafuncs.CONVERSATION_VALUE_KEYS:
                 self.assertLessEqual({value} if isinstance(value, str) else set(value), names, key)
         self.assertEqual(view['conversationDiscriminatorColumn'], 'Chat')
+
+    def test_kml_output_names_chat_message_and_message_id(self):
+        kml_columns = module.__artifacts_v2__['line']['kml_columns']
+        self.assertEqual(kml_columns, ('Chat', 'Message', 'Message ID'))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / STORE
+            path.parent.mkdir(parents=True)
+            db = sqlite3.connect(path)
+            db.execute(f'CREATE TABLE ZMESSAGE ({", ".join(MESSAGE)})')
+            db.execute(f'INSERT INTO ZMESSAGE VALUES ({", ".join("?" * len(MESSAGE))})',
+                       message(1, chat=1, sender=1, text='Meet here', content_type=100,
+                               latitude=10.5, longitude=-20.25))
+            db.execute('CREATE TABLE ZUSER (Z_PK, ZMID, ZNAME)')
+            db.executemany('INSERT INTO ZUSER VALUES (?, ?, ?)', USERS)
+            db.execute('CREATE TABLE ZCHAT (Z_PK, ZMID)')
+            db.executemany('INSERT INTO ZCHAT VALUES (?, ?)', CHATS)
+            db.commit()
+            db.close()
+            headers, rows, _ = module.line.__wrapped__(SimpleNamespace(get_files_found=lambda: [str(path)]))
+            names = [header[0] if isinstance(header, tuple) else header for header in headers]
+            report_folder = Path(folder, 'Messaging', 'Line - Messages')
+            report_folder.mkdir(parents=True)
+            ilapfuncs.kmlgen(str(report_folder), 'Line - Messages', rows, names, kml_columns)
+            tree = ET.parse(Path(folder, '_KML Exports', 'Line - Messages.kml'))
+        kml = '{http://www.opengis.net/kml/2.2}'
+        descriptions = [mark.findtext(f'{kml}description') for mark in tree.iter(f'{kml}Placemark')]
+        self.assertEqual(len(descriptions), 1)
+        self.assertIn('Chat: Synthetic A (uaaa)', descriptions[0])
+        self.assertIn('Message: Meet here', descriptions[0])
+        self.assertIn('Message ID: id1', descriptions[0])
+
+    def test_rows_for_rejects_duplicate_message_ids(self):
+        with self.assertRaises(AssertionError):
+            rows_for([message(1), message(1)])
 
 
 if __name__ == '__main__':

@@ -47,6 +47,7 @@ __artifacts_v2__ = {
                   '*/Containers/*/*/Library/Application Support/PrivateStore/P_*/Messages/MessageAttachmentInfo.sqlite*',
                   '*/Containers/*/*/Library/Application Support/PrivateStore/P_*/Message Attachments/*'),
         "output_types": "all",
+        "kml_columns": ("Chat", "Message", "Message ID"),
         "artifact_icon": "message-circle",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | group.com.linecorp.line | 62 rows",
