@@ -190,7 +190,7 @@ _snapshot = _nt('snapshot', 'creationDate lastUsedDate expirationDate '
                             'contentType imageOpaque requiredOSVersion')
 
 # display headers for the snapshot analysis results
-_snapshot_headers = (('Creation Date', 'datetime'), ('Snapshot lastUsedDate (as stored)', 'datetime'),
+_snapshot_headers = (('Creation Date', 'datetime'), ('Snapshot lastUsedDate', 'datetime'),
                      ('Expiration Date', 'datetime'), 'Bundle ID', 'Snapshot Group',
                      'Snapshot Index (position)', 'Variant Of', 'Variant ID',
                      'Launch Interface Identifier', 'Relative Path',
@@ -267,9 +267,9 @@ def get_snapshot_lastUsedDate(context):
 
     # swap Snapshot lastUsedDate and Creation Date in headers as well
     names = [hdr[0] if isinstance(hdr, tuple) else hdr for hdr in _snapshot_headers]
-    last_idx = names.index('Snapshot lastUsedDate (as stored)')
-    new_headers = [hdr for hdr, name in zip(_snapshot_headers[1:], names[1:]) if name != 'Snapshot lastUsedDate (as stored)']
-    new_headers.insert(0, ('Snapshot lastUsedDate (as stored)', 'datetime'))
+    last_idx = names.index('Snapshot lastUsedDate')
+    new_headers = [hdr for hdr, name in zip(_snapshot_headers[1:], names[1:]) if name != 'Snapshot lastUsedDate']
+    new_headers.insert(0, ('Snapshot lastUsedDate', 'datetime'))
     new_headers.insert(last_idx, ('Creation Date', 'datetime'))
 
     return new_headers, new_data_list, file_found

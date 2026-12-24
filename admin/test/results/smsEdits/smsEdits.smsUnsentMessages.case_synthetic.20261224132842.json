@@ -10,9 +10,9 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/smsEdits/testdata.smsEdits.smsUnsentMessages.case_synthetic.zip",
-    "start_time": "2026-12-24T13:18:27.811209+00:00",
-    "end_time": "2026-12-24T13:18:27.861579+00:00",
-    "run_time_seconds": 0.0016350746154785156,
+    "start_time": "2026-12-24T13:28:42.864350+00:00",
+    "end_time": "2026-12-24T13:28:42.906950+00:00",
+    "run_time_seconds": 0.0013728141784667969,
     "last_commit": {
       "hash": "323b1808f1e7be7579737c772b1e9480fa30c649",
       "author_name": "Brigs",
@@ -22,7 +22,7 @@
     }
   },
   "headers": [
-    "date_edited (message has an unsent part)",
+    "date_edited (edit or unsend)",
     "Message Timestamp",
     "Retracted Timestamp",
     "Unsent Part",

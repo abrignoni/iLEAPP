@@ -111,7 +111,7 @@ class Ios26Test(SyntheticMessagesTest):
         self.assertEqual(whole['Original Text Length'], 18)
         self.assertEqual(whole['Remaining Text'], '')
         self.assertEqual(whole['Parts Remaining (as stored)'], 0)
-        self.assertEqual(str(whole['date_edited (message has an unsent part)'])[:19], '2026-03-01 12:05:30')
+        self.assertEqual(str(whole['date_edited (edit or unsend)'])[:19], '2026-03-01 12:05:30')
         self.assertEqual(partial['Unsent Part'], 1)
         self.assertEqual(partial['Original Text Length'], 9)
         self.assertEqual(partial['Remaining Text'], 'Kept')
@@ -131,7 +131,7 @@ class Ios26Test(SyntheticMessagesTest):
         self.execute('UPDATE message SET date_edited = 0')
         for function, before, column in (
                 (smsEdits.smsEditHistory, edits_before, 'Last Edited Timestamp'),
-                (smsEdits.smsUnsentMessages, unsent_before, 'date_edited (message has an unsent part)')):
+                (smsEdits.smsUnsentMessages, unsent_before, 'date_edited (edit or unsend)')):
             _names, rows = _run(function, self.path)
             self.assertTrue(before)
             self.assertTrue(all(row[column] for row in before))

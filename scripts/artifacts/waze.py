@@ -1204,7 +1204,7 @@ def waze_session_info(context):
         'Home.Position': 'Home Position',
         'Work.Position': 'Work Position',
         'Navigation.Last position': 'Last Navigation',
-        'Parking.Last GPS position': 'Parking.Last GPS position (as stored)',
+        'Parking.Last GPS position': 'Last GPS Position (Parking key)',
         'Destination.Position': 'Active Destination Position',
         'VenueMapPin.Position': 'Dropped Map Pin Position'
     }

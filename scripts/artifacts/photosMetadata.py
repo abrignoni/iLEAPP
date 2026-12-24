@@ -12,12 +12,8 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Photos & Media",
-        "notes": "Last Share Recorded (may be unsent) is ZLASTSHAREDDATE. In Scott Koenig's tests on iOS 14 and "
-                 "15 a photo placed in a message draft that was never sent also got this date, and some shares "
-                 "left it blank. Library Record Modified is ZMODIFICATIONDATE of the asset record. In the same "
-                 "tests it changed after a caption and a favorite, and the system can change it by itself, so it "
-                 "does not show that the file was changed "
-                 "(https://theforensicscooter.com/2022/05/02/photos-sqlite-query-documentation-notable-artifacts/). "
+        "notes": "Last Share Recorded (may be unsent) is ZLASTSHAREDDATE. In Scott Koenig's tests on an iPhone X with iOS 14.7, a video placed in a message draft that was never sent also got this date, and some shares "
+                 "left it blank. Library Record Modified is ZMODIFICATIONDATE of the asset record. In the same tests it changed after a description was added and after a favorite was set, and he reports that system actions and an adjustment also change it, so the date alone does not show that the file was changed (https://theforensicscooter.com/2022/05/02/photos-sqlite-query-documentation-notable-artifacts/). "
                  'Supported schemas: iOS 12-14 queries; on iOS 14 and later the iOS 14 query is run, '
                  'with columns the database lacks read as empty. The query is selected from '
                  'the iOS version read for the input; when none has been read, nothing is queried. A row is one combination of asset, detected face and album, so an '

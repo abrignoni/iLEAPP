@@ -71,7 +71,7 @@ __artifacts_v2__ = {
                  "extra/KeychainDump/backup_keychain_v2.plist or keychain-backup.plist is used. "
                  "Unregistered is Yes where unregisteredAtTimestamp holds a value other than 0, No where "
                  "it is NULL or 0, and blank where the column is absent from this database version. "
-                 "Found Unregistered is when Signal marked the recipient unregistered, on this device "
+                 "Marked Unregistered At is when Signal marked the recipient unregistered, on this device "
                  "or on another device or backup of the same account. It is not when an account was "
                  "closed. It is blank for a stored 1, a placeholder Signal writes for a recipient with no "
                  "known device (568 of 582 rows on abe_ios16). Unregistered Yes on such a row does not "
@@ -109,9 +109,11 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": ("Chat First Saved on This Phone is the thread's creationDate, which Signal sets from the phone's "
+        "notes": ("Thread Record Created is the thread's creationDate, which Signal sets from the phone's "
                  "clock when it makes the thread record "
-                 "(https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/SignalServiceKit/Contacts/TSThread.swift#L227-L246). "
+                 "(https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/SignalServiceKit/Contacts/TSThread.swift#L227-L246). A transfer from another phone copies the database, so the date can come from the earlier phone ("
+                 "https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/Signal/DeviceTransfer/DeviceTransferRestore.swift#L233-L268). A backup restore makes new thread records, so it can be the time of the restore ("
+                 "https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/SignalServiceKit/Backups/Archiving/Archivers/Chat/BackupArchiveThreadStore.swift#L53-L82). "
                  "It does not show when the people first wrote to each other. "
                  "Signal's database is encrypted and needs the device's keychain. When none is supplied "
                  "with --keychain or the keychain field in the GUI, a keychain the extraction carries as "
@@ -437,7 +439,7 @@ def get_signalIOSContacts(context):
         'ACI',
         'PNI',
         'Unregistered',
-        ('Found Unregistered', 'datetime'),
+        ('Marked Unregistered At', 'datetime'),
         'Phone Number Discoverable',
         'Unique ID',
     )
@@ -488,7 +490,7 @@ def get_signalIOSThreads(context):
         connection.close()
 
     data_headers = (
-        ('Chat First Saved on This Phone', 'datetime'),
+        ('Thread Record Created', 'datetime'),
         'Conversation With',
         'Type',
         'Message Count',

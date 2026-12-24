@@ -17,8 +17,9 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Health & Fitness",
-        "notes": "Latitude and Longitude are the workout's _HKPrivateWorkoutWeatherLocationCoordinates metadata "
-                 "values, a location tied to the weather reading by name. They are not shown to be a position on "
+        "notes": "Latitude and Longitude are the workout's _HKPrivateWorkoutWeatherLocationCoordinatesLatitude "
+                 "and _HKPrivateWorkoutWeatherLocationCoordinatesLongitude metadata values. The key names tie "
+                 "them to the workout's weather data; no Apple source for their meaning is cited. They are not shown to be a position on "
                  "the workout's route. "
                  "The Fahrenheit assumption for HKWeatherTemperature is inherited "
                  "from community queries and unverified. Activity type labels are the "
@@ -1445,7 +1446,7 @@ def health_workouts(context):
     db_records = get_sqlite_db_records(data_source, query, attach_query)
 
     for record in db_records:
-        def value(index, default=None):
+        def value(index, default=None, record=record):
             return _record_value(record, index, default)
 
         celcius_temp = None

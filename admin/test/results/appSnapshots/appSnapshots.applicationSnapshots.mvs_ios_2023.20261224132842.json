@@ -10,9 +10,9 @@
     "media_checkins": 219,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/appSnapshots/testdata.appSnapshots.applicationSnapshots.mvs_ios_2023.zip",
-    "start_time": "2026-12-24T13:18:12.158735+00:00",
-    "end_time": "2026-12-24T13:18:27.473866+00:00",
-    "run_time_seconds": 14.621232748031616,
+    "start_time": "2026-12-24T13:28:42.810875+00:00",
+    "end_time": "2026-12-24T13:28:58.937134+00:00",
+    "run_time_seconds": 15.5691659450531,
     "last_commit": {
       "hash": "323b1808f1e7be7579737c772b1e9480fa30c649",
       "author_name": "Brigs",
@@ -24,7 +24,7 @@
   "headers": [
     "File Modified Date",
     "Manifest Creation Date",
-    "Manifest lastUsedDate (as stored)",
+    "Manifest lastUsedDate",
     "Bundle ID",
     "Snapshot Group",
     "Snapshot Identifier",
