@@ -4,31 +4,40 @@ __artifacts_v2__ = {
         "name": "Emoji Recents and Usage",
         "description": "One row per emoji named in the recents list or the usage history of "
                        "com.apple.EmojiPreferences.plist, with its position in the recents list "
-                       "and the count, lowest and highest of the use sequence numbers recorded "
-                       "for it, as stored.",
+                       "and how many sequence numbers the usage history holds for it, with the "
+                       "lowest and highest of them.",
         "author": "@ayobamiseun, Claude",
         "creation_date": "2026-10-10",
-        "last_update_date": "2026-10-10",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "None of the 23 sample_data files holds a timestamp value. EMFRecentsKey is a "
-                 "list of emoji strings and "
-                 "Recents Rank is the 1-based position in it, as stored. The list is not ordered "
-                 "by Last Use Sequence: on 9 of the 17 sample_data images that hold a recents "
-                 "list the list order differs from the order of Last Use Sequence, highest "
-                 "first, and on 6 of those 9 rank 1 is not the emoji with the "
-                 "highest sequence number, so rank 1 is not established as the most recently "
-                 "used emoji. EMFUsageHistoryKey maps an emoji to a list of integers and "
-                 "EMFRecentSequenceNumberKey holds one integer; on those 17 images (iOS 12.4 to "
-                 "26.2.1) the integers across all lists were distinct, ran from 0 to one below "
-                 "the sequence number, and each list was ascending, so Uses Recorded is the "
-                 "length of the list and First and Last Use Sequence are its lowest and highest "
-                 "values, reported as stored. What a sequence number counts, and whether the "
-                 "history is capped, is not established. The recents list held 30 entries on the "
-                 "two images whose usage history names more emoji than the list does (abe_ios16, "
-                 "otto_ios17) and fewer than 30 on the other 15; an emoji in the history and not "
-                 "in the list has an empty Recents Rank. On the 6 images recorded with 0 rows "
-                 "the file is present and holds neither key. Suggested in issue #1876.",
+        "notes": ("None of the 26 sample_data files holds a timestamp value. EMFRecentsKey is a list of "
+                 "emoji strings and Recents Rank is the 1-based position in it, as stored. The list is not"
+                 " ordered by Last Use Sequence: on 11 of the 20 sample_data images that hold a recents "
+                 "list the list order differs from the order of Last Use Sequence, highest first, and on 8"
+                 " of those 11 rank 1 is not the emoji with the highest sequence number, so rank 1 is not "
+                 "established as the most recently used emoji. EMFUsageHistoryKey maps an emoji to a list "
+                 "of integers and EMFRecentSequenceNumberKey holds one integer; on those 20 images (iOS "
+                 "12.4 to 26.5.2) the integers across all lists were distinct, ran from 0 to one below the"
+                 " sequence number, and each list was ascending. Uses Recorded is the length of the list, "
+                 "computed here, and First and Last Use Sequence are its lowest and highest values. In the"
+                 " EmojiFoundation code of iOS 18.2, as decompiled by a third party, each emoji reported "
+                 "as used adds one sequence number to its list, and the recents list holds up to 30 emoji,"
+                 " placed by a score that adds up an emoji's uses and favours recent ones "
+                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L1743-L1903;"
+                 " the limit is set at "
+                 "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L91)."
+                 " That code also has a reset that clears the history "
+                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L788-L800),"
+                 " so it may not go back to the first use. Whether one emoji typed by a person can add two"
+                 " numbers is not established, so the length is not established as a number of uses: 114 "
+                 "of the 122 lists that hold exactly two numbers hold two consecutive numbers. Numbers "
+                 "between the lowest and the highest are not reported here or in Emoji Preferences; they "
+                 "are in the source file under EMFUsageHistoryKey. The recents list held 30 entries on the"
+                 " two images whose usage history names more emoji than the list does (abe_ios16, "
+                 "otto_ios17) and fewer than 30 on the other 18; an emoji in the history and not in the "
+                 "list has an empty Recents Rank. On the 6 images recorded with 0 rows the file is present"
+                 " and holds neither key. Suggested in issue #1876."),
         "paths": ('*/mobile/Library/Preferences/com.apple.EmojiPreferences.plist',),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "smile",
@@ -39,6 +48,7 @@ __artifacts_v2__ = {
             "jess_ios15": "iOS 15.0.2 | 0 rows",
             "hickman_ios15": "iOS 15.3.1 | 4 rows",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
+            "belkactf6_tar": "iOS 16.3 | 1 rows",
             "abe_ios16": "iOS 16.5 | 48 rows",
             "felix23_ios16": "iOS 16.5 | 2 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 14 rows",
@@ -55,7 +65,9 @@ __artifacts_v2__ = {
             "iphone12_ios18": "iOS 18.7 | 10 rows",
             "hc_ios18_7": "iOS 18.7.8 | 0 rows",
             "falken_ios26": "iOS 26.2.1 | 11 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 6 rows",
             "hc_ios26": "iOS 26.5.2 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 8 rows",
         },
     },
     "emojiPreferenceKeys": {
@@ -65,23 +77,26 @@ __artifacts_v2__ = {
                        "path, rendered as text.",
         "author": "@ayobamiseun, Claude",
         "creation_date": "2026-10-10",
-        "last_update_date": "2026-10-10",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "The recents list and usage history are reported by Emoji Recents and Usage and "
-                 "left out here. Nested dictionaries are flattened as parent.key and lists as "
-                 "parent[index], so each emoji under EMFSkinToneBaseKeyPreferences is one row. "
-                 "A top-level key whose own name contains dots "
-                 "(com.apple.stickerkit.onboarding.shown) is shown whole and is not a nested "
-                 "path. Values are rendered as text: booleans as True or False, binary data as "
-                 "hex. On the 23 sample_data images the key paths reported were "
-                 "DidMigrateToEMF (23 images) and com.apple.stickerkit.onboarding.shown (1) at "
-                 "the top level, and under EMFDefaultsKey (present on all 23, empty on 2): "
-                 "EMFRecentSequenceNumberKey (21), "
-                 "EMFPreviouslyUsedCategoryKey (13), EMFViewedInCategoryKey (13), "
-                 "EMFSkinToneBaseKeyPreferences (11), EMFDidDisplaySkinToneHelpKey (8) and "
-                 "EMFTypingNamesKey (2). Any other key in the file is reported the same way. "
-                 "What each key records is not established. Suggested in issue #1876.",
+        "notes": ("The recents list and usage history are reported by Emoji Recents and Usage and left out "
+                 "here. Nested dictionaries are flattened as parent.key and lists as parent[index], so "
+                 "each emoji under EMFSkinToneBaseKeyPreferences is one row. A top-level key whose own "
+                 "name contains dots (com.apple.stickerkit.onboarding.shown) is shown whole and is not a "
+                 "nested path. Values are rendered as text: booleans as True or False, binary data as hex."
+                 " On the 26 sample_data images the key paths reported were DidMigrateToEMF (26 images) "
+                 "and com.apple.stickerkit.onboarding.shown (1) at the top level, and under EMFDefaultsKey"
+                 " (present on all 26, empty on 2): EMFRecentSequenceNumberKey (24), "
+                 "EMFPreviouslyUsedCategoryKey (16), EMFViewedInCategoryKey (16), "
+                 "EMFSkinToneBaseKeyPreferences (12), EMFDidDisplaySkinToneHelpKey (9) and "
+                 "EMFTypingNamesKey (2). Any other key that holds a value is reported the same way; a key "
+                 "that holds an empty dictionary or list gives no row. In the EmojiFoundation code of iOS "
+                 "18.2, as decompiled by a third party, EMFRecentSequenceNumberKey is the counter behind "
+                 "the usage history and EMFSkinToneBaseKeyPreferences maps a base emoji to the variant "
+                 "last used "
+                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L1743-L1903)."
+                 " What the other keys record is not established. Suggested in issue #1876."),
         "paths": ('*/mobile/Library/Preferences/com.apple.EmojiPreferences.plist',),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "smile",
@@ -92,6 +107,7 @@ __artifacts_v2__ = {
             "jess_ios15": "iOS 15.0.2 | 2 rows",
             "hickman_ios15": "iOS 15.3.1 | 5 rows",
             "magnet_ios16": "iOS 16.1.1 | 2 rows",
+            "belkactf6_tar": "iOS 16.3 | 4 rows",
             "abe_ios16": "iOS 16.5 | 28 rows",
             "felix23_ios16": "iOS 16.5 | 2 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 10 rows",
@@ -108,7 +124,9 @@ __artifacts_v2__ = {
             "iphone12_ios18": "iOS 18.7 | 7 rows",
             "hc_ios18_7": "iOS 18.7.8 | 1 rows",
             "falken_ios26": "iOS 26.2.1 | 8 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 4 rows",
             "hc_ios26": "iOS 26.5.2 | 1 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 8 rows",
         },
     },
 }
