@@ -1,18 +1,24 @@
 __artifacts_v2__ = {
     "Ph083ComApplePurpleBuddyPlist": {
         "name": "Ph083-Com-Apple-PurpleBuddy-Plist",
-        "description": "Parses matched com.apple.purplebuddy.plist files and lists their keys and values as"
-        " stored. The SetupState key is reported under Device Info and is not in this table."
-        " Scott Koenig compared the guessedCountry and SetupLastExit timestamps of this file"
-        " with a known factory reset on a test device running iOS 14.7:"
-        " https://theforensicscooter.com/2022/05/02/photos-sqlite-query-documentation-notable-artifacts/"
-        " . What the other keys mean is not established here.",
-        "author": "Scott Koenig, @AlexisBrignoni, Codex",
+        "description": "Lists the top-level keys of matched com.apple.purplebuddy.plist files, other than "
+                 "SetupState, with their values shown as text.",
+        "author": "Scott Koenig, @AlexisBrignoni, Codex, Claude",
         "creation_date": "2025-01-05",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-24",
         "requirements": "Acquisition that contains com.apple.purplebuddy.plist",
         "category": "Photos.sqlite",
-        "notes": "",
+        "notes": ("SetupState is shown on the Device details tab of the HTML report and is not in the LAVA "
+                 "or TSV output. Values stored as plist dates are UTC and are shown without a zone. Lists "
+                 "and dictionaries are shown in Python's text form, where a date reads "
+                 "datetime.datetime(...) and is also UTC. Scott Koenig lists a guessedCountry time and a "
+                 "SetupLastExit time from this file beside the recorded times of one factory reset and "
+                 "setup, on a test device running iOS 14.7. GuessedCountry holds a list of countries and a"
+                 " date on hickman_ios13 and hickman_ios14. On abe_ios16, dexter_ios18, felix_ios17, "
+                 "fsfull002_ios17, iphone11_ios17 and otto_ios17 it holds a list with one two-letter code "
+                 "and no date. What the keys mean is not established here, including which event "
+                 "SetupLastExit marks. Reference: "
+                 "https://theforensicscooter.com/2022/05/02/photos-sqlite-query-documentation-notable-artifacts/"),
         "paths": ('*/Library/Preferences/com.apple.purplebuddy.plist',),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "settings",
