@@ -23,7 +23,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 439 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 248 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 124 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
-| 109 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
+| 110 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
 | 107 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
 | 99 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 94 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
@@ -42,7 +42,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 21 | `is_sqlite_sidecar` | `is_sqlite_sidecar(path)` | True for the -wal, -shm or -journal file SQLite keeps beside a database. |
 | 18 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
 | 15 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
-| 11 | `attach_sqlite_db_readonly` | `attach_sqlite_db_readonly(path, db_name)` | Return the query to attach a sqlite db in read-only mode. |
+| 10 | `attach_sqlite_db_readonly` | `attach_sqlite_db_readonly(path, db_name)` | Return the query to attach a sqlite db in read-only mode. |
 | 9 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
 | 6 | `get_sqlite_db_path` | `get_sqlite_db_path(path)` | (no docstring) |
 | 4 | `convert_human_ts_to_utc` | `convert_human_ts_to_utc(ts)` | (no docstring) |
