@@ -6,19 +6,19 @@
     "case_number": "felix_ios17",
     "number_of_columns": 13,
     "number_of_rows": 11,
-    "total_data_size_bytes": 6747,
+    "total_data_size_bytes": 7122,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/photosGraphMoments/testdata.photosGraphMoments.photosGraphMoments.felix_ios17.zip",
-    "start_time": "2026-10-14T17:21:03.411536+00:00",
-    "end_time": "2026-10-14T17:21:03.450644+00:00",
-    "run_time_seconds": 0.013083219528198242,
+    "start_time": "2026-12-24T08:38:59.655023+00:00",
+    "end_time": "2026-12-24T08:38:59.763792+00:00",
+    "run_time_seconds": 0.017952919006347656,
     "last_commit": {
-      "hash": "4ec1615980a2c9b162d2814a4c66748569a5f5e7",
+      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-10-14T13:07:32-04:00",
-      "message": "Photos graph moments: list only the photos inside each place's window"
+      "date": "2026-11-24T18:01:00-05:00",
+      "message": "Group artifacts into 31 categories"
     }
   },
   "headers": [
@@ -49,7 +49,7 @@
       "C0A55001-3F4D-4BC1-A939-E54787DD2B22",
       1.0,
       "PhotoData/CPLAssets/group270/B704BB07-3CC9-4578-872B-C647FE09C87C.HEIC, PhotoData/CPLAssets/group8/689CFCB3-AAFD-4B68-950A-4BC5ACD71BA8.JPG, PhotoData/CPLAssets/group153/0C38FBB2-71EC-4D4C-BCB8-856B8CE8C216.HEIC, PhotoData/CPLAssets/group329/48283417-FF64-47DE-BF26-0330478046C4.HEIC, PhotoData/CPLAssets/group353/6D5332CD-0404-4DB2-A934-3F695871001D.HEIC, PhotoData/CPLAssets/group140/22CB4037-A0C3-4EF9-9D69-4A77C612E20D.HEIC",
-      "0 of 6 attached (path and size match Photos.sqlite); not attached: PhotoData/CPLAssets/group270/B704BB07-3CC9-4578-872B-C647FE09C87C.HEIC (not in the extraction), PhotoData/CPLAssets/group8/689CFCB3-AAFD-4B68-950A-4BC5ACD71BA8.JPG (not in the extraction), PhotoData/CPLAssets/group153/0C38FBB2-71EC-4D4C-BCB8-856B8CE8C216.HEIC (not in the extraction), PhotoData/CPLAssets/group329/48283417-FF64-47DE-BF26-0330478046C4.HEIC (not in the extraction), PhotoData/CPLAssets/group353/6D5332CD-0404-4DB2-A934-3F695871001D.HEIC (not in the extraction), PhotoData/CPLAssets/group140/22CB4037-A0C3-4EF9-9D69-4A77C612E20D.HEIC (not in the extraction)",
+      "0 of 6 attached by path and size; not attached: PhotoData/CPLAssets/group270/B704BB07-3CC9-4578-872B-C647FE09C87C.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group8/689CFCB3-AAFD-4B68-950A-4BC5ACD71BA8.JPG (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group153/0C38FBB2-71EC-4D4C-BCB8-856B8CE8C216.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group329/48283417-FF64-47DE-BF26-0330478046C4.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group353/6D5332CD-0404-4DB2-A934-3F695871001D.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group140/22CB4037-A0C3-4EF9-9D69-4A77C612E20D.HEIC (not searched for: outside Media/DCIM)",
       null
     ],
     [
@@ -64,7 +64,7 @@
       "75A72BAB-0EBE-4737-A19F-063268EABFE8",
       1.0,
       "PhotoData/CPLAssets/group96/8C86612E-88B7-4417-B61D-9C23E4BC26D4.HEIC",
-      "0 of 1 attached (path and size match Photos.sqlite); not attached: PhotoData/CPLAssets/group96/8C86612E-88B7-4417-B61D-9C23E4BC26D4.HEIC (not in the extraction)",
+      "0 of 1 attached by path and size; not attached: PhotoData/CPLAssets/group96/8C86612E-88B7-4417-B61D-9C23E4BC26D4.HEIC (not searched for: outside Media/DCIM)",
       null
     ],
     [
@@ -79,7 +79,7 @@
       "8E641A13-B2AC-45DC-A95B-92584DD7DFC8",
       1.0,
       "PhotoData/CPLAssets/group450/3C969D0C-3244-4EA2-81F1-61FDAC6B32A9.HEIC",
-      "0 of 1 attached (path and size match Photos.sqlite); not attached: PhotoData/CPLAssets/group450/3C969D0C-3244-4EA2-81F1-61FDAC6B32A9.HEIC (not in the extraction)",
+      "0 of 1 attached by path and size; not attached: PhotoData/CPLAssets/group450/3C969D0C-3244-4EA2-81F1-61FDAC6B32A9.HEIC (not searched for: outside Media/DCIM)",
       null
     ],
     [
@@ -94,7 +94,7 @@
       "B2B0D9CB-7549-4994-A80E-1842872FF025",
       1.0,
       "PhotoData/CPLAssets/group403/9D43AA28-2284-4B4C-96AE-9D1653BDBA84.HEIC, PhotoData/CPLAssets/group282/A85BF5C4-74FA-4363-9555-A2EDDC254479.HEIC, PhotoData/CPLAssets/group414/D38D46BF-F3AA-4B19-8BA5-0EF7588E7667.HEIC, PhotoData/CPLAssets/group6/FC32A37E-EAFB-44F0-8D62-07E39EB28DC0.JPG",
-      "0 of 4 attached (path and size match Photos.sqlite); not attached: PhotoData/CPLAssets/group403/9D43AA28-2284-4B4C-96AE-9D1653BDBA84.HEIC (not in the extraction), PhotoData/CPLAssets/group282/A85BF5C4-74FA-4363-9555-A2EDDC254479.HEIC (not in the extraction), PhotoData/CPLAssets/group414/D38D46BF-F3AA-4B19-8BA5-0EF7588E7667.HEIC (not in the extraction), PhotoData/CPLAssets/group6/FC32A37E-EAFB-44F0-8D62-07E39EB28DC0.JPG (not in the extraction)",
+      "0 of 4 attached by path and size; not attached: PhotoData/CPLAssets/group403/9D43AA28-2284-4B4C-96AE-9D1653BDBA84.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group282/A85BF5C4-74FA-4363-9555-A2EDDC254479.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group414/D38D46BF-F3AA-4B19-8BA5-0EF7588E7667.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group6/FC32A37E-EAFB-44F0-8D62-07E39EB28DC0.JPG (not searched for: outside Media/DCIM)",
       null
     ],
     [
@@ -109,7 +109,7 @@
       "2F86F930-527E-4CE2-9D77-BEF34929E98C",
       1.0,
       "PhotoData/CPLAssets/group65/0A1E40E2-369F-4FB8-9466-8C498DC0785C.HEIC",
-      "0 of 1 attached (path and size match Photos.sqlite); not attached: PhotoData/CPLAssets/group65/0A1E40E2-369F-4FB8-9466-8C498DC0785C.HEIC (not in the extraction)",
+      "0 of 1 attached by path and size; not attached: PhotoData/CPLAssets/group65/0A1E40E2-369F-4FB8-9466-8C498DC0785C.HEIC (not searched for: outside Media/DCIM)",
       null
     ],
     [
@@ -124,7 +124,7 @@
       "62E56A86-30BB-432F-AB40-1D712975A78D",
       1.0,
       "PhotoData/CPLAssets/group169/6866FBF1-ED15-4092-874B-73A2B2D76AC7.HEIC",
-      "0 of 1 attached (path and size match Photos.sqlite); not attached: PhotoData/CPLAssets/group169/6866FBF1-ED15-4092-874B-73A2B2D76AC7.HEIC (not in the extraction)",
+      "0 of 1 attached by path and size; not attached: PhotoData/CPLAssets/group169/6866FBF1-ED15-4092-874B-73A2B2D76AC7.HEIC (not searched for: outside Media/DCIM)",
       null
     ],
     [
@@ -139,7 +139,7 @@
       "BAE6D638-98B7-4F97-9BBA-8D8972FA84DB",
       1.0,
       "PhotoData/CPLAssets/group82/57D7C460-C983-4DF5-BF72-63BD19E76B0B.HEIC",
-      "0 of 1 attached (path and size match Photos.sqlite); not attached: PhotoData/CPLAssets/group82/57D7C460-C983-4DF5-BF72-63BD19E76B0B.HEIC (not in the extraction)",
+      "0 of 1 attached by path and size; not attached: PhotoData/CPLAssets/group82/57D7C460-C983-4DF5-BF72-63BD19E76B0B.HEIC (not searched for: outside Media/DCIM)",
       null
     ],
     [
@@ -154,7 +154,7 @@
       "CF64D640-C6D9-4E1F-99D8-12FA9DF89026",
       1.0,
       "PhotoData/CPLAssets/group28/694F6A5A-2340-4DFD-9996-83159CB24324.HEIC, PhotoData/CPLAssets/group325/E6859E08-8C75-44D4-8718-493618CD8E76.HEIC",
-      "0 of 2 attached (path and size match Photos.sqlite); not attached: PhotoData/CPLAssets/group28/694F6A5A-2340-4DFD-9996-83159CB24324.HEIC (not in the extraction), PhotoData/CPLAssets/group325/E6859E08-8C75-44D4-8718-493618CD8E76.HEIC (not in the extraction)",
+      "0 of 2 attached by path and size; not attached: PhotoData/CPLAssets/group28/694F6A5A-2340-4DFD-9996-83159CB24324.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group325/E6859E08-8C75-44D4-8718-493618CD8E76.HEIC (not searched for: outside Media/DCIM)",
       null
     ],
     [
@@ -169,7 +169,7 @@
       "2EB364CE-33A6-4C22-A197-B423E7C4E978",
       1.0,
       "PhotoData/CPLAssets/group399/FB33B889-00F3-45C0-90AE-190BABE606A5.HEIC, PhotoData/CPLAssets/group375/C44BFC80-B947-4EEF-BAE2-7A94EA51B24D.HEIC, PhotoData/CPLAssets/group296/33A72664-48CB-4BCF-83F7-7F9A892B4F20.HEIC",
-      "0 of 3 attached (path and size match Photos.sqlite); not attached: PhotoData/CPLAssets/group399/FB33B889-00F3-45C0-90AE-190BABE606A5.HEIC (not in the extraction), PhotoData/CPLAssets/group375/C44BFC80-B947-4EEF-BAE2-7A94EA51B24D.HEIC (not in the extraction), PhotoData/CPLAssets/group296/33A72664-48CB-4BCF-83F7-7F9A892B4F20.HEIC (not in the extraction)",
+      "0 of 3 attached by path and size; not attached: PhotoData/CPLAssets/group399/FB33B889-00F3-45C0-90AE-190BABE606A5.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group375/C44BFC80-B947-4EEF-BAE2-7A94EA51B24D.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group296/33A72664-48CB-4BCF-83F7-7F9A892B4F20.HEIC (not searched for: outside Media/DCIM)",
       null
     ],
     [
@@ -184,7 +184,7 @@
       "F17FF3FC-73FB-4109-8DD2-5B0E040596D4",
       1.0,
       "PhotoData/CPLAssets/group244/52B0541F-220E-4491-B565-514B82998D2D.HEIC, PhotoData/CPLAssets/group298/44F080B6-45CE-4484-A8AC-2F1E43CC4A4B.HEIC",
-      "0 of 2 attached (path and size match Photos.sqlite); not attached: PhotoData/CPLAssets/group244/52B0541F-220E-4491-B565-514B82998D2D.HEIC (not in the extraction), PhotoData/CPLAssets/group298/44F080B6-45CE-4484-A8AC-2F1E43CC4A4B.HEIC (not in the extraction)",
+      "0 of 2 attached by path and size; not attached: PhotoData/CPLAssets/group244/52B0541F-220E-4491-B565-514B82998D2D.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group298/44F080B6-45CE-4484-A8AC-2F1E43CC4A4B.HEIC (not searched for: outside Media/DCIM)",
       null
     ],
     [
@@ -199,7 +199,7 @@
       "8AAA9FF2-07F4-4D71-A2F8-D2A17EE0F479",
       1.0,
       "PhotoData/CPLAssets/group243/C567B654-5E1A-4A68-BFED-EB9DE1A8BF8B.HEIC, PhotoData/CPLAssets/group289/BD30BB38-6AAC-415C-BDF7-948C4B24A1F2.HEIC, PhotoData/CPLAssets/group136/11DC17A4-BA0D-4100-8523-AFBFC65940F4.HEIC",
-      "0 of 3 attached (path and size match Photos.sqlite); not attached: PhotoData/CPLAssets/group243/C567B654-5E1A-4A68-BFED-EB9DE1A8BF8B.HEIC (not in the extraction), PhotoData/CPLAssets/group289/BD30BB38-6AAC-415C-BDF7-948C4B24A1F2.HEIC (not in the extraction), PhotoData/CPLAssets/group136/11DC17A4-BA0D-4100-8523-AFBFC65940F4.HEIC (not in the extraction)",
+      "0 of 3 attached by path and size; not attached: PhotoData/CPLAssets/group243/C567B654-5E1A-4A68-BFED-EB9DE1A8BF8B.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group289/BD30BB38-6AAC-415C-BDF7-948C4B24A1F2.HEIC (not searched for: outside Media/DCIM), PhotoData/CPLAssets/group136/11DC17A4-BA0D-4100-8523-AFBFC65940F4.HEIC (not searched for: outside Media/DCIM)",
       null
     ]
   ]
