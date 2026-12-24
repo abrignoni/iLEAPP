@@ -2,18 +2,26 @@ __artifacts_v2__ = {
     "conDev": {
         "name": "Connected Devices",
         "description": "Extracts computer and user names recorded in iTunesPrefs (FRPD)",
-        "author": "@JamesHabben",
+        "author": "@JamesHabben, Claude",
         "creation_date": "2024-10-23",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
         "notes": "Reference: Jack Farley, 'Forensic Analysis of iTunes Backups', "
                  "https://web.archive.org/web/20231205234911/https://farleyforensics.com/2019/04/14/forensic-analysis-of-itunes-backups/ "
-                 "(the post describes iTunesPrefs as holding the last computers and computer users "
-                 "the device was backed up to, and reports older entries being overwritten). This "
-                 "module reads the text strings after a fixed offset and takes them in pairs as "
-                 "user name then computer name; a file that does not follow that order would be "
-                 "mislabelled.",
+                 "(the post describes the iTunesPrefs entry in a backup's Info.plist as holding "
+                 "the last computers and computer users the device was backed up to, and reports "
+                 "older entries being overwritten; this module reads the file of the same name "
+                 "on the device). The module looks for the first occurrence of the five bytes 01 "
+                 "01 80 00 00, starts reading 92 bytes from the start of that marker, and takes "
+                 "the text strings that follow in pairs as user name then computer name; a file "
+                 "that does not follow that order would be mislabelled. A file without those "
+                 "five bytes gives no rows, which does not show that it holds no names. File "
+                 "Offset is where the user name starts in the file. The same pair can fill more "
+                 "than one row: on six of the seven images in sample_data every row holds the "
+                 "same pair, so the number of rows is not a count of computers. No time is "
+                 "reported for an entry, and what the order of the rows means is not "
+                 "established.",
         "paths": ('*/iTunes_Control/iTunes/iTunesPrefs',),
         "output_types": ["html","lava","tsv"],
         "artifact_icon": "devices",
@@ -24,6 +32,7 @@ __artifacts_v2__ = {
             "hickman_ios13": "iOS 13.3.1 | 3 rows",
             "hickman_ios14": "iOS 14.3 | 3 rows",
             "jess_ios15": "iOS 15.0.2 | 2 rows",
+            "belkactf6_tar": "iOS 16.3 | 2 rows",
         }
     }
 }
@@ -58,13 +67,12 @@ def conDev(context):
         
         names = []
         current_name = bytearray()
-        name_start_offset = magic_index + MAGIC_OFFSET
-        for i, byte in enumerate(data[name_start_offset:]):
+        names_start = magic_index + MAGIC_OFFSET
+        for i, byte in enumerate(data[names_start:]):
             if byte == 0:
                 if current_name:
-                    names.append((current_name.decode(), name_start_offset + i - len(current_name)))
+                    names.append((current_name.decode(), names_start + i - len(current_name)))
                     current_name = bytearray()
-                    name_start_offset = name_start_offset + i + 1
             else:
                 current_name.append(byte)
 
