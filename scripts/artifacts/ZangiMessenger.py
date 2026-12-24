@@ -18,30 +18,42 @@ __artifacts_v2__ = {
         "author": "Marco Neumann {kalinko@be-binary.de}, @AlexisBrignoni, Codex",
         "creatin_date": "2026-03-03",
         "creation_date": "2026-03-03",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "pathlib",
         "category": "Messaging",
-        "notes": "Message type labels are a reading of rows from app version 5.6.7 and are not "
-                 "vendor-documented. Which of the eleven mapped codes the tested data held is not "
-                 "recorded here. On the newer layout the Message Type label for an unmapped code is "
-                 "cast to text. On the older layout it is Other/Unknown. ZTYPE (as stored) "
-                 "separately retains the native SQLite value on each joined row in both layouts; "
-                 "it does not establish what the code means. The module reads two database layouts and produces "
-                 "the same columns from each. A row is one joined row: a message that matches "
-                 "more than one group, contact, sender or media row is listed once per match. The "
-                 "layouts are the older single ZZANGIMESSAGE table, and the newer layout where "
-                 "message data moved to a ZZMESSAGE table with per-message sender rows in "
-                 "ZZMESSAGEUSER and attachments in ZZMESSAGEMEDIA. The layout is selected per "
-                 "database from the table present. The newer layout, including its sender, "
-                 "chat-name, media-path and timestamp mapping, was field mapped from a private "
-                 "sample; no sample data is recorded for that sample. ZMESSAGETIME on the newer "
-                 "layout is read as a Cocoa/Core Data timestamp, and Direction is derived from "
-                 "ZISRECEIVED (0 outgoing, 1 incoming); neither reading is sourced, and what in "
-                 "that sample supports them is not recorded here. The same two readings are "
-                 "applied to the older layout. The attachment is matched by file name and is not "
-                 "a link the store records; only files under the app group folder that holds "
-                 "the database are considered, and where more than one file there carries the "
-                 "same name the first in path order is used.",
+        "notes": "Message type labels are not vendor-documented. iphone14plus_ios18 (app version "
+                 "5.6.7) holds two of the eleven mapped codes, 0 and 9, and one unmapped code, 12. "
+                 "The source of the other nine labels is not recorded here. On the newer layout the "
+                 "Message Type label for an unmapped code is cast to text. On the older layout it is "
+                 "Other/Unknown. ZTYPE (as stored) separately shows the stored code on each joined "
+                 "row in both layouts; it does not establish what the code means. The module reads "
+                 "two database layouts and produces the same columns from each. A row is one joined "
+                 "row: a message that matches more than one group, contact, linked contact or media "
+                 "row is listed once per match. The layouts are the older single ZZANGIMESSAGE "
+                 "table, and the newer layout where message data moved to a ZZMESSAGE table with "
+                 "contact rows linked to each message in ZZMESSAGEUSER and attachments in "
+                 "ZZMESSAGEMEDIA. The layout is selected per database from the table present. The "
+                 "newer layout, including its linked contact, chat-name, media-path and timestamp "
+                 "mapping, was field mapped from a private sample; no sample data is recorded for "
+                 "that sample. ZMESSAGETIME on the newer layout is read as a Cocoa/Core Data "
+                 "timestamp, and Direction is derived from ZISRECEIVED (0 outgoing, 1 incoming); "
+                 "neither reading is sourced, and what in that sample supports them is not recorded "
+                 "here. The same two readings are applied to the older layout. Sender Name is left "
+                 "empty on sent rows, and the conversation view labels every row whose Direction is "
+                 "Outgoing as Local User, including system, group event and call rows. Linked "
+                 "Contact Number is the number of the contact linked to the message, on sent and "
+                 "received rows alike: through ZFROM on the older layout, and through the "
+                 "ZZMESSAGEUSER row for the message on the newer one, where the number stored in "
+                 "that row is used when no contact number row is found. On the older layout it is "
+                 "not always the sender: on iphone14plus_ios18 all 10 sent rows point to the other "
+                 "party of the conversation. On a private sample with group chats some sent rows "
+                 "point to the account's own number, and others to a contact row with an empty "
+                 "number, which leaves the column empty. A row whose Direction is Unknown is drawn "
+                 "with the received ones in that view and keeps the linked contact in Sender Name. "
+                 "The attachment is matched by message id, then by the stored media path, then for "
+                 "documents by the message text, so it is a match made by this module; only files "
+                 "under the app group folder that holds the database are considered, and where more "
+                 "than one file there carries the same name the first in path order is used.",
         "paths": (  
             '*/mobile/Containers/Shared/AppGroup/*/zangidb*.sqlite*',
             '*/mobile/Containers/Shared/AppGroup/*/*/image/*/msgId*',
@@ -60,6 +72,7 @@ __artifacts_v2__ = {
                 'directionSentValue': 'Outgoing',
                 'timeColumn': 'Message Timestamp',
                 'senderColumn': 'Sender Name',
+                'sentMessageStaticLabel': 'Local User',
                 'mediaColumn': 'Attachment File'
                 }
         },
@@ -430,7 +443,8 @@ def zangi_messages(context):
             data_list.append((
                 convert_cocoa_core_data_ts_to_utc(row[0]),
                 row[9],
-                row[7],
+                # On a sent row the linked contact is often the other party, not the sender.
+                '' if row[9] == 'Outgoing' else row[7],
                 row[6],
                 row[1],
                 attachment_file,
@@ -458,7 +472,7 @@ def zangi_messages(context):
         'ZTYPE (as stored)',
         'Message ID',
         'Conversation ID',
-        'Sender Number',
+        'Linked Contact Number',
         'Media Path',
         'Media Extension',
         ('Attachment Link', 'media'),
