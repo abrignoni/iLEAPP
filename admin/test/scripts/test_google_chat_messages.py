@@ -14,6 +14,8 @@ from datetime import datetime, timezone
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
 
+from admin.test.scripts.test_google_chat_calls import (  # pylint: disable=wrong-import-position
+    ENDED_UTC, LINK, ended_call)
 from scripts.artifacts import googleChat  # pylint: disable=wrong-import-position
 from scripts.context import Context  # pylint: disable=wrong-import-position
 
@@ -62,6 +64,8 @@ class GoogleChatMessagesTests(unittest.TestCase):
                     ('m3', 'g2', '2', 'three'), ('m4', 'g1', 'not in users', 'four'))):
                 db.execute('INSERT INTO topic_messages VALUES (?,?,?,?,2,?,NULL,?,?,?,NULL,0)',
                            (message, group, 't', sender, SENT + number * 1_000_000, text, NONE, NONE))
+            db.execute("INSERT INTO topic_messages VALUES ('m5', 'g1', 't', 'owner', 2, ?, NULL, '', "
+                       "?, ?, NULL, 0)", (SENT + 4_000_000, ended_call(), NONE))
             db.execute("UPDATE topic_messages SET edit_time = ? WHERE id = 'm1'", (SENT + 5_000_000,))
             db.execute("UPDATE topic_messages SET creator_id = 'tombstone', text_body = '', "
                        "is_tombstone = 1, delete_time = ? WHERE id = 'm3'", (SENT + 9_000_000,))
@@ -97,7 +101,18 @@ class GoogleChatMessagesTests(unittest.TestCase):
     def test_a_sender_the_users_table_lacks_does_not_drop_the_message(self):
         row = self._row('m4', 'Live')
         self.assertEqual((row['Message'], row['Message Author'], row['Is Sent']), ('four', None, 0))
-        self.assertEqual(len(self.rows), 5)
+        self.assertEqual(len(self.rows), 6)
+
+    def test_a_call_fills_its_own_columns(self):
+        row = self._row('m5', 'Live')
+        self.assertEqual((row['Timestamp'], row['Call End Time'], row['Call Status'], row['Meeting Link']),
+                         (SENT_UTC.replace(second=24), ENDED_UTC, 'CALL_ENDED', LINK))
+
+    def test_a_message_without_a_call_leaves_the_call_columns_blank(self):
+        for row in self.rows:
+            if row['Message ID'] != 'm5':
+                self.assertEqual((row['Call End Time'], row['Call Status'], row['Meeting Link']),
+                                 ('', '', ''))
 
     def test_the_conversation_view_splits_by_group_and_shows_the_name(self):
         view = googleChat.__artifacts_v2__['google_chat']['data_views']['conversation']
