@@ -9,7 +9,26 @@ __artifacts_v2__ = {
 'last_update_date': '2026-12-24',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'Original parser and Photos.sqlite research: Scott Koenig, https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/. Raw enum projections preserve stored NULL and unknown values; per-value interpretations are not emitted.' ' iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen. On iOS 27 the album list join table and its column (Z_32ALBUMLISTS and Z_32ALBUMS on iOS 26) take the GenericAlbum entity number from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers GenericAlbum higher than iOS 26.5.2 does.',
+'notes': ("Original parser and Photos.sqlite research: Scott Koenig, "
+                 "https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/. Raw "
+                 "Value columns show the stored number and give it no label. The 20 rows seen are on 7 "
+                 "images, iOS 15.3.1 to 26.5.2. The query for iOS 17.6 up to 18 returned none on "
+                 "felix_ios17, the one image it ran on. None has a linked conversation, so every "
+                 "SWYConverszGenAlbum column is blank on them. The Syndication Identifier can link an "
+                 "asset to a message. On all 20 rows it has the form at_<number>_<GUID>. On 19 of them the"
+                 " GUID equals a message.guid in sms.db on the same image. On the other it matches none. "
+                 "This artifact does not read sms.db. The module does not check the Shared with You (SWY) "
+                 "meaning that the Syndication Identifier header names. Date columns are stored as seconds"
+                 " since 2001-01-01 UTC and are reported in UTC to the whole second. The EXIF string is "
+                 "shown as stored and carries no zone on the rows seen. On the 19 rows that have a string,"
+                 " it equals Date Created shifted by the time zone offset stored with the same asset. Each"
+                 " time header except SortToken follows the stored column name. Which event the time marks"
+                 " is not established. SortToken is a FLOAT column, not a date column. The module shows it"
+                 " as a time. It equals Date Created on all 20 rows. A stored 0 is left blank. What it "
+                 "marks, and the CameraRoll in its header, are not established. iOS 27 is read with the "
+                 "same query as iOS 26. No image in sample_data is iOS 27. On iOS 27 the album list join "
+                 "table and its column (Z_32ALBUMLISTS and Z_32ALBUMS on iOS 26) take the GenericAlbum "
+                 "entity number from the Z_PRIMARYKEY table of the store before the query runs."),
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "refresh",
@@ -29,6 +48,17 @@ __artifacts_v2__ = {
 'hickman_ios14': 'iOS 14.3 | 0 rows',
 'jess_ios15': 'iOS 15.0.2 | 0 rows',
 'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+'hickman_ios15': 'iOS 15.3.1 | 1 row',
+'belkactf6_tar': 'iOS 16.3 | 0 rows',
+'hexordia_ios1651': 'iOS 16.5.1 | 0 rows',
+'adams_iphone12mini': 'iOS 17.1.1 | 0 rows',
+'hc_ios17_2': 'iOS 17.2.1 | 0 rows',
+'cookbook_ios1751': 'iOS 17.5.1 | 0 rows',
+'iphone14plus_ios18_mvs2025': 'iOS 18.0 | 0 rows',
+'falken_ios26': 'iOS 26.2.1 | 0 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 4 rows',
+'hc_ios26': 'iOS 26.5.2 | 0 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 1 row',
 }
 },
 'Ph026_2SyndicationPLAssetsSyndPL': {
@@ -41,7 +71,34 @@ __artifacts_v2__ = {
 'last_update_date': '2026-12-24',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'Original parser and Photos.sqlite research: Scott Koenig, https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/. Raw enum projections preserve stored NULL and unknown values; per-value interpretations are not emitted.' ' iOS 27.2 is read with the same query as iOS 26. No image in sample_data is iOS 27. On iOS 27 the album list join table and its column (Z_32ALBUMLISTS and Z_32ALBUMS on iOS 26) take the GenericAlbum entity number from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers GenericAlbum higher than iOS 26.5.2 does.',
+'notes': ("Original parser and Photos.sqlite research: Scott Koenig, "
+                 "https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/. Raw "
+                 "Value columns show the stored number and give it no label. Not every row comes from "
+                 "Messages. On the 16 images with rows, 77 of 270 rows have a zAddAssetAttr Imported by "
+                 "Bundle Identifier other than com.apple.MobileSMS. Most of these are Apple file provider "
+                 "identifiers. Those 77 have no linked conversation, so their SWYConverszGenAlbum columns "
+                 "are blank. The Syndication Identifier can link an asset to a message. On the other 193 "
+                 "rows, on 15 images, it has the form at_<number>_<GUID>, and the GUID equals a "
+                 "message.guid in sms.db on all 193. On those rows Import Session ID equals the "
+                 "chat_identifier of the message's chat on 179, its group_id on 13 and neither on 1. This "
+                 "artifact does not read sms.db. The module does not check the Shared with You (SWY) "
+                 "meaning that the Syndication Identifier header names. A Date Created shown as 0000-12-30"
+                 " 00:00:00 is the stored value -63114076800, Foundation's distantPast constant, and not a"
+                 " capture time; SortToken holds the same value on those rows. There are 6: 2 each on "
+                 "dexter_ios18 and otto_ios17, 1 each on felix_ios17 and felix23_ios16. Date columns are "
+                 "stored as seconds since 2001-01-01 UTC and are reported in UTC to the whole second. The "
+                 "EXIF string is shown as stored and carries no zone on the rows seen. On the 158 rows "
+                 "that have a string and a stored offset, it equals Date Created shifted by the time zone "
+                 "offset stored with the same asset. Each time header except SortToken follows the stored "
+                 "column name. Which event the time marks is not established. SortToken is a FLOAT column,"
+                 " not a date column. The module shows it as a time. It equals Date Created on all 177 "
+                 "rows where it is not 0. A stored 0 is left blank, as on the other 93. What it marks, and"
+                 " the CameraRoll in its header, are not established. The SWYConverszGenAlbum dates belong"
+                 " to the conversation record, not to the asset. The Ph025.2 notes say what is known about"
+                 " them. The images with rows run iOS 15.3.1 to 26.5.2. iOS 27 is read with the same query"
+                 " as iOS 26. No image in sample_data is iOS 27. On iOS 27 the album list join table and "
+                 "its column (Z_32ALBUMLISTS and Z_32ALBUMS on iOS 26) take the GenericAlbum entity number"
+                 " from the Z_PRIMARYKEY table of the store before the query runs."),
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "message",
@@ -58,6 +115,17 @@ __artifacts_v2__ = {
 'felix23_ios16': 'iOS 16.5 | 9 rows',
 'jess_ios15': 'iOS 15.0.2 | 0 rows',
 'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+'hickman_ios15': 'iOS 15.3.1 | 4 rows',
+'belkactf6_tar': 'iOS 16.3 | 0 rows',
+'hexordia_ios1651': 'iOS 16.5.1 | 0 rows',
+'adams_iphone12mini': 'iOS 17.1.1 | 8 rows',
+'hc_ios17_2': 'iOS 17.2.1 | 22 rows',
+'cookbook_ios1751': 'iOS 17.5.1 | 6 rows',
+'iphone14plus_ios18_mvs2025': 'iOS 18.0 | 0 rows',
+'falken_ios26': 'iOS 26.2.1 | 13 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 11 rows',
+'hc_ios26': 'iOS 26.5.2 | 1 row',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 31 rows',
 }
 }
 }
