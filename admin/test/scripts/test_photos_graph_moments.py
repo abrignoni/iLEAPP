@@ -106,10 +106,10 @@ class PhotosGraphMomentsTest(unittest.TestCase):
         self.assertEqual(row[6:9], (42.6847, -73.8186, 'MOMENT-UUID-1'))
         # located photos of that moment inside the edge's window only, in capture order
         self.assertEqual(row[10], 'DCIM/100APPLE/IMG_0001.MOV, DCIM/100APPLE/IMG_0002.HEIC')
-        # no DCIM files in the extraction: nothing attached, and the check says which and why
-        self.assertEqual(row[11], '0 of 2 attached (path and size match Photos.sqlite); not attached: '
-                                  'DCIM/100APPLE/IMG_0001.MOV (not in the extraction), '
-                                  'DCIM/100APPLE/IMG_0002.HEIC (not in the extraction)')
+        # no DCIM files collected: nothing attached, and the check says which and why
+        self.assertEqual(row[11], '0 of 2 attached by path and size; not attached: '
+                                  'DCIM/100APPLE/IMG_0001.MOV (no file found at that path under Media/DCIM), '
+                                  'DCIM/100APPLE/IMG_0002.HEIC (no file found at that path under Media/DCIM)')
         self.assertIsNone(row[12])
         self.assertEqual(source.split('\n'), [str(graph), str(photos)])
 
@@ -184,13 +184,19 @@ class ResolvePhotoFileTest(unittest.TestCase):
     def test_same_name_in_another_folder_is_not_used(self):
         other = self._file(self.media, 'DCIM/101APPLE/IMG_0001.HEIC', b'x' * 10)
         self.assertEqual(_resolve(self.media_root, [other], 'DCIM/100APPLE/IMG_0001.HEIC', 10),
-                         (None, 'not in the extraction'))
+                         (None, 'no file found at that path under Media/DCIM'))
+
+    def test_photo_outside_dcim_was_not_searched_for(self):
+        # the artifact collects Media/DCIM only, so it cannot say whether this file exists
+        dcim = self._file(self.media, 'DCIM/100APPLE/IMG_0001.HEIC', b'x' * 10)
+        self.assertEqual(_resolve(self.media_root, [dcim], 'PhotoData/CPLAssets/group1/A.HEIC', 10),
+                         (None, 'not searched for: outside Media/DCIM'))
 
     def test_another_media_tree_is_not_used(self):
         # the same folder and name under a different Media folder (another copy of the tree)
         elsewhere = self._file(self.root / 'copy' / 'Media', 'DCIM/100APPLE/IMG_0001.HEIC', b'x' * 10)
         self.assertEqual(_resolve(self.media_root, [elsewhere], 'DCIM/100APPLE/IMG_0001.HEIC', 10),
-                         (None, 'not in the extraction'))
+                         (None, 'no file found at that path under Media/DCIM'))
 
     def test_more_than_one_file_at_the_path(self):
         path = self._file(self.media, 'DCIM/100APPLE/IMG_0001.HEIC', b'x' * 10)

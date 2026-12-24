@@ -1,61 +1,59 @@
 __artifacts_v2__ = {
     "photosGraphMoments": {
         "name": "Photos Graph Moment Locations (photosgraph.kgdb)",
-        "description": "Places the Photos app's knowledge graph (photosgraph.kgdb) links a moment "
-                       "(a group of photos) to: the time window, coordinates and photo count the link "
-                       "records, the place's name and coordinates, the moment's identifier, and the "
-                       "moment's located photos captured inside that window.",
+        "description": "Places the Photos app's knowledge graph (photosgraph.kgdb) links a moment"
+                       " (a group of photos) to: the time window, coordinates and photo count the"
+                       " link records, the place's name and coordinates, the moment's identifier,"
+                       " and the moment's located photos and videos captured inside that window.",
         "author": "Heather Charpentier, Claude",
         "creation_date": "2026-10-14",
-        "last_update_date": "2026-11-06",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Photos & Media",
-        "notes": "The graph is a generic store of nodes (things such as a moment or an address), "
-                 "edges (links between two nodes) and named attributes on either (Attribute, "
-                 "NodeValue, EdgeValue). Each row is an edge that carries a lat attribute (every such "
-                 "edge on the extractions checked also carried lng): "
-                 "the times, coordinates and count are its utcs, utce (Unix seconds), lat, lng and noa; "
-                 "the moment identifier is the lclid of the node it starts from; the Address column is "
-                 "the name attribute of the node it points to and its coordinates are that node's lat "
-                 "and lng. No source says the name is an address: most names on the extractions "
-                 "checked carry a street number and some do not. Column meanings "
-                 "come from the attribute names and from cross-checks against Photos.sqlite, not from "
-                 "Apple documentation. A moment can link to more than one place, one row each, so a "
-                 "Moment Identifier can repeat. "
-                 "Checked on 19 extractions (iOS 15 to 26; 16 hold located edges, 3 hold no lat "
-                 "attribute and give no rows): 751 moments counted per extraction (745 distinct "
-                 "identifiers, 6 present in two extractions of the same device), 674 with one place, "
-                 "64 with two, 11 with three, 2 with four. Every edge's lclid matched a ZMOMENT.ZUUID and its utcs to utce "
-                 "window lay inside that moment's ZSTARTDATE to ZENDDATE; the window equalled the "
-                 "moment's span for 561 of the 674 one-place moments and for one edge in 3 of the 77 "
-                 "others (where the other place's window lies inside it). This is consistent with utcs "
-                 "and utce being the time span of the photos at that place rather than of the whole "
-                 "moment; no source states this. "
-                 "The Photos column lists, in capture order, the ZDIRECTORY / ZFILENAME of the "
-                 "moment's ZASSET rows whose ZDATECREATED falls inside the edge's utcs to utce window "
-                 "and whose ZLATITUDE is not -180 (the stored value the other iLEAPP Photos artifacts "
-                 "treat as no location; a source for what -180 marks was not found). This is a match "
-                 "on time, not a link the artifact reads from the store: no column read here names "
-                 "which photo belongs to which place. On the 19 "
-                 "extractions the photos listed this way equalled noa for 824 of 843 edges; for the "
-                 "other 19 the window held more located photos than noa (5 of them overlap another "
-                 "place's window in the same moment). When the counts differ the photos are listed but "
-                 "not attached, and Photo Check says so. "
-                 "When they agree, the Photo Media column attaches a listed photo only when exactly "
-                 "one file exists at its stored ZDIRECTORY / ZFILENAME (compared without regard to "
-                 "letter case) inside the same Media folder as "
-                 "the Photos.sqlite being read, and that file's size equals the ZORIGINALFILESIZE "
-                 "Photos.sqlite stored for it; any other photo is not attached and Photo Check names it "
-                 "and why. That match is by path and size and does not prove the file's content: no "
-                 "file hash is compared. A HEIC still (a file whose header identifies it as HEIC) is attached as a JPEG "
-                 "copy made for the report (PNG when it has transparency); the original file is not changed. The "
-                 "Photos columns are empty when Photos.sqlite is not in the extraction. "
-                 "The moments are groups of photos in the library, which may not have been taken on "
-                 "this device; a row does not establish that the device was at the place. Moment "
-                 "approximate locations are also reported per asset by the Photos REFforAssetAnalysis "
-                 "artifacts. Not covered: edges and nodes without lat / lng (scenes, people, dates "
-                 "and the other graph labels) and the tombstone tables. Reference: Cellebrite, 'Was it "
-                 "actually there? Locations Cheat Sheet' (May 2026), Media: photosgraph.kgdb.",
+        "notes": ("photosgraph.kgdb is a store of nodes, edges (links between two nodes) and named "
+                 "attributes on either. Each row is an edge that has a lat attribute. Start and End are "
+                 "its utcs and utce (Unix seconds, UTC). A value at or before 1970-01-01 is left blank: "
+                 "one iphone12_ios18 row holds such values. Latitude, Longitude, Photo Count and Relevance"
+                 " are its lat, lng, noa and relevance. Moment Identifier is the lclid of the node the "
+                 "edge starts from. Address and its coordinates are the name, lat and lng of the node it "
+                 "points to. The graph's own Label table labels that node Address on all 980 rows of the "
+                 "19 images other than hickman_ios14. The name is empty on 2 abe_ios16 rows and absent on "
+                 "the 3 hickman_ios14 rows. A moment can link to more than one place, one row each, so a "
+                 "Moment Identifier can repeat. Column meanings come from the attribute names and from "
+                 "comparison with Photos.sqlite, not from Apple documentation. Counts here were measured "
+                 "on 983 rows (883 moments counted per image, 877 distinct) from the 20 images with rows "
+                 "in sample_data. Latitude and Longitude equalled the average of the coordinates of the "
+                 "located photos in the window on all 957 rows where the photo count agrees, so on a row "
+                 "with several photos the point may not be where any one photo was taken. What Relevance "
+                 "measures is not established. Every lclid matched a ZMOMENT.ZUUID and every window lay "
+                 "inside that moment's ZSTARTDATE to ZENDDATE, often covering only part of it. This is "
+                 "consistent with the window being the time span of the photos at that place; no source "
+                 "states it. Photos in Window lists, in capture order, the ZDIRECTORY / ZFILENAME of the "
+                 "moment's ZASSET rows whose ZDATECREATED falls inside the window and whose ZLATITUDE is "
+                 "not -180, read here as no location (no source for that value was found). It includes "
+                 "videos, and noa counts them too. This is a match on time: no column read here names "
+                 "which photo belongs to which place. The list equalled noa on 957 rows, held more photos "
+                 "on 22 and fewer on 1, and 3 rows (hickman_ios14) have no noa. When the counts differ or "
+                 "noa is absent, the photos are listed but not attached, and Photo Check says so. When "
+                 "they agree, Photo Media attaches a photo only when exactly one file exists at its stored"
+                 " path (compared without regard to letter case) inside the same Media folder as the "
+                 "Photos.sqlite being read, and its size equals the stored ZORIGINALFILESIZE; Photo Check "
+                 "names any other photo and why. No file hash is compared, so this does not prove the "
+                 "file's content. Only Media/DCIM is searched for photos. A photo stored elsewhere "
+                 "(PhotoData/CPLAssets on these images) is not searched for, and Photo Check says so when "
+                 "the counts agree: look for it in the extraction. When the original is absent, check "
+                 "PhotoData/Thumbnails/V2 for a folder of the same path: it held a file for 747 of 748 "
+                 "such photos on abe_ios16, dexter_ios18, felix_ios17, hickman_ios15 and iphone11_ios17. A"
+                 " HEIC still is attached as a JPEG copy made for the report (PNG when it has "
+                 "transparency); one that cannot be converted is attached as it is and may not display. "
+                 "The Photos columns are empty when Photos.sqlite is not in the extraction. The photos may"
+                 " not have been taken on this device; a row does not establish that the device was at the"
+                 " place. Moment approximate locations are also reported per asset by the Photos "
+                 "REFforAssetAnalysis artifacts for iOS 14, 16, 17, 18 and 26, not by the iOS 15 one. Not "
+                 "covered: edges without a lat (scenes, people, dates and others), the tombstone tables, "
+                 "and the iOS 13 layout, which keeps each attribute in its own table (hickman_ios13 holds "
+                 "2 located edges and gives no rows). Reference: Cellebrite, 'Was it actually there? "
+                 "Locations Cheat Sheet' (May 2026), Media: photosgraph.kgdb."),
         "paths": ('*/PhotoData/Caches/GraphService/PhotosGraph/photosgraph.kgdb*',
                   '*/mobile/Media/PhotoData/Photos.sqlite*',
                   '*/mobile/Media/DCIM/*/*'),
@@ -63,13 +61,30 @@ __artifacts_v2__ = {
         "artifact_icon": "photo",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | 309 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 3 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
             "cookbook_ios1751": "iOS 17.5.1 | 3 rows",
             "dexter_ios18": "iOS 18.3.2 | 189 rows",
+            "falken_ios26": "iOS 26.2.1 | 2 rows",
+            "felix23_ios16": "iOS 16.5 | 9 rows",
             "felix_ios17": "iOS 17.6.1 | 11 rows",
+            "fsfull002_ios17": "iOS 17.1 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 9 rows",
             "hc_ios18_7": "iOS 18.7.8 | 6 rows",
+            "hc_ios26": "iOS 26.5.2 | 6 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 10 rows",
+            "hickman_ios13": "iOS 13.3.1 | 0 rows",
+            "hickman_ios14": "iOS 14.3 | 3 rows",
+            "hickman_ios15": "iOS 15.3.1 | 12 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 55 rows",
+            "iphone11_ios17": "iOS 17.3 | 78 rows",
+            "iphone12_ios18": "iOS 18.7 | 2 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 0 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 1 rows",
             "jess_ios15": "iOS 15.0.2 | 0 rows",
             "magnet_ios16": "iOS 16.1.1 | 10 rows",
             "otto_ios17": "iOS 17.5.1 | 195 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 70 rows",
         }
     }
 }
@@ -108,7 +123,9 @@ def _resolve(media_root, found, relative, stored_size):
     want = f'{media_root}/{relative.lower()}'
     hits = [p for p in found if _norm(p) == want]
     if not hits:
-        return None, 'not in the extraction'
+        if not relative.lower().startswith('dcim/'):        # paths asks only for Media/DCIM
+            return None, 'not searched for: outside Media/DCIM'
+        return None, 'no file found at that path under Media/DCIM'
     if len(hits) > 1:
         return None, 'more than one file at that path'
     if stored_size is None:
@@ -221,7 +238,7 @@ def photosGraphMoments(context):
                 refs.append(ref)
             else:
                 problems.append(f'{relative} ({reason or "could not be attached"})')
-        check = f'{len(refs)} of {len(entries)} attached (path and size match Photos.sqlite)'
+        check = f'{len(refs)} of {len(entries)} attached by path and size'
         if problems:
             check += '; not attached: ' + ', '.join(problems)
         return refs or None, check
