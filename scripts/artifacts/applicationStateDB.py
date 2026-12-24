@@ -78,7 +78,7 @@ __artifacts_v2__ = {
                        "application use or that the user viewed the image contents.",
         "author": "@mxkrt - @AlexisBrignoni",
         "creation_date": "2025-08-04",
-        "last_update_date": "2026-12-11",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "One row per snapshot in each snapshot group's list of each application's XBApplicationSnapshotManifest. A snapshot can hold variant snapshots under its variants key. A variant that is also in the group's list (every variant on the 14 tested images from iOS 13.3.1 to 18.7.8) is reported once, as that list entry, with Variant Of naming its parent snapshot's identifier; a variant not in the list (all 82 on the iOS 12.4 image) gets a row of its own with its stored identifier, relative path and dates. Variant Of was filled on 1,309 of 7,295 rows in the creation date artifact on the 15 tested images. Bundle ID is the bundleIdentifier from the application's compatibilityInfo; where "
@@ -124,7 +124,7 @@ __artifacts_v2__ = {
                        "user viewed the image contents at that time.",
         "author": "@mxkrt - @AlexisBrignoni",
         "creation_date": "2025-08-04",
-        "last_update_date": "2026-12-11",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "One row per snapshot in each snapshot group's list of each application's XBApplicationSnapshotManifest. A snapshot can hold variant snapshots under its variants key. A variant that is also in the group's list (every variant on the 14 tested images from iOS 13.3.1 to 18.7.8) is reported once, as that list entry, with Variant Of naming its parent snapshot's identifier; a variant not in the list (all 82 on the iOS 12.4 image) gets a row of its own with its stored identifier, relative path and dates. Variant Of was filled on 1,309 of 7,295 rows in the creation date artifact on the 15 tested images; in this artifact it was filled on 209 of 833 rows, on 10 of the 15 images. Bundle ID is the bundleIdentifier from the application's compatibilityInfo; where "
@@ -190,7 +190,7 @@ _snapshot = _nt('snapshot', 'creationDate lastUsedDate expirationDate '
                             'contentType imageOpaque requiredOSVersion')
 
 # display headers for the snapshot analysis results
-_snapshot_headers = (('Creation Date', 'datetime'), ('Last Used Date', 'datetime'),
+_snapshot_headers = (('Creation Date', 'datetime'), ('Snapshot lastUsedDate (as stored)', 'datetime'),
                      ('Expiration Date', 'datetime'), 'Bundle ID', 'Snapshot Group',
                      'Snapshot Index (position)', 'Variant Of', 'Variant ID',
                      'Launch Interface Identifier', 'Relative Path',
@@ -265,11 +265,11 @@ def get_snapshot_lastUsedDate(context):
                 new_entry.append(getattr(entry, fld))
         new_data_list.append(new_entry)
 
-    # swap Last Used Date and Creation Date in headers as well
+    # swap Snapshot lastUsedDate and Creation Date in headers as well
     names = [hdr[0] if isinstance(hdr, tuple) else hdr for hdr in _snapshot_headers]
-    last_idx = names.index('Last Used Date')
-    new_headers = [hdr for hdr, name in zip(_snapshot_headers[1:], names[1:]) if name != 'Last Used Date']
-    new_headers.insert(0, ('Last Used Date', 'datetime'))
+    last_idx = names.index('Snapshot lastUsedDate (as stored)')
+    new_headers = [hdr for hdr, name in zip(_snapshot_headers[1:], names[1:]) if name != 'Snapshot lastUsedDate (as stored)']
+    new_headers.insert(0, ('Snapshot lastUsedDate (as stored)', 'datetime'))
     new_headers.insert(last_idx, ('Creation Date', 'datetime'))
 
     return new_headers, new_data_list, file_found

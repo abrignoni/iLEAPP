@@ -14,10 +14,13 @@ __artifacts_v2__ = {
                        "https://dfir.pubpub.org/pub/xqvcn3hj/release/1",
         "author": "@KevinPagano3 - @Johann-PLW - @SQLMcGee",
         "creation_date": "2022-08-15",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Health & Fitness",
-        "notes": "The Fahrenheit assumption for HKWeatherTemperature is inherited "
+        "notes": "Latitude and Longitude are the workout's _HKPrivateWorkoutWeatherLocationCoordinates metadata "
+                 "values, a location tied to the weather reading by name. They are not shown to be a position on "
+                 "the workout's route. "
+                 "The Fahrenheit assumption for HKWeatherTemperature is inherited "
                  "from community queries and unverified. Activity type labels are the "
                  "member names of the HKWorkoutActivityType enumeration and Location Type "
                  "labels (2 Indoor, 3 Outdoor) those of HKWorkoutSessionLocationType, read "

@@ -12,7 +12,13 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Photos & Media",
-        "notes": 'Supported schemas: iOS 12-14 queries; on iOS 14 and later the iOS 14 query is run, '
+        "notes": "Last Share Recorded (may be unsent) is ZLASTSHAREDDATE. In Scott Koenig's tests on iOS 14 and "
+                 "15 a photo placed in a message draft that was never sent also got this date, and some shares "
+                 "left it blank. Library Record Modified is ZMODIFICATIONDATE of the asset record. In the same "
+                 "tests it changed after a caption and a favorite, and the system can change it by itself, so it "
+                 "does not show that the file was changed "
+                 "(https://theforensicscooter.com/2022/05/02/photos-sqlite-query-documentation-notable-artifacts/). "
+                 'Supported schemas: iOS 12-14 queries; on iOS 14 and later the iOS 14 query is run, '
                  'with columns the database lacks read as empty. The query is selected from '
                  'the iOS version read for the input; when none has been read, nothing is queried. A row is one combination of asset, detected face and album, so an '
                  'asset with several faces or in several albums has several rows. Faces and persons '
@@ -656,8 +662,8 @@ _HEADERS_IOS12 = (
     'Age Type Estimate', 'Gender', 'Glasses Type', 'Facial Hair Type', 'Baldness', 'Color Space',
     'Duration',
     'Video Duration', 'Complete', 'Visibility State', 'Favorite', 'Hidden File?', 'Trash State',
-    'File Trash Date', 'View Count', 'Play Count', 'Share Count', 'Last Shared Date',
-    'File Modification Date',
+    'File Trash Date', 'View Count', 'Play Count', 'Share Count', 'Last Share Recorded (may be unsent)',
+    'Library Record Modified',
     'Has Adjustments?', 'Adjustment Timestamp', 'Original File Size', 'File Height', 'Org File Height',
     'File Width', 'Org File Width', 'Orientation', 'Org Orientation', 'Timezone Name', 'Timezone Offset',
     'File Location Data', 'Latitude', 'Longitude', ('Horizontal Accuracy (as stored)', 'number'), 'Shifted Location Valid',
@@ -679,7 +685,7 @@ _HEADERS_IOS13 = (
     'Facial Hair Type',
     'Baldness', 'Color Space', 'Duration', 'Video Duration', 'Complete', 'Visibility State', 'Favorite',
     'Hidden File?', 'Trash State', 'File Trash Date', 'View Count', 'Play Count', 'Share Count',
-    'Last Shared Date', 'File Modification Date', 'Has Adjustments?', 'Adjustment Timestamp',
+    'Last Share Recorded (may be unsent)', 'Library Record Modified', 'Has Adjustments?', 'Adjustment Timestamp',
     'Original File Size', 'File Height', 'Org File Height', 'File Width', 'Org File Width', 'Orientation',
     'Org Orientation', 'Timezone Name', 'Timezone Offset', 'Infered Timezone Offset', 'File Location Data',
     'Latitude', 'Longitude', ('Horizontal Accuracy (as stored)', 'number'), 'Shifted Location Valid', 'Reverse Location Data is Valid',
@@ -700,7 +706,7 @@ _HEADERS_IOS14 = (
     'Facial Hair Type',
     'Baldness', 'Color Space', 'Duration', 'Video Duration', 'Complete', 'Visibility State', 'Favorite',
     'Hidden File?', 'Trash State', 'File Trash Date', 'View Count', 'Play Count', 'Share Count',
-    'Last Shared Date', 'File Modification Date', 'Has Adjustments?', 'Adjustment Timestamp',
+    'Last Share Recorded (may be unsent)', 'Library Record Modified', 'Has Adjustments?', 'Adjustment Timestamp',
     'Original File Size', 'File Height', 'Org File Height', 'File Width', 'Org File Width', 'Orientation',
     'Org Orientation', 'Timezone Name', 'Timezone Offset', 'Infered Timezone Offset', 'File Location Data',
     'Latitude', 'Longitude', ('Horizontal Accuracy (as stored)', 'number'), 'Shifted Location Valid', 'Reverse Location Data is Valid',

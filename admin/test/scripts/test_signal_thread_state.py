@@ -84,7 +84,7 @@ class SignalThreadState(unittest.TestCase):
             INSERT INTO model_SignalRecipient VALUES (1, '+15555550101', NULL, 1, 'a'),
                 (2, '+15555550102', NULL, {MUTED}, 'b'), (3, '+15555550103', NULL, NULL, 'c');''')
         rows = _run(signalIOS.get_signalIOSContacts, connection)
-        self.assertEqual([(row['Unregistered'], row['Unregistered Timestamp']) for row in rows],
+        self.assertEqual([(row['Unregistered'], row['Found Unregistered']) for row in rows],
                          [('Yes', ''), ('Yes', MUTED_TIME), ('No', '')])
 
 

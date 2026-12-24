@@ -134,7 +134,7 @@ __artifacts_v2__ = {
         }
     },
     "uber_cached_locations": {
-        "name": "Uber - Cached Locations",
+        "name": "Uber - Cached Places",
         "description": "Parses cached locations from database.db.",
         "author": 'Django Faiola, @AlexisBrignoni, Codex, Claude',
         "creation_date": "2024-05-30",
@@ -535,7 +535,7 @@ def uber_searched_rides(context):
     data_headers = (('Timestamp', 'datetime'), 'timestamp_ms (as stored)', 'Tag', 'Title', 'Address', 'Latitude', 'Longitude', 'Record Reference')
     return data_headers, data_list, context.get_relative_path(source_path)
 
-# --- Artefacto 6: Cached Locations ---
+# --- Artefacto 6: Cached Places ---
 @artifact_processor
 def uber_cached_locations(context):
     source_path = _first_sqlite_db_with_table(context, 'place')

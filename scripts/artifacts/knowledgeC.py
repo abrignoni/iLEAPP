@@ -241,12 +241,12 @@ __artifacts_v2__ = {
                        "and the source device where one is recorded.",
         "author": "mxkrt@lsjam.nl",
         "creation_date": "2025-09-13",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "One row per row of the /app/usage stream. Start Time and End Time are ZSTARTDATE and "
                  "ZENDDATE. Times are converted from Cocoa seconds to UTC and shown to the whole second; a "
-                 "stored fraction of .9995 or more, seen in Time Added on 5 of the tested rows, shows the "
+                 "stored fraction of .9995 or more, seen in Creation Date (as stored) on 5 of the tested rows, shows the "
                  "next second. Application is ZVALUESTRING as stored; 19 of the tested values are a single "
                  "word and not a dotted identifier. Source Device ID is ZSOURCE.ZDEVICEID and is blank "
                  "when none is recorded. Names in Apple's CoreDuet code (macOS 27.2.1, 26B131) use a "
@@ -254,7 +254,7 @@ __artifacts_v2__ = {
                  "read. A row that has one should not be read as use of this device. On the 25 images in "
                  "sample_data 124 of the 9,580 rows have one, on 4 images (81 of the 152 rows on "
                  "felix_ios17). On those 4 images knowledgeC - Sync Peers lists all 6 of these IDs, 3 of "
-                 "them with a model. Time Added is ZCREATIONDATE, and on rows with a Source Device ID it "
+                 "them with a model. Creation Date (as stored) is ZCREATIONDATE, and on rows with a Source Device ID it "
                  "should not be read as when the row reached this store: on all 124, ZLOCALCREATIONDATE "
                  "(not reported) is later, and on the 9,456 rows without one the two are equal. The name "
                  "suggests the time the row was written to this store, which is not established for iOS. "
@@ -297,7 +297,7 @@ __artifacts_v2__ = {
                        "Time, with the source device where one is recorded.",
         "author": "mxkrt@lsjam.nl",
         "creation_date": "2025-09-13",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "The rows of knowledgeC - App Usage with End Time first, written to the timeline only, so "
@@ -307,7 +307,7 @@ __artifacts_v2__ = {
                  "the tested images was not read. A row that has one should not be read as use of this "
                  "device. On the 25 images in sample_data 124 of the 9,580 rows have one, on 4 images (81 "
                  "of the 152 rows on felix_ios17). On those 4 images knowledgeC - Sync Peers lists all 6 "
-                 "of these IDs, 3 of them with a model. Time Added is ZCREATIONDATE, and on rows with a "
+                 "of these IDs, 3 of them with a model. Creation Date (as stored) is ZCREATIONDATE, and on rows with a "
                  "Source Device ID it should not be read as when the row reached this store: on all 124, "
                  "ZLOCALCREATIONDATE (not reported) is later, and on the 9,456 rows without one the two "
                  "are equal. The name suggests the time the row was written to this store, which is not "
@@ -893,7 +893,7 @@ def knowledgeC_AppUsage(context):
             data_list.append((start_time, end_time, added_time, row[3], row[4]))
 
     data_headers = (
-        ('Start Time', 'datetime'), ('End Time', 'datetime'), ('Time Added', 'datetime'), 'Application',
+        ('Start Time', 'datetime'), ('End Time', 'datetime'), ('Creation Date (as stored)', 'datetime'), 'Application',
         'Source Device ID')
 
     return data_headers, data_list, db_file
@@ -940,7 +940,7 @@ def knowledgeC_AppUsage_EndTime(context):
             data_list.append((end_time, start_time, added_time, row[3], row[4]))
 
     data_headers = (
-        ('End Time', 'datetime'), ('Start Time', 'datetime'), ('Time Added', 'datetime'), 'Application',
+        ('End Time', 'datetime'), ('Start Time', 'datetime'), ('Creation Date (as stored)', 'datetime'), 'Application',
         'Source Device ID')
     return data_headers, data_list, db_file
 

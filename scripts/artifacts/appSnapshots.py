@@ -7,7 +7,7 @@ __artifacts_v2__ = {
                        "KTX files that do not decode are left out.",
         "author": "@ydkhatri - @AlexisBrignoni",
         "creation_date": "2020-07-23",
-        "last_update_date": "2026-12-19",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Installed Apps",
         "notes": "Apple explains that UIKit takes a snapshot of the app's user interface after it enters the "
@@ -23,8 +23,8 @@ __artifacts_v2__ = {
                  "from the file's time on the device (68 of 68 rows on ctf2020_ios12). For a folder input it is the "
                  "time of the copy on the examiner's disk, which whatever copied the extraction set and which may "
                  "not be a time from the device. For an iTunes backup it is the Manifest.db LastModified value (for a legacy Manifest.mbdb backup the time is not read), and "
-                 "for a raw image the volume's modification time. Manifest Creation Date and Manifest Last Used "
-                 "Date are the creationDate and lastUsedDate keys of the XBApplicationSnapshotManifest record in "
+                 "for a raw image the volume's modification time. Manifest Creation Date and Manifest lastUsedDate "
+                 "(as stored) are the creationDate and lastUsedDate keys of the XBApplicationSnapshotManifest record in "
                  "FrontBoard/applicationState.db that matches the file name. From the manifest only these two "
                  "dates, the record's identifier and the name of its snapshot group are shown; its other fields, "
                  "such as contentType, launchInterfaceIdentifier and name, are not reported here. Bundle ID is the "
@@ -273,7 +273,7 @@ def applicationSnapshots(context): #files_found, report_folder, seeker, wrap_tex
     data_headers = (
         ('File Modified Date', 'datetime'),
         ('Manifest Creation Date', 'datetime'),
-        ('Manifest Last Used Date', 'datetime'),
+        ('Manifest lastUsedDate (as stored)', 'datetime'),
         'Bundle ID',
         'Snapshot Group',
         'Snapshot Identifier',

@@ -29,7 +29,7 @@ __artifacts_v2__ = {
                  "shown in UTC. What event sets each value is not established here; ZADDEDDATE is "
                  "not read. File DateTime is EXIF tag 306 from the main image IFD and File DateTimeOriginal "
                  "is tag 36867 from the Exif sub-IFD of the media file; Cache DateTime is ZEXIFTIMESTAMPSTRING from Photos.sqlite. "
-                 "None of the three strings contains a time zone, which is what (no zone recorded) in their headings "
+                 "None of the three strings contains a time zone, which is what (no zone recorded) in the heading of Cache DateTime "
                  "means, and they are reported as stored. The file may record an offset separately. "
                  "File Offset Time and File Offset Time Original are EXIF tags 36880 and 36881 as stored, which "
                  "Exiv2 describes as the difference from UTC, daylight saving included, of DateTime and "
@@ -447,8 +447,8 @@ def photosDbexif(context):
         'Imported by Bundle ID',
         'DB Modify Lag',
         'DB Modify Drift',
-        'File DateTime (no zone recorded)',
-        'File DateTimeOriginal (no zone recorded)',
+        'File DateTime',
+        'File DateTimeOriginal',
         'File Offset Time',
         'File Offset Time Original',
         'Cache DateTime (no zone recorded)',

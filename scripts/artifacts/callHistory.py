@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Extract Call History",
         "author": "@AlexisBrignoni - @JohnHyla",
         "creation_date": "2020-04-30",
-        "last_update_date": "2026-12-19",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Calls & Contacts",
         "notes": 'Call Type shows \'Third-Party App\', \'Phone Call\', \'FaceTime Video\' and '
@@ -31,10 +31,10 @@ __artifacts_v2__ = {
                  'empty on the other seven images; what it describes is not established, so do not '
                  'read it as the position of the device. ZNAME, ZUNIQUE_ID and the remote '
                  'participant handles in ZHANDLE are not reported, so a call with more than one '
-                 'remote participant shows only ZADDRESS. Ending Timestamp is the start time plus '
+                 'remote participant shows only ZADDRESS. Ending Timestamp (calculated) is the start time plus '
                  'the stored duration; it is not a stored value and is blank when the duration is 0. '
                  'Call Duration is whole seconds, so a duration under one second shows 00:00:00 '
-                 'while Ending Timestamp is filled (1 row on hc_ios18_7). On a store in the old '
+                 'while Ending Timestamp (calculated) is filled (1 row on hc_ios18_7). On a store in the old '
                  'call_history.db format the dates are read as Unix seconds, the Answered column is '
                  'filled from that store\'s read column, ISO Country Code holds its country_code '
                  'column, and direction and call type come from its flags column. None of the eight '
@@ -234,7 +234,7 @@ def callHistory(context):
 
     headers = [
         ('Starting Timestamp', 'datetime'), 
-        ('Ending Timestamp', 'datetime'), 
+        ('Ending Timestamp (calculated)', 'datetime'), 
         'Service Provider', 
         'Call Type', 
         'Call Direction', 

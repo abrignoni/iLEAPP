@@ -70,14 +70,18 @@ __artifacts_v2__ = {
         "description": "Wire users joined to the clients recorded for them (ZUSER LEFT JOIN ZUSERCLIENT), one row "
                        "per user and client, with handle, display name, phone and email as stored, the user ID as a UUID, and each client's "
                        "ID, device class, label, model and activation, discovery and last active dates, and, where "
-                       "the schema has them, the client's activation location as Latitude and Longitude. The query "
+                       "the schema has them, the client's activation location as Latitude and Longitude, which the Wire server "
+                       "looks up from an IP address. The query "
                        "is not limited to the account signed in on the device.",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2024-01-21",
         "last_update_date": "2026-12-24",
         "requirements": "",
         "category": "Messaging",
-        "notes": "Each result of ZUSER LEFT JOIN ZUSERCLIENT is reported without DISTINCT: a user with several "
+        "notes": "Latitude and Longitude are not a device position: the server looks up a location for the IP "
+                 "address the client was registered from "
+                 "(https://github.com/wireapp/wire-server/blob/bb94f559369b1111bd417ccb1b7f968cb601f241/services/brig/src/Brig/API/Client.hs#L168-L190). "
+                 "Each result of ZUSER LEFT JOIN ZUSERCLIENT is reported without DISTINCT: a user with several "
                  "clients gives one row per client, and a user with no client gives one row with the client "
                  "columns blank. Clients with no matching ZUSER are not selected. Every "
                  "AccountData/<account>/store/store.wiredatabase found is read, and Account is that "

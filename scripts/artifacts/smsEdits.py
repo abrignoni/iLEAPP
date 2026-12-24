@@ -80,7 +80,7 @@ __artifacts_v2__ = {
                  "message whose date_retracted is set and that has no rp entry. The rp and otr keys "
                  "follow the imessage-exporter project "
                  "(https://github.com/ReagentX/imessage-exporter/blob/4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/message_types/edited.rs#L81-L96). "
-                 "Unsent Timestamp is date_edited, converted to UTC. It is one time per message, "
+                 "date_edited (message has an unsent part) is date_edited, converted to UTC. It is one time per message, "
                  "edits set it too, and it does not name the action, so it is the unsend time only "
                  "when the unsend was the last change to the message. It is blank when date_edited "
                  "is 0, and the unsend then has no time in this report. On the images listed in "
@@ -232,7 +232,7 @@ def smsUnsentMessages(context):
     """ see artifact description """
     source_path = get_file_path(context.get_files_found(), "sms.db")
     data_headers = (
-        ('Unsent Timestamp', 'datetime'), 'Unsent Part', 'Original Text Length',
+        ('date_edited (message has an unsent part)', 'datetime'), 'Unsent Part', 'Original Text Length',
         'Remaining Text', 'Parts Remaining (as stored)', ('Message Timestamp', 'datetime'),
         ('Retracted Timestamp', 'datetime'), 'From Me', 'Sender', 'Chat Contact ID',
         'Chat Name', 'Service', 'Destination Caller ID', 'Chat ID', 'Message Row ID',
