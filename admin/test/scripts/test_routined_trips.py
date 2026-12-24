@@ -1,4 +1,4 @@
-"""appleMapsTrips: the link cell holds the two places only, whatever the motion value. Every value here is synthetic."""
+"""Trips and visits of the routined stores: link cell, headers, uncertainty column. Every value here is synthetic."""
 from contextlib import closing
 from pathlib import Path
 import sqlite3
@@ -41,9 +41,31 @@ class TestTrips(unittest.TestCase):
                 db.commit()
             headers, rows, _ = artifact.appleMapsTrips.__wrapped__(Context(root, [str(path)]))
         names = [h[0] if isinstance(h, tuple) else h for h in headers]
-        motion, link = names.index('ZZPREDOMINANTMOTIONACTIVITYTYPE'), names.index('Google Maps Link')
+        motion, link = names.index('ZPREDOMINANTMOTIONACTIVITYTYPE'), names.index('Google Maps Link')
         self.assertEqual([(row[motion], row[link]) for row in rows],
                          [(value, 'From 10.0, 20.0 to 30.0, 40.0') for value in (1, 4, 2)])
+
+    def test_uncertainty_is_read_under_either_column_name(self):
+        for column in ('ZLOCATIONHORIZONTALUNCERTAINTY', 'ZLOCATIONUNCERTAINTY'):
+            with self.subTest(column=column), tempfile.TemporaryDirectory() as root:
+                path = Path(root) / 'Local.sqlite'
+                with closing(sqlite3.connect(path)) as db:
+                    db.executescript(SCHEMA.replace('ZLOCATIONHORIZONTALUNCERTAINTY', column) + '''
+                        ALTER TABLE ZRTLEARNEDLOCATIONOFINTERESTVISITMO ADD COLUMN ZENTRYDATE TIMESTAMP;
+                        ALTER TABLE ZRTLEARNEDLOCATIONOFINTERESTVISITMO ADD COLUMN ZEXITDATE TIMESTAMP;
+                        UPDATE ZRTLEARNEDLOCATIONOFINTERESTVISITMO SET ZENTRYDATE = 0, ZEXITDATE = 60;
+                        INSERT INTO ZRTLEARNEDLOCATIONOFINTERESTTRANSITIONMO VALUES (1, 0, 60, 4, X'01', X'02');''')
+                    db.commit()
+                context = Context(root, [str(path)])
+                headers, rows, _ = artifact.appleMapsTrips.__wrapped__(context)
+                names = [h[0] if isinstance(h, tuple) else h for h in headers]
+                self.assertEqual([(row[names.index('Origin Uncertainty')], row[names.index('Destination Uncertainty')])
+                                  for row in rows], [(5.0, 6.0)])
+                headers, rows, _ = artifact.appleMapsSignificantLocations.__wrapped__(context)
+                names = [h[0] if isinstance(h, tuple) else h for h in headers]
+                self.assertEqual([row[names.index('Uncertainty')] for row in rows], [5.0, 6.0])
+                self.assertEqual({(row[names.index('Entry DateTime')], row[names.index('Exit DateTime')])
+                                  for row in rows}, {('2001-01-01 00:00:00', '2001-01-01 00:01:00')})
 
 
 if __name__ == '__main__':

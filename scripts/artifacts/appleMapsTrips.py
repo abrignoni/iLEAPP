@@ -14,22 +14,21 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": ("Origin Uncertainty and Destination Uncertainty are ZLOCATIONHORIZONTALUNCERTAINTY of the"
-                 " joined visit rows, as stored. The unit is not established here. A cell is blank when no"
-                 " visit row joins, when no value is stored, or when the table has no "
-                 "ZLOCATIONHORIZONTALUNCERTAINTY column. On hickman_ios13 (iOS 13.3.1) the value is stored"
-                 " in ZLOCATIONUNCERTAINTY, which is not read, so both columns are blank there. The column"
-                 " headed ZZPREDOMINANTMOTIONACTIVITYTYPE holds ZPREDOMINANTMOTIONACTIVITYTYPE as stored, "
-                 "and what its values mean is not established. The post named in the description says '4 "
-                 "appears to be car whereas 1 appears to be walking', but on abe_ios16 15 of the 18 trips "
-                 "with value 1 cover more than 50 km at more than 200 km/h, averaged over the straight "
-                 "line between the two places. A start or end time stored as a negative number is shown "
-                 "blank. On each of the 20 images in sample_data that have trips, the trip that ends first"
-                 " has the start -63114076800, which is Foundation's Date.distantPast "
+                 " joined visit rows, as stored. A table without that column is read from "
+                 "ZLOCATIONUNCERTAINTY, as on hickman_ios13 (iOS 13.3.1). The unit is not established "
+                 "here. A cell is blank when no visit row joins or no value is stored. "
+                 "ZPREDOMINANTMOTIONACTIVITYTYPE is shown as stored, and what its values mean is not "
+                 "established. The post named in the description says '4 appears to be car whereas 1 "
+                 "appears to be walking', but on abe_ios16 15 of the 18 trips with value 1 cover more than"
+                 " 50 km at more than 200 km/h, averaged over the straight line between the two places. A "
+                 "start or end time stored as a negative number is shown blank. On each of the 20 images "
+                 "in sample_data that have trips, the trip that ends first has the start -63114076800, "
+                 "which is Foundation's Date.distantPast "
                  "(https://github.com/swiftlang/swift-foundation/blob/d113ddb6afeda3ca33ee8ad4a113ecd2b9c51371/Sources/FoundationEssentials/Date.swift#L161),"
                  " and names an origin visit that has no row in Local.sqlite. On the images in sample_data"
-                 " the trips come from Local.sqlite. Cloud-V2.sqlite keeps transitions in "
-                 "ZRTLEARNEDTRANSITIONMO, which is not read: it holds 495 rows on abe_ios16 (370 trips "
-                 "here) and 9 on jess_ios15 (none here)."),
+                 " the trips come from Local.sqlite. Cloud-V2.sqlite keeps trips in another table, "
+                 "ZRTLEARNEDTRANSITIONMO. Routined Learned Trips (Cloud-V2.sqlite) reports them and says "
+                 "which have the same start and end as a trip here."),
         "paths": ('*/Library/Caches/com.apple.routined/Local.sqlite*',
                   '*/Library/Caches/com.apple.routined/Cloud-V2.sqlite*'),
         "output_types": ["html", "tsv", "lava"],
@@ -77,13 +76,12 @@ __artifacts_v2__ = {
                  " every Cloud-V2.sqlite found there. Cloud-V2.sqlite keeps visits in ZRTLEARNEDVISITMO, "
                  "which can hold visits not shown here: 60 on abe_ios16, 60 on otto_ios17 and 10 on "
                  "jess_ios15 (no rows here). Routined Learned Visits (Cloud-V2.sqlite) reports that table."
-                 " Uncertainty is ZLOCATIONHORIZONTALUNCERTAINTY as stored, and its unit is not "
-                 "established here. On hickman_ios13 (iOS 13.3.1) the value is stored in "
-                 "ZLOCATIONUNCERTAINTY, which is not read, so Uncertainty is blank there. Vicinity Entry "
-                 "Datetime and Vicinity Exit Datetime are ZENTRYDATE and ZEXITDATE; the word Vicinity is "
-                 "not in the store. Created Datetime is ZCREATIONDATE, and the event it marks is not "
-                 "established. On every visit on the images in sample_data it is at or after the exit "
-                 "time, so it should not be read as a visit time."),
+                 " Uncertainty is ZLOCATIONHORIZONTALUNCERTAINTY as stored, or ZLOCATIONUNCERTAINTY when "
+                 "the table has no such column, as on hickman_ios13 (iOS 13.3.1). Its unit is not "
+                 "established here. Entry DateTime and Exit DateTime are ZENTRYDATE and ZEXITDATE. Created"
+                 " Datetime is ZCREATIONDATE, and the event it marks is not established. On every visit on"
+                 " the images in sample_data it is at or after the exit time, so it should not be read as "
+                 "a visit time."),
         "paths": ('*/Library/Caches/com.apple.routined/Local.sqlite*',
                   '*/Library/Caches/com.apple.routined/Cloud-V2.sqlite*'),
         "output_types": ["html", "tsv", "lava", "kml"],
@@ -195,6 +193,13 @@ import sqlite3
 from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, logfunc, null_absent_columns
 from scripts.html_safe import esc
 
+def _uncertainty_column(path):
+    """The visit table's uncertainty column. iOS 13.3.1 has it under the second name only."""
+    columns = [row[0] for row in get_sqlite_db_records(
+        path, "SELECT name FROM pragma_table_info('ZRTLEARNEDLOCATIONOFINTERESTVISITMO')")]
+    first, second = 'ZLOCATIONHORIZONTALUNCERTAINTY', 'ZLOCATIONUNCERTAINTY'
+    return second if second in columns and first not in columns else first
+
 def get_google_map_link(latitude_value, longitude_value):
     """Return the coordinates as escaped text.
 
@@ -238,7 +243,8 @@ def appleMapsTrips(context):
     for i in range(len(LocalDB_found)):
         LocalDB = LocalDB_found[i]
         
-        all_rows = get_sqlite_db_records(LocalDB, null_absent_columns(LocalDB, '''
+        uncertainty = _uncertainty_column(LocalDB)
+        all_rows = get_sqlite_db_records(LocalDB, null_absent_columns(LocalDB, f'''
         SELECT 
         CASE 
             WHEN trip.ZSTARTDATE < 0 THEN NULL 
@@ -247,7 +253,7 @@ def appleMapsTrips(context):
             WHEN trip.ZSTOPDATE < 0 THEN NULL 
             ELSE  datetime(trip.ZSTOPDATE + 978307200, 'unixepoch') END as EndDateTime, 
         orig.ZLOCATIONLATITUDE as OriginLatitude, orig.ZLOCATIONLONGITUDE as OriginLongitude, dest.ZLOCATIONLATITUDE as DestinationLatitude, dest.ZLOCATIONLONGITUDE as DestinationLongitude,
-        orig.ZLOCATIONHORIZONTALUNCERTAINTY as OriginUncertainty, dest.ZLOCATIONHORIZONTALUNCERTAINTY as DestinationUncertainty,
+        orig.{uncertainty} as OriginUncertainty, dest.{uncertainty} as DestinationUncertainty,
         trip.ZPREDOMINANTMOTIONACTIVITYTYPE
         FROM ZRTLEARNEDLOCATIONOFINTERESTTRANSITIONMO as trip LEFT OUTER JOIN
         ZRTLEARNEDLOCATIONOFINTERESTVISITMO as orig
@@ -262,7 +268,7 @@ def appleMapsTrips(context):
             data_list.append((row[0], row[1], row[2], row[3], row[6], row[4], row[5], row[7], row[8], link,
                               context.get_relative_path(LocalDB)))
 
-    data_headers = (('Start DateTime', 'datetime'), ('End DateTime', 'datetime'), 'Origin Latitude', 'Origin Longitude', ('Origin Uncertainty', 'number'), 'Destination Latitude', 'Destination Longitude', ('Destination Uncertainty', 'number'), 'ZZPREDOMINANTMOTIONACTIVITYTYPE', 'Google Maps Link','Source File')
+    data_headers = (('Start DateTime', 'datetime'), ('End DateTime', 'datetime'), 'Origin Latitude', 'Origin Longitude', ('Origin Uncertainty', 'number'), 'Destination Latitude', 'Destination Longitude', ('Destination Uncertainty', 'number'), 'ZPREDOMINANTMOTIONACTIVITYTYPE', 'Google Maps Link','Source File')
     return data_headers, data_list, '\n'.join(LocalDB_found)
 
 @artifact_processor
@@ -335,11 +341,12 @@ def appleMapsSignificantLocations(context):
     for i in range(len(LocalDB_found)):
         LocalDB = LocalDB_found[i]
         
-        all_rows = get_sqlite_db_records(LocalDB, null_absent_columns(LocalDB, '''
-        SELECT  datetime(ZENTRYDATE + 978307200, 'unixepoch') as VicinityEntryDate,  
-                datetime(ZEXITDATE + 978307200, 'unixepoch') as VicinityExitDate, 
+        uncertainty = _uncertainty_column(LocalDB)
+        all_rows = get_sqlite_db_records(LocalDB, null_absent_columns(LocalDB, f'''
+        SELECT  datetime(ZENTRYDATE + 978307200, 'unixepoch') as EntryDate,  
+                datetime(ZEXITDATE + 978307200, 'unixepoch') as ExitDate, 
                 datetime(ZCREATIONDATE + 978307200, 'unixepoch') as CreatedDateTime, 
-                ZLOCATIONLATITUDE, ZLOCATIONLONGITUDE, ZLOCATIONHORIZONTALUNCERTAINTY  
+                ZLOCATIONLATITUDE, ZLOCATIONLONGITUDE, {uncertainty}  
         FROM ZRTLEARNEDLOCATIONOFINTERESTVISITMO
         '''))
         for row in all_rows:
@@ -347,5 +354,5 @@ def appleMapsSignificantLocations(context):
 
             data_list.append((row[0],row[1],row[2],row[3],row[4],row[5], get_google_map_link(row[3], row[4]), context.get_relative_path(LocalDB)))
 
-    data_headers = (('Vicinity Entry Datetime','datetime'), ('Vicinity Exit Datetime','datetime'), ('Created Datetime','datetime'), 'Latitude', 'Longitude', 'Uncertainty', 'Google Maps Link', 'Source File')
+    data_headers = (('Entry DateTime','datetime'), ('Exit DateTime','datetime'), ('Created Datetime','datetime'), 'Latitude', 'Longitude', 'Uncertainty', 'Google Maps Link', 'Source File')
     return data_headers, data_list, '\n'.join(LocalDB_found)
