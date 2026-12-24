@@ -1,0 +1,169 @@
+"""Every Photos.sqlite column a Ph module selects must land under the header that names it."""
+import ast
+import difflib
+import re
+import unittest
+from pathlib import Path
+
+ARTIFACTS = Path(__file__).resolve().parents[3] / 'scripts' / 'artifacts'
+
+# Ph036 builds its SQL from the columns each store has, so it holds no fixed list to compare.
+QUERY_BUILT_AT_RUN_TIME = {'Ph036iCloudCollectionSharesNAD'}
+
+# Date types are only checked here. Other Ph modules still have a date without the type or a
+# coded column with it.
+DATE_TYPES_CHECKED = ('Ph016AssetPeopleandDetFaces', 'Ph021AlbumsNonSharedNAD',
+                      'Ph051PossOptimizedAssetsIntResouData')
+
+
+def selected_columns(query):
+    """The (SQL expression, alias) of every column in the outer SELECT list, in order."""
+    query = re.sub(r'--[^\n]*', '', query)
+    begin = re.search(r'\bSELECT\b', query, re.I).end()
+    depth, columns = 0, []
+    for token in re.compile(r"'(?:[^']|'')*'|\w+|[(),]").finditer(query, begin):
+        text = token.group().upper()
+        depth += (text == '(') - (text == ')')
+        if depth == 0 and text in (',', 'FROM'):
+            column = query[begin:token.start()].strip()
+            alias = re.search(r"\bAS\s+'([^']+)'$", column, re.I)
+            columns.append((column[:alias.start()].strip(), alias.group(1)) if alias
+                           else (column, column))
+            begin = token.end()
+            if text == 'FROM':
+                break
+    return columns
+
+
+def row_indices(row, count):
+    """The selected column behind each output cell. row is None when rows pass through as read."""
+    if row is None:
+        return list(range(count))
+    cells, used = [], set()
+    for cell in row.elts:
+        source = ast.unparse(cell)
+        read = re.findall(r'\brow\[(\d+)\]', source)
+        if source == '*row[:-1]':
+            cells += range(count - 1)
+        elif len(read) == 1:                # row[n], or a call that decodes row[n]
+            cells.append(int(read[0]))
+        elif isinstance(cell, ast.Name):    # a decoded copy of a column, placed below
+            cells.append(None)
+        elif isinstance(cell, ast.Starred) and 'row[-1]' in source:
+            used.add(count - 1)             # its headers are added where the rows are returned
+        else:
+            raise AssertionError(f'cell not understood: {source}')
+    used.update(cell for cell in cells if cell is not None)
+    unused = [index for index in range(count) if index not in used]
+    return [unused.pop(0) if cell is None and unused else cell for cell in cells] + \
+        [None] * len(unused)                # a selected column that is never reported
+
+
+def branches(source):
+    """(iOS range, selected columns, output cells, headers) of every fixed query in a module."""
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, ast.If):
+            continue
+        found = {}
+        for item in (item for statement in node.body for item in ast.walk(statement)):
+            if isinstance(item, ast.Assign) and isinstance(item.targets[0], ast.Name):
+                name, value = item.targets[0].id, item.value
+                if name == 'query' and isinstance(value, ast.Constant) \
+                        or name == 'data_headers' and isinstance(value, ast.Tuple):
+                    found[name] = value
+            elif isinstance(item, ast.Call) and ast.unparse(item.func) == 'data_list.append':
+                found['row'] = item.args[0]
+        if 'query' in found:
+            columns = selected_columns(found['query'].value)
+            headers = [(header.elts[0].value, header.elts[1].value)
+                       if isinstance(header, ast.Tuple) else (header.value, None)
+                       for header in found['data_headers'].elts]
+            yield (' to '.join(re.findall(r"parse\('([\d.]+)'\)", ast.unparse(node.test))),
+                   columns, row_indices(found.get('row'), len(columns)), headers)
+
+
+def plain(name):
+    """A name without its trailing position number, case, spaces or punctuation."""
+    return re.sub(r'[^a-z0-9]', '', re.sub(r'-\d+$', '', name).lower())
+
+
+def likeness(first, second):
+    """How alike two plain names are, from 0 to 1."""
+    return difflib.SequenceMatcher(None, first, second, autojunk=False).ratio()
+
+
+def misplaced(columns, cells, headers):
+    """Headers that name another selected column better than the one whose value they show."""
+    problems = []
+    if len(cells) != len(headers) or None in cells:
+        problems.append(f'{len(columns)} columns, {len(cells)} cells, {len(headers)} headers')
+    names = [plain(alias) for _, alias in columns]
+    for position, (cell, (header, _)) in enumerate(zip(cells, headers)):
+        if cell is None or plain(header) == names[cell]:
+            continue
+        own = likeness(plain(header), names[cell])
+        others = {name for (sql, _), name in zip(columns, names)
+                  if sql != columns[cell][0] and name != names[cell]}
+        shortened = names[cell].startswith(plain(header)) and plain(header) not in others
+        if not shortened and any(likeness(plain(header), name) >= own for name in others):
+            problems.append(f'{position}: {header!r} is over {columns[cell][1]!r}')
+    return problems
+
+
+def wrong_date_types(columns, cells, headers):
+    """Headers typed as a date over something else, or not typed over a date."""
+    return [f'{header!r} is typed {kind}' for cell, (header, kind) in zip(cells, headers)
+            if (kind == 'datetime') != ('DATETIME(' in columns[cell][0].upper())]
+
+
+EXAMPLE = '''
+if version.parse(iosversion) >= version.parse('13'):
+    query = """SELECT a.ZONE AS 'zAsset-Focal Lenght', CASE a.ZTWO WHEN 1 THEN 'x, FROM y' END
+        AS 'zAsset-Focal Lenth in 35MM', a.ZTHREE AS 'zAsset-Kind', MAX(a.Z4, 0) AS 'zAsset-Count'
+        FROM ZASSET a"""
+    for row in db_records:
+        data_list.append((row[0], row[1], row[2], row[3]))
+    data_headers = ('zAsset-Focal Length-0', 'zAsset-Focal Length in 35MM-1', 'zAsset-Kind-2',
+                    'zAsset-Count-3')
+'''
+
+
+class TestPhotosHeaderAlignment(unittest.TestCase):
+    """Compare each query with the row tuple and the headers of the same version branch."""
+
+    def test_each_value_is_under_its_own_header(self):
+        for path in sorted(ARTIFACTS.glob('Ph*.py')):
+            source = path.read_text(encoding='utf-8')
+            compared = 0
+            for ios, columns, cells, headers in branches(source):
+                compared += 1
+                with self.subTest(module=path.stem, ios=ios, branch=compared):
+                    self.assertEqual(misplaced(columns, cells, headers), [])
+            if path.stem not in QUERY_BUILT_AT_RUN_TIME:
+                with self.subTest(module=path.stem):
+                    self.assertEqual(compared, len(re.findall(r'^ +query = f?[\'"]', source, re.M)),
+                                     'a query was not compared')
+
+    def test_date_types_cover_only_dates(self):
+        for name in DATE_TYPES_CHECKED:
+            source = (ARTIFACTS / f'{name}.py').read_text(encoding='utf-8')
+            for ios, columns, cells, headers in branches(source):
+                with self.subTest(module=name, ios=ios):
+                    self.assertEqual(wrong_date_types(columns, cells, headers), [])
+
+    def test_spelling_passes_but_a_swap_or_a_shift_does_not(self):
+        def problems(old='', new=''):
+            self.assertIn(old, EXAMPLE)
+            (_, *branch), = branches(EXAMPLE.replace(old, new, 1))
+            return misplaced(*branch)
+
+        self.assertEqual(problems(), [])
+        self.assertTrue(problems("Length-0', 'zAsset-Focal Length in 35MM-1'",
+                                 "Length in 35MM-0', 'zAsset-Focal Length-1'"), 'headers swapped')
+        self.assertTrue(problems('row[1], row[2]', 'row[2], row[1]'), 'cells swapped')
+        self.assertTrue(problems("'zAsset-Focal Length in 35MM-1', ", ''), 'header left out')
+        self.assertTrue(problems(', row[3]', ''), 'column not reported')
+
+
+if __name__ == '__main__':
+    unittest.main()

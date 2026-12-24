@@ -13,12 +13,12 @@ __artifacts_v2__ = {
 ' their own. https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-24',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26; field mapped from a private sample. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number.',
+'notes': '' 'iOS 27 is read with the same query as iOS 26. The zGenAlbum-zENT- Entity labels were written for earlier versions and do not match the iOS 26.5.2 or 27.2 entity numbers (35 is DuplicateAlbum on 26.5.2 and CloudSharedAlbum on 27.2), so the label shown for 35 does not apply there. Rely on the stored number.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "book",
@@ -38,6 +38,12 @@ __artifacts_v2__ = {
 'hickman_ios14': 'iOS 14.3 | 5 rows',
 'jess_ios15': 'iOS 15.0.2 | 0 rows',
 'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+'hickman_ios15': 'iOS 15.3.1 | 6 rows',
+'iphone14plus_ios18_mvs2025': 'iOS 18.0 | 2 rows',
+'hc_ios26': 'iOS 26.5.2 | 2 rows',
+'falken_ios26': 'iOS 26.2.1 | 0 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 1 row',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 4 rows',
 }
 }
 }
@@ -637,7 +643,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
             row[19], row[20], row[21], row[22], row[23], row[24], row[25], row[26], row[27],
             row[28], row[29], row[30], row[31], row[32], row[33], row[34], row[35], row[36],
-            row[37], row[38], row[39], row[40]))
+            row[37], row[38], row[39], row[40], row[41]))
 
         data_headers = (('zGenAlbum-Creation Date', 'datetime'),
         ('zGenAlbum-Start Date', 'datetime'),
@@ -648,6 +654,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
         'zGenAlbum- Title-User&System Applied',
         'zGenAlbum-UUID',
         'zGenAlbum-Cloud GUID',
+        ('ParentzGenAlbum-Creation Date', 'datetime'),
         'ParentzGenAlbum-Pending Items Count',
         'ParentzGenAlbum-Pending Items Type',
         'ParentzGenAlbum-Kind',
@@ -879,7 +886,7 @@ def Ph021NonSharedAlbumRecordswithNADPhDaPsql(context):
         'zGenAlbum-UUID',
         'zGenAlbum-Cloud GUID',
         'zGenAlbum-Creator Bundle Id',
-        'ParentzGenAlbum-Creation Date',
+        ('ParentzGenAlbum-Creation Date', 'datetime'),
         'ParentzGenAlbum-Pending Items Count',
         'ParentzGenAlbum-Pending Items Type',
         'ParentzGenAlbum-Kind',
