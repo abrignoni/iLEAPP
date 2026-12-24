@@ -1,9 +1,9 @@
 __artifacts_v2__ = {
     "keyboardInputContexts": {
         "name": "Keyboard Input Contexts",
-        "description": ("Keyboard records from UITextInputContextIdentifiers.plist, both the copy in each app "
-                 "container and the one under mobile/Library/Preferences: the input context identifier, "
-                 "the keyboard language recorded against it and the recorded time. The identifier is "
+        "description": ("Keyboard records from UITextInputContextIdentifiers.plist, both the copies in app "
+                 "and app extension containers and the one under mobile/Library/Preferences: the input "
+                 "context identifier, the keyboard language recorded against it and the recorded time. The identifier is "
                  "supplied by the app (Apple, UIResponder.textInputContextIdentifier, "
                  "https://developer.apple.com/documentation/uikit/uiresponder/textinputcontextidentifier),"
                  " so its form varies. On the tested images Messenger identifiers included the form "
@@ -16,57 +16,62 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Device Activity",
         "notes": ("Input Context is the identifier as stored, without the ID_ prefix of its key. A copy in "
-                 "an app extension's container (Containers/Data/PluginKitPlugin) is not read. "
-                 "ctf2020_ios12, hickman_ios13 and fsfull002_ios17 each have one, with one identifier. "
+                 "an app extension's container (Containers/Data/PluginKitPlugin) gives rows with the "
+                 "extension's own bundle id. ctf2020_ios12, hickman_ios13 and fsfull002_ios17 each have "
+                 "one row of that kind: a number of 5 or 6 digits under "
+                 "com.apple.MobileSMS.MessagesNotificationExtension, with a language and no recorded time."
+                 " It is not in the other copies on the image. What the number refers to is not "
+                 "established. A further copy under mobile/Library/NanoPreferencesSync/Cache is not read. "
+                 "On wilkerson_iphone16_ios26 it holds 2 identifiers that the other copies do not. "
                  "Keyboard Language is the value of the identifier key: text, or an archived "
-                 "UIKeyboardInputMode, whose primaryLanguage is shown (12 rows on ctf2020_ios12, 11 on "
-                 "hickman_ios13, 1 on fsfull002_ios17). On otto_ios17 one identifier holds a date in place"
+                 "UIKeyboardInputMode, whose primaryLanguage is shown (13 rows on ctf2020_ios12, 12 on "
+                 "hickman_ios13, 2 on fsfull002_ios17). On otto_ios17 one identifier holds a date in place"
                  " of a language; its Keyboard Language is left blank, the date is only in the source "
-                 "plist, and what it records is not established.\nRecorded is the <key>_SETTIME value in "
-                 "UTC, cut to the whole second, and is empty where none was stored. What it marks is not "
-                 "established. Apple documents that UIKit tracks the text input mode for an identifier the"
-                 " app supplies and does not describe a stored time; whether it is written when a "
-                 "conversation is opened or only when the keyboard is used was not tested. Of 9 timed "
-                 "<account id>_<thread key>_0 identifiers on abe_ios16, hc_ios17_2, hexordia_ios1651 and "
-                 "iphone11_ios17, 8 are followed by a message that account sent in that thread within 136 "
-                 "seconds. On hc_ios17_2 the next one in the mailbox is 28 days later. A Recorded time "
-                 "alone does not show that a message was sent.\nAn identifier can be empty (the key is ID_ "
-                 "alone); what that refers to is not established. The copy under "
-                 "mobile/Library/Preferences sits outside any app container, so its rows carry no bundle "
-                 "id or container id. On ctf2020_ios12 all 11 of its identifiers, and on hickman_ios13 2 "
-                 "of 6, have the form of a phone number, a short code or an e-mail address. On the other "
-                 "sample images, and for the other 4 on hickman_ios13, they begin with CK_ or IM_, and "
-                 "what those encode is not established. This artifact does not resolve them to a "
-                 "conversation.\nChat Type and Chat Party are decoded from the identifier form. On the "
-                 "sample images every identifier under a net.whatsapp.* bundle has the form of a WhatsApp "
-                 "JID (local part@server). A third-party open-source WhatsApp client library names the "
-                 "servers default user (s.whatsapp.net), hidden user (lid), group (g.us), broadcast and "
-                 "newsletter (tulir/whatsmeow, types/jid.go, "
+                 "plist, and what it records is not established.\n"
+                 "Recorded is the <key>_SETTIME value in UTC, cut to the whole second, and is empty where "
+                 "none was stored. What it marks is not established. Apple documents that UIKit tracks the"
+                 " text input mode for an identifier the app supplies and does not describe a stored time;"
+                 " whether it is written when a conversation is opened or only when the keyboard is used "
+                 "was not tested. Of 9 timed <account id>_<thread key>_0 identifiers on abe_ios16, "
+                 "hc_ios17_2, hexordia_ios1651 and iphone11_ios17, 8 are followed by a message that "
+                 "account sent in that thread within 136 seconds. On hc_ios17_2 the next one in the "
+                 "mailbox is 28 days later. A Recorded time alone does not show that a message was sent.\n"
+                 "An identifier can be empty (the key is ID_ alone); what that refers to is not "
+                 "established. The copy under mobile/Library/Preferences sits outside any app container, "
+                 "so its rows carry no bundle id or container id. On ctf2020_ios12 all 11 of its "
+                 "identifiers, and on hickman_ios13 2 of 6, have the form of a phone number, a short code "
+                 "or an e-mail address. On the other sample images, and for the other 4 on hickman_ios13, "
+                 "they begin with CK_ or IM_, and what those encode is not established. This artifact does"
+                 " not resolve them to a conversation.\n"
+                 "Chat Type and Chat Party are decoded from the identifier form. On the sample images "
+                 "every identifier under a net.whatsapp.* bundle has the form of a WhatsApp JID (local "
+                 "part@server). A third-party open-source WhatsApp client library names the servers "
+                 "default user (s.whatsapp.net), hidden user (lid), group (g.us), broadcast and newsletter"
+                 " (tulir/whatsmeow, types/jid.go, "
                  "https://github.com/tulir/whatsmeow/blob/f6934a9522d752db0b04d17cb33324faa2fc4601/types/jid.go#L23-L30)."
                  " The labels are this artifact's wording: Direct, Direct (linked id), Group, Broadcast "
                  "list and Channel, with Status for status@broadcast. Chat Party is the local part of the "
                  "JID, blank for Status. No newsletter or other broadcast identifier was on the sample "
                  "images, so those two labels are unexercised. An identifier with another server name is "
-                 "not decoded.\nUnder a com.facebook.* bundle, <account id>_<thread key>_0 is split into "
-                 "Account ID and the thread key, which Chat Party carries. A thread key that is a contact "
-                 "id in any msys mailbox on the image is reported as Direct with the contact's name. The "
-                 "lookup is not scoped to the account, so the name can come from another account's "
-                 "mailbox, and the first one read is shown. A key that is not a contact but is a thread "
-                 "with 3 or more participants is reported as Group; no sample image had one. When the key "
-                 "matches neither, Chat Type is blank and Chat Party is the thread key taken from the "
-                 "identifier, not a match in the mailbox. That can happen when no mailbox was found (as on"
-                 " hickman_ios13), when the thread is not in the mailbox, or when it has fewer than 3 "
+                 "not decoded.\n"
+                 "Under a com.facebook.* bundle, <account id>_<thread key>_0 is split into Account ID and "
+                 "the thread key, which Chat Party carries. A thread key that is a contact id in any msys "
+                 "mailbox on the image is reported as Direct with the contact's name. The lookup is not "
+                 "scoped to the account, so the name can come from another account's mailbox, and the "
+                 "first one read is shown. A key that is not a contact but is a thread with 3 or more "
+                 "participants is reported as Group; no sample image had one. When the key matches "
+                 "neither, Chat Type is blank and Chat Party is the thread key taken from the identifier, "
+                 "not a match in the mailbox. That can happen when no mailbox was found (as on "
+                 "hickman_ios13), when the thread is not in the mailbox, or when it has fewer than 3 "
                  "participants and its key is not a contact id. Whether an identifier remains after its "
-                 "thread is deleted was not tested.\nAny other Messenger identifier made of three digit "
-                 "groups is reported with Account ID only. The middle group is not always a thread key: on"
-                 " dexter_ios18, hc_ios18_7, hickman_ios15, iphone11_ios17 and otto_ios17 it equals a "
-                 "client_threads.pk value in a mailbox on 6 identifiers (one-digit values on hickman_ios15"
-                 " and iphone11_ios17, where the match can be chance), and on hc_ios18_7 and hc_ios26 a "
-                 "contact id on one each. What these matches mean is not established, and they are not "
-                 "reported."),
+                 "thread is deleted was not tested.\n"
+                 "Any other Messenger identifier made of three digit groups is reported with Account ID "
+                 "only. The middle group is not always a thread key."),
         "paths": (
             "*/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist",
             "*/Containers/Data/Application/*/Library/Preferences/UITextInputContextIdentifiers.plist",
+            "*/Containers/Data/PluginKitPlugin/*/.com.apple.mobile_container_manager.metadata.plist",
+            "*/Containers/Data/PluginKitPlugin/*/Library/Preferences/UITextInputContextIdentifiers.plist",
             "*/mobile/Library/Preferences/UITextInputContextIdentifiers.plist",
             "*/lightspeed-userDatabases/*.db*",
             "*/FBMessagingMailboxCaskStore/*/fb-msys-*.db*",
@@ -78,17 +83,17 @@ __artifacts_v2__ = {
             "adams_iphone12mini": "iOS 17.1.1 | 4 rows",
             "ai16_ios26_sysdiag": "iOS 26.5.2 | 0 rows",
             "cookbook_ios1751": "iOS 17.5.1 | 3 rows",
-            "ctf2020_ios12": "iOS 12.4 | 12 rows",
+            "ctf2020_ios12": "iOS 12.4 | 13 rows",
             "dexter_ios18": "iOS 18.3.2 | 24 rows",
             "falken_ios26": "iOS 26.2.1 | 10 rows",
             "felix23_ios16": "iOS 16.5 | 10 rows",
             "felix_ios17": "iOS 17.6.1 | 12 rows",
-            "fsfull002_ios17": "iOS 17.1 | 10 rows",
+            "fsfull002_ios17": "iOS 17.1 | 11 rows",
             "hc_ios18_7": "iOS 18.7.8 | 7 rows",
             "hc_ios26": "iOS 26.5.2 | 10 rows",
             "hc_ios26_sysdiag": "iOS 26.6 | 0 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 4 rows",
-            "hickman_ios13": "iOS 13.3.1 | 11 rows",
+            "hickman_ios13": "iOS 13.3.1 | 12 rows",
             "hickman_ios14": "iOS 14.3 | 0 rows",
             "hickman_ios15": "iOS 15.3.1 | 10 rows | 1 Messenger Direct, 1 WhatsApp Direct",
             "iphone11_ios17": "iOS 17.3 | 17 rows | 2 Messenger Direct, 2 WhatsApp Direct",
@@ -123,6 +128,7 @@ from scripts.ilapfuncs import (
 
 CONTAINER_METADATA = ".com.apple.mobile_container_manager.metadata.plist"
 CONTEXT_PLIST = "UITextInputContextIdentifiers.plist"
+CONTAINER_FOLDERS = ("Application", "PluginKitPlugin")
 KEY_PREFIX = "ID_"
 TIME_SUFFIX = "_SETTIME"
 
@@ -151,14 +157,14 @@ WHATSAPP_SERVER_TYPES = {
 
 
 def _container_id(file_found):
-    """The Application container UUID: the path segment below Containers/Data/Application.
+    """The container UUID: the path segment below Containers/Data/Application or PluginKitPlugin.
 
     Matched as a whole segment. A substring test against the staged absolute path would
     also read the examiner's own folder names.
     """
     parts = os.path.normpath(file_found).split(os.sep)
     for index, part in enumerate(parts):
-        if part == "Application" and index >= 2 and parts[index - 1] == "Data" \
+        if part in CONTAINER_FOLDERS and index >= 2 and parts[index - 1] == "Data" \
                 and parts[index - 2] == "Containers" and index + 1 < len(parts):
             return parts[index + 1]
     return ""
