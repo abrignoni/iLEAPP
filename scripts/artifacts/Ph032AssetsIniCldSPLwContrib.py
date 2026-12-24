@@ -2,7 +2,7 @@ __artifacts_v2__ = {
 'Ph032iCloudSPLAssetswithContributorPhDaPsql': {
 'name': 'Ph032-iCloud SPL Assets with Contributor-PhDaPsql',
 'description': "Parses Assets in iCloud Shared Photo Library with contributor information from the "
-"PhotoData/Photos.sqlite ZASSET table, joined to ZSHARE and ZSHAREPARTICIPANT, for "
+"PhotoData/Photos.sqlite ZASSET table, joined to ZSHARE, ZASSETCONTRIBUTOR and ZSHAREPARTICIPANT, for "
 "assets whose Active Library Scope Participation State is 1. Queries exist for iOS 16 "
 "through 27; other versions return no rows. Parses basic asset data and iCloud SPL "
 "and contributor information. If you are attempting to match SPL count with results "
@@ -15,7 +15,43 @@ __artifacts_v2__ = {
 'date': '2026-05-27',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen. The iOS 27.2 store has no ZSHAREPARTICIPANT.ZROLE; that column is reported empty. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they hold the same values is not established. On iOS 16 and 17 the participant share entity column shows the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. No image read has rows there.',
+'notes': ("Is Current User, Role, Participant, Email Address and Phone Number describe the asset's "
+                 "contributor, read through ZASSETCONTRIBUTOR. So does the participant share entity column"
+                 " on iOS 16 and 17. Trashed by Participant is a separate value and can point to a "
+                 "different participant. A participant with no contributed asset is not listed: on "
+                 "dexter_ios18, 2 of the 3 stored participants appear. There, 801 of 864 rows have Is "
+                 "Current User 1 and 63 have 0, and each asset has one contributor record. An asset with "
+                 "more than one would give one row for each. The contributor's name is not shown here. On "
+                 "dexter_ios18, ZSHAREPARTICIPANT.ZNAMECOMPONENTS holds a given and family name for all 3 "
+                 "participants, and Ph31-iCloud SPL with Participants NAD-PhDaPsql reads it. Only the "
+                 "first Photos.sqlite found under a PhotoData folder is read; if an extraction holds more "
+                 "than one, the others are not reported here. The text labels beside coded values are "
+                 "interpretations carried in the query. The research page linked in the description does "
+                 "not list what each code means. A label containing StillTesting, STILLTESTING or "
+                 "Still_Testing is marked in the query as still being tested. A code with no label is "
+                 "shown as Unknown-New-Value! followed by the stored number. The stored number is the "
+                 "value to rely on. Share Type starts with 0-Not_Shared on all 864 dexter_ios18 rows, so "
+                 "that label does not mean the asset is outside the shared library. Date columns are "
+                 "stored as seconds since 2001-01-01 UTC. The module converts them to UTC, to the whole "
+                 "second. The EXIF string is shown as stored. On dexter_ios18 no stored string carries a "
+                 "zone, and 30 of the 864 rows have no string. What sets the Modification Date is not "
+                 "established. Shown to the whole second it has 74 distinct times on the 864 dexter_ios18 "
+                 "rows. The stored values all differ. The sort token is shown as a date, and a stored 0 is"
+                 " left blank. On dexter_ios18 it equals Date Created on all 864 rows. The two can differ "
+                 "on other images. What the sort token marks, and the CameraRoll in its header, are not "
+                 "established. The module does not check the Shared with You (SWY) meaning that the "
+                 "Syndication Identifier header names. Of the 21 images with iOS 16 to 26, only "
+                 "dexter_ios18 (iOS 18.3.2) returned rows. The five images with iOS 12 to 15 are not "
+                 "queried. The iOS 16 and 17 queries returned none on 12 images, so their output has not "
+                 "been seen. On those versions the participant share entity column shows the stored entity"
+                 " number with the name the Z_PRIMARYKEY table of the same store gives it, or the number "
+                 "alone when it gives none. iOS 27.2 is read with the same query as iOS 26. Four iOS 26 "
+                 "images (26.2.1 to 26.5.2) returned no rows, and output on iOS 26 and 27 has not been "
+                 "seen. ZASSET.ZISRECENTLYSAVED is absent on hc_ios26 and wilkerson_iphone16_ios26 (iOS "
+                 "26.5.2); that column would be empty there. The iOS 27.2 store has no "
+                 "ZSHAREPARTICIPANT.ZROLE; that column is reported empty. The store has ZCPLROLE, "
+                 "ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they "
+                 "hold the same values is not established."),
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "cloud-upload",
@@ -35,6 +71,17 @@ __artifacts_v2__ = {
 'hickman_ios14': 'iOS 14.3 | 0 rows',
 'jess_ios15': 'iOS 15.0.2 | 0 rows',
 'magnet_ios16': 'iOS 16.1.1 | 0 rows',
+'hickman_ios15': 'iOS 15.3.1 | 0 rows',
+'belkactf6_tar': 'iOS 16.3 | 0 rows',
+'hexordia_ios1651': 'iOS 16.5.1 | 0 rows',
+'adams_iphone12mini': 'iOS 17.1.1 | 0 rows',
+'hc_ios17_2': 'iOS 17.2.1 | 0 rows',
+'cookbook_ios1751': 'iOS 17.5.1 | 0 rows',
+'iphone14plus_ios18_mvs2025': 'iOS 18.0 | 0 rows',
+'falken_ios26': 'iOS 26.2.1 | 0 rows',
+'hill_iphone15pro_ios26': 'iOS 26.3.1 | 0 rows',
+'hc_ios26': 'iOS 26.5.2 | 0 rows',
+'wilkerson_iphone16_ios26': 'iOS 26.5.2 | 0 rows',
 }
 }
 }
