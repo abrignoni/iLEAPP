@@ -11,13 +11,20 @@ __artifacts_v2__ = {
     "united_account": {
         "name": "United - Account",
         "description": "MileagePlus account profile from United Core Data.",
-        "author": "James Habben",
+        "author": "James Habben, Claude",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-12-08",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (table present, empty)'},
-        "notes": "Core Data table: ZUACDUSER.",
+        "notes": ("Core Data table: ZUACDUSER. Birth Date is ZBIRTHDATE and Club Expiration is "
+                 "ZCLUBEXPIRATIONDATESTR, both shown as stored. Known Traveler Number is the ktnNumber key"
+                 " of ZSAVEDTRAVELERSJSON. The abe_ios16 schema has neither ZBIRTHDATE nor "
+                 "ZSAVEDTRAVELERSJSON. On a store like it, Birth Date and Known Traveler Number are blank "
+                 "for every row. Each distinct UnitediPhoneCoreData.sqlite is read. Stores with the same "
+                 "Z_METADATA.Z_UUID are treated as copies. One is read and the others are not compared "
+                 "with it, so a row held only in another copy is not reported. The run log names each copy"
+                 " left out this way."),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*",
         ),
@@ -26,18 +33,25 @@ __artifacts_v2__ = {
     },
     "united_saved_travelers": {
         "name": "United - Saved Travelers",
-        "description": "Saved travelers / companions from the United profile.",
-        "author": "James Habben",
+        "description": (
+            "Entries of the simplifiedTravelers list in the United profile, which can include "
+            "the profile owner."
+        ),
+        "author": "James Habben, Claude",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": (
-            "Core Data: ZUACDUSER.ZSAVEDTRAVELERSJSON (simplifiedTravelers). "
-            "Per-traveler MileagePlus and KTN values, where present, are reported by the Trip "
-            "Passengers artifact rather than here. A database whose ZUACDUSER table has no "
-            "ZSAVEDTRAVELERSJSON column gives no row."
-        ),
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (no ZSAVEDTRAVELERSJSON column)'},
+        "notes": ("Core Data: ZUACDUSER.ZSAVEDTRAVELERSJSON (simplifiedTravelers). MileagePlus Number and "
+                 "Known Traveler Number are the profile's own values and are shown only on the profile "
+                 "owner's row. Such values on another traveler's entry are not read. The Trip Passengers "
+                 "artifact reads other sources, the wallet reservations and boarding passes. A database "
+                 "whose ZUACDUSER table has no ZSAVEDTRAVELERSJSON column gives no row, which is the case "
+                 "on abe_ios16. Each distinct UnitediPhoneCoreData.sqlite is read. Stores with the same "
+                 "Z_METADATA.Z_UUID are treated as copies. One is read and the others are not compared "
+                 "with it, so a row held only in another copy is not reported. The run log names each copy"
+                 " left out this way."),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
         ),
@@ -48,24 +62,31 @@ __artifacts_v2__ = {
         "name": "United - Trips",
         "description": "Reservations and flight segments from the United wallet reservation "
                        "tables and their past-reservation counterparts.",
-        "author": "James Habben",
+        "author": "James Habben, Claude",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-12-08",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (tables present, empty)'},
-        "notes": (
-            "Core Data tables: ZUACDWALLETRESERVATION, ZUACDWALLETRESERVATIONSEGMENT, "
-            "ZUACDWALLETPASTRESERVATION, ZUACDWALLETPASTRESERVATIONSEGMENT. Wallet "
-            "Reservation and Active Segment rows come from the wallet reservation tables, and "
-            "Past and Past Segment rows from the past-reservation tables. The Record Type "
-            "labels are assigned by this module from the table a row was read from; whether an "
-            "Active Segment row is a current trip is not established. Flight Date is "
-            "ZFLIGHTDATESTR on reservation rows (ZFLIGHTDATE when that is empty on past rows) "
-            "and ZSCHEDULEDDEPARTUREDATETIMESTR on segment rows, reported without conversion "
-            "(VARCHAR columns in the abe_ios16 schema; a NULL is shown as empty). Sort Flight "
-            "Date is ZSORTFLIGHTDATE on reservation rows and ZSORTDATE on segment rows."
-        ),
+        "notes": ("Core Data tables: ZUACDWALLETRESERVATION, ZUACDWALLETRESERVATIONSEGMENT, "
+                 "ZUACDWALLETPASTRESERVATION, ZUACDWALLETPASTRESERVATIONSEGMENT. Wallet Reservation and "
+                 "Active Segment rows come from the wallet reservation tables, and Past and Past Segment "
+                 "rows from the past-reservation tables. The Record Type labels are assigned by this "
+                 "module from the table a row was read from; whether an Active Segment row is a current "
+                 "trip is not established. Flight Date is ZFLIGHTDATESTR on reservation rows (ZFLIGHTDATE "
+                 "when that is empty on past rows) and ZSCHEDULEDDEPARTUREDATETIMESTR on segment rows, "
+                 "reported without conversion (VARCHAR columns in the abe_ios16 schema; a NULL is shown as"
+                 " empty). Sort Flight Date is ZSORTFLIGHTDATE on reservation rows and ZSORTDATE on "
+                 "segment rows. Sort Flight Date is converted from a Core Data time; its time zone and "
+                 "what it marks are not established, nor is the time zone of Flight Date, Display "
+                 "Departure and Display Arrival. The segment tables also have scheduled departure and "
+                 "arrival columns with GMT in their names, which are not reported. Trip Dates is ZTRIPDATE"
+                 " on Wallet Reservation rows and Trip Number is ZTRIPNUMBER on segment rows; the "
+                 "abe_ios16 schema has neither column. On a store like it, both are blank for every row. "
+                 "Each distinct UnitediPhoneCoreData.sqlite is read. Stores with the same "
+                 "Z_METADATA.Z_UUID are treated as copies. One is read and the others are not compared "
+                 "with it, so a row held only in another copy is not reported. The run log names each copy"
+                 " left out this way."),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
         ),
@@ -75,18 +96,24 @@ __artifacts_v2__ = {
     "united_trip_passengers": {
         "name": "United - Trip Passengers",
         "description": "Passengers on United trips, including MileagePlus IDs and KTNs when present.",
-        "author": "James Habben",
+        "author": "James Habben, Claude",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-17",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": (
-            "Core Data: ZUACDWALLETRESERVATION.ZJSON / ZUACDWALLETPASTRESERVATION.ZJSON "
-            "(pnr.passengers); also reports each distinct passenger on ZUACDWALLETMBP rows with "
-            "Source Type Mobile Boarding Pass, whether or not the reservation JSON held "
-            "passengers, so one passenger can appear once from each source. Repeats of the same "
-            "status, record locator, name, MileagePlus ID and KTN are reported once."
-        ),
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (tables present, empty)'},
+        "notes": ("Core Data: ZUACDWALLETRESERVATION.ZJSON / ZUACDWALLETPASTRESERVATION.ZJSON "
+                 "(pnr.passengers); also reports each distinct passenger on ZUACDWALLETMBP rows with "
+                 "Source Type Mobile Boarding Pass, whether or not the reservation JSON held passengers, "
+                 "so one passenger can appear once from each source. Within one store, repeats of the same"
+                 " status, record locator, name, MileagePlus ID and KTN are reported once. Trip Status is "
+                 "assigned by this module from the table a row was read from: Active is "
+                 "ZUACDWALLETRESERVATION, Past is ZUACDWALLETPASTRESERVATION and Boarding Pass is "
+                 "ZUACDWALLETMBP. Whether an Active trip is current is not established. Birth Date is "
+                 "shown as the stored text. Each distinct UnitediPhoneCoreData.sqlite is read. Stores with"
+                 " the same Z_METADATA.Z_UUID are treated as copies. One is read and the others are not "
+                 "compared with it, so a row held only in another copy is not reported. The run log names "
+                 "each copy left out this way."),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
         ),
@@ -97,19 +124,22 @@ __artifacts_v2__ = {
         "name": "United - Boarding Passes",
         "description": "Rows of the ZUACDWALLETMBP table of the United Core Data store, read "
                        "here as mobile boarding passes.",
-        "author": "James Habben",
+        "author": "James Habben, Claude",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-12-08",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (table present, empty)'},
-        "notes": (
-            "Core Data table: ZUACDWALLETMBP. Birth Date is the dob key of ZADDITIONALDATA and "
-            "Cabin / Class is ZCOS, both reported without conversion; Birth Date is the text "
-            "after dob= with surrounding spaces removed. Flight Date and the departure, arrival, "
-            "boarding and boarding end times are VARCHAR columns in the abe_ios16 schema, "
-            "reported without conversion. Their time zone is not established."
-        ),
+        "notes": ("Core Data table: ZUACDWALLETMBP. Birth Date is the dob key of ZADDITIONALDATA and Cabin "
+                 "/ Class is ZCOS, both reported without conversion; Birth Date is the text after dob= "
+                 "with surrounding spaces removed. Flight Date and the departure, arrival, boarding and "
+                 "boarding end times are VARCHAR columns in the abe_ios16 schema, reported without "
+                 "conversion. Their time zone is not established. Sort Flight Date is ZSORTFLIGHTDATE "
+                 "converted from a Core Data time; its time zone and what it marks are not established. "
+                 "ZSCHEDULEDDEPARTTIMEGMT and ZESTIMATEDARRIVALTIMEGMT are not reported. Each distinct "
+                 "UnitediPhoneCoreData.sqlite is read. Stores with the same Z_METADATA.Z_UUID are treated "
+                 "as copies. One is read and the others are not compared with it, so a row held only in "
+                 "another copy is not reported. The run log names each copy left out this way."),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
         ),
@@ -120,39 +150,43 @@ __artifacts_v2__ = {
         "name": "United - PNR Documents",
         "description": "Rows of ZUACDPNRDOCUMENT and the Reservations entries of "
                        "ZUACDRESERVATIONRESPONSEJSON from the United Core Data store.",
-        "author": "James Habben",
+        "author": "James Habben, Claude",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-12-08",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (tables present, empty)'},
-        "notes": (
-            "Core Data tables: ZUACDPNRDOCUMENT (ZJSONRESPONSE) and "
-            "ZUACDRESERVATIONRESPONSEJSON (ZRESPONSEJSON). Reservation Creation Date is parsed "
-            "from a JSON string in a MM/DD/YYYY or YYYY-MM-DD form, with or without a time, "
-            "whose time zone is not established. In the LAVA database it is stored as if UTC; "
-            "the HTML and TSV show it with no zone. A date-only string is given the time "
-            "00:00:00. A string that matches none of those forms is reported as text in the "
-            "HTML and TSV; in the LAVA database such a string in ISO 8601 form is converted to "
-            "a UTC time, using its own offset when it has one and taking it as UTC when it "
-            "does not. "
-            "Flights lists the JSON flight numbers as written, with no carrier code added."
-        ),
+        "notes": ("Core Data tables: ZUACDPNRDOCUMENT (ZJSONRESPONSE) and ZUACDRESERVATIONRESPONSEJSON "
+                 "(ZRESPONSEJSON). Reservation Creation Date is shown as the text in the JSON. The order "
+                 "of day and month and the time zone are not established. Flights lists the JSON flight "
+                 "numbers as written, with no carrier code added. Client TTL is ZCLIENTTTL converted from "
+                 "a Core Data time. What it marks is not established. Created On is ZCREATEDON as stored. "
+                 "Each distinct UnitediPhoneCoreData.sqlite is read. Stores with the same "
+                 "Z_METADATA.Z_UUID are treated as copies. One is read and the others are not compared "
+                 "with it, so a row held only in another copy is not reported. The run log names each copy"
+                 " left out this way."),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
         ),
-        "output_types": "standard",
+        "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "file-text",
     },
     "united_booking_searches": {
         "name": "United - Booking Searches",
         "description": "Recent United flight booking searches.",
-        "author": "James Habben",
+        "author": "James Habben, Claude",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-17",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": "Core Data table: ZUACDBOOKINGRECENTSEARCH.",
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (table present, empty)'},
+        "notes": ("Core Data table: ZUACDBOOKINGRECENTSEARCH. Depart Date and Return Date are converted "
+                 "from Core Data times and shown as UTC. Their time zone is not established, so the day "
+                 "and time shown may not be the ones searched for. ZDATEDEPARTSTRING and ZDATERETURNSTRING"
+                 " are not reported. Each distinct UnitediPhoneCoreData.sqlite is read. Stores with the "
+                 "same Z_METADATA.Z_UUID are treated as copies. One is read and the others are not "
+                 "compared with it, so a row held only in another copy is not reported. The run log names "
+                 "each copy left out this way."),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
         ),
@@ -162,36 +196,52 @@ __artifacts_v2__ = {
     "united_flight_status_searches": {
         "name": "United - Flight Status Searches",
         "description": "Recent United flight status (FLIFO) lookups.",
-        "author": "James Habben",
+        "author": "James Habben, Claude",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-17",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": "Core Data table: ZUACDFLIFORECENTSEARCH.",
+        "notes": ("Core Data table: ZUACDFLIFORECENTSEARCH. Scheduled Departure and Scheduled Arrival are "
+                 "shown as stored, as seconds from 2001-01-01, because the time zone is not recorded. Read"
+                 " as UTC, or with the UTC clock reading taken as the airport's local time, not all of the"
+                 " values on abe_ios16 (2 rows) fit the phone's own location records. All four values fit "
+                 "within about 25 minutes when the number is read in the phone's time zone at the time of "
+                 "the search and that clock reading is taken as local time at the airport. This assumes "
+                 "the phone was on those flights. Both searches were saved within a minute of each other "
+                 "on one phone, so other devices may differ. Expiry is ZEXPIRYDATE. On both rows it is "
+                 "midnight in the phone's time zone at the time of the search. What it marks is not "
+                 "established. Each distinct UnitediPhoneCoreData.sqlite is read. Stores with the same "
+                 "Z_METADATA.Z_UUID are treated as copies. One is read and the others are not compared "
+                 "with it, so a row held only in another copy is not reported. The run log names each copy"
+                 " left out this way."),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*"
         ),
         "output_types": "standard",
         "artifact_icon": "activity",
         "sample_data": {
-            "abe_ios16": "2 rows",
+            "abe_ios16": "iOS 16.5 | 2 rows",
         },
     },
     "united_boarding_status_log": {
         "name": "United - Boarding Status Log",
-        "description": "Boarding / travel-day status snapshots from Documents/logFile.txt.",
-        "author": "James Habben",
+        "description": ("JSON objects from the United app file Documents/logFile.txt, with the flight, boarding "
+                 "and seat keys they hold. On abe_ios16 the app's Documents folder holds no logFile.txt, "
+                 "so what each object records is not established."),
+        "author": "James Habben, Claude",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-07-31",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "notes": (
-            "Source: Documents/logFile.txt (concatenated JSON travel-mode status history). "
-            "The path patterns match the file only where the folder above Documents is named with "
-            "the bundle id (a name beginning with it, or that name with the AppDomain prefix); a "
-            "container "
-            "named by GUID is not matched. The first matched file is read, and reading stops at "
-            "the first text that is not valid JSON."
+            "Source: Documents/logFile.txt, read as JSON objects one after another. All times "
+            "are shown as stored and their time zone is not established. The path patterns "
+            "match the file only below a folder whose name begins with the bundle id, or "
+            "directly in the Documents folder of "
+            "AppDomain-com.united.UnitedCustomerFacingIPhone. A container named by GUID, the layout on "
+            "abe_ios16, is not matched, so no result here does not show that the file is "
+            "absent. The first matched file is read, and reading stops at the first text that "
+            "is not valid JSON."
         ),
         "paths": (
             "*/com.united.UnitedCustomerFacingIPhone*/Documents/logFile.txt",
@@ -202,25 +252,30 @@ __artifacts_v2__ = {
     },
     "united_ife_watch_history": {
         "name": "United - IFE Playback Resume Positions",
-        "description": "Rows of the ZUACDINFLIGHTMEDIA Core Data table and the .mpd, .mp4 and "
-                       "MOV_ keys of the app preferences plist, with the position value as "
-                       "stored. The tested table held no rows and the preferences branch is "
-                       "unexercised, so what the values record is not established.",
-        "author": "James Habben",
+        "description": ("Rows of the ZUACDINFLIGHTMEDIA Core Data table and the .mpd, .mp4, MOV_ and stream URL "
+                 "keys of the app preferences plist. On abe_ios16 the table held no rows and the plist "
+                 "held none of these keys, so what they record is not established."),
+        "author": "James Habben, Claude",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows'},
-        "notes": (
-            'Core Data table: ZUACDINFLIGHTMEDIA; also app prefs '
-            'com.united.UnitedCustomerFacingIPhone.plist (.mpd / MOV_* resume keys). On abe_ios16 '
-            'the Core Data store is read and its ZUACDINFLIGHTMEDIA table is present with no '
-            'rows. The preferences plist was not found on any of the 21 registered corpora whose '
-            'listings were checked. The path pattern matches a file of that name directly under any '
-            'Library/Preferences folder, so a container named by GUID is matched as well as one '
-            'named for the bundle id. The preferences branch is unexercised.'
-        ),
+        "notes": ("Core Data rows come from ZUACDINFLIGHTMEDIA. Preferences rows come from keys of "
+                 "com.united.UnitedCustomerFacingIPhone.plist that end in .mpd or .mp4 or start with MOV_,"
+                 " and Stream URL Flag rows from keys set to true that contain .m3u8 or "
+                 "inflytxp.net/media. On plist rows Asset / Media ID is the key as stored and Title is "
+                 "made by this module from the key text. Position (raw) is ZPOSITION and is filled only on"
+                 " Core Data rows. Position (as stored) is the plist value and is filled only on "
+                 "Preferences rows. That either is a playback position is not established, and neither is "
+                 "its unit. Timestamp on a Preferences row is the value of the matching key ending in "
+                 "-date, and what it marks is not established. Timestamp on a Core Data row is ZTIMESTAMP,"
+                 " and what it marks is not established. Only the first preferences plist that can be read"
+                 " is used. Keys ending in -subtitle are not reported. On abe_ios16 the table has no rows,"
+                 " and the plist, found in a container named by GUID, holds none of these keys. Each "
+                 "distinct UnitediPhoneCoreData.sqlite is read. Stores with the same Z_METADATA.Z_UUID are"
+                 " treated as copies. One is read and the others are not compared with it, so a row held "
+                 "only in another copy is not reported. The run log names each copy left out this way."),
         "paths": (
             "*/UnitediPhoneCoreData.sqlite*",
             "*/Library/Preferences/com.united.UnitedCustomerFacingIPhone.plist",
@@ -233,18 +288,19 @@ __artifacts_v2__ = {
         "description": "Trip entries from the WatchComplicationsData.WatchData value of the "
                        "United app group preferences plist. What the app uses the value for is "
                        "not established.",
-        "author": "James Habben",
+        "author": "James Habben, Claude",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (no WatchComplicationsData key)'},
         "notes": (
             "Source: group.com.united.UnitedCustomerFacingIPhone.plist key "
-            "WatchComplicationsData.WatchData (complicationData / reservations JSON). "
-            "The path pattern matches a file of that name directly under any "
-            "Library/Preferences folder, so an app group container named by GUID is matched "
-            "as well as one named for the group id. The GUID-named layout was not exercised "
-            "on a registered corpus."
+            "WatchComplicationsData.WatchData (complicationData / reservations JSON). The path "
+            "pattern matches a file of that name directly under any Library/Preferences folder, "
+            "so an app group container named by GUID is matched as well as one named for the "
+            "group id. On abe_ios16 the file is in a container named by GUID and has no "
+            "WatchComplicationsData key, so the reading of trip entries is unexercised."
         ),
         "paths": (
             "*/Library/Preferences/group.com.united.UnitedCustomerFacingIPhone.plist",
@@ -258,25 +314,21 @@ __artifacts_v2__ = {
             "Handle keys of the metadata cache kept for the United Airlines iMessage "
             "balloon plugin."
         ),
-        "author": "James Habben",
+        "author": "James Habben, Claude",
         "creation_date": "2026-07-16",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Travel & Vehicles",
-        "notes": (
-            "Source: MobileSMS PluginMetaDataCache plist for "
-            "com.united.UnitedCustomerFacingIPhone.UnitedCustomerFacingIMessageExtension. "
-            "Every string key of the plugin's metadata cache other than localID is reported. "
-            "Handle is the key as stored, with a leading iMessage;-; prefix removed, so a key "
-            "stored both bare and with that prefix gives one row; Key Forms says which forms "
-            "were present. A handle can be a phone number, an email address or another key "
-            "form, and it is not validated. Bare Key Cache ID and iMessage Key Cache ID are the "
-            "values stored under each form. "
-            "This artifact reports no message content. What the presence of a handle records is "
-            "not established. "
-            "The same cache can also be present under the notification extension domain; both "
-            "copies are read where present."
-        ),
+        "notes": ("Source: MobileSMS PluginMetaDataCache plist for "
+                 "com.united.UnitedCustomerFacingIPhone.UnitedCustomerFacingIMessageExtension. Every "
+                 "string key of the plugin's metadata cache other than localID is reported. Handle is the "
+                 "key as stored, with a leading iMessage;-; prefix removed, so a key stored both bare and "
+                 "with that prefix gives one row; Key Forms says which forms were present. A handle can be"
+                 " a phone number, an email address or another key form, and it is not validated. Bare Key"
+                 " Cache ID and iMessage Key Cache ID are the values stored under each form. This artifact"
+                 " reports no message content. What the presence of a handle records is not established, "
+                 "so a handle listed here is not shown to have received a message. Every matching file is "
+                 "read."),
         "paths": (
             "*/Library/SMS/PluginMetaDataCache/*/com.apple.messages."
             "MSMessageExtensionBalloonPlugin:*:"
@@ -291,7 +343,7 @@ import json
 import os
 import re
 import sqlite3
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
 from scripts.ilapfuncs import (
     artifact_processor,
@@ -303,6 +355,10 @@ from scripts.ilapfuncs import (
 )
 
 
+# What reading one store can raise on a value of an unexpected type or size.
+_STORE_ERRORS = (sqlite3.Error, AttributeError, LookupError, OverflowError, TypeError, ValueError)
+
+
 def _is_core_data_db(path):
     name = os.path.basename(path).lower()
     if not name.startswith("unitediphonecoredata.sqlite"):
@@ -310,26 +366,15 @@ def _is_core_data_db(path):
     return not is_sqlite_sidecar(name)
 
 
-def _prefer_app_group_dbs(files_found):
-    """Return unique Core Data DB paths, preferring the app-group copy."""
-    dbs = []
-    for path in files_found:
+def _core_data_dbs(context):
+    """Return unique Core Data DB paths, the ones named for the app group first."""
+    dbs = {}
+    for path in context.get_files_found():
         path = str(path)
         if _is_core_data_db(path):
-            dbs.append(path)
-    if not dbs:
-        return []
-    app_group = [p for p in dbs if "group.com.united.UnitedCustomerFacingIPhone" in p]
-    chosen = app_group if app_group else dbs
-    # Deduplicate by resolved path
-    seen = set()
-    out = []
-    for p in chosen:
-        rp = os.path.realpath(p)
-        if rp not in seen:
-            seen.add(rp)
-            out.append(p)
-    return out
+            dbs.setdefault(os.path.realpath(path), path)
+    group = "group.com.united.UnitedCustomerFacingIPhone"
+    return sorted(dbs.values(), key=lambda p: group not in context.get_relative_path(p))
 
 
 def _open_sqlite(path):
@@ -359,6 +404,58 @@ def _table_columns(db, table_name):
     return {c[1] for c in db.execute(f"PRAGMA table_info({table_name})")}
 
 
+def _store_uuid(db):
+    """Return the identifier Core Data writes in a store, or None where it has none."""
+    if "Z_UUID" not in _table_columns(db, "Z_METADATA"):
+        return None
+    row = db.execute("SELECT Z_UUID FROM Z_METADATA LIMIT 1").fetchone()
+    return row[0] if row else None
+
+
+def _read_stores(context, data_list, read_store, table=None, column=None):
+    """Call read_store(db, relative path) on each distinct store and return the paths read.
+
+    Copies of one store carry the same Z_METADATA.Z_UUID, so only the first that reads in full
+    is used. When none does, the copy that gave the most rows is. Stores without the table, or
+    without the column in it, are passed over and leave their copies to be read.
+    """
+    source_paths = []
+    read = set()
+    partial = {}
+    for db_path in _core_data_dbs(context):
+        db = _open_sqlite(db_path)
+        if not db:
+            continue
+        relative = context.get_relative_path(db_path)
+        store = db_path
+        start = len(data_list)
+        try:
+            if table and not _table_exists(db, table):
+                continue
+            if column and column not in _table_columns(db, table):
+                continue
+            store = _store_uuid(db) or db_path
+            if store in read:
+                logfunc(f"United store not read, a copy of it was read already: {relative}")
+                continue
+            read_store(db, relative)
+            read.add(store)
+            partial.pop(store, None)
+            source_paths.append(db_path)
+        except _STORE_ERRORS as err:
+            logfunc(f"United store not read in full: {relative}: {err}")
+            rows = data_list[start:]
+            del data_list[start:]
+            if len(rows) > len(partial.get(store, ("", []))[1]):
+                partial[store] = (db_path, rows)
+        finally:
+            db.close()
+    for db_path, rows in partial.values():
+        source_paths.append(db_path)
+        data_list.extend(rows)
+    return "\n".join(source_paths)
+
+
 def _row_get(row, key, default=""):
     keys = row.keys()
     if key not in keys:
@@ -372,8 +469,21 @@ def _cocoa_ts(value):
         return None
     try:
         return convert_cocoa_core_data_ts_to_utc(float(value))
+    except OverflowError:
+        # Left blank: a number in a datetime column would be read as a Unix time.
+        logfunc(f"United: a stored time is out of range and is left blank: {value}")
+        return None
     except (TypeError, ValueError):
         return value
+
+
+def _json_part(value, kind, key):
+    """Return a JSON value of the expected type, or an empty one after logging another type."""
+    if isinstance(value, kind):
+        return value
+    if value:
+        logfunc(f"United: the {key} value is not a {kind.__name__} and is left out")
+    return kind()
 
 
 def _loads_json(value):
@@ -439,7 +549,7 @@ def _passenger_name(passenger):
     name = passenger.get("passengerName") or {}
     if isinstance(name, dict):
         parts = [name.get("title"), name.get("first"), name.get("middle"), name.get("last"), name.get("suffix")]
-        return " ".join(p for p in parts if p).strip()
+        return " ".join(str(p) for p in parts if p).strip()
     return str(name) if name else ""
 
 
@@ -469,58 +579,8 @@ def _iter_concat_json_objects(text):
         idx = end
 
 
-def _parse_mdy_date(value):
-    """Parse United MM/DD/YYYY (or M/D/YYYY) date strings to datetime.date."""
-    if value in (None, ""):
-        return None
-    if isinstance(value, date) and not isinstance(value, datetime):
-        return value
-    if isinstance(value, datetime):
-        return value.date()
-    if not isinstance(value, str):
-        return value
-    text = value.strip()
-    if not text:
-        return None
-    parsed = _parse_mdy_datetime(text)
-    if isinstance(parsed, datetime):
-        return parsed.date()
-    return text
-
-
-def _parse_mdy_datetime(value):
-    """Parse United MM/DD/YYYY [H:MM AM/PM] strings to datetime."""
-    if value in (None, ""):
-        return None
-    if isinstance(value, datetime):
-        return value
-    if isinstance(value, date):
-        return datetime(value.year, value.month, value.day)
-    if not isinstance(value, str):
-        return value
-    # Normalize unicode spaces (e.g. narrow no-break before AM/PM in ZBIRTHDATE)
-    text = " ".join(value.replace("\u202f", " ").replace("\xa0", " ").split())
-    if not text:
-        return None
-    for fmt in (
-        "%m/%d/%Y %I:%M:%S %p",
-        "%m/%d/%Y %I:%M %p",
-        "%m/%d/%Y %H:%M:%S",
-        "%m/%d/%Y %H:%M",
-        "%m/%d/%Y",
-        "%m/%d/%y",
-        "%Y-%m-%d %H:%M:%S",
-        "%Y-%m-%d",
-    ):
-        try:
-            return datetime.strptime(text, fmt)
-        except ValueError:
-            continue
-    return text
-
-
 def _title_from_asset_key(key):
-    """Best-effort human title from IFE resume key fragments."""
+    """Best-effort human title from the text of an IFE preferences key."""
     base = key
     for suffix in ("-subtitle-date", "-subtitle", "-date"):
         if base.endswith(suffix):
@@ -537,14 +597,8 @@ def _title_from_asset_key(key):
 @artifact_processor
 def united_account(context):
     data_list = []
-    source_path = ""
-    for db_path in _prefer_app_group_dbs(context.get_files_found()):
-        db = _open_sqlite(db_path)
-        if not db or not _table_exists(db, "ZUACDUSER"):
-            if db:
-                db.close()
-            continue
-        source_path = db_path
+
+    def read_store(db, relative):
         rows = db.execute("SELECT * FROM ZUACDUSER").fetchall()
         for row in rows:
             keys = row.keys()
@@ -554,8 +608,8 @@ def united_account(context):
                 owner_ktn = saved.get("ktnNumber") or ""
             data_list.append((
                 _cocoa_ts(row["ZLASTLOGINDATETIME"]) if "ZLASTLOGINDATETIME" in keys else None,
-                _parse_mdy_date(row["ZCLUBEXPIRATIONDATESTR"]) if "ZCLUBEXPIRATIONDATESTR" in keys else None,
-                _parse_mdy_date(row["ZBIRTHDATE"]) if "ZBIRTHDATE" in keys else None,
+                _row_get(row, "ZCLUBEXPIRATIONDATESTR"),
+                _row_get(row, "ZBIRTHDATE"),
                 row["ZFIRSTNAME"] if "ZFIRSTNAME" in keys else "",
                 row["ZMIDDLENAME"] if "ZMIDDLENAME" in keys else "",
                 row["ZLASTNAME"] if "ZLASTNAME" in keys else "",
@@ -572,15 +626,15 @@ def united_account(context):
                 row["ZCUSTOMERID"] if "ZCUSTOMERID" in keys else "",
                 row["ZBILLINGCOUNTRY"] if "ZBILLINGCOUNTRY" in keys else "",
                 row["ZSESSIONID"] if "ZSESSIONID" in keys else "",
-                context.get_relative_path(db_path),
+                relative,
             ))
-        db.close()
-        break
+
+    source_path = _read_stores(context, data_list, read_store, "ZUACDUSER")
 
     data_headers = (
         ("Last Login", "datetime"),
-        ("Club Expiration", "date"),
-        ("Birth Date", "date"),
+        "Club Expiration",
+        "Birth Date",
         "First Name",
         "Middle Name",
         "Last Name",
@@ -605,17 +659,8 @@ def united_account(context):
 @artifact_processor
 def united_saved_travelers(context):
     data_list = []
-    source_path = ""
-    for db_path in _prefer_app_group_dbs(context.get_files_found()):
-        db = _open_sqlite(db_path)
-        if not db or not _table_exists(db, "ZUACDUSER"):
-            if db:
-                db.close()
-            continue
-        if "ZSAVEDTRAVELERSJSON" not in [c[1] for c in db.execute("PRAGMA table_info(ZUACDUSER)")]:
-            db.close()
-            continue
-        source_path = db_path
+
+    def read_store(db, relative):
         for row in db.execute(
             "SELECT ZMILEAGEPLUSNUMBER, ZSAVEDTRAVELERSJSON FROM ZUACDUSER"
         ):
@@ -624,7 +669,7 @@ def united_saved_travelers(context):
                 continue
             profile_mp = payload.get("mileagePlusNumber") or row["ZMILEAGEPLUSNUMBER"] or ""
             profile_ktn = payload.get("ktnNumber") or ""
-            for traveler in payload.get("simplifiedTravelers") or []:
+            for traveler in _json_part(payload.get("simplifiedTravelers"), list, "simplifiedTravelers"):
                 if not isinstance(traveler, dict):
                     continue
                 is_owner = bool(traveler.get("isProfileOwner"))
@@ -639,10 +684,10 @@ def united_saved_travelers(context):
                     profile_mp if is_owner else "",
                     profile_ktn if is_owner else "",
                     traveler.get("travelerKey") or "",
-                    context.get_relative_path(db_path),
+                    relative,
                 ))
-        db.close()
-        break
+
+    source_path = _read_stores(context, data_list, read_store, "ZUACDUSER", "ZSAVEDTRAVELERSJSON")
 
     data_headers = (
         "First Name",
@@ -663,14 +708,8 @@ def united_saved_travelers(context):
 @artifact_processor
 def united_trips(context):
     data_list = []
-    source_path = ""
-    for db_path in _prefer_app_group_dbs(context.get_files_found()):
-        db = _open_sqlite(db_path)
-        if not db:
-            continue
-        source_path = db_path
-        relative = context.get_relative_path(db_path)
 
+    def read_store(db, relative):
         # Active reservations
         if _table_exists(db, "ZUACDWALLETRESERVATION"):
             for row in db.execute("SELECT * FROM ZUACDWALLETRESERVATION"):
@@ -736,7 +775,7 @@ def united_trips(context):
                     "Past",
                     record_locator,
                     " ".join(
-                        p for p in (
+                        str(p) for p in (
                             _row_get(row, "ZFIRSTNAME"),
                             _row_get(row, "ZLASTNAME"),
                         ) if p
@@ -768,8 +807,7 @@ def united_trips(context):
                         data_list, "Past Segment", segments, record_locator, relative
                     )
 
-        db.close()
-        break
+    source_path = _read_stores(context, data_list, read_store)
 
     data_headers = (
         ("Last Refreshed", "datetime"),
@@ -801,15 +839,9 @@ def united_trips(context):
 @artifact_processor
 def united_trip_passengers(context):
     data_list = []
-    source_path = ""
-    seen = set()
-    for db_path in _prefer_app_group_dbs(context.get_files_found()):
-        db = _open_sqlite(db_path)
-        if not db:
-            continue
-        source_path = db_path
-        relative = context.get_relative_path(db_path)
 
+    def read_store(db, relative):
+        seen = set()
         reservation_tables = []
         if _table_exists(db, "ZUACDWALLETRESERVATION"):
             reservation_tables.append(("Active", "ZUACDWALLETRESERVATION"))
@@ -834,7 +866,7 @@ def united_trip_passengers(context):
                 )
                 passengers = []
                 if isinstance(pnr, dict):
-                    passengers = pnr.get("passengers") or []
+                    passengers = _json_part(pnr.get("passengers"), list, "passengers")
                 if not passengers and isinstance(payload.get("passengers"), list):
                     passengers = payload.get("passengers")
                 for passenger in passengers:
@@ -843,7 +875,7 @@ def united_trip_passengers(context):
                     name = _passenger_name(passenger)
                     mp = _mileage_plus_id(passenger)
                     ktn = passenger.get("knownTravelerNumber") or ""
-                    dedupe = (status, record_locator, name, mp, ktn)
+                    dedupe = repr((status, record_locator, name, mp, ktn))
                     if dedupe in seen:
                         continue
                     seen.add(dedupe)
@@ -851,7 +883,7 @@ def united_trip_passengers(context):
                         status,
                         record_locator,
                         name,
-                        _parse_mdy_date(passenger.get("birthDate") or ""),
+                        passenger.get("birthDate") or "",
                         passenger.get("travelerTypeCode") or passenger.get("paxTypeID") or "",
                         mp,
                         ktn,
@@ -869,8 +901,8 @@ def united_trip_passengers(context):
                 record_locator = _row_get(row, "ZPNR")
                 name = _row_get(row, "ZCUSTOMERNAME")
                 mp = _row_get(row, "ZMILEAGEPLUSNUMBER")
-                dob = _parse_mdy_date(extra.get("dob", ""))
-                dedupe = ("Boarding Pass", record_locator, name, mp, "")
+                dob = extra.get("dob", "")
+                dedupe = repr(("Boarding Pass", record_locator, name, mp, ""))
                 if dedupe in seen:
                     continue
                 seen.add(dedupe)
@@ -888,14 +920,13 @@ def united_trip_passengers(context):
                     relative,
                 ))
 
-        db.close()
-        break
+    source_path = _read_stores(context, data_list, read_store)
 
     data_headers = (
         "Trip Status",
         "Record Locator",
         "Passenger Name",
-        ("Birth Date", "date"),
+        "Birth Date",
         "Traveler Type",
         "MileagePlus ID",
         "Known Traveler Number",
@@ -910,15 +941,8 @@ def united_trip_passengers(context):
 @artifact_processor
 def united_boarding_passes(context):
     data_list = []
-    source_path = ""
-    for db_path in _prefer_app_group_dbs(context.get_files_found()):
-        db = _open_sqlite(db_path)
-        if not db or not _table_exists(db, "ZUACDWALLETMBP"):
-            if db:
-                db.close()
-            continue
-        source_path = db_path
-        relative = context.get_relative_path(db_path)
+
+    def read_store(db, relative):
         for row in db.execute("SELECT * FROM ZUACDWALLETMBP"):
             extra = _parse_mbp_additional(_row_get(row, "ZADDITIONALDATA"))
             data_list.append((
@@ -949,8 +973,8 @@ def united_boarding_passes(context):
                 _row_get(row, "ZCOS"),
                 relative,
             ))
-        db.close()
-        break
+
+    source_path = _read_stores(context, data_list, read_store, "ZUACDWALLETMBP")
 
     data_headers = (
         ("Last Refreshed", "datetime"),
@@ -986,25 +1010,17 @@ def united_boarding_passes(context):
 @artifact_processor
 def united_pnr_documents(context):
     data_list = []
-    source_path = ""
-    for db_path in _prefer_app_group_dbs(context.get_files_found()):
-        db = _open_sqlite(db_path)
-        if not db:
-            continue
-        source_path = db_path
-        relative = context.get_relative_path(db_path)
 
+    def read_store(db, relative):
         if _table_exists(db, "ZUACDPNRDOCUMENT"):
             for row in db.execute("SELECT * FROM ZUACDPNRDOCUMENT"):
                 payload = _loads_json(_row_get(row, "ZJSONRESPONSE", None))
                 is_cancelled = ""
-                creation_date = None
+                creation_date = ""
                 sequence = ""
                 if isinstance(payload, dict):
                     is_cancelled = payload.get("isCancelled")
-                    creation_date = _parse_mdy_datetime(
-                        payload.get("reservationCreationDate") or ""
-                    )
+                    creation_date = payload.get("reservationCreationDate") or ""
                     if payload.get("sequenceNumber") is not None:
                         sequence = payload.get("sequenceNumber")
                 data_list.append((
@@ -1029,21 +1045,19 @@ def united_pnr_documents(context):
                 payload = _loads_json(_row_get(row, "ZRESPONSEJSON", None))
                 reservations = []
                 if isinstance(payload, dict):
-                    reservations = payload.get("Reservations") or []
-                if not isinstance(reservations, list):
-                    continue
+                    reservations = _json_part(payload.get("Reservations"), list, "Reservations")
                 for reservation in reservations:
                     if not isinstance(reservation, dict):
                         continue
-                    dep = reservation.get("CurrentTripDeparture") or {}
-                    arr = reservation.get("CurrentTripArrival") or {}
-                    trips = reservation.get("Trips") or []
+                    dep = _json_part(reservation.get("CurrentTripDeparture"), dict, "CurrentTripDeparture")
+                    arr = _json_part(reservation.get("CurrentTripArrival"), dict, "CurrentTripArrival")
+                    trips = _json_part(reservation.get("Trips"), list, "Trips")
                     flight_summary = ", ".join(
                         str(t.get("FlightNumber")) for t in trips
                         if isinstance(t, dict) and t.get("FlightNumber")
                     )
                     data_list.append((
-                        _parse_mdy_datetime(reservation.get("ReservationCreationDate") or ""),
+                        reservation.get("ReservationCreationDate") or "",
                         _row_get(row, "ZCREATEDON"),
                         None,
                         "Reservation Response",
@@ -1058,11 +1072,10 @@ def united_pnr_documents(context):
                         relative,
                     ))
 
-        db.close()
-        break
+    source_path = _read_stores(context, data_list, read_store)
 
     data_headers = (
-        ("Reservation Creation Date", "datetime"),
+        "Reservation Creation Date",
         "Created On",
         ("Client TTL", "datetime"),
         "Source Type",
@@ -1082,15 +1095,8 @@ def united_pnr_documents(context):
 @artifact_processor
 def united_booking_searches(context):
     data_list = []
-    source_path = ""
-    for db_path in _prefer_app_group_dbs(context.get_files_found()):
-        db = _open_sqlite(db_path)
-        if not db or not _table_exists(db, "ZUACDBOOKINGRECENTSEARCH"):
-            if db:
-                db.close()
-            continue
-        source_path = db_path
-        relative = context.get_relative_path(db_path)
+
+    def read_store(db, relative):
         for row in db.execute(
             """
             SELECT ZAIRPORTORIGCODE, ZAIRPORTDESTCODE, ZDATEDEPART, ZDATERETURN,
@@ -1113,8 +1119,8 @@ def united_booking_searches(context):
                 row["ZPOINTOFSALECOUNTRYCODE"] or "",
                 relative,
             ))
-        db.close()
-        break
+
+    source_path = _read_stores(context, data_list, read_store, "ZUACDBOOKINGRECENTSEARCH")
 
     data_headers = (
         ("Search Inserted", "datetime"),
@@ -1135,15 +1141,8 @@ def united_booking_searches(context):
 @artifact_processor
 def united_flight_status_searches(context):
     data_list = []
-    source_path = ""
-    for db_path in _prefer_app_group_dbs(context.get_files_found()):
-        db = _open_sqlite(db_path)
-        if not db or not _table_exists(db, "ZUACDFLIFORECENTSEARCH"):
-            if db:
-                db.close()
-            continue
-        source_path = db_path
-        relative = context.get_relative_path(db_path)
+
+    def read_store(db, relative):
         for row in db.execute(
             """
             SELECT ZCARRIERCODE, ZFLIGHTNUMBER, ZORIGIN, ZORIGINNAME, ZDESTINATION,
@@ -1161,14 +1160,14 @@ def united_flight_status_searches(context):
                 row["ZORIGINNAME"] or "",
                 row["ZDESTINATION"] or "",
                 row["ZDESTINATIONNAME"] or "",
-                _cocoa_ts(row["ZSCHEDULEDDEPARTURE"]),
-                _cocoa_ts(row["ZSCHEDULEDARRIVAL"]),
+                _row_get(row, "ZSCHEDULEDDEPARTURE"),
+                _row_get(row, "ZSCHEDULEDARRIVAL"),
                 _cocoa_ts(row["ZEXPIRYDATE"]),
                 row["ZTYPE"] or "",
                 relative,
             ))
-        db.close()
-        break
+
+    source_path = _read_stores(context, data_list, read_store, "ZUACDFLIFORECENTSEARCH")
 
     data_headers = (
         ("Last Updated", "datetime"),
@@ -1178,8 +1177,8 @@ def united_flight_status_searches(context):
         "Origin Name",
         "Destination",
         "Destination Name",
-        ("Scheduled Departure", "datetime"),
-        ("Scheduled Arrival", "datetime"),
+        "Scheduled Departure",
+        "Scheduled Arrival",
         ("Expiry", "datetime"),
         "Type",
         "Source File",
@@ -1264,35 +1263,31 @@ def united_ife_watch_history(context):
     source_paths = []
     files_found = [str(p) for p in context.get_files_found()]
 
-    # Core Data IFE table
-    for db_path in _prefer_app_group_dbs(files_found):
-        db = _open_sqlite(db_path)
-        if not db:
-            continue
-        if _table_exists(db, "ZUACDINFLIGHTMEDIA"):
-            source_paths.append(db_path)
-            relative = context.get_relative_path(db_path)
-            for row in db.execute(
-                """
-                SELECT ZTITLE, ZMEDIAIDSTRING, ZMEDIAID, ZPOSITION, ZTIMESTAMP, ZSUBTITLE
-                FROM ZUACDINFLIGHTMEDIA
-                """
-            ):
-                data_list.append((
-                    _cocoa_ts(row["ZTIMESTAMP"]),
-                    "Core Data",
-                    row["ZTITLE"] or "",
-                    row["ZMEDIAIDSTRING"] or "",
-                    row["ZMEDIAID"] if row["ZMEDIAID"] is not None else "",
-                    "",
-                    row["ZPOSITION"] if row["ZPOSITION"] is not None else "",
-                    row["ZSUBTITLE"] or "",
-                    relative,
-                ))
-        db.close()
-        break
+    def read_store(db, relative):
+        for row in db.execute(
+            """
+            SELECT ZTITLE, ZMEDIAIDSTRING, ZMEDIAID, ZPOSITION, ZTIMESTAMP, ZSUBTITLE
+            FROM ZUACDINFLIGHTMEDIA
+            """
+        ):
+            data_list.append((
+                _cocoa_ts(row["ZTIMESTAMP"]),
+                "Core Data",
+                row["ZTITLE"] or "",
+                row["ZMEDIAIDSTRING"] or "",
+                row["ZMEDIAID"] if row["ZMEDIAID"] is not None else "",
+                "",
+                row["ZPOSITION"] if row["ZPOSITION"] is not None else "",
+                row["ZSUBTITLE"] or "",
+                relative,
+            ))
 
-    # Preferences resume keys
+    # Core Data IFE table
+    db_paths = _read_stores(context, data_list, read_store, "ZUACDINFLIGHTMEDIA")
+    if db_paths:
+        source_paths.append(db_paths)
+
+    # Preferences keys
     for file_found in files_found:
         base = os.path.basename(file_found)
         # Do not match group.com.united...plist (same suffix as the app prefs file).
