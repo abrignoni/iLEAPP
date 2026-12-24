@@ -1,32 +1,30 @@
 __artifacts_v2__ = {
     "coverme_ios_numbers": {
         "name": "CoverMe - Numbers",
-        "description": "Second phone numbers the CoverMe app holds, with the label and the other "
-                       "values stored against each.",
+        "description": "Second phone numbers the CoverMe app holds, with the label, two times and "
+                       "three other values stored against each.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "One row per row of VirtualNumberTable in Documents/miliao.db. The app names "
-                 "every column in this database fieldN, so a column's meaning is taken from the "
-                 "values it holds rather than from its name, and any column whose meaning the "
-                 "values did not settle is reported under the app's own column name and left as "
-                 "stored. Number is field1, which held a single eleven digit number on the one "
-                 "tested image and is the same number every call row carries in field5, so the "
-                 "number table and the call rows name the same number. Label is field9. Two "
-                 "fields hold Unix millisecond values and are reported both as stored and as UTC "
-                 "times; read that way they fall in April 2020 and March 2021, which brackets the "
-                 "period the image covers, but which of the two is an issue date and which an "
-                 "expiry was not established, so neither is labelled. field2, field3 and field35 "
-                 "are reported as stored. One of the registered iOS corpora checked carries the "
-                 "store (hickman_ios14), "
-                 "with one row.",
+        "notes": "One row per row of VirtualNumberTable in Documents/miliao.db. The columns are "
+                 "named VirtualNumber_fieldN. A column's meaning is taken from the values it held "
+                 "on hickman_ios14, and the counts below are from that image. Number is field1, an "
+                 "eleven digit number that both call rows also carry in field5. Label is field9, "
+                 "which held a short text on the one row. field6 and field8 are reported both as "
+                 "stored and as UTC times read from Unix milliseconds. field8 is the same time as "
+                 "CallPlan_Rest_endTime, which CallPlanRestTable stores for the same number. The "
+                 "unit of field6 is read from its size and from field8 beside it, and was not "
+                 "confirmed separately. What field6 marks was not established. field2 equals the "
+                 "three digits after the first digit of Number on the one row. The meaning of "
+                 "field3 and field35 was not established. The other 34 of the table's 41 columns "
+                 "are not reported; six of them held a value other than zero or empty.",
         "paths": ('*/Containers/Data/Application/*/Documents/miliao.db*',),
         "output_types": "standard",
         "artifact_icon": "hash",
         "sample_data": {
-                           "hickman_ios14": "iOS 14.3 | CoverMe | 1 row",
+                           "hickman_ios14": "iOS 14.3 | com.coverme.covermeAdhoc 3.3.2 | 1 row",
                        },
     },
     "coverme_ios_calls": {
@@ -35,27 +33,29 @@ __artifacts_v2__ = {
                        "number, a name and a duration.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
         "notes": "One row per row of KVirtualNumberCallHistoryTable in Documents/miliao.db. The "
-                 "app names every column in this database fieldN, so a column's meaning is taken "
-                 "from the values it holds rather than from its name, and any column whose "
-                 "meaning the values did not settle is reported under the app's own column name "
-                 "and left as stored. Second Number is field5, which equals the one number in the "
-                 "app's own number table; Other Number is field6; Name On The Row is field7, "
-                 "which held a display name on both rows of the one tested image; Duration is "
-                 "field11, which held a value of the form minutes and seconds. Timestamp is "
-                 "field10, Unix seconds stored as text, reported in UTC, and both rows fall on "
-                 "the same day inside the period the image covers. **Which end placed the call "
-                 "was not established**, so no direction is reported and the flag columns are "
-                 "left as stored. The image (hickman_ios14) held two rows, both between the same "
-                 "pair of numbers.",
+                 "columns are named VirtualNumberHistory_fieldN or CallHistory_fieldN. A column's "
+                 "meaning is taken from the values it held on hickman_ios14, and the counts below "
+                 "are from that image. Second Number is field5, which equals the number in "
+                 "VirtualNumberTable; Other Number is field6; Name On The Row is field7, which "
+                 "held a display name on both rows; Duration is field11, which held a value of the "
+                 "form minutes and seconds. Timestamp is field10, Unix seconds stored as text, "
+                 "reported in UTC. On hickman_ios14, Timestamp minus Duration fell in the minute "
+                 "the activity log that accompanies the image gives for the start of the call on "
+                 "both rows, so Timestamp fits the end of the call. No direction is reported. The "
+                 "activity log lists one outgoing and one incoming call; field8 held 1 on the "
+                 "outgoing one and 0 on the incoming one. One call of each is too few to label the "
+                 "column. The columns headed by a field number are left as stored. The other ten "
+                 "of the table's 20 columns held only zero or empty text on both rows and are not "
+                 "reported.",
         "paths": ('*/Containers/Data/Application/*/Documents/miliao.db*',),
         "output_types": "standard",
         "artifact_icon": "phone",
         "sample_data": {
-                           "hickman_ios14": "iOS 14.3 | CoverMe | 2 rows",
+                           "hickman_ios14": "iOS 14.3 | com.coverme.covermeAdhoc 3.3.2 | 2 rows",
                        },
     },
     "coverme_ios_messages": {
@@ -64,76 +64,64 @@ __artifacts_v2__ = {
                        "attachment path it names.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "One row per row of the sms table in Documents/miliao.db. The app names every "
-                 "column in this database fieldN, so a column's meaning is taken from the values "
-                 "it holds rather than from its name, and any column whose meaning the values did "
-                 "not settle is reported under the app's own column name and left as stored. "
-                 "**field4 was not decoded here.** It holds base64 that differs on every row and "
-                 "is reported as stored so an examiner can take it elsewhere. The column headers "
-                 "call field4 a message body and call field4 and field3 encrypted; neither "
-                 "reading is established, because nothing was decoded. "
-                 "field3 holds base64 that is constant for each of the two numbers, so it is "
-                 "keyed to the number rather than to the message. Number On The Row is field2. "
-                 "It alternates between the number in the app's own number table and one other "
-                 "number, 7 rows and 5 rows on the one tested image, and **which end of the "
-                 "message that column names was not established**, so no direction is reported "
-                 "and the flag columns are left as stored. Timestamp is field5, Unix seconds, "
-                 "reported in UTC, and all twelve rows fall within about seventy minutes of one "
-                 "day inside the period the image covers. Three rows name an attachment path. "
-                 "Two of them sit under Documents/uploadMedia and both resolved to a file in the "
-                 "same app container, so the byte sizes reported are of the files themselves; "
-                 "the third names a folder under Documents whose name is a hash, which this "
-                 "artifact does not gather, so it is reported by path alone. **No picture is "
-                 "shown**: the attachment files that did resolve begin with the same four bytes "
-                 "as each other and carry no signature of any image or video format, so they are "
-                 "reported by path, presence and size and are not decoded. A third file sits in "
-                 "the same upload folder under a longer name that no row names. Five tables in "
-                 "this database are read by nothing here and are named so the omission is "
-                 "visible. field6 (as stored) held the value 1 on all twelve rows, too few "
-                 "values to say what it distinguishes. The five tables read by nothing here are: "
-                 "the message table, whose rows carry button labels such as Learn More and are "
-                 "not read as a conversation; and the keychain, key, password and successful "
-                 "login tables. "
-                 "**No key material is reported.**",
+        "notes": "One row per row of the sms table in Documents/miliao.db. The columns are named "
+                 "SMS_fieldN. A column's meaning is taken from the values it held on "
+                 "hickman_ios14, and the counts below are from that image. Timestamp is field5, "
+                 "Unix seconds, reported in UTC. On hickman_ios14 it fell in the minute the "
+                 "activity log that accompanies the image gives for each of the twelve messages. "
+                 "Whether it is set on sending, receipt or storage was not established. Number On "
+                 "The Row is field2. On hickman_ios14 it was the sender's number on all twelve "
+                 "rows, compared with the activity log. No direction is reported, because this "
+                 "rests on one image. The columns headed by a field number are left as stored. The "
+                 "headers call field4 a message body, field3 a number token, and both encrypted. "
+                 "None of these readings is established, because nothing was decoded. Both hold "
+                 "base64: field4 differs on every row and field3 is constant for each number. "
+                 "Attachment Path is field10, filled on three rows, and Attachment Present "
+                 "describes that path only. Yes means a file of that name was found in "
+                 "Documents/uploadMedia of the same app container, and Attachment Bytes is its "
+                 "size. No means the path names that folder and no such file was among the files "
+                 "gathered, which does not show it was never on the device. Blank means the row "
+                 "has no path, or its path is in a folder this artifact does not gather. One path "
+                 "is in such a folder, and the image holds the file it names. Second Attachment "
+                 "Path is field20, filled on two rows, and is not checked; one of its values names "
+                 "a third file in uploadMedia. The three files in uploadMedia begin with the same "
+                 "bytes, which are not a JPEG, PNG, GIF, HEIC or MP4 signature, so no picture is "
+                 "shown. The other 19 of the table's 31 columns are not reported; eight of them "
+                 "held a value other than zero or empty. 18 other tables hold rows and are not "
+                 "read, including message. No key material is reported.",
         "paths": ('*/Containers/Data/Application/*/Documents/miliao.db*',
                   '*/Containers/Data/Application/*/Documents/uploadMedia/*'),
         "output_types": "standard",
         "artifact_icon": "message-square",
         "sample_data": {
-                           "hickman_ios14": "iOS 14.3 | CoverMe | 12 rows",
+                           "hickman_ios14": "iOS 14.3 | com.coverme.covermeAdhoc 3.3.2 | 12 rows",
                        },
     },
     "coverme_ios_login_days": {
         "name": "CoverMe - Login Days",
-        "description": "Days the CoverMe app recorded a login on, one row per day it stored.",
+        "description": "Days the CoverMe app stored in its loginTimesTable, one row per day.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "One row per row of loginTimesTable in Documents/miliao.db. The app names every "
-                 "column in this database fieldN, so a column's meaning is taken from the values "
-                 "it holds rather than from its name, and any column whose meaning the values did "
-                 "not settle is reported under the app's own column name and left as stored. Day "
-                 "is field2, which held a date written as text on all three rows of the one "
-                 "tested image, so it is reported as the app stored it rather than converted. The "
-                 "three days fall inside the period the image covers and two of them are more "
-                 "than a fortnight before the day the messages and calls are on, so the table "
-                 "reaches back further than the message table does. The reading of a row as a "
-                 "login day comes from the table's name, loginTimesTable. The row carries no time "
-                 "of "
-                 "day and no count, so a row says the app recorded a login on that day and "
-                 "nothing more, and a day that is absent is not evidence that no login happened "
-                 "on it. field1 (as stored) held the value 1 on all three rows, too few values to "
-                 "say what it distinguishes.",
+        "notes": "One row per row of loginTimesTable in Documents/miliao.db. The columns are named "
+                 "LoginTimesData_fieldN. A column's meaning is taken from the values it held on "
+                 "hickman_ios14, and the counts below are from that image. Day is field2, a date "
+                 "stored as text and reported as stored. The reading of a row as a login day comes "
+                 "from the table's name. The row carries no time of day and no time zone, so "
+                 "whether the day is local or UTC was not established, and a day that is absent is "
+                 "not evidence that no login happened on it. field1 held 1 on all three rows; "
+                 "whether it is a count of logins was not established. The other eight of the "
+                 "table's ten columns held only zero or empty text and are not reported.",
         "paths": ('*/Containers/Data/Application/*/Documents/miliao.db*',),
         "output_types": "standard",
         "artifact_icon": "log-in",
         "sample_data": {
-                           "hickman_ios14": "iOS 14.3 | CoverMe | 3 rows",
+                           "hickman_ios14": "iOS 14.3 | com.coverme.covermeAdhoc 3.3.2 | 3 rows",
                        },
     },
 }
@@ -146,6 +134,8 @@ from scripts.ilapfuncs import (artifact_processor, is_sqlite_sidecar, does_table
                                get_sqlite_db_records, logfunc)
 
 _CONTAINER = re.compile(r'(.*/Containers/Data/Application/[^/]+)/', re.I)
+_DOCUMENTS = re.compile(r'(?:^|/)(Documents/.*)')
+_UPLOADS = 'Documents/uploadMedia/'
 
 
 def _stores(files_found):
@@ -166,15 +156,23 @@ def _container(path):
     return match.group(1) if match else ''
 
 
+def _in_documents(path):
+    '''A path from its first Documents folder on, or '' when it names none.'''
+    match = _DOCUMENTS.search(path)
+    return match.group(1) if match else ''
+
+
 def _upload_files(files_found):
-    '''{(container, file name): path} for every file staged from an upload folder.'''
+    '''{(container, path from Documents on): path} for every file staged from an upload folder.'''
     index = {}
     for found in files_found:
         path = str(found)
         if os.path.isdir(path):
             continue
-        if '/Documents/uploadMedia/' in path.replace('\\', '/'):
-            index.setdefault((_container(path), os.path.basename(path)), path)
+        container = _container(path)
+        inside = _in_documents(path.replace('\\', '/')[len(container):])
+        if inside.startswith(_UPLOADS):
+            index.setdefault((container, inside), path)
     return index
 
 
@@ -285,10 +283,11 @@ def coverme_ios_messages(context):
                 source_path, 'sms',
                 'SMS_field5, SMS_field2, SMS_field4, SMS_field3, SMS_field10, SMS_field20, '
                 'SMS_field1, SMS_field6, SMS_field7, SMS_field8, SMS_field22, SMS_field23'):
-            name = os.path.basename(_text(attachment).rstrip('/')) if attachment else ''
-            path = on_disk.get((container, name)) if name else None
             present, on_disk_size = ('', '')
-            if name:
+            named = _in_documents(_text(attachment))
+            if named.startswith(_UPLOADS):
+                # Presence is answered only for this folder, the one this artifact gathers.
+                path = on_disk.get((container, named))
                 present = 'Yes' if path else 'No'
                 if path:
                     try:
