@@ -279,7 +279,7 @@ class WebKitExtensionTests(unittest.TestCase):
             assert row['Records Folder'] == 'PARTITION'
             assert row['Container GUID'] == 'APP'
             assert 'Application GUID' not in row
-        assert row['Partition (as stored)'] == 'example.org'
+            assert row['Partition (as stored)'] == 'example.org'
         assert row['Partition Flag'] != ''
 
     def test_more_than_one_hundred_response_headers_are_read(self):
