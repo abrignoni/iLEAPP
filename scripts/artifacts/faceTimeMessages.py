@@ -2,7 +2,7 @@ __artifacts_v2__ = {
     "faceTimeMessages": {
         "name": "FaceTime Messages",
         "description": "Messages stored in FaceTimeMessageStore-local.sqlitedb, with sender, "
-                       "recipient, duration, transcript and the recorded media file",
+                       "recipient, duration, transcript, summary text and the recorded media file",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-01",
         "last_update_date": "2026-12-24",
@@ -18,35 +18,36 @@ __artifacts_v2__ = {
                  "does not by itself show that the message was sent through FaceTime. Message is the media"
                  " file under Assets/<folder>/ named for the row's ZRECORDUUID with ZFILETYPE as its "
                  "extension. The file is matched by name, a convention that was observed, not sourced; all"
-                 " 32 rows had their file. A MOV file here is not proof of video: all 18 (12 on "
-                 "adams_iphone12mini, 2 on dexter_ios18 and 1 each on cookbook_ios1751, falken_ios26, "
-                 "iphone14plus_ios18_mvs2025 and otto_ios17) held one audio track and no video track, "
-                 "although the report shows them in a video player. A MOV file on another device may hold "
-                 "video. The 14 amr files are audio. Message Type (ZMESSAGETYPE) was 0 on every MOV row "
-                 "and 1 on every amr row. Date Created and Date Modified are ZDATECREATED and "
-                 "ZDATEMODIFIED, Core Data timestamps shown in UTC. Which event each one marks is not "
-                 "established. On the 18 MOV rows Date Created was within 1.1 seconds after the end of the"
-                 " recording, by the creation time and length stored in the file. On 1 amr row each of "
-                 "dexter_ios18, hc_ios18_7, hc_ios26 and otto_ios17, Date Modified was within 1 second of "
-                 "the modification time of a .transcript file beside the audio, so Date Modified does not "
-                 "by itself show a user action. Duration is ZDURATION, shown as seconds; on all 32 rows it"
-                 " was within 1 second of the media file's own length as read by afinfo. Transcript is the"
-                 " text of the keyed archive in ZTRANSCRIPT: transcriptionString when it is a dictionary, "
-                 "the text of each entry (a word or a phrase) joined in order when it is a list. The "
-                 "archive also holds confidence values and, on some rows, times or durations, which are "
-                 "not reported. Transcript was blank on 8 rows: 7 with Transcription Status "
-                 "(ZTRANSCRIPTIONSTATUS) 0 and 1 with status 4. Read, Message Type, Mailbox Type and "
-                 "Transcription Status are integers as stored; their meanings are not established (Mailbox"
-                 " Type was 0 on 31 rows and 2 on 1). The .transcript and .plist files beside the media "
-                 "(25 of 32 rows had one or more) are not read; their text was the same as Transcript "
-                 "apart from a leading space in some files. Not reported: ZCALLUUID (it matched a "
-                 "CallHistory.storedata ZUNIQUE_ID on 1 row, on falken_ios26), ZCONVERSATIONID, ZSIMID, "
-                 "ZQUALITY, ZMESSAGEFILE (a reference to a second copy of the media in "
-                 ".FaceTimeMessageStore-local_SUPPORT/_FBF), ZMESSAGETHUMBNAIL, ZTHUMBNAILTYPE, "
+                 " 32 rows had their file. A MOV file here is not proof of video: all 18 held one audio "
+                 "track and no video track, although the report shows them in a video player. A MOV file "
+                 "on another device may hold video. The 14 amr files are audio. Message Type "
+                 "(ZMESSAGETYPE) was 0 on every MOV row and 1 on every amr row. Date Created and Date "
+                 "Modified are ZDATECREATED and ZDATEMODIFIED, Core Data timestamps shown in UTC. Which "
+                 "event each one marks is not established. On the 18 MOV rows Date Created was within 1.1 "
+                 "seconds after the end of the recording, by the creation time and length stored in the "
+                 "file. On 1 amr row each of dexter_ios18, hc_ios18_7, hc_ios26 and otto_ios17, Date "
+                 "Modified was within 1 second of the modification time of a .transcript file beside the "
+                 "audio, so Date Modified does not by itself show a user action. Duration is ZDURATION, "
+                 "shown as seconds; on all 32 rows it was within 1 second of the media file's own length "
+                 "as read by afinfo. Transcript is the text of the keyed archive in ZTRANSCRIPT: "
+                 "transcriptionString when it is a dictionary, the text of each entry (a word or a phrase)"
+                 " joined in order when it is a list. The archive also holds confidence values and, on "
+                 "some rows, times or durations, which are not reported. Transcript was blank on 8 rows: 7"
+                 " with Transcription Status (ZTRANSCRIPTIONSTATUS) 0 and 1 with status 4. Summary is the "
+                 "text in field 2 of ZSUMMARYDATA, which reads as a protobuf message on the one row that "
+                 "holds a value. The column was seen only on the iOS 26 images (falken_ios26, hc_ios26, "
+                 "hill_iphone15pro_ios26 and wilkerson_iphone16_ios26) and held the value on "
+                 "wilkerson_iphone16_ios26. That text is worded differently from the Transcript of the "
+                 "same row, so do not read it as the words spoken. What wrote it is not established. Read,"
+                 " Message Type, Mailbox Type and Transcription Status are integers as stored; their "
+                 "meanings are not established (Mailbox Type was 0 on 31 rows and 2 on 1). The .transcript"
+                 " and .plist files beside the media (25 of 32 rows had one or more) are not read; their "
+                 "text was the same as Transcript apart from a leading space in some files. Not reported: "
+                 "ZCALLUUID (it matched a CallHistory.storedata ZUNIQUE_ID on 1 row, on falken_ios26), "
+                 "ZCONVERSATIONID, ZSIMID, ZQUALITY, ZMESSAGEFILE (a reference to a second copy of the "
+                 "media in .FaceTimeMessageStore-local_SUPPORT/_FBF), ZMESSAGETHUMBNAIL, ZTHUMBNAILTYPE, "
                  "ZISSENSITIVE, ZISRTT, ZTRANSCRIPTTYPE, ZDATEDELETED (NULL on all 32 rows), "
-                 "ZTRANSCRIPTDATA, ZSUMMARYDATA (on 1 row of wilkerson_iphone16_ios26 it holds a short "
-                 "readable text that is not in Transcript, so read it in the database) and ZREMINDERUUID "
-                 "where present, the CloudKit mirroring tables, "
+                 "ZTRANSCRIPTDATA and ZREMINDERUUID where present, the CloudKit mirroring tables, "
                  "FaceTimeMessageStore-local-properties.sqlitedb (rows pairing a ZVOICEMAILID with a "
                  "ZRECORDUUID) and temp/FaceTimeMessageStore-temp.sqlitedb (ZLOCALMESSAGE, empty on all 11"
                  " images). Record UUID is ZRECORDUUID rendered as text. Not tested on an iTunes backup."),
@@ -79,14 +80,20 @@ __artifacts_v2__ = {
 }
 
 import os
+import struct
 import uuid
 
 import nska_deserialize as nd
+from google.protobuf.message import DecodeError
 
+from scripts import blackboxprotobuf
 from scripts.ilapfuncs import (artifact_processor, check_in_media, convert_cocoa_core_data_ts_to_utc,
                                does_column_exist_in_db, get_sqlite_db_records, logfunc)
 
 STORE_NAME = 'FaceTimeMessageStore-local.sqlitedb'
+
+# ZSUMMARYDATA: field 2 is the text; typed here so it is not guessed from its bytes
+SUMMARY_TYPE = {'2': {'type': 'str', 'name': ''}}
 
 
 def _uuid_text(value):
@@ -117,6 +124,18 @@ def _transcript_text(blob):
     return ''
 
 
+def _summary_text(blob):
+    """The text in field 2 of the protobuf message in ZSUMMARYDATA, or '' when there is none."""
+    if not isinstance(blob, (bytes, bytearray)):
+        return ''
+    try:
+        message, _ = blackboxprotobuf.decode_message(bytes(blob), SUMMARY_TYPE)
+    except (DecodeError, KeyError, ValueError, TypeError, IndexError, struct.error) as ex:
+        logfunc(f'FaceTime Messages: summary not decoded: {ex}')
+        return ''
+    return str(message.get('2') or '')
+
+
 def _asset_index(files_found):
     """{(FaceTime folder, record UUID): [(extension, path)]} for the files under Assets.
 
@@ -139,7 +158,7 @@ def _asset_index(files_found):
 def faceTimeMessages(context):
     data_headers = (('Date Created', 'datetime'), ('Date Modified', 'datetime'), 'From', 'Recipient',
                     'File Type', 'Duration (seconds)', ('Message', 'media'), 'Transcript',
-                    'Read (as stored)', 'Message Type (as stored)', 'Mailbox Type (as stored)',
+                    'Summary', 'Read (as stored)', 'Message Type (as stored)', 'Mailbox Type (as stored)',
                     'Transcription Status (as stored)', 'Provider', 'Record UUID')
     files_found = context.get_files_found()
     assets = _asset_index(files_found)
@@ -152,14 +171,18 @@ def faceTimeMessages(context):
         if not does_column_exist_in_db(file_found, 'ZSTOREDMESSAGE', 'ZRECORDUUID'):
             logfunc(f'FaceTime Messages: no ZSTOREDMESSAGE.ZRECORDUUID in {file_found}')
             continue
-        rows = get_sqlite_db_records(file_found, '''
+        # not every iOS version's store has the summary column
+        summary_column = ('ZSUMMARYDATA' if does_column_exist_in_db(file_found, 'ZSTOREDMESSAGE', 'ZSUMMARYDATA')
+                          else 'NULL')
+        rows = get_sqlite_db_records(file_found, f'''
             SELECT ZDATECREATED, ZDATEMODIFIED, ZFROM, ZRECIPIENT, ZFILETYPE, ZDURATION, ZTRANSCRIPT,
-                   ZISREAD, ZMESSAGETYPE, ZMAILBOXTYPE, ZTRANSCRIPTIONSTATUS, ZPROVIDER, ZRECORDUUID
+                   ZISREAD, ZMESSAGETYPE, ZMAILBOXTYPE, ZTRANSCRIPTIONSTATUS, ZPROVIDER, ZRECORDUUID,
+                   {summary_column}
             FROM ZSTOREDMESSAGE''')
         sources.append(file_found)
         facetime = os.path.dirname(file_found)
         for (created, modified, sender, recipient, file_type, duration, transcript, is_read,
-             message_type, mailbox_type, status, provider, record) in rows:
+             message_type, mailbox_type, status, provider, record, summary) in rows:
             record_uuid = _uuid_text(record)
             media = ''
             for extension, path in sorted(assets.get((facetime, record_uuid), [])):
@@ -168,7 +191,7 @@ def faceTimeMessages(context):
             data_list.append((convert_cocoa_core_data_ts_to_utc(created),
                               convert_cocoa_core_data_ts_to_utc(modified), sender or '',
                               recipient or '', file_type or '', duration if duration is not None else '',
-                              media, _transcript_text(transcript), is_read, message_type, mailbox_type,
-                              status, provider or '', record_uuid))
+                              media, _transcript_text(transcript), _summary_text(summary), is_read,
+                              message_type, mailbox_type, status, provider or '', record_uuid))
 
     return data_headers, data_list, '\n'.join(sources)
