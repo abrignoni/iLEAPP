@@ -1,81 +1,69 @@
 __artifacts_v2__ = {
     "keyboardInputContexts": {
         "name": "Keyboard Input Contexts",
-        "description": "Keyboard records from UITextInputContextIdentifiers.plist, both the copy "
-        "in each app container and the one under mobile/Library/Preferences: the "
-        "input context identifier, the keyboard language recorded against it and "
-        "the recorded time. The identifier is supplied by the app (Apple, "
-        "UIResponder.textInputContextIdentifier, "
-        "https://developer.apple.com/documentation/uikit/uiresponder/textinputcontextidentifier), "
-        "so its form varies. On the tested images Messenger identifiers included "
-        "the form <account id>_<thread key>_0 and WhatsApp identifiers were the "
-        "chat's JID. Where the form is known the chat type (direct or group) and "
-        "the other party are decoded from it.",
+        "description": ("Keyboard records from UITextInputContextIdentifiers.plist, both the copy in each app "
+                 "container and the one under mobile/Library/Preferences: the input context identifier, "
+                 "the keyboard language recorded against it and the recorded time. The identifier is "
+                 "supplied by the app (Apple, UIResponder.textInputContextIdentifier, "
+                 "https://developer.apple.com/documentation/uikit/uiresponder/textinputcontextidentifier),"
+                 " so its form varies. On the tested images Messenger identifiers included the form "
+                 "<account id>_<thread key>_0 and WhatsApp identifiers had the form of a JID. Where the "
+                 "form is known, a chat type and the chat's identifier or contact name are decoded from "
+                 "it."),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-17",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "An identifier key holds a keyboard language; a <key>_SETTIME key holds a time "
-        "for it where one was written, and an identifier without that key is reported "
-        "with an empty Recorded value rather than dropped. Identifiers are reported as "
-        "stored in Input Context. What the recorded time marks is not established: "
-        "whether the app writes it when a conversation is opened or only when the "
-        "keyboard is used was not tested. Measured against the Messenger message store "
-        "on the 4 registered corpora carrying both a Messenger-shaped identifier and a "
-        "Messenger mailbox: of 9 such identifiers, 1 carries no time, and all 8 that do "
-        "are followed by a message that account sent in the named thread, 3 to 136 "
-        "seconds later. That is a measured correlation on those images, not a general "
-        "rule. An identifier can be empty (the key is ID_ alone). What an empty "
-        "identifier refers to is not established; it is reported as stored. The copy "
-        "under mobile/Library/Preferences sits outside any app container, so its rows "
-        "carry no bundle id or container id; on the tested images its identifiers began "
-        "with CK_ or IM_; what those identifiers encode is not established and this "
-        "artifact does not resolve them to a conversation. Chat Type and Chat Party are "
-        "decoded from the identifier form. A WhatsApp identifier is the chat's JID, and "
-        "its server part sets the Chat Type label. The labels follow the server names "
-        "used by a third-party open-source WhatsApp client library (tulir/whatsmeow, "
-        "types/jid.go, "
-        "https://github.com/tulir/whatsmeow/blob/f6934a9522d752db0b04d17cb33324faa2fc4601/types/jid.go#L23-L30): "
-        "s.whatsapp.net is labelled Direct, lid is labelled Direct (linked id), g.us "
-        "Group, status@broadcast Status, another @broadcast Broadcast list and "
-        "newsletter Channel. For every label except Status the local part of the JID is "
-        "reported as Chat Party. Only s.whatsapp.net identifiers were present on the two "
-        "images measured below, so the other labels have not been exercised on real "
-        "data. The JID decode is applied only where the container's bundle id begins "
-        "with net.whatsapp.; an identifier of the same shape under any other bundle, in "
-        "a container whose metadata plist was not found, or in the "
-        "mobile/Library/Preferences copy, which has no bundle id, is reported undecoded. "
-        "Under a com.facebook.* bundle, an identifier of the "
-        "form <account id>_<thread key>_0 is split into Account ID and the thread key, "
-        "which Chat Party carries. On the tested images the thread key of each "
-        "one-to-one thread equalled the other user's contact id (3 identifiers on 2 "
-        "images). Whether a group's thread key can equal a contact id was not tested, "
-        "since neither image holds a group thread. The thread key is looked up in the "
-        "contacts table of every msys mailbox on the image: a match is reported as "
-        "Direct with the contact's name, and a key that is not a contact but is a thread "
-        "with 3 or more participants in thread_participant_detail is reported as Group. "
-        "A key matching neither is left undecoded: the thread and the contact may both "
-        "be gone from the mailbox, and the identifier itself does not carry the type. "
-        "The mailbox lookup is pooled across every msys mailbox on the image and is not "
-        "scoped to the account in the identifier, so the contact name shown can come "
-        "from another account's mailbox; where mailboxes hold different names for one "
-        "id, the first one read is shown. Messenger also writes a second form, <account "
-        "id>_<1 digit>_<4 digits>, seen 3 times across the 2 public Josh Hickman images "
-        "(hickman_ios15, iphone11_ios17): its first group is the local account on every "
-        "one, and neither of its other parts is a contact id or a thread key, so it is "
-        "reported with Account ID only and no Chat Type or Chat Party. The record sits "
-        "in the app's Preferences, not the message store. Whether it remains after its "
-        "thread is deleted was not tested, so an identifier with no matching thread or "
-        "contact is left undecoded and the reason for the missing match is not "
-        "established. Measured on hickman_ios15 and iphone11_ios17: every _0 identifier "
-        "(1 and 2) resolved to Direct through a contact whose id is also the key of a "
-        "two-participant thread, and every WhatsApp identifier (1 and 2) is an "
-        "s.whatsapp.net JID present as a chat session in ChatStorage.sqlite. Neither "
-        "image holds a group thread, so the Group branch has not been exercised on real "
-        "data. The threads table also carries a thread_type column, 1 on the one-to-one "
-        "threads keyed by a contact and 15 on the two-participant threads that are not, "
-        "whose meaning is not established and is not used.",
+        "notes": ("Input Context is the identifier as stored, without the ID_ prefix of its key. A copy in "
+                 "an app extension's container (Containers/Data/PluginKitPlugin) is not read. "
+                 "ctf2020_ios12, hickman_ios13 and fsfull002_ios17 each have one, with one identifier. "
+                 "Keyboard Language is the value of the identifier key: text, or an archived "
+                 "UIKeyboardInputMode, whose primaryLanguage is shown (12 rows on ctf2020_ios12, 11 on "
+                 "hickman_ios13, 1 on fsfull002_ios17). On otto_ios17 one identifier holds a date in place"
+                 " of a language; its Keyboard Language is left blank, the date is only in the source "
+                 "plist, and what it records is not established.\nRecorded is the <key>_SETTIME value in "
+                 "UTC, cut to the whole second, and is empty where none was stored. What it marks is not "
+                 "established. Apple documents that UIKit tracks the text input mode for an identifier the"
+                 " app supplies and does not describe a stored time; whether it is written when a "
+                 "conversation is opened or only when the keyboard is used was not tested. Of 9 timed "
+                 "<account id>_<thread key>_0 identifiers on abe_ios16, hc_ios17_2, hexordia_ios1651 and "
+                 "iphone11_ios17, 8 are followed by a message that account sent in that thread within 136 "
+                 "seconds. On hc_ios17_2 the next one in the mailbox is 28 days later. A Recorded time "
+                 "alone does not show that a message was sent.\nAn identifier can be empty (the key is ID_ "
+                 "alone); what that refers to is not established. The copy under "
+                 "mobile/Library/Preferences sits outside any app container, so its rows carry no bundle "
+                 "id or container id. On ctf2020_ios12 all 11 of its identifiers, and on hickman_ios13 2 "
+                 "of 6, have the form of a phone number, a short code or an e-mail address. On the other "
+                 "sample images, and for the other 4 on hickman_ios13, they begin with CK_ or IM_, and "
+                 "what those encode is not established. This artifact does not resolve them to a "
+                 "conversation.\nChat Type and Chat Party are decoded from the identifier form. On the "
+                 "sample images every identifier under a net.whatsapp.* bundle has the form of a WhatsApp "
+                 "JID (local part@server). A third-party open-source WhatsApp client library names the "
+                 "servers default user (s.whatsapp.net), hidden user (lid), group (g.us), broadcast and "
+                 "newsletter (tulir/whatsmeow, types/jid.go, "
+                 "https://github.com/tulir/whatsmeow/blob/f6934a9522d752db0b04d17cb33324faa2fc4601/types/jid.go#L23-L30)."
+                 " The labels are this artifact's wording: Direct, Direct (linked id), Group, Broadcast "
+                 "list and Channel, with Status for status@broadcast. Chat Party is the local part of the "
+                 "JID, blank for Status. No newsletter or other broadcast identifier was on the sample "
+                 "images, so those two labels are unexercised. An identifier with another server name is "
+                 "not decoded.\nUnder a com.facebook.* bundle, <account id>_<thread key>_0 is split into "
+                 "Account ID and the thread key, which Chat Party carries. A thread key that is a contact "
+                 "id in any msys mailbox on the image is reported as Direct with the contact's name. The "
+                 "lookup is not scoped to the account, so the name can come from another account's "
+                 "mailbox, and the first one read is shown. A key that is not a contact but is a thread "
+                 "with 3 or more participants is reported as Group; no sample image had one. When the key "
+                 "matches neither, Chat Type is blank and Chat Party is the thread key taken from the "
+                 "identifier, not a match in the mailbox. That can happen when no mailbox was found (as on"
+                 " hickman_ios13), when the thread is not in the mailbox, or when it has fewer than 3 "
+                 "participants and its key is not a contact id. Whether an identifier remains after its "
+                 "thread is deleted was not tested.\nAny other Messenger identifier made of three digit "
+                 "groups is reported with Account ID only. The middle group is not always a thread key: on"
+                 " dexter_ios18, hc_ios18_7, hickman_ios15, iphone11_ios17 and otto_ios17 it equals a "
+                 "client_threads.pk value in a mailbox on 6 identifiers (one-digit values on hickman_ios15"
+                 " and iphone11_ios17, where the match can be chance), and on hc_ios18_7 and hc_ios26 a "
+                 "contact id on one each. What these matches mean is not established, and they are not "
+                 "reported."),
         "paths": (
             "*/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist",
             "*/Containers/Data/Application/*/Library/Preferences/UITextInputContextIdentifiers.plist",
@@ -111,6 +99,10 @@ __artifacts_v2__ = {
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
             "otto_ios17": "iOS 17.5.1 | 37 rows",
             "rodeo_ios17_sysdiag": "iOS 17.3 | 0 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 10 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 11 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 15 rows",
         },
     },
 }
@@ -123,8 +115,10 @@ from scripts.ilapfuncs import (
     convert_plist_date_to_utc,
     does_table_exist_in_db,
     does_view_exist_in_db,
+    get_plist_content,
     get_plist_file_content,
     get_sqlite_db_records,
+    logfunc,
 )
 
 CONTAINER_METADATA = ".com.apple.mobile_container_manager.metadata.plist"
@@ -132,9 +126,8 @@ CONTEXT_PLIST = "UITextInputContextIdentifiers.plist"
 KEY_PREFIX = "ID_"
 TIME_SUFFIX = "_SETTIME"
 
-# Messenger writes <account id>_<thread key>_0 for a conversation composer. A second form,
-# <account id>_<1 digit>_<4 digits>, names no contact or thread on the images checked, so
-# only its account id is read.
+# Messenger and Facebook identifiers of the form <account id>_<thread key>_0 hold a thread key.
+# In the other forms the middle group is not always a thread key (see the notes), so only the account id is read.
 MESSENGER_THREAD_CONTEXT = re.compile(r"^(\d+)_(\d+)_0$")
 MESSENGER_ACCOUNT_CONTEXT = re.compile(r"^(\d+)_\d+_\d+$")
 MESSENGER_BUNDLE_PREFIX = "com.facebook."
@@ -252,6 +245,19 @@ def _decode(identifier, bundle_id, contacts, participant_counts):
     return "", "", ""
 
 
+def _keyboard_language(value, source_file):
+    """The language text of an identifier key, "" for a value that holds none."""
+    kind = type(value).__name__
+    if isinstance(value, bytes):  # an archived UIKeyboardInputMode
+        archived = get_plist_content(value)
+        value = archived.get("primaryLanguage") if isinstance(archived, dict) else None
+    if isinstance(value, str):
+        return value
+    logfunc(f"Keyboard Input Contexts: an identifier in {source_file} holds no keyboard "
+            f"language ({kind} value), left blank")
+    return ""
+
+
 @artifact_processor
 def keyboardInputContexts(context):
     files_found = context.get_files_found()
@@ -290,7 +296,9 @@ def keyboardInputContexts(context):
             recorded = times.get(identifier)
             if recorded is not None:
                 recorded = convert_plist_date_to_utc(recorded)
-            language = languages.get(identifier)
+            language = ""
+            if identifier in languages:
+                language = _keyboard_language(languages[identifier], source_file)
             chat_type, chat_party, account_id = _decode(
                 identifier, bundle_id, contacts, participant_counts)
             data_list.append((
@@ -300,7 +308,7 @@ def keyboardInputContexts(context):
                 chat_type,
                 chat_party,
                 account_id,
-                language if language is not None else "",
+                language,
                 container_id,
                 source_file,
             ))
