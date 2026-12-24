@@ -1,21 +1,33 @@
 __artifacts_v2__ = {
     "get_notificationsDuet": {
         "name": "Notification Duet",
-        "description": "Records of the userNotificationEvents Biome stream (SEGB files)",
-        "author": "@JohnHyla",
+        "description": "Records of the DuetExpertCenter userNotificationEvents stream (SEGB files)",
+        "author": "@JohnHyla, Claude",
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-06-24",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": "Column names other than the SEGB fields are this artifact's labels for numbered "
-                 "protobuf fields and are not taken from a published schema: Notification Time is "
-                 "field 1.1, GUID 1.2, Title 1.3, Subtitle 1.4, Body 1.5, Bundle ID 1.8, Optional "
-                 "Data 1.10, Bundle ID 2 1.12, Person Identifier 1.13, Person Info 1.20, "
-                 "Notification Time 2 field 3 and GUID 2 field 4. The two notification times are "
-                 "read as seconds from 2001-01-01 UTC. A record in the Deleted state is listed "
-                 "with its SEGB timestamp, state, file name and offset and no decoded field. A "
-                 "record that does not decode is not listed. Files whose path contains 'tombstone' "
-                 "are not read.",
+        "notes": ("Column names other than the SEGB fields are this artifact's labels for numbered protobuf"
+                 " fields and are not taken from a published schema: Notification Time is field 1.1, GUID "
+                 "1.2, Title 1.3, Subtitle 1.4, Body 1.5, Bundle ID 1.8, Optional Data 1.10, Bundle ID 2 "
+                 "1.12, Person Identifier 1.13, Person Info 1.20, Notification Time 2 field 3 and GUID 2 "
+                 "field 4. Fields 1.1 and 3 are read as seconds from 2001-01-01 UTC. Which event "
+                 "Notification Time marks is not established. It is usually the same on every row with one"
+                 " GUID. It can be days before the record, and on 17 records it is after it, by up to 24 "
+                 "days. A blank Notification Time on a Written row can be a stored 0 (88 records on "
+                 "abe_ios16, dexter_ios18, felix_ios17, hickman_ios15, iphone11_ios17 and "
+                 "wilkerson_iphone16_ios26). Notification Time 2 is within one second of the SEGB "
+                 "Timestamp on all 32,131 Written records of the images listed in sample_data, so it "
+                 "repeats the time of the record. Rows often share a GUID: 11,080 of the 14,144 GUIDs on "
+                 "those images are on more than one Written row. A row count is therefore not a count of "
+                 "notifications. On those images no Body is longer than 256 UTF-16 units and 1,435 are "
+                 "exactly 256, so a Body of that length may be cut short in the stored record. Some "
+                 "characters, such as most emoji, count as two units, so 334 of the 1,435 have only 251 to"
+                 " 255 characters. Deleted is the state of the SEGB record and does not show that a person"
+                 " cleared or deleted a notification. Such a record is listed with its SEGB timestamp, "
+                 "state, file name and offset and no decoded field. A record that does not decode, or "
+                 "whose state is neither Written nor Deleted, is not listed. There were none on those "
+                 "images. Files whose path contains 'tombstone' are not read."),
         "paths": ('*/userNotificationEvents/local/*',),
         "output_types": "standard",
         "artifact_icon": "bell",
@@ -31,6 +43,17 @@ __artifacts_v2__ = {
             "felix23_ios16": "iOS 16.5 | 5425 rows",
             "jess_ios15": "iOS 15.0.2 | 325 rows",
             "magnet_ios16": "iOS 16.1.1 | 269 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 430 rows",
+            "belkactf6_tar": "iOS 16.3 | 35 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 247 rows",
+            "falken_ios26": "iOS 26.2.1 | 628 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 2899 rows",
+            "hc_ios26": "iOS 26.5.2 | 265 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 574 rows",
+            "hickman_ios15": "iOS 15.3.1 | 1796 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 5852 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 904 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 25265 rows",
         }
     }
 }
@@ -99,9 +122,11 @@ def get_notificationsDuet(context):
                 person_info = p1.get('20')
                 if isinstance(person_info, list):
                     person_info = ', '.join(person_info)
-                # an NSDate sentinel converts to ''; kept as None, as in the Deleted rows
-                data_list.append((segb_time, webkit_timestampsconv(p1.get('1')) or None,
-                                  webkit_timestampsconv(protostuff.get('3')) or None, record.state.name,
+                # A stored 0, an absent time and an NSDate sentinel (which converts to '') are None,
+                # as in the Deleted rows.
+                time_1, time_2 = (webkit_timestampsconv(value) or None if value else None
+                                  for value in (p1.get('1'), protostuff.get('3')))
+                data_list.append((segb_time, time_1, time_2, record.state.name,
                                   p1.get('2'), p1.get('3'), p1.get('4'), p1.get('5'), p1.get('8'),
                                   p1.get('12'), p1.get('10'), p1.get('13'), person_info,
                                   protostuff.get('4'), filename, record.data_start_offset))

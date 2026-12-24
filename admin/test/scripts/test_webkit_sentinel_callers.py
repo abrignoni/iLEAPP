@@ -145,6 +145,16 @@ class NotificationsDuet(unittest.TestCase):
                              [(EXPECTED, EXPECTED), (None, None), (None, EXPECTED), (None, None)])
             self.assertEqual([r[5] for r in rows[:3]], ['title'] * 3)
 
+    def test_stored_zero_and_absent_times_are_none_and_the_record_is_kept(self):
+        for first, second, expected in ((0.0, COCOA_SECONDS, (None, EXPECTED)),
+                                        (COCOA_SECONDS, 0.0, (EXPECTED, None)),
+                                        (None, COCOA_SECONDS, (None, EXPECTED)),
+                                        (COCOA_SECONDS, None, (EXPECTED, None))):
+            with self.subTest(first=first, second=second):
+                entries = [(WRITTEN, self.record(first, second))]
+                for rows in map(rows_of, run_segb(notificationsDuet.get_notificationsDuet, entries)):
+                    self.assertEqual([(r[1], r[2], r[5]) for r in rows], [expected + ('title',)])
+
 
 class BiomeDKInfocusRetention(unittest.TestCase):
     """A distantPast time used to raise inside the decode try and drop the record as a decode error;
