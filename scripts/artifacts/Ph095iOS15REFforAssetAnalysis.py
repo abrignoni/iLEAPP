@@ -463,7 +463,7 @@ def Ph095_1iOS15RefforAssetAnalysisPhDaPsql(context):
 			WHEN 6 THEN '6-Vertical-Camera-(top)-6'
 			WHEN 7 THEN '7-Vertical-Camera-(bottom)-7'
 			WHEN 8 THEN '8-Vertical-Camera-(bottom)-8'
-			ELSE 'Unknown-New-Value!: ' || zAsset.ZORIENTATION || ''
+			ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZORIGINALORIENTATION || ''
 		END AS 'zAddAssetAttr-Original Orientation',
 		CASE zAsset.ZKIND
 			WHEN 0 THEN '0-Photo-0'
@@ -3513,7 +3513,7 @@ def Ph095_2iOS15RefforAssetAnalysisSyndPL(context):
 			WHEN 6 THEN '6-Vertical-Camera-(top)-6'
 			WHEN 7 THEN '7-Vertical-Camera-(bottom)-7'
 			WHEN 8 THEN '8-Vertical-Camera-(bottom)-8'
-			ELSE 'Unknown-New-Value!: ' || zAsset.ZORIENTATION || ''
+			ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZORIGINALORIENTATION || ''
 		END AS 'zAddAssetAttr-Original Orientation',
 		CASE zAsset.ZKIND
 			WHEN 0 THEN '0-Photo-0'
