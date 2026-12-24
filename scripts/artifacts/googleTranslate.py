@@ -5,53 +5,74 @@ __artifacts_v2__ = {
                        "row's stored timestamp value converted to a date and time",
         "author": "Django Faiola (djangofaiola.blogspot.com), @AlexisBrignoni, Codex, Claude",
         "creation_date": "2024-05-30",
-        "last_update_date": "2026-12-15",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Productivity",
-        "notes": "Timestamp is history.timestamp read as seconds since 1970 (UTC), and timestamp "
-                 "(as stored) keeps the stored value. The unit is measured: on the 3 tested images "
-                 "every value is a 10-digit integer, and on falken_ios26 the newest value equals "
-                 "the modification time of translate.db to the second. What event the value "
-                 "marks is not established.",
+        "notes": ("Timestamp is history.timestamp read as seconds since 1970 (UTC), and timestamp (as "
+                 "stored) keeps the stored value. The unit is supported by another recorded time: the "
+                 "oldest value is 9 seconds after GRWUniversalMetricsFirstLaunchDateKey, a date in the "
+                 "app's own com.google.Translate.plist, on otto_ios17, 21 seconds after it on falken_ios26"
+                 " and 35 seconds after it on adams_iphone12mini. What event the value marks is not "
+                 "established. Starred is True when history.star is 1 and False for any other stored "
+                 "value, including NULL. history.star was 0 on all 8 rows of the three images, so a True "
+                 "value has not been seen. The history columns dictionary, definitions, "
+                 "translationattributes and languagecodescheme are not reported; dictionary held text on 1"
+                 " of the 5 rows on adams_iphone12mini. Only the first translate.db found is read."),
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/translate.db*'),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "typography",
         "sample_data": {
             "otto_ios17": "iOS 17.5.1 | Google Translate 8.14.691 | 1 row",
-            "adams_iphone12mini": "iOS 17.1.1 | 5 rows",
-            "falken_ios26": "iOS 26.2.1 | 2 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | Google Translate 10.3.314 | 5 rows",
+            "falken_ios26": "iOS 26.2.1 | Google Translate 10.3.314 | 2 rows",
         }
     },
     "googleTranslateStarred": {
         "name": "Google Translate Favorite Translations",
-        "description": "Favorite translations from Google Translate App",
-        "author": "Django Faiola (djangofaiola.blogspot.com)",
+        "description": "Rows of the starred table of Google Translate's translate.db",
+        "author": "Django Faiola (djangofaiola.blogspot.com), Claude",
         "creation_date": "2024-05-30",
-        "last_update_date": "2025-01-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Productivity",
-        "notes": "",
+        "notes": ("The table is named starred; Favorite in this report's name is not a term read from the "
+                 "database. On adams_iphone12mini, falken_ios26 and otto_ios17 the table has no column "
+                 "named as a time. Its columns dictionary, definitions, displayindex, "
+                 "translationattributes and languagecodescheme are not reported. The table was present "
+                 "with no rows on adams_iphone12mini, falken_ios26 and otto_ios17, so this report has not "
+                 "been compared with a stored row. Only the first translate.db found is read."),
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/translate.db*'),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "star",
         "sample_data": {
             "otto_ios17": "iOS 17.5.1 | Google Translate 8.14.691 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | Google Translate 10.3.314 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | Google Translate 10.3.314 | 0 rows",
         }
     },
     "googleTranslateTts": {
         "name": "Google Translate Text-To-Speech",
-        "description": "Text-To-Speech from Google Translate App",
-        "author": "Django Faiola (djangofaiola.blogspot.com)",
+        "description": "Rows of the tts table of Google Translate's translate.db: language, text "
+                       "and stored audio",
+        "author": "Django Faiola (djangofaiola.blogspot.com), Claude",
         "creation_date": "2024-05-30",
-        "last_update_date": "2025-01-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Productivity",
-        "notes": "",
+        "notes": ("translate.db had no tts table on adams_iphone12mini, falken_ios26 and otto_ios17, so "
+                 "this report has not been compared with a stored row. When the stored bytes match a known"
+                 " audio type, the audio is written to a file in the _HTML/Productivity folder of the "
+                 "report. The HTML report shows a player. The TSV and LAVA outputs show the file's path "
+                 "relative to the _HTML folder. A blank Audio cell means the row has no audio or its bytes"
+                 " were not recognized, so check tts.audio in translate.db. Only the first translate.db "
+                 "found is read."),
         "paths": ('*/mobile/Containers/Data/Application/*/Documents/translate.db*'),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "volume-2",
         "sample_data": {
             "otto_ios17": "iOS 17.5.1 | Google Translate 8.14.691 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | Google Translate 10.3.314 | 0 rows",
+            "falken_ios26": "iOS 26.2.1 | Google Translate 10.3.314 | 0 rows",
         },
         "html_columns": ['Audio']
     }
