@@ -1,8 +1,9 @@
 __artifacts_v2__ = {
     "line": {
         "name": "Line - Messages",
-        "description": "Line messages, with the attachment file shown on the message it belongs "
-                       "to, and message direction inferred from the absence of a sender reference",
+        "description": "Line messages with the chat each one is stored in, the attachment file shown on "
+                       "the message it belongs to, the coordinates stored with some messages, and message "
+                       "direction inferred from the absence of a sender reference",
         "author": "Elliot Glendye, Claude",
         "creation_date": "2023-11-22",
         "last_update_date": "2026-12-24",
@@ -14,33 +15,38 @@ __artifacts_v2__ = {
                  "that reading expects. Outgoing does not by itself show that the account holder wrote the"
                  " message: on hickman_ios14, hickman_ios15 and iphone11_ios17 one Outgoing row each is a "
                  "message the app created, with a system message type in its metadata and a blank Message "
-                 "ID. Username is the name (ZUSER.ZNAME) of the sender. It is filled on all 66 Incoming "
-                 "rows of those four images and blank on all 54 Outgoing rows. An Outgoing row does not "
-                 "show which chat it was sent to. The conversation view is keyed on Username, which is "
-                 "blank on Outgoing rows, so it does not show them with the replies. Read Outgoing rows in"
-                 " the table. Timestamp is ZMESSAGE.ZTIMESTAMP read as Unix milliseconds and shown in UTC "
-                 "to the whole second. On call rows it is the end of the call, as in Line - Calls. On "
-                 "other rows, which event it marks (sent, received or handled by the server) is not "
-                 "established. Message is ZMESSAGE.ZTEXT. Calls are listed here as well as in Line - "
-                 "Calls: on the four images every row with an empty Message is an Incoming call, and an "
-                 "Outgoing call shows text the app wrote. Messages of content type 17 (1 on hickman_ios15,"
-                 " 4 on iphone11_ios17) hold only whitespace there, and their stored alternative text is "
-                 "not reported. On the four images messages of content type 100 show an address, some with"
-                 " a place name, and the coordinates stored with them (ZLATITUDE, ZLONGITUDE) are not "
-                 "reported. Every Line.sqlite in the extraction is read, newest row first. Account ID is "
-                 "taken from the account folder the store sits under (PrivateStore/P_<account>), without "
-                 "the P_, and is blank without such a folder. Attachment shows the file the app kept for "
-                 "that message: the file is named for the message's identifier, and all ten attachment "
-                 "files on the four images were named for a stored message. Files are paired with the "
-                 "store of the same account. A file whose name matches no message is not reported here. "
-                 "Attachment File Name also comes from the attachment database, so a name can appear for a"
-                 " file the extraction does not carry. Line - Message Attachments reports the same files, "
-                 "with the size, content type and timestamp that database stores where it has a row for "
-                 "the file."),
+                 "ID. Username is the name (ZUSER.ZNAME) of the sender. Chat is the chat the message is "
+                 "stored in, on Incoming and Outgoing rows: the name of the first user whose MID equals "
+                 "the chat's ZMID, with that ZMID in parentheses, or the ZMID alone where no user matches."
+                 " The conversation view is keyed on it. The three messages the app created sit in a chat "
+                 "whose ZMID is the account's own. No group chat was seen. The table of group names "
+                 "(ZGROUP) is not read, so a group chat may show only an identifier. Where the stores of "
+                 "two accounts hold a chat with the same person, the conversation view can show them "
+                 "together. Read Account ID in the table to tell the rows apart. Timestamp is "
+                 "ZMESSAGE.ZTIMESTAMP read as Unix milliseconds and shown in UTC to the whole second. On "
+                 "call rows it is the end of the call, as in Line - Calls. On other rows, which event it "
+                 "marks (sent, received or handled by the server) is not established. Message is "
+                 "ZMESSAGE.ZTEXT. Calls are listed here as well as in Line - Calls: on the four images "
+                 "every row with an empty Message is an Incoming call, and an Outgoing call shows text the"
+                 " app wrote. Messages of content type 17 (1 on hickman_ios15, 4 on iphone11_ios17) hold "
+                 "only whitespace there. Alternative Text shows the ALT_TEXT stored in their metadata. On "
+                 "the four images the 8 messages of content type 100 show an address, some with a place "
+                 "name. Latitude and Longitude are the coordinates stored with them (ZLATITUDE, "
+                 "ZLONGITUDE) and are blank for every other content type. The coordinates do not by "
+                 "themselves show where the phone was. On the 10 messages of content type 1 the two stored"
+                 " columns hold whole numbers that are not coordinates. They are not shown. Every "
+                 "Line.sqlite in the extraction is read, newest row first. Account ID is taken from the "
+                 "account folder the store sits under (PrivateStore/P_<account>), without the P_, and is "
+                 "blank without such a folder. Attachment shows the file the app kept for that message: "
+                 "the file is named for the message's identifier, and all ten attachment files on the four"
+                 " images were named for a stored message. Files are paired with the store of the same "
+                 "account. A file whose name matches no message is not reported here. Attachment File Name"
+                 " also comes from the attachment database, so a name can appear for a file the extraction"
+                 " does not carry."),
         "paths": ('**/Line.sqlite*',
                   '*/Containers/*/*/Library/Application Support/PrivateStore/P_*/Messages/MessageAttachmentInfo.sqlite*',
                   '*/Containers/*/*/Library/Application Support/PrivateStore/P_*/Message Attachments/*'),
-        "output_types": "standard",
+        "output_types": "all",
         "artifact_icon": "message-circle",
         "sample_data": {
             "iphone11_ios17": "iOS 17.3 | group.com.linecorp.line | 62 rows",
@@ -50,14 +56,16 @@ __artifacts_v2__ = {
         },
         "data_views": {
             "conversation": {
-                "conversationDiscriminatorColumn": "Username",
+                "conversationDiscriminatorColumn": "Chat",
+                "conversationLabelColumn": "Chat",
                 "textColumn": "Message",
                 "directionColumn": "Sent / Received",
                 "directionSentValue": "Outgoing",
                 "timeColumn": "Timestamp",
                 "senderColumn": "Username",
                 "sentMessageStaticLabel": "Local User",
-                "mediaColumn": "Attachment"
+                "mediaColumn": "Attachment",
+                "extraColumns": ["Alternative Text"]
             }
         },
     },
@@ -107,11 +115,17 @@ from datetime import datetime, timedelta, timezone
 
 import nska_deserialize as nd
 
-from scripts.ilapfuncs import (artifact_processor, check_in_media, does_table_exist_in_db,
-                               get_sqlite_db_records, logfunc)
+from scripts.ilapfuncs import (artifact_processor, check_in_media, does_column_exist_in_db,
+                               does_table_exist_in_db, get_sqlite_db_records, logfunc)
 
 # The app keeps one store per signed in account, under a folder named for that account.
 _PRIVATE_STORE = re.compile(r'.*/PrivateStore/P_([^/]+)/', re.I)
+
+# ZMESSAGE.ZCONTENTTYPE of the message Line writes for a call, of one that carries only
+# alternative text, and of one that carries coordinates
+CALL_CONTENT_TYPE = 6
+ALTERNATIVE_TEXT_CONTENT_TYPE = 17
+LOCATION_CONTENT_TYPE = 100
 
 
 def _account_id(path):
@@ -170,10 +184,49 @@ def _attachment_names(files_found):
     return named
 
 
+def _message_metadata(blob):
+    """The keyed archive in a message's ZCONTENTMETADATA, or {} when it does not decode."""
+    if not isinstance(blob, (bytes, bytearray)):
+        return {}
+    try:
+        metadata = nd.deserialize_plist_from_string(bytes(blob))
+    except (nd.DeserializeError, nd.ccl_bplist.BplistError, ValueError, TypeError,
+            LookupError, AttributeError, RecursionError) as ex:  # what the reader raises on a damaged archive
+        logfunc(f'Line: message metadata not decoded: {ex}')
+        return {}
+    return metadata if isinstance(metadata, dict) else {}
+
+
+def _message_query(path):
+    '''The message query for one store, with NULL for what its version does not hold.'''
+    columns = [f'ZMESSAGE.{name}' if does_column_exist_in_db(path, 'ZMESSAGE', name) else 'NULL'
+               for name in ('ZCONTENTTYPE', 'ZLATITUDE', 'ZLONGITUDE', 'ZCONTENTMETADATA')]
+    chat = 'NULL, NULL'
+    if all(does_column_exist_in_db(path, table, name)
+           for table, name in (('ZMESSAGE', 'ZCHAT'), ('ZCHAT', 'ZMID'), ('ZUSER', 'ZMID'))):
+        chat = '''(SELECT ZCHAT.ZMID FROM ZCHAT WHERE ZCHAT.Z_PK = ZMESSAGE.ZCHAT),
+        (SELECT CHATUSER.ZNAME FROM ZCHAT JOIN ZUSER AS CHATUSER ON CHATUSER.ZMID = ZCHAT.ZMID
+         WHERE ZCHAT.Z_PK = ZMESSAGE.ZCHAT ORDER BY CHATUSER.Z_PK LIMIT 1)'''
+    return f'''
+    SELECT
+        datetime(ZMESSAGE.ZTIMESTAMP / 1000, 'unixepoch'),
+        CASE WHEN ZMESSAGE.ZSENDER IS NULL THEN 'Outgoing' ELSE 'Incoming' END,
+        ZUSER.ZNAME,
+        ZMESSAGE.ZTEXT,
+        ZMESSAGE.ZID,
+        {', '.join(columns)},
+        {chat}
+    FROM ZMESSAGE
+    LEFT JOIN ZUSER ON ZMESSAGE.ZSENDER = ZUSER.Z_PK
+    ORDER BY ZMESSAGE.ZTIMESTAMP DESC
+    '''
+
+
 @artifact_processor
 def line(context):
-    data_headers = (('Timestamp', 'datetime'), 'Sent / Received', 'Username', 'Message',
-                    ('Attachment', 'media'), 'Attachment File Name', 'Message ID', 'Account ID')
+    data_headers = (('Timestamp', 'datetime'), 'Sent / Received', 'Username', 'Chat', 'Message',
+                    ('Attachment', 'media'), 'Alternative Text', 'Attachment File Name',
+                    ('Latitude', 'latitude'), ('Longitude', 'longitude'), 'Message ID', 'Account ID')
     data_list = []
     files_found = context.get_files_found()
     sources = []
@@ -189,28 +242,18 @@ def line(context):
     on_disk = _attachment_files(files_found)
     recorded = _attachment_names(files_found)
 
-    query = '''
-    SELECT
-        datetime(ZMESSAGE.ZTIMESTAMP / 1000, 'unixepoch'),
-        CASE WHEN ZMESSAGE.ZSENDER IS NULL THEN 'Outgoing' ELSE 'Incoming' END,
-        ZUSER.ZNAME,
-        ZMESSAGE.ZTEXT,
-        ZMESSAGE.ZID
-    FROM ZMESSAGE
-    LEFT JOIN ZUSER ON ZMESSAGE.ZSENDER = ZUSER.Z_PK
-    ORDER BY ZMESSAGE.ZTIMESTAMP DESC
-    '''
     read = []
     attached = 0
     for source_path in sources:
         try:
-            rows = get_sqlite_db_records(source_path, query)
+            rows = get_sqlite_db_records(source_path, _message_query(source_path))
         except sqlite3.Error as ex:
             logfunc(f'Error reading Line messages: {ex}')
             continue
         read.append(source_path)
         account = _account_id(source_path)
-        for (timestamp, direction, username, message, message_id) in rows:
+        for (timestamp, direction, username, message, message_id, content_type, latitude,
+             longitude, metadata, chat_mid, chat_name) in rows:
             key = (account, '' if message_id is None else str(message_id))
             media = ''
             names = list(recorded.get(key, []))
@@ -221,7 +264,15 @@ def line(context):
                     attached += 1
                 if name not in names:
                     names.append(name)
-            data_list.append((timestamp, direction, username, message, media, ', '.join(names),
+            chat = f'{chat_name} ({chat_mid})' if chat_name and chat_mid else chat_mid or ''
+            alternative = ''
+            if content_type == ALTERNATIVE_TEXT_CONTENT_TYPE:
+                alternative = str(_message_metadata(metadata).get('ALT_TEXT') or '')
+            # messages of other types can hold other numbers here, and 0, 0 means no coordinates
+            if content_type != LOCATION_CONTENT_TYPE or not (latitude or longitude):
+                latitude = longitude = ''
+            data_list.append((timestamp, direction, username, chat, message, media, alternative,
+                              ', '.join(names), latitude, longitude,
                               '' if message_id is None else str(message_id), account))
 
     if attached:
@@ -230,22 +281,6 @@ def line(context):
     data_list.sort(key=lambda row: str(row[0]), reverse=True)
 
     return data_headers, data_list, '\n'.join(read)
-
-
-# ZMESSAGE.ZCONTENTTYPE of the message Line writes for a call
-CALL_CONTENT_TYPE = 6
-
-
-def _call_metadata(blob):
-    """The keyed archive in a call message's ZCONTENTMETADATA, or {} when it does not decode."""
-    if not isinstance(blob, (bytes, bytearray)):
-        return {}
-    try:
-        metadata = nd.deserialize_plist_from_string(bytes(blob))
-    except (ValueError, TypeError, nd.DeserializeError) as ex:
-        logfunc(f'Line - Calls: call metadata not decoded: {ex}')
-        return {}
-    return metadata if isinstance(metadata, dict) else {}
 
 
 @artifact_processor
@@ -278,7 +313,7 @@ def lineCalls(context):
         read.append(source_path)
         account = _account_id(source_path)
         for (timestamp, outgoing, name, mid, blob, message_id) in rows:
-            metadata = _call_metadata(blob)
+            metadata = _message_metadata(blob)
             ended = datetime.fromtimestamp(timestamp / 1000, timezone.utc) if timestamp else ''
             duration = metadata.get('DURATION')
             try:
