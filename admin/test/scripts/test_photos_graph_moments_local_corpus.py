@@ -8,6 +8,7 @@ timestamp sanity are asserted; no value from the image is recorded.
 """
 
 import unittest
+from unittest.mock import MagicMock
 
 from admin.test.scripts.test_local_corpus_artifacts import LOCAL_IMAGE, LocalCorpusTestCase
 from scripts.artifacts.photosGraphMoments import photosGraphMoments
@@ -18,6 +19,9 @@ COORD = r'^-?\d{1,3}\.\d+$'
 class _Context:
     def __init__(self, paths):
         self.paths = [str(p) for p in paths]
+
+    def get_seeker(self):
+        return MagicMock()          # only the database is fetched here, so no photo is found
 
     def get_files_found(self):
         return self.paths
