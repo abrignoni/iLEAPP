@@ -6,49 +6,34 @@ __artifacts_v2__ = {
                        "thumbnail and video of a facemail where the store and the container hold them.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-04",
-        "last_update_date": "2026-09-04",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Calls & Contacts",
         "notes": "Read from class_RealmNote in Documents/houseparty.rocky.realm with the vendored "
-                 "realm_parser. Houseparty was a group video chat app; its publisher announced on 9 "
-                 "September 2021 that the app was being pulled from the app stores that day and would "
-                 "be discontinued in October 2021. Reference: Sarah Perez, 'Epic "
-                 "Games to shut down Houseparty in October, including the video chat Fortnite "
-                 "Mode feature', TechCrunch, "
-                 "https://techcrunch.com/2021/09/09/epic-games-to-shut-down-houseparty-in-october-including-the-video-chat-fortnite-mode-feature/ "
-                 "The store's file name is the app's own, so the pattern is anchored on it even "
-                 "though an iOS data container is named by an identifier; a store without "
-                 "class_RealmUser and class_RealmGlobals is skipped and logged. Direction is "
-                 "derived by comparing each message's senderId against the currentUserId "
-                 "class_RealmGlobals records, which is the identity the store itself holds, and, when "
-                 "that row is absent or carries no currentUserId, against the id of the first "
-                 "class_RealmUser row; Direction is empty only when neither gives an id or the message "
-                 "has no senderId. Sender, Recipient and Conversation are resolved to the username "
-                 "class_RealmPublicUser records for that id, or its fullName where the username is "
-                 "empty, falling back to the id as "
-                 "stored. Sent At is built from the row's own sentAtSeconds and sentAtNanos, "
-                 "which agreed with its sentAt text on every message of the tested images, and "
-                 "the newest value matched lastNoteSentAt in the app's Houseparty.plist to the "
-                 "millisecond. A facemail row is one whose facemail link resolves to "
-                 "class_RealmFacemail, whose thumbnail column holds a base64 PNG that is "
-                 "rendered in Facemail Thumbnail, and whose mediaID names the video. The video "
-                 "itself is rendered in Facemail Video when Library/Application "
-                 "Support/Prefetched-Facemails/<mediaID>.mp4 exists in the same container; on "
-                 "the tested images that file was present for the one facemail received and "
-                 "absent for the two sent, so Facemail Video was blank on the two sent facemails of "
-                 "the tested images. On the tested images the facemail rows carried an empty Message. "
-                 "Facemail Watched is the store's watched "
-                 "flag as stored. Unread is the row's isUnread flag and was False on every "
-                 "message of the tested images. Note ID is the row's noteId as stored; the row's "
-                 "local id "
-                 "differed from it on the sent messages of the tested images and is not reported. "
-                 "Conversation names the "
-                 "other account in the exchange, so it holds one value wherever the store records "
-                 "messages with a single correspondent, as it did on both tested images. "
-                 "class_RealmConversation holds one summary row per correspondent that repeats "
-                 "the newest message's time and is not reported. class_RealmHouseMessage and "
-                 "every other class_RealmHouse* table held no rows on the tested images and are not "
-                 "read by this artifact.",
+                 "realm_parser. A store that lacks either class_RealmUser or class_RealmGlobals, "
+                 "or that does not parse, is skipped and logged. Sent At is built from the row's "
+                 "own sentAtSeconds and sentAtNanos, or from its sentAt value when sentAtSeconds "
+                 "is absent. On hickman_ios13 and hickman_ios14 the two agreed to the second on "
+                 "every message, and the newest message matched lastNoteSentAt in the app's "
+                 "Houseparty.plist to the millisecond. Direction is derived by comparing each "
+                 "message's senderId against the currentUserId class_RealmGlobals records and, "
+                 "when that is absent, against the id of the first class_RealmUser row; it is "
+                 "empty only when neither gives an id or the message has no senderId. Sender, "
+                 "Recipient and Conversation show the username class_RealmPublicUser records for "
+                 "that id, or its fullName where the username is empty, or the id where neither is "
+                 "stored. Conversation names the other account in the exchange, or the sender "
+                 "where Direction is blank. A facemail row is one whose facemail link resolves to "
+                 "class_RealmFacemail. Its thumbnail column holds a base64 PNG, shown in Facemail "
+                 "Thumbnail, and its mediaID names the video, shown in Facemail Video when "
+                 "Library/Application Support/Prefetched-Facemails/<mediaID>.mp4 exists in the "
+                 "same container. On those two images that file was present for the one facemail "
+                 "received and absent for the two sent, and all three facemail rows carried an "
+                 "empty Message. Facemail Watched is the store's watched flag as stored. On "
+                 "hickman_ios13 the one sent facemail held False although the activity log that "
+                 "accompanies the image records a notification that it had been watched, so False "
+                 "does not show that the recipient did not watch it. Unread is the row's isUnread "
+                 "flag and was False on every message of those images. Note ID is the row's noteId "
+                 "as stored.",
         "paths": ('*/Documents/houseparty.rocky.realm',
                   '*/Library/Application Support/Prefetched-Facemails/*.mp4'),
         "output_types": "standard",
@@ -96,28 +81,30 @@ __artifacts_v2__ = {
     },
     "housepartyRooms": {
         "name": "Houseparty - Video Rooms",
-        "description": "Video rooms the app recorded, with the time each was created, whether it was locked, "
-                       "who the app had invited to it and the media server session the row links to.",
+        "description": "Video rooms held in the app's store, with the creation time stored for "
+                       "each, whether it was locked, the accounts in its invitedUsers list and the "
+                       "media server its latest session links to.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-04",
-        "last_update_date": "2026-09-04",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Calls & Contacts",
         "notes": "Read from class_RealmRoom in the app's Realm store, with the session joined from "
-                 "class_RealmRoomSession through the row's own latestSession link and the server host joined "
-                 "from class_RealmMediaServerEndpoint through the session's mediaServer link. A room row records "
-                 "that the app held a room, not that a call took place or who was in it. Invited Users lists "
-                 "the accounts named in the row's invitedUsers link list, resolved to usernames; it was empty "
-                 "on every room of the tested images, and the parser reads link lists elsewhere in the same "
-                 "file, so that is an absence in the data rather than a decoding limit. Locked, Video "
-                 "Tech and Secret Version are reported as stored, and Locking User is the "
-                 "lockingUserId resolved to a username where class_RealmPublicUser holds one; no room "
-                 "on the tested images was "
-                 "locked, so Locking User is empty on all of them. Media Server is the host the session's "
-                 "endpoint row names as stored; it is not an address the device is shown to have "
-                 "reached; on the iOS 13 image two of the three sessions named hosts under "
-                 "rtcp.on.epicgames.com and the third a host under ms.thehousepartyapp.com, and "
-                 "on the iOS 14 image all four named ms.thehousepartyapp.com hosts. The "
+                 "class_RealmRoomSession through the row's own latestSession link and the server "
+                 "host joined from class_RealmMediaServerEndpoint through the session's "
+                 "mediaServer link. A room row records that the app held a room, not that a call "
+                 "took place or who was in it. On hickman_ios13 and hickman_ios14 no room's "
+                 "Created At fell in the minute the activity log that accompanies each image gives "
+                 "for the start of a video call, so Created At should not be read as a call time. "
+                 "Invited Users lists the accounts in the row's invitedUsers link list and Locking "
+                 "User is the account in lockingUserId. Each is shown as its username, or its full "
+                 "name where the username is empty, or its account id where neither is stored. On "
+                 "hickman_ios13 and hickman_ios14 the stored invitedUsers list was empty on every "
+                 "room and no room was locked, so both columns are blank there. The parser also "
+                 "returns an empty list for one it cannot read, so a blank Invited Users does not "
+                 "by itself show that nobody was invited. Locked, Video Tech and Secret Version "
+                 "are reported as stored. Media Server is the host the session's endpoint row "
+                 "names as stored; it is not an address the device is shown to have reached. The "
                  "session's latestTicketString is not reported.",
         "paths": ('*/Documents/houseparty.rocky.realm',),
         "output_types": "standard",
@@ -159,35 +146,29 @@ __artifacts_v2__ = {
                        "app kept in its preferences.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-04",
-        "last_update_date": "2026-09-04",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Calls & Contacts",
-        "notes": "Read from class_RealmUser in the app's Realm store, with the public profile "
-                 "joined from class_RealmPublicUser through the row's own publicUser link, the "
-                 "settings from class_RealmUserSettings through its settings link, and the "
-                 "session dates from class_RealmToken matched on the account id. These are values "
-                 "the account held in the app; they are "
-                 "not verified identifiers. Signed In At, Last Backgrounded At and Activity Last "
-                 "Seen At come from the SignedInAt, lastBackgroundedAt and activityLastSeenAt "
-                 "keys of Library/Preferences/Houseparty.plist in the same container and are "
-                 "blank when that file is absent; on the tested images Signed In At agreed with "
-                 "Session Created to the second. Birthday fell on midnight UTC on both tested "
-                 "images and is reported as a date rather than a datetime for that reason. "
-                 "Session Invalidated is blank where class_RealmToken holds the Unix epoch, as "
-                 "it did on both tested images; the meaning of that value is not established. "
-                 "The "
-                 "token string, the authentication record and the push and VoIP tokens in the "
-                 "same stores are not reported. Linked Accounts lists the display name of each "
-                 "linked Epic account, or its id where no display name is stored; on the tested "
-                 "images the list was "
-                 "empty on the iOS 14 image and the column absent from the iOS 13 schema. "
-                 "Facebook ID is reported as stored and was empty on both. Phone is the number "
-                 "the account record holds as stored; it was empty on the iOS 13 image and "
-                 "populated on the iOS 14 image, where the app's own traits file recorded the "
-                 "phone as verified. The Fortnite notification settings the iOS 14 schema adds to "
-                 "class_RealmUserSettings are not reported. class_RealmClientPreferencesData "
-                 "holds a protobuf of per-feature timestamps whose meaning is not recorded in the "
-                 "store and is not reported.",
+        "notes": "Read from class_RealmUser in the app's Realm store, joined to "
+                 "class_RealmPublicUser and class_RealmUserSettings through the row's own links "
+                 "and to class_RealmToken on the account id. These are values the account held in "
+                 "the app. This artifact does not report whether any of them was verified. Signed "
+                 "In At, Last Backgrounded At and Activity Last Seen At come from the SignedInAt, "
+                 "lastBackgroundedAt and activityLastSeenAt keys of "
+                 "Library/Preferences/Houseparty.plist in the same container and are blank when "
+                 "that file or key is absent or the file does not parse. On hickman_ios13 and "
+                 "hickman_ios14 Signed In At agreed with Session Created to the second. Birthday "
+                 "fell on midnight UTC on both and is reported as a date for that reason. Session "
+                 "Invalidated is blank where class_RealmToken holds the Unix epoch, as it did on "
+                 "both; the meaning of that value is not established. Linked Accounts lists the "
+                 "display name of each linked Epic account, or its id where no display name is "
+                 "stored; the list was empty on hickman_ios14 and the column is absent from the "
+                 "hickman_ios13 schema. Facebook ID was empty on both. Phone is the number the "
+                 "account record holds as stored; it was empty on hickman_ios13 and filled on "
+                 "hickman_ios14, where phone_verified in the AnalyticsUserTraits dictionary of "
+                 "Houseparty.plist was True. That key is not reported. Also not reported, among "
+                 "others: the token string, the authentication record and the push and VoIP "
+                 "tokens.",
         "paths": ('*/Documents/houseparty.rocky.realm',
                   '*/Library/Preferences/Houseparty.plist'),
         "output_types": "standard",
@@ -223,41 +204,41 @@ __artifacts_v2__ = {
     },
     "housepartyContacts": {
         "name": "Houseparty - Contacts",
-        "description": "Other Houseparty accounts the app held, with the username and full name each carried, "
-                       "the last-seen value the store holds for each, the address book name stored for "
-                       "it, and the "
-                       "relationship, interaction and time-together values the app recorded for them.",
+        "description": "Houseparty accounts the app held, including the signed-in account, with "
+                       "the username and full name each carried, the last-seen value the store "
+                       "holds for each, the address book name stored for it, and the relationship, "
+                       "interaction and time-together values the app recorded for them.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-04",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Calls & Contacts",
-        "notes": "Read from class_RealmPublicUser in the app's Realm store, with presence joined "
-                 "from class_RealmUserPresence, the relationship from "
-                 "class_RealmRelationshipInfo, the address book name from "
-                 "class_RealmUserRelevance, the last interaction from class_RealmUserInteraction "
-                 "and the time-together counters from class_RealmWithSomeoneData and "
-                 "class_RealmLocalWithSomeoneData, each through the row's own links or matched on "
-                 "the account id. The signed-in account appears here as well as in the Account "
-                 "artifact, because the store keeps a public record for it too. Last Seen and "
-                 "Room Created At are values the store holds about that account and are not "
-                 "evidence of activity on this device. Address Book Name (as stored) is the "
-                 "addressBookName value of the relevance row; the store does not record which "
-                 "address book it was taken from, and the column is blank where "
-                 "no relevance row exists. On hickman_ios13 the one relevance row carried a value, "
-                 "which equalled the name of an entry in that image's AddressBook.sqlitedb and "
-                 "differed from the Full Name of the same account; hickman_ios14 held no relevance "
-                 "row. Last Interaction At and Last Interaction Type come "
-                 "from the interaction row the relationship links to; the type is an integer the "
-                 "store does not explain and is reported as stored. Presence Type, Relationship "
-                 "Status, Relevance Reason, On Phone, Notifications Enabled and Ghosting are "
-                 "reported as stored; On Phone and Ghosting were False on every row of the tested "
-                 "images, and Presence Type was offline on every row. Active With Someone Minutes "
-                 "and Local Minutes are the app's own counters as stored, and Last With Someone "
-                 "At and Local Last With Someone At are the timestamps beside them; the two rows "
-                 "can differ. Room Colour is the color value the presence row carries, a hex RGB "
-                 "string as stored. The iOS 14 schema adds an isSuspect flag, which is not "
-                 "reported because the store does not record what sets it.",
+        "notes": "Read from class_RealmPublicUser in the app's Realm store, joined to "
+                 "class_RealmUserPresence, class_RealmRelationshipInfo, class_RealmUserRelevance, "
+                 "class_RealmUserInteraction, class_RealmWithSomeoneData and "
+                 "class_RealmLocalWithSomeoneData through the row's own links or the account id. "
+                 "Last Seen and Room Created At come from the presence row and do not by "
+                 "themselves show activity on this device. What sets Last Seen is not established. "
+                 "On hickman_ios13 and hickman_ios14 it was earlier than the newest message the "
+                 "same account sent in three of four rows, so it should not be read as the "
+                 "account's last activity. Latest Interaction At is a value of the relationship "
+                 "row; Last Interaction At and Last Interaction Type come from the interaction row "
+                 "it links to. On both images Latest Interaction At was the earlier of the two on "
+                 "the one row that held both, and what sets it is not established. On both images "
+                 "Last Interaction At fell in the minute the activity log that accompanies the "
+                 "image gives for the start of the last video call. The type is an integer the "
+                 "store does not explain. Created At is the createdAt of the public user record; "
+                 "on the signed-in account's row it equalled signed_up_ms in the "
+                 "AnalyticsUserTraits dictionary of Houseparty.plist to the second on both images. "
+                 "The store does not record which address book Address Book Name was taken from. "
+                 "On hickman_ios13 the one stored value equalled the name of an entry in that "
+                 "image's AddressBook.sqlitedb and differed from the account's Full Name; "
+                 "hickman_ios14 held none. On both images On Phone and Ghosting were False and "
+                 "Presence Type was offline on every row. Only the active version of the store is "
+                 "read; the inactive version in the hickman_ios14 file held a Presence Type of "
+                 "inRoom for both accounts. Active With Someone Minutes and Local Minutes are the "
+                 "app's own counters as stored, each with its own timestamp, and the two can "
+                 "differ. Room Colour is a hex RGB string as stored.",
         "paths": ('*/Documents/houseparty.rocky.realm',),
         "output_types": "standard",
         "artifact_icon": "users",
@@ -292,34 +273,31 @@ __artifacts_v2__ = {
     },
     "housepartyPhoneContacts": {
         "name": "Houseparty - Phone Contacts",
-        "description": "Contact entries held in the Houseparty app's Realm store, with the "
-                       "name and number as stored and the Houseparty account each was matched to.",
+        "description": "Contact entries held in the Houseparty app's Realm store, with the name "
+                       "and number as stored and the Houseparty account the store links to the "
+                       "entry, where there is one.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-04",
-        "last_update_date": "2026-10-04",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Calls & Contacts",
-        "notes": "Read from class_RealmContact in the app's Realm store, one row per phone number, with the "
-                 "matched account joined from class_RealmPublicUser through the row's own user link and the "
-                 "contact record joined from class_RealmLocalContact through its contacts link list. "
-                 "Name In Phone (as stored) is the nameInPhone value of the row, or of its "
-                 "class_RealmLocalContact record; the store does not record where the name was taken "
-                 "from. Phone is the number in E.164 "
-                 "form as stored; Phone (as formatted) is the formatted spelling the app keeps for the same "
-                 "number in Documents/houseparty.rocky.phonenumbers where that store is present. Score, Invite "
-                 "Sent, Ignored and Suggested are reported as stored. A row is a contact entry the "
-                 "store holds. On the tested images the table held rows only where the app's traits "
-                 "recorded the contacts permission as allowed; a row does not establish that the entry "
-                 "was uploaded or that the person uses "
-                 "Houseparty. Matched Username is the account the store links the entry to. On "
-                 "the iOS 13 image the app's traits "
-                 "recorded the contacts permission as allowed and this table held two numbers of one contact, "
-                 "one of them matched to a Houseparty account, and both numbers and the name stored with "
-                 "them were present under one entry of that image's AddressBook.sqlitedb "
-                 "(hickman_ios13, two of two rows); on the iOS 14 image the permission was recorded "
-                 "as denied, the table held no rows and the phone-number store was absent. The iOS 14 schema "
-                 "keeps the contact name only on class_RealmLocalContact, and the artifact reads it from there "
-                 "when the row itself carries none. There is no timestamp in these rows.",
+        "notes": "Read from class_RealmContact in the app's Realm store, with the matched account "
+                 "joined from class_RealmPublicUser through the row's own user link and the "
+                 "contact record joined from class_RealmLocalContact through its contacts link "
+                 "list. Name In Phone (as stored) is the nameInPhone value of the row, or of its "
+                 "class_RealmLocalContact record, which is the only place the hickman_ios14 schema "
+                 "keeps it; the store does not record where the name was taken from. Phone is the "
+                 "number in E.164 form as stored; Phone (as formatted) is the formatted spelling "
+                 "the app keeps for the same number in Documents/houseparty.rocky.phonenumbers "
+                 "where that store is present. Matched Username is the account the store links the "
+                 "entry to. Score, Invite Sent, Ignored and Suggested are reported as stored. A "
+                 "row does not establish that the entry was uploaded or that the person uses "
+                 "Houseparty. On hickman_ios13 p_contacts in the AnalyticsUserTraits dictionary of "
+                 "Houseparty.plist was allowed and this table held two numbers of one contact, one "
+                 "of them matched to a Houseparty account; both numbers and the name stored with "
+                 "them were present under one entry of that image's AddressBook.sqlitedb. On "
+                 "hickman_ios14 p_contacts was denied, the table held no rows and the phone-number "
+                 "store was absent. There is no timestamp in these rows.",
         "paths": ('*/Documents/houseparty.rocky.realm',
                   '*/Documents/houseparty.rocky.phonenumbers'),
         "output_types": ['html', 'tsv', 'lava'],
@@ -688,7 +666,7 @@ def housepartyAccount(context):
             account_id = str(row.get('id') or '')
             token = next((t for t in tokens if str(t.get('userId') or '') == account_id), {})
             invalidated = _utc(token.get('invalidatedAt'))
-            # The store writes the Unix epoch to mean "not invalidated".
+            # The Unix epoch is not reported as a time; its meaning here is not established.
             if invalidated and invalidated == _EPOCH:
                 invalidated = ''
             linked = []
