@@ -71,7 +71,8 @@ class ApplePushTests(unittest.TestCase):
 
     def test_incoming_pushes(self):
         current = self._current()
-        _, rows, source = self._run(module.apsIncomingPushes, [current])
+        headers, rows, source = self._run(module.apsIncomingPushes, [current])
+        self.assertEqual(headers[0], ('Message Date', 'datetime'))
         self.assertEqual(rows, [
             (MAC + timedelta(seconds=700000000), 'com.example.app', 42, 'G1', 5, 1, 0, 'production',
              '{"aps": {"content-available": 1}, "id": "0102"}'),
