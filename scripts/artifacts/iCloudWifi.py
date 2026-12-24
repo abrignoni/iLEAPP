@@ -1,28 +1,38 @@
 __artifacts_v2__ = {
     "iCloudWifi": {
         "name": "iCloud Wifi Networks",
-        "description": "Wi-Fi network entries in Library/SyncedPreferences/com.apple.wifid.plist",
-        "author": "@ydkhatri, @AlexisBrignoni, Codex",
+        "description": "Entries in the values dictionary of "
+                       "Library/SyncedPreferences/com.apple.wifid.plist, including Wi-Fi "
+                       "networks",
+        "author": "@ydkhatri, @AlexisBrignoni, Codex, Claude",
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-10-31",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Network & Connectivity",
-        "notes": "The plist read is Library/SyncedPreferences/com.apple.wifid.plist; "
-                 "on the tested images it is present only on the iOS 12.4, 13.3.1 and 14.3 "
-                 "images, holding an empty values dictionary on the first and two and three "
-                 "networks on the other two, and the file was not present on the tested iOS "
-                 "17.3, 18.7.8 and 26.5.2 images. The "
-                 "earlier glob matched any com.apple.wifid.plist and so reported the unrelated "
-                 "/System/Library/LaunchDaemons daemon configuration as the found file on most "
-                 "images; the narrower path stops that. Every matching plist is read. "
-                 "Added At is a text date with no zone recorded; it is reported as stored text and "
-                 "its zone is not established. Added By and Enabled are reported as stored. "
-                 "Whether these entries were synced through iCloud is not established by the "
-                 "file. The values, SSID_STR and added_at keys read here are the ones "
+        "notes": "Each row is one entry of the values dictionary, and an entry is not always a "
+                 "network. The tested iOS 13.3.1 and 14.3 images held one and two networks, "
+                 "and one fully blank row each. On both, the fully blank row is an entry named "
+                 "WiFiCloudSyncEngineNonSSIDKeyPrefix_NonNetworkContainer. It holds none of "
+                 "the five reported keys. Do not count it as a network, and do not read it as "
+                 "a network whose details are missing. The report does not show entry names, "
+                 "so check the source plist for any other fully blank row. The tested iOS 12.4 "
+                 "image held an empty values dictionary. Every matching plist is read; one "
+                 "that cannot be read is named in the run log and gives no rows.\n"
+                 "added_at is a text date with no zone recorded; it is reported as stored text "
+                 "and its zone is not established. Added By is reported as stored, and Enabled "
+                 "is a stored true or false value shown as text. A blank cell means the entry "
+                 "does not hold that key or holds it empty.\n"
+                 "Each entry on the tested iOS 13.3.1 and 14.3 images also held an integer "
+                 "timestamp, and a network entry can hold added_by_os_ver and keys named "
+                 "GUESSED_2ghzBSSID1 to GUESSED_2ghzBSSID4. None of these is reported, and "
+                 "what the timestamp records is not established; review the source plist for "
+                 "them. Whether these entries were synced through iCloud is not established by "
+                 "the file.\n"
+                 "The values, SSID_STR and added_at keys read here are the ones "
                  "cheeky4n6monkey's sysdiagnose-wifi-icloud.py reads from the sysdiagnose file "
                  "WiFi/ICLOUD_com.apple.wifid.plist. Reference: cheeky4n6monkey (based on "
                  "research by M. Epifani, H. Mahalik), 'iOS_sysdiagnose_forensic_scripts', "
-                 "https://github.com/cheeky4n6monkey/iOS_sysdiagnose_forensic_scripts/blob/f8ca96d4a3a6cdb57f920d8200812487d25003ec/sysdiagnose-wifi-icloud.py#L4",
+                 "https://github.com/cheeky4n6monkey/iOS_sysdiagnose_forensic_scripts/blob/f8ca96d4a3a6cdb57f920d8200812487d25003ec/sysdiagnose-wifi-icloud.py#L34-L70",
         "paths": ('*/SyncedPreferences/com.apple.wifid.plist',),
         "output_types": "standard",
         "artifact_icon": "wifi",
@@ -38,8 +48,9 @@ __artifacts_v2__ = {
 }
 
 import plistlib
+from xml.parsers.expat import ExpatError
 
-from scripts.ilapfuncs import artifact_processor
+from scripts.ilapfuncs import artifact_processor, logfunc
 
 
 @artifact_processor
@@ -52,20 +63,29 @@ def iCloudWifi(context):
         source_path = str(file_found)
         if not source_path.endswith('com.apple.wifid.plist'):
             continue
-        with open(source_path, 'rb') as fp:
-            pl = plistlib.load(fp)
-        sources.append(context.get_relative_path(source_path))
+        relative_path = context.get_relative_path(source_path)
+        try:
+            with open(source_path, 'rb') as fp:
+                pl = plistlib.load(fp)
+            entries = pl.get('values', {}).values()
+        except (OSError, ValueError, TypeError, OverflowError, AttributeError, LookupError, ExpatError,
+                plistlib.InvalidFileException) as ex:
+            # plistlib raises AttributeError on a date it cannot read, and so does a plist
+            # whose root or values entry is not a dictionary.
+            logfunc(f'iCloud Wifi Networks: could not read {relative_path}: {type(ex).__name__}')
+            continue
+        sources.append(relative_path)
 
-        for val in pl.get('values', {}).values():
+        for val in entries:
             if not isinstance(val, dict):
                 continue
             info = val.get('value')
             if not isinstance(info, dict):
                 continue
             added_at = str(info.get('added_at') or '')
-            data_list.append((added_at, str(info.get('BSSID', 'Not Available')),
-                              str(info.get('SSID_STR', 'Not Available')),
-                              str(info.get('added_by', 'Not Available')),
-                              str(info.get('enabled', 'Not Available'))))
+            data_list.append((added_at, str(info.get('BSSID', '')),
+                              str(info.get('SSID_STR', '')),
+                              str(info.get('added_by', '')),
+                              str(info.get('enabled', ''))))
 
     return data_headers, data_list, '\n'.join(sources)

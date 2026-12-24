@@ -20,7 +20,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
 | 597 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 438 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 439 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 248 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 124 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
 | 110 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
@@ -31,7 +31,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 90 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
 | 86 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 48 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
-| 44 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
+| 45 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 41 | class `iOS` | | (no docstring) |
 | | `iOS.get_version` | `get_version()` | Return the value of the class property. |
 | | `iOS.set_version` | `set_version(os_version)` | Assign a value to the class property once. |

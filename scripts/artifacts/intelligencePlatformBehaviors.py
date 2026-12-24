@@ -23,23 +23,22 @@ __artifacts_v2__ = {
                  "number is in that table and in no other: AppLaunch, AppIntent, POICategory, "
                  "UserFocusComputedMode, CarPlay, DeviceLocked, MicrolocationVisit, AirplaneMode, "
                  "WiFiEvent, ChargingEvent, LOIVisit and PersonInteraction. Six others had no rows, so "
-                 "their labels would rest on position alone: SemanticLocation, BluetoothEvent, LinkAction,"
-                 " HomeKitAccessoryEvent, PhotosPersonInteraction and EntityInteraction. Numbers 19, 20 "
-                 "and 21 have no table and are shown as behaviorType and the number. They are 29,476 of "
-                 "the 30,817 rows; their identifiers read Enter or Exit and a 64-bit number whose meaning "
-                 "is not established. The identifier is reported as stored. For AppLaunch it is a bundle "
-                 "id. For WiFiEvent it is Connect or Disconnect and a network name: the name was in "
+                 "their labels would rest on position alone. Numbers 19, 20 and 21 have no table and are "
+                 "shown as behaviorType and the number. They are 29,476 of the 30,817 rows; their "
+                 "identifiers read Enter or Exit and a 64-bit number whose meaning is not established. The"
+                 " identifier is reported as stored. For AppLaunch it is a bundle id. For WiFiEvent it is "
+                 "Connect or Disconnect and a network name: the name was in "
                  "com.apple.wifi.known-networks.plist on all 251 rows. For PersonInteraction it was blank "
                  "on 113 of 120 rows and otherwise a short prefix and a number whose meaning is not "
-                 "established. Seconds Since Previous Event is not counted from the row above. On all "
-                 "23,949 rows that hold a value it was the time since the last earlier event with the same"
-                 " behaviorType and identifier. It is blank on 6,868 rows, which have no earlier event of "
-                 "that kind. A row does not by itself show that a person performed the action. The "
-                 "histogram, behaviorPopularity and person interaction mechanism tables in the same file "
-                 "are not read. behaviors.db is named, without a description of its contents, in 0x11 "
-                 "Forensics and Consulting, 'That is one smart Apple', "
-                 "https://0x11forensicssc.com/f/that-is-one-smart-apple, 2026-07-21. The reading of the "
-                 "tables given here is this parser's own."),
+                 "established. Seconds Since Previous Matching Event is the stored timeSincePreviousEvent,"
+                 " rounded to three decimals. On all 23,949 rows that hold a value it was the time since "
+                 "the last earlier event with the same behaviorType and identifier. It is blank on 6,868 "
+                 "rows, which have no earlier event of that kind. A row does not by itself show that a "
+                 "person performed the action. The histogram, behaviorPopularity and person interaction "
+                 "mechanism tables in the same file are not read. behaviors.db is named, without a "
+                 "description of its contents, in 0x11 Forensics and Consulting, 'That is one smart "
+                 "Apple', https://0x11forensicssc.com/f/that-is-one-smart-apple, 2026-07-21. The reading "
+                 "of the tables given here is this parser's own."),
         "paths": (
             '*/mobile/Library/IntelligencePlatform/behaviors.db*',),
         "output_types": "standard",
@@ -103,5 +102,5 @@ def intelligencePlatformBehaviors(context):
         ('Timestamp', 'datetime'),
         'Category',
         'Identifier (as stored)',
-        'Seconds Since Previous Event')
+        'Seconds Since Previous Matching Event')
     return data_headers, data_list, source_path
