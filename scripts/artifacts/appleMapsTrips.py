@@ -10,10 +10,12 @@ __artifacts_v2__ = {
                        "https://doubleblak.com/blogPost.php?k=Locations",
         "author": "ogmini",
         "creation_date": "2026-03-04",
-        "last_update_date": "2026-08-21",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "The text in the Google Maps Link column labels ZPREDOMINANTMOTIONACTIVITYTYPE 1 "
+        "notes": "Origin Uncertainty and Destination Uncertainty are "
+                 "ZLOCATIONHORIZONTALUNCERTAINTY of the joined visit rows, as stored. The unit is "
+                 "not established here. A cell is blank when no visit row joins or none is stored. The text in the Google Maps Link column labels ZPREDOMINANTMOTIONACTIVITYTYPE 1 "
                  "as walking and 4 as driving, following Ian Whiffin, 'Locations, Locations, "
                  "Locations', https://doubleblak.com/blogPost.php?k=Locations, which says '4 "
                  "appears to be car whereas 1 appears to be walking'. The mapping is not "
@@ -182,6 +184,7 @@ def appleMapsTrips(context):
             WHEN trip.ZSTOPDATE < 0 THEN NULL 
             ELSE  datetime(trip.ZSTOPDATE + 978307200, 'unixepoch') END as EndDateTime, 
         orig.ZLOCATIONLATITUDE as OriginLatitude, orig.ZLOCATIONLONGITUDE as OriginLongitude, dest.ZLOCATIONLATITUDE as DestinationLatitude, dest.ZLOCATIONLONGITUDE as DestinationLongitude,
+        orig.ZLOCATIONHORIZONTALUNCERTAINTY as OriginUncertainty, dest.ZLOCATIONHORIZONTALUNCERTAINTY as DestinationUncertainty,
         trip.ZPREDOMINANTMOTIONACTIVITYTYPE
         FROM ZRTLEARNEDLOCATIONOFINTERESTTRANSITIONMO as trip LEFT OUTER JOIN
         ZRTLEARNEDLOCATIONOFINTERESTVISITMO as orig
@@ -192,9 +195,11 @@ def appleMapsTrips(context):
         for row in all_rows:
             row = list(row)
 
-            data_list.append((row[0],row[1],row[2],row[3],row[4],row[5],row[6], get_google_dir_link(row[2], row[3], row[4], row[5], row[6]), context.get_relative_path(LocalDB)))
+            link = get_google_dir_link(row[2], row[3], row[4], row[5], row[8])
+            data_list.append((row[0], row[1], row[2], row[3], row[6], row[4], row[5], row[7], row[8], link,
+                              context.get_relative_path(LocalDB)))
 
-    data_headers = (('Start DateTime', 'datetime'), ('End DateTime', 'datetime'), 'Origin Latitude','Origin Longitude', 'Destination Latitude', 'Destination Longitude','ZZPREDOMINANTMOTIONACTIVITYTYPE', 'Google Maps Link','Source File')
+    data_headers = (('Start DateTime', 'datetime'), ('End DateTime', 'datetime'), 'Origin Latitude', 'Origin Longitude', ('Origin Uncertainty', 'number'), 'Destination Latitude', 'Destination Longitude', ('Destination Uncertainty', 'number'), 'ZZPREDOMINANTMOTIONACTIVITYTYPE', 'Google Maps Link','Source File')
     return data_headers, data_list, '\n'.join(LocalDB_found)
 
 @artifact_processor

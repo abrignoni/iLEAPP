@@ -129,7 +129,7 @@ __artifacts_v2__ = {
                        "encrypted form",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-10-31",
-        "last_update_date": "2026-11-20",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "One row per record in the safeLocations list of SafeLocations.data. Mapped To IDs lists the "
@@ -151,7 +151,8 @@ __artifacts_v2__ = {
                  "holding encryptedData and signature. It is decrypted with ChaCha20-Poly1305 using the "
                  "FMIPDataManager key from the keychain carried by the extraction or supplied with --keychain,"
                  " and read only when the authentication tag verifies; the signature is not checked. The text "
-                 "$null in a decrypted file is read as no value. The layout was published in "
+                 "$null in a decrypted file is read as no value. Horizontal Accuracy is the horizontalAccuracy key of "
+                 "the record's location, as stored; its unit is not established here. The layout was published in "
                  "PnutCN/findmy-cache-decryptor. Without the key a file is logged and gives no rows, which is "
                  "not evidence that nothing was recorded.",
         "paths": ('*/Caches/com.apple.findmy.fmipcore/SafeLocations.data',
@@ -441,6 +442,7 @@ def _names_by_id(context):
 @artifact_processor
 def findMySafeLocationsCache(context):
     data_headers = (('Location Timestamp', 'datetime'), 'Name', 'Address', 'Latitude', 'Longitude',
+                    ('Horizontal Accuracy', 'number'),
                     'type (as stored)', 'approvalState (as stored)', 'Mapped To', 'Mapped To IDs',
                     'Identifier')
     data_list = []
@@ -462,9 +464,9 @@ def findMySafeLocationsCache(context):
         for loc in safe.get('safeLocations') or []:
             if not isinstance(loc, dict):
                 continue
-            ts, lat, lon, _acc, _ptype, _old, _inacc = _location_cols(loc.get('location'))
+            ts, lat, lon, acc, _ptype, _old, _inacc = _location_cols(loc.get('location'))
             owners = mapped.get(loc.get('identifier'), [])
-            data_list.append((ts, loc.get('name') or '', _address(loc.get('address')), lat, lon,
+            data_list.append((ts, loc.get('name') or '', _address(loc.get('address')), lat, lon, acc,
                               loc.get('type', ''), loc.get('approvalState', ''),
                               ', '.join(names.get(o) or '' for o in owners if names.get(o)),
                               ', '.join(str(o) for o in owners), loc.get('identifier', '')))
