@@ -43,7 +43,7 @@ __artifacts_v2__ = {
                        "device record named by ZDEVICE.",
         "author": "Heather Charpentier, Claude",
         "creation_date": "2026-10-14",
-        "last_update_date": "2026-10-14",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "Times are Cocoa (Core Data) seconds converted to UTC. The place, map item, "
@@ -54,7 +54,7 @@ __artifacts_v2__ = {
                  "felix_ios17, otto_ios17 and hc_ios26 the visits point to more than one device "
                  "row, with Device Class iPad on dexter_ios18 and Mac14,12 on felix_ios17; Device "
                  "Name and Custom Label held no value on any of the eight images. Many rows repeat a visit "
-                 "that Apple Maps Significant Locations Visits reports from "
+                 "that Significant Locations Visits (routined) reports from "
                  "ZRTLEARNEDLOCATIONOFINTERESTVISITMO: 12 of 12 rows on hc_ios18_7 and 45 of 70 on "
                  "felix_ios17 share an entry time with a row there. This artifact adds the place, "
                  "address and device joins and the rows with no such match. ZCONFIDENCE and "

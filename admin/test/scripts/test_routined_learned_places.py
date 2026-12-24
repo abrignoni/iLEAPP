@@ -5,6 +5,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from scripts.artifacts import appleMapsTrips as artifact  # pylint: disable=wrong-import-position
@@ -80,6 +81,57 @@ class TestLearnedPlaces(unittest.TestCase):
             with self.subTest(place=place, item=item):
                 rows = places([(1, place, 1, 0)], [(1, item, 1, 10.0, 20.0, 'Name')], [(1, item, 1, '1', 'Street', 'City')])
                 self.assertEqual(rows, [('2001-01-01 00:00:00', 'Name', 10.0, 20.0, '1 Street', 'City')])
+
+    def test_the_device_model_is_the_one_the_place_names(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'Cloud-V2.sqlite'
+            with closing(sqlite3.connect(path)) as db:
+                db.executescript(SCHEMA + '''
+                    CREATE TABLE ZRTDEVICEMO (Z_PK INTEGER PRIMARY KEY, ZDEVICEMODEL VARCHAR);
+                    INSERT INTO ZRTDEVICEMO VALUES (1, 'MODEL1'), (2, 'MODEL2'), (3, NULL);
+                    INSERT INTO ZRTLEARNEDPLACEMO VALUES (1, 2, 1, 0), (2, 1, 2, 60), (3, 1, 3, 120),
+                        (4, 3, NULL, 180), (5, 9, NULL, 240), (6, NULL, NULL, 300);
+                    INSERT INTO ZRTMAPITEMMO (Z_PK, ZDEVICE, ZNAME) VALUES (1, 1, 'Name');
+                    INSERT INTO ZRTLEARNEDLOCATIONOFINTERESTMO VALUES (1, 10.0, 20.0, 360);''')
+                db.commit()
+            headers, rows, _ = artifact.appleMapsSignificantLocationsVisits.__wrapped__(Context(root, [str(path)]))
+        names = [h[0] if isinstance(h, tuple) else h for h in headers]
+        self.assertEqual({len(row) for row in rows}, {len(headers)})
+        found = [(row[names.index('Created DateTime')], row[names.index('Device Model (as stored)')]) for row in rows]
+        self.assertEqual(sorted(found, key=lambda pair: pair[0]),
+                         [('2001-01-01 00:00:00', 'MODEL2'), ('2001-01-01 00:01:00', 'MODEL1'),
+                          ('2001-01-01 00:02:00', 'MODEL1'), ('2001-01-01 00:03:00', None),
+                          ('2001-01-01 00:04:00', None), ('2001-01-01 00:05:00', None),
+                          ('2001-01-01 00:06:00', None)])
+        self.assertEqual({row[names.index('Source File')] for row in rows}, {'Cloud-V2.sqlite'})
+
+    def test_a_store_without_a_device_table_keeps_its_places(self):
+        # SCHEMA has no ZRTDEVICEMO table.
+        self.assertEqual(len(places([(1, 1, None, 0), (2, 2, None, 60)], [], [])), 2)
+
+    def test_a_damaged_device_table_keeps_the_places(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'Cloud-V2.sqlite'
+            with closing(sqlite3.connect(path)) as db:
+                db.executescript(SCHEMA + '''
+                    CREATE TABLE ZRTDEVICEMO (Z_PK INTEGER PRIMARY KEY, ZDEVICEMODEL VARCHAR);
+                    INSERT INTO ZRTLEARNEDPLACEMO VALUES (1, 1, NULL, 0), (2, 500, NULL, 60);''')
+                db.executemany('INSERT INTO ZRTDEVICEMO VALUES (?, ?)',
+                               [(number, f'MODEL{number:0100}') for number in range(1, 501)])
+                db.commit()
+                size = db.execute('PRAGMA page_size').fetchone()[0]
+            with open(path, 'r+b') as file:             # the last page holds the last device rows
+                file.seek(-size, 2)
+                file.write(b'\xff' * size)
+            context = Context(root, [str(path)])
+            with mock.patch.object(artifact, 'logfunc') as log:
+                headers, rows, _ = artifact.appleMapsSignificantLocationsVisits.__wrapped__(context)
+            self.assertEqual([row[headers.index('Device Model (as stored)')] for row in rows], [f'MODEL{1:0100}', None])
+            self.assertEqual(log.call_count, 1)
+
+    def test_the_two_location_reports_do_not_name_apple_maps(self):
+        for key in ('appleMapsSignificantLocations', 'appleMapsSignificantLocationsVisits'):
+            self.assertNotIn('Apple Maps', artifact.__artifacts_v2__[key]['name'])
 
 
 if __name__ == '__main__':

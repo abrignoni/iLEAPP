@@ -63,10 +63,10 @@ __artifacts_v2__ = {
         }
     },
     "appleMapsSignificantLocations": {
-        "name": "Apple Maps Significant Locations Visits (routined)",
+        "name": "Significant Locations Visits (routined)",
         "description": "Significant Location visits from the routined caches "
                        "(ZRTLEARNEDLOCATIONOFINTERESTVISITMO in Local.sqlite and Cloud-V2.sqlite), "
-                       "not the Apple Maps app, with entry and exit times, coordinates and uncertainty; "
+                       "with entry and exit times, coordinates and uncertainty; "
                        "the Google Maps Link column repeats the coordinates as text and is not a stored value.",
         "author": "ogmini, Claude",
         "creation_date": "2026-03-04",
@@ -117,37 +117,45 @@ __artifacts_v2__ = {
         }
     },
     "appleMapsSignificantLocationsVisits": {
-        "name": "Apple Maps Significant Locations (routined)",
+        "name": "Significant Locations (routined)",
         "description": ("Learned places (ZRTLEARNEDPLACEMO) and ZRTLEARNEDLOCATIONOFINTERESTMO records from the "
-                 "routined caches, not the Apple Maps app, one row each. For the second kind only the "
-                 "coordinates and the creation date are reported. The two kinds are not joined to each "
-                 "other and one place can have a row of each kind, so the row count is not a count of "
-                 "places. Each ZRTLEARNEDPLACEMO row is joined to the map item its ZMAPITEM value names "
-                 "(ZRTMAPITEMMO.Z_PK), which gives the name, category and coordinates, and to that map "
-                 "item's address row. Created DateTime is the ZCREATIONDATE or ZPLACECREATIONDATE value of"
-                 " the record, and the event it marks is not established. The Google Maps Link column "
-                 "repeats the coordinates as text and is not a stored value."),
+                 "routined caches, one row each. For the second kind only the coordinates and the creation"
+                 " date are reported. The two kinds are not joined to each other and one place can have a "
+                 "row of each kind, so the row count is not a count of places. Each ZRTLEARNEDPLACEMO row "
+                 "is joined to the map item its ZMAPITEM value names (ZRTMAPITEMMO.Z_PK), which gives the "
+                 "name, category and coordinates, and to that map item's address row. Device Model is the "
+                 "model of the device record a learned place names, which need not be the phone examined. "
+                 "Created DateTime is the ZCREATIONDATE or ZPLACECREATIONDATE value of the record, and the"
+                 " event it marks is not established. The Google Maps Link column repeats the coordinates "
+                 "as text and is not a stored value."),
         "author": "ogmini, Claude",
         "creation_date": "2026-03-04",
         "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": ("Every learned place is reported. One with no map item row shows only its creation date, "
-                 "and one whose map item has no address row has blank address columns. On abe_ios16 and "
+        "notes": ("Every learned place is reported. One with no map item row has no name, category, address"
+                 " or coordinates here, only its creation date and, when stored, the device model, and one"
+                 " whose map item has no address row has blank address columns. On abe_ios16 and "
                  "otto_ios17 the learned place rows came from Cloud-V2.sqlite (211 and 161) and the "
-                 "ZRTLEARNEDLOCATIONOFINTERESTMO rows from Local.sqlite (191 and 140). Each of those 191 "
-                 "and 140 names a place that also has a learned place row, and the two creation dates "
-                 "differ on 189 and 138 of them. A learned place can belong to another device's record in "
-                 "the store (on otto_ios17 the places are split between two iPhone models), and this "
-                 "artifact does not report the device, so a row does not by itself show that this phone "
-                 "was there. Created DateTime should not be read as a visit time: 191 of 191 "
-                 "ZRTLEARNEDLOCATIONOFINTERESTMO records on abe_ios16 and 118 of 119 on dexter_ios18 were "
-                 "created after the first visit linked to them had ended. ZRTLEARNEDLOCATIONOFINTERESTMO "
-                 "stores more than this report shows. On every image in sample_data with such rows it also"
-                 " holds an uncertainty and an expiration date. On hc_ios26 and wilkerson_iphone16_ios26 "
-                 "it also holds a map item name and address values. A blank name or address on those rows "
-                 "does not mean that none is stored. Category is blank on the iOS 13 to 16 images in "
-                 "sample_data because ZRTMAPITEMMO has no ZCATEGORY column there."),
+                 "ZRTLEARNEDLOCATIONOFINTERESTMO rows from Local.sqlite (191 and 140). Device Model is the"
+                 " ZDEVICEMODEL value, as stored, of the device record the learned place names. That "
+                 "record can be another device's (on otto_ios17 the 161 places are split 84 and 77 between"
+                 " two iPhone models), so a row does not by itself show that this phone was there. It does"
+                 " not show that the device named was there either: 66 of the 1,018 learned places on the "
+                 "images in sample_data have no visit row in the store. This report does not say which "
+                 "record is the phone examined. Several device records can hold one model. On "
+                 "hickman_ios15 the learned places name three records of the same model. Device Model is "
+                 "blank on the 15 learned places on dexter_ios18, felix_ios17 and wilkerson_iphone16_ios26"
+                 " that name no device record, and on every ZRTLEARNEDLOCATIONOFINTERESTMO row, because "
+                 "that table has no device column. Created DateTime should not be read as a visit time: "
+                 "191 of 191 ZRTLEARNEDLOCATIONOFINTERESTMO records on abe_ios16 and 118 of 119 on "
+                 "dexter_ios18 were created after the first visit linked to them had ended. "
+                 "ZRTLEARNEDLOCATIONOFINTERESTMO stores more than this report shows. On every image in "
+                 "sample_data with such rows it also holds an uncertainty and an expiration date. On "
+                 "hc_ios26 and wilkerson_iphone16_ios26 it also holds a map item name and address values. "
+                 "A blank name or address on those rows does not mean that none is stored. Category is "
+                 "blank on the iOS 13 to 16 images in sample_data because ZRTMAPITEMMO has no ZCATEGORY "
+                 "column there."),
         "paths": ('*/Library/Caches/com.apple.routined/Local.sqlite*',
                   '*/Library/Caches/com.apple.routined/Cloud-V2.sqlite*'),
         "output_types": ["html", "tsv", "lava", "kml"],
@@ -182,7 +190,9 @@ __artifacts_v2__ = {
     }
 }
 
-from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, null_absent_columns
+import sqlite3
+
+from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, logfunc, null_absent_columns
 from scripts.html_safe import esc
 
 def get_google_map_link(latitude_value, longitude_value):
@@ -273,11 +283,18 @@ def appleMapsSignificantLocationsVisits(context):
     for i in range(len(LocalDB_found)):
         LocalDB = LocalDB_found[i]
         
+        # Read on its own, so a missing or damaged device table costs no place.
+        models = {}
+        try:
+            models.update(get_sqlite_db_records(LocalDB, 'SELECT Z_PK, ZDEVICEMODEL FROM ZRTDEVICEMO'))
+        except sqlite3.DatabaseError as ex:
+            logfunc(f'{context.get_relative_path(LocalDB)}: device records could not be read in full: {ex}')
+
         all_rows = get_sqlite_db_records(LocalDB, null_absent_columns(LocalDB, '''
         SELECT m.ZNAME, m.ZCATEGORY,
             NULLIF(TRIM(COALESCE(a.ZSUBTHOROUGHFARE, '') || ' ' || COALESCE(a.ZTHOROUGHFARE, '')), '') as Address, a.ZLOCALITY, a.ZADMINISTRATIVEAREA, a.ZADMINISTRATIVEAREACODE, 
             a.ZCOUNTRY, a.ZPOSTALCODE, a.ZSUBLOCALITY, a.ZAREASOFINTEREST, m.ZLATITUDE, m.ZLONGITUDE, 
-            datetime(p.ZCREATIONDATE + 978307200, 'unixepoch') as CreationDateTime
+            datetime(p.ZCREATIONDATE + 978307200, 'unixepoch') as CreationDateTime, p.ZDEVICE
         FROM ZRTLEARNEDPLACEMO as p LEFT JOIN
         ZRTMAPITEMMO as m on m.Z_PK = p.ZMAPITEM LEFT JOIN
         ZRTADDRESSMO as a on a.ZMAPITEM = p.ZMAPITEM
@@ -285,7 +302,7 @@ def appleMapsSignificantLocationsVisits(context):
         for row in all_rows:
             row = list(row)
 
-            data_list.append((row[0],row[1],row[2],row[3],row[4],row[5],row[6],row[7],row[8],row[9],row[10],row[11], get_google_map_link(row[10], row[11]),row[12],context.get_relative_path(LocalDB)))
+            data_list.append((row[0],row[1],row[2],row[3],row[4],row[5],row[6],row[7],row[8],row[9],row[10],row[11], get_google_map_link(row[10], row[11]),row[12],models.get(row[13]),context.get_relative_path(LocalDB)))
 
         all_rows = get_sqlite_db_records(LocalDB, null_absent_columns(LocalDB, '''
         SELECT NULL,NULL,NULL,NULL, NULL, NULL, NULL, NULL, NULL, NULL, p.ZLOCATIONLATITUDE, p.ZLOCATIONLONGITUDE, 
@@ -295,9 +312,9 @@ def appleMapsSignificantLocationsVisits(context):
         for row in all_rows:
             row = list(row)
 
-            data_list.append((row[0],row[1],row[2],row[3],row[4],row[5],row[6],row[7],row[8],row[9],row[10],row[11], get_google_map_link(row[10], row[11]),row[12],context.get_relative_path(LocalDB)))
+            data_list.append((row[0],row[1],row[2],row[3],row[4],row[5],row[6],row[7],row[8],row[9],row[10],row[11], get_google_map_link(row[10], row[11]),row[12],None,context.get_relative_path(LocalDB)))
 
-    data_headers = ('Significant Location Name', 'Category', 'Address','City', 'State', 'State-Abbrev',  'Country', 'Zip Code', 'ZSUBLOCALITY', 'ZAREASOFINTEREST', 'Latitude', 'Longitude', 'Google Maps Link', ('Created DateTime','datetime'), 'Source File')
+    data_headers = ('Significant Location Name', 'Category', 'Address','City', 'State', 'State-Abbrev',  'Country', 'Zip Code', 'ZSUBLOCALITY', 'ZAREASOFINTEREST', 'Latitude', 'Longitude', 'Google Maps Link', ('Created DateTime','datetime'), 'Device Model (as stored)', 'Source File')
     return data_headers, data_list, '\n'.join(LocalDB_found)
 
 @artifact_processor
