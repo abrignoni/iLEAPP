@@ -4,28 +4,28 @@ __artifacts_v2__ = {
         "description": "Parses paired Bluetooth Low Energy devices, including name, address, tags, iCloudIdentifier and the LastConnectionTime and LastSeenTime values as stored (not converted to dates), from com.apple.MobileBluetooth.ledevices.paired.db, and the devices an earlier state of the database held and the current state does not.",
         "author": "@JohnHyla, @AlexisBrignoni, Codex, Claude",
         "creation_date": "2024-10-21",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
-        "notes": ("Record State is Current for a row of the database as SQLite reads it with its -wal, and "
-                 "Not in current state for a device (by UUID) that an earlier state holds and the current "
-                 "state does not: the database file without the log, a committed state of the log, or a "
-                 "left-over commit of the previous log generation. Each such device is listed once, with "
-                 "its values from the newest state holding it. Read From names the first and last states "
-                 "in which all the listed values were read: the database file without its -wal, the log's "
-                 "committed states counted from its first commit, or a left-over commit of the previous "
-                 "log generation. An earlier state can hold the same device with other values, and Read "
-                 "From does not name it. Earlier versions of a current row are counted in the run log and "
-                 "not listed. A row with no UUID is listed from an earlier state only when the current "
-                 "state has no row without a UUID. A device read only in log frames after the last commit "
-                 "is not listed. Neither case was seen in the states read on the 25 listed images checked."
-                 " Reading the log does not establish when or why a row left the current state. abe_ios16,"
-                 " dexter_ios18, hexordia_ios1651 and otto_ios17 each have one Not in current state row. "
-                 "Tags and iCloudIdentifier are the stored column values, and what they mean is not "
-                 "established here. iCloudIdentifier is an empty string on some rows. Not reported: the "
-                 "GATTServiceChangeConfig column, the _SqliteDatabaseProperties table, and the "
-                 "CustomProperties table, which has no rows on the 15 checked images that have it. "
-                 "iphone12_ios18 was not checked for these statements."),
+        "notes": ("Record State is Current for a row of the database as SQLite reads it with its -wal, and Not in "
+                 "current state for a device (by UUID) that an earlier state the tool could read holds and the "
+                 "current state does not: the database file without the log, a committed state of the log, or a "
+                 "left-over commit of the previous log generation. Each such device is listed once, with its "
+                 "values from the newest state holding it. Read From names the first and last states in which all "
+                 "the listed values were read: the database file without its -wal, the log's committed states "
+                 "counted from its first commit, or a left-over commit of the previous log generation. An earlier "
+                 "state can hold the same device with other values, and Read From does not name it. States the "
+                 "log reader could not open are counted in the run log. A state it opened but in which the query "
+                 "failed, for example because a column was added later, adds no rows and is not counted there. "
+                 "Earlier versions of a current row are counted in the run log and not listed. A row with no UUID "
+                 "is compared by all its values, so an earlier version of such a row is listed too. A device read "
+                 "only in log frames after the last commit is not listed. No row without a UUID and no log frames "
+                 "after the last commit were seen on the 26 images listed. Reading the log does not establish "
+                 "when or why a row left the current state. abe_ios16, dexter_ios18, hexordia_ios1651 and "
+                 "otto_ios17 each have one Not in current state row. Tags and iCloudIdentifier are the stored "
+                 "column values, and what they mean is not established here. iCloudIdentifier is an empty string "
+                 "on some rows. Not reported: the GATTServiceChangeConfig column, the _SqliteDatabaseProperties "
+                 "table, and the CustomProperties table, which has no rows on the 16 listed images that have it."),
         "paths": ('*/com.apple.MobileBluetooth.ledevices.paired.db*'),
         "output_types": ["html","lava","tsv"],
         "artifact_icon": "bluetooth-connected",
