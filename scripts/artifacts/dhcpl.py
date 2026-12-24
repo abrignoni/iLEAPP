@@ -1,13 +1,29 @@
 __artifacts_v2__ = {
     "dhcpLeases": {
         "name": "DHCP Received List",
-        "description": "DHCP client lease information",
-        "author": "@abrignoni",
+        "description": "Properties of the DHCP client lease saved in each lease file.",
+        "author": "@abrignoni, Claude",
         "creation_date": "2024-10-29",
-        "last_update_date": "2026-06-24",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Network & Connectivity",
-        "notes": "LeaseStartDate is a plist date value and is reported as UTC without a zone shift.",
+        "notes": ("Each file holds one lease, the last one saved "
+                 "(https://github.com/apple-oss-distributions/bootp/blob/f13c186e4f24ffe306ec91a7d4cc04a76b152387/IPConfiguration.bproj/DHCPLease.c#L534-L561),"
+                 " so the rows are not a history of earlier leases or networks. LeaseStartDate is a plist "
+                 "date value and is reported as UTC without a zone shift. In Apple's published source it "
+                 "is the device clock time when a DHCP server reply was accepted "
+                 "(https://github.com/apple-oss-distributions/bootp/blob/f13c186e4f24ffe306ec91a7d4cc04a76b152387/IPConfiguration.bproj/dhcp.c#L3265-L3266),"
+                 " and a renewal sets it again "
+                 "(https://github.com/apple-oss-distributions/bootp/blob/f13c186e4f24ffe306ec91a7d4cc04a76b152387/IPConfiguration.bproj/dhcp.c#L4239-L4240),"
+                 " so it is not necessarily when the device first joined the network. The file is not "
+                 "always rewritten after a renewal of a short lease "
+                 "(https://github.com/apple-oss-distributions/bootp/blob/f13c186e4f24ffe306ec91a7d4cc04a76b152387/IPConfiguration.bproj/dhcp.c#L3666-L3679),"
+                 " so the stored date can be older than the last renewal. LeaseLength is in seconds from "
+                 "LeaseStartDate "
+                 "(https://github.com/apple-oss-distributions/bootp/blob/f13c186e4f24ffe306ec91a7d4cc04a76b152387/IPConfiguration.bproj/dhcp.c#L1459-L1466)."
+                 " The iOS builds were not compared with this source. The ClientIdentifier, NetworkID and "
+                 "PacketData keys are not reported. PacketData is the stored DHCP reply and can hold "
+                 "values such as the DNS servers."),
         "paths": ('*/db/dhcpclient/leases/en*',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "wifi",
@@ -21,6 +37,12 @@ __artifacts_v2__ = {
             "hickman_ios13": "iOS 13.3.1 | 6 rows",
             "hickman_ios14": "iOS 14.3 | 6 rows",
             "magnet_ios16": "iOS 16.1.1 | 6 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 6 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 6 rows",
+            "falken_ios26": "iOS 26.2.1 | 6 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 6 rows",
+            "hc_ios26": "iOS 26.5.2 | 6 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 6 rows",
         }
     }
 }
