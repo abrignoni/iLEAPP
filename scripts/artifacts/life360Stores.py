@@ -6,20 +6,24 @@ __artifacts_v2__ = {
                        "stored for each drive.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": 'Read from ZDRIVEMODEL in DriveModelStore.sqlite, with circle IDs from ZCIRCLEDRIVEMODEL. All '
-                 'times are Cocoa seconds. Duration, distance and speed are as stored, without units. User ID is '
-                 'ZUSERID as stored; the tested store held four distinct values. On the tested image Drive Type, '
-                 'User Mode and User Tag held 2, 0 and -1, Score held 80, Rideshare Vendor was null, and Created '
-                 'At equalled Updated At on every row. These are cached drive summaries; they do not show who '
-                 'was in a vehicle. ZDRIVEEVENTMODEL and ZDRIVEWAYPOINTMODEL were empty and are not parsed. '
-                 'Times render in UTC. Tested on Life360 26.34.0.5 (iOS 18.6); other versions may differ. Reads '
-                 'only the main app container (container identifier com.life360.safetymap); extension containers '
-                 'and iTunes backups are not read, and skipped files are named in the run log. Only the live '
-                 'database with its WAL applied is read; older records left in the main database file are not '
-                 'recovered.',
+        "notes": ("Read from ZDRIVEMODEL in DriveModelStore.sqlite, with circle IDs from ZCIRCLEDRIVEMODEL."
+                 " All times are Cocoa seconds. Duration, distance and speed are as stored, without units."
+                 " User ID is ZUSERID as stored; hc_ios18_7 and hc_ios26 each held two distinct values. On"
+                 " hc_ios18_7 and hc_ios26 (65 rows) Drive Type, User Mode and User Tag held 2, 0 and -1, "
+                 "Score held 80 on 38 rows and 1 on 27, Rideshare Vendor was null, and Created At equalled"
+                 " Updated At on every row. These are cached drive summaries; they do not show who was in "
+                 "a vehicle. Rideshare Vendor is blank where the table has no ZRIDESHAREVENDOR column "
+                 "(dexter_ios18, Life360 25.37.0). ZDRIVEWAYPOINTMODEL (120 rows on hc_ios18_7, 966 on "
+                 "hc_ios26) and ZDRIVEEVENTMODEL (1 row on each) are not parsed. Times render in UTC. "
+                 "Developed on Life360 26.34.0.5 (iOS 18.6). Results on other versions are in sample_data."
+                 " Reads only the main app container (container identifier com.life360.safetymap); "
+                 "extension containers and iTunes backups are not read, and skipped files are named in the"
+                 " run log. Only the live database with its WAL applied is read here; older drives found "
+                 "in the main database file and the committed WAL transactions are in the Recovered Drives"
+                 " artifact."),
         "paths": ('*/Library/Application Support/DriveModelStore.sqlite*',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": "standard",
@@ -29,6 +33,11 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 11 rows",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 54 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 0 rows",
         },
     },
     "life360Places": {
@@ -37,21 +46,23 @@ __artifacts_v2__ = {
                        "coordinates, radius, address, circle and owner as stored.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": 'Read from ZPLACEMODEL in L360CoreDataStore.sqlite. Coordinates and Radius are as stored; the '
-                 'radius unit is not recorded. Type, Source and Selection Type are as stored and undocumented. '
-                 'Has Alerts shows 1 as Yes and 0 as No. Category is blank where the table has no ZCATEGORY '
-                 'column (Life360 24.x). Last Retrieved is Cocoa seconds and is not a creation time. On the '
-                 'tested image Type held 0, Owner ID held one value, Selection Type held an empty string and '
-                 'Category was null on every row, and Address was null on 9 of 10 rows. Source ID equalled Place '
-                 'ID on both iphone11_ios17 rows and on 11 of 54 felix_ios17 rows. ZPLACEOFINTERESTMODEL and '
-                 'ZRESIDENCYMODEL are not parsed. Times render in UTC. Tested on Life360 26.34.0.5 (iOS 18.6); '
-                 'other versions may differ. Reads only the main app container (container identifier '
-                 'com.life360.safetymap); extension containers and iTunes backups are not read, and skipped '
-                 'files are named in the run log. Only the live database with its WAL applied is read; older '
-                 'records left in the main database file are not recovered.',
+        "notes": ("Read from ZPLACEMODEL in L360CoreDataStore.sqlite. Coordinates and Radius are as stored;"
+                 " the radius unit is not recorded. Type, Source and Selection Type are as stored and "
+                 "undocumented. Has Alerts shows 1 as Yes and 0 as No. Category is blank where the table "
+                 "has no ZCATEGORY column (felix_ios17, iphone11_ios17, otto_ios17 and dexter_ios18, "
+                 "Life360 24.28.0 to 25.37.0). Last Retrieved is Cocoa seconds and is not a creation time."
+                 " On the 124 rows from six images Type held 0, Selection Type was empty and Category was "
+                 "blank, and Address was blank on 96. Owner ID held 1 to 5 distinct values per image. "
+                 "Source ID equalled Place ID on both iphone11_ios17 rows and on 11 of 54 felix_ios17 "
+                 "rows. ZPLACEOFINTERESTMODEL and ZRESIDENCYMODEL are not parsed. Times render in UTC. "
+                 "Developed on Life360 26.34.0.5 (iOS 18.6). Results on other versions are in sample_data."
+                 " Reads only the main app container (container identifier com.life360.safetymap); "
+                 "extension containers and iTunes backups are not read, and skipped files are named in the"
+                 " run log. Only the live database with its WAL applied is read; older records left in the"
+                 " main database file are not recovered."),
         "paths": ('*/Library/Application Support/L360CoreDataStore.sqlite*',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": "all",
@@ -61,6 +72,11 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 54 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 2 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 1 row",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 6 rows",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 7 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 54 rows",
         },
     },
     "life360PlaceAlerts": {
@@ -69,19 +85,22 @@ __artifacts_v2__ = {
                        "Places.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": 'Read from ZPLACEALERTMODEL in L360CoreDataStore.sqlite, with the place name and coordinates '
-                 'from ZPLACEMODEL. Arrival Alerts and Departure Alerts show 1 as Yes and 0 as No. A row is a '
-                 'setting the app retrieved, not an alert that was sent. Arrival Alerts and Departure Alerts '
-                 'were identical on every row of the tested image, felix_ios17 and iphone11_ios17. Last '
-                 'Retrieved is Cocoa seconds. Circle ID held one value on every row of iphone11_ios17. Times '
-                 'render in UTC. Tested on Life360 26.34.0.5 (iOS 18.6); other versions may differ. Reads only '
-                 'the main app container (container identifier com.life360.safetymap); extension containers and '
-                 'iTunes backups are not read, and skipped files are named in the run log. Only the live '
-                 'database with its WAL applied is read; older records left in the main database file are not '
-                 'recovered.',
+        "notes": ("Read from ZPLACEALERTMODEL in L360CoreDataStore.sqlite, with the place name and "
+                 "coordinates from ZPLACEMODEL. Arrival Alerts and Departure Alerts show 1 as Yes and 0 as"
+                 " No. A row is a setting the app retrieved, not an alert that was sent. Member ID is "
+                 "ZMEMBERID as stored; whether it is the member who gets the alert or the member it is "
+                 "about is not established. The signed-in account's own user ID was on none of the 128 "
+                 "rows from felix_ios17, hc_ios18_7, hc_ios26, iphone11_ios17 and otto_ios17. Arrival "
+                 "Alerts and Departure Alerts were identical on all 128 rows. Last Retrieved is Cocoa "
+                 "seconds. Circle ID held one value on every row of iphone11_ios17. Times render in UTC. "
+                 "Developed on Life360 26.34.0.5 (iOS 18.6). Results on other versions are in sample_data."
+                 " Reads only the main app container (container identifier com.life360.safetymap); "
+                 "extension containers and iTunes backups are not read, and skipped files are named in the"
+                 " run log. Only the live database with its WAL applied is read; older records left in the"
+                 " main database file are not recovered."),
         "paths": ('*/Library/Application Support/L360CoreDataStore.sqlite*',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": "standard",
@@ -91,6 +110,11 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 50 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 4 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 12 rows",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 12 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 50 rows",
         },
     },
     "life360DriverReports": {
@@ -100,20 +124,24 @@ __artifacts_v2__ = {
                        "event counts as stored.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": 'Read from ZDRIVERREPORTITEMMODEL in L360CoreDataStore.sqlite, joined to its daily or weekly '
-                 'ZDRIVERREPORTMODEL row; Granularity says which. Start Day, End Day, Coverage Start, Coverage '
-                 'End and Last Retrieved are Cocoa seconds; the day values can fall on local midnight, so read '
-                 'them as dates. Counts and distances are as stored, without units. Report Type and Week are as '
-                 'stored and undocumented. On the tested image Time Zone held one value and Crash Count held 0 '
-                 'on every row. On felix_ios17 (Life360 24.34.0) Member ID had no value on any row and Report '
-                 'Type held 1 on every row. Crash Count is a stored total, not a crash record. Times render in '
-                 'UTC. Tested on Life360 26.34.0.5 (iOS 18.6); other versions may differ. Reads only the main '
-                 'app container (container identifier com.life360.safetymap); extension containers and iTunes '
-                 'backups are not read, and skipped files are named in the run log. Only the live database with '
-                 'its WAL applied is read; older records left in the main database file are not recovered.',
+        "notes": ("Read from ZDRIVERREPORTITEMMODEL in L360CoreDataStore.sqlite, joined to its daily or "
+                 "weekly ZDRIVERREPORTMODEL row; Granularity says which. Start Day, End Day, Coverage "
+                 "Start, Coverage End and Last Retrieved are Cocoa seconds. The start, end and coverage "
+                 "values are midnight in the zone shown in Time Zone on all 40 rows from dexter_ios18, "
+                 "felix_ios17 and otto_ios17, so convert them to that zone before reading the date: on "
+                 "felix_ios17 the UTC value shows the day before. End Day and Coverage End are the "
+                 "midnight that closes the period, so the last day covered is the day before them. Counts "
+                 "and distances are as stored, without units. Report Type and Week are as stored and "
+                 "undocumented. On all 40 rows Crash Count held 0, Member ID had no value and Report Type "
+                 "held 1. Crash Count is a stored total, not a crash record. Times render in UTC. "
+                 "Developed on Life360 26.34.0.5 (iOS 18.6). Results on other versions are in sample_data."
+                 " Reads only the main app container (container identifier com.life360.safetymap); "
+                 "extension containers and iTunes backups are not read, and skipped files are named in the"
+                 " run log. Only the live database with its WAL applied is read; older records left in the"
+                 " main database file are not recovered."),
         "paths": ('*/Library/Application Support/L360CoreDataStore.sqlite*',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": "standard",
@@ -123,6 +151,11 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 24 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 8 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 0 rows",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 0 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 8 rows",
         },
     },
     "life360Account": {
@@ -131,28 +164,38 @@ __artifacts_v2__ = {
                        "preferences plist, reported as key and value pairs.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-11-01",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": 'Key and value pairs from com.life360.safetymap.plist: the CurrentUser object, '
-                 'deviceRegistrationInfo, lpseRegistrationInfo, loggedInUserData, memberInfo, '
-                 'L360LocationHealthStorage and selected scalar keys (user, circle, locale, device IDs, first '
-                 'launch, current trip and permission status). Section names the plist key. Rendered Time is '
-                 'added for created, dob, lastRetrieved and expiration (Cocoa seconds) for createdAt and '
-                 'dateOfBirth (Unix seconds) and for values stored as plist dates; on the tested image the two '
-                 'copies differed by exactly 978,307,200 seconds, the gap between the epochs. The '
-                 'L360LocationHealthStorage time is left as stored; its epoch is not established. Permission '
-                 'keys are as stored, not findings about a feature. A missing key is not evidence of anything. '
-                 'location_state.data is read by the Location State Samples artifact. Not parsed: region_state.data, nk_v4_failed_network_requests.data, '
-                 'Cache.db, UberIntegration.sqlite, GRPCModelStore.sqlite, Recommendations.sqlite, '
-                 'FeatureSet.sqlite, ObservabilityEngineDataModel.sqlite, DEDataStore.sqlite, '
-                 'ZoneCoreDataStore.sqlite, the modelstore and corelocation Realm files, the tmp/ProdLogs '
-                 'driving log, empty L360CoreDataStore tables, and third-party SDK and ad stores. The main '
-                 'database files held older records not in the live view, none of them reported: on the tested '
-                 'image 352 drive_session, 119 BreachTopic, 87 trip_session, 53 FailedLocationTopic, 47 '
-                 'DwellTopic and 13 dwell_session entries and 45 ZDRIVEMODEL drives. Times render in UTC. Tested '
-                 'on Life360 26.34.0.5 (iOS 18.6); other versions may differ. Reads only the main app container '
-                 '(container identifier com.life360.safetymap); iTunes backups are not read.',
+        "notes": ("Key and value pairs from com.life360.safetymap.plist: the CurrentUser object, "
+                 "deviceRegistrationInfo, lpseRegistrationInfo, loggedInUserData, memberInfo, "
+                 "L360LocationHealthStorage and selected scalar keys (user, circle, locale, device IDs, "
+                 "first launch, current trip and permission status). Section names the plist key, except "
+                 "that CurrentUser stands for com.life360.datakit.CurrentUser.Type and on preferences rows"
+                 " Key is itself the plist key. Rendered Time is added for created, dob, lastRetrieved and"
+                 " expiration (Cocoa seconds) for createdAt and dateOfBirth (Unix seconds) and for values "
+                 "stored as plist dates. On six images created and createdAt render to the same time. On "
+                 "hc_ios17_2 (Life360 23.43.1) created renders 7 hours earlier than createdAt, so the zone"
+                 " of created is not established on Life360 23.x. Use createdAt where both are present. "
+                 "The L360LocationHealthStorage time is left as stored. Read as Cocoa seconds, "
+                 "device_app_logged_in.time was within 2 seconds of a last retrieved time elsewhere in "
+                 "Life360 on dexter_ios18, felix_ios17, iphone11_ios17 and otto_ios17. On abe_ios16, "
+                 "hc_ios17_2, hc_ios18_7 and hc_ios26 no such match was found, and fsfull002_ios17 had "
+                 "none to compare. Which event it marks is not established. Permission keys are as stored,"
+                 " not findings about a feature. A missing key is not evidence of anything. "
+                 "location_state.data is read by the Location State Samples artifact and Cache.db by the "
+                 "Life360 Cached artifacts. Not parsed, among others: region_state.data, "
+                 "nk_v4_failed_network_requests.data, UberIntegration.sqlite, GRPCModelStore.sqlite, "
+                 "Recommendations.sqlite, FeatureSet.sqlite, ObservabilityEngineDataModel.sqlite, "
+                 "DEDataStore.sqlite, ZoneCoreDataStore.sqlite, the modelstore and corelocation Realm "
+                 "files, the tmp/ProdLogs driving log, the L360CoreDataStore tables ZEMERGENCYCONTACTMODEL"
+                 " (1 row on hc_ios18_7 and on hc_ios26), ZPHONENUMBERMODEL (7 and 20 rows), "
+                 "ZPLACEOFINTERESTMODEL (1 on each) and ZRESIDENCYMODEL (2 on each), its tables that were "
+                 "empty, and third-party SDK and ad stores. Older topic records and drives found in the "
+                 "main database files and the committed WAL transactions are in the Life360 Recovered "
+                 "artifacts. Times render in UTC. Developed on Life360 26.34.0.5 (iOS 18.6). Results on "
+                 "other versions are in sample_data. Reads only the main app container (container "
+                 "identifier com.life360.safetymap); iTunes backups are not read."),
         "paths": ('*/Library/Preferences/com.life360.safetymap.plist',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": ['html', 'tsv', 'lava'],
@@ -162,6 +205,11 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 64 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 57 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 88 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 71 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 83 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 71 rows",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 72 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 85 rows",
         },
     },
     "life360Circles": {
@@ -170,19 +218,27 @@ __artifacts_v2__ = {
                        "creation time and the invite code the app cached for it.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": 'Read from the com.life360.datakit.Circle.Type array in com.life360.safetymap.plist, joined on '
-                 'circle ID to CircleCode.Type (invite code, deeplink and expiration) and memberRoles (role). '
-                 'Created At, Invite Expiration and Last Retrieved are Cocoa seconds; Created At matched '
-                 'ZCHATCIRCLE.ZCREATEDAT in Messaging.sqlite on the tested image. A circle with only an invite '
-                 'code gets a row with blank name, type and Created At. A circle missing here may still exist in '
-                 'the account. Role was empty on every row of the tested image. On abe_ios16, felix_ios17 and '
-                 'iphone11_ios17 (Life360 23.x and 24.x) the single circle row had no Type, Invite Code, Invite '
-                 'Deeplink or Invite Expiration value. Times render in UTC. Tested on Life360 26.34.0.5 (iOS '
-                 '18.6); other versions may differ. Reads only the main app container (container identifier '
-                 'com.life360.safetymap); iTunes backups are not read.',
+        "notes": ("Read from the com.life360.datakit.Circle.Type array in com.life360.safetymap.plist, "
+                 "joined on circle ID to CircleCode.Type (invite code, deeplink and expiration) and "
+                 "memberRoles (role). Created At, Invite Expiration and Last Retrieved are Cocoa seconds; "
+                 "Created At matched ZCHATCIRCLE.ZCREATEDAT in Messaging.sqlite on abe_ios16, felix_ios17,"
+                 " iphone11_ios17 and otto_ios17, and was 44 seconds later on hc_ios17_2. Last Retrieved "
+                 "is the circle object's time, or the invite code object's time on a row that has only a "
+                 "code. Where a circle also has a code, the code's own time is not reported, so Last "
+                 "Retrieved does not date that code (on otto_ios17 the code was retrieved about 100 days "
+                 "after the circle). A circle with only an invite code gets a row with blank name, type "
+                 "and Created At. A circle missing here may still exist in the account. Role is the number"
+                 " stored in memberRoles and its meaning is not established; it held 5 on abe_ios16, "
+                 "dexter_ios18, hc_ios17_2, hc_ios18_7 and hc_ios26. A role stored for a circle with no "
+                 "row here is not reported (one each on felix_ios17, fsfull002_ios17, iphone11_ios17 and "
+                 "otto_ios17). On abe_ios16, felix_ios17 and iphone11_ios17 (Life360 23.x and 24.x) the "
+                 "single circle row had no Type, Invite Code, Invite Deeplink or Invite Expiration value. "
+                 "Times render in UTC. Developed on Life360 26.34.0.5 (iOS 18.6). Results on other "
+                 "versions are in sample_data. Reads only the main app container (container identifier "
+                 "com.life360.safetymap); iTunes backups are not read."),
         "paths": ('*/Library/Preferences/com.life360.safetymap.plist',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": "standard",
@@ -192,6 +248,11 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 1 row",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 1 row",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 1 row",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 1 row",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 1 row",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 1 row",
+            "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 2 rows",
         },
     },
     "life360MemberSettings": {
@@ -201,16 +262,20 @@ __artifacts_v2__ = {
                        "their base64 JSON form.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": 'Read from the MemberCircleSettings.Type, CircleSettings.Type and UserSettings.Type arrays in '
-                 'com.life360.safetymap.plist. Each holds alternating setting names and base64 JSON values; '
-                 'Value is the decoded JSON, or the stored text when it does not decode. Scope says which array. '
-                 'Last Retrieved is Cocoa seconds. What each setting controls is not established beyond its '
-                 'name. Times render in UTC. Tested on Life360 26.34.0.5 (iOS 18.6); other versions may differ. '
-                 'Reads only the main app container (container identifier com.life360.safetymap); iTunes backups '
-                 'are not read.',
+        "notes": ("Read from the MemberCircleSettings.Type, CircleSettings.Type and UserSettings.Type "
+                 "arrays in com.life360.safetymap.plist. Each holds alternating setting names and base64 "
+                 "JSON values; Value is the decoded JSON, or the stored text when it does not decode. "
+                 "Scope says which array. Last Retrieved is Cocoa seconds. The plist also holds a date for"
+                 " most setting names, in keys that start with com.life360.datakit and end with the "
+                 "setting name (7 to 11 on six tested images); they are not reported and what they mark is"
+                 " not established. On dexter_ios18, 8 of the 10 are about 118 days later than the newest "
+                 "Last Retrieved. What each setting controls is not established beyond its name. Times "
+                 "render in UTC. Developed on Life360 26.34.0.5 (iOS 18.6). Results on other versions are "
+                 "in sample_data. Reads only the main app container (container identifier "
+                 "com.life360.safetymap); iTunes backups are not read."),
         "paths": ('*/Library/Preferences/com.life360.safetymap.plist',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": "standard",
@@ -220,6 +285,11 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 23 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 9 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 9 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 20 rows",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 20 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 22 rows",
         },
     },
     "life360GeofenceStates": {
@@ -228,15 +298,17 @@ __artifacts_v2__ = {
                        'cache.',
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": 'Read from AwarenessEngineGate.BreachRule.breachStateCache in com.life360.safetymap.plist: '
-                 'name, coordinates, radius, circle and direction per place. No timestamp key was present in the '
-                 'cache on the tested image, so its age is not known. On the tested image Direction held egress '
-                 'and Unit held m on every row. Times render in UTC. Tested on Life360 26.34.0.5 (iOS 18.6); '
-                 'other versions may differ. Reads only the main app container (container identifier '
-                 'com.life360.safetymap); iTunes backups are not read.',
+        "notes": ("Read from AwarenessEngineGate.BreachRule.breachStateCache in "
+                 "com.life360.safetymap.plist: name, coordinates, radius, circle and direction per place. "
+                 "No timestamp key was present in the cache on dexter_ios18, hc_ios18_7 or hc_ios26, so "
+                 "its age is not known. Unit held m on all 15 rows. Direction held ingress, unknown and "
+                 "egress on hc_ios18_7 and hc_ios26, and unknown on the one dexter_ios18 row; how the app "
+                 "sets it is not established. Developed on Life360 26.34.0.5 (iOS 18.6). Results on other "
+                 "versions are in sample_data. Reads only the main app container (container identifier "
+                 "com.life360.safetymap); iTunes backups are not read."),
         "paths": ('*/Library/Preferences/com.life360.safetymap.plist',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": ['html', 'tsv', 'lava', 'kml'],
@@ -246,6 +318,11 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 1 row",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 7 rows",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 7 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 0 rows",
         },
     },
     "life360PopDwells": {
@@ -254,15 +331,15 @@ __artifacts_v2__ = {
                        "date, coordinates, circle and recurrence identifier.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-10-22",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": 'Read from the pop-dwell_seen array in com.life360.safetymap.plist. Date is the stored plist '
-                 'date. What a pop dwell is in the app is not established; the key name is the only label. A row '
-                 'does not show who was at the coordinates. Circle ID held one value on every row of the tested '
-                 'image. Times render in UTC. Tested on Life360 26.34.0.5 (iOS 18.6); other versions may differ. '
-                 'Reads only the main app container (container identifier com.life360.safetymap); iTunes backups '
-                 'are not read.',
+        "notes": ("Read from the pop-dwell_seen array in com.life360.safetymap.plist. Date is the stored "
+                 "plist date. What a pop dwell is in the app is not established; the key name is the only "
+                 "label. A row does not show who was at the coordinates. Times render in UTC. Developed on"
+                 " Life360 26.34.0.5 (iOS 18.6). Results on other versions are in sample_data. Reads only "
+                 "the main app container (container identifier com.life360.safetymap); iTunes backups are "
+                 "not read."),
         "paths": ('*/Library/Preferences/com.life360.safetymap.plist',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": "all",
@@ -272,6 +349,11 @@ __artifacts_v2__ = {
             "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 0 rows",
             "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 0 rows",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 0 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 0 rows",
         },
     },
     "life360LocationState": {
@@ -281,29 +363,30 @@ __artifacts_v2__ = {
                        "sample.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-01",
-        "last_update_date": "2026-11-01",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": ('Read from location_state.data in Library/Application Support, an NSKeyedArchiver archive of an '
-                  'L360LocationPersistentState, decoded with nska_deserialize. One row per L360CLLocation in its '
-                  'location array (20 on each tested image) and one for unsentFilteredSample when it holds a sample '
-                  "(7 of 8 images); Store Key says which. Timestamp and Sample Timestamp are the sample's timestamp "
-                  'and sampleTimestamp, rendered in UTC; Sample Timestamp was later on all 167 tested samples, by '
-                  'up to about 240 seconds. On the 5 tested images whose logs carry sample lines (the Location '
-                  'Samples artifact), 103 of 105 archive samples matched a log sample at the same coordinates to 4 '
-                  "decimal places, and Timestamp was within 1 second of that log sample's time on 100 of the 103 "
-                  '(Sample Timestamp on 94). On the other 3 images (Life360 25.37.0, 26.22.0 and an iOS 26 image) '
-                  'the logs had no sample lines. Latitude, Longitude, Altitude, Speed, Course, Horizontal Accuracy '
-                  'and Vertical Accuracy are as stored, with no units established. Wi-Fi BSSID (as stored) is '
-                  'wifi_bssid: set on 46 of 167 samples on 6 images and empty on every sample on dexter_ios18 and '
-                  'otto_ios17. 37 of the 46 drop a leading zero in at least one octet, so compare BSSIDs by value, '
-                  'not as text. Location Mode (as stored) is locationmode, an integer whose names are not '
-                  'established. Not reported: wifi_enabled (true on all 167 samples), mutated_sample (false on all '
-                  "167) and json_violation_string (empty on all 167), and the archive's other keys (battery, smart "
-                  'real-time, drive sampling and location request values, and three location strings that were '
-                  'empty on all 8 images). A row records that the app kept a sample with those values; it does not '
-                  'say who carried the device. Reads only the main app container (container identifier '
-                  'com.life360.safetymap); iTunes backups are not read.'),
+        "notes": ("Read from location_state.data in Library/Application Support, an NSKeyedArchiver archive"
+                 " of an L360LocationPersistentState, decoded with nska_deserialize. One row per "
+                 "L360CLLocation in its location array (20 on each tested image) and one for "
+                 "unsentFilteredSample when it holds a sample (8 of 9 images); Store Key says which. "
+                 "Timestamp and Sample Timestamp are the sample's timestamp and sampleTimestamp, rendered "
+                 "in UTC; Sample Timestamp was later on all 188 tested samples, by up to about 240 "
+                 "seconds. The logs of all 9 images carry sample lines: 185 of the 188 archive samples "
+                 "matched one at the same coordinates to 4 decimal places, and Timestamp was within 1 "
+                 "second of that log sample's time on 181 of the 185 (Sample Timestamp on 174). Latitude, "
+                 "Longitude, Altitude, Speed, Course, Horizontal Accuracy and Vertical Accuracy are as "
+                 "stored, with no units established. Wi-Fi BSSID (as stored) is wifi_bssid: set on 66 of "
+                 "188 samples on 7 images and empty on every sample on dexter_ios18 and otto_ios17. 37 of "
+                 "the 66 drop a leading zero in at least one octet, so compare BSSIDs by value, not as "
+                 "text. Location Mode (as stored) is locationmode, an integer whose names are not "
+                 "established. Not reported: wifi_enabled (true on all 188 samples), mutated_sample (false"
+                 " on all 188) and json_violation_string (empty on all 188), and the archive's other keys "
+                 "(preciseTimeStop, battery, smart real-time, drive sampling and location request values, "
+                 "and three location strings that were empty on all 9 images). A row records that the app "
+                 "kept a sample with those values; it does not say who carried the device. Reads only the "
+                 "main app container (container identifier com.life360.safetymap); iTunes backups are not "
+                 "read."),
         "paths": ('*/Library/Application Support/location_state.data',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": "all",
@@ -317,6 +400,7 @@ __artifacts_v2__ = {
             "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 21 rows",
             "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 21 rows",
             "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 20 rows",
+            "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 21 rows",
         },
     },
 }
@@ -374,17 +458,19 @@ def life360CircleDrives(context):
     )
     data_list = []
     paths = _find(context, 'DriveModelStore.sqlite')
-    query = '''
-    SELECT d.ZSTARTTIME, d.ZENDTIME, d.ZDURATION, d.ZDISTANCE, d.ZAVERAGESPEED, d.ZTOPSPEED, d.ZSCORE,
-           d.ZDISTRACTEDCOUNT, d.ZHARDBRAKINGCOUNT, d.ZRAPIDACCELERATIONCOUNT, d.ZSPEEDINGCOUNT,
-           d.ZDRIVETYPE, d.ZUSERMODE, d.ZUSERTAG, d.ZRIDESHAREVENDOR, d.ZUSERID,
-           (SELECT group_concat(c.ZCIRCLEID, ', ') FROM ZCIRCLEDRIVEMODEL c WHERE c.ZDRIVE = d.Z_PK),
-           d.ZID, d.ZCREATEDAT, d.ZUPDATEDAT, d.ZLASTRETRIEVED
-    FROM ZDRIVEMODEL d
-    ORDER BY d.ZSTARTTIME
-    '''
     for path in paths:
         rel = context.get_relative_path(path)
+        # ZRIDESHAREVENDOR is absent from the Life360 25.37.0 schema
+        vendor = 'd.ZRIDESHAREVENDOR' if does_column_exist_in_db(path, 'ZDRIVEMODEL', 'ZRIDESHAREVENDOR') else 'NULL'
+        query = f'''
+        SELECT d.ZSTARTTIME, d.ZENDTIME, d.ZDURATION, d.ZDISTANCE, d.ZAVERAGESPEED, d.ZTOPSPEED, d.ZSCORE,
+               d.ZDISTRACTEDCOUNT, d.ZHARDBRAKINGCOUNT, d.ZRAPIDACCELERATIONCOUNT, d.ZSPEEDINGCOUNT,
+               d.ZDRIVETYPE, d.ZUSERMODE, d.ZUSERTAG, {vendor}, d.ZUSERID,
+               (SELECT group_concat(c.ZCIRCLEID, ', ') FROM ZCIRCLEDRIVEMODEL c WHERE c.ZDRIVE = d.Z_PK),
+               d.ZID, d.ZCREATEDAT, d.ZUPDATEDAT, d.ZLASTRETRIEVED
+        FROM ZDRIVEMODEL d
+        ORDER BY d.ZSTARTTIME
+        '''
         for row in read_life360_rows(path, query, rel):
             data_list.append((_cocoa(row[0]), _cocoa(row[1])) + tuple(_as_stored(v) for v in row[2:18]) +
                              (_cocoa(row[18]), _cocoa(row[19]), _cocoa(row[20]), rel))
@@ -404,7 +490,7 @@ def life360Places(context):
     paths = _find(context, 'L360CoreDataStore.sqlite')
     for path in paths:
         rel = context.get_relative_path(path)
-        # ZCATEGORY is absent from the Life360 24.x schema
+        # ZCATEGORY is absent from the Life360 24.28.0 to 25.37.0 schemas
         category = 'ZCATEGORY' if does_column_exist_in_db(path, 'ZPLACEMODEL', 'ZCATEGORY') else 'NULL'
         query = f'''
         SELECT ZNAME, ZLATITUDE, ZLONGITUDE, ZRADIUS, ZADDRESS, ZHASALERTS, ZTYPE, ZSOURCE, ZSELECTIONTYPE,
