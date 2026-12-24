@@ -6,40 +6,52 @@ __artifacts_v2__ = {
                        "that server's channels cached beside it.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-10-23",
-        "last_update_date": "2026-10-23",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Read from the kv_cache0 table of Library/Caches/kv-storage/@account.<id>/a, "
-                 "one row per server id among the records of kind guilds. For records of kind "
-                 "guilds and guild_channels, data is one byte followed by JSON, as messages0 "
-                 "rows are; what that byte encodes is not established, and some other kinds in "
-                 "the table did not decode as JSON after it. Joined At is the "
-                 "record's joinedAt value (ISO 8601). The Discord Developer Documentation "
-                 "describes joined_at on the Guild Create gateway event as when the guild was "
-                 "joined (https://docs.discord.com/developers/events/gateway-events#guild-create; "
-                 "source https://github.com/discord/discord-api-docs/blob/aaef8ae4c3398fcdabeec0d1dd5a3e69be587ad8/developers/events/gateway-events.mdx#L762); "
-                 "that the cached joinedAt holds the same value for the account in the folder "
-                 "name was not tested. A joinedAt value that does not parse is left blank and "
-                 "counted in the log. Owner Is Account is True when ownerId equals the account id in the "
-                 "@account.<id> path. Cached Channels counts the guild_channels records in the "
-                 "same table whose guild_id is the server's id; it is the channel list the app "
-                 "cached; this artifact does not report which of those channels were viewed. In tested "
-                 "samples each image "
-                 "with a server held exactly one server record, Description held text on "
-                 "dexter_ios18 only, Owner Is Account was False on every row, and Cached "
-                 "Channels was 80 on dexter_ios18 and 4 on iphone11_ios17; on dexter_ios18 the chat "
-                 "artifacts held messages in 3 of those 80 channels. The same table also caches "
-                 "other record kinds, among them emoji, sticker, read-state and settings records, "
-                 "which this artifact does not report. Channel and server names from this table are also added to the "
-                 "Discord - Chats and Discord Chats (KV Storage) artifacts.",
+        "notes": ("Read from the kv_cache0 table of Library/Caches/kv-storage/@account.<id>/a, one row per "
+                 "server id among the records of kind guilds. Joined At is the record's joinedAt value "
+                 "(ISO 8601). The Discord Developer Documentation describes joined_at on the Guild Create "
+                 "gateway event as when the guild was joined "
+                 "(https://docs.discord.com/developers/events/gateway-events#guild-create; source "
+                 "https://github.com/discord/discord-api-docs/blob/aaef8ae4c3398fcdabeec0d1dd5a3e69be587ad8/developers/events/gateway-events.mdx#L762)."
+                 " On falken_ios26 the user-join message (type 7, "
+                 "https://github.com/discord/discord-api-docs/blob/aaef8ae4c3398fcdabeec0d1dd5a3e69be587ad8/developers/resources/message.mdx#L91)"
+                 " of the account in the folder name is less than one second after joinedAt, and "
+                 "adams_iphone12mini holds the same server with a different joinedAt. Both support reading"
+                 " the value as the time that account joined. No join message by the account was found on "
+                 "the other three images with a server. A joinedAt value that does not parse is left blank"
+                 " and counted in the log. Owner Is Account is True when ownerId equals the account id in "
+                 "the @account.<id> path. Cached Channels is the number of guild_channels records in the "
+                 "same table whose guild_id is the server's id. It counts every channel type, including "
+                 "categories, which group other channels: type 4 in the Discord Developer Documentation "
+                 "(https://github.com/discord/discord-api-docs/blob/aaef8ae4c3398fcdabeec0d1dd5a3e69be587ad8/developers/resources/channel.mdx#L72)."
+                 " It is a count of cached records and does not establish how many channels the server has"
+                 " or which ones were viewed. adams_iphone12mini, dexter_ios18, falken_ios26 and "
+                 "iphone11_ios17 each held one server record. Cached Channels was 80 on dexter_ios18, 8 of"
+                 " them categories, and 4 on each of the other three, 2 of them categories. The messages0 "
+                 "table of the same database held messages in 3 of the 80 channels on dexter_ios18 and in "
+                 "1 of the 4 on each of the others. Owner Is Account was True on adams_iphone12mini only, "
+                 "and Description held text on dexter_ios18 only. The server record also holds fields this"
+                 " artifact does not report, among them icon, features, roles, systemChannelId, "
+                 "vanityURLCode and member. On those four images icon, features, vanityURLCode and member "
+                 "were each missing or empty at least once. The same table also caches other record kinds,"
+                 " among them emoji, sticker, read-state and settings records, which this artifact does "
+                 "not report. The Discord - Chats and Discord Chats (KV Storage) artifacts show channel "
+                 "and server names from this table for the channels of the messages they report. Names of "
+                 "other cached channels are not reported."),
         "paths": ('*/Library/Caches/kv-storage/@account*/a*',),
         "output_types": "standard",
         "artifact_icon": "server",
         "sample_data": {
+            "adams_iphone12mini": "iOS 17.1.1 | Discord - Talk, Play, Hang Out 313.0 | 1 row",
             "dexter_ios18": "iOS 18.3.2 | Discord - Talk, Play, Hang Out 298.0 | 1 row",
+            "falken_ios26": "iOS 26.2.1 | Discord - Talk, Play, Hang Out 313.0 | 1 row",
             "iphone11_ios17": "iOS 17.3 | Discord - Talk, Play, Hang Out 238.0 | 1 row",
             "iphone12_ios18": "iOS 18.7 | Discord - Talk, Play, Hang Out 306.1 | 0 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | Discord - Talk, Play, Hang Out 252.0 | 0 rows",
             "hc_ios18_7": "iOS 18.7.8 | Discord - Talk, Play, Hang Out 324.0 | 0 rows",
+            "hc_ios26": "iOS 26.5.2 | Discord - Talk, Play, Hang Out 337.0 | 0 rows",
             "hickman_ios13": "iOS 13.3.1 | Discord 15.0 | 0 rows (no kv-storage database found)",
         },
     }
