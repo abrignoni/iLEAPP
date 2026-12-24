@@ -5,21 +5,21 @@ __artifacts_v2__ = {
                        "stored against each.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-09-06",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": "One row per row of ZALBUM in Library/Application Support/PPVCoreData.sqlite. "
                  "Created and Last Modified are Core Data times, seconds since 2001, reported in "
-                 "UTC, and read that way they fall in the period each image covers. Two "
-                 "registered iOS corpora carry the store, ctf2020_ios12 and hickman_ios14, with 2 "
-                 "and 3 rows. On both, two rows are titled Main Album and exactly one of that "
-                 "pair has Decoy Album set to Yes, which is the app's own flag and is reported as "
-                 "stored; the third row on hickman_ios14 is a separate album with its own "
-                 "title. Password Stored says only whether the row carries a stored password "
-                 "value, and it was Yes on one row of five across both images. The password bytes "
-                 "themselves are read by nothing here. Album Type, Cover Type and Sort Position "
-                 "are reported as stored. Biometric Login Allowed read No on every row of both "
-                 "images, and Marked Deleted read No on every row; both are reported as stored.",
+                 "UTC. ctf2020_ios12 holds 2 rows and hickman_ios14 holds 3. On both, two rows "
+                 "are titled Main Album and exactly one of that pair has Decoy Album set to Yes; "
+                 "the third row on hickman_ios14 is a separate album with its own title. Decoy "
+                 "Album, Biometric Login Allowed and Marked Deleted are the app's own flags, "
+                 "stored as numbers and shown as No for 0, Yes for any other number and blank "
+                 "for a null. Biometric Login Allowed and Marked Deleted read No on every row of "
+                 "both images. Password Stored says only whether the row carries a stored "
+                 "password value, and it was Yes on one row of five across both images. The "
+                 "value is not reported. Album Type, Cover Type and Sort Position are reported "
+                 "as stored.",
         "paths": ('*/Containers/Data/Application/*/Library/Application Support/PPVCoreData.sqlite*',),
         "output_types": "standard",
         "artifact_icon": "folder",
@@ -34,63 +34,63 @@ __artifacts_v2__ = {
                        "the album and the file names it stored them under.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": "One row per row of ZMEDIAITEM in Library/Application "
-                 "Support/PPVCoreData.sqlite, joined to ZALBUM for the album title. Created, Last "
-                 "Modified and Trashed are Core Data times, seconds since 2001, reported in UTC. "
-                 "The row names the files the app stored under Library/PPV_Pics, a full size file "
-                 "and a thumbnail, and a medium file name where the row holds one. Each of the "
-                 "three names is looked for in that folder inside the same "
-                 "app container, and all "
-                 "four rows across the two images that carry the store resolved both their full "
-                 "size file and their thumbnail, so the byte sizes reported are of the files "
-                 "themselves. The medium file lookup was added on 2026-10-09; how many rows "
-                 "hold a medium file name, and how many of those resolved, is not recorded "
-                 "here. Medium File Present is blank when the row holds no medium file name. "
-                 "No picture is shown, because the stored files are encrypted. The "
-                 "files staged from that folder on the two images begin with the bytes 03 00 and "
-                 "do not carry the signature of the format their names claim (the number of files "
-                 "checked is not recorded here), which agrees with the Encrypted column "
-                 "reading Yes on all four rows. On one of the two images the app's own "
-                 "preferences plist was read and carries no value that looks like key material, "
-                 "and no key is read from anywhere else either, so the files are reported by "
-                 "name, presence and size and are not decoded. Trashed was empty on every row and "
-                 "is reported as stored. File Type held photo on three rows and livePhoto on one. "
-                 "Downloaded, Thumbnail Downloaded, Uploaded and Marked Deleted are the app's own "
-                 "flags and are reported as stored; Uploaded read No on one image and was empty "
-                 "on the other.",
+                 "Support/PPVCoreData.sqlite, with the album title from ZALBUM. Two albums can "
+                 "have the same title, one of them the decoy album, and this artifact does not "
+                 "say which of the two an item is in. Created, Last Modified and Trashed are "
+                 "Core Data times, seconds since 2001, reported in UTC. Which event Created "
+                 "marks is not established, so it should not be read as the time a picture was "
+                 "taken. On hickman_ios14 it is within one second of the modification time of "
+                 "the stored files on both rows. Trashed was empty on all four rows of "
+                 "ctf2020_ios12 and hickman_ios14. Full Size File, Medium File and Thumbnail "
+                 "File are the names stored in ZLARGEFILE, ZMEDIUMFILE and ZTHUMBFILE; which of "
+                 "them is the original is not established. Each name is looked for in "
+                 "Library/PPV_Pics inside the same app container, and every name on the four "
+                 "rows was found there, so the byte sizes reported are of the files themselves. "
+                 "One row, on ctf2020_ios12, holds a medium file name. Medium File Present is "
+                 "blank when the row holds no medium file name. No picture is shown. Encrypted "
+                 "reads Yes on all four rows. None of the nine files those rows name (five on "
+                 "ctf2020_ios12, four on hickman_ios14) begins with the signature of the format "
+                 "its name claims. Files in Library/PPV_Pics that no row names are not reported: "
+                 "felix23_ios16 has 12 files in that folder across two app containers and no "
+                 "PPVCoreData.sqlite, so it gives no rows. Encrypted, Downloaded, Thumbnail "
+                 "Downloaded, Uploaded and Marked Deleted are the app's own flags, stored as "
+                 "numbers and shown as No for 0, Yes for any other number and blank for a null.",
         "paths": ('*/Containers/Data/Application/*/Library/Application Support/PPVCoreData.sqlite*',
                   '*/Containers/Data/Application/*/Library/PPV_Pics/*'),
         "output_types": "standard",
         "artifact_icon": "image",
         "sample_data": {
                            "ctf2020_ios12": "iOS 12.4 | Private Photo Vault | 2 rows",
+                           "felix23_ios16": "iOS 16.5 | Private Photo Vault | 0 rows",
                            "hickman_ios14": "iOS 14.3 | Private Photo Vault | 2 rows",
                        },
     },
     "photo_vault_ios_break_in_attempts": {
         "name": "Private Photo Vault - Trespass Records",
-        "description": "Rows of the Private Photo Vault app's trespass table, with the login type, "
-                       "coordinates and photo file each names.",
+        "description": "Rows of the Private Photo Vault app's trespass table, with the date, login "
+                       "type, coordinates and file names stored in each.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": "One row per row of ZTRESSPASSRECORD in Library/Application "
-                 "Support/PPVCoreData.sqlite. The artifact is named for the table. The table's columns are a date, a login type, a "
-                 "device name, a latitude, a longitude and two file names; what event causes the "
-                 "app to write a row is not established here, since the table was empty on every "
-                 "tested image. It was empty on both images that carry the store, so this reader "
-                 "is code present and was not exercised, and its columns are the ones the table "
-                 "declares rather than ones observed carrying values. Date is read as a Core Data "
-                 "time, seconds since 2001, in UTC, with no row to confirm it. An empty table "
-                 "shows only that the table holds no rows; it says nothing about unlock attempts, "
-                 "and what a row would record is not established. Latitude and Longitude are "
-                 "reported as stored and are what the KML output is built from when rows exist. "
-                 "Login Type is reported as stored.",
+                 "Support/PPVCoreData.sqlite. The columns read are a date, a login type, a "
+                 "device name, a latitude, a longitude, two file names, an encrypted flag, a "
+                 "sync ID and a UDID. The table was empty on ctf2020_ios12 and hickman_ios14, so "
+                 "this reader is code present and was not exercised, and its columns are the "
+                 "ones the table declares rather than ones observed carrying values. Photo File "
+                 "is the name stored in ZFILENAME; what kind of file it names is not "
+                 "established. Date is read as a Core Data time, seconds since 2001, in UTC, "
+                 "with no row to confirm it. An empty table shows only that the table holds no "
+                 "rows; it says nothing about unlock attempts, and what a row would record is "
+                 "not established. Login Type, Latitude and Longitude are reported as stored. A "
+                 "row with a blank coordinate, or with both at zero, has no point in the KML "
+                 "output.",
         "paths": ('*/Containers/Data/Application/*/Library/Application Support/PPVCoreData.sqlite*',),
         "output_types": "all",
         "artifact_icon": "alert-triangle",
