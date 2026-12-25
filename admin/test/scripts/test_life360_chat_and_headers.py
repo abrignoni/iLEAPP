@@ -46,7 +46,8 @@ def _rows(artifact, root, staged):
     context = SimpleNamespace(get_files_found=lambda: found, get_seeker=lambda: seeker,
                               get_relative_path=lambda path: str(Path(path).relative_to(staged)))
     with patch.object(life360, 'check_in_media', create=True,
-                      side_effect=lambda path: Path(path).parts[-6] + '/' + Path(path).name):
+                      side_effect=lambda path: Path(path).parts[-6] + '/' + Path(path).name), \
+            patch.object(life360, 'check_in_embedded_media', side_effect=lambda path, data: data.decode()):
         headers, rows, _ = getattr(life360, artifact).__wrapped__(context)
     names = [header[0] if isinstance(header, tuple) else header for header in headers]
     return [dict(zip(names, row)) for row in rows]
@@ -120,6 +121,41 @@ class ChatTests(Case):
         for role, column in view.items():
             if role.endswith('Column'):
                 self.assertIn(column, row)
+
+    def test_members_show_the_avatar_either_cache_holds(self):
+        self._store(f'''
+            CREATE TABLE ZCHATCIRCLE (Z_PK INTEGER PRIMARY KEY, ZNAME);
+            CREATE TABLE ZCHATMEMBER (Z_PK INTEGER PRIMARY KEY, ZFIRSTNAME, ZLASTNAME, ZEMAIL, ZPHONE, ZMEMBERID,
+              ZAVATARURL, ZISLOGGEDINUSER, ZISADMIN, ZCIRCLE);
+            INSERT INTO ZCHATCIRCLE VALUES (3, 'Example Circle');
+            INSERT INTO ZCHATMEMBER VALUES (1, 'Pat', 'Example', NULL, NULL, 'p', '{URL}', 1, 0, 3),
+              (2, 'Sam', 'Example', NULL, NULL, 's', '{URL}?two', 0, 1, 3),
+              (3, 'Kim', 'Example', NULL, NULL, 'k', NULL, 0, 0, 3),
+              (4, 'Lee', 'Example', NULL, NULL, 'l', 'https://a.example.invalid/x_1.png?fd=2', 0, 0, 3),
+              (5, 'Max', 'Example', NULL, NULL, 'm', 'https://a.example.invalid/y.png?fd=2', 0, 0, 3),
+              (6, 'Ned', 'Example', NULL, NULL, 'n', 'https://a.example.invalid/z.png', 0, 0, 3);
+        ''')
+        group = self.root / 'Containers/Shared/AppGroup/GROUP/Library/Caches/com.life360.datakit.cache'
+        group.mkdir(parents=True)
+        for file_name, content in (
+                ('https%3A%2F%2Fa%2Eexample%2Einvalid%2Fx%5F1%2Epng', b'without query'),
+                ('https%3A%2F%2Fa%2Eexample%2Einvalid%2Fy%2Epng%3Ffd%3D2', b'with query'),
+                ('https%3A%2F%2Fphotos%2Eexample%2Einvalid%2Fsynthetic%2Fone%2Ejpg', b'small copy')):
+            (group / file_name).write_text(json.dumps({'data': base64.b64encode(content).decode()}))
+        (group / 'https%3A%2F%2Fa%2Eexample%2Einvalid%2Fz%2Epng').write_text('{cut')
+        name = self._cache('APP-ONE', URL)
+        self._cache('APP-TWO', URL + '?two')
+        rows = _rows('life360Members', self.root, self.staged)
+        self.assertEqual([tuple(row[column] for column in ('First Name', 'Member ID', 'Avatar', 'Avatar URL',
+                                                           'Local User', 'Admin', 'Circle Name')) for row in rows],
+                         [('Pat', 'p', 'APP-ONE/' + name, URL, 'Yes', '', 'Example Circle'),
+                          ('Sam', 's', 'small copy', URL + '?two', '', 'Yes', 'Example Circle'),
+                          ('Kim', 'k', '', None, '', '', 'Example Circle'),
+                          ('Lee', 'l', 'without query', 'https://a.example.invalid/x_1.png?fd=2', '', '',
+                           'Example Circle'),
+                          ('Max', 'm', 'with query', 'https://a.example.invalid/y.png?fd=2', '', '',
+                           'Example Circle'),
+                          ('Ned', 'n', '', 'https://a.example.invalid/z.png', '', '', 'Example Circle')])
 
 
 class HeaderTests(Case):
