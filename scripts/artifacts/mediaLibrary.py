@@ -48,13 +48,20 @@ __artifacts_v2__ = {
                  " so the time does not show that a person chose to download the item; on 170 items the "
                  "stored Last Played is earlier than the stored Date Downloaded. The iOS 12.4 schema has "
                  "no date_downloaded, so the column would be blank there; the iOS 12.4 image holds no "
-                 "items. Play Count is item_stats.play_count_user as stored. It was lower than "
-                 "item_stats.play_count_recent, which is not reported, on 314 of the 947 items with a Last"
-                 " Played: it was 0 on 223 of them and above 0 on 91. A 0 does not show that an item was "
-                 "never played, and a higher value may be less than the number of plays. Content Rating is"
-                 " item_video.extended_content_rating; it and Movie Information were blank on every item. "
-                 "Item Content Rating (as stored) is item_extra.content_rating: 1 on 672 items, which the "
-                 "public iOS 27 notes call explicit "
+                 "items. Play Count is item_stats.play_count_user and Recent Play Count is "
+                 "item_stats.play_count_recent, both as stored. The public iOS 27 notes call the first the"
+                 " lifetime count. They saw the second go back to 0 after a computer sync, on tracks a "
+                 "computer had sent "
+                 "(https://github.com/fbiba/rustunes/blob/1cfb4db3e598515e43d101891d53c71943461d89/docs/04-media-library-database.md#L1057-L1070)."
+                 " The reset code they describe covers only items with a non-zero item_store.sync_id. That"
+                 " value is 0 on all 4785 items here, so this reset is not shown to be the reason for a 0."
+                 " What period Recent Play Count covers is not established. Read the two together: each of"
+                 " the 947 items with a Last Played had at least one above 0, but on 223 of them Play "
+                 "Count was 0 and on 87 Recent Play Count was 0. Play Count was the lower of the two on "
+                 "314 items and the higher on 90, so neither is shown to be the full number of plays. "
+                 "Content Rating is item_video.extended_content_rating; it and Movie Information were "
+                 "blank on every item. Item Content Rating (as stored) is item_extra.content_rating: 1 on "
+                 "672 items, which the public iOS 27 notes call explicit "
                  "(https://github.com/fbiba/rustunes/blob/1cfb4db3e598515e43d101891d53c71943461d89/docs/04-media-library-database.md#L379),"
                  " 2 on 29, whose meaning is not established here, and 0 on the rest. File is a file name "
                  "and Folder is the item's base_location path, under private/var/mobile/Media. Both were "
@@ -64,13 +71,12 @@ __artifacts_v2__ = {
                  "named file was in the extraction for 521 of 960 items. For 503 of those Date Downloaded "
                  "was within a minute of the time the archive stores for that file; for 12 the file time "
                  "was three days or more later. Item ID is item_store.store_item_id, not the database's "
-                 "own item_pid. Play Count, Media Kind, Total Time (ms), File Size, Year, Track Number, "
-                 "Item Content Rating (as stored), Account ID, Item ID and Purchase History ID default to "
-                 "0 in the schema of those nine images, so a 0 there may mean no value was recorded. "
-                 "Stored values not reported here include item_store.date_released (not 0 on 4781 items), "
-                 "item_extra.date_modified (2243), item_stats.date_accessed (1518), "
-                 "item_stats.play_count_recent (860), item_stats.has_been_played (667), "
-                 "item_stats.date_skipped (46) and the skip counts."),
+                 "own item_pid. Play Count, Recent Play Count, Media Kind, Total Time (ms), File Size, "
+                 "Year, Track Number, Item Content Rating (as stored), Account ID, Item ID and Purchase "
+                 "History ID default to 0 in the schema of those nine images, so a 0 there may mean no "
+                 "value was recorded. Stored values not reported here include item_store.date_released "
+                 "(not 0 on 4781 items), item_extra.date_modified (2243), item_stats.date_accessed (1518),"
+                 " item_stats.has_been_played (667), item_stats.date_skipped (46) and the skip counts."),
         "paths": ('**/[Mm]edia[Ll]ibrary.sqlitedb*',),
         "output_types": "standard",
         "artifact_icon": "music",
@@ -160,11 +166,11 @@ from scripts.ilapfuncs import (artifact_processor, does_column_exist_in_db,
 # A date column holds 0 when no time is stored.
 _MEDIA_QUERY = '''
 SELECT
-    datetime(nullif(sto.date_purchased, 0) + 978307200, 'unixepoch'),
-    datetime(nullif(ite.date_added, 0) + 978307200, 'unixepoch'),
-    datetime(nullif({downloaded}, 0) + 978307200, 'unixepoch'),
     datetime(nullif(sta.date_played, 0) + 978307200, 'unixepoch'),
-    sta.play_count_user,
+    datetime(nullif({downloaded}, 0) + 978307200, 'unixepoch'),
+    datetime(nullif(ite.date_added, 0) + 978307200, 'unixepoch'),
+    datetime(nullif(sto.date_purchased, 0) + 978307200, 'unixepoch'),
+    sta.play_count_user, sta.play_count_recent,
     ext.title, ext.media_kind, itep.format,
     ext.location, bas.path, ext.total_time_ms, ext.file_size, ext.year,
     alb.album, alba.album_artist, itea.item_artist, com.composer, gen.genre,
@@ -204,10 +210,11 @@ def _find_db(context):
 @artifact_processor
 def mediaLibrary(context):
     data_headers = (
-        ('Date Purchased', 'datetime'), ('Date Added', 'datetime'), ('Date Downloaded', 'datetime'),
-        ('Last Played', 'datetime'), ('Play Count', 'number'), 'Title', 'Media Kind', 'File Format',
-        'File', 'Folder', 'Total Time (ms)', 'File Size', 'Year', 'Album Name', 'Album Artist',
-        'Item Artist', 'Composer', 'Genre', 'Track Number', 'Artwork', 'Content Rating',
+        ('Last Played', 'datetime'), ('Date Downloaded', 'datetime'), ('Date Added', 'datetime'),
+        ('Date Purchased', 'datetime'), ('Play Count', 'number'), ('Recent Play Count', 'number'),
+        'Title', 'Media Kind', 'File Format', 'File', 'Folder', 'Total Time (ms)',
+        'File Size', 'Year', 'Album Name', 'Album Artist', 'Item Artist', 'Composer', 'Genre',
+        'Track Number', 'Artwork', 'Content Rating',
         'Item Content Rating (as stored)', 'Movie Information', 'Description', 'Account ID',
         'Item ID', 'Purchase History ID', 'Copyright')
     data_list = []
