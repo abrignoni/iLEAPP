@@ -1,10 +1,11 @@
 __artifacts_v2__ = {
     "locServicesConfigClients": {
         "name": "LSC - clients.plist",
-        "description": "Five keys of the Routine.bundle entry in locationd's clients.plist",
+        "description": ("Five keys of the Routine.bundle entry in locationd's clients.plist, and of the further "
+                 "entries whose key starts with the newer form of that entry's key"),
         "author": "@abrignoni, Claude",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": ("Reports FenceTimeStarted, ConsumptionPeriodBegin, "
@@ -12,48 +13,54 @@ __artifacts_v2__ = {
                  "com.apple.locationd.bundle-/System/Library/LocationBundles/Routine.bundle entry, or from"
                  " the entry keyed p/System/Library/LocationBundles/Routine.bundle: that newer files use "
                  "in its place. On the 26 corpus images checked, the older key was the only one of the two"
-                 " on iOS 12.4 to 16.5.1 and the newer key on iOS 17.1 to 26.5.2. The newer files also "
-                 "hold two further entries whose key is the newer key followed by a second bundle path. "
-                 "They are not reported and can hold the same time keys: on the seven iOS 17 images "
+                 " on iOS 12.4 to 16.5.1 and the newer key on iOS 17.1 to 26.5.2. The 16 images with the "
+                 "newer key also hold two further entries whose key is the newer key followed by a second "
+                 "bundle path. Their rows follow those of the main entry above, with only the keys they "
+                 "hold, and Client Entry is the stored key of the entry each row was read from. The "
+                 "further entries can hold a time the main entry lacks: on the seven iOS 17 images "
                  "checked, the one that repeats the Routine.bundle path held a FenceTimeStarted that was "
-                 "later than the reported one, or present when the reported one was blank. Check "
-                 "clients.plist for those entries. The four time keys are read as seconds since 2001 and "
-                 "shown in UTC; Authorization is shown as stored. ConsumptionPeriodBegin can be later than"
-                 " the extraction. On hill_iphone15pro_ios26 and iphone14plus_ios18_mvs2025 it is about a "
-                 "year after the last other time in the file, so do not read it as the time of a past "
-                 "event. All five rows are written whenever the entry exists, so a blank Value can mean "
-                 "the key was not present; on five of the seven iOS 17 images all five are blank. No "
-                 "meaning is assigned to these keys here."),
+                 "later than the main entry's, or present when the main entry had none. The one that ends "
+                 "in FedMobility.bundle, on the nine iOS 18 and 26 images checked, held none of the five "
+                 "keys and has no row. Other keys of these entries are not reported, among them "
+                 "LocationTimeStarted, FenceTimeStopped, ReceivingLocationInformationTimeStarted, "
+                 "VisitTimeStarted and VisitTimeStopped. The four time keys are read as seconds since 2001"
+                 " and shown in UTC. No other recorded time was found to check that reading for "
+                 "ConsumptionPeriodBegin. Authorization is shown as stored. ConsumptionPeriodBegin can be "
+                 "later than the extraction. On hill_iphone15pro_ios26 and iphone14plus_ios18_mvs2025 it "
+                 "is about a year after the latest time stored under any other key name in the file, so do"
+                 " not read it as the time of a past event. All five rows of the main entry are written "
+                 "whenever it exists, so a blank Value can mean the key was not present; on five of the "
+                 "seven iOS 17 images all five are blank. No meaning is assigned to these keys here."),
         "paths": ('*/Library/Caches/locationd/clients.plist',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "map-pin",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | 5 rows",
-            "adams_iphone12mini": "iOS 17.1.1 | 5 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 8 rows",
             "belkactf6_tar": "iOS 16.3 | 5 rows",
-            "cookbook_ios1751": "iOS 17.5.1 | 5 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 9 rows",
             "ctf2020_ios12": "iOS 12.4 | 5 rows",
-            "dexter_ios18": "iOS 18.3.2 | 5 rows",
-            "falken_ios26": "iOS 26.2.1 | 5 rows",
+            "dexter_ios18": "iOS 18.3.2 | 7 rows",
+            "falken_ios26": "iOS 26.2.1 | 7 rows",
             "felix23_ios16": "iOS 16.5 | 5 rows",
-            "felix_ios17": "iOS 17.6.1 | 5 rows",
-            "fsfull002_ios17": "iOS 17.1 | 5 rows",
-            "hc_ios17_2": "iOS 17.2.1 | 5 rows",
-            "hc_ios18_7": "iOS 18.7.8 | 5 rows",
-            "hc_ios26": "iOS 26.5.2 | 5 rows",
+            "felix_ios17": "iOS 17.6.1 | 8 rows",
+            "fsfull002_ios17": "iOS 17.1 | 8 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 9 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 7 rows",
+            "hc_ios26": "iOS 26.5.2 | 7 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 5 rows",
             "hickman_ios13": "iOS 13.3.1 | 5 rows",
             "hickman_ios14": "iOS 14.3 | 5 rows",
             "hickman_ios15": "iOS 15.3.1 | 5 rows",
-            "hill_iphone15pro_ios26": "iOS 26.3.1 | 5 rows",
-            "iphone11_ios17": "iOS 17.3 | 5 rows",
-            "iphone12_ios18": "iOS 18.7 | 5 rows",
-            "iphone14plus_ios18": "iOS 18.0 | 5 rows",
-            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 5 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 7 rows",
+            "iphone11_ios17": "iOS 17.3 | 9 rows",
+            "iphone12_ios18": "iOS 18.7 | 7 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 7 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 7 rows",
             "jess_ios15": "iOS 15.0.2 | 5 rows",
             "magnet_ios16": "iOS 16.1.1 | 5 rows",
-            "otto_ios17": "iOS 17.5.1 | 5 rows",
-            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 5 rows",
+            "otto_ios17": "iOS 17.5.1 | 9 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 7 rows",
         }
     },
     "locServicesConfigLocationd": {
@@ -186,6 +193,8 @@ def _load_plist(context, filename):
 # 'p<path>:' in the iOS 17.1 and later files checked.
 ROUTINE_KEYS = ('com.apple.locationd.bundle-/System/Library/LocationBundles/Routine.bundle',
                 'p/System/Library/LocationBundles/Routine.bundle:')
+CLIENT_KEYS = ('FenceTimeStarted', 'ConsumptionPeriodBegin', 'ReceivingLocationInformationTimeStopped',
+               'Authorization', 'LocationTimeStopped')
 
 
 def _cocoa_utc_str(value):
@@ -196,22 +205,29 @@ def _cocoa_utc_str(value):
     return dt.strftime('%Y-%m-%d %H:%M:%S') if hasattr(dt, 'strftime') else str(dt)
 
 
+def _client_value(entry, key):
+    value = entry.get(key, '')
+    return value if key == 'Authorization' else _cocoa_utc_str(value)
+
+
 @artifact_processor
 def locServicesConfigClients(context):
-    data_headers = ('Value', 'Key')
+    data_headers = ('Value', 'Key', 'Client Entry')
     data_list = []
     plist, source_path = _load_plist(context, 'clients.plist')
     if not plist:
         return data_headers, data_list, source_path
 
-    value = next((plist[key] for key in ROUTINE_KEYS if isinstance(plist.get(key), dict)), None)
-    if isinstance(value, dict):
-        data_list.append((_cocoa_utc_str(value.get('FenceTimeStarted', '')), 'FenceTimeStarted'))
-        data_list.append((_cocoa_utc_str(value.get('ConsumptionPeriodBegin', '')), 'ConsumptionPeriodBegin'))
-        data_list.append((_cocoa_utc_str(value.get('ReceivingLocationInformationTimeStopped', '')),
-                          'ReceivingLocationInformationTimeStopped'))
-        data_list.append((value.get('Authorization', ''), 'Authorization'))
-        data_list.append((_cocoa_utc_str(value.get('LocationTimeStopped', '')), 'LocationTimeStopped'))
+    main_key = next((key for key in ROUTINE_KEYS if isinstance(plist.get(key), dict)), None)
+    if main_key:
+        for key in CLIENT_KEYS:
+            data_list.append((_client_value(plist[main_key], key), key, main_key))
+    # The newer files also hold entries keyed by the newer key followed by a second bundle path.
+    for entry_key, entry in plist.items():
+        if entry_key != ROUTINE_KEYS[1] and entry_key.startswith(ROUTINE_KEYS[1]) and isinstance(entry, dict):
+            for key in CLIENT_KEYS:
+                if key in entry:
+                    data_list.append((_client_value(entry, key), key, entry_key))
 
     return data_headers, data_list, source_path
 
