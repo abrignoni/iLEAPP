@@ -17,27 +17,35 @@ __artifacts_v2__ = {
         'last_update_date': '2026-12-25',
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Queries derived from research by Metadata Forensics, LLC; no published reference is "
+        "notes": ("Queries derived from research by Metadata Forensics, LLC; no published reference is "
                  "cited. Rows come from the recorded origin of Health objects. A row is not a pairing or "
-                 "connection record: it shows that objects in this store name that product type and "
-                 "build as their origin. The phone's own product type can be among the rows; on "
-                 "fsfull002_ios17 all 8 rows have it. A matching product type does not show that it is "
-                 "the same device. Start Time and End Time are the earliest and latest object creation "
-                 "times for the product type and build, not the start and end of a connection or of use. "
-                 "Source ID is one source id from the group and is not a grouping key: on felix_ios17 1 "
-                 "of 13 reported groups held more than one source id, and on iphone11_ios17 7 of 15 did "
-                 "(up to 6). Provenances with product type iPhone0,0 or UnknownDevice are left out, as "
-                 "are objects with a creation_date of 0 or less, and a product type and build with a "
-                 "single creation time is not reported. Device Model and OS Version are looked up by "
-                 "this tool from the product type and build. The store also records an origin OS "
-                 "version, which Health - Provenances shows and this artifact does not.",
+                 "connection record: it shows that objects in this store name that product type and build "
+                 "as their origin. The phone's own product type can be among the rows; on fsfull002_ios17 "
+                 "all 8 rows have it. A matching product type does not show that it is the same device. "
+                 "The two times are the earliest and latest objects.creation_date for the product type and"
+                 " build, read as seconds from 2001-01-01 UTC, which rests on their range. They are not "
+                 "the start and end of a connection or of use. Deleted sample records (objects.type 2) are"
+                 " included, and their value may be a deletion time. On hickman_ios14 the latest time on 3"
+                 " of 9 rows comes from one. For other records, whether the value is the insert on this "
+                 "device or was carried in by sync is not established. Source ID is one source id from the"
+                 " group and is not a grouping key: on felix_ios17 1 of 14 groups held more than one "
+                 "source id, and on iphone11_ios17 7 of 15 did (up to 6). Provenances with product type "
+                 "iPhone0,0 or UnknownDevice are left out, as are objects with a creation_date of 0 or "
+                 "less. A product type and build with no objects is not reported (one on hc_ios26 and one "
+                 "on otto_ios17). When every object of a product type and build has the same "
+                 "creation_date, both columns show it: one row on belkactf6_tar (19 objects) and one on "
+                 "felix_ios17 (1 object). Times are shown in whole seconds, so two equal times can also "
+                 "differ by less than a second, as on one row each of fsfull002_ios17, hickman_ios15 and "
+                 "iphone11_ios17. Device Model and OS Version are looked up by this tool from the product "
+                 "type and build. The store also records an origin OS version, which Health - Provenances "
+                 "shows and this artifact does not."),
         "paths": ('*Health/healthdb_secure.sqlite*'),
         "output_types": "standard",
         "artifact_icon": "device-mobile",
         "sample_data": {
             "ctf2020_ios12": "iOS 12.4 | 0 rows (healthdb_secure.sqlite is not a database)",
             "dexter_ios18": "iOS 18.3.2 | 6 rows",
-            "felix_ios17": "iOS 17.6.1 | 13 rows",
+            "felix_ios17": "iOS 17.6.1 | 14 rows",
             "fsfull002_ios17": "iOS 17.1 | 8 rows",
             "hc_ios18_7": "iOS 18.7.8 | 2 rows",
             "iphone11_ios17": "iOS 17.3 | 15 rows",
@@ -51,7 +59,7 @@ __artifacts_v2__ = {
             "jess_ios15": "iOS 15.0.2 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | 2 rows",
             "hickman_ios15": "iOS 15.3.1 | 11 rows",
-            "belkactf6_tar": "iOS 16.3 | 0 rows",
+            "belkactf6_tar": "iOS 16.3 | 1 row",
             "hexordia_ios1651": "iOS 16.5.1 | 1 row",
             "adams_iphone12mini": "iOS 17.1.1 | 8 rows",
             "hc_ios17_2": "iOS 17.2.1 | 2 rows",
@@ -74,16 +82,20 @@ __artifacts_v2__ = {
         'last_update_date': '2026-12-25',
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Queries derived from research by Metadata Forensics, LLC; no published reference is "
+        "notes": ("Queries derived from research by Metadata Forensics, LLC; no published reference is "
                  "cited. Rows come from the recorded origin of Health objects, grouped by origin product "
                  "type. A row is not a pairing or connection record: it shows that objects in this store "
                  "name that product type as their origin. The phone's own product type can be among the "
-                 "rows; on fsfull002_ios17 it is the only row. Start Time and End Time are the earliest "
-                 "and latest objects.creation_date for the product type, not the start and end of a "
-                 "connection or of use. Device Model is looked up by this tool from the product type. "
-                 "Provenances with product type iPhone0,0 or UnknownDevice are left out, as are objects "
-                 "with a creation_date of 1 or less, and devices of the same product type are not told "
-                 "apart.",
+                 "rows; on fsfull002_ios17 it is the only row. The two times are the earliest and latest "
+                 "objects.creation_date for the product type, read as seconds from 2001-01-01 UTC, which "
+                 "rests on their range. They are not the start and end of a connection or of use. Deleted "
+                 "sample records (objects.type 2) are included, and their value may be a deletion time. "
+                 "For other records, whether the value is the insert on this device or was carried in by "
+                 "sync is not established. Times are shown in whole seconds, so two equal times can be one"
+                 " creation_date or differ by less than a second. Device Model is looked up by this tool "
+                 "from the product type. Provenances with product type iPhone0,0 or UnknownDevice are left"
+                 " out, as are objects with a creation_date of 1 or less, and devices of the same product "
+                 "type are not told apart."),
         "paths": ('*Health/healthdb_secure.sqlite*'),
         "output_types": "standard",
         "artifact_icon": "device-mobile",
@@ -176,7 +188,7 @@ from scripts.ilapfuncs import artifact_processor, get_file_path, \
 def connected_device_info_device_history(context):
     """
     Origin product types and OS builds of the objects in 'healthdb_secure.sqlite',
-    with the earliest and latest object creation time of each pair.
+    with the earliest and latest objects.creation_date of each pair.
     """
 
     files_found = context.get_files_found()
@@ -197,12 +209,12 @@ def connected_device_info_device_history(context):
         '''data_provenances.origin_product_type != "UnknownDevice"
     AND objects.creation_date > 0
     GROUP BY origin_product_type, origin_build
-    HAVING MIN(objects.creation_date) != MAX(objects.creation_date)
     ORDER BY creation_date;
     '''
 
     data_headers = (
-        ('Start Time', 'datetime'), ('End Time', 'datetime'),
+        ('Earliest Record Added or Deleted', 'datetime'),
+        ('Latest Record Added or Deleted', 'datetime'),
         'Origin Product Type', 'Device Model', 'Source ID', 'Origin Build',
         'OS Version')
 
@@ -224,7 +236,7 @@ def connected_device_info_device_history(context):
 def connected_device_info_consolidated_connected_device_history(context):
     """
     Origin product types of the objects in 'healthdb_secure.sqlite', with the
-    earliest and latest object creation time of each.
+    earliest and latest objects.creation_date of each.
     """
 
     files_found = context.get_files_found()
@@ -247,7 +259,8 @@ def connected_device_info_consolidated_connected_device_history(context):
     '''
 
     data_headers = (
-        ('Start Time', 'datetime'), ('End Time', 'datetime'),
+        ('Earliest Record Added or Deleted', 'datetime'),
+        ('Latest Record Added or Deleted', 'datetime'),
         'Origin Product Type', 'Device Model')
 
     db_records = get_sqlite_db_records(source_path, query)
