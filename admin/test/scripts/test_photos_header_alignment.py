@@ -175,6 +175,60 @@ class TestPhotosHeaderAlignment(unittest.TestCase):
             with self.subTest(module=stem):
                 self.assertEqual(found, [expected] * 10)
 
+    def test_ios_14_analysis_headers_name_the_column_they_read(self):
+        expected = {
+            'zAsset-Analysis State Modification Date-163': 'zAsset.ZANALYSISSTATEMODIFICATIONDATE',
+            'zGenAlbum-Cloud Last Contribution Date-352': 'zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE',
+            'zAsset-Face Area Points-392': 'zAsset.ZFACEAREAPOINTS',
+            'zDetFace-Hidden-438': 'zDetFace.ZHIDDEN',
+            'CMzCldMastMedData-zPK= zCldMast-MediaMetaData Key-1147': 'CMzCldMastMedData.Z_PK',
+            'AAAzCldMastMedData-zPK= zAddAssetAttr-MediaMetaData-1151': 'AAAzCldMastMedData.Z_PK',
+            'zMedAnlyAstAttr-zPK= zAsset-Media Analysis Attributes Key-1233': 'zMedAnlyAstAttr.Z_PK',
+            'z26Asset-FOK-3Assets-1269': 'z26Assets.Z_FOK_3ASSETS',
+            'zAsset-SortToken-1': 'zAsset.ZSORTTOKEN',
+            'zDetFace-In Trash-439': 'zDetFace.ZISINTRASH',
+            'zCldRes-Uniform Type Identifier-1081': 'zCldRes.ZUNIFORMTYPEIDENTIFIER',
+            'zCldSharedCommentLiked-Is Like-237': 'zCldSharedCommentLiked.ZISLIKE',
+            'zCldSharedCommentLiked-Liked Asset Key= zAsset-zPK-1175': 'zCldSharedCommentLiked.ZLIKEDASSET',
+            'zCldSharedCommentLiked-CldFeedLikeCommentEntry Key-1176':
+                'zCldSharedCommentLiked.ZCLOUDFEEDLIKECOMMENTENTRY',
+            'zCldSharedCommentLiked-FOK-Cld-Feed-Like-Comment-Entry-Key-1177':
+                'zCldSharedCommentLiked.Z_FOK_CLOUDFEEDLIKECOMMENTENTRY',
+            'zExtAttr-Focal Length-16': 'zExtAttr.ZFOCALLENGTH',
+            'zShare-Should Ignore Budgets-CMM-285': 'zShare.ZSHOULDIGNOREBUDGETS',
+            'SPLzShare-Should Ignore Budgets-SPL-286': 'SPLzShare.ZSHOULDIGNOREBUDGETS',
+            'zSharePartic-Permission-295': 'zSharePartic.ZPERMISSION',
+            'SPLzSharePartic-Permission-296': 'SPLzSharePartic.ZPERMISSION',
+            'zDetFace-Cluster Sequence Number-431': 'zDetFace.ZCLUSTERSEQUENCENUMBER',
+            'zDetFace-Cluster Sequence Number-445': 'zDetFace.ZCLUSTERSEQUENCENUMBER',
+            'zFaceCrop-Invalid Merge Candidate Person UUID-4TableStart-463':
+                'zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID',
+            'zFaceCrop-Invalid Merge Candidate Person UUID-1211': 'zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID',
+            'zMemory-AssetListPredicate-495': 'zMemory.ZASSETLISTPREDICATE',
+            'SBKAzSugg-Cached Photos Count-990': 'SBKAzSugg.ZCACHEDPHOTOSCOUNT',
+            'SBRAzSugg-Cached Photos Count-1013': 'SBRAzSugg.ZCACHEDPHOTOSCOUNT',
+            'zAssetAnalyState-Analysis State-1034': 'zAssetAnalyState.ZANALYSISSTATE',
+            'zCompAssetAttr-Interesting Subject Score-1046': 'zCompAssetAttr.ZINTERESTINGSUBJECTSCORE',
+            'zCompAssetAttr-Tastefully Blurred Score-1060': 'zCompAssetAttr.ZTASTEFULLYBLURREDSCORE',
+            'zCompAssetAttr-Well Timed Shot Score-1063': 'zCompAssetAttr.ZWELLTIMEDSHOTSCORE',
+            'zAsset-Highlight Being Summary Assets-HBSA Key-1113': 'zAsset.ZHIGHLIGHTBEINGSUMMARYASSETS'}
+        source = (ARTIFACTS / 'Ph094Ios14REFforAssetAnalysis.py').read_text(encoding='utf-8')
+        # the "= key" part of a header is the join that fills the column
+        for join in ('CMzCldMastMedData.Z_PK = zCldMast.ZMEDIAMETADATA', 'AAAzCldMastMedData.Z_PK = zAddAssetAttr.ZMEDIAMETADATA',
+                     'zAsset.ZMEDIAANALYSISATTRIBUTES = zMedAnlyAstAttr.Z_PK',
+                     'zAsset.Z_PK = zCldSharedCommentLiked.ZLIKEDASSET'):
+            self.assertEqual(source.count(f' ON {join}\n'), 2)
+        found = list(branches(source))
+        self.assertEqual(len(found), 2)
+        for ios, columns, cells, headers in found:
+            with self.subTest(ios=ios):
+                read = {header: columns[cell][0] for cell, (header, _) in zip(cells, headers)}
+                self.assertEqual([header for header, column in expected.items()
+                                  if column not in re.findall(r'\w+\.\w+', read.get(header, ''))], [])
+                self.assertEqual([alias for _, alias in columns],
+                                 [re.sub(r'-\d+$', '', header) for header, _ in headers])
+                self.assertEqual(len(headers), len({header for header, _ in headers}))
+
     def test_spelling_passes_but_a_swap_or_a_shift_does_not(self):
         def problems(old='', new=''):
             self.assertIn(old, EXAMPLE)
