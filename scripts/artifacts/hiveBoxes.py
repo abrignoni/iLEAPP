@@ -2,11 +2,11 @@ __artifacts_v2__ = {
     "hive_boxes": {
         "name": "Hive - Boxes and Superseded Frames",
         "description": ("One row per file named *.hive that could be read, with the identifier recorded for the "
-                 "container that holds it and counts of the frames read, the live entries, and the frames "
+                 "container that holds it and counts of the frames read, the entries, and the frames "
                  "holding an overwritten or a deleted value."),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-10-27",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "App Data Stores",
         "notes": ("Hive is a key-value store used by Flutter applications through the hive and hive_ce "
@@ -14,31 +14,33 @@ __artifacts_v2__ = {
                  " rather than replacing the old one, and a delete appends a tombstone. What the "
                  "application reads back is the last frame written for each key that has not since been "
                  "deleted, so the frames a file still holds can carry values the application has already "
-                 "replaced or removed. This artifact reports where the boxes are and how far the file's "
-                 "contents and the live view have diverged. It does not report keys or values. The format "
-                 "has no file signature, so a row does not by itself establish that the file is a Hive "
-                 "box. A matching file that could not be read is named in the run log and has no row. "
-                 "'Frames Read' includes tombstones and the failed or cut-short frame where the read "
-                 "stopped. 'Entries a Live Read Returns' counts the keys whose last cleanly decoded frame "
-                 "is a write. It can differ from what the application reads, because a frame that did not "
-                 "decode cleanly and anything past the point where the read stopped are left out. 'Frames "
-                 "Holding an Overwritten Value' counts value frames whose key's next readable frame in the"
-                 " file is another write. It does not test whether the value changed: 37 of the 49 frames "
-                 "counted on dexter_ios18, and 10 of the 11 on wilkerson_iphone16_ios26, were "
-                 "byte-identical to the next write for the same key. 'Frames Holding a Deleted Value' "
-                 "counts value frames whose key's next readable frame in the file is a tombstone. A frame "
-                 "whose checksum failed, or that the reader marked as not decoding cleanly, is counted in "
-                 "neither. A custom type value the reader cannot decode is kept as raw bytes and is still "
-                 "counted. 'How the Box Read' names the offset where the read stopped, and reports a clean"
-                 " end only when the frames account for the whole file. The Hive behaviour described here "
-                 "was read in isar/hive v2.2.3 (commit 470473ff), not in hive_ce. Hive rewrites a box once"
-                 " more than 60 frames have been superseded or deleted and that count exceeds 15 percent "
-                 "of the live entry count (box/default_compaction_strategy.dart with box/keystore.dart). "
-                 "An overwrite counts towards that total, not just a delete, and an application can supply"
-                 " its own strategy or call compact() directly. The rewrite leaves no marker, so a row "
-                 "showing no overwritten and no deleted frames does not establish that nothing was ever "
-                 "overwritten or deleted in that box. An empty file does not establish that the box never "
-                 "held entries: Hive's clear() truncates the file to 0 bytes and writes no tombstones "
+                 "replaced or removed. This artifact reports where the boxes are and counts the frames "
+                 "whose value was later overwritten or deleted, as far as the reader could decode them. It"
+                 " does not report keys or values. The format has no file signature, so a row does not by "
+                 "itself establish that the file is a Hive box. A matching file that could not be read is "
+                 "named in the run log and has no row. 'Frames Read' includes tombstones and the failed or"
+                 " cut-short frame where the read stopped. 'Entries' counts the keys whose last cleanly "
+                 "decoded frame is a write. It can differ from what the application reads, because a frame"
+                 " that did not decode cleanly and anything past the point where the read stopped are left"
+                 " out. 'Frames Holding an Overwritten Value' counts value frames whose key's next "
+                 "readable frame in the file is another write. It does not test whether the value changed:"
+                 " 37 of the 49 frames counted on dexter_ios18, and 10 of the 11 on "
+                 "wilkerson_iphone16_ios26, were byte-identical to the next write for the same key. "
+                 "'Frames Holding a Deleted Value' counts value frames whose key's next readable frame in "
+                 "the file is a tombstone. A frame whose checksum failed, or that the reader marked as not"
+                 " decoding cleanly, is counted in neither. A custom type value whose fields the reader "
+                 "cannot walk is kept as raw bytes and is still counted. One that leaves bytes unread is "
+                 "marked as not decoding cleanly and is not counted. 'How the Box Read' names the offset "
+                 "where the read stopped, and reports a clean end only when the frames account for the "
+                 "whole file. The Hive behaviour described here was read in isar/hive v2.2.3 (commit "
+                 "470473ff), not in hive_ce. Hive rewrites a box once more than 60 frames have been "
+                 "superseded or deleted and that count exceeds 15 percent of the live entry count "
+                 "(box/default_compaction_strategy.dart with box/keystore.dart). An overwrite counts "
+                 "towards that total, not just a delete, and an application can supply its own strategy or"
+                 " call compact() directly. The rewrite leaves no marker, so a row showing no overwritten "
+                 "and no deleted frames does not establish that nothing was ever overwritten or deleted in"
+                 " that box. An empty file does not establish that the box never held entries: Hive's "
+                 "clear() truncates the file to 0 bytes and writes no tombstones "
                  "(backend/vm/storage_backend_vm.dart). Hive also truncates a damaged tail itself on the "
                  "next open when crash recovery is enabled (same file), so a row naming a failed checksum "
                  "or a cut-short frame is consistent with the application not having reopened that box "
@@ -62,12 +64,12 @@ __artifacts_v2__ = {
                  "end exactly on the file end, such as one that was cut short, does not meet that test and"
                  " can be reported as a failed checksum at offset 0. Measured on dexter_ios18 and "
                  "wilkerson_iphone16_ios26: 4 boxes on each, all in one application container per image. "
-                 "Three boxes hold an overwritten value: 40 frames against 6 live entries and 21 against 6"
-                 " on dexter_ios18, and 16 against 5 on wilkerson_iphone16_ios26. One box, on "
-                 "dexter_ios18, is an empty file. No box had a key whose next readable frame was a "
-                 "tombstone, so Frames Holding a Deleted Value was 0 on all 8 rows. Only two of the 'How "
-                 "the Box Read' outcomes occurred, the read reaching the end of the file and the file "
-                 "being empty. The truncated, failed-CRC, undecoded-frame, encrypted, stopped-early and "
+                 "Three boxes hold an overwritten value: 40 frames against 6 entries and 21 against 6 on "
+                 "dexter_ios18, and 16 against 5 on wilkerson_iphone16_ios26. One box, on dexter_ios18, is"
+                 " an empty file. No box had a key whose next readable frame was a tombstone, so Frames "
+                 "Holding a Deleted Value was 0 on all 8 rows. Only two of the 'How the Box Read' outcomes"
+                 " occurred, the read reaching the end of the file and the file being empty. The "
+                 "truncated, failed-CRC, undecoded-frame, encrypted, stopped-early and "
                  "no-frame-at-offset-0 outcomes have been run on synthetic boxes only. The reader is "
                  "scripts/hive_parser.py, vendored from abrignoni/hive-parser."),
         "paths": (
@@ -193,7 +195,7 @@ def hive_boxes(context):
         'Container Identifier',
         'Box',
         'Frames Read',
-        'Entries a Live Read Returns',
+        'Entries',
         'Frames Holding an Overwritten Value',
         'Frames Holding a Deleted Value',
         'How the Box Read',

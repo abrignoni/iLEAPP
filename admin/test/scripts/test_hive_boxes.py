@@ -24,7 +24,7 @@ import unittest
 import zlib
 from pathlib import Path
 
-from scripts.artifacts.hiveBoxes import _container_identifier, _how_it_read
+from scripts.artifacts.hiveBoxes import _container_identifier, _how_it_read, hive_boxes
 from scripts.hive_parser import looks_encrypted, read_frames
 from scripts.webkit_helpers import WebKitOwnerResolver
 
@@ -131,8 +131,12 @@ class HowItRead(unittest.TestCase):
 class _Context:
     """Just enough of the artifact context for the resolver."""
 
-    def __init__(self, root):
+    def __init__(self, root, files=()):
         self.root = str(root)
+        self.files = files
+
+    def get_files_found(self):
+        return self.files
 
     def get_relative_path(self, path):
         return str(path)[len(self.root):].lstrip('/')
@@ -209,6 +213,13 @@ class OwnerAttribution(unittest.TestCase):
         box = root / 'box.hive'
         box.write_bytes(GOOD)
         self.assertEqual(self.owners(box), [''])
+
+    def test_entries_counts_the_live_keys_of_the_box(self):
+        box = self.container('AAAA-A', 'com.example.alpha')
+        box.write_bytes(GOOD + frame('a', string_value('y')) + frame('b', string_value('z')))
+        headers, rows, _ = hive_boxes.__wrapped__(_Context(self.root, [str(box)]))
+        row = dict(zip(headers, rows[0]))
+        self.assertEqual((row['Frames Read'], row['Entries']), (3, 2))
 
 
 if __name__ == '__main__':
