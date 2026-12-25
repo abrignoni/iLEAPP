@@ -68,11 +68,10 @@ def _read(file_found):
 def torrent_resume_info(context):
     files_found = context.get_files_found()
     data_list = []
-    source_path = ''
+    sources = []
 
     for file_found in files_found:
         file_found = str(file_found)
-        source_path = context.get_relative_path(file_found)
 
         try:
             infohash, data = _read(file_found)
@@ -80,7 +79,8 @@ def torrent_resume_info(context):
             logfunc(f'Could not read {context.get_relative_path(file_found)}: {ex}')
             continue
         data_list.append((context.get_relative_path(file_found), infohash, data))
+        sources.append(file_found)
 
     data_headers = ('File', 'InfoHash', 'Data')
 
-    return data_headers, data_list, source_path
+    return data_headers, data_list, '\n'.join(sources)
