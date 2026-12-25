@@ -35,8 +35,9 @@ class ControlCenterTests(unittest.TestCase):
             Context.set_data_folder(data)
             Context.set_files_found([str(staged)])
 
-            _, rows, _ = module.controlCenter.__wrapped__(Context)
+            headers, rows, _ = module.controlCenter.__wrapped__(Context)
 
+        self.assertEqual(headers, ('Position', 'Module Identifier', 'Stored List', 'Source File'))
         self.assertEqual([row[:3] for row in rows], [
             ('A-1', 'com.example.first', 'Module Identifiers (in order)'),
             ('A-2', 'com.example.second', 'Module Identifiers (in order)'),

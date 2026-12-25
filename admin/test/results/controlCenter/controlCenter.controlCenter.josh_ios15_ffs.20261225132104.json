@@ -10,21 +10,21 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/controlCenter/testdata.controlCenter.controlCenter.josh_ios15_ffs.zip",
-    "start_time": "2026-12-24T10:42:50.448035+00:00",
-    "end_time": "2026-12-24T10:42:50.517820+00:00",
-    "run_time_seconds": 0.0002570152282714844,
+    "start_time": "2026-12-25T13:21:04.360348+00:00",
+    "end_time": "2026-12-25T13:21:04.422718+00:00",
+    "run_time_seconds": 0.0002448558807373047,
     "last_commit": {
-      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
+      "hash": "bbc41f793ae4c8c14ee6e5e8090be3bd9a360e8a",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-11-24T18:01:00-05:00",
-      "message": "Group artifacts into 31 categories"
+      "date": "2026-12-24T05:56:44-05:00",
+      "message": "Control Center Configuration: name the stored list instead of a user action"
     }
   },
   "headers": [
     "Position",
-    "App Bundle",
-    "Control Type",
+    "Module Identifier",
+    "Stored List",
     "Source File"
   ],
   "data": [
