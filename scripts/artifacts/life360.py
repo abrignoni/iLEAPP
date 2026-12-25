@@ -391,18 +391,39 @@ __artifacts_v2__ = {
     },
     "life360Members": {
         "name": "Life360 - Members",
-        "description": "Parses Life360 circle members",
+        "description": ("Life360 circle members with name, email, phone, member ID and circle name, the avatar "
+                 "URL, and the cached avatar picture where one was found"),
         "author": "@KevinPagano3, Claude",
         "creation_date": "2024-01-15",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": ("Read from ZCHATMEMBER in Messaging.sqlite, with the circle name from ZCHATCIRCLE. A "
                  "person in two circles has a row for each circle, so the number of rows is not the number"
-                 " of people (10 rows for 8 member IDs on felix_ios17 and on otto_ios17). Local User shows"
-                 " Yes when ZISLOGGEDINUSER is 1 and Admin when ZISADMIN is 1; a blank means the stored "
-                 "value was not 1. Only the current state of the database is read. dexter_ios18, "
-                 "hc_ios18_7 and hc_ios26 have no Messaging.sqlite."),
+                 " of people (10 rows for 8 member IDs on felix_ios17 and on otto_ios17, and 4 rows for 3 "
+                 "on iphone11_ios17). Local User shows Yes when ZISLOGGEDINUSER is 1 and Admin when "
+                 "ZISADMIN is 1; a blank means the stored value was not 1. ZISDELETEDFROMCIRCLE and "
+                 "ZPENDINGINVITE are not reported, so a row alone does not show that the person was a "
+                 "current member. Neither was set on any row of these images. Avatar URL is ZAVATARURL as "
+                 "stored. Avatar is the picture found for that URL in one of two cache folders. The first "
+                 "is Library/Caches/com.hackemist.SDImageCache of the same app container, where the file "
+                 "name starts with the MD5 of the URL, the rule the Chat Messages notes give for Photo. If"
+                 " it has none, the picture comes from Library/Caches/com.life360.datakit.cache in the app"
+                 " group container, which holds one JSON file per picture, named by the percent-encoded "
+                 "URL, with the picture in base64 under data. The name with the full URL is tried first, "
+                 "then the name without the query part (from the question mark on). All 25 rows with an "
+                 "Avatar URL have a file there, named without the query part of the URL on 24 rows and "
+                 "with it on the abe_ios16 row. One of the 24, the Local User on hc_ios17_2, was filled "
+                 "from the first folder. The other 23 show a picture matched without the query part, so it"
+                 " may not be the picture the full URL named. The com.life360.datakit.cache pictures of "
+                 "these rows are 134 pixels wide. On the one row with a file in both folders the first "
+                 "folder's picture is 570 by 531 pixels and the second's is 134 by 144. An Avatar URL with"
+                 " no Avatar means neither lookup returned a picture. It does not show that the member had"
+                 " none. The JSON file also holds a lastRetrieved time, which is not reported. Who set the"
+                 " picture, and whether it shows that member, is not established. Only the current state "
+                 "of the database is read. dexter_ios18, hc_ios18_7 and hc_ios26 have no Messaging.sqlite."
+                 " dexter_ios18 (2 files) and hc_ios18_7 (9 files) have files in "
+                 "com.life360.datakit.cache, which are not reported."),
         "paths": ('*/Library/Application Support/Messaging.sqlite*',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
@@ -428,7 +449,7 @@ import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
-from scripts.ilapfuncs import (artifact_processor, check_in_media, convert_ts_human_to_utc,
+from scripts.ilapfuncs import (artifact_processor, check_in_embedded_media, check_in_media, convert_ts_human_to_utc,
                                does_table_exist_in_db, get_sqlite_db_records, logfunc)
 from scripts.sqlite_wal import (KIND_COMMITTED, KIND_EARLIER, KIND_UNCOMMITTED,
                                 rows_not_in_current)
@@ -753,6 +774,31 @@ def _cached_photo(context, db_file, url):
     return check_in_media(found) or '' if found else ''
 
 
+def _cached_avatar(context, db_file, url):
+    """The picture for a member's avatar URL from SDWebImage's cache, else from Life360's own, or ''.
+
+    Life360 keeps a JSON file per picture in its app group container, named by the URL with
+    every character but letters and digits percent-encoded, on most images without the query.
+    """
+    picture = _cached_photo(context, db_file, url)
+    if picture or not url:
+        return picture
+    for key in dict.fromkeys((url, url.split('?')[0])):
+        name = re.sub(rb'[^A-Za-z0-9]', lambda m: b'%%%02X' % ord(m.group()), key.encode()).decode()
+        found = context.get_seeker().search(
+            f'*/Library/Caches/com.life360.datakit.cache/{name}', return_on_first_hit=True)
+        if not found:
+            continue
+        try:
+            with open(found, encoding='utf-8') as fh:
+                data = base64.b64decode(json.load(fh)['data'])
+        except (OSError, ValueError, KeyError, TypeError) as ex:
+            logfunc(f'Life360 - Members: cached avatar not read: {type(ex).__name__}')
+            continue
+        return check_in_embedded_media(found, data) or ''
+    return ''
+
+
 @artifact_processor
 def life360ChatMessages(context):
     data_headers = (('Timestamp', 'datetime'), ('Earliest Delivered Date', 'datetime'),
@@ -829,7 +875,7 @@ def life360ChatMessages(context):
 @artifact_processor
 def life360Members(context):
     data_headers = ('First Name', 'Last Name', 'Email', ('Phone', 'phonenumber'), 'Member ID',
-                    'Avatar URL', 'Local User', 'Admin', 'Circle Name')
+                    ('Avatar', 'media'), 'Avatar URL', 'Local User', 'Admin', 'Circle Name')
     data_list = []
     source_path = _find_db(context)
     if not source_path:
@@ -856,6 +902,6 @@ def life360Members(context):
         return data_headers, data_list, context.get_relative_path(source_path)
 
     for row in rows:
-        data_list.append(tuple(row))
+        data_list.append(tuple(row[:5]) + (_cached_avatar(context, source_path, row[5]),) + tuple(row[5:]))
 
     return data_headers, data_list, context.get_relative_path(source_path)
