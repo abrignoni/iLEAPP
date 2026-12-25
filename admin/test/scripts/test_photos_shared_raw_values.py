@@ -12,6 +12,7 @@ from scripts.artifacts import Ph026SyndicationPLAssets as syndication
 from scripts.artifacts import Ph023AlbumsSharedNAD as albums
 from scripts.artifacts import Ph030iCloudShareMethodsNAD as shares
 from scripts.artifacts import Ph031iCloudSharePhotoLibraryNAD as library
+from scripts.artifacts import Ph032AssetsIniCldSPLwContrib as contributors
 
 
 class Context:
@@ -25,21 +26,34 @@ class Context:
         return str(self.path.parent)
 
 
-def invoke(module, key, path, reader):
+def invoke(module, key, path, reader, ios):
     with ExitStack() as stack:
-        stack.enter_context(patch.object(module.iOS, 'get_version', return_value='18.3.2'))
+        stack.enter_context(patch.object(module.iOS, 'get_version', return_value=ios))
         stack.enter_context(patch.object(module, 'get_sqlite_db_records', side_effect=reader))
         stack.enter_context(patch.object(module, 'null_absent_columns', side_effect=lambda _, q: q))
         return getattr(module, key).__wrapped__(Context(path))
 
 
+def name_components(**names):
+    """A synthetic ZNAMECOMPONENTS archive holding the given NS.* names; None is stored as the null object."""
+    uid = plistlib.UID
+    return plistlib.dumps({
+        '$archiver': 'NSKeyedArchiver', '$version': 100000, '$top': {'root': uid(1)},
+        '$objects': ['$null', {'$class': uid(3), 'NS.nameComponentsPrivate': uid(2)},
+                     {'$class': uid(4), **{key: uid(5 + i if value else 0) for i, (key, value) in enumerate(names.items())}},
+                     {'$classname': 'NSPersonNameComponents', '$classes': ['NSPersonNameComponents', 'NSObject']},
+                     {'$classname': 'NSPersonNameComponentsPrivate',
+                      '$classes': ['NSPersonNameComponentsPrivate', 'NSObject']}, *(value or '' for value in names.values())],
+    }, fmt=plistlib.PlistFormat.FMT_BINARY)
+
+
 class TestPhotosSharedRawValues(unittest.TestCase):
-    def run_fixture(self, module, key, records):
+    def run_fixture(self, module, key, records, ios='18.3.2'):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'Photos.sqlite'
             path.touch()
             captured = []
-            invoke(module, key, path, lambda _, q: captured.append(q) or [])
+            invoke(module, key, path, lambda _, q: captured.append(q) or [], ios)
             query = captured[0]
             aliases = dict((alias, table) for table, alias in
                            re.findall(r'(?:FROM|JOIN)\s+(\w+)\s+(\w+)', query))
@@ -55,7 +69,7 @@ class TestPhotosSharedRawValues(unittest.TestCase):
                                    f'VALUES ({",".join("?" for _ in names)})', list(values.values()))
             connection.commit()
             headers, rows, _ = invoke(module, key, path,
-                                     lambda _, q: connection.execute(q).fetchall())
+                                     lambda _, q: connection.execute(q).fetchall(), ios)
             connection.close()
         names = [h[0] if isinstance(h, tuple) else h for h in headers]
         return [dict(zip(names, row)) for row in rows]
@@ -73,15 +87,7 @@ class TestPhotosSharedRawValues(unittest.TestCase):
         self.assertEqual([r['zShare-ZSTATUS Raw Value-7'] for r in rows], [None, None, 4])
 
     def test_library_names_stay_with_their_participant(self):
-        uid = plistlib.UID
-        blob = plistlib.dumps({
-            '$archiver': 'NSKeyedArchiver', '$version': 100000, '$top': {'root': uid(1)},
-            '$objects': ['$null', {'$class': uid(4), 'NS.nameComponentsPrivate': uid(2)},
-                         {'$class': uid(5), 'NS.familyName': uid(3)}, 'Family',
-                         {'$classname': 'NSPersonNameComponents', '$classes': ['NSPersonNameComponents', 'NSObject']},
-                         {'$classname': 'NSPersonNameComponentsPrivate',
-                          '$classes': ['NSPersonNameComponentsPrivate', 'NSObject']}],
-        }, fmt=plistlib.PlistFormat.FMT_BINARY)
+        blob = name_components(**{'NS.familyName': 'Family'})
         rows = self.run_fixture(library, 'Ph031iCloudSPLwithParticipantswithNADPhDaPsql', [
             ('ZSHARE', {'Z_PK': 1, 'ZSCOPETYPE': 4}),
             ('ZSHAREPARTICIPANT', {'ZSHARE': 1, 'Z_PK': 11, 'ZNAMECOMPONENTS': blob}),
@@ -91,6 +97,25 @@ class TestPhotosSharedRawValues(unittest.TestCase):
         self.assertCountEqual([(r['zSharePartic-zPK-22'], r['Participant Given Name'],
                                 r['Participant Family Name']) for r in rows],
                               [(11, '', 'Family'), (12, '', ''), (13, '', '')])
+
+    def test_contributor_name_is_on_the_row_of_its_asset(self):
+        names = (name_components(**{'NS.familyName': 'Family', 'NS.givenName': 'Given'}),
+                 name_components(**{'NS.familyName': 'Family', 'NS.givenName': None}), b'bad archive', None)
+        records = [('ZASSET', {'Z_PK': 9, 'ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE': 1})]
+        for number, blob in enumerate(names, 1):
+            records += [
+                ('ZASSET', {'Z_PK': number, 'ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE': 1}),
+                ('ZASSETCONTRIBUTOR', {'Z3LIBRARYSCOPEASSETCONTRIBUTORS': number, 'ZPARTICIPANT': 20 + number}),
+                ('ZSHAREPARTICIPANT', {'Z_PK': 20 + number, 'ZPHONENUMBER': f'phone {number}',
+                                       'ZNAMECOMPONENTS': blob})]
+        for ios, phone in (('16.5', 39), ('17.6.1', 39), ('18.3.2', 43), ('26.5.2', 43)):
+            with self.subTest(ios=ios):
+                rows = self.run_fixture(contributors, 'Ph032iCloudSPLAssetswithContributorPhDaPsql', records, ios)
+                self.assertCountEqual(
+                    [(r['zAsset-zPK-2'], r[f'SPLzSharePartic-Phone Number-{phone}'],
+                      r['SPLzSharePartic-Contributor Name']) for r in rows],
+                    [(1, 'phone 1', 'Given Family'), (2, 'phone 2', 'Family'), (3, 'phone 3', ''),
+                     (4, 'phone 4', ''), (9, None, '')])
 
     def test_album_invitations_keep_filter_and_multiplicity(self):
         rows = self.run_fixture(albums, 'Ph023SharedAlbumRecordsInviteswithNADPhDaPsql', [

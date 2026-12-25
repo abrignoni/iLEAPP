@@ -10,48 +10,50 @@ __artifacts_v2__ = {
 "https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/",
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '5.0',
 'date': '2026-05-27',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': ("Is Current User, Role, Participant, Email Address and Phone Number describe the asset's "
-                 "contributor, read through ZASSETCONTRIBUTOR. So does the participant share entity column"
-                 " on iOS 16 and 17. Trashed by Participant is a separate value and can point to a "
-                 "different participant. A participant with no contributed asset is not listed: on "
-                 "dexter_ios18, 2 of the 3 stored participants appear. There, 801 of 864 rows have Is "
-                 "Current User 1 and 63 have 0, and each asset has one contributor record. An asset with "
-                 "more than one would give one row for each. The contributor's name is not shown here. On "
-                 "dexter_ios18, ZSHAREPARTICIPANT.ZNAMECOMPONENTS holds a given and family name for all 3 "
-                 "participants, and Ph31-iCloud SPL with Participants NAD-PhDaPsql reads it. Only the "
-                 "first Photos.sqlite found under a PhotoData folder is read; if an extraction holds more "
-                 "than one, the others are not reported here. The text labels beside coded values are "
-                 "interpretations carried in the query. The research page linked in the description does "
-                 "not list what each code means. A label containing StillTesting, STILLTESTING or "
-                 "Still_Testing is marked in the query as still being tested. A code with no label is "
-                 "shown as Unknown-New-Value! followed by the stored number. The stored number is the "
-                 "value to rely on. Share Type starts with 0-Not_Shared on all 864 dexter_ios18 rows, so "
-                 "that label does not mean the asset is outside the shared library. Date columns are "
-                 "stored as seconds since 2001-01-01 UTC. The module converts them to UTC, to the whole "
-                 "second. The EXIF string is shown as stored. On dexter_ios18 no stored string carries a "
-                 "zone, and 30 of the 864 rows have no string. What sets the Modification Date is not "
-                 "established. Shown to the whole second it has 74 distinct times on the 864 dexter_ios18 "
-                 "rows. The stored values all differ. The sort token is shown as a date, and a stored 0 is"
-                 " left blank. On dexter_ios18 it equals Date Created on all 864 rows. The two can differ "
-                 "on other images. What the sort token marks, and the CameraRoll in its header, are not "
-                 "established. The module does not check the Shared with You (SWY) meaning that the "
-                 "Syndication Identifier header names. Of the 21 images with iOS 16 to 26, only "
-                 "dexter_ios18 (iOS 18.3.2) returned rows. The five images with iOS 12 to 15 are not "
-                 "queried. The iOS 16 and 17 queries returned none on 12 images, so their output has not "
-                 "been seen. On those versions the participant share entity column shows the stored entity"
-                 " number with the name the Z_PRIMARYKEY table of the same store gives it, or the number "
-                 "alone when it gives none. iOS 27.2 is read with the same query as iOS 26. Four iOS 26 "
-                 "images (26.2.1 to 26.5.2) returned no rows, and output on iOS 26 and 27 has not been "
-                 "seen. ZASSET.ZISRECENTLYSAVED is absent on hc_ios26 and wilkerson_iphone16_ios26 (iOS "
-                 "26.5.2); that column would be empty there. The iOS 27.2 store has no "
-                 "ZSHAREPARTICIPANT.ZROLE; that column is reported empty. The store has ZCPLROLE, "
-                 "ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact does not read; whether they "
-                 "hold the same values is not established."),
+'notes': ("Is Current User, Role, Participant, Email Address, Phone Number and Contributor Name "
+                 "describe the asset's contributor, read through ZASSETCONTRIBUTOR. So does the "
+                 "participant share entity column on iOS 16 and 17. Trashed by Participant is a separate "
+                 "value and can point to a different participant. A participant with no contributed asset "
+                 "is not listed: on dexter_ios18, 2 of the 3 stored participants appear. There, 801 of 864"
+                 " rows have Is Current User 1 and 63 have 0, and each asset has one contributor record. "
+                 "An asset with more than one would give one row for each. Contributor Name is the given "
+                 "name and then the family name stored in ZSHAREPARTICIPANT.ZNAMECOMPONENTS, joined with a"
+                 " space. If only one is stored, it is shown alone. A blank cell means no name was read; "
+                 "it does not show that none was stored. It is filled on all 864 dexter_ios18 rows. How "
+                 "the name got there is not established. The middle name, nickname, prefix, suffix and "
+                 "phonetic name that ZNAMECOMPONENTS can hold are not shown; all are empty for the 3 "
+                 "participants there. Only the first Photos.sqlite found under a PhotoData folder is read;"
+                 " if an extraction holds more than one, the others are not reported here. The text labels"
+                 " beside coded values are interpretations carried in the query. The research page linked "
+                 "in the description does not list what each code means. A label containing StillTesting, "
+                 "STILLTESTING or Still_Testing is marked in the query as still being tested. A code with "
+                 "no label is shown as Unknown-New-Value! followed by the stored number. The stored number"
+                 " is the value to rely on. Share Type starts with 0-Not_Shared on all 864 dexter_ios18 "
+                 "rows, so that label does not mean the asset is outside the shared library. Date columns "
+                 "are stored as seconds since 2001-01-01 UTC. The module converts them to UTC, to the "
+                 "whole second. The EXIF string is shown as stored. On dexter_ios18 no stored string "
+                 "carries a zone, and 30 of the 864 rows have no string. What sets the Modification Date "
+                 "is not established. Shown to the whole second it has 74 distinct times on the 864 "
+                 "dexter_ios18 rows. The stored values all differ. The sort token is shown as a date, and "
+                 "a stored 0 is left blank. On dexter_ios18 it equals Date Created on all 864 rows. The "
+                 "two can differ on other images. What the sort token marks is not established. The module"
+                 " does not check the Shared with You (SWY) meaning that the Syndication Identifier header"
+                 " names. Of the 21 images with iOS 16 to 26, only dexter_ios18 (iOS 18.3.2) returned "
+                 "rows. The five images with iOS 12 to 15 are not queried. The iOS 16 and 17 queries "
+                 "returned none on 12 images, so their output has not been seen. On those versions the "
+                 "participant share entity column shows the stored entity number with the name the "
+                 "Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. "
+                 "iOS 27.2 is read with the same query as iOS 26. Four iOS 26 images (26.2.1 to 26.5.2) "
+                 "returned no rows, and output on iOS 26 and 27 has not been seen. ZASSET.ZISRECENTLYSAVED"
+                 " is absent on hc_ios26 and wilkerson_iphone16_ios26 (iOS 26.5.2); that column would be "
+                 "empty there. The iOS 27.2 store has no ZSHAREPARTICIPANT.ZROLE; that column is reported "
+                 "empty. The store has ZCPLROLE, ZCPLPERMISSION and ZPARTICIPANTROLE, which this artifact "
+                 "does not read; whether they hold the same values is not established."),
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "cloud-upload",
@@ -89,6 +91,7 @@ __artifacts_v2__ = {
 import os
 from packaging import version
 from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS
+from scripts.artifacts.Ph031iCloudSharePhotoLibraryNAD import _participant_names
 from scripts.artifacts.Ph126iOS26REFforAssetAnalysis import name_photos_entities
 
 @artifact_processor
@@ -192,7 +195,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
             WHEN 1 THEN '1-Shared_via_iCldPhotos_Web-or-Other_Device_StillTesting-1'
             ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZSHARETYPE || ''
         END AS 'zAddAssetAttr-Share Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -267,7 +270,8 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
             WHEN 4 THEN '4-iCld-Shared-Photo-Library-SPL-4'
             WHEN 5 THEN '5-SPL-Active-Participant-5'
             ELSE 'Unknown-New-Value!: ' || SPLzShare.ZSCOPETYPE || ''
-        END AS 'SPLzShare-Scope Type'
+        END AS 'SPLzShare-Scope Type',
+        SPLzSharePartic.ZNAMECOMPONENTS AS 'SPLzSharePartic-Contributor Name'
         FROM ZASSET zAsset
           LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
           LEFT JOIN ZEXTENDEDATTRIBUTES zExtAttr ON zExtAttr.Z_PK = zAsset.ZEXTENDEDATTRIBUTES
@@ -285,7 +289,9 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
             row[19], row[20], row[21], row[22], row[23], row[24], row[25], row[26], row[27],
             row[28], row[29], row[30], row[31], row[32], row[33], row[34], row[35], row[36],
-            row[37], row[38], row[39], row[40], row[41], row[42], row[43], row[44], row[45],
+            row[37], row[38], row[39],
+            ' '.join(filter(None, _participant_names(row[51]))),
+            row[40], row[41], row[42], row[43], row[44], row[45],
             row[46], row[47], row[48], row[49], row[50]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
@@ -306,7 +312,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         'zAsset-Visibility State-15',
         'zAsset-Saved Asset Type-16',
         'zAddAssetAttr-Share Type-17',
-        ('zAsset- SortToken -CameraRoll-18', 'datetime'),
+        ('zAsset-SortToken-18', 'datetime'),
         ('zAsset-Added Date-19', 'datetime'),
         ('zCldMast-Creation Date-20', 'datetime'),
         'zAddAssetAttr-Time Zone Name-21',
@@ -328,6 +334,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         'zAsstContrib-Participant= zSharePartic-zPK-37',
         'SPLzSharePartic-Email Address-38',
         'SPLzSharePartic-Phone Number-39',
+        'SPLzSharePartic-Contributor Name',
         'SPLzShare-Title-SPL-40',
         'SPLzShare-Share URL-SPL-41',
         'SPLzShare-Scope ID-SPL-42',
@@ -424,7 +431,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
             WHEN 1 THEN '1-Shared_via_iCldPhotos_Web-or-Other_Device_StillTesting-1'
             ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZSHARETYPE || ''
         END AS 'zAddAssetAttr-Share Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -499,7 +506,8 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
             WHEN 4 THEN '4-iCld-Shared-Photo-Library-SPL-4'
             WHEN 5 THEN '5-SPL-Active-Participant-5'
             ELSE 'Unknown-New-Value!: ' || SPLzShare.ZSCOPETYPE || ''
-        END AS 'SPLzShare-Scope Type'
+        END AS 'SPLzShare-Scope Type',
+        SPLzSharePartic.ZNAMECOMPONENTS AS 'SPLzSharePartic-Contributor Name'
         FROM ZASSET zAsset
           LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
           LEFT JOIN ZEXTENDEDATTRIBUTES zExtAttr ON zExtAttr.Z_PK = zAsset.ZEXTENDEDATTRIBUTES
@@ -517,7 +525,9 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
             row[19], row[20], row[21], row[22], row[23], row[24], row[25], row[26], row[27],
             row[28], row[29], row[30], row[31], row[32], row[33], row[34], row[35], row[36],
-            row[37], row[38], row[39], row[40], row[41], row[42], row[43], row[44], row[45],
+            row[37], row[38], row[39],
+            ' '.join(filter(None, _participant_names(row[51]))),
+            row[40], row[41], row[42], row[43], row[44], row[45],
             row[46], row[47], row[48], row[49], row[50]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
@@ -538,7 +548,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         'zAsset-Visibility State-15',
         'zAsset-Saved Asset Type-16',
         'zAddAssetAttr-Share Type-17',
-        ('zAsset- SortToken -CameraRoll-18', 'datetime'),
+        ('zAsset-SortToken-18', 'datetime'),
         ('zAsset-Added Date-19', 'datetime'),
         ('zCldMast-Creation Date-20', 'datetime'),
         'zAddAssetAttr-Time Zone Name-21',
@@ -560,6 +570,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         'zAsstContrib-Participant= zSharePartic-zPK-37',
         'SPLzSharePartic-Email Address-38',
         'SPLzSharePartic-Phone Number-39',
+        'SPLzSharePartic-Contributor Name',
         'SPLzShare-Title-SPL-40',
         'SPLzShare-Share URL-SPL-41',
         'SPLzShare-Scope ID-SPL-42',
@@ -661,7 +672,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
             WHEN 1 THEN '1-Shared_via_iCldPhotos_Web-or-Other_Device_StillTesting-1'
             ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZSHARETYPE || ''
         END AS 'zAddAssetAttr-Share Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -747,7 +758,8 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
             WHEN 2 THEN '2-CleanUp-SafetyFilter-2'
             ELSE 'Unknown-New-Value!: ' || zExtAttr.ZGENERATIVEAITYPE || ''
         END AS 'zExtAttr-Generative_AI_Type',
-        zExtAttr.ZCREDIT AS 'zExtAttr-Credit'
+        zExtAttr.ZCREDIT AS 'zExtAttr-Credit',
+        SPLzSharePartic.ZNAMECOMPONENTS AS 'SPLzSharePartic-Contributor Name'
         FROM ZASSET zAsset
           LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
           LEFT JOIN ZEXTENDEDATTRIBUTES zExtAttr ON zExtAttr.Z_PK = zAsset.ZEXTENDEDATTRIBUTES
@@ -765,7 +777,9 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
             row[10], row[11], row[12], row[13], row[14], row[15], row[16], row[17], row[18],
             row[19], row[20], row[21], row[22], row[23], row[24], row[25], row[26], row[27],
             row[28], row[29], row[30], row[31], row[32], row[33], row[34], row[35], row[36],
-            row[37], row[38], row[39], row[40], row[41], row[42], row[43], row[44], row[45],
+            row[37], row[38], row[39], row[40], row[41], row[42], row[43],
+            ' '.join(filter(None, _participant_names(row[54]))),
+            row[44], row[45],
             row[46], row[47], row[48], row[49], row[50], row[51], row[52], row[53]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
@@ -787,7 +801,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         'zAsset-Is_Recently_Saved-16',
         'zAsset-Saved Asset Type-17',
         'zAddAssetAttr-Share Type-18',
-        ('zAsset- SortToken -CameraRoll-19', 'datetime'),
+        ('zAsset-SortToken-19', 'datetime'),
         ('zAsset-Added Date-20', 'datetime'),
         ('zCldMast-Creation Date-21', 'datetime'),
         'zAddAssetAttr-Time Zone Name-22',
@@ -812,6 +826,7 @@ def Ph032iCloudSPLAssetswithContributorPhDaPsql(context):
         'zAsstContrib-Participant= zSharePartic-zPK-41',
         'SPLzSharePartic-Email Address-42',
         'SPLzSharePartic-Phone Number-43',
+        'SPLzSharePartic-Contributor Name',
         'SPLzShare-Title-SPL-44',
         'SPLzShare-Share URL-SPL-45',
         'SPLzShare-Scope ID-SPL-46',
