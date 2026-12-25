@@ -65,14 +65,14 @@ class PlainTextCellsTest(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         return path
 
-    def run_artifact(self, module_name, function_name, path):
+    def run_artifact(self, module_name, function_name, *paths):
         """The artifact's TSV rows, checked against LAVA, and its page."""
         module = importlib.import_module(f'scripts.artifacts.{module_name}')
         report_folder = pathlib.Path(self.output_params.output_folder_base, '_HTML', 'Probe Category')
         report_folder.mkdir(parents=True, exist_ok=True)
         seeker = types.SimpleNamespace(file_infos={}, directory=self.tmpdir)
         with mock.patch.object(module, 'logfunc', create=True):
-            getattr(module, function_name)([str(path)], str(report_folder), seeker, True, 'UTC')
+            getattr(module, function_name)([str(path) for path in paths], str(report_folder), seeker, True, 'UTC')
         pages = list(pathlib.Path(self.tmpdir).rglob('*.temphtml'))
         exports = list(pathlib.Path(self.tmpdir).rglob('*.tsv'))
         self.assertEqual((len(pages), len(exports)), (1, 1))
@@ -117,6 +117,16 @@ class PlainTextCellsTest(unittest.TestCase):
         rows, page = self.run_artifact('torrentResumeinfo', 'torrent_resume_info', path)
         self.assert_cell(rows, 'Data', "caption: b'R&D <plans>'\ncreation date: 2023-11-14 22:13:20+00:00\nname: b'n'",
                          page)
+
+    def test_unreadable_resume_file_does_not_lose_the_others(self):
+        paths = [self.source(f'Download/{name}.resume') for name in 'abcde']
+        paths[0].write_bytes(b'not bencoded')
+        paths[1].write_bytes(bencoding.bencode([1, 2]) + b' ')
+        paths[2].write_bytes(b'di1ei2ee ')
+        paths[3].write_bytes(bencoding.bencode({b'caption': b'x', b'n': 1}))
+        paths[4].write_bytes(b'd4:infod4:nameee ')
+        rows, _ = self.run_artifact('torrentResumeinfo', 'torrent_resume_info', *paths)
+        self.assertEqual([row['Data'] for row in rows], ["caption: b'x'\nn: 1", 'name: '])
 
 
 if __name__ == '__main__':
