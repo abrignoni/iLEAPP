@@ -269,10 +269,20 @@ def parse_workflows(sources):
     if not sources:
         return []
     # macOS ships Psych with system Ruby. Only parse data and return the trigger sections.
+    # A few lines of nested aliases can stand for gigabytes, so that section is measured first.
     reader = """require 'yaml'; require 'json'
+def measure(value, left)
+  left -= value.is_a?(String) ? value.length + 1 : 1
+  raise 'workflow name and triggers are too large' if left < 0
+  value = value.to_a if value.is_a?(Hash)
+  value.each {|item| left = measure(item, left)} if value.is_a?(Array)
+  left
+end
 puts JSON.generate(JSON.parse(STDIN.read).map {|file, text|
   doc = YAML.safe_load(text, aliases: true)
-  [file, doc['name'] || file, doc['on'] || doc[true]]
+  row = [file, doc['name'] || file, doc['on'] || doc[true]]
+  measure(row, 100_000)
+  row
 })"""
     decoded = subprocess.run(["/usr/bin/ruby", "-e", reader], input=json.dumps(sources),
                              text=True, check=True, capture_output=True, timeout=30)
