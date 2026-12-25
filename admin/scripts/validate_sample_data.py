@@ -35,13 +35,15 @@ This script closes that gap in four escalating steps:
    a genuine zero can be explained. A value that says "run with --keychain" was
    measured with a keychain file supplied to the tool; ``--keychain PATH`` passes
    one, and the run then compares only those values. Without it only the others
-   are compared, and the ones skipped are named.
+   are compared, and the ones skipped are named. The tool runs every artifact unless
+   ``--modules`` names the ones to run and compare.
 
 4. Emit. With ``--emit IMAGE``, parses that image (a zip, tar, gz, an
    extraction directory, or a disk image or evidence container whose extension
    names only that, such as .E01 or .vhdx; no registry needed) and prints paste-ready
    ``sample_data`` values for the artifact modules changed on the current
-   branch, or for the modules named with ``--modules``. The same run-integrity
+   branch, or for the modules named with ``--modules``. Only those modules run,
+   beside what the tool always runs. The same run-integrity
    checks as ``--run`` apply before anything is printed, a zero is printed with
    a caveat rather than as a bare measurement, and nothing is written to any
    module: the values are for a person to review and paste. An extension that
@@ -54,6 +56,7 @@ Usage::
     python3 admin/scripts/validate_sample_data.py --registry /path/samples.json
     python3 admin/scripts/validate_sample_data.py --registry /path/samples.json --verify-hashes
     python3 admin/scripts/validate_sample_data.py --registry /path/samples.json --run corpus_key
+    python3 admin/scripts/validate_sample_data.py --registry /path/samples.json --run corpus_key --modules myApp
     python3 admin/scripts/validate_sample_data.py --emit /path/image.zip --key my_pixel6_a14
     python3 admin/scripts/validate_sample_data.py --emit /path/image.zip --modules myApp
     python3 admin/scripts/validate_sample_data.py --emit /path/image.E01 --key my_image
@@ -112,6 +115,16 @@ CAUGHT_ERROR_RE = re.compile(
 # mismatch that invites deleting a correct declared count.
 DEGRADED_RE = re.compile(
     r"(?:artifacts? disabled|not available|No module named|ImportError)", re.I)
+
+# Left out of a profile: the tool runs these itself where the input allows and reads their
+# names in a profile as unknown.
+ALWAYS_RUN = ("last_build", "ios_version_diagnostic_reports")
+ALWAYS_RUN_MODULES = ("iTunesBackupInfo.py",)
+# Always put in a profile: these can give the tool the iOS version, and an artifact that picks
+# its query by version returns nothing without one. The same names as VERSION_READERS in ileapp.py.
+VERSION_READERS = ("system_version_plist", "Ph087UFEDdevcievaluesplist")
+# How the tool's warning starts when a profile lists an artifact it does not have.
+UNKNOWN_PLUGIN_WARNING = "Warning: the profile names"
 
 # What artifact_processor falls back to when an artifact declares no output_types.
 DEFAULT_OUTPUT_TYPES = ["html", "tsv", "timeline", "lava", "kml"]
@@ -342,6 +355,22 @@ def input_type_for(source, declared=None):
     return None
 
 
+def profile_names(modules, artifacts):
+    """The artifact names a profile needs so the tool runs these modules, or None to run all.
+
+    Names the tool runs whatever the profile says are left out, because it lists them as
+    unknown. The unified log's other artifacts follow the one named logarchive, so naming
+    any of that module asks for that one. The version readers are added because other
+    artifacts depend on them. With nothing else to name, the run stays whole.
+    """
+    names = set()
+    for key, (module, _) in artifacts.items():
+        if module not in modules or module in ALWAYS_RUN_MODULES or key in ALWAYS_RUN:
+            continue
+        names.add("logarchive" if module == "logarchive.py" else key)
+    return sorted(names.union(VERSION_READERS)) if names else None
+
+
 def lava_output_predicate(report):
     """The core's own output_types predicate, or None if it cannot be imported.
 
@@ -394,7 +423,8 @@ def stage_itunes_backup(source, into):
     return found[0]
 
 
-def execute_tool(source, label, log_name, report, keep=False, declared_type=None, keychain=None):
+def execute_tool(source, label, log_name, report, keep=False, declared_type=None, keychain=None,
+                 plugins=None):
     """Parse one evidence source, unpacking a zipped iTunes backup first when its type is itunes.
 
     The unpacked copy is always deleted after the run, whatever keep says, because it is a
@@ -409,14 +439,15 @@ def execute_tool(source, label, log_name, report, keep=False, declared_type=None
                 report.error(f"{label}: could not unpack the iTunes backup {source.name}: {ex}")
                 return None, None, None
             return _execute_tool(backup, label, log_name, report, keep=keep, declared_type="itunes",
-                                 keychain=keychain)
+                                 keychain=keychain, plugins=plugins)
         finally:
             shutil.rmtree(staged, ignore_errors=True)
     return _execute_tool(source, label, log_name, report, keep=keep, declared_type=declared_type,
-                         keychain=keychain)
+                         keychain=keychain, plugins=plugins)
 
 
-def _execute_tool(source, label, log_name, report, keep=False, declared_type=None, keychain=None):
+def _execute_tool(source, label, log_name, report, keep=False, declared_type=None, keychain=None,
+                  plugins=None):
     """Parse one evidence source and return its per-artifact LAVA row counts.
 
     Returns (produced, output_root, log_path); produced is None when the run
@@ -425,7 +456,8 @@ def _execute_tool(source, label, log_name, report, keep=False, declared_type=Non
     capability in the transcript is reported, because a count taken from such a
     run describes the tool rather than the evidence. The output folder is
     deleted unless keep is set; the run log is written beside it and survives,
-    because an artifact that produced nothing has usually logged why.
+    because an artifact that produced nothing has usually logged why. plugins
+    names the artifacts to run, and None runs them all.
     """
     input_type = input_type_for(source, declared_type)
     if input_type is None:
@@ -440,6 +472,11 @@ def _execute_tool(source, label, log_name, report, keep=False, declared_type=Non
     folder = "validate_run"
     command = [sys.executable, str(REPO_ROOT / TOOL), "-t", input_type,
                "-i", str(source), "-o", output_root, "--custom_output_folder", folder]
+    if plugins:
+        profile = Path(output_root) / "validate_profile.json"
+        profile.write_text(json.dumps({"leapp": Path(TOOL).stem, "format_version": 1,
+                                       "plugins": plugins}), encoding="utf-8")
+        command += ["-m", str(profile)]
     if keychain:
         # The tool runs in REPO_ROOT, so a relative path must be resolved in the caller's folder.
         command += ["--keychain", str(Path(keychain).resolve())]
@@ -474,6 +511,11 @@ def _execute_tool(source, label, log_name, report, keep=False, declared_type=Non
                      f"{completed.stdout[-600:]}")
         clean_up()
         return None, output_root, log_path
+
+    for line in transcript.splitlines():
+        if line.startswith(UNKNOWN_PLUGIN_WARNING):
+            report.error(f"{label}: the tool did not run every artifact asked for, so a zero "
+                         f"below may be one that never ran: {line.strip()}")
 
     caught = sorted({line.strip() for line in transcript.splitlines()
                      if CAUGHT_ERROR_RE.search(line)})
@@ -512,8 +554,11 @@ def _execute_tool(source, label, log_name, report, keep=False, declared_type=Non
     return produced, output_root, log_path
 
 
-def run_corpus(registry, registry_path, corpus, report, keep=False, keychain=None):
-    """Step 3: parse a corpus and compare produced rows against declared rows."""
+def run_corpus(registry, registry_path, corpus, report, keep=False, keychain=None, modules=None):
+    """Step 3: parse a corpus and compare produced rows against declared rows.
+
+    modules limits the run and the comparison to those module file names.
+    """
     entry = registry["samples"].get(corpus)
     if entry is None:
         report.error(f"--run '{corpus}' is not in the registry")
@@ -527,8 +572,19 @@ def run_corpus(registry, registry_path, corpus, report, keep=False, keychain=Non
         report.error(f"--run '{corpus}' points at a missing file: {source}")
         return
 
+    artifacts = read_artifacts()
+    plugins = None
+    if modules:
+        artifacts = {key: value for key, value in artifacts.items() if value[0] in modules}
+        if not any(corpus in (info.get("sample_data") or {}) for _, info in artifacts.values()):
+            report.error(f"--run '{corpus}': no artifact in {', '.join(modules)} records a "
+                         "value for this corpus, so there is nothing to compare")
+            return
+        plugins = profile_names(modules, artifacts)
+
     produced, _, _ = execute_tool(source, f"--run '{corpus}'", corpus, report, keep=keep,
-                                  declared_type=entry.get("input_type"), keychain=keychain)
+                                  declared_type=entry.get("input_type"), keychain=keychain,
+                                  plugins=plugins)
     if produced is None:
         return
 
@@ -537,7 +593,7 @@ def run_corpus(registry, registry_path, corpus, report, keep=False, keychain=Non
     checked = skipped = 0
     no_lava = []
     other_mode = []
-    for key, (module, info) in sorted(read_artifacts().items()):
+    for key, (module, info) in sorted(artifacts.items()):
         value = (info.get("sample_data") or {}).get(corpus)
         if value is None:
             continue
@@ -615,33 +671,36 @@ def changed_artifact_modules(report):
                    and name.endswith(".py")})
 
 
-def resolve_emit_modules(modules_arg, artifacts, report):
-    """The artifact modules --emit reports on, resolved and counted before the run.
+def named_modules(modules_arg, known, report):
+    """The module file names in a --modules value, or an empty list and an error.
 
-    A name that matches no artifact module is an error, never silently dropped:
-    an empty selection would otherwise run the whole image and print nothing,
-    which reads as success.
+    A name that matches no artifact module is an error, never silently dropped: an empty
+    selection would otherwise run the whole image and print nothing, which reads as success.
     """
+    wanted = []
+    for raw in modules_arg.split(","):
+        name = raw.strip()
+        if name:
+            wanted.append(name if name.endswith(".py") else f"{name}.py")
+    unknown = [name for name in wanted if name not in known]
+    if unknown or not wanted:
+        examples = ", ".join(sorted(known)[:5])
+        report.error(f"--modules names no artifact module: {', '.join(unknown) or 'it is empty'} "
+                     f"(module file names look like: {examples}, ...)")
+        return []
+    return wanted
+
+
+def resolve_emit_modules(modules_arg, artifacts, report):
+    """The artifact modules --emit reports on, resolved and counted before the run."""
     by_module = {}
     for key, (module, info) in artifacts.items():
         by_module.setdefault(module, []).append((key, info))
 
     if modules_arg:
-        wanted = []
-        for raw in modules_arg.split(","):
-            name = raw.strip()
-            if not name:
-                continue
-            if not name.endswith(".py"):
-                name += ".py"
-            wanted.append(name)
-        unknown = [name for name in wanted if name not in by_module]
-        if unknown:
-            known = ", ".join(sorted(by_module)[:5])
-            report.error(f"--modules names no artifact module: {', '.join(unknown)} "
-                         f"(module file names look like: {known}, ...)")
+        selected = named_modules(modules_arg, by_module, report)
+        if not selected:
             return {}
-        selected = wanted
     else:
         selected = [name for name in changed_artifact_modules(report)
                     if name in by_module]
@@ -685,7 +744,8 @@ def emit_counts(image, key, modules_arg, artifacts, report, keep=False, input_ty
         report.error(f"--input-type {input_type} is not one of {', '.join(RUNNABLE_TYPES)}")
         return
     produced, _, _ = execute_tool(source, "--emit", key, report, keep=keep,
-                                  declared_type=emit_input_type(source, input_type))
+                                  declared_type=emit_input_type(source, input_type),
+                                  plugins=profile_names(picked, artifacts))
     if produced is None:
         return
 
@@ -735,8 +795,9 @@ def main():
     parser.add_argument("--key", metavar="NAME",
                         help="image key to print in the emitted values (with --emit)")
     parser.add_argument("--modules", metavar="NAMES",
-                        help="comma-separated artifact module file names to emit for; "
-                             "defaults to the modules changed on the current branch")
+                        help="comma-separated artifact module file names to run, with --emit or "
+                             "--run; --emit defaults to the modules changed on the current "
+                             "branch, --run to every module")
     parser.add_argument("--keychain", metavar="PATH",
                         help="with --run: pass this keychain file to the tool, and compare only "
                              "the values that say \"run with --keychain\"")
@@ -746,6 +807,10 @@ def main():
 
     if args.input_type and not args.emit:
         parser.error("--input-type only means something with --emit")
+    if args.key and not args.emit:
+        parser.error("--key only means something with --emit")
+    if args.modules and not (args.emit or args.run):
+        parser.error("--modules only means something with --emit or --run")
     if args.keychain and not args.run:
         parser.error("--keychain only means something with --run")
     if args.keychain and not os.path.isfile(args.keychain):
@@ -766,18 +831,20 @@ def main():
         print("Emit")
         emit_counts(args.emit, args.key, args.modules, artifacts, report, keep=args.keep,
                     input_type=args.input_type)
-    elif args.key or args.modules:
-        report.error("--key and --modules only mean something with --emit")
 
     if args.registry:
         print("Registry")
         registry = load_registry(args.registry, report)
         if registry:
             check_registry(artifacts, registry, args.registry, args.verify_hashes, report)
-            if args.run:
+            modules = None
+            if args.run and args.modules is not None:
+                modules = named_modules(args.modules, {module for module, _ in artifacts.values()},
+                                        report)
+            if args.run and (modules or args.modules is None):
                 print("Row counts")
                 run_corpus(registry, args.registry, args.run, report, keep=args.keep,
-                           keychain=args.keychain)
+                           keychain=args.keychain, modules=modules)
     elif not args.emit:
         if args.run or args.verify_hashes:
             report.error(f"--run and --verify-hashes need --registry (or {SAMPLES_ENV})")
