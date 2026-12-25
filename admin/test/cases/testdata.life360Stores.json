@@ -26,6 +26,28 @@
                     "data": []
                 }
             },
+            "life360CircleDriveWaypoints": {
+                "search_patterns": [
+                    "*/Library/Application Support/DriveModelStore.sqlite*",
+                    "*/.com.apple.mobile_container_manager.metadata.plist"
+                ],
+                "file_count": 2,
+                "expected_output": {
+                    "headers": [],
+                    "data": []
+                }
+            },
+            "life360CircleDriveEvents": {
+                "search_patterns": [
+                    "*/Library/Application Support/DriveModelStore.sqlite*",
+                    "*/.com.apple.mobile_container_manager.metadata.plist"
+                ],
+                "file_count": 2,
+                "expected_output": {
+                    "headers": [],
+                    "data": []
+                }
+            },
             "life360Places": {
                 "search_patterns": [
                     "*/Library/Application Support/L360CoreDataStore.sqlite*",

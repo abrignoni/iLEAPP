@@ -1,0 +1,76 @@
+{
+  "metadata": {
+    "module_name": "life360Stores",
+    "artifact_name": "Life360 - Circle Drive Waypoints",
+    "function_name": "life360CircleDriveWaypoints",
+    "case_number": "casesynthetic_ios18",
+    "number_of_columns": 8,
+    "number_of_rows": 4,
+    "total_data_size_bytes": 862,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/life360Stores/testdata.life360Stores.life360CircleDriveWaypoints.casesynthetic_ios18.zip",
+    "start_time": "2026-12-25T14:20:42.041405+00:00",
+    "end_time": "2026-12-25T14:20:42.069564+00:00",
+    "run_time_seconds": 0.0020220279693603516,
+    "last_commit": {
+      "hash": "ddde6008ee49fd57841af3026244a89981a5668b",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-25T08:31:42-05:00",
+      "message": "Life360 Circle Drive Waypoints and Circle Drive Events: new reports"
+    }
+  },
+  "headers": [
+    "Waypoint Time",
+    "Drive ID",
+    "User ID",
+    "Latitude",
+    "Longitude",
+    "Speed (as stored)",
+    "Accuracy (as stored)",
+    "Source File"
+  ],
+  "data": [
+    [
+      1768478430,
+      "00000000-0000-0000-0000-00000000a01f",
+      "00000000-0000-0000-0000-00000000a001",
+      0.5,
+      -150.5,
+      12.0,
+      7.0,
+      "private/var/mobile/Containers/Data/Application/00000000-0000-0000-0000-0000000000C0/Library/Application Support/DriveModelStore.sqlite"
+    ],
+    [
+      1768478460,
+      "00000000-0000-0000-0000-00000000a01f",
+      "00000000-0000-0000-0000-00000000a001",
+      0.51,
+      -150.51,
+      11.0,
+      6.0,
+      "private/var/mobile/Containers/Data/Application/00000000-0000-0000-0000-0000000000C0/Library/Application Support/DriveModelStore.sqlite"
+    ],
+    [
+      1768482060,
+      "00000000-0000-0000-0000-00000000a020",
+      "00000000-0000-0000-0000-00000000a002",
+      0.52,
+      -150.52,
+      13.0,
+      8.0,
+      "private/var/mobile/Containers/Data/Application/00000000-0000-0000-0000-0000000000C0/Library/Application Support/DriveModelStore.sqlite"
+    ],
+    [
+      1768487400,
+      "",
+      "",
+      0.53,
+      -150.53,
+      14.0,
+      9.0,
+      "private/var/mobile/Containers/Data/Application/00000000-0000-0000-0000-0000000000C0/Library/Application Support/DriveModelStore.sqlite"
+    ]
+  ]
+}

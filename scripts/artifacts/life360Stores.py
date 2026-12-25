@@ -6,24 +6,24 @@ __artifacts_v2__ = {
                        "stored for each drive.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": ("Read from ZDRIVEMODEL in DriveModelStore.sqlite, with circle IDs from ZCIRCLEDRIVEMODEL."
-                 " All times are Cocoa seconds. Duration, distance and speed are as stored, without units."
-                 " User ID is ZUSERID as stored; hc_ios18_7 and hc_ios26 each held two distinct values. On"
-                 " hc_ios18_7 and hc_ios26 (65 rows) Drive Type, User Mode and User Tag held 2, 0 and -1, "
-                 "Score held 80 on 38 rows and 1 on 27, Rideshare Vendor was null, and Created At equalled"
-                 " Updated At on every row. These are cached drive summaries; they do not show who was in "
-                 "a vehicle. Rideshare Vendor is blank where the table has no ZRIDESHAREVENDOR column "
-                 "(dexter_ios18, Life360 25.37.0). ZDRIVEWAYPOINTMODEL (120 rows on hc_ios18_7, 966 on "
-                 "hc_ios26) and ZDRIVEEVENTMODEL (1 row on each) are not parsed. Times render in UTC. "
-                 "Developed on Life360 26.34.0.5 (iOS 18.6). Results on other versions are in sample_data."
-                 " Reads only the main app container (container identifier com.life360.safetymap); "
-                 "extension containers and iTunes backups are not read, and skipped files are named in the"
-                 " run log. Only the live database with its WAL applied is read here; older drives found "
-                 "in the main database file and the committed WAL transactions are in the Recovered Drives"
-                 " artifact."),
+        "notes": ("Read from ZDRIVEMODEL in DriveModelStore.sqlite, with circle IDs from ZCIRCLEDRIVEMODEL. All "
+                 "times are Cocoa seconds. Duration, distance and speed are as stored, without units. User ID "
+                 "is ZUSERID as stored; hc_ios18_7 and hc_ios26 each held two distinct values. On hc_ios18_7 "
+                 "and hc_ios26 (65 rows) Drive Type, User Mode and User Tag held 2, 0 and -1, Score held 80 on "
+                 "38 rows and 1 on 27, Rideshare Vendor was null, and Created At equalled Updated At on every "
+                 "row. These are cached drive summaries; they do not show who was in a vehicle. Rideshare "
+                 "Vendor is blank where the table has no ZRIDESHAREVENDOR column (dexter_ios18, Life360 "
+                 "25.37.0). ZDRIVEWAYPOINTMODEL and ZDRIVEEVENTMODEL are read by the Circle Drive Waypoints "
+                 "and Circle Drive Events artifacts, and ZCIRCLECURSORMODEL (1 row on hc_ios18_7 and 1 on "
+                 "hc_ios26) is not parsed. Times render in UTC. Developed on Life360 26.34.0.5 (iOS 18.6). "
+                 "Results on other versions are in sample_data. Reads only the main app container (container "
+                 "identifier com.life360.safetymap); extension containers and iTunes backups are not read, and "
+                 "skipped files are named in the run log. Only the live database with its WAL applied is read "
+                 "here; older drives found in the main database file and the committed WAL transactions are in "
+                 "the Recovered Drives artifact."),
         "paths": ('*/Library/Application Support/DriveModelStore.sqlite*',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": "standard",
@@ -37,6 +37,103 @@ __artifacts_v2__ = {
             "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 0 rows",
             "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 11 rows",
             "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 54 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 0 rows",
+        },
+    },
+    "life360CircleDriveWaypoints": {
+        "name": "Life360 - Circle Drive Waypoints",
+        "description": "The route points Life360 stored for drives in its DriveModelStore database, with the time, "
+                       "coordinates, speed and accuracy of each and the drive and user ID it belongs to.",
+        "author": '@AlexisBrignoni, Claude',
+        "creation_date": "2026-12-25",
+        "last_update_date": "2026-12-25",
+        "requirements": "none",
+        "category": "Locations & Maps",
+        "notes": ("Read from ZDRIVEWAYPOINTMODEL in DriveModelStore.sqlite, joined through ZDRIVE to the "
+                 "ZDRIVEMODEL row for the drive ID and user ID. The drives are those of the Circle Drives "
+                 "artifact, which shows their start and end times under the same Drive ID. User ID is the "
+                 "one stored for the drive and can differ from the signed-in account's. A row shows a "
+                 "point the app stored for that drive. With either user ID, it does not by itself place "
+                 "this device at the point. On hc_ios26, 846 of the 966 waypoints are of a drive with a "
+                 "user ID other than the signed-in account's, one the Member and Circle Settings artifact "
+                 "shows as a circle member's; the other 120, and all 120 on hc_ios18_7, are of a drive "
+                 "with the account's own. Those 120 are the same drive on both images. So on hc_ios18_7 "
+                 "Drive ID and User ID held one value on all 120 rows. Only that drive and the one other "
+                 "on hc_ios26 have waypoints, of the 11 and 54 drives stored. Every waypoint time was from"
+                 " the start time to the end time of its drive, and the first and last equalled them. A "
+                 "waypoint whose drive row is gone would show blank drive columns; none did on these "
+                 "images. Speed and Accuracy are as stored, without units; the highest waypoint speed of "
+                 "each drive was within 0.1 of the Top Speed stored for the drive. Overlap with the "
+                 "Movement Waypoints artifact: on hc_ios18_7, 119 of the 120 have a point there within one"
+                 " second and 0.0001 degree; on hc_ios26 the stores it reads held no points, so that "
+                 "artifact shows none of the 966. The table is there and empty on dexter_ios18, and the "
+                 "other six images have no DriveModelStore.sqlite. The row's own ID (ZID) is not reported."
+                 " Times are Cocoa seconds, rendered in UTC. Reads only the main app container (container "
+                 "identifier com.life360.safetymap); extension containers and iTunes backups are not read,"
+                 " and skipped files are named in the run log. Only the live database with its WAL applied"
+                 " is read. The Recovered Drives artifact does not recover rows of this table; on "
+                 "hc_ios18_7 the log's earlier states held none that the live database lacks, and hc_ios26"
+                 " has no log."),
+        "paths": ('*/Library/Application Support/DriveModelStore.sqlite*',
+                  '*/.com.apple.mobile_container_manager.metadata.plist',),
+        "output_types": "all",
+        "kml_columns": ("User ID", "Drive ID"),
+        "artifact_icon": "route",
+        "sample_data": {
+            "abe_ios16": "iOS 16.5 | Life360 23.19.0 | 0 rows",
+            "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 0 rows",
+            "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
+            "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 120 rows",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 966 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 0 rows",
+        },
+    },
+    "life360CircleDriveEvents": {
+        "name": "Life360 - Circle Drive Events",
+        "description": "The driving events Life360 stored for drives in its DriveModelStore database, with the type, "
+                       "time, coordinates, speed and accuracy of each and the drive and user ID it belongs to.",
+        "author": '@AlexisBrignoni, Claude',
+        "creation_date": "2026-12-25",
+        "last_update_date": "2026-12-25",
+        "requirements": "none",
+        "category": "Locations & Maps",
+        "notes": ("Read from ZDRIVEEVENTMODEL in DriveModelStore.sqlite, joined through ZDRIVE to the "
+                 "ZDRIVEMODEL row for the drive ID and user ID. Event Type is ZEVENTTYPE as stored; DISTRACTED "
+                 "was the only value seen, and what the app counts as one is not established. User ID is the "
+                 "one stored for the drive and can differ from the signed-in account's. A row shows an event "
+                 "the app stored for that drive. With either user ID, it does not by itself place this device "
+                 "at the coordinates. An event whose drive row is gone would show blank drive columns; none "
+                 "did on these images. hc_ios18_7 and hc_ios26 held one event each, the same one, in a drive "
+                 "with the signed-in account's own user ID and a Distracted Count of 1. Circle Drives shows a "
+                 "Distracted Count above 0 on 7 of 11 drives on hc_ios18_7 and 12 of 54 on hc_ios26, so a "
+                 "drive with no row here can still have counted events. Speed and Accuracy are as stored, "
+                 "without units. Overlap: on hc_ios18_7 the Driving Incidents artifact has two "
+                 "distractedDriving incidents within one second and 0.0001 degree of it. On hc_ios26 the "
+                 "stores that artifact reads held no incidents. The table is there and empty on dexter_ios18, "
+                 "and the other six images have no DriveModelStore.sqlite. The row's own ID (ZID) is not "
+                 "reported. Times are Cocoa seconds, rendered in UTC. Reads only the main app container "
+                 "(container identifier com.life360.safetymap); extension containers and iTunes backups are "
+                 "not read, and skipped files are named in the run log. Only the live database with its WAL "
+                 "applied is read. The Recovered Drives artifact does not recover rows of this table; on "
+                 "hc_ios18_7 the log's earlier states held none that the live database lacks, and hc_ios26 has "
+                 "no log."),
+        "paths": ('*/Library/Application Support/DriveModelStore.sqlite*',
+                  '*/.com.apple.mobile_container_manager.metadata.plist',),
+        "output_types": "all",
+        "kml_columns": ("Event Type (as stored)", "User ID", "Drive ID"),
+        "artifact_icon": "alert-triangle",
+        "sample_data": {
+            "abe_ios16": "iOS 16.5 | Life360 23.19.0 | 0 rows",
+            "felix_ios17": "iOS 17.6.1 | Life360 24.34.0 | 0 rows",
+            "fsfull002_ios17": "iOS 17.1 | Life360 23.43.1 | 0 rows",
+            "iphone11_ios17": "iOS 17.3 | Life360 24.28.0 | 0 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 1 row",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 1 row",
             "otto_ios17": "iOS 17.5.1 | Life360 24.31.0 | 0 rows",
         },
     },
@@ -262,20 +359,24 @@ __artifacts_v2__ = {
                        "their base64 JSON form.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": ("Read from the MemberCircleSettings.Type, CircleSettings.Type and UserSettings.Type "
-                 "arrays in com.life360.safetymap.plist. Each holds alternating setting names and base64 "
-                 "JSON values; Value is the decoded JSON, or the stored text when it does not decode. "
-                 "Scope says which array. Last Retrieved is Cocoa seconds. The plist also holds a date for"
-                 " most setting names, in keys that start with com.life360.datakit and end with the "
-                 "setting name (7 to 11 on six tested images); they are not reported and what they mark is"
-                 " not established. On dexter_ios18, 8 of the 10 are about 118 days later than the newest "
-                 "Last Retrieved. What each setting controls is not established beyond its name. Times "
-                 "render in UTC. Developed on Life360 26.34.0.5 (iOS 18.6). Results on other versions are "
-                 "in sample_data. Reads only the main app container (container identifier "
-                 "com.life360.safetymap); iTunes backups are not read."),
+        "notes": ("Read from the MemberCircleSettings.Type, CircleSettings.Type and UserSettings.Type arrays in "
+                 "com.life360.safetymap.plist. Each holds alternating setting names and base64 JSON values; "
+                 "Value is the decoded JSON, or the stored text when it does not decode. Scope says which "
+                 "array. Last Retrieved is Cocoa seconds. Setting Key Date is the plist date kept in the key "
+                 "made of the array's name and the setting name "
+                 "(com.life360.datakit.UserSettings.Type.flightDetectionStatus, for example). There is one per "
+                 "array and setting name, so every member and circle with that setting shows the same date. "
+                 "What it marks is not established. On the 101 rows that have one (six tested images) it was "
+                 "from less than a second to 212 days after Last Retrieved. It is blank on the "
+                 "internalPersonalizedAdsEnabled rows of hc_ios18_7 and hc_ios26, which have no such key. The "
+                 "key for createBubbleEnabled, a setting with no row on the six images, is not reported. What "
+                 "each setting controls is not established beyond its name. Times render in UTC. Developed on "
+                 "Life360 26.34.0.5 (iOS 18.6). Results on other versions are in sample_data. Reads only the "
+                 "main app container (container identifier com.life360.safetymap); iTunes backups are not "
+                 "read."),
         "paths": ('*/Library/Preferences/com.life360.safetymap.plist',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": "standard",
@@ -477,6 +578,44 @@ def life360CircleDrives(context):
     data_headers, data_list = columns_first(data_headers, data_list, ('Start Time', 'End Time', 'Created At',
         'Updated At', 'Last Retrieved', 'Drive ID', 'User ID', 'Circle IDs'))
     return data_headers, data_list, '\n'.join(context.get_relative_path(p) for p in paths)
+
+
+def _drive_points(context, table, time_column, columns):
+    """Rows of a table that belongs to ZDRIVEMODEL: its time, the drive and user ID, then columns."""
+    data_list = []
+    paths = _find(context, 'DriveModelStore.sqlite')
+    query = f'''
+    SELECT {time_column}, d.ZID, d.ZUSERID, {', '.join(columns)}
+    FROM {table} p LEFT JOIN ZDRIVEMODEL d ON d.Z_PK = p.ZDRIVE
+    ORDER BY {time_column}
+    '''
+    for path in paths:
+        rel = context.get_relative_path(path)
+        for row in read_life360_rows(path, query, rel):
+            data_list.append((_cocoa(row[0]), *(_as_stored(v) for v in row[1:]), rel))
+    return data_list, '\n'.join(context.get_relative_path(p) for p in paths)
+
+
+@artifact_processor
+def life360CircleDriveWaypoints(context):
+    data_headers = (
+        ('Waypoint Time', 'datetime'), 'Drive ID', 'User ID', ('Latitude', 'latitude'),
+        ('Longitude', 'longitude'), 'Speed (as stored)', 'Accuracy (as stored)', 'Source File',
+    )
+    data_list, source_path = _drive_points(context, 'ZDRIVEWAYPOINTMODEL', 'p.ZTIMESTAMP', (
+        'p.ZLAT', 'p.ZLON', 'p.ZSPEED', 'p.ZACCURACY'))
+    return data_headers, data_list, source_path
+
+
+@artifact_processor
+def life360CircleDriveEvents(context):
+    data_headers = (
+        ('Event Time', 'datetime'), 'Drive ID', 'User ID', 'Event Type (as stored)', ('Latitude', 'latitude'),
+        ('Longitude', 'longitude'), 'Speed (as stored)', 'Accuracy (as stored)', 'Source File',
+    )
+    data_list, source_path = _drive_points(context, 'ZDRIVEEVENTMODEL', 'p.ZEVENTTIME', (
+        'p.ZEVENTTYPE', 'p.ZLAT', 'p.ZLON', 'p.ZSPEED', 'p.ZACCURACY'))
+    return data_headers, data_list, source_path
 
 
 @artifact_processor
@@ -756,7 +895,7 @@ def _decode_setting(raw):
 @artifact_processor
 def life360MemberSettings(context):
     data_headers = ('Scope', 'Member ID', 'Circle ID', 'Setting', 'Value', ('Last Retrieved', 'datetime'),
-                    'Source File')
+                    ('Setting Key Date', 'datetime'), 'Source File')
     data_list = []
     paths = _find(context, 'com.life360.safetymap.plist')
     for path in paths:
@@ -781,9 +920,10 @@ def life360MemberSettings(context):
                 for index in range(0, len(store) - 1, 2):
                     data_list.append((scope, _as_stored(block.get('memberID')), _as_stored(block.get('circleID')),
                                       _as_stored(store[index]), _decode_setting(store[index + 1]),
-                                      _cocoa(block.get('lastRetrieved')), rel))
-    data_headers, data_list = columns_first(data_headers, data_list, ('Last Retrieved', 'Member ID',
-        'Circle ID'))
+                                      _cocoa(block.get('lastRetrieved')),
+                                      _plist_date(plist.get(f'{key}.{store[index]}')), rel))
+    data_headers, data_list = columns_first(data_headers, data_list, ('Last Retrieved',
+        'Setting Key Date', 'Member ID', 'Circle ID'))
     return data_headers, data_list, '\n'.join(context.get_relative_path(p) for p in paths)
 
 
