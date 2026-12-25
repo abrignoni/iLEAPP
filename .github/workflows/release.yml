@@ -103,25 +103,6 @@ jobs:
         with:
           python-version: '3.14'
 
-      - name: Provide OpenSSL for the cryptography source build (Windows arm64 only)
-        # See test_builds.yml: cryptography publishes no win_arm64 wheels.
-        if: matrix.os == 'windows-11-arm'
-        shell: pwsh
-        run: |
-          $vcpkg = 'vcpkg'
-          if (-not (Get-Command vcpkg -ErrorAction SilentlyContinue)) {
-            git clone --depth 1 https://github.com/microsoft/vcpkg C:\vcpkg-local
-            & C:\vcpkg-local\bootstrap-vcpkg.bat
-            $vcpkg = 'C:\vcpkg-local\vcpkg.exe'
-          }
-          & $vcpkg install openssl:arm64-windows-static-md
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          $roots = @('C:\vcpkg-local', $env:VCPKG_INSTALLATION_ROOT) | Where-Object { $_ }
-          $installed = $roots | ForEach-Object { Join-Path $_ 'installed\arm64-windows-static-md' } | Where-Object { Test-Path $_ } | Select-Object -First 1
-          if (-not $installed) { Write-Error 'vcpkg OpenSSL install dir not found'; exit 1 }
-          "OPENSSL_DIR=$installed" | Out-File -FilePath $env:GITHUB_ENV -Append
-          "OPENSSL_STATIC=1" | Out-File -FilePath $env:GITHUB_ENV -Append
-
       - name: Linux, the window's toolkit and a display for its self-check
         if: runner.os == 'Linux'
         run: |
