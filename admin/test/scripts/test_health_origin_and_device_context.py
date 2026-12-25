@@ -3,11 +3,13 @@ import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.artifacts import ConnectedDeviceInformation as module
 
+COCOA = datetime(2001, 1, 1, tzinfo=timezone.utc).timestamp()
 SECURE = '''
 CREATE TABLE objects (creation_date REAL, provenance INTEGER);
 CREATE TABLE data_provenances (ROWID INTEGER PRIMARY KEY, origin_product_type TEXT, origin_build TEXT, source_id INTEGER);
@@ -43,6 +45,14 @@ class TestHealthOriginAndDeviceContext(unittest.TestCase):
                 name, row = self.run_artifact(function, 'healthdb_secure.sqlite', SECURE)
                 self.assertEqual(name, expected)
                 self.assertEqual(row['Origin Product Type'], 'Watch0,1')
+                self.assertEqual([(name, value.timestamp() - COCOA) for name, value in list(row.items())[:2]],
+                                 [('Earliest Record Added or Deleted', 100), ('Latest Record Added or Deleted', 200)])
+
+    def test_a_build_with_one_creation_time_is_reported(self):
+        _, row = self.run_artifact('connected_device_info_device_history', 'healthdb_secure.sqlite',
+                                   SECURE.replace('(200, 1)', '(100, 1)'))
+        self.assertEqual(row['Origin Build'], '1A1')
+        self.assertEqual(row['Earliest Record Added or Deleted'], row['Latest Record Added or Deleted'])
 
     def test_device_context_does_not_call_its_product_type_an_origin(self):
         name, row = self.run_artifact('connected_device_information_current_device_info', 'healthdb.sqlite', CONTEXT)
