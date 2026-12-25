@@ -182,6 +182,10 @@ def build_container(root):
           ZTOPSPEED FLOAT, ZUPDATEDAT TIMESTAMP, ZID VARCHAR, ZUSERID VARCHAR, ZRIDESHAREVENDOR VARCHAR);
         CREATE TABLE ZCIRCLEDRIVEMODEL (Z_PK INTEGER PRIMARY KEY, Z_ENT INTEGER, Z_OPT INTEGER, ZDRIVE INTEGER,
           ZCIRCLEID VARCHAR, ZID VARCHAR);
+        CREATE TABLE ZDRIVEWAYPOINTMODEL (Z_PK INTEGER PRIMARY KEY, Z_ENT INTEGER, Z_OPT INTEGER, ZDRIVE INTEGER,
+          ZACCURACY FLOAT, ZLAT FLOAT, ZLON FLOAT, ZSPEED FLOAT, ZTIMESTAMP TIMESTAMP, ZID VARCHAR);
+        CREATE TABLE ZDRIVEEVENTMODEL (Z_PK INTEGER PRIMARY KEY, Z_ENT INTEGER, Z_OPT INTEGER, ZDRIVE INTEGER,
+          ZACCURACY FLOAT, ZEVENTTIME TIMESTAMP, ZLAT FLOAT, ZLON FLOAT, ZSPEED FLOAT, ZEVENTTYPE VARCHAR, ZID VARCHAR);
     ''')
     for i, (user, start) in enumerate([(USER, T0), (MEMBER2, T0 + 3600), (USER, T0 + 7200)], 1):
         c = start - COCOA
@@ -189,6 +193,13 @@ def build_container(root):
                     (i, i, c + 700, c + 600, c + 800.5, c, c + 700, lid(30 + i), user))
         con.execute('INSERT INTO ZCIRCLEDRIVEMODEL VALUES (?,2,1,?,?,?)', (i, i, CIRCLE1, lid(40 + i)))
     con.execute('INSERT INTO ZCIRCLEDRIVEMODEL VALUES (4,2,1,1,?,?)', (CIRCLE2, lid(44)))
+    # two drives of different users, rows out of time order, and one row whose drive is gone
+    for i, (drive, when, step) in enumerate([(1, T0 + 60.5, 0.01), (1, T0 + 30, 0.0), (2, T0 + 3660, 0.02),
+                                             (9, T0 + 9000, 0.03)], 1):
+        con.execute('INSERT INTO ZDRIVEWAYPOINTMODEL VALUES (?,5,1,?,?,?,?,?,?,?)',
+                    (i, drive, 5.0 + i, LAT + step, LON - step, 10.0 + i, when - COCOA, lid(60 + i)))
+    con.execute("INSERT INTO ZDRIVEEVENTMODEL VALUES (1,6,1,2,7.5,?,?,?,13.25,'SYNTHETIC_EVENT',?)",
+                (T0 + 3661 - COCOA, LAT + 0.02, LON - 0.02, lid(70)))
     con.commit()
     con.close()
 
@@ -248,6 +259,11 @@ def build_container(root):
             'circleID': CIRCLE1, 'lastRetrieved': T0 - COCOA, 'store': ['crashDetectionLimitationStatus', 'bm90LWFjY2VwdGVk']}]).encode(),
         'com.life360.datakit.UserSettings.Type': json.dumps([{
             'lastRetrieved': T0 - COCOA, 'store': ['contactsSettings', 'eyJ2aXNpYmlsaXR5IjoxfQ==', 'broken', '!!notbase64']}]).encode(),
+        # one date per scope and setting name; 'broken' has none
+        'com.life360.datakit.MemberCircleSettings.Type.driveDetectionStatus': datetime(2026, 1, 16, 9, 0, 0),
+        'com.life360.datakit.MemberCircleSettings.Type.driveAlertsEnabled': datetime(2026, 1, 17, 9, 30, 0),
+        'com.life360.datakit.CircleSettings.Type.crashDetectionLimitationStatus': datetime(2026, 1, 18, 10, 0, 0),
+        'com.life360.datakit.UserSettings.Type.contactsSettings': datetime(2026, 1, 19, 11, 0, 0),
         'deviceRegistrationInfo': {'appVersion': '26.34.0.5', 'deviceName': 'iPhone', 'deviceType': 'iphone',
                                    'deviceVersion': '18.6', 'deviceUdid': uid(0x1234), 'appId': 'safetymap',
                                    'carrier': 'Example Mobile', 'deviceToken': 'ff' * 8, 'deviceModel': 'iPhone15,2'},

@@ -4,25 +4,26 @@
     "artifact_name": "Life360 - Member and Circle Settings",
     "function_name": "life360MemberSettings",
     "case_number": "casesynthetic_ios18",
-    "number_of_columns": 7,
+    "number_of_columns": 8,
     "number_of_rows": 5,
-    "total_data_size_bytes": 1051,
+    "total_data_size_bytes": 1091,
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/life360Stores/testdata.life360Stores.life360MemberSettings.casesynthetic_ios18.zip",
-    "start_time": "2026-10-21T20:23:50.337165+00:00",
-    "end_time": "2026-10-21T20:23:50.348649+00:00",
-    "run_time_seconds": 0.0005099773406982422,
+    "start_time": "2026-12-25T14:02:11.024511+00:00",
+    "end_time": "2026-12-25T14:02:11.049424+00:00",
+    "run_time_seconds": 0.000576019287109375,
     "last_commit": {
-      "hash": "027b1863890c12f5576b7f5db92305678e569fa2",
-      "author_name": "cybermike81",
-      "author_email": "cybermike81@users.noreply.github.com",
-      "date": "2026-10-21T19:47:17+00:00",
-      "message": "chore(life360): record sample_data for the private iOS 18.6 extraction"
+      "hash": "4b5de7bd231039a907b688f95b347f318e411b40",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-25T08:31:42-05:00",
+      "message": "Life360 Circle Drive Waypoints and Circle Drive Events: new reports"
     }
   },
   "headers": [
     "Last Retrieved",
+    "Setting Key Date",
     "Member ID",
     "Circle ID",
     "Scope",
@@ -33,6 +34,7 @@
   "data": [
     [
       1768478400,
+      1768554000,
       "00000000-0000-0000-0000-00000000a001",
       "00000000-0000-0000-0000-00000000a00a",
       "member",
@@ -42,6 +44,7 @@
     ],
     [
       1768478400,
+      1768642200,
       "00000000-0000-0000-0000-00000000a001",
       "00000000-0000-0000-0000-00000000a00a",
       "member",
@@ -51,6 +54,7 @@
     ],
     [
       1768478400,
+      1768730400,
       "",
       "00000000-0000-0000-0000-00000000a00a",
       "circle",
@@ -60,6 +64,7 @@
     ],
     [
       1768478400,
+      1768820400,
       "",
       "",
       "user",
@@ -69,6 +74,7 @@
     ],
     [
       1768478400,
+      "",
       "",
       "",
       "user",

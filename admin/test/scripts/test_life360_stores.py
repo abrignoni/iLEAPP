@@ -11,6 +11,7 @@ import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
+import xml.etree.ElementTree as ET
 
 from admin.test.fixtures.life360 import make_synthetic_life360 as fixture
 from scripts import ilapfuncs, life360_common
@@ -104,6 +105,54 @@ class Life360StoreTests(unittest.TestCase):
         drives = _run(stores, 'life360CircleDrives', self.root)
         self.assertEqual(len(drives), 3)
         self.assertTrue(all(row['Last Retrieved'].microsecond == 500000 for row in drives))
+
+    def test_drive_waypoints_and_events_carry_their_own_drive(self):
+        rows = _run(stores, 'life360CircleDriveWaypoints', self.root)
+        self.assertEqual([(row['Waypoint Time'].timestamp() - fixture.T0, row['User ID']) for row in rows],
+                         [(30, fixture.USER), (60.5, fixture.USER), (3660, fixture.MEMBER2), (9000, '')])
+        self.assertEqual([row[name] for name in ('Drive ID', 'Latitude', 'Longitude', 'Speed (as stored)',
+                                                 'Accuracy (as stored)') for row in rows[1:2]],
+                         [fixture.lid(31), fixture.LAT + 0.01, fixture.LON - 0.01, 11.0, 6.0])
+        self.assertEqual(list(rows[0])[:3], ['Waypoint Time', 'Drive ID', 'User ID'])
+        self.assertEqual(rows[3]['Drive ID'], '')
+        event, = _run(stores, 'life360CircleDriveEvents', self.root)
+        self.assertEqual(list(event)[:3], ['Event Time', 'Drive ID', 'User ID'])
+        self.assertEqual(event['Event Time'], datetime.fromtimestamp(fixture.T0 + 3661, timezone.utc))
+        self.assertEqual([event[name] for name in ('Drive ID', 'User ID', 'Event Type (as stored)', 'Latitude',
+                                                   'Longitude', 'Speed (as stored)', 'Accuracy (as stored)')],
+                         [fixture.lid(32), fixture.MEMBER2, 'SYNTHETIC_EVENT', fixture.LAT + 0.02,
+                          fixture.LON - 0.02, 13.25, 7.5])
+
+    def test_drive_placemarks_name_the_user_and_the_drive(self):
+        expected = {
+            'life360CircleDriveWaypoints': [f' - User ID: {user} - Drive ID: {fixture.lid(drive)}' for user, drive in
+                                            ((fixture.USER, 31), (fixture.USER, 31), (fixture.MEMBER2, 32))] + [''],
+            'life360CircleDriveEvents': [' - Event Type (as stored): SYNTHETIC_EVENT'
+                                         f' - User ID: {fixture.MEMBER2} - Drive ID: {fixture.lid(32)}']}
+        for name, endings in expected.items():
+            block = stores.__artifacts_v2__[name]
+            rows = _run(stores, name, self.root)
+            report = self.root.parent / 'report' / 'Locations' / block['name']
+            report.mkdir(parents=True)
+            ilapfuncs.kmlgen(str(report), block['name'], [tuple(row.values()) for row in rows], list(rows[0]),
+                             block['kml_columns'])
+            tree = ET.parse(report.parents[1] / '_KML Exports' / f"{block['name']}.kml")
+            marks = [mark.text for mark in tree.iter('{http://www.opengis.net/kml/2.2}description')]
+            self.assertEqual([mark.partition(block['name'])[2] for mark in marks], endings)
+
+    def test_each_setting_shows_the_date_kept_for_its_own_scope_and_name(self):
+        path = self.root / 'Library/Preferences/com.life360.safetymap.plist'
+        preferences = plistlib.loads(path.read_bytes())
+        # the same setting name in another scope has another date
+        preferences['com.life360.datakit.UserSettings.Type.driveAlertsEnabled'] = datetime(2026, 2, 1)
+        path.write_bytes(plistlib.dumps(preferences))
+        dates = {row['Setting']: row['Setting Key Date']
+                 for row in _run(stores, 'life360MemberSettings', self.root)}
+        self.assertEqual(dates, {
+            'driveDetectionStatus': datetime(2026, 1, 16, 9, tzinfo=timezone.utc),
+            'driveAlertsEnabled': datetime(2026, 1, 17, 9, 30, tzinfo=timezone.utc),
+            'crashDetectionLimitationStatus': datetime(2026, 1, 18, 10, tzinfo=timezone.utc),
+            'contactsSettings': datetime(2026, 1, 19, 11, tzinfo=timezone.utc), 'broken': ''})
 
     def test_equal_position_and_time_keep_both_point_sources(self):
         rows = _run(awareness, 'life360MovementWaypoints', self.root)

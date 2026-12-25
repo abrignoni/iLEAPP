@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "module_name": "life360Stores",
+    "artifact_name": "Life360 - Circle Drive Events",
+    "function_name": "life360CircleDriveEvents",
+    "case_number": "casesynthetic_ios18",
+    "number_of_columns": 9,
+    "number_of_rows": 1,
+    "total_data_size_bytes": 250,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/life360Stores/testdata.life360Stores.life360CircleDriveEvents.casesynthetic_ios18.zip",
+    "start_time": "2026-12-25T13:42:22.702985+00:00",
+    "end_time": "2026-12-25T13:42:22.752275+00:00",
+    "run_time_seconds": 0.0007939338684082031,
+    "last_commit": {
+      "hash": "3286f4f84c1cfdeb1ac6f8597322b1f390382d88",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-25T08:31:42-05:00",
+      "message": "Life360 Circle Drive Waypoints and Circle Drive Events: new reports"
+    }
+  },
+  "headers": [
+    "Event Time",
+    "Drive ID",
+    "User ID",
+    "Event Type (as stored)",
+    "Latitude",
+    "Longitude",
+    "Speed (as stored)",
+    "Accuracy (as stored)",
+    "Source File"
+  ],
+  "data": [
+    [
+      1768482061,
+      "00000000-0000-0000-0000-00000000a020",
+      "00000000-0000-0000-0000-00000000a002",
+      "SYNTHETIC_EVENT",
+      0.52,
+      -150.52,
+      13.25,
+      7.5,
+      "private/var/mobile/Containers/Data/Application/00000000-0000-0000-0000-0000000000C0/Library/Application Support/DriveModelStore.sqlite"
+    ]
+  ]
+}
