@@ -212,6 +212,23 @@ class TestPhotosAnalysisColumns(unittest.TestCase):
                                       for name, label in labels.values()})
                     self.assertEqual(row['zMoment-GPS Horizontal Accuracy'], shown)
 
+    def test_burst_rows_show_the_stored_trashed_state(self):
+        cases = {0: '0-Asset Not In Trash-Recently Deleted-0', 1: '1-Asset In Trash-Recently Deleted-1',
+                 7: 'Unknown-New-Value!: 7', None: None, 'absent': None}
+        for function, versions in (('Ph009_1BurstAvalanchePhDaPsql', ('13.3.1', '16.5', '18.3.2')),
+                                   ('Ph009_3BurstAvalancheGenPlayPsql', ('18.3.2',))):
+            for ios in versions:
+                for stored, shown in cases.items():
+                    table = 'ZGENERICASSET' if ios.startswith('13') else 'ZASSET'
+                    drop = ('ZTRASHEDSTATE',) if stored == 'absent' else ()
+                    values = {table: {'ZTRASHEDSTATE': stored, 'ZDIRECTORY': 'folder'}}
+                    with self.subTest(function=function, ios=ios, stored=stored), patch.dict(VALUES, values):
+                        headers, rows = run('Ph009BurstAvalanche', function, ios, names={}, drop=drop)
+                        self.assertEqual([len(row) for row in rows], [len(headers)])
+                        row = by_name(headers, rows[0])
+                        self.assertEqual(row['zAsset-Trashed State-RecentlyDeleted'], shown)
+                        self.assertEqual(row['zAsset-Directory-Path'], 'folder')
+
     def test_ios_17_suggestions_are_read_through_the_stored_entity_number(self):
         for ios, entity in (('17.0', 58), ('17.5.1', 58), ('17.6.1', 59)):
             for function in (ANALYSIS[6][1], ANALYSIS[7][1]):
