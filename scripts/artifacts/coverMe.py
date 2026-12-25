@@ -64,34 +64,31 @@ __artifacts_v2__ = {
                        "attachment path it names.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "One row per row of the sms table in Documents/miliao.db. The columns are named "
-                 "SMS_fieldN. A column's meaning is taken from the values it held on "
-                 "hickman_ios14, and the counts below are from that image. Timestamp is field5, "
-                 "Unix seconds, reported in UTC. On hickman_ios14 it fell in the minute the "
-                 "activity log that accompanies the image gives for each of the twelve messages. "
-                 "Whether it is set on sending, receipt or storage was not established. Number On "
-                 "The Row is field2. On hickman_ios14 it was the sender's number on all twelve "
-                 "rows, compared with the activity log. No direction is reported, because this "
-                 "rests on one image. The columns headed by a field number are left as stored. The "
-                 "headers call field4 a message body, field3 a number token, and both encrypted. "
-                 "None of these readings is established, because nothing was decoded. Both hold "
-                 "base64: field4 differs on every row and field3 is constant for each number. "
-                 "Attachment Path is field10, filled on three rows, and Attachment Present "
-                 "describes that path only. Yes means a file of that name was found in "
-                 "Documents/uploadMedia of the same app container, and Attachment Bytes is its "
-                 "size. No means the path names that folder and no such file was among the files "
-                 "gathered, which does not show it was never on the device. Blank means the row "
-                 "has no path, or its path is in a folder this artifact does not gather. One path "
-                 "is in such a folder, and the image holds the file it names. Second Attachment "
-                 "Path is field20, filled on two rows, and is not checked; one of its values names "
-                 "a third file in uploadMedia. The three files in uploadMedia begin with the same "
-                 "bytes, which are not a JPEG, PNG, GIF, HEIC or MP4 signature, so no picture is "
-                 "shown. The other 19 of the table's 31 columns are not reported; eight of them "
-                 "held a value other than zero or empty. 18 other tables hold rows and are not "
-                 "read, including message. No key material is reported.",
+        "notes": ("One row per row of the sms table in Documents/miliao.db. The columns are named "
+                 "SMS_fieldN. A column's meaning is taken from the values it held on hickman_ios14, and "
+                 "the counts below are from that image. Timestamp is field5, Unix seconds, reported in "
+                 "UTC. On hickman_ios14 it fell in the minute the activity log that accompanies the image "
+                 "gives for each of the twelve messages. Whether it is set on sending, receipt or storage "
+                 "was not established. Number On The Row is field2. On hickman_ios14 it was the sender's "
+                 "number on all twelve rows, compared with the activity log. No direction is reported, "
+                 "because this rests on one image. The columns headed by a field number are left as "
+                 "stored. What field4 and field3 hold is not established. On hickman_ios14 both held text "
+                 "in valid base64 form on all twelve rows. This artifact does not decode it. field4 "
+                 "differs on every row and field3 is constant for each number. Attachment Path is field10,"
+                 " filled on three rows, and Attachment Present describes that path only. Yes means a file"
+                 " of that name was found in Documents/uploadMedia of the same app container, and "
+                 "Attachment Bytes is its size. No means the path names that folder and no such file was "
+                 "among the files gathered, which does not show it was never on the device. Blank means "
+                 "the row has no path, or its path is in a folder this artifact does not gather. One path "
+                 "is in such a folder, and the image holds the file it names. Second Attachment Path is "
+                 "field20, filled on two rows, and is not checked; one of its values names a third file in"
+                 " uploadMedia. The three files in uploadMedia begin with the same bytes, which are not a "
+                 "JPEG, PNG, GIF, HEIC or MP4 signature, so no picture is shown. The other 19 of the "
+                 "table's 31 columns are not reported; eight of them held a value other than zero or "
+                 "empty. 18 other tables hold rows and are not read, including message."),
         "paths": ('*/Containers/Data/Application/*/Documents/miliao.db*',
                   '*/Containers/Data/Application/*/Documents/uploadMedia/*'),
         "output_types": "standard",
@@ -278,7 +275,7 @@ def coverme_ios_messages(context):
     for source_path in _stores(files_found):
         sources.append(source_path)
         container = _container(source_path)
-        for (stamp, number, body, token, attachment, second_path, row_id, flag6, flag7,
+        for (stamp, number, field4, field3, attachment, second_path, row_id, flag6, flag7,
              flag8, flag22, size) in _rows(
                 source_path, 'sms',
                 'SMS_field5, SMS_field2, SMS_field4, SMS_field3, SMS_field10, SMS_field20, '
@@ -296,7 +293,7 @@ def coverme_ios_messages(context):
                         on_disk_size = ''
             data_list.append((
                 _unix_to_utc(stamp), _text(number), _text(attachment), present, on_disk_size,
-                _text(second_path), _text(body), _text(token), _text(row_id), _text(flag6),
+                _text(second_path), _text(field4), _text(field3), _text(row_id), _text(flag6),
                 _text(flag7), _text(flag8), _text(flag22), _text(size), _text(stamp),
             ))
 
@@ -304,7 +301,7 @@ def coverme_ios_messages(context):
     data_headers = (
         ('Timestamp', 'datetime'), ('Number On The Row', 'phonenumber'), 'Attachment Path',
         'Attachment Present', 'Attachment Bytes', 'Second Attachment Path',
-        'Message Body (encrypted, as stored)', 'Number Token (encrypted, as stored)',
+        'field4 (as stored)', 'field3 (as stored)',
         'field1 (as stored)', 'field6 (as stored)', 'field7 (as stored)',
         'field8 (as stored)', 'field22 (as stored)', 'field23 (as stored)',
         'Timestamp (as stored)',
