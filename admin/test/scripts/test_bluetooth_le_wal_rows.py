@@ -61,13 +61,38 @@ class BluetoothLeWalRowsTest(unittest.TestCase):
 
             headers, rows, _ = bluetoothOther.get_bluetoothOtherLE.__wrapped__(Context(root, files))
 
-            self.assertEqual(headers[4:6], ('Record State', 'Read From'))
-            self.assertEqual([row[:5] for row in rows],
-                             [(11, 'kept', 'a-1', 'uuid-1', 'Current'),
-                              (21, 'gone', 'a-2', 'uuid-2', 'Not in current state')])
-            self.assertEqual(rows[0][5], '')
-            self.assertEqual(rows[1][5], 'com.apple.MobileBluetooth.ledevices.other.db-wal, committed state 2')
-            self.assertEqual(rows[1][6], 'snapshot/com.apple.MobileBluetooth.ledevices.other.db')
+            self.assertEqual(headers[5:7], ('Record State', 'Read From'))
+            # The table has no LastConnectionTime column, so the cell is None and every row is kept.
+            self.assertEqual([row[:6] for row in rows],
+                             [(11, None, 'kept', 'a-1', 'uuid-1', 'Current'),
+                              (21, None, 'gone', 'a-2', 'uuid-2', 'Not in current state')])
+            self.assertEqual(rows[0][6], '')
+            self.assertEqual(rows[1][6], 'com.apple.MobileBluetooth.ledevices.other.db-wal, committed state 2')
+            self.assertEqual(rows[1][7], 'snapshot/com.apple.MobileBluetooth.ledevices.other.db')
+
+    def test_other_devices_last_connection_time_on_current_and_log_rows(self):
+        """Read From covers the states that held every listed value, LastConnectionTime included."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / 'writer/com.apple.MobileBluetooth.ledevices.other.db'
+            writer = wal_writer(path, 'CREATE TABLE OtherDevices(Name, Address, LastSeenTime, '
+                                      'LastConnectionTime, Uuid)')
+            writer.executemany('INSERT INTO OtherDevices VALUES (?,?,?,?,?)',
+                               [('kept', 'a-1', 10, 11, 'uuid-1'), ('gone', 'a-2', 20, 0, 'uuid-2')])
+            writer.commit()
+            writer.execute("UPDATE OtherDevices SET LastConnectionTime = 22 WHERE Uuid = 'uuid-2'")
+            writer.commit()
+            writer.execute("DELETE FROM OtherDevices WHERE Uuid = 'uuid-2'")
+            writer.commit()
+            files = snapshot(path, root / 'snapshot')
+            writer.close()
+
+            _, rows, _ = bluetoothOther.get_bluetoothOtherLE.__wrapped__(Context(root, files))
+
+            self.assertEqual([row[:7] for row in rows],
+                             [(10, 11, 'kept', 'a-1', 'uuid-1', 'Current', ''),
+                              (20, 22, 'gone', 'a-2', 'uuid-2', 'Not in current state',
+                               'com.apple.MobileBluetooth.ledevices.other.db-wal, committed state 2')])
 
     def test_removed_row_without_uuid_listed_while_another_is_current(self):
         """Constructed case: no tested image holds a row with no UUID."""
@@ -85,9 +110,9 @@ class BluetoothLeWalRowsTest(unittest.TestCase):
 
             _, rows, _ = bluetoothOther.get_bluetoothOtherLE.__wrapped__(Context(root, files))
 
-            self.assertEqual([row[:6] for row in rows],
-                             [(10, 'kept', 'a-1', None, 'Current', ''),
-                              (20, 'gone', 'a-2', None, 'Not in current state',
+            self.assertEqual([row[:7] for row in rows],
+                             [(10, None, 'kept', 'a-1', None, 'Current', ''),
+                              (20, None, 'gone', 'a-2', None, 'Not in current state',
                                'com.apple.MobileBluetooth.ledevices.other.db-wal, committed state 1')])
 
     def test_updated_row_without_uuid_lists_its_earlier_version(self):
@@ -174,7 +199,7 @@ class BluetoothLeWalRowsTest(unittest.TestCase):
 
             _, rows, _ = bluetoothOther.get_bluetoothOtherLE.__wrapped__(Context(root, files))
 
-            self.assertEqual([row[3:6] for row in rows],
+            self.assertEqual([row[4:7] for row in rows],
                              [('uuid-4', 'Current', ''),
                               ('uuid-3', 'Not in current state',
                                'com.apple.MobileBluetooth.ledevices.other.db without its -wal, through '

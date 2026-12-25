@@ -21,7 +21,7 @@ class Context:
         return str(Path(path).relative_to(self.root)) if path else ''
 
 
-SQL = 'SELECT Name, Address, LastSeenTime, Uuid FROM OtherDevices order by Name desc, OtherDevices.rowid'
+SQL = 'SELECT Name, Address, LastSeenTime, Uuid, LastConnectionTime FROM OtherDevices order by Name desc, OtherDevices.rowid'
 
 
 def write_database(path, affinity='', wal=False):
@@ -31,15 +31,16 @@ def write_database(path, affinity='', wal=False):
     if wal:
         connection.execute('PRAGMA journal_mode=WAL')
         connection.execute('PRAGMA wal_autocheckpoint=0')
-    connection.execute(f'CREATE TABLE OtherDevices(Name, Address, LastSeenTime {affinity}, Uuid, unused)')
+    connection.execute(f'CREATE TABLE OtherDevices(Name, Address, LastSeenTime {affinity}, Uuid, '
+                       f'LastConnectionTime {affinity}, unused)')
     connection.commit()
     if wal:
         connection.execute('PRAGMA wal_checkpoint(TRUNCATE)')
     values = [None, 0, 1, -1, 9223372036854775807, 0.0, 123.456789, -0.25, '0', '', 'opaque']
-    rows = [('same', f'addr-{index}', value, f'uid-{index}', 'ignored')
+    rows = [('same', f'addr-{index}', value, f'uid-{index}', values[-1 - index], 'ignored')
             for index, value in enumerate(values)]
-    rows += [rows[0], (None, '', 0, None, 'ignored')]
-    connection.executemany('INSERT INTO OtherDevices VALUES (?,?,?,?,?)', rows)
+    rows += [rows[0], (None, '', 0, None, 0, 'ignored')]
+    connection.executemany('INSERT INTO OtherDevices VALUES (?,?,?,?,?,?)', rows)
     connection.commit()
     return connection
 
@@ -56,11 +57,11 @@ class BluetoothRawLastSeenTest(unittest.TestCase):
                 raw = connection.execute(SQL).fetchall()
                 connection.close()
                 files.append(path)
-                expected.extend((row[2], row[0], row[1], row[3], 'Current', '', str(path.relative_to(root)))
-                                for row in raw)
+                expected.extend((row[2], row[4], row[0], row[1], row[3], 'Current', '',
+                                 str(path.relative_to(root))) for row in raw)
             headers, rows, source = module.get_bluetoothOtherLE.__wrapped__(Context(root, files))
-            self.assertEqual(headers, ('LastSeenTime (As Stored)', 'Name', 'Address', 'UUID', 'Record State',
-                                       'Read From', 'Source File'))
+            self.assertEqual(headers, ('LastSeenTime (As Stored)', 'LastConnectionTime (As Stored)', 'Name',
+                                       'Address', 'UUID', 'Record State', 'Read From', 'Source File'))
             self.assertEqual(rows, expected)
             self.assertEqual([[type(value) for value in row] for row in rows],
                              [[type(value) for value in row] for row in expected])
