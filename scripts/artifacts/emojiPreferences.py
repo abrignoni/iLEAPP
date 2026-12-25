@@ -2,42 +2,55 @@
 __artifacts_v2__ = {
     "emojiRecents": {
         "name": "Emoji Recents and Usage",
-        "description": "One row per emoji named in the recents list or the usage history of "
-                       "com.apple.EmojiPreferences.plist, with its position in the recents list "
-                       "and how many sequence numbers the usage history holds for it, with the "
-                       "lowest and highest of them.",
+        "description": ("One row per emoji named in the recents list or the usage history of "
+                 "com.apple.EmojiPreferences.plist, with its position in the recents list and the sequence"
+                 " numbers the usage history holds for it: how many, the lowest, the highest and the list "
+                 "itself."),
         "author": "@ayobamiseun, Claude",
         "creation_date": "2026-10-10",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Device Activity",
         "notes": ("None of the 26 sample_data files holds a timestamp value. EMFRecentsKey is a list of "
                  "emoji strings and Recents Rank is the 1-based position in it, as stored. The list is not"
-                 " ordered by Last Use Sequence: on 11 of the 20 sample_data images that hold a recents "
-                 "list the list order differs from the order of Last Use Sequence, highest first, and on 8"
-                 " of those 11 rank 1 is not the emoji with the highest sequence number, so rank 1 is not "
-                 "established as the most recently used emoji. EMFUsageHistoryKey maps an emoji to a list "
-                 "of integers and EMFRecentSequenceNumberKey holds one integer; on those 20 images (iOS "
-                 "12.4 to 26.5.2) the integers across all lists were distinct, ran from 0 to one below the"
-                 " sequence number, and each list was ascending. Uses Recorded is the length of the list, "
-                 "computed here, and First and Last Use Sequence are its lowest and highest values. In the"
-                 " EmojiFoundation code of iOS 18.2, as decompiled by a third party, each emoji reported "
-                 "as used adds one sequence number to its list, and the recents list holds up to 30 emoji,"
-                 " placed by a score that adds up an emoji's uses and favours recent ones "
-                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L1743-L1903;"
-                 " the limit is set at "
-                 "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L91)."
+                 " ordered by Highest Sequence Number: on 11 of the 20 sample_data images that hold a "
+                 "recents list the list order differs from the order of Highest Sequence Number, highest "
+                 "first, and on 8 of those 11 rank 1 is not the emoji with the highest sequence number, so"
+                 " rank 1 is not established as the most recently used emoji. EMFUsageHistoryKey maps an "
+                 "emoji to a list of integers and EMFRecentSequenceNumberKey holds one integer; on those "
+                 "20 images (iOS 12.4 to 26.5.2) the integers across all lists were distinct, ran from 0 "
+                 "to one below the sequence number, and each list was ascending. Sequence Numbers is that "
+                 "list in its stored order. Sequence Numbers Recorded is its length, and Lowest and "
+                 "Highest Sequence Number are its lowest and highest values, all three computed here. In "
+                 "the EmojiFoundation code of iOS 18.2, as decompiled by a third party, an emoji reported "
+                 "as used while the device is not locked adds the next number of one counter to its list, "
+                 "if the text reads as exactly one emoji "
+                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L1715-L1931)."
+                 " Of two numbers added that way the higher one was added later, across emoji as well as "
+                 "within one list. That code also has a migration step that copies in lists with the "
+                 "numbers they already hold, and gives an emoji that comes with no list the next number "
+                 "without a reported use "
+                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L1170-L1317)."
+                 " Whether any number reported here came from that step is not established. In the same "
+                 "code the recents list has a limit of 30 emoji "
+                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L91),"
+                 " and a used emoji is placed in it by a score that adds up its numbers and favours the "
+                 "higher ones "
+                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L1743-L1903,"
+                 " score computed at "
+                 "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L1443-L1530)."
                  " That code also has a reset that clears the history "
-                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L788-L800),"
-                 " so it may not go back to the first use. Whether one emoji typed by a person can add two"
-                 " numbers is not established, so the length is not established as a number of uses: 114 "
-                 "of the 122 lists that hold exactly two numbers hold two consecutive numbers. Numbers "
-                 "between the lowest and the highest are not reported here or in Emoji Preferences; they "
-                 "are in the source file under EMFUsageHistoryKey. The recents list held 30 entries on the"
-                 " two images whose usage history names more emoji than the list does (abe_ios16, "
-                 "otto_ios17) and fewer than 30 on the other 18; an emoji in the history and not in the "
-                 "list has an empty Recents Rank. On the 6 images recorded with 0 rows the file is present"
-                 " and holds neither key. Suggested in issue #1876."),
+                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L788-L800)"
+                 " and a step that, once the counter passes 1000, keeps the newest 500 numbers and "
+                 "renumbers them from 0 "
+                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/EmojiFoundation.framework/EMFEmojiPreferences.m#L980-L1057),"
+                 " so the history may not go back to the first use. Whether one emoji typed by a person "
+                 "can add two numbers is not established, so the length is not established as a number of "
+                 "uses: 114 of the 122 lists that hold exactly two numbers hold two consecutive numbers. "
+                 "The recents list held 30 entries on the two images whose usage history names more emoji "
+                 "than the list does (abe_ios16, otto_ios17) and fewer than 30 on the other 18; an emoji "
+                 "in the history and not in the list has an empty Recents Rank. On the 6 images recorded "
+                 "with 0 rows the file is present and holds neither key. Suggested in issue #1876."),
         "paths": ('*/mobile/Library/Preferences/com.apple.EmojiPreferences.plist',),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "smile",
@@ -173,8 +186,8 @@ def _flatten(value, key_path, rows):
 def emojiRecents(context):
     """ See artifact description """
     source_path = get_file_path(context.get_files_found(), 'com.apple.EmojiPreferences.plist')
-    data_headers = ('Recents Rank', 'Emoji', 'Uses Recorded', 'First Use Sequence',
-                    'Last Use Sequence')
+    data_headers = ('Recents Rank', 'Emoji', 'Sequence Numbers Recorded', 'Lowest Sequence Number',
+                    'Highest Sequence Number', 'Sequence Numbers')
     data_list = []
     if not source_path:
         return data_headers, data_list, ''
@@ -197,6 +210,7 @@ def emojiRecents(context):
             len(uses) if emoji in history else '',
             min(uses) if uses else '',
             max(uses) if uses else '',
+            ', '.join(map(str, uses)),
         ))
     return data_headers, data_list, source_path
 
