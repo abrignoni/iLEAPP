@@ -40,6 +40,7 @@ class PlainTextCellsTest(unittest.TestCase):
     def setUp(self):
         self.tmpdir = tempfile.mkdtemp()
         self.stored = []
+        self.logged = []
         Context.clear()
         lavafuncs.initialize_lava(self.tmpdir, self.tmpdir, 'fs')
         self._saved_log_paths = {name: getattr(OutputParameters, name) for name in vars(OutputParameters)
@@ -71,8 +72,9 @@ class PlainTextCellsTest(unittest.TestCase):
         report_folder = pathlib.Path(self.output_params.output_folder_base, '_HTML', 'Probe Category')
         report_folder.mkdir(parents=True, exist_ok=True)
         seeker = types.SimpleNamespace(file_infos={}, directory=self.tmpdir)
-        with mock.patch.object(module, 'logfunc', create=True):
+        with mock.patch.object(module, 'logfunc', create=True) as log:
             getattr(module, function_name)([str(path) for path in paths], str(report_folder), seeker, True, 'UTC')
+        self.logged = [str(call.args[0]) for call in log.call_args_list]
         pages = list(pathlib.Path(self.tmpdir).rglob('*.temphtml'))
         exports = list(pathlib.Path(self.tmpdir).rglob('*.tsv'))
         self.assertEqual((len(pages), len(exports)), (1, 1))
@@ -127,6 +129,8 @@ class PlainTextCellsTest(unittest.TestCase):
         paths[4].write_bytes(b'd4:infod4:nameee ')
         rows, _ = self.run_artifact('torrentResumeinfo', 'torrent_resume_info', *paths)
         self.assertEqual([row['Data'] for row in rows], ["caption: b'x'\nn: 1", 'name: '])
+        self.assertEqual([line.split(':')[0] for line in self.logged],
+                         [f'Could not read Download/{name}.resume' for name in 'abc'])
 
 
 if __name__ == '__main__':
