@@ -286,7 +286,8 @@ class WorkflowFilterTest(unittest.TestCase):
     def test_triggers_that_aliases_make_huge_are_refused(self):
         levels = "".join(f"l{n}: &l{n} [{', '.join([f'*l{n - 1}'] * 10)}]\n" for n in range(1, 12))
         for text in ("l0: &l0 [a]\n" + levels + "on: *l11\n",
-                     "l0: &l0 {on: [" + "a" * 60_000 + "]}\n<<: *l0\nname: " + "b" * 60_000 + "\n"):
+                     "l0: &l0 {on: [" + "a" * 60_000 + "]}\n<<: *l0\nname: " + "b" * 60_000 + "\n",
+                     "n: &n " + "9" * 2_000 + "\non: [" + ", ".join(["*n"] * 100) + "]\n"):
             with self.subTest(size=len(text)), self.assertRaises(subprocess.CalledProcessError):
                 worker.parse_workflows({"release.yml": text})
 

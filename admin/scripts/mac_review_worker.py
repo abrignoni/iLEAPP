@@ -272,10 +272,10 @@ def parse_workflows(sources):
     # A few lines of nested aliases can stand for gigabytes, so that section is measured first.
     reader = """require 'yaml'; require 'json'
 def measure(value, left)
-  left -= value.is_a?(String) ? value.length + 1 : 1
+  nested = value.is_a?(Hash) || value.is_a?(Array)
+  left -= nested ? 1 : value.to_s.length + 1
   raise 'workflow name and triggers are too large' if left < 0
-  value = value.to_a if value.is_a?(Hash)
-  value.each {|item| left = measure(item, left)} if value.is_a?(Array)
+  value.to_a.each {|item| left = measure(item, left)} if nested
   left
 end
 puts JSON.generate(JSON.parse(STDIN.read).map {|file, text|
