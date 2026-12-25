@@ -110,12 +110,12 @@ class Ios26Test(SyntheticMessagesTest):
         self.assertEqual(whole['Unsent Part'], 0)
         self.assertEqual(whole['Original Text Length'], 18)
         self.assertEqual(whole['Remaining Text'], '')
-        self.assertEqual(whole['Parts Remaining (as stored)'], 0)
+        self.assertEqual(whole['Part Count (as stored)'], 0)
         self.assertEqual(str(whole['date_edited (edit or unsend)'])[:19], '2026-03-01 12:05:30')
         self.assertEqual(partial['Unsent Part'], 1)
         self.assertEqual(partial['Original Text Length'], 9)
         self.assertEqual(partial['Remaining Text'], 'Kept')
-        self.assertEqual(partial['Retracted Timestamp'], '')
+        self.assertEqual([row['Retracted Date (as stored, not converted)'] for row in rows], [0, 0])
 
     def execute(self, sql, values=()):
         db = sqlite3.connect(self.path)
@@ -150,6 +150,8 @@ class Ios26Test(SyntheticMessagesTest):
         self.assertEqual(len(rows), self.expected['unsent_rows'] + 1)
         added = [row for row in rows if row['Message GUID'] == plain]
         self.assertEqual([row['Unsent Part'] for row in added], [''])
+        # shown as the stored number, not as a time
+        self.assertEqual([row['Retracted Date (as stored, not converted)'] for row in added], [SYNTH.cocoa_ns(6)])
 
     def test_replies(self):
         _names, rows = _run(smsReplies.smsReplies, self.path)
