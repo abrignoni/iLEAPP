@@ -3,8 +3,8 @@ United Airlines (com.united.UnitedCustomerFacingIPhone) artifact module.
 
 Parses MileagePlus account data, saved travelers, wallet trips/passengers,
 PNR documents, booking and flight-status searches, boarding status logs,
-inflight entertainment watch history, Watch complications trip summaries,
-and United iMessage extension recipient cache.
+inflight media entries, Watch complications trip summaries, and the handle
+keys of the United iMessage extension plugin cache.
 """
 
 __artifacts_v2__ = {
@@ -251,13 +251,13 @@ __artifacts_v2__ = {
         "artifact_icon": "clock",
     },
     "united_ife_watch_history": {
-        "name": "United - IFE Playback Resume Positions",
+        "name": "United - Inflight Media Entries",
         "description": ("Rows of the ZUACDINFLIGHTMEDIA Core Data table and the .mpd, .mp4, MOV_ and stream URL "
                  "keys of the app preferences plist. On abe_ios16 the table held no rows and the plist "
                  "held none of these keys, so what they record is not established."),
         "author": "James Habben, Claude",
         "creation_date": "2026-07-13",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Travel & Vehicles",
         "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows'},
@@ -309,26 +309,28 @@ __artifacts_v2__ = {
         "artifact_icon": "watch",
     },
     "united_imessage_recipients": {
-        "name": "United - iMessage Recipients",
+        "name": "United - iMessage Plugin Cache Handles",
         "description": (
             "Handle keys of the metadata cache kept for the United Airlines iMessage "
             "balloon plugin."
         ),
         "author": "James Habben, Claude",
         "creation_date": "2026-07-16",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Travel & Vehicles",
+        "sample_data": {'abe_ios16': 'iOS 16.5 | 0 rows (no matching file)'},
         "notes": ("Source: MobileSMS PluginMetaDataCache plist for "
                  "com.united.UnitedCustomerFacingIPhone.UnitedCustomerFacingIMessageExtension. Every "
                  "string key of the plugin's metadata cache other than localID is reported. Handle is the "
                  "key as stored, with a leading iMessage;-; prefix removed, so a key stored both bare and "
-                 "with that prefix gives one row; Key Forms says which forms were present. A handle can be"
-                 " a phone number, an email address or another key form, and it is not validated. Bare Key"
-                 " Cache ID and iMessage Key Cache ID are the values stored under each form. This artifact"
-                 " reports no message content. What the presence of a handle records is not established, "
-                 "so a handle listed here is not shown to have received a message. Every matching file is "
-                 "read."),
+                 "with that prefix gives one row; Key Forms says which forms were present. The key is not "
+                 "validated, so it may not be a phone number or an email address. Bare Key Cache ID and "
+                 "iMessage Key Cache ID are the values stored under each form. This artifact reports no "
+                 "message content. What the presence of a handle records is not established, so a handle "
+                 "listed here is not shown to have received a message. Every matching file is read. "
+                 "abe_ios16 holds the app but no such cache file, so the reading of its keys is "
+                 "unexercised."),
         "paths": (
             "*/Library/SMS/PluginMetaDataCache/*/com.apple.messages."
             "MSMessageExtensionBalloonPlugin:*:"
@@ -1440,7 +1442,7 @@ def united_watch_complications(context):
 
 @artifact_processor
 def united_imessage_recipients(context):
-    """Parse United iMessage plugin recipient cache from SMS PluginMetaDataCache."""
+    """Parse the handle keys of the United iMessage plugin cache in SMS PluginMetaDataCache."""
     data_list = []
     source_paths = []
     imessage_prefix = "iMessage;-;"
@@ -1495,7 +1497,7 @@ def united_imessage_recipients(context):
                 entry["phone_uuid"] = cache_id
 
         if not by_number:
-            # Notification-extension stubs often only have localID — skip empty noise.
+            # Notification-extension stubs often only have localID, so skip the empty noise.
             continue
 
         source_paths.append(relative)

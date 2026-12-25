@@ -163,5 +163,12 @@ class StoredValuesTest(unittest.TestCase):
         self.assertEqual(typed, {'Client TTL'})
 
 
+class ReportNamesTest(unittest.TestCase):
+    def test_a_name_says_what_the_rows_are_and_not_what_they_may_mean(self):
+        for function, name in (('united_ife_watch_history', 'United - Inflight Media Entries'),
+                               ('united_imessage_recipients', 'United - iMessage Plugin Cache Handles')):
+            self.assertEqual(united_airlines.__artifacts_v2__[function]['name'], name)
+
+
 if __name__ == '__main__':
     unittest.main()
