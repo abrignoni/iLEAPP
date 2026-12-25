@@ -87,6 +87,24 @@ def media_reference(path, *_):
 
 
 class TestZangiRawType(unittest.TestCase):
+    def test_a_sent_row_names_no_sender(self):
+        """The contact a sent message points to is not shown as its sender."""
+        view = artifact.__artifacts_v2__['zangi_messages']['data_views']['conversation']
+        self.assertEqual((view['senderColumn'], view['directionSentValue'],
+                          view['sentMessageStaticLabel']), ('Sender Name', 'Outgoing', 'Local User'))
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root)/'private/var/mobile/Containers/Shared/AppGroup/A/zangidb.sqlite'
+            writer = create_database(path, newer=True)
+            writer.close()
+            headers, rows, _source = artifact.zangi_messages.__wrapped__(Context(root, [path]))
+        names = [header[0] if isinstance(header, tuple) else header for header in headers]
+        rows = [dict(zip(names, row)) for row in rows]
+        for row in rows:
+            self.assertIn(row['Linked Contact Number'], ('sender', 'second sender'))
+            expected = '' if row['Direction'] == 'Outgoing' else row['Linked Contact Number']
+            self.assertEqual(row['Sender Name'], expected)
+        self.assertEqual({row['Direction'] for row in rows}, {'Outgoing', 'Incoming'})
+
     def check_layout(self, newer, wal=False):
         with tempfile.TemporaryDirectory() as root:
             path = Path(root)/'private/var/mobile/Containers/Shared/AppGroup/A/zangidb.sqlite'
