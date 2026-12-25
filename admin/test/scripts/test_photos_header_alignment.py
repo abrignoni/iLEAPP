@@ -165,6 +165,16 @@ class TestPhotosHeaderAlignment(unittest.TestCase):
                     self.assertEqual(wrong_share_numbers(columns, cells, headers), [])
         self.assertGreater(compared, 0)
 
+    def test_imported_by_headers_have_one_spelling_in_every_branch(self):
+        album = 'SWYConverszGenAlbum-Imported by Bundle Identifier'
+        for stem, expected in (('Ph025SWYConvAlbumsNAD', {album}),
+                               ('Ph026SyndicationPLAssets', {album, 'zAddAssetAttr-Imported by Bundle Identifier',
+                                                             'zAddAssetAttr-Imported by Display Name'})):
+            found = [{re.sub(r'-\d+$', '', header) for header, _ in headers if 'imported' in header.lower()}
+                     for *_, headers in branches((ARTIFACTS / f'{stem}.py').read_text(encoding='utf-8'))]
+            with self.subTest(module=stem):
+                self.assertEqual(found, [expected] * 10)
+
     def test_spelling_passes_but_a_swap_or_a_shift_does_not(self):
         def problems(old='', new=''):
             self.assertIn(old, EXAMPLE)
