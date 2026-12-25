@@ -74,6 +74,12 @@ jobs:
           # Latest supported Python. astc-decomp-faster >= 1.1.5 publishes cp314
           # win_amd64 wheels on PyPI, and pyliblzfse cp314 wheels ship in whl_files.
           python-version: '3.14'
+          # Keeps the wheels pip builds, most of the package install on the Intel Mac leg.
+          # The weekly run on main fills it. release.yml does not use a cache.
+          cache: ${{ runner.os != 'Windows' && 'pip' || '' }}
+          cache-dependency-path: |
+            requirements.txt
+            packaging/requirements-build.txt
 
       - name: Provide OpenSSL for the cryptography source build (Windows arm64 only)
         # cryptography publishes no win_arm64 wheels at all (49.0.0 checked), so on
