@@ -1,0 +1,56 @@
+{
+  "metadata": {
+    "module_name": "locServicesconfig",
+    "artifact_name": "LSC - clients.plist",
+    "function_name": "locServicesConfigClients",
+    "case_number": "case_synthetic",
+    "number_of_columns": 3,
+    "number_of_rows": 5,
+    "total_data_size_bytes": 387,
+    "media_checkins": 0,
+    "media_embedded_checkins": 0,
+    "input_zip_path": "admin/test/cases/data/locServicesconfig/testdata.locServicesconfig.locServicesConfigClients.case_synthetic.zip",
+    "start_time": "2026-12-25T13:31:18.168836+00:00",
+    "end_time": "2026-12-25T13:31:18.230332+00:00",
+    "run_time_seconds": 0.00023508071899414062,
+    "last_commit": {
+      "hash": "5dab4e4cb95426586cd36852b645b801e8ba70e8",
+      "author_name": "Brigs",
+      "author_email": "abrignoni@gmail.com",
+      "date": "2026-12-24T06:15:52-05:00",
+      "message": "LSC: report both locationd preference files, keep plists with an out-of-range date"
+    }
+  },
+  "headers": [
+    "Value",
+    "Key",
+    "Client Entry"
+  ],
+  "data": [
+    [
+      "2026-03-01 12:00:00",
+      "FenceTimeStarted",
+      "p/System/Library/LocationBundles/Routine.bundle:"
+    ],
+    [
+      "",
+      "ConsumptionPeriodBegin",
+      "p/System/Library/LocationBundles/Routine.bundle:"
+    ],
+    [
+      "2026-03-01 12:01:00",
+      "ReceivingLocationInformationTimeStopped",
+      "p/System/Library/LocationBundles/Routine.bundle:"
+    ],
+    [
+      "",
+      "Authorization",
+      "p/System/Library/LocationBundles/Routine.bundle:"
+    ],
+    [
+      "",
+      "LocationTimeStopped",
+      "p/System/Library/LocationBundles/Routine.bundle:"
+    ]
+  ]
+}
