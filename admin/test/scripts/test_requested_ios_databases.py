@@ -167,8 +167,8 @@ class RequestedIOSDatabasesTest(unittest.TestCase):
             (self.DEVICE_LIST_SCHEMA, ()),
             ("INSERT INTO device_list VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "
              "?, ?, ?)",
-             ("MID000", "Test iPhone", "SERIAL00", "iPhone11,2", "iOS", "18.7.8", "1", "1",
-              "0", "1", "1", 0, "22H352", 1, 1781275553.938,
+             ("MID000", "Test iPhone", "SERIAL00", "iPhone11,2", "iOS", "18.7.8", "1", "2",
+              "3", "4", "5", 0, "22H352", 1, 1781275553.938,
               b'{"phones":[{"imei":"000000000000000","slotID":1}]}', "ALTDSID00",
               "itunesstore,icloud", 1781315778.68896)),
         ])
@@ -178,6 +178,15 @@ class RequestedIOSDatabasesTest(unittest.TestCase):
         self.assertEqual(rows[0][2], "Test iPhone")
         self.assertEqual(rows[0][8], "000000000000000")
         self.assertEqual(rows[0][9], "Yes")
+        row = dict(zip(headers, rows[0]))
+        self.assertEqual(
+            {name: row.get(name) for name in (
+                "machineId (mid)", "colorCode (dc)", "coverGlassColorCode (clcg)",
+                "backingColorCode (clbg)", "housingColorCode (clhs)",
+                "enclosureColorCode (dec)")},
+            {"machineId (mid)": "MID000", "colorCode (dc)": "1",
+             "coverGlassColorCode (clcg)": "2", "backingColorCode (clbg)": "3",
+             "housingColorCode (clhs)": "4", "enclosureColorCode (dec)": "5"})
 
     def test_apple_account_device_list_unparsable_additional_info(self):
         path = self._devicelist_database([
