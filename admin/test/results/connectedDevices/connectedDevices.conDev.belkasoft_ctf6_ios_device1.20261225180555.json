@@ -1,7 +1,7 @@
 {
   "metadata": {
     "module_name": "connectedDevices",
-    "artifact_name": "Connected Devices",
+    "artifact_name": "iTunes Computers",
     "function_name": "conDev",
     "case_number": "belkasoft_ctf6_ios_device1",
     "number_of_columns": 4,
@@ -10,21 +10,21 @@
     "media_checkins": 0,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/connectedDevices/testdata.connectedDevices.conDev.belkasoft_ctf6_ios_device1.zip",
-    "start_time": "2026-12-24T11:50:22.047383+00:00",
-    "end_time": "2026-12-24T11:50:22.116488+00:00",
-    "run_time_seconds": 0.00044798851013183594,
+    "start_time": "2026-12-25T18:05:55.922498+00:00",
+    "end_time": "2026-12-25T18:05:56.302571+00:00",
+    "run_time_seconds": 0.0003600120544433594,
     "last_commit": {
-      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
+      "hash": "c243f07fa352de38fa17ea89293c34d8f6958e62",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-11-24T18:01:00-05:00",
-      "message": "Group artifacts into 31 categories"
+      "date": "2026-12-24T06:59:45-05:00",
+      "message": "Connected Devices: correct File Offset after the first row"
     }
   },
   "headers": [
     "User Name",
     "Computer Name",
-    "File Offset",
+    "User Name File Offset",
     "Source File"
   ],
   "data": [
