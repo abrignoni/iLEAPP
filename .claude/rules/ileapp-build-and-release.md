@@ -77,7 +77,8 @@ anything is uploaded.
 
 On Windows, `release.yml` signs with Azure Artifact Signing, not with `--sign-tool`, in a
 job of its own: Azure's signing action does not run on Windows on ARM, so one x64 job signs
-the executables of both architectures. Windows releases ship only the single-file
+the executables of both architectures. It waits for `build-windows` only; macOS and Linux are
+built in `build`, and the release needs both jobs and `check-windows`. Windows releases ship only the single-file
 `dist/ileapp.exe`, so that is the one file signed for each. `bin/unifiedlog_iterator.exe`,
 packed inside it, is never signed on its own: it is Mandiant's binary. Signing appends to
 the executable and the single file finds its archive by reading from its end, so
