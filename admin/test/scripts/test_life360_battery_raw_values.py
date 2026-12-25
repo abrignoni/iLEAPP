@@ -46,7 +46,7 @@ class BatteryValuesTests(unittest.TestCase):
             context = SimpleNamespace(get_files_found=lambda: files,
                                       get_relative_path=lambda value: Path(value).name)
             _, rows, source = life360DeviceBattery.__wrapped__(context)
-            self.assertEqual(rows, [('', '', '1'), ('', '', '0')])
+            self.assertEqual(rows, [('', '', '1', 'main'), ('', '', '0', 'main')])
             self.assertEqual(source, 'b.log\na.log\nempty.log')
 
 
