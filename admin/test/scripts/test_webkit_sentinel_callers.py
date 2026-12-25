@@ -134,6 +134,15 @@ class NotificationsDuet(unittest.TestCase):
             data += f_double(3, second)
         return data
 
+    def test_the_two_time_columns_carry_their_field_number(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'record'
+            path.write_bytes(stream(2, [(WRITTEN, self.record(COCOA_SECONDS, COCOA_SECONDS + 60))]))
+            ctx = SimpleNamespace(get_files_found=lambda: [str(path)], get_relative_path=lambda p: 'record')
+            headers, rows, _ = notificationsDuet.get_notificationsDuet.__wrapped__(ctx)
+        self.assertEqual(headers[1:3], (('Time (field 1.1)', 'datetime'), ('Time (field 3)', 'datetime')))
+        self.assertEqual(rows[0][1:3], (EXPECTED, EXPECTED + datetime.timedelta(seconds=60)))
+
     def test_sentinels_in_either_time_are_none(self):
         entries = [(WRITTEN, self.record(COCOA_SECONDS, COCOA_SECONDS)),
                    (WRITTEN, self.record(DISTANT_PAST, DISTANT_FUTURE)),
