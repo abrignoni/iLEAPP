@@ -697,7 +697,7 @@ def resolve_emit_modules(modules_arg, artifacts, report):
     for key, (module, info) in artifacts.items():
         by_module.setdefault(module, []).append((key, info))
 
-    if modules_arg:
+    if modules_arg is not None:
         selected = named_modules(modules_arg, by_module, report)
         if not selected:
             return {}
