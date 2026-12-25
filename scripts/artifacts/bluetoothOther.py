@@ -1,32 +1,33 @@
 __artifacts_v2__ = {
     "get_bluetoothOtherLE": {
         "name": "Bluetooth Other LE",
-        "description": "Parses Bluetooth Low Energy device records (name, address, UUID and raw LastSeenTime) from the OtherDevices table of com.apple.MobileBluetooth.ledevices.other.db, and the devices an earlier state of the database held and the current state does not.",
+        "description": "Parses Bluetooth Low Energy device records (name, address, UUID and the LastSeenTime and LastConnectionTime values as stored) from the OtherDevices table of com.apple.MobileBluetooth.ledevices.other.db, and the devices an earlier state of the database held and the current state does not.",
         "author": "@JohnHyla, @AlexisBrignoni, Codex, Claude",
         "creation_date": "2024-10-21",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Smart Home & Connected Devices",
-        "notes": "LastSeenTime is reported as stored without an assumed unit, epoch or timezone. "
-                 "A record in OtherDevices does not by itself establish a Bluetooth connection "
-                 "or a precisely timed encounter. Plain-text exports may serialize native SQLite "
-                 "values; original database bytes remain separate evidence. "
-                 "Record State is Current for a row of the database as SQLite reads it with its -wal, and "
-                 "Not in current state for a device (by UUID) that an earlier state holds and the current "
-                 "state does not: the database file without the log, a committed state of the log, or a "
-                 "left-over commit of the previous log generation. Each such device is listed once, with "
-                 "its values from the newest state holding it. A row with no UUID is compared by all its "
-                 "values, so an earlier version of such a row is listed too; no listed image has one in the "
+        "notes": ("LastSeenTime and LastConnectionTime are reported as stored without an assumed unit, epoch or "
+                 "timezone. LastConnectionTime is a whole number of up to four digits on the images listed, and "
+                 "it is not 0 on 2,728 rows of 20 of them, 2,414 of those rows on hc_ios17_2. Its unit and "
+                 "meaning are not established, so a value other than 0 does not by itself show a connection. A "
+                 "record in OtherDevices does not by itself establish a Bluetooth connection or a precisely "
+                 "timed encounter. Plain-text exports may serialize native SQLite values; original database "
+                 "bytes remain separate evidence. Record State is Current for a row of the database as SQLite "
+                 "reads it with its -wal, and Not in current state for a device (by UUID) that an earlier state "
+                 "holds and the current state does not: the database file without the log, a committed state of "
+                 "the log, or a left-over commit of the previous log generation. Each such device is listed "
+                 "once, with its values from the newest state holding it. A row with no UUID is compared by all "
+                 "its values, so an earlier version of such a row is listed too; no listed image has one in the "
                  "states read. Read From names the first and last states in which all the listed values were "
-                 "read: the database file without its -wal, the log's committed states counted from its "
-                 "first commit, or a left-over commit of the previous log generation. An earlier state can "
-                 "hold the same device with other values; those are not listed, and Read From does not name "
-                 "that state. Earlier versions of a current row are counted in the run log and not listed. "
-                 "A device read only in log frames after the last commit is not listed. Reading the log does "
-                 "not establish when or why a row left the current state. Of the 26 images listed, 20 have "
-                 "Not in current state rows, from 1 to 292 per image. Not reported: the LastConnectionTime, "
-                 "NameOrigin, ResolvedAddress, GATTServiceChangeConfig, Tags and iCloudIdentifier columns. "
-                 "LastConnectionTime is not 0 on some rows; its unit and meaning are not established.",
+                 "read: the database file without its -wal, the log's committed states counted from its first "
+                 "commit, or a left-over commit of the previous log generation. An earlier state can hold the "
+                 "same device with other values; those are not listed, and Read From does not name that state. "
+                 "Earlier versions of a current row are counted in the run log and not listed. A device read "
+                 "only in log frames after the last commit is not listed. Reading the log does not establish "
+                 "when or why a row left the current state. Of the 26 images listed, 20 have Not in current "
+                 "state rows, from 1 to 292 per image. Not reported: the NameOrigin, ResolvedAddress, "
+                 "GATTServiceChangeConfig, Tags and iCloudIdentifier columns."),
         "paths": ('*/Library/Database/com.apple.MobileBluetooth.ledevices.other.db*'),
         "output_types": ["html","lava","tsv"],
         "artifact_icon": "bluetooth",
@@ -62,14 +63,15 @@ __artifacts_v2__ = {
 }
 
 from scripts.bluetooth_le_wal import STATE_CURRENT, STATE_NOT_IN_CURRENT, rows_only_in_log
-from scripts.ilapfuncs import artifact_processor, open_sqlite_db_readonly
+from scripts.ilapfuncs import artifact_processor, null_absent_columns, open_sqlite_db_readonly
 
 _QUERY = '''
 SELECT
 Name,
 Address,
 LastSeenTime,
-Uuid
+Uuid,
+LastConnectionTime
 FROM
 OtherDevices
 order by Name desc, OtherDevices.rowid
@@ -87,22 +89,23 @@ def get_bluetoothOtherLE(context):
             db = open_sqlite_db_readonly(file_found)
             cursor = db.cursor()
 
-            cursor.execute(_QUERY)
+            query = null_absent_columns(file_found, _QUERY)
+            cursor.execute(query)
 
             all_rows = cursor.fetchall()
 
             for row in all_rows:
-                data_list.append((row[2], row[0], row[1], row[3], STATE_CURRENT, '',
+                data_list.append((row[2], row[4], row[0], row[1], row[3], STATE_CURRENT, '',
                                   context.get_relative_path(file_found)))
 
             db.close()
 
-            for row, read_from in rows_only_in_log(file_found, _QUERY, 3, 'Bluetooth Other LE'):
-                data_list.append((row[2], row[0], row[1], row[3], STATE_NOT_IN_CURRENT, read_from,
+            for row, read_from in rows_only_in_log(file_found, query, 3, 'Bluetooth Other LE'):
+                data_list.append((row[2], row[4], row[0], row[1], row[3], STATE_NOT_IN_CURRENT, read_from,
                                   context.get_relative_path(file_found)))
 
-    data_headers = ('LastSeenTime (As Stored)', 'Name', 'Address', 'UUID', 'Record State', 'Read From',
-                    'Source File')
+    data_headers = ('LastSeenTime (As Stored)', 'LastConnectionTime (As Stored)', 'Name', 'Address', 'UUID',
+                    'Record State', 'Read From', 'Source File')
 
     return data_headers, data_list, '\n'.join(sorted(source_paths))
 
