@@ -7,53 +7,52 @@ __artifacts_v2__ = {
                        "handles, duration, FaceTime data, disconnect cause, country and location.",
         "author": "@SQLMcGee, Claude",
         "creation_date": "2025-02-05",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Calls & Contacts",
-        "notes": "Read only when the store has a Z_2REMOTEPARTICIPANTHANDLES table with a "
-                 "Z_3REMOTEPARTICIPANTHANDLES or Z_4REMOTEPARTICIPANTHANDLES column; a store "
-                 "that numbers that table differently gives no rows. CallHistoryTemp.storedata "
-                 "is not read. Call Date/Time is ZDATE read as seconds from 2001-01-01 UTC. "
-                 "Which moment of the call it marks is not established. It can be later than the "
-                 "start interactionC.db records for the same call, matched by direction and by "
-                 "ending within half a second. On outgoing calls with a nonzero duration it is "
-                 "later by 1.3 to 59.7 seconds on 15 calls on abe_ios16 and by 3.0 to 9.7 "
-                 "seconds on 150 calls on hc_ios18_7. On 307 outgoing calls with a duration of 0 "
-                 "on hc_ios18_7 it is later by 0.9 to 32.9 seconds, and on answered incoming "
-                 "calls there by up to 12.6 seconds. Do not read it as the time the call was "
-                 "placed or received. Call End Date/Time is Call Date/Time plus the stored "
-                 "duration and is blank when the duration is 0. Call Duration is in whole "
-                 "seconds: a stored 0 is shown as No Call Duration, and a duration under one "
-                 "second as 00:00:00 (1 row on hc_ios18_7). Phone Number lists the stored handle "
-                 "of each participant joined to the call, usually a phone number but sometimes "
-                 "another identifier (for example 2 rows on abe_ios16 and 3 on iphone12_ios18). "
-                 "Call Description is set by this module from the number of those handles: one "
-                 "is shown as Direct Call and more as Group Call. A call with no participant "
-                 "handle has a blank Phone Number and Call Description (1 row on abe_ios16). The "
-                 "only Group Call row on the images in sample_data joins a phone number and an "
-                 "identifier that is not a phone number. Whether they are two people is not "
-                 "established. Call Direction shows Incoming for a stored 0 and Outgoing for 1, "
-                 "and Answered shows No for 0 and Yes for 1. Any other value in those two "
-                 "columns is blank; the images in sample_data hold none. Answered is No on every "
-                 "outgoing call on abe_ios16 (24 rows) and hc_ios18_7 (471 rows), including the "
-                 "18 and 160 of them with a nonzero duration, so on outgoing calls it does not "
-                 "show whether the other party picked up. Call Type shows 'Third-Party App', "
-                 "'Phone Call', 'FaceTime Video' and 'FaceTime Audio' for the stored values 0, "
-                 "1, 8 and 16. Disconnected Cause shows 'Ended' for 0 and 41, 'No Answer' for 2 "
-                 "and 49 and 'Rejected' for 6, and for WhatsApp calls applies its own rules from "
-                 "the cause, the duration and the direction. Other values of these two are "
-                 "reported as stored. No source for these mappings is cited, so treat the labels "
-                 "as unconfirmed. 'Rejected' does not show how a call ended: on hc_ios18_7, 526 "
-                 "of the 528 rows with stored value 6 are answered calls with a nonzero "
-                 "duration. 'Ended' does not show that a call connected: on hc_ios18_7, 273 of "
-                 "the 275 rows with stored value 41 have a duration of 0. The Call History "
-                 "artifact reports 41 and 49 as stored, and 2 as stored except on WhatsApp "
-                 "calls. FaceTime Data is the ZFACE_TIME_DATA integer as stored; its unit is not "
-                 "established. It is empty on most rows, and on hc_ios18_7 it is 0 on 11 Phone "
-                 "Call rows. ISO Country Code is ZISO_COUNTRY_CODE in upper case and Location is "
-                 "ZLOCATION as stored. What each describes is not established, so do not read "
-                 "either as the position of the device. Of the images in sample_data, only "
-                 "ctf2020_ios12 and hickman_ios13 have a Location.",
+        "notes": ("Read only when the store has a Z_2REMOTEPARTICIPANTHANDLES table with a "
+                 "Z_3REMOTEPARTICIPANTHANDLES or Z_4REMOTEPARTICIPANTHANDLES column; a store that numbers "
+                 "that table differently gives no rows. CallHistoryTemp.storedata is not read. Call "
+                 "Date/Time is ZDATE read as seconds from 2001-01-01 UTC. Which moment of the call it "
+                 "marks is not established. It can be later than the start interactionC.db records for the"
+                 " same call, matched by direction and by ending within half a second. On outgoing calls "
+                 "with a nonzero duration it is later by 1.3 to 59.7 seconds on 15 calls on abe_ios16 and "
+                 "by 3.0 to 9.7 seconds on 150 calls on hc_ios18_7. On 307 outgoing calls with a duration "
+                 "of 0 on hc_ios18_7 it is later by 0.9 to 32.9 seconds, and on answered incoming calls "
+                 "there by up to 12.6 seconds. Do not read it as the time the call was placed or received."
+                 " Call End Date/Time is Call Date/Time plus the stored duration and is blank when the "
+                 "duration is 0. Call Duration is in whole seconds: a stored 0 is shown as No Call "
+                 "Duration, and a duration under one second as 00:00:00 (1 row each on adams_iphone12mini,"
+                 " hc_ios18_7, hc_ios26 and wilkerson_iphone16_ios26). Participant Handles lists the "
+                 "stored handle of each participant joined to the call, usually a phone number but "
+                 "sometimes another identifier (for example 2 rows on abe_ios16 and 3 on iphone12_ios18). "
+                 "Call Description is set by this module from the number of those handles: one is shown as"
+                 " Direct Call and more as Group Call with a number of other parties. That number counts "
+                 "the joined handles, not different people. A call with no participant handle has a blank "
+                 "Participant Handles and Call Description (1 row on abe_ios16). The images in sample_data"
+                 " hold 9 Group Call rows. On the 8 on adams_iphone12mini both handles are the same phone "
+                 "number. The one on abe_ios16 joins a phone number and an identifier that is not a phone "
+                 "number. None of them is shown to be a call with two other people. Call Direction shows "
+                 "Incoming for a stored 0 and Outgoing for 1, and Answered shows No for 0 and Yes for 1. "
+                 "Any other value in those two columns is blank; the images in sample_data hold none. "
+                 "Answered is No on every outgoing call on abe_ios16 (24 rows) and hc_ios18_7 (471 rows), "
+                 "including the 18 and 160 of them with a nonzero duration, so on outgoing calls it does "
+                 "not show whether the other party picked up. Call Type shows 'Third-Party App', 'Phone "
+                 "Call', 'FaceTime Video' and 'FaceTime Audio' for the stored values 0, 1, 8 and 16. "
+                 "Disconnected Cause shows 'Ended' for 0 and 41, 'No Answer' for 2 and 49 and 'Rejected' "
+                 "for 6, and for WhatsApp calls applies its own rules from the cause, the duration and the"
+                 " direction. Other values of these two are reported as stored. No source for these "
+                 "mappings is cited, so treat the labels as unconfirmed. 'Rejected' does not show how a "
+                 "call ended: on hc_ios18_7, 526 of the 528 rows with stored value 6 are answered calls "
+                 "with a nonzero duration. 'Ended' does not show that a call connected: on hc_ios18_7, 273"
+                 " of the 275 rows with stored value 41 have a duration of 0. The Call History artifact "
+                 "reports 41 and 49 as stored, and 2 as stored except on WhatsApp calls. FaceTime Data is "
+                 "the ZFACE_TIME_DATA integer as stored; its unit is not established. It is empty on most "
+                 "rows, and on hc_ios18_7 it is 0 on 11 Phone Call rows. ISO Country Code is "
+                 "ZISO_COUNTRY_CODE in upper case and Location is ZLOCATION as stored. What each describes"
+                 " is not established, so do not read either as the position of the device. Of the images "
+                 "in sample_data, only ctf2020_ios12, hickman_ios13, falken_ios26, hc_ios26, "
+                 "hill_iphone15pro_ios26 and wilkerson_iphone16_ios26 have a Location."),
         "paths": ('*/mobile/Library/CallHistoryDB/CallHistory*'),
         "output_types": "standard",
         "artifact_icon": "phone-call",
@@ -73,6 +72,17 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 25 rows",
             "jess_ios15": "iOS 15.0.2 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 39 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 11 rows",
+            "falken_ios26": "iOS 26.2.1 | 5 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 25 rows",
+            "hc_ios26": "iOS 26.5.2 | 1015 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 4 rows",
+            "hickman_ios15": "iOS 15.3.1 | 22 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 11 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 13 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 17 rows",
         }
     },
     "callHistoryInteractionC": {
@@ -84,37 +94,35 @@ __artifacts_v2__ = {
                        "name, number and duration.",
         "author": "@SQLMcGee, Claude",
         "creation_date": "2025-02-05",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Calls & Contacts",
-        "notes": "Only those three bundle ids are read, so calls made through other apps are not "
-                 "listed. Each interaction is one row. Not every row is shown to be a call: on "
-                 "abe_ios16, 5 outgoing rows have a stored target that is an app share extension "
-                 "or AirDrop; the target is not reported here. Call Date/Time and Call End "
-                 "Date/Time are the stored start and end of the interaction. Both are read as "
-                 "seconds from 2001-01-01 UTC. The start can be earlier than the Call Date/Time "
-                 "that Call History - Group Call shows for the same call. Display Name and Phone "
-                 "Number are the stored recipients or, on an incoming interaction with no "
-                 "recipient, the stored sender. On the images in sample_data an incoming "
-                 "interaction has one recipient and no sender on iOS 12 to 14, and a sender and "
-                 "no recipient on iOS 15 and later. On 570 of the 581 sender rows the "
-                 "interaction ends within half a second of an incoming call in "
-                 "CallHistory.storedata, and on all 570 the sender is a participant handle of "
-                 "that call. An incoming interaction with both a sender and recipients would "
-                 "show only the recipients and leave out the caller; no image in sample_data has "
-                 "one. An outgoing interaction with no recipient has a blank name and number (2 "
-                 "rows on abe_ios16). Phone Number is an identifier as stored and need not be a "
-                 "phone number. Call Direction shows Outgoing for a stored 1 and Incoming for 0. "
-                 "Call Description is set by this module: the stored recipient count picks the "
-                 "label, and the number in a Group Call label is the count of recipient rows "
-                 "joined. No image in sample_data has a count above 1. No source for the "
-                 "direction or count reading is cited. Direct Call means only that the count is "
-                 "1. A count of 0 is shown as 0, as on the rows that show a sender. Interaction "
-                 "Duration is the end time minus the start time, in whole seconds. It is not the "
-                 "call duration and does not show that a call was answered: on hc_ios18_7, 305 "
-                 "of the 307 outgoing interactions that end within half a second of an outgoing "
-                 "call stored with a duration of 0 show a nonzero Interaction Duration. The "
-                 "other 2 last under one second and show 00:00:00.",
+        "notes": ("Only those three bundle ids are read, so calls made through other apps are not listed. "
+                 "Each interaction is one row. Not every row is shown to be a call: on abe_ios16, 5 "
+                 "outgoing rows have a stored target that is an app share extension or AirDrop; the target"
+                 " is not reported here. Interaction Start and Interaction End are the stored start and "
+                 "end of the interaction. Both are read as seconds from 2001-01-01 UTC. The start can be "
+                 "earlier than the Call Date/Time that Call History - Group Call shows for the same call. "
+                 "Display Name and Phone Number are the stored recipients or, on an incoming interaction "
+                 "with no recipient, the stored sender. On the images in sample_data an incoming "
+                 "interaction has one recipient and no sender on iOS 12 to 14, and a sender and no "
+                 "recipient on iOS 15 and later. On 769 of the 782 sender rows the interaction ends within"
+                 " half a second of an incoming call in CallHistory.storedata, and on all 769 the sender "
+                 "is a participant handle of that call. An incoming interaction with both a sender and "
+                 "recipients would show only the recipients and leave out the caller; no image in "
+                 "sample_data has one. An outgoing interaction with no recipient has a blank name and "
+                 "number (2 rows on abe_ios16). One more outgoing row there has a recipient with a name "
+                 "and no stored identifier, so its Phone Number is blank. Phone Number is an identifier as"
+                 " stored and need not be a phone number. Call Direction shows Outgoing for a stored 1 and"
+                 " Incoming for 0. Call Description is set by this module: the stored recipient count "
+                 "picks the label, and the number in a Group Call label is the count of recipient rows "
+                 "joined. No image in sample_data has a count above 1. No source for the direction or "
+                 "count reading is cited. Direct Call means only that the count is 1. A count of 0 is "
+                 "shown as 0, as on the rows that show a sender. Interaction Duration is the end time "
+                 "minus the start time, in whole seconds. It is not the call duration and does not show "
+                 "that a call was answered: on hc_ios18_7, 305 of the 307 outgoing interactions that end "
+                 "within half a second of an outgoing call stored with a duration of 0 show a nonzero "
+                 "Interaction Duration. The other 2 last under one second and show 00:00:00."),
         "paths": (
             '*/mobile/Library/CoreDuet/People/interactionC.db*'),
         "output_types": "standard",
@@ -135,6 +143,17 @@ __artifacts_v2__ = {
             "hickman_ios14": "iOS 14.3 | 16 rows",
             "jess_ios15": "iOS 15.0.2 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 39 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 10 rows",
+            "falken_ios26": "iOS 26.2.1 | 4 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 22 rows",
+            "hc_ios26": "iOS 26.5.2 | 121 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 3 rows",
+            "hickman_ios15": "iOS 15.3.1 | 17 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 10 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 14 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 11 rows",
         }
     }
 }
@@ -188,7 +207,7 @@ def callHistoryGroupCall(context):
                 WHEN 0 then 'Incoming'
                 WHEN 1 then 'Outgoing'
             END AS "Call Direction", 
-            GROUP_CONCAT(ZHANDLE.ZVALUE, ', ') AS "Phone Number",
+            GROUP_CONCAT(ZHANDLE.ZVALUE, ', ') AS "Participant Handles",
             CASE 
                WHEN COUNT(z_2remoteparticipanthandles.z_2remoteparticipantcalls) = 1 
                THEN 'Direct Call' 
@@ -246,7 +265,7 @@ def callHistoryGroupCall(context):
                 WHEN 0 then 'Incoming'
                 WHEN 1 then 'Outgoing'
             END AS "Call Direction", 
-            GROUP_CONCAT(ZHANDLE.ZVALUE, ', ') AS "Phone Number",
+            GROUP_CONCAT(ZHANDLE.ZVALUE, ', ') AS "Participant Handles",
             CASE 
                WHEN COUNT(z_2remoteparticipanthandles.z_2remoteparticipantcalls) = 1 
                THEN 'Direct Call' 
@@ -293,7 +312,7 @@ def callHistoryGroupCall(context):
         
     data_headers = (
         ('Call Date/Time', 'datetime'), ('Call End Date/Time', 'datetime'), 'Service Provider', 
-        'Call Type', 'Call Direction', ('Phone Number', 'phonenumber'), 'Call Description', 
+        'Call Type', 'Call Direction', ('Participant Handles', 'phonenumber'), 'Call Description', 
         'Answered', 'Call Duration', 'FaceTime Data', 'Disconnected Cause', 'ISO Country Code', 'Location')
     return data_headers, data_list, CallHistory
 
@@ -308,8 +327,8 @@ def callHistoryInteractionC(context):
 
         cursor.execute('''
             SELECT
-            ZINTERACTIONS.ZSTARTDATE AS "Call Date/Time",
-            ZINTERACTIONS.ZENDDATE AS "Call End Date/Time",
+            ZINTERACTIONS.ZSTARTDATE AS "Interaction Start",
+            ZINTERACTIONS.ZENDDATE AS "Interaction End",
             ZBUNDLEID AS "Application Bundle ID",
             CASE
                 WHEN ZDIRECTION IS 1 THEN "Outgoing"
@@ -346,6 +365,6 @@ def callHistoryInteractionC(context):
                 (start_timestamp, end_timestamp, row[2], row[3], row[4], row[5], row[6], row[7]))
         
     data_headers = (
-        ('Call Date/Time', 'datetime'), ('Call End Date/Time', 'datetime'), 'Application Bundle ID',
+        ('Interaction Start', 'datetime'), ('Interaction End', 'datetime'), 'Application Bundle ID',
         'Call Direction', 'Display Name', ('Phone Number', 'phonenumber'), 'Call Description', 'Interaction Duration')
     return data_headers, data_list, interactionC
