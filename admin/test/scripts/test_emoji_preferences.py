@@ -54,14 +54,15 @@ class EmojiPreferencesTests(unittest.TestCase):
     def test_recents_and_usage_are_joined_per_emoji(self):
         headers, rows, source = module.emojiRecents.__wrapped__(Context)
 
-        self.assertEqual(headers, ('Recents Rank', 'Emoji', 'Uses Recorded',
-                                   'First Use Sequence', 'Last Use Sequence'))
+        self.assertEqual(headers, ('Recents Rank', 'Emoji', 'Sequence Numbers Recorded',
+                                   'Lowest Sequence Number', 'Highest Sequence Number',
+                                   'Sequence Numbers'))
         self.assertEqual(source, self.staged)
         self.assertEqual(rows, [
-            (1, '😀', 3, 0, 5),
-            (2, '👍', 1, 1, 1),
-            (3, '🎉', '', '', ''),      # recent with no usage history
-            ('', '🔥', 2, 2, 4),        # usage history without a recents position
+            (1, '😀', 3, 0, 5, '0, 3, 5'),
+            (2, '👍', 1, 1, 1, '1'),
+            (3, '🎉', '', '', '', ''),  # recent with no usage history
+            ('', '🔥', 2, 2, 4, '2, 4'),  # usage history without a recents position
         ])
 
     def test_the_other_keys_are_flattened_and_the_joined_ones_left_out(self):
