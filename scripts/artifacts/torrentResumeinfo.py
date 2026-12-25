@@ -1,17 +1,18 @@
 __artifacts_v2__ = {
     'torrent_resume_info': {
         'name': 'BitTorrent Resume Info',
-        'description': 'Extracts resume data from BitTorrent files',
+        'description': 'Lists the keys and values of bencoded .resume files, leaving out pieces.',
         'author': '@AlexisBrignoni',
         'creation_date': '2023-03-27',
-        'last_update_date': '2025-11-28',
+        'last_update_date': '2026-12-24',
         'requirements': 'bencoding',
         'category': 'Cloud & Files',
-        'notes': '',
+        'notes': "InfoHash is the SHA-1 of the file's info dictionary, encoded again by this parser. "
+                 "It is blank when the file has no info dictionary.",
         'paths': ('*/*.resume',),
         'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'cloud-download',
-        'html_columns': ['Data']
+        'multiline_columns': ['Data']
     }
 }
 
@@ -21,7 +22,6 @@ from scripts.ilapfuncs import (
     artifact_processor,
     convert_unix_ts_to_utc
     )
-from scripts.html_safe import esc
 
 
 @artifact_processor
@@ -40,7 +40,7 @@ def torrent_resume_info(context):
         except (OSError, TypeError, ValueError):
             continue
 
-        aggregate = ''
+        lines = []
         infohash = ''
         if b"info" in decodedDict:
             try:
@@ -56,15 +56,15 @@ def torrent_resume_info(context):
                     if x_str == 'pieces':
                         pass
                     else:
-                        aggregate += f'{esc(x_str)}: {esc(y)} <br>'
+                        lines.append(f"{x_str}: {'' if y is None else y}")
             elif key_str == 'pieces':
                 pass
             elif key_str == 'creation date':
                 ts_val = convert_unix_ts_to_utc(value)
-                aggregate += f'{esc(key_str)}: {esc(ts_val)} <br>'
+                lines.append(f"{key_str}: {'' if ts_val is None else ts_val}")
             else:
-                aggregate += f'{esc(key_str)}: {esc(value)} <br>'
-        data_list.append((context.get_relative_path(file_found), infohash, aggregate.strip()))
+                lines.append(f"{key_str}: {'' if value is None else value}")
+        data_list.append((context.get_relative_path(file_found), infohash, '\n'.join(lines)))
 
     data_headers = ('File', 'InfoHash', 'Data')
 

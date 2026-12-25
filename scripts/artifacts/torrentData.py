@@ -5,19 +5,18 @@ __artifacts_v2__ = {
         'description': 'Parses .torrent files to extract metadata and file lists.',
         'author': '@AlexisBrignoni',
         'creation_date': '2023-03-27',
-        'last_update_date': '2025-11-28',
+        'last_update_date': '2026-12-24',
         'requirements': 'bencoding',
         'category': 'Cloud & Files',
-        'notes': '',
+        'notes': "Info Hash is the SHA-1 of the file's info dictionary, encoded again by this parser.",
         'paths': ('*/*.torrent',),
         'output_types': ['html', 'tsv', 'lava'],
         'artifact_icon': 'cloud-download',
-        'html_columns': ['Data']
+        'multiline_columns': ['Data']
     }
 }
 
 import hashlib
-from html import escape
 import bencoding
 from bencoding.decoder import DecoderError
 
@@ -51,7 +50,7 @@ def torrent_data(context):
 
             decoded_dict = bencoding.bdecode(encoded_data)
 
-            aggregate = ''
+            lines = []
             infohash = ''
 
             try:
@@ -73,9 +72,6 @@ def torrent_data(context):
                         if x_str == 'pieces':
                             continue
                         elif x_str == 'files':
-                            aggregate += '<table style="border: 1px solid black; border-collapse: collapse;">'
-                            aggregate += '<tr><th style="border: 1px solid black; padding: 5px;">Path</th><th style="border: 1px solid black; padding: 5px;">Size</th></tr>'
-
                             for file_item in y:
                                 path_str = ''
                                 size_str = ''
@@ -90,38 +86,34 @@ def torrent_data(context):
                                 if b'length' in file_item:
                                     size_str = str(file_item[b'length'])
 
-                                aggregate += f'<tr><td style="border: 1px solid black; padding: 5px;">{escape(path_str)}</td>'
-                                aggregate += f'<td style="border: 1px solid black; padding: 5px;">{escape(size_str)}</td></tr>'
-
-                            aggregate += '</table>'
+                                lines.append(f'Path: {path_str}, Size: {size_str}')
 
                         elif x_str == 'name':
                             name_val = _decode_torrent_value(y)
                             torrentname = name_val
-                            aggregate += f'Name: {escape(name_val)} <br>'
+                            lines.append(f'Name: {name_val}')
 
                         elif x_str == 'length':
                             size_val = str(y)
-                            aggregate += f'Single File Size: {escape(size_val)} bytes <br>'
+                            lines.append(f'Single File Size: {size_val} bytes')
 
                         else:
                             val_str = _decode_torrent_value(y)
-                            aggregate += f'{escape(x_str)}: {escape(val_str)} <br>'
+                            lines.append(f'{x_str}: {val_str}')
 
                 elif key_str == 'pieces':
                     continue
 
                 elif key_str == 'creation date':
                     ts_obj = convert_unix_ts_to_utc(value)
-                    aggregate += f'{escape(key_str)}: {escape(str(ts_obj))} <br>'
+                    lines.append(f'{key_str}: {ts_obj}')
 
                 else:
                     val_str = _decode_torrent_value(value)
-                    aggregate += f'{escape(key_str)}: {escape(val_str)} <br>'
+                    lines.append(f'{key_str}: {val_str}')
 
-            aggregate = aggregate.strip()
             relative_path = context.get_relative_path(file_found)
-            data_list.append((torrentname, infohash, aggregate, relative_path))
+            data_list.append((torrentname, infohash, '\n'.join(lines), relative_path))
 
         except (DecoderError, OSError, TypeError, ValueError) as e:
             logfunc(f"Error parsing torrent {file_found}: {str(e)}")
