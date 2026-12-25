@@ -121,7 +121,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 10 | `esc` | `esc(value)` | HTML-escape a single evidence value for safe use in text or an attribute. |
+| 9 | `esc` | `esc(value)` | HTML-escape a single evidence value for safe use in text or an attribute. |
 | 5 | `safe_join` | `safe_join(values, sep='<br>')` | Escape each evidence value and join with a tool-controlled separator. |
 | 3 | `safe_source` | `safe_source(text)` | Escape an evidence text/document body for display as source on the HTML page. |
 | 2 | `safe_url` | `safe_url(url, text=None, target=None)` | Render an evidence URL as escaped text. **Never returns a link.** |
