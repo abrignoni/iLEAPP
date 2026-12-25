@@ -6,28 +6,33 @@ __artifacts_v2__ = {
                        'and the circle status value',
         'author': '@AlexisBrignoni, Claude',
         'creation_date': '2026-07-29',
-        'last_update_date': '2026-12-24',
+        'last_update_date': '2026-12-25',
         'requirements': 'none',
         'category': 'Accounts & Credentials',
-        'notes': (
-            'The list is a copy kept by akd. Whether it matches the account state at extraction '
-            'time is not established. Last Cache Updated is the device clock time when akd saved '
-            'the row, and Last Updated is the lastUpdatedDate value that came with the list '
-            '(decompiled akd, iOS 18.2, '
-            'https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit.m#L54725-L55160). '
-            'Which event Last Updated marks is not established, and it should not be read as the '
-            'last time the device was used. Both are stored as Unix seconds and shown in UTC '
-            'without the fraction of a second. Trusted shows a stored 1 as Yes and 0 as No, and any '
-            'other value as stored. Circle Status is shown as stored. AuthKit reads it as a yes or '
-            'no value named inCircle '
-            '(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AKRemoteDevice.m#L192-L201). '
-            'Which circle is meant is not established. Columns mid, dc, clcg, clbg, clhs and dec '
-            "keep their database names. In Apple's AuthKit code (class AKRemoteDevice, decompiled "
-            'iOS 18.2) keys of these names are read into machineId, colorCode, coverGlassColorCode, '
-            'backingColorCode, housingColorCode and enclosureColorCode '
-            '(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AKRemoteDevice.m#L143-L261). '
-            'IMEI is read from the phones list in additional_info, which is shown in full in '
-            'Additional Info. It is blank when no IMEI is stored there.'),
+        'notes': ("The list is a copy kept by akd. Whether it matches the account state at extraction time "
+                 "is not established. Last Cache Updated is the device clock time when akd saved the row, "
+                 "and Last Updated is the lastUpdatedDate value that came with the list (decompiled akd, "
+                 "iOS 18.2, "
+                 "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit.m#L54725-L55160)."
+                 " Which event Last Updated marks is not established, and it should not be read as the "
+                 "last time the device was used. Both are stored as Unix seconds and shown in UTC without "
+                 "the fraction of a second. Trusted shows a stored 1 as Yes and 0 as No, and any other "
+                 "value as stored. Circle Status is shown as stored. AuthKit reads it as a yes or no value"
+                 " named inCircle "
+                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AKRemoteDevice.m#L192-L201)."
+                 " Which circle is meant is not established. machineId, colorCode, coverGlassColorCode, "
+                 "backingColorCode, housingColorCode and enclosureColorCode are the names in Apple's "
+                 "AuthKit code, with the database column in brackets. Class AKRemoteDevice reads the keys "
+                 "mid, dc, clcg, clbg, clhs and dec into properties of those names (decompiled iOS 18.2, "
+                 "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AKRemoteDevice.m#L143-L261)."
+                 " akd saves these properties (same version, "
+                 "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit.m#L54803-L55072)"
+                 " in the order of the columns in its insert statement (iOS 27.0, "
+                 "https://github.com/blacktop/ipsw-diffs/blob/f2051b9dfd7c5dd8f5112e6a86f5e054bf6db99a/iOS/27_0_24A437_vs_27_2_24B5084k/MACHOS/filesystem/System/Library/PrivateFrameworks/AuthKit.framework/akd.md?plain=1#L570)."
+                 " The values in these six columns are shown as stored. No source was found for the color "
+                 "a code stands for, or for what machineId identifies. IMEI is read from the phones list "
+                 "in additional_info, which is shown in full in Additional Info. It is blank when no IMEI "
+                 "is stored there."),
         'paths': ('*/mobile/Library/Application Support/com.apple.akd/devicelist.db*',),
         'output_types': 'standard',
         'artifact_icon': 'devices',
@@ -134,8 +139,9 @@ def appleAccountDeviceList(context):
     data_headers = (
         ('Last Updated', 'datetime'), ('Last Cache Updated', 'datetime'), 'Device Name',
         'Model', 'OS', 'OS Version', 'Build Number', 'Serial Number', 'IMEI', 'Trusted',
-        'Circle Status', 'Services', 'mid', 'altDSID', 'dc', 'clcg', 'clbg',
-        'clhs', 'dec', 'Additional Info')
+        'Circle Status', 'Services', 'machineId (mid)', 'altDSID', 'colorCode (dc)',
+        'coverGlassColorCode (clcg)', 'backingColorCode (clbg)', 'housingColorCode (clhs)',
+        'enclosureColorCode (dec)', 'Additional Info')
     if not source_path:
         return data_headers, data_list, ''
 
