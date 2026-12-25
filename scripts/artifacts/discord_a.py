@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "write-ahead log holds and the current state does not",
         "author": "@stark4n6",
         "creation_date": "2025-03-31",
-        "last_update_date": "2026-10-26",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Direction reads Outgoing when the message sender id equals the "
@@ -37,6 +37,7 @@ __artifacts_v2__ = {
                  "beside the database, which the reader treats as no log.",
         "paths": ('*/Library/Caches/kv-storage/@account*/a*'),
         "output_types": "standard",  # or ["html", "tsv", "timeline", "lava"]
+        "multiline_columns": ("Attachment(s)",),
         "artifact_icon": "message-circle",
         "sample_data": {
             "dexter_ios18": "iOS 18.3.2 | Discord - Talk, Play, Hang Out 298.0 | 76 rows",
@@ -163,7 +164,7 @@ def DiscordChatsA(context):
 
                         attachment_list.append(f"{attachment_name} ({attachment_url})")
 
-                    attach_name = "<br>".join(attachment_list)
+                    attach_name = "\n".join(attachment_list)
 
             if account_id and sender_id:
                 direction = 'Outgoing' if str(sender_id) == account_id else 'Incoming'

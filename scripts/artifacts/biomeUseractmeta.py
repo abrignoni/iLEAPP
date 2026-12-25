@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Parses user activity metadata entries from biomes",
         "author": "@JohnHyla, @mattiaepi (Mattia Epifani), @AlexisBrignoni, Claude",
         "creation_date": "2024-10-17",
-        "last_update_date": "2026-12-21",
+        "last_update_date": "2026-12-24",
         "requirements": "none",
         "category": "Biome",
         "notes": "SEGB Timestamp is the time SEGB stores for the record: the first of two times in the "
@@ -40,7 +40,9 @@ __artifacts_v2__ = {
                  "leaves out payload and contentAttributeSetData, which Payload Data and Container "
                  "Data show decoded. The property list was an NSKeyedArchiver archive on every written "
                  "record of those images, and Bplist Data shows its deserialized keys as key = value "
-                 "entries separated by the text <br>. Dates in it are UTC and print without a zone. A "
+                 "entries separated by line breaks. A value that itself holds a line break runs onto the "
+                 "next line, as the title does on 2 written rows of abe_ios16. Dates in it are UTC and "
+                 "print without a zone. A "
                  "key named payloads (84 written rows on abe_ios16, 41 on hickman_ios15 and 5 on "
                  "otto_ios17) holds a dictionary whose values are not decoded. A value that is a "
                  "single space would be written as NULL; none was seen on those images. Title is the "
@@ -77,7 +79,7 @@ __artifacts_v2__ = {
             '*/streams/*/UniversalRecents.UserActivity.Metadata/local/*',
         ),
         "output_types": "standard",
-        "multiline_columns": ("Payload Data", "Container Data"),
+        "multiline_columns": ("Bplist Data", "Payload Data", "Container Data"),
         "artifact_icon": "activity",
         "sample_data": {
             "abe_ios16": "iOS 16.5 | 364 rows",
@@ -413,16 +415,16 @@ def get_biomeUseractmeta(context):
 
                 container = _container_text(deserialized_plist.get('contentAttributeSetData', ''), where)
 
-                agg = ''
+                lines = []
                 for a, b in deserialized_plist.items():
                     if a in ('payload', 'contentAttributeSetData'):
                         pass
                     else:
                         if b == ' ':
                             b = 'NULL'
-                        agg = agg + f'{a} = {b}<br>'
+                        lines.append(f'{a} = {b}')
                 
-                data_list.append((ts, when, record.state.name, actype, desc1, desc2, title, associated_url, agg.strip(), payload,
+                data_list.append((ts, when, record.state.name, actype, desc1, desc2, title, associated_url, '\n'.join(lines), payload,
                                   container, filename, record.data_start_offset))
 
             elif record.state == EntryState.Deleted:
