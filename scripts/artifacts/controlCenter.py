@@ -6,18 +6,19 @@ __artifacts_v2__ = {
                  " Center ModuleConfiguration.plist, with each entry's position in its list."),
         "author": "@KevinPagano3, Claude",
         "creation_date": "2024-10-18",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Device Activity",
         "notes": ("Position is a letter added by this artifact and the entry's place in its stored list, "
                  "counted from 1: A is module-identifiers, U is userenabled-fixed-module-identifiers and D"
-                 " is disabled-module-identifiers. Control Type names that list, not a kind of control. "
-                 "App Bundle holds the Control Center module identifier as stored; an entry does not show "
-                 "that an app with that bundle ID is installed. In the ControlCenterServices code of iOS "
-                 "18.2, as decompiled by a third party, iOS uses a default list when module-identifiers is"
-                 " missing, moves an identifier dropped from that list to disabled-module-identifiers, and"
-                 " moves the Home module to userenabled-fixed-module-identifiers during a settings "
-                 "migration "
+                 " is disabled-module-identifiers. Stored List is this artifact's label for that list, not"
+                 " the stored key name. Module Identifier is shown as stored; an entry does not show that "
+                 "an app with that identifier is installed. In the ControlCenterServices code of iOS 18.2,"
+                 " as decompiled by a third party, iOS uses a default list when module-identifiers is "
+                 "missing and moves an identifier dropped from that list to disabled-module-identifiers, "
+                 "which it sorts by name, so a D position does not show the order in which modules were "
+                 "dropped. The same code has a settings migration routine that moves the Home module to "
+                 "userenabled-fixed-module-identifiers; where it is called was not found "
                  "(https://raw.githubusercontent.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/ControlCenterServices.framework/CCSModuleSettingsProvider.m)."
                  " An entry does not show that a person chose it."),
         "paths": ('*/mobile/Library/ControlCenter/ModuleConfiguration.plist',),
@@ -65,7 +66,7 @@ def controlCenter(context):
         source_files.add(file_found)
         pl = get_plist_file_content(file_found)
             
-        for control_type, key, prefix in [
+        for stored_list, key, prefix in [
             ('Module Identifiers (in order)', 'module-identifiers', 'A'),
             ('User Enabled Fixed', 'userenabled-fixed-module-identifiers', 'U'),
             ('Disabled', 'disabled-module-identifiers', 'D')
@@ -73,9 +74,9 @@ def controlCenter(context):
             if key in pl and pl[key]:
                 for position, module in enumerate(pl[key], 1):
                     formatted_position = f"{prefix}-{position}"
-                    data_list.append((formatted_position, module, control_type, context.get_relative_path(file_found)))
+                    data_list.append((formatted_position, module, stored_list, context.get_relative_path(file_found)))
 
-    data_headers = ('Position', 'App Bundle', 'Control Type', 'Source File')
+    data_headers = ('Position', 'Module Identifier', 'Stored List', 'Source File')
     
     return data_headers, data_list, '\n'.join(sorted(source_files))
 
