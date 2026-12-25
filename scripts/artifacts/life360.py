@@ -10,53 +10,54 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": ("Read from the X-UserContext values in the com.life360.safetymap logs: the main logs print "
-                 "the value as JSON on X-UserContext header set lines, and the sidecar-lpse logs hold it in "
-                 "base64 on HTTP header lines. Main and sidecar-lpse are told apart by file name. On "
-                 "iphone11_ios17 and otto_ios17 some main logs are in the SidecarLPSE folder. No column says "
-                 "which kind of log a row came from. The JSON has flags, device, geolocation and "
-                 "geolocation_meta objects. The figures here come from the nine tested images with Life360 "
-                 "logs (abe_ios16, dexter_ios18, felix_ios17, fsfull002_ios17, hc_ios17_2, hc_ios18_7, "
-                 "hc_ios26, iphone11_ios17 and otto_ios17): 9,999 rows from the main logs and 4,587 from the "
-                 "sidecar-lpse logs (298 to 1,358 per image), of which 4 have the time and position of a main "
-                 "log row. One row is reported per log line, so a header kept in two log files gives two "
-                 "identical rows: on iphone11_ios17 the 1,722 main log rows hold 898 distinct ones. No "
-                 "sidecar-lpse row repeats another. Timestamp is geolocation.timestamp, Unix seconds, rendered "
-                 "in UTC; Latitude, Longitude, Altitude, Speed, Heading, Accuracy, Vertical Accuracy and Age "
-                 "are the geolocation keys lat, lon, alt, speed, heading, accuracy, vertical_accuracy and age "
-                 "as stored. The units in the Speed and Accuracy headers come from the main logs, which also "
-                 "print Apple's CLLocation description of a fix (<lat,lon> +/- Nm (speed N mps / course N)): "
-                 "9,990 of the main log rows had such a description in the same log at the same coordinates to "
-                 "4 decimal places. Taking the one on the nearest line, the JSON speed agreed with its mps "
-                 "value on 9,987 and the heading with its course on 9,987 (both on 9,986), and the accuracy "
-                 "was within 0.51 of its metres value on 9,985. The sidecar-lpse logs print no such "
-                 "description; the sample lines of the same log (see Location Samples) had the position within "
-                 "one second, and the accuracy within 0.51, on 4,577 of their rows. The sidecar-lpse speed "
-                 "unit was checked by distance: hc_ios18_7 had 69 pairs of consecutive sidecar-lpse fixes 5 to "
-                 "60 seconds apart with both speeds above 8 and within 2 of each other, and the distance in "
-                 "metres divided by the seconds had a median ratio of 1.00 to the stored speed. The other "
-                 "eight images had no such pair. Age is in seconds: on every row it matched the time from the "
+        "notes": ("Read from the X-UserContext values in the com.life360.safetymap logs: the main logs "
+                 "print the value as JSON on X-UserContext header set lines, and the sidecar-lpse logs "
+                 "hold it in base64 on HTTP header lines. Main and sidecar-lpse are told apart by file "
+                 "name. On iphone11_ios17 and otto_ios17 some main logs are in the SidecarLPSE folder. Log"
+                 " Kind says which of the two a row came from. The JSON has flags, device, geolocation and"
+                 " geolocation_meta objects. The figures here come from the nine tested images with "
+                 "Life360 logs (abe_ios16, dexter_ios18, felix_ios17, fsfull002_ios17, hc_ios17_2, "
+                 "hc_ios18_7, hc_ios26, iphone11_ios17 and otto_ios17): 9,999 rows from the main logs and "
+                 "4,587 from the sidecar-lpse logs (298 to 1,358 per image), of which 4 have the time and "
+                 "position of a main log row. One row is reported per log line, so a header kept in two "
+                 "log files gives two identical rows: on iphone11_ios17 the 1,722 main log rows hold 898 "
+                 "distinct ones. No sidecar-lpse row repeats another. Timestamp is geolocation.timestamp, "
+                 "Unix seconds, rendered in UTC; Latitude, Longitude, Altitude, Speed, Heading, Accuracy, "
+                 "Vertical Accuracy and Age are the geolocation keys lat, lon, alt, speed, heading, "
+                 "accuracy, vertical_accuracy and age as stored. The units in the Speed and Accuracy "
+                 "headers come from the main logs, which also print Apple's CLLocation description of a "
+                 "fix (<lat,lon> +/- Nm (speed N mps / course N)): 9,990 of the main log rows had such a "
+                 "description in the same log at the same coordinates to 4 decimal places. Taking the one "
+                 "on the nearest line, the JSON speed agreed with its mps value on 9,987 and the heading "
+                 "with its course on 9,987 (both on 9,986), and the accuracy was within 0.51 of its metres"
+                 " value on 9,985. The sidecar-lpse logs print no such description; the sample lines of "
+                 "the same log (see Location Samples) had the position within one second, and the accuracy"
+                 " within 0.51, on 4,577 of their rows. The sidecar-lpse speed unit was checked by "
+                 "distance: hc_ios18_7 had 69 pairs of consecutive sidecar-lpse fixes 5 to 60 seconds "
+                 "apart with both speeds above 8 and within 2 of each other, and the distance in metres "
+                 "divided by the seconds had a median ratio of 1.00 to the stored speed. The other eight "
+                 "images had no such pair. Age is in seconds: on every row it matched the time from the "
                  "fix to the log line that printed the header, to within 2 seconds. Apple's "
-                 "CLLocationEssentials.h (_LocationEssentials framework, iOS 27.3 SDK) says a negative speed, "
-                 "course or vertical accuracy means that the speed, course or altitude is invalid, so a "
-                 "negative Speed (657 main log rows and 3,186 sidecar-lpse rows) or Heading (757 and 3,240) is "
-                 "not a measurement. Vertical Accuracy is negative on 25 rows, where the altitude is invalid. "
-                 "Activity Type is device.userActivity as stored (vehicle, potentialFlyer, unknown, "
-                 "os_walking, os_biking, flying and walking were seen) and Location Precision is "
-                 "flags.preciseLocation as stored (fullAccuracy on every row). Location Mode is "
-                 "geolocation_meta.lmode as stored: drive, move, gh, push, geo and fore were seen only on main "
-                 "log rows, and heartbeat and srt only on sidecar-lpse rows. geolocation_meta.wssid and "
-                 "geolocation_meta.reqssid hold values shaped like a Wi-Fi BSSID and a network name, filled "
-                 "together on 156 main log rows and 2,397 sidecar-lpse rows. Whether the device was joined to "
-                 "that network is not established. 907 of the 2,553 BSSID values drop a leading zero in at "
-                 "least one octet, so compare them by value, not as text. Life360 is closed source, so the key "
-                 "names are the only labels. Not reported: device.build, driveSDKStatus, wifi_state and "
-                 "platform, geolocation_meta.fence_violation, the other flags keys (deliveryPath, rtsPeriod, "
-                 "rtsWindowCount, rtsWindowIndex, clientPlaceBreachAlert, clientLowBatteryAlert and "
-                 "locationBaseUrlDisabled), and device.battery and device.charge, which the Device Battery "
-                 "artifact reports from the main logs only. A row records a fix the app logged in an "
-                 "X-UserContext header value; whether that header was sent is not established here, and a row "
-                 "does not by itself say who carried the device."),
+                 "CLLocationEssentials.h (_LocationEssentials framework, iOS 27.3 SDK) says a negative "
+                 "speed, course or vertical accuracy means that the speed, course or altitude is invalid, "
+                 "so a negative Speed (657 main log rows and 3,186 sidecar-lpse rows) or Heading (757 and "
+                 "3,240) is not a measurement. Vertical Accuracy is negative on 25 rows, where the "
+                 "altitude is invalid. Activity Type is device.userActivity as stored (vehicle, "
+                 "potentialFlyer, unknown, os_walking, os_biking, flying and walking were seen) and "
+                 "Location Precision is flags.preciseLocation as stored (fullAccuracy on every row). "
+                 "Location Mode is geolocation_meta.lmode as stored: drive, move, gh, push, geo and fore "
+                 "were seen only on main log rows, and heartbeat and srt only on sidecar-lpse rows. "
+                 "geolocation_meta.wssid and geolocation_meta.reqssid hold values shaped like a Wi-Fi "
+                 "BSSID and a network name, filled together on 156 main log rows and 2,397 sidecar-lpse "
+                 "rows. Whether the device was joined to that network is not established. 907 of the 2,553"
+                 " BSSID values drop a leading zero in at least one octet, so compare them by value, not "
+                 "as text. Life360 is closed source, so the key names are the only labels. Not reported: "
+                 "device.build, driveSDKStatus, wifi_state and platform, geolocation_meta.fence_violation,"
+                 " the other flags keys (deliveryPath, rtsPeriod, rtsWindowCount, rtsWindowIndex, "
+                 "clientPlaceBreachAlert, clientLowBatteryAlert and locationBaseUrlDisabled), and "
+                 "device.battery and device.charge, which the Device Battery artifact reports. A row "
+                 "records a fix the app logged in an X-UserContext header value; whether that header was "
+                 "sent is not established here, and a row does not by itself say who carried the device."),
         "paths": ('*/com.life360.safetymap *.log', '*/com.life360.safetymap.sidecar-lpse *.log',),
         "output_types": ["html", "tsv", "timeline", "lava", "kml"],
         "artifact_icon": "map-pin",
@@ -89,51 +90,59 @@ __artifacts_v2__ = {
     },
     "life360DeviceBattery": {
         "name": "Life360 - Device Battery",
-        "description": "The device.battery and device.charge values in the X-UserContext "
-                       "header set lines of the main Life360 logs, with the time of the fix "
-                       "each header carried.",
+        "description": ("The device.battery and device.charge values in the X-UserContext header values Life360 "
+                 "wrote in its main and sidecar-lpse logs, with the time of the fix each value carried."),
         "author": "@AlexisBrignoni, Codex, Claude",
         "creation_date": "2024-01-15",
         "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": ("Read from the X-UserContext header set lines of the main logs, which the Locations artifact "
-                 "also reads: Timestamp is geolocation.timestamp rendered in UTC. One row is reported per log "
-                 "line, so a header kept in two log files gives two identical rows (824 headers on "
-                 "iphone11_ios17), and the number of rows is not the number of battery readings. X-UserContext "
-                 "values in the sidecar-lpse logs also hold both keys and are not read here; their fixes are "
-                 "in the Locations artifact. device.battery (as stored) and device.charge (as stored) report "
-                 "the parsed JSON values without a percent unit or charging-state mapping. A missing key and a "
-                 "stored empty string both give an empty cell. The key names alone do not establish units or "
-                 "device charging state. Original artifact contribution: @KevinPagano3."),
-        "paths": ('*/com.life360.safetymap *.log',),
+        "notes": ("Read from the same X-UserContext values as the Locations artifact, in the main and "
+                 "sidecar-lpse logs; Log Kind says which, from the file name. The figures here come from "
+                 "the nine images with rows: 9,999 rows from the main logs and 4,587 from the sidecar-lpse"
+                 " logs. Counting UTC hours of Timestamp on each image, 1,928 hours have a row only in the"
+                 " sidecar-lpse logs, 173 only in the main logs and 128 in both. Timestamp is "
+                 "geolocation.timestamp, the time of the location fix in the same value, rendered in UTC. "
+                 "The line was logged up to 121 seconds after that time in the sidecar-lpse logs and up to"
+                 " 41 in the main logs. When the battery value was read is not established. On "
+                 "fsfull002_ios17 a sidecar-lpse line and a main line logged about 2 seconds apart hold "
+                 "device.battery values 8 apart. One row is reported per log line, so a header kept in two"
+                 " log files gives two identical rows (824 headers on iphone11_ios17), and the number of "
+                 "rows is not the number of battery readings. device.battery (as stored) and device.charge"
+                 " (as stored) report the parsed JSON values without a percent unit or charging-state "
+                 "mapping. device.battery ran from 0 to 100 except on 249 main log rows of hc_ios18_7 and "
+                 "hc_ios26, which hold -1; device.charge held 0 or 1. What -1 means is not established. A "
+                 "missing key and a stored empty string both give an empty cell. The key names alone do "
+                 "not establish units or device charging state. Original artifact contribution: "
+                 "@KevinPagano3."),
+        "paths": ('*/com.life360.safetymap *.log', '*/com.life360.safetymap.sidecar-lpse *.log',),
         "output_types": "standard",
         "artifact_icon": "battery",
         "sample_data": {
-            "abe_ios16": "iOS 16.5 | Life360: Find Friends & Family 23.19.0 | 728 rows",
+            "abe_ios16": "iOS 16.5 | Life360: Find Friends & Family 23.19.0 | 1151 rows",
             "adams_iphone12mini": "iOS 17.1.1 | 0 rows",
             "belkactf6_tar": "iOS 16.3 | 0 rows",
             "cookbook_ios1751": "iOS 17.5.1 | 0 rows",
             "ctf2020_ios12": "iOS 12.4 | 0 rows",
-            "dexter_ios18": "iOS 18.3.2 | Life360: Stay Connected & Safe 25.37.0 | 628 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360: Stay Connected & Safe 25.37.0 | 1087 rows",
             "falken_ios26": "iOS 26.2.1 | 0 rows",
             "felix23_ios16": "iOS 16.5 | 0 rows",
-            "felix_ios17": "iOS 17.6.1 | Life360: Find Family & Friends 24.34.0 | 324 rows",
-            "fsfull002_ios17": "iOS 17.1 | Life360: Find Friends & Family 23.43.1 | 811 rows",
-            "hc_ios18_7": "iOS 18.7.8 | Life360: Family Safety & GPS 26.22.0 | 734 rows",
-            "hc_ios26": "iOS 26.5.2 | 1407 rows",
+            "felix_ios17": "iOS 17.6.1 | Life360: Find Family & Friends 24.34.0 | 722 rows",
+            "fsfull002_ios17": "iOS 17.1 | Life360: Find Friends & Family 23.43.1 | 1358 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360: Family Safety & GPS 26.22.0 | 2092 rows",
+            "hc_ios26": "iOS 26.5.2 | 1785 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
             "hickman_ios13": "iOS 13.3.1 | 0 rows",
             "hickman_ios14": "iOS 14.3 | 0 rows",
             "hickman_ios15": "iOS 15.3.1 | 0 rows",
-            "iphone11_ios17": "iOS 17.3 | Life360: Find Friends & Family 24.28.0 | 1722 rows",
+            "iphone11_ios17": "iOS 17.3 | Life360: Find Friends & Family 24.28.0 | 2066 rows",
             "iphone12_ios18": "iOS 18.7 | 0 rows",
             "iphone14plus_ios18": "iOS 18.0 | 0 rows",
             "iphone14plus_ios18_mvs2025": "iOS 18.0 | 0 rows",
             "jess_ios15": "iOS 15.0.2 | 0 rows",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
-            "otto_ios17": "iOS 17.5.1 | Life360: Find Friends & Family 24.31.0 | 2325 rows",
-            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 1320 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360: Find Friends & Family 24.31.0 | 2707 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 1618 rows",
         },
     },
     "life360LocationSamples": {
@@ -478,7 +487,7 @@ def _log_lines(context):
 
 
 def _iter_usercontext(context):
-    """(location-timestamp UTC, parsed JSON) for each X-UserContext log line, and the logs read."""
+    """(location-timestamp UTC, parsed JSON, log kind) for each X-UserContext log line, and the logs read."""
     items = []
     sources = []
     for file_found in context.get_files_found():
@@ -507,7 +516,7 @@ def _iter_usercontext(context):
                 time_create = datetime.fromtimestamp(float(ts), tz=timezone.utc) if ts else ''
             except (ValueError, TypeError, OSError, OverflowError):
                 time_create = ''
-            items.append((time_create, json_load))
+            items.append((time_create, json_load, _log_kind(file_found)))
         if unread:
             logfunc(f'Life360: {unread} X-UserContext value(s) could not be read as JSON in '
                     f'{os.path.basename(file_found)}')
@@ -528,11 +537,11 @@ def life360Locations(context):
     data_headers = ('Timestamp', 'Latitude', 'Longitude', 'Altitude', 'Speed (mps)', 'Heading',
                     'Activity Type', 'Location Mode', 'Location Precision', 'Accuracy (+/- m)',
                     'Vertical Accuracy (as stored)', 'Age', 'geolocation_meta.wssid (as stored)',
-                    'geolocation_meta.reqssid (as stored)')
+                    'geolocation_meta.reqssid (as stored)', 'Log Kind')
     data_headers = (('Timestamp', 'datetime'),) + data_headers[1:]
     data_list = []
     items, source_path = _iter_usercontext(context)
-    for time_create, jl in items:
+    for time_create, jl, log_kind in items:
         geo = jl.get('geolocation', {})
         activity = jl.get('device', {}).get('userActivity', '')
         meta = jl.get('geolocation_meta', {})
@@ -540,19 +549,20 @@ def life360Locations(context):
         data_list.append((time_create, geo.get('lat', ''), geo.get('lon', ''), geo.get('alt', ''),
                           geo.get('speed', ''), geo.get('heading', ''), activity, meta.get('lmode', ''), precise,
                           geo.get('accuracy', ''), geo.get('vertical_accuracy', ''), geo.get('age', ''),
-                          meta.get('wssid', ''), meta.get('reqssid', '')))
+                          meta.get('wssid', ''), meta.get('reqssid', ''), log_kind))
     return data_headers, data_list, source_path
 
 
 @artifact_processor
 def life360DeviceBattery(context):
-    data_headers = (('Timestamp', 'datetime'), 'device.battery (as stored)', 'device.charge (as stored)')
+    data_headers = (('Timestamp', 'datetime'), 'device.battery (as stored)', 'device.charge (as stored)',
+                    'Log Kind')
     data_list = []
     items, source_path = _iter_usercontext(context)
-    for time_create, jl in items:
+    for time_create, jl, log_kind in items:
         device = jl.get('device', {})
         charge = device.get('charge', '')
-        data_list.append((time_create, device.get('battery', ''), charge))
+        data_list.append((time_create, device.get('battery', ''), charge, log_kind))
     return data_headers, data_list, source_path
 
 

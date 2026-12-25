@@ -154,10 +154,15 @@ class HeaderTests(Case):
                          ('2:0:5e:0:53:1', 'Synthetic Net'))
         self.assertEqual(rows[0]['geolocation_meta.wssid (as stored)'], '')
 
-    def test_device_battery_reads_the_main_logs_only(self):
+    def test_battery_and_location_rows_name_the_kind_of_log(self):
         self._log(MAIN, 'X-UserContext header set: ' + json.dumps(_header(1704204030, 'drive')))
         self._log(LPSE, self._request(_header(1704204031, 'heartbeat')))
-        self.assertEqual(len(_rows('life360DeviceBattery', self.root, self.staged)), 1)
+        for artifact in ('life360DeviceBattery', 'life360Locations'):
+            rows = _rows(artifact, self.root, self.staged)
+            self.assertEqual([(row['Timestamp'].second, row['Log Kind']) for row in rows],
+                             [(30, 'main'), (31, 'sidecar-lpse')])
+        self.assertEqual([row['device.battery (as stored)']
+                          for row in _rows('life360DeviceBattery', self.root, self.staged)], [50, 50])
 
 
 if __name__ == '__main__':
