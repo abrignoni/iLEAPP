@@ -277,6 +277,12 @@ class WorkflowFilterTest(unittest.TestCase):
         with patch.object(worker.pilot, "api", side_effect=contents), patch.object(worker.pilot, "checked_pr"):
             self.assertEqual(worker.expected_workflows(pr), {"PR review pilot tests"})
 
+    def test_a_workflow_that_repeats_steps_with_a_yaml_alias_is_read(self):
+        text = ("name: Release\non:\n  pull_request:\njobs:\n  a:\n    steps: &steps\n      - run: make\n"
+                "  b:\n    steps: *steps\n")
+        self.assertEqual(worker.parse_workflows({"release.yml": text}),
+                         [["release.yml", "Release", {"pull_request": None}]])
+
 
 @unittest.skipIf(sys.platform == "win32", "macOS worker uses system Ruby for YAML")
 class RenamedWorkflowTest(unittest.TestCase):

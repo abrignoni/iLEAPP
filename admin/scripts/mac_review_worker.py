@@ -271,7 +271,7 @@ def parse_workflows(sources):
     # macOS ships Psych with system Ruby. Only parse data and return the trigger sections.
     reader = """require 'yaml'; require 'json'
 puts JSON.generate(JSON.parse(STDIN.read).map {|file, text|
-  doc = YAML.safe_load(text)
+  doc = YAML.safe_load(text, aliases: true)
   [file, doc['name'] || file, doc['on'] || doc[true]]
 })"""
     decoded = subprocess.run(["/usr/bin/ruby", "-e", reader], input=json.dumps(sources),
