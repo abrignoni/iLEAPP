@@ -72,37 +72,36 @@ __artifacts_v2__ = {
                  "the time stored in date_edited and the length stored for the part (key otr, value le)."),
         "author": "@danjethh, Claude",
         "creation_date": "2026-10-25",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "One row per part listed in the rp (retracted parts) list of message_summary_info, "
-                 "whether or not date_edited is set, and one row with a blank Unsent Part for a "
-                 "message whose date_retracted is set and that has no rp entry. The rp and otr keys "
-                 "follow the imessage-exporter project "
-                 "(https://github.com/ReagentX/imessage-exporter/blob/4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/message_types/edited.rs#L81-L96). "
-                 "date_edited (edit or unsend) is the date_edited column, converted to UTC. It is one time per message, "
-                 "edits set it too, and it does not name the action, so it is the unsend time only "
-                 "when the unsend was the last change to the message. It is blank when date_edited "
-                 "is 0, and the unsend then has no time in this report. On the images listed in "
-                 "sample_data, 19 stored messages (17 distinct GUIDs) hold an rp entry, one part "
-                 "each. On 3 of them (all on fsfull002_ios17) date_edited is 0, and why is not "
-                 "established. On the other 16 it is 3.9 to 83.7 seconds after the message date. The "
-                 "19 messages hold no text and no attributedBody. Original Text Length is the le "
-                 "value of the otr entry for the part, as stored. No source consulted defines le. On "
-                 "the 31 edited messages of the same images, which keep the first version, it "
-                 "equalled the length of that version in UTF-16 units. On an unsent part it cannot "
-                 "be checked, because the text is gone. Remaining Text is the text still stored on "
-                 "the message. It is blank when none is left, and also when the stored text cannot "
-                 "be decoded. Parts Remaining (as stored) is message.part_count. Its meaning is not "
-                 "established: it was 0 on the 19 messages and also on 11 that still hold text (9 "
-                 "distinct GUIDs, on felix23_ios16, felix_ios17 and iphone11_ios17), so a 0 does not "
-                 "show that nothing remains. Retracted Timestamp is date_retracted, converted to UTC "
-                 "on the assumption that it is stored like the other message dates, and blank when "
-                 "0. It was 0 on all 2,410 stored messages of the 21 images that have the column, so "
-                 "neither its unit nor its meaning is confirmed. A message that was deleted from the "
-                 "database leaves no row, so an empty result is not evidence that nothing was "
-                 "unsent. The rows do not establish who unsent the message or from which device. A "
-                 "database with no date_edited column gives no rows.",
+        "notes": ("One row per part listed in the rp (retracted parts) list of message_summary_info, "
+                 "whether or not date_edited is set, and one row with a blank Unsent Part for a message "
+                 "whose date_retracted is set and that has no rp entry. The rp and otr keys follow the "
+                 "imessage-exporter project "
+                 "(https://github.com/ReagentX/imessage-exporter/blob/4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/message_types/edited.rs#L81-L96)."
+                 " date_edited (edit or unsend) is the date_edited column, converted to UTC. It is one "
+                 "time per message, edits set it too, and it does not name the action, so it is the unsend"
+                 " time only when the unsend was the last change to the message. It is blank when "
+                 "date_edited is 0, and the unsend then has no time in this report. On the images listed "
+                 "in sample_data, 19 stored messages (17 distinct GUIDs) hold an rp entry, one part each. "
+                 "On 3 of them (all on fsfull002_ios17) date_edited is 0, and why is not established. On "
+                 "the other 16 it is 3.9 to 83.7 seconds after the message date. The 19 messages hold no "
+                 "text and no attributedBody. Original Text Length is the le value of the otr entry for "
+                 "the part, as stored. No source consulted defines le. On the 31 edited messages of the "
+                 "same images, which keep the first version, it equalled the length of that version in "
+                 "UTF-16 units. On an unsent part it cannot be checked, because the text is gone. "
+                 "Remaining Text is the text still stored on the message. It is blank when none is left, "
+                 "and also when the stored text cannot be decoded. Part Count (as stored) is "
+                 "message.part_count. Its meaning is not established: it was 0 on the 19 messages and also"
+                 " on 11 that still hold text (9 distinct GUIDs, on felix23_ios16, felix_ios17 and "
+                 "iphone11_ios17), so a 0 does not show that nothing remains. Retracted Date is "
+                 "date_retracted as stored. It was 0 on all 2,410 stored messages of the 21 images that "
+                 "have the column (two of them hold no messages), so neither its unit nor its meaning is "
+                 "established. It is blank when the column is absent or its value is NULL. A message that "
+                 "was deleted from the database leaves no row, so an empty result is not evidence that "
+                 "nothing was unsent. The rows do not establish who unsent the message or from which "
+                 "device. A database with no date_edited column gives no rows."),
         "paths": ('*/Library/SMS/sms.db*',),
         "output_types": "standard",
         "artifact_icon": "message-off",
@@ -233,8 +232,8 @@ def smsUnsentMessages(context):
     source_path = get_file_path(context.get_files_found(), "sms.db")
     data_headers = (
         ('date_edited (edit or unsend)', 'datetime'), 'Unsent Part', 'Original Text Length',
-        'Remaining Text', 'Parts Remaining (as stored)', ('Message Timestamp', 'datetime'),
-        ('Retracted Timestamp', 'datetime'), 'From Me', 'Sender', 'Chat Contact ID',
+        'Remaining Text', 'Part Count (as stored)', ('Message Timestamp', 'datetime'),
+        'Retracted Date (as stored, not converted)', 'From Me', 'Sender', 'Chat Contact ID',
         'Chat Name', 'Service', 'Destination Caller ID', 'Chat ID', 'Message Row ID',
         'Message GUID')
     data_list = []
@@ -256,6 +255,6 @@ def smsUnsentMessages(context):
             data_list.append((
                 cocoa_to_utc(edited), part, span.get('le', ''), remaining,
                 '' if part_count is None else part_count, cocoa_to_utc(date),
-                cocoa_to_utc(retracted), from_me, sender or '', chat_identifier or '',
+                '' if retracted is None else retracted, from_me, sender or '', chat_identifier or '',
                 chat_name or '', service or '', caller_id or '', chat_id, rowid, guid))
     return time_first(data_headers, data_list) + (source_path,)
