@@ -277,6 +277,20 @@ class WorkflowFilterTest(unittest.TestCase):
         with patch.object(worker.pilot, "api", side_effect=contents), patch.object(worker.pilot, "checked_pr"):
             self.assertEqual(worker.expected_workflows(pr), {"PR review pilot tests"})
 
+    def test_a_workflow_that_repeats_steps_with_a_yaml_alias_is_read(self):
+        text = ("name: Release\non:\n  pull_request:\njobs:\n  a:\n    steps: &steps\n      - run: make\n"
+                "  b:\n    steps: *steps\n")
+        self.assertEqual(worker.parse_workflows({"release.yml": text}),
+                         [["release.yml", "Release", {"pull_request": None}]])
+
+    def test_triggers_that_aliases_make_huge_are_refused(self):
+        levels = "".join(f"l{n}: &l{n} [{', '.join([f'*l{n - 1}'] * 10)}]\n" for n in range(1, 12))
+        for text in ("l0: &l0 [a]\n" + levels + "on: *l11\n",
+                     "l0: &l0 {on: [" + "a" * 60_000 + "]}\n<<: *l0\nname: " + "b" * 60_000 + "\n",
+                     "n: &n " + "9" * 2_000 + "\non: [" + ", ".join(["*n"] * 100) + "]\n"):
+            with self.subTest(size=len(text)), self.assertRaises(subprocess.CalledProcessError):
+                worker.parse_workflows({"release.yml": text})
+
 
 @unittest.skipIf(sys.platform == "win32", "macOS worker uses system Ruby for YAML")
 class RenamedWorkflowTest(unittest.TestCase):
