@@ -1,14 +1,11 @@
 """
-This module extracts and processes historical information about connected
-devices from the `healthdb_secure.sqlite` database, and consolidates device
-connection history.
-It also extracts current connected device information from 'healthdb.sqlite'.
+Origin product types and OS builds recorded for the objects of the Health store
+healthdb_secure.sqlite, and the device_context table of healthdb.sqlite.
 """
 
 __artifacts_v2__ = {
     "connected_device_info_device_history": {
-        "name": "Connected Device Information - Connected Device and \
-OS History",
+        "name": "Health - Origin Product Types and OS Builds",
         "description": "Origin product types and OS builds recorded in the Health store's "
                        "data provenance rows, from data_provenances "
                        "joined to objects in healthdb_secure.sqlite, with the earliest and "
@@ -17,7 +14,7 @@ OS History",
                        "grouping key.",
         "author": "@SQLMcGee, Claude",
         'creation_date': '2025-01-30',
-        'last_update_date': '2026-12-24',
+        'last_update_date': '2026-12-25',
         "requirements": "none",
         "category": "Device Information",
         "notes": "Queries derived from research by Metadata Forensics, LLC; no published reference is "
@@ -38,7 +35,7 @@ OS History",
         "output_types": "standard",
         "artifact_icon": "device-mobile",
         "sample_data": {
-            "ctf2020_ios12": "iOS 12.4 | 0 rows",
+            "ctf2020_ios12": "iOS 12.4 | 0 rows (healthdb_secure.sqlite is not a database)",
             "dexter_ios18": "iOS 18.3.2 | 6 rows",
             "felix_ios17": "iOS 17.6.1 | 13 rows",
             "fsfull002_ios17": "iOS 17.1 | 8 rows",
@@ -53,18 +50,28 @@ OS History",
             "hickman_ios14": "iOS 14.3 | 9 rows",
             "jess_ios15": "iOS 15.0.2 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | 11 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 1 row",
+            "adams_iphone12mini": "iOS 17.1.1 | 8 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 2 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 2 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 2 rows",
+            "falken_ios26": "iOS 26.2.1 | 3 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
+            "hc_ios26": "iOS 26.5.2 | 4 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 4 rows",
         }
     },
     "connected_device_info_consolidated_connected_device_history": {
-        "name": "Connected Device Information - Consolidated Connected Device \
-History",
+        "name": "Health - Origin Product Types",
         "description": "The Health store's data_provenances grouped by origin product type, "
                        "with the earliest and latest objects.creation_date recorded for each "
                        "product type in healthdb_secure.sqlite; devices of the same product "
                        "type are not told apart.",
         "author": "@SQLMcGee, Claude",
         'creation_date': '2025-01-30',
-        'last_update_date': '2026-12-24',
+        'last_update_date': '2026-12-25',
         "requirements": "none",
         "category": "Device Information",
         "notes": "Queries derived from research by Metadata Forensics, LLC; no published reference is "
@@ -81,7 +88,7 @@ History",
         "output_types": "standard",
         "artifact_icon": "device-mobile",
         "sample_data": {
-            "ctf2020_ios12": "iOS 12.4 | 0 rows",
+            "ctf2020_ios12": "iOS 12.4 | 0 rows (healthdb_secure.sqlite is not a database)",
             "dexter_ios18": "iOS 18.3.2 | 3 rows",
             "felix_ios17": "iOS 17.6.1 | 4 rows",
             "fsfull002_ios17": "iOS 17.1 | 1 row",
@@ -96,23 +103,36 @@ History",
             "hickman_ios14": "iOS 14.3 | 3 rows",
             "jess_ios15": "iOS 15.0.2 | 1 row",
             "magnet_ios16": "iOS 16.1.1 | 2 rows",
+            "hickman_ios15": "iOS 15.3.1 | 4 rows",
+            "belkactf6_tar": "iOS 16.3 | 1 row",
+            "hexordia_ios1651": "iOS 16.5.1 | 1 row",
+            "adams_iphone12mini": "iOS 17.1.1 | 4 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 1 row",
+            "cookbook_ios1751": "iOS 17.5.1 | 2 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 1 row",
+            "falken_ios26": "iOS 26.2.1 | 1 row",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
+            "hc_ios26": "iOS 26.5.2 | 2 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 2 rows",
         }
     },
     "connected_device_information_current_device_info": {
-        "name": "Connected Device Information - Current Device Information",
+        "name": "Health - Device Context",
         "description": "Rows of the device_context table of healthdb.sqlite, with each row's "
                        "product type, OS version and modified time, and the device model this "
                        "tool looks up from the product type.",
         "author": "@SQLMcGee, Claude",
         'creation_date': '2025-01-30',
-        'last_update_date': '2026-12-24',
+        'last_update_date': '2026-12-25',
         "requirements": "none",
         "category": "Device Information",
-        "notes": "Queries derived from research by Metadata Forensics, LLC; no published reference is "
-                 "cited. A row does not show that a separate device was connected. On dexter_ios18, "
-                 "felix_ios17, fsfull002_ios17, iphone11_ios17 and otto_ios17 the only row has the "
-                 "phone's own product type. Origin Product Type is the stored product_type_name; the "
-                 "table has no origin column. What sets Modified Time (date_modified) is not established.",
+        "notes": ("Queries derived from research by Metadata Forensics, LLC; no published reference is "
+                 "cited. A row does not show that a separate device was connected. On 12 of the 16 "
+                 "sample_data images with rows, the only row has the phone's own product type. On "
+                 "iphone12_ios18 both rows have it. On adams_iphone12mini, hc_ios26 and "
+                 "wilkerson_iphone16_ios26 one of the two rows has a different product type. Product Type "
+                 "is the stored product_type_name. What sets Modified Time (date_modified) is not "
+                 "established."),
         "paths": ('*Health/healthdb.sqlite*'),
         "output_types": "standard",
         "artifact_icon": "device-mobile",
@@ -132,6 +152,17 @@ History",
             "hickman_ios14": "iOS 14.3 | 0 rows",
             "jess_ios15": "iOS 15.0.2 | 0 rows",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
+            "hickman_ios15": "iOS 15.3.1 | 0 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 2 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 1 row",
+            "cookbook_ios1751": "iOS 17.5.1 | 1 row",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 1 row",
+            "falken_ios26": "iOS 26.2.1 | 1 row",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 1 row",
+            "hc_ios26": "iOS 26.5.2 | 2 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 2 rows",
         }
     }
 }
@@ -144,8 +175,8 @@ from scripts.ilapfuncs import artifact_processor, get_file_path, \
 @artifact_processor
 def connected_device_info_device_history(context):
     """
-    Extracts and processes historical information about connected devices from
-    the `healthdb_secure.sqlite` database.
+    Origin product types and OS builds of the objects in 'healthdb_secure.sqlite',
+    with the earliest and latest object creation time of each pair.
     """
 
     files_found = context.get_files_found()
@@ -192,8 +223,8 @@ def connected_device_info_device_history(context):
 @artifact_processor
 def connected_device_info_consolidated_connected_device_history(context):
     """
-    Extracts and consolidates device connection history from
-    'healthdb_secure.sqlite'.
+    Origin product types of the objects in 'healthdb_secure.sqlite', with the
+    earliest and latest object creation time of each.
     """
 
     files_found = context.get_files_found()
@@ -234,7 +265,7 @@ def connected_device_info_consolidated_connected_device_history(context):
 @artifact_processor
 def connected_device_information_current_device_info(context):
     """
-    Extracts current connected device information from 'healthdb.sqlite'.
+    Rows of the device_context table of 'healthdb.sqlite'.
     """
 
     files_found = context.get_files_found()
@@ -251,7 +282,7 @@ def connected_device_information_current_device_info(context):
     '''
 
     data_headers = (
-        ('Modified Time', 'datetime'), 'Origin Product Type', 'Device Model',
+        ('Modified Time', 'datetime'), 'Product Type', 'Device Model',
         'OS Version')
 
     if does_table_exist_in_db(source_path, 'device_context'):
