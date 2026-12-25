@@ -59,7 +59,8 @@ jobs:
         run: python admin/scripts/install_requirements.py
 
       - name: Run admin compatibility tests
-        run: python -m unittest discover -s admin/test/scripts -p 'test_*.py'
+        # Every admin/test/scripts/test_*.py file, on one process per CPU
+        run: python admin/test/scripts/run_unit_tests.py
 
   install:
     # README promises these versions. On Windows, x64 and ARM64, they must
