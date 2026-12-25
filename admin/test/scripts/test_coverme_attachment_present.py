@@ -1,4 +1,4 @@
-"""CoverMe attachment presence, on synthetic stores with invented values."""
+"""CoverMe attachment presence and stored fields, on synthetic stores with invented values."""
 import sqlite3
 import tempfile
 import unittest
@@ -22,7 +22,7 @@ def _store(folder, attachments):
     db = sqlite3.connect(path)
     db.execute('CREATE TABLE sms (' + ', '.join(f'SMS_field{n}' for n in _COLUMNS) + ')')
     for index, (first, second) in enumerate(attachments):
-        values = {1: index, 5: 1700000000 - index, 10: first, 20: second}
+        values = {1: index, 3: 'synthetic three', 4: 'synthetic four', 5: 1700000000 - index, 10: first, 20: second}
         db.execute(f'INSERT INTO sms VALUES ({",".join("?" * len(_COLUMNS))})',
                    [values.get(n) for n in _COLUMNS])
     db.commit()
@@ -83,6 +83,13 @@ class AttachmentPresentTests(unittest.TestCase):
             _store(third, [('/Documents/uploadMedia/one', '')])
             rows = _run(root)
         self.assertEqual(sorted(row['Attachment Present'] for row in rows), ['No', 'Yes'])
+
+    def test_field4_and_field3_are_reported_under_their_own_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            _store(_documents(Path(folder), 'A'), [(None, '')])
+            rows = _run(Path(folder))
+        self.assertEqual([(row['field4 (as stored)'], row['field3 (as stored)']) for row in rows],
+                         [('synthetic four', 'synthetic three')])
 
 
 if __name__ == '__main__':
