@@ -1,75 +1,90 @@
 __artifacts_v2__ = {
     "life360Locations": {
         "name": "Life360 - Locations",
-        "description": "Location fixes Life360 wrote into the X-UserContext header value it "
-                       "logged, with the fix time, coordinates, altitude, speed, "
-                       "heading, "
-                       "accuracy and the device activity and location mode at the time.",
+        "description": "Location fixes Life360 wrote into the X-UserContext header value it logged in its main "
+                       "and sidecar-lpse logs, with the fix time, coordinates, altitude, speed, heading, "
+                       "accuracy, the device activity and location mode, and, where stored, two values shaped "
+                       "like a Wi-Fi BSSID and a network name.",
         "author": "@KevinPagano3, Claude",
         "creation_date": "2024-01-15",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": ("Read from the X-UserContext header set lines of the com.life360.safetymap main logs, "
-                 "whose value is JSON with flags, device, geolocation and geolocation_meta objects. One "
-                 "row is reported per log line, so a header kept in two log files gives two identical "
-                 "rows: on iphone11_ios17, 1,722 rows hold 898 distinct ones. Timestamp is "
-                 "geolocation.timestamp, Unix seconds, rendered in UTC; Latitude, Longitude, Altitude, "
-                 "Speed, Heading, Accuracy, Vertical Accuracy and Age are the geolocation keys lat, lon, "
-                 "alt, speed, heading, accuracy, vertical_accuracy and age as stored. The figures here "
-                 "come from the nine tested images with Life360 logs (abe_ios16, dexter_ios18, "
-                 "felix_ios17, fsfull002_ios17, hc_ios17_2, hc_ios18_7, hc_ios26, iphone11_ios17 and "
-                 "otto_ios17), 9,999 rows. The units in the Speed and Accuracy headers come from the same "
-                 "logs, where the app also prints Apple's CLLocation description of a fix (<lat,lon> +/- "
-                 "Nm (speed N mps / course N)): 9,990 rows had such a description in the same log at the "
-                 "same coordinates to 4 decimal places. Taking the one on the nearest line, the JSON speed"
-                 " agreed with its mps value and the heading with its course on 9,987, and the accuracy "
-                 "was within 0.51 of its metres value on 9,985. The metres unit in the Vertical Accuracy "
-                 "header was not checked. Age is in seconds: on every row it matched the time from the fix"
-                 " to the log line that printed the header, to within 2 seconds. Apple's "
-                 "CLLocationEssentials.h (_LocationEssentials framework, iOS 27.3 SDK) says a negative "
-                 "speed, course or vertical accuracy means that the speed, course or altitude is invalid, "
-                 "so a negative Speed (657 rows) or Heading (757 rows) is not a measurement. Vertical "
-                 "Accuracy is negative on 10 rows, where the altitude is invalid. Activity Type is "
-                 "device.userActivity as stored (vehicle, potentialFlyer, unknown, os_walking, os_biking, "
-                 "flying and walking were seen), Location Mode is geolocation_meta.lmode as stored (drive,"
-                 " move, gh, push, geo and fore) and Location Precision is flags.preciseLocation as stored"
-                 " (fullAccuracy on every row). Life360 is closed source, so the key names are the only "
-                 "labels. Not reported: device.build, driveSDKStatus, wifi_state and platform, "
-                 "geolocation_meta.fence_violation, geolocation_meta.wssid and reqssid, filled on 156 rows"
-                 " with values shaped like a Wi-Fi BSSID and a network name, and the X-UserContext values "
-                 "the sidecar-lpse logs hold in base64 (298 to 1,358 per image), whose fixes are in the "
-                 "Location Samples artifact without speed, heading, altitude or activity. A row records a "
-                 "fix the app logged in an X-UserContext header value; whether that header was sent is not"
-                 " established here, and a row does not by itself say who carried the device."),
-        "paths": ('*/com.life360.safetymap *.log',),
+        "notes": ("Read from the X-UserContext values in the com.life360.safetymap logs: the main logs print "
+                 "the value as JSON on X-UserContext header set lines, and the sidecar-lpse logs hold it in "
+                 "base64 on HTTP header lines. Main and sidecar-lpse are told apart by file name. On "
+                 "iphone11_ios17 and otto_ios17 some main logs are in the SidecarLPSE folder. No column says "
+                 "which kind of log a row came from. The JSON has flags, device, geolocation and "
+                 "geolocation_meta objects. The figures here come from the nine tested images with Life360 "
+                 "logs (abe_ios16, dexter_ios18, felix_ios17, fsfull002_ios17, hc_ios17_2, hc_ios18_7, "
+                 "hc_ios26, iphone11_ios17 and otto_ios17): 9,999 rows from the main logs and 4,587 from the "
+                 "sidecar-lpse logs (298 to 1,358 per image), of which 4 have the time and position of a main "
+                 "log row. One row is reported per log line, so a header kept in two log files gives two "
+                 "identical rows: on iphone11_ios17 the 1,722 main log rows hold 898 distinct ones. No "
+                 "sidecar-lpse row repeats another. Timestamp is geolocation.timestamp, Unix seconds, rendered "
+                 "in UTC; Latitude, Longitude, Altitude, Speed, Heading, Accuracy, Vertical Accuracy and Age "
+                 "are the geolocation keys lat, lon, alt, speed, heading, accuracy, vertical_accuracy and age "
+                 "as stored. The units in the Speed and Accuracy headers come from the main logs, which also "
+                 "print Apple's CLLocation description of a fix (<lat,lon> +/- Nm (speed N mps / course N)): "
+                 "9,990 of the main log rows had such a description in the same log at the same coordinates to "
+                 "4 decimal places. Taking the one on the nearest line, the JSON speed agreed with its mps "
+                 "value on 9,987 and the heading with its course on 9,987 (both on 9,986), and the accuracy "
+                 "was within 0.51 of its metres value on 9,985. The sidecar-lpse logs print no such "
+                 "description; the sample lines of the same log (see Location Samples) had the position within "
+                 "one second, and the accuracy within 0.51, on 4,577 of their rows. The sidecar-lpse speed "
+                 "unit was checked by distance: hc_ios18_7 had 69 pairs of consecutive sidecar-lpse fixes 5 to "
+                 "60 seconds apart with both speeds above 8 and within 2 of each other, and the distance in "
+                 "metres divided by the seconds had a median ratio of 1.00 to the stored speed. The other "
+                 "eight images had no such pair. Age is in seconds: on every row it matched the time from the "
+                 "fix to the log line that printed the header, to within 2 seconds. Apple's "
+                 "CLLocationEssentials.h (_LocationEssentials framework, iOS 27.3 SDK) says a negative speed, "
+                 "course or vertical accuracy means that the speed, course or altitude is invalid, so a "
+                 "negative Speed (657 main log rows and 3,186 sidecar-lpse rows) or Heading (757 and 3,240) is "
+                 "not a measurement. Vertical Accuracy is negative on 25 rows, where the altitude is invalid. "
+                 "Activity Type is device.userActivity as stored (vehicle, potentialFlyer, unknown, "
+                 "os_walking, os_biking, flying and walking were seen) and Location Precision is "
+                 "flags.preciseLocation as stored (fullAccuracy on every row). Location Mode is "
+                 "geolocation_meta.lmode as stored: drive, move, gh, push, geo and fore were seen only on main "
+                 "log rows, and heartbeat and srt only on sidecar-lpse rows. geolocation_meta.wssid and "
+                 "geolocation_meta.reqssid hold values shaped like a Wi-Fi BSSID and a network name, filled "
+                 "together on 156 main log rows and 2,397 sidecar-lpse rows. Whether the device was joined to "
+                 "that network is not established. 907 of the 2,553 BSSID values drop a leading zero in at "
+                 "least one octet, so compare them by value, not as text. Life360 is closed source, so the key "
+                 "names are the only labels. Not reported: device.build, driveSDKStatus, wifi_state and "
+                 "platform, geolocation_meta.fence_violation, the other flags keys (deliveryPath, rtsPeriod, "
+                 "rtsWindowCount, rtsWindowIndex, clientPlaceBreachAlert, clientLowBatteryAlert and "
+                 "locationBaseUrlDisabled), and device.battery and device.charge, which the Device Battery "
+                 "artifact reports from the main logs only. A row records a fix the app logged in an "
+                 "X-UserContext header value; whether that header was sent is not established here, and a row "
+                 "does not by itself say who carried the device."),
+        "paths": ('*/com.life360.safetymap *.log', '*/com.life360.safetymap.sidecar-lpse *.log',),
         "output_types": ["html", "tsv", "timeline", "lava", "kml"],
         "artifact_icon": "map-pin",
         "sample_data": {
-            "abe_ios16": "iOS 16.5 | Life360: Find Friends & Family 23.19.0 | 728 rows",
+            "abe_ios16": "iOS 16.5 | Life360: Find Friends & Family 23.19.0 | 1151 rows",
             "adams_iphone12mini": "iOS 17.1.1 | 0 rows",
             "belkactf6_tar": "iOS 16.3 | 0 rows",
             "cookbook_ios1751": "iOS 17.5.1 | 0 rows",
             "ctf2020_ios12": "iOS 12.4 | 0 rows",
-            "dexter_ios18": "iOS 18.3.2 | Life360: Stay Connected & Safe 25.37.0 | 628 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360: Stay Connected & Safe 25.37.0 | 1087 rows",
             "falken_ios26": "iOS 26.2.1 | 0 rows",
             "felix23_ios16": "iOS 16.5 | 0 rows",
-            "felix_ios17": "iOS 17.6.1 | Life360: Find Family & Friends 24.34.0 | 324 rows",
-            "fsfull002_ios17": "iOS 17.1 | Life360: Find Friends & Family 23.43.1 | 811 rows",
-            "hc_ios18_7": "iOS 18.7.8 | Life360: Family Safety & GPS 26.22.0 | 734 rows",
-            "hc_ios26": "iOS 26.5.2 | 1407 rows",
+            "felix_ios17": "iOS 17.6.1 | Life360: Find Family & Friends 24.34.0 | 722 rows",
+            "fsfull002_ios17": "iOS 17.1 | Life360: Find Friends & Family 23.43.1 | 1358 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360: Family Safety & GPS 26.22.0 | 2092 rows",
+            "hc_ios26": "iOS 26.5.2 | 1785 rows",
             "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
             "hickman_ios13": "iOS 13.3.1 | 0 rows",
             "hickman_ios14": "iOS 14.3 | 0 rows",
             "hickman_ios15": "iOS 15.3.1 | 0 rows",
-            "iphone11_ios17": "iOS 17.3 | Life360: Find Friends & Family 24.28.0 | 1722 rows",
+            "iphone11_ios17": "iOS 17.3 | Life360: Find Friends & Family 24.28.0 | 2066 rows",
             "iphone12_ios18": "iOS 18.7 | 0 rows",
             "iphone14plus_ios18": "iOS 18.0 | 0 rows",
             "iphone14plus_ios18_mvs2025": "iOS 18.0 | 0 rows",
             "jess_ios15": "iOS 15.0.2 | 0 rows",
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
-            "otto_ios17": "iOS 17.5.1 | Life360: Find Friends & Family 24.31.0 | 2325 rows",
-            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 1320 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360: Find Friends & Family 24.31.0 | 2707 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 1618 rows",
         },
     },
     "life360DeviceBattery": {
@@ -79,19 +94,18 @@ __artifacts_v2__ = {
                        "each header carried.",
         "author": "@AlexisBrignoni, Codex, Claude",
         "creation_date": "2024-01-15",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": "Read from the same X-UserContext header set lines as the Locations "
-                 "artifact: Timestamp is geolocation.timestamp rendered in UTC. One row is "
-                 "reported per log line, so a header kept in two log files gives two "
-                 "identical rows (824 headers on iphone11_ios17), and the number of rows is "
-                 "not the number of battery readings. X-UserContext values in the "
-                 "sidecar-lpse logs also hold both keys and are not read. device.battery (as "
-                 "stored) and device.charge (as stored) report the parsed JSON values without "
-                 "a percent unit or charging-state mapping. A missing key and a stored empty "
-                 "string both give an empty cell. The key names alone do not establish units "
-                 "or device charging state. Original artifact contribution: @KevinPagano3.",
+        "notes": ("Read from the X-UserContext header set lines of the main logs, which the Locations artifact "
+                 "also reads: Timestamp is geolocation.timestamp rendered in UTC. One row is reported per log "
+                 "line, so a header kept in two log files gives two identical rows (824 headers on "
+                 "iphone11_ios17), and the number of rows is not the number of battery readings. X-UserContext "
+                 "values in the sidecar-lpse logs also hold both keys and are not read here; their fixes are "
+                 "in the Locations artifact. device.battery (as stored) and device.charge (as stored) report "
+                 "the parsed JSON values without a percent unit or charging-state mapping. A missing key and a "
+                 "stored empty string both give an empty cell. The key names alone do not establish units or "
+                 "device charging state. Original artifact contribution: @KevinPagano3."),
         "paths": ('*/com.life360.safetymap *.log',),
         "output_types": "standard",
         "artifact_icon": "battery",
@@ -261,67 +275,85 @@ __artifacts_v2__ = {
     },
     "life360ChatMessages": {
         "name": "Life360 - Chat Messages",
-        "description": "Parses Life360 chat messages, including messages another state in the "
-                       "database's write-ahead log holds and the current state does not",
+        "description": "Parses Life360 chat messages with the photo URL, the cached picture where one was found, "
+                       "and the earliest delivered and read dates where stored, including messages another state "
+                       "in the database's write-ahead log holds and the current state does not",
         "author": "@KevinPagano3, Claude",
         "creation_date": "2024-01-15",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": ("Direction is derived: Outgoing when the sender's member row has ZISLOGGEDINUSER set to 1"
-                 " and Incoming when it is set to 0. Direction is blank when ZSENDER matches no "
-                 "ZCHATMEMBER row or that row holds neither value, so a blank does not say who sent the "
-                 "message. All 13 Live messages on felix_ios17 and otto_ios17 and all 46 Recovered "
-                 "messages on felix_ios17, iphone11_ios17 and otto_ios17 matched a member row holding 1 or"
-                 " 0. Timestamp reads ZDATE as seconds since 2001 in UTC. Which event ZDATE marks is not "
-                 "established; on 21 outgoing messages on those three images the stored value moved by "
-                 "less than a second between states of the log. Message Seen, Message Deleted (Locally) "
-                 "and Message Liked show Yes for a stored 1 in ZISREAD, ZISLOCALLYDELETED and ZISLIKED; "
-                 "what sets those flags is not established. A blank means the stored value was 0, missing "
-                 "or another value; only 0 and 1 were seen. Sent Status shows ZSENTSTATUSASINTEGER 2 as "
-                 "Sent and 3 as Failed, and any other value as stored. Those two labels have no Life360 "
-                 "source, so read them as the numbers 2 and 3: 2 was on 27 incoming and 31 outgoing "
-                 "messages, and 3 on one outgoing message on otto_ios17. Thread ID is "
-                 "ZCHATMESSAGE.ZTHREAD, the thread's row number in this database only; the app's own "
-                 "identifier (ZTHREADID in ZCHATMESSAGETHREAD) is not reported. Location Name, Latitude "
-                 "and Longitude come from the ZCHATMESSAGELOCATION row linked to the message, and Action "
-                 "is ZACTION as stored. They were filled together on 7 messages. They describe the "
-                 "location attached to the message and do not show where this device was. Among the fields"
-                 " not reported are delivered and read dates per recipient (ZCHATMESSAGERECEIVERSTATUS, "
-                 "set for 5 of the 32 messages on iphone11_ios17) and message photos (ZCHATMESSAGEPHOTO, 4"
-                 " messages on iphone11_ios17). Record Origin. Live rows come from a normal read of the "
-                 "query. Recovered rows do not: their message, the ZCHATMESSAGE primary key Z_PK, is held "
-                 "by another state in the database's write-ahead log and absent from the current one. A "
-                 "row whose message the current state still holds is not reported, whatever its older "
-                 "versions held. The whole query is run in each state, so a Recovered row's sender and "
-                 "location come from the same state as its message. Recovery Method and Recovery Location "
-                 "are filled in only on Recovered rows. Why a Recovered row is absent is not established "
-                 "here. Message Deleted (Locally) on a Recovered row shows the flag held by the state the "
-                 "row was read from, mapped the same way as on Live rows. States are read by "
-                 "scripts/sqlite_wal.py: each readable earlier committed state of the log's current "
-                 "generation (state n is the database after the first n committed transactions, and state "
-                 "0 the database file without its log; a state a partial checkpoint has made unreadable is"
-                 " skipped and counted in the run log), the previous generation's left-over frames where "
-                 "its checks pass, and frames after the last commit where SQLite's quick_check passes. A "
-                 "Recovered row is reported once per message and location row, as the newest committed "
-                 "state holding it stored it, else the previous generation's newest left-over commit, else"
-                 " the frames after the last commit. Recovery Location names the committed states the "
-                 "message was read in, with their first and last numbers, and the previous log generation "
-                 "with the first and last numbers of its left-over commits; for a message read only after "
-                 "the last commit it names the log's frames after the last commit. Recovery Method is WAL "
-                 "committed states, or WAL uncommitted frames for a message read only after the last "
-                 "commit. The previous-generation and uncommitted-frame paths were not exercised on these "
-                 "images or by the unit test. Recovered rows were returned on felix_ios17 (3), "
-                 "iphone11_ios17 (32, where the current state holds no message) and otto_ios17 (11), every"
-                 " one from committed states of the current generation and with Message text; 7 on "
-                 "otto_ios17 were read in the database file and the first two committed states. Message "
-                 "Deleted (Locally) was Yes on 2 of the 32 on iphone11_ios17. abe_ios16, fsfull002_ios17 "
-                 "and hc_ios17_2 returned no rows; fsfull002_ios17 has no log beside the database. "
-                 "dexter_ios18, hc_ios18_7 and hc_ios26 have no Messaging.sqlite. On felix_ios17, "
-                 "iphone11_ios17 and otto_ios17 Message Liked was empty on every row; Sent Status held "
-                 "Sent on every row on felix_ios17 and iphone11_ios17, and Message Seen held Yes on every "
-                 "row on felix_ios17. On iphone11_ios17 Record Origin held Recovered and Recovery Method "
-                 "held WAL committed states on every row."),
+        "notes": ("Direction is derived: Outgoing when the sender's member row has ZISLOGGEDINUSER set to 1 and "
+                 "Incoming when it is set to 0. Direction is blank when ZSENDER matches no ZCHATMEMBER row or "
+                 "that row holds neither value, so a blank does not say who sent the message. All 13 Live "
+                 "messages on felix_ios17 and otto_ios17 and all 46 Recovered messages on felix_ios17, "
+                 "iphone11_ios17 and otto_ios17 matched a member row holding 1 or 0. Timestamp reads ZDATE as "
+                 "seconds since 2001 in UTC. Which event ZDATE marks is not established; on 21 outgoing "
+                 "messages on those three images the stored value moved by less than a second between states "
+                 "of the log. Message Seen, Message Deleted (Locally) and Message Liked show Yes for a stored "
+                 "1 in ZISREAD, ZISLOCALLYDELETED and ZISLIKED; what sets those flags is not established. A "
+                 "blank means the stored value was 0, missing or another value; only 0 and 1 were seen. Sent "
+                 "Status is ZSENTSTATUSASINTEGER as stored, and what the numbers mean is not established: 2 "
+                 "was on 27 incoming and 31 outgoing messages, and 3 on one outgoing message on otto_ios17. "
+                 "Earliest Delivered Date and Earliest Read Date are the lowest ZDELIVEREDDATE and ZREADDATE "
+                 "among the message's ZCHATMESSAGERECEIVERSTATUS rows, one row per ZRECEIVER value, read as "
+                 "seconds since 2001 in UTC. The recipient is not named. Delivered and read are the column "
+                 "names; what sets these dates is not established. They were filled on 5 outgoing messages on "
+                 "iphone11_ios17, each with one recipient: three have both dates, one only a delivered date "
+                 "and one only a read date. A blank does not show that a message was not delivered or not "
+                 "read. Photo URL is ZREMOTEURL in the message's ZCHATMESSAGEPHOTO row (4 messages, on "
+                 "iphone11_ios17). Photo is the file in Library/Caches/com.hackemist.SDImageCache of the same "
+                 "app container whose name starts with the MD5 of that URL. The SDWebImage library names a "
+                 "cached picture by that MD5 followed by the URL's file extension when the app sets no key of "
+                 "its own "
+                 "(https://github.com/SDWebImage/SDWebImage/blob/73b9397cfbd902f606572964055464903b1d84c6/SDWebImage/Core/SDDiskCache.m#L314-L331 "
+                 "and "
+                 "https://github.com/SDWebImage/SDWebImage/blob/73b9397cfbd902f606572964055464903b1d84c6/SDWebImage/Core/SDWebImageManager.m#L99-L114). "
+                 "Two of the 4 messages had such a file, and its width and height were the ones stored in the "
+                 "photo row. A Photo URL with no Photo means no file of that name was found. Thread Row Number "
+                 "is ZCHATMESSAGE.ZTHREAD, the thread's row number in this database only. App Thread ID is the "
+                 "ZTHREADID that ZCHATMESSAGETHREAD holds for it, filled on all 59 messages. It can change: on "
+                 "5 of the 14 threads an earlier state of the log held a different ID for the same thread row. "
+                 "The one shown is from the state the row was read from. Location Name, Latitude and Longitude "
+                 "come from the ZCHATMESSAGELOCATION row linked to the message, and Action is ZACTION as "
+                 "stored. They were filled together on 7 messages. They describe the location attached to the "
+                 "message and do not show where this device was. Not reported: ZSHOULDSHOWMAP, "
+                 "ZACTIVITYACTION, ZACTIVITYTYPE, ZCLIENTMESSAGEID, ZDIRECTOBJECT, ZMESSAGETYPE, ZINTERFACES "
+                 "and ZMESSAGEOBJECTS of the message, the recipient of each delivered and read date, the size, "
+                 "type, state and new-thread flag (ZISNEWMESSAGETHREAD) of the photo, the accuracy, time, "
+                 "address and place type of the location, and the thread's other columns. Record Origin. Live "
+                 "rows come from a normal read of the query. Recovered rows do not: their message, the "
+                 "ZCHATMESSAGE primary key Z_PK, is held by another state in the database's write-ahead log "
+                 "and absent from the current one. A row whose message the current state still holds is not "
+                 "reported, whatever its older versions held. The whole query is run in each state, so a "
+                 "Recovered row's sender, location, dates, photo URL and thread ID come from the same state as "
+                 "its message. The picture in Photo does not: it is read from the cache folder as extracted. "
+                 "Recovery Method and Recovery Location are filled in only on Recovered rows. Why a Recovered "
+                 "row is absent is not established here. Message Deleted (Locally) on a Recovered row shows "
+                 "the flag held by the state the row was read from, mapped the same way as on Live rows. "
+                 "States are read by scripts/sqlite_wal.py: each readable earlier committed state of the log's "
+                 "current generation (state n is the database after the first n committed transactions, and "
+                 "state 0 the database file without its log; a state a partial checkpoint has made unreadable "
+                 "is skipped and counted in the run log), the previous generation's left-over frames where its "
+                 "checks pass, and frames after the last commit where SQLite's quick_check passes. A Recovered "
+                 "row is reported once per message and location row, as the newest committed state holding it "
+                 "stored it, else the previous generation's newest left-over commit, else the frames after the "
+                 "last commit. Recovery Location names the committed states the message was read in, with "
+                 "their first and last numbers, and the previous log generation with the first and last "
+                 "numbers of its left-over commits; for a message read only after the last commit it names the "
+                 "log's frames after the last commit. Recovery Method is WAL committed states, or WAL "
+                 "uncommitted frames for a message read only after the last commit. The previous-generation "
+                 "and uncommitted-frame paths were not exercised on these images or by the unit test. "
+                 "Recovered rows were returned on felix_ios17 (3), iphone11_ios17 (32, where the current state "
+                 "holds no message) and otto_ios17 (11), every one from committed states of the current "
+                 "generation and with Message text; 7 on otto_ios17 were read in the database file and the "
+                 "first two committed states. Message Deleted (Locally) was Yes on 2 of the 32 on "
+                 "iphone11_ios17. abe_ios16, fsfull002_ios17 and hc_ios17_2 returned no rows; fsfull002_ios17 "
+                 "has no log beside the database. dexter_ios18, hc_ios18_7 and hc_ios26 have no "
+                 "Messaging.sqlite. On felix_ios17, iphone11_ios17 and otto_ios17 Message Liked was empty on "
+                 "every row; Sent Status held 2 on every row on felix_ios17 and iphone11_ios17, and Message "
+                 "Seen held Yes on every row on felix_ios17. On iphone11_ios17 Record Origin held Recovered "
+                 "and Recovery Method held WAL committed states on every row."),
         "paths": ('*/Library/Application Support/Messaging.sqlite*',),
         "output_types": "all",
         "artifact_icon": "message-circle",
@@ -338,12 +370,13 @@ __artifacts_v2__ = {
         },
         "data_views": {
             "conversation": {
-                "conversationDiscriminatorColumn": "Thread ID",
+                "conversationDiscriminatorColumn": "Thread Row Number",
                 "textColumn": "Message",
                 "directionColumn": "Direction",
                 "directionSentValue": "Outgoing",
                 "timeColumn": "Timestamp",
-                "senderColumn": "Sender First Name"
+                "senderColumn": "Sender First Name",
+                "mediaColumn": "Photo"
             }
         },
     },
@@ -378,13 +411,16 @@ __artifacts_v2__ = {
     }
 }
 
+import base64
+import hashlib
 import json
 import os
 import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
-from scripts.ilapfuncs import artifact_processor, convert_ts_human_to_utc, get_sqlite_db_records, logfunc
+from scripts.ilapfuncs import (artifact_processor, check_in_media, convert_ts_human_to_utc,
+                               does_table_exist_in_db, get_sqlite_db_records, logfunc)
 from scripts.sqlite_wal import (KIND_COMMITTED, KIND_EARLIER, KIND_UNCOMMITTED,
                                 rows_not_in_current)
 
@@ -397,6 +433,8 @@ _SAMPLE = re.compile(r'(\d{2}:\d{2}:\d{2}\.\d+),\s*(-?\d+\.\d+),\s*(-?\d{1,3}\.\
 _MOTION = re.compile(r'CMMotionActivity @ [\d.]+,<startDate,(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) ([+-]\d{4}),'
                      r'confidence,(\d+),unknown,(\d+),stationary,(\d+),walking,(\d+),running,(\d+),automotive,(\d+)'
                      r'(?:,cycling,(\d+))?>')
+# the sidecar-lpse logs list the headers of an HTTP request, this one's value in base64
+_HTTP_USERCONTEXT = re.compile(r'"X-UserContext": "([A-Za-z0-9+/=]+)"')
 # CoreMotion CMMotionActivity.h: CMMotionActivityConfidenceLow = 0, Medium, High
 _CONFIDENCE = {'0': 'Low', '1': 'Medium', '2': 'High'}
 
@@ -440,7 +478,7 @@ def _log_lines(context):
 
 
 def _iter_usercontext(context):
-    """Yield (location-timestamp UTC, parsed JSON) for each X-UserContext log line."""
+    """(location-timestamp UTC, parsed JSON) for each X-UserContext log line, and the logs read."""
     items = []
     sources = []
     for file_found in context.get_files_found():
@@ -448,17 +486,21 @@ def _iter_usercontext(context):
         if not file_found.endswith('.log'):
             continue
         try:
-            with open(file_found, encoding='utf-8', mode='r') as fh:
+            with open(file_found, encoding='utf-8', errors='replace') as fh:
                 lines = fh.readlines()
         except OSError as ex:
             logfunc(f'Failed to read Life360 log {file_found}: {ex}')
             continue
+        unread = 0
         for line in lines:
-            if 'X-UserContext header set: ' not in line:
+            encoded = _HTTP_USERCONTEXT.search(line)
+            if not encoded and 'X-UserContext header set: ' not in line:
                 continue
             try:
-                json_load = json.loads(line.split('X-UserContext header set: ')[1].strip())
-            except (json.JSONDecodeError, IndexError):
+                json_load = json.loads(base64.b64decode(encoded.group(1)) if encoded else
+                                       line.split('X-UserContext header set: ')[1].strip())
+            except ValueError:
+                unread += 1
                 continue
             ts = json_load.get('geolocation', {}).get('timestamp')
             try:
@@ -466,6 +508,9 @@ def _iter_usercontext(context):
             except (ValueError, TypeError, OSError, OverflowError):
                 time_create = ''
             items.append((time_create, json_load))
+        if unread:
+            logfunc(f'Life360: {unread} X-UserContext value(s) could not be read as JSON in '
+                    f'{os.path.basename(file_found)}')
         sources.append(context.get_relative_path(file_found))
     return items, '\n'.join(dict.fromkeys(sources))
 
@@ -482,18 +527,20 @@ def _find_db(context):
 def life360Locations(context):
     data_headers = ('Timestamp', 'Latitude', 'Longitude', 'Altitude', 'Speed (mps)', 'Heading',
                     'Activity Type', 'Location Mode', 'Location Precision', 'Accuracy (+/- m)',
-                    'Vertical Accuracy (+/- m)', 'Age')
+                    'Vertical Accuracy (as stored)', 'Age', 'geolocation_meta.wssid (as stored)',
+                    'geolocation_meta.reqssid (as stored)')
     data_headers = (('Timestamp', 'datetime'),) + data_headers[1:]
     data_list = []
     items, source_path = _iter_usercontext(context)
     for time_create, jl in items:
         geo = jl.get('geolocation', {})
         activity = jl.get('device', {}).get('userActivity', '')
-        lmode = jl.get('geolocation_meta', {}).get('lmode', '')
+        meta = jl.get('geolocation_meta', {})
         precise = jl.get('flags', {}).get('preciseLocation', '')
         data_list.append((time_create, geo.get('lat', ''), geo.get('lon', ''), geo.get('alt', ''),
-                          geo.get('speed', ''), geo.get('heading', ''), activity, lmode, precise,
-                          geo.get('accuracy', ''), geo.get('vertical_accuracy', ''), geo.get('age', '')))
+                          geo.get('speed', ''), geo.get('heading', ''), activity, meta.get('lmode', ''), precise,
+                          geo.get('accuracy', ''), geo.get('vertical_accuracy', ''), geo.get('age', ''),
+                          meta.get('wssid', ''), meta.get('reqssid', '')))
     return data_headers, data_list, source_path
 
 
@@ -681,29 +728,60 @@ def _removed_messages(db_file, query, live_messages):
     return [(entry['row'], *_recovery_location(name, entry)) for entry in by_key.values()]
 
 
+def _cached_photo(context, db_file, url):
+    """The picture SDWebImage cached for url in the database's own container, or ''.
+
+    SDWebImage names a cached file by the MD5 of its cache key, which is the URL unless the
+    app sets another (SDDiskCache.m and SDWebImageManager.m, see the artifact notes).
+    """
+    if not url:
+        return ''
+    container = os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(db_file))))
+    name = hashlib.md5(url.encode('utf-8'), usedforsecurity=False).hexdigest()
+    found = context.get_seeker().search(
+        f'*/{container}/Library/Caches/com.hackemist.SDImageCache/*/{name}*', return_on_first_hit=True)
+    return check_in_media(found) or '' if found else ''
+
+
 @artifact_processor
 def life360ChatMessages(context):
-    data_headers = (('Timestamp', 'datetime'), 'Direction', 'Sender First Name', 'Message',
-                    'Message ID', 'Sender Last Name', 'Sent Status', 'Message Seen',
-                    'Message Deleted (Locally)', 'Message Liked', 'Action', 'Location Name',
-                    'Latitude', 'Longitude', 'Thread ID', 'Record Origin', 'Recovery Method',
-                    'Recovery Location')
+    data_headers = (('Timestamp', 'datetime'), ('Earliest Delivered Date', 'datetime'),
+                    ('Earliest Read Date', 'datetime'), 'Direction', 'Sender First Name', 'Message',
+                    ('Photo', 'media'), 'Photo URL', 'Message ID', 'Sender Last Name', 'Sent Status',
+                    'Message Seen', 'Message Deleted (Locally)', 'Message Liked', 'Action',
+                    'Location Name', 'Latitude', 'Longitude', 'Thread Row Number', 'App Thread ID',
+                    'Record Origin', 'Recovery Method', 'Recovery Location')
     data_list = []
     source_path = _find_db(context)
     if not source_path:
         return data_headers, data_list, ''
 
-    query = '''
+    # a store without one of these tables still gives its messages
+    delivered = read = photo_url = thread_id = 'NULL'
+    photo_join = thread_join = ''
+    if does_table_exist_in_db(source_path, 'ZCHATMESSAGERECEIVERSTATUS'):
+        delivered, read = (f'''(SELECT datetime(MIN({column}) + 978307200, 'unixepoch')
+            FROM ZCHATMESSAGERECEIVERSTATUS WHERE ZMESSAGE = ZCHATMESSAGE.Z_PK)'''
+                           for column in ('ZDELIVEREDDATE', 'ZREADDATE'))
+    if does_table_exist_in_db(source_path, 'ZCHATMESSAGEPHOTO'):
+        photo_url = 'ZCHATMESSAGEPHOTO.ZREMOTEURL'
+        photo_join = 'LEFT JOIN ZCHATMESSAGEPHOTO ON ZCHATMESSAGEPHOTO.Z_PK = ZCHATMESSAGE.ZPHOTO'
+    if does_table_exist_in_db(source_path, 'ZCHATMESSAGETHREAD'):
+        thread_id = 'ZCHATMESSAGETHREAD.ZTHREADID'
+        thread_join = 'LEFT JOIN ZCHATMESSAGETHREAD ON ZCHATMESSAGETHREAD.Z_PK = ZCHATMESSAGE.ZTHREAD'
+    query = f'''
     SELECT
         datetime(ZCHATMESSAGE.ZDATE + 978307200, 'unixepoch'),
+        {delivered},
+        {read},
         CASE ZCHATMEMBER.ZISLOGGEDINUSER WHEN 1 THEN 'Outgoing' WHEN 0 THEN 'Incoming'
             ELSE '' END,
         ZCHATMEMBER.ZFIRSTNAME,
         ZCHATMESSAGE.ZMESSAGETEXT,
+        {photo_url},
         ZCHATMESSAGE.ZMESSAGEID,
         ZCHATMEMBER.ZLASTNAME,
-        CASE ZCHATMESSAGE.ZSENTSTATUSASINTEGER WHEN 2 THEN 'Sent' WHEN 3 THEN 'Failed'
-            ELSE ZCHATMESSAGE.ZSENTSTATUSASINTEGER END,
+        ZCHATMESSAGE.ZSENTSTATUSASINTEGER,
         CASE ZCHATMESSAGE.ZISREAD WHEN 0 THEN '' WHEN 1 THEN 'Yes' END,
         CASE ZCHATMESSAGE.ZISLOCALLYDELETED WHEN 0 THEN '' WHEN 1 THEN 'Yes' END,
         CASE ZCHATMESSAGE.ZISLIKED WHEN 0 THEN '' WHEN 1 THEN 'Yes' END,
@@ -712,11 +790,14 @@ def life360ChatMessages(context):
         ZCHATMESSAGELOCATION.ZLATITUDE,
         ZCHATMESSAGELOCATION.ZLONGITUDE,
         ZCHATMESSAGE.ZTHREAD,
+        {thread_id},
         ZCHATMESSAGE.Z_PK,
         ZCHATMESSAGELOCATION.Z_PK
     FROM ZCHATMESSAGE
     LEFT JOIN ZCHATMEMBER ON ZCHATMEMBER.Z_PK = ZCHATMESSAGE.ZSENDER
     LEFT JOIN ZCHATMESSAGELOCATION ON ZCHATMESSAGELOCATION.ZMESSAGE = ZCHATMESSAGE.Z_PK
+    {photo_join}
+    {thread_join}
     '''
     try:
         rows = [tuple(row) for row in get_sqlite_db_records(source_path, query)]
@@ -728,8 +809,9 @@ def life360ChatMessages(context):
     records.extend((row, _ORIGIN_RECOVERED, method, location) for row, method, location
                    in _removed_messages(source_path, query, {row[_MESSAGE_PK] for row in rows}))
     for row, origin, method, location in records:
-        data_list.append((convert_ts_human_to_utc(row[0]),) + tuple(row[1:_MESSAGE_PK])
-                         + (origin, method, location))
+        times = tuple(convert_ts_human_to_utc(value) if value else '' for value in row[:3])
+        data_list.append(times + tuple(row[3:6]) + (_cached_photo(context, source_path, row[6]),)
+                         + tuple(row[6:_MESSAGE_PK]) + (origin, method, location))
 
     return data_headers, data_list, context.get_relative_path(source_path)
 
