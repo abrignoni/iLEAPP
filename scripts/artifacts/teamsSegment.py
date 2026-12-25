@@ -5,32 +5,31 @@ __artifacts_v2__ = {
                        "Library/DriveIQ/segments/current in the Microsoft Teams app container",
         "author": "@abrignoni, Claude",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Rows come only from an app container whose "
-                 ".com.apple.mobile_container_manager.metadata.plist records "
-                 "MCMMetadataIdentifier com.microsoft.skype.teams. A DriveIQ folder in a "
-                 "container that records another identifier, or whose metadata plist is absent "
-                 "or unreadable, is skipped and named in the run log. On hickman_ios14 the "
-                 "container records com.microsoft.skype.teams. What DriveIQ is was not "
-                 "established; the name is the folder's. A line that cannot be read as a record "
-                 "is skipped and counted in the run log. Timestamp is the record's "
-                 "sourceTimestamp value, which ends in Z and is read as UTC, with fractions of a "
-                 "second dropped. Each location record also has its own time as its first "
-                 "element, which is not reported here and is the one the other Microsoft Teams "
-                 "DriveIQ artifacts show as Timestamp. On hickman_ios14 it is later than "
-                 "sourceTimestamp on all 53 records, by 0.05 to 4.04 seconds. What each of the "
-                 "two times marks is not established. Speed, Altitude, Vertical Accuracy and "
-                 "Horizontal Accuracy are shown as stored, and the records name no unit. On "
-                 "hickman_ios14 Speed is close to metres per second when compared with the "
-                 "distance and time between consecutive points (median ratio 0.99, using the "
-                 "average Speed of the two points). Single pairs vary widely. The units of the "
-                 "other three are not established. The records also hold course and "
-                 "approximateSpeed values, which are not reported. The same files hold record "
-                 "types that no artifact reports. On hickman_ios14 these are 32 of 140 records: "
-                 "16 permissionUpdate, 12 alarm, 2 stay, 1 departure and 1 "
-                 "applicationStateChange. What they record is not established.",
+        "notes": ("Rows come only from an app container whose "
+                 ".com.apple.mobile_container_manager.metadata.plist records MCMMetadataIdentifier "
+                 "com.microsoft.skype.teams. A DriveIQ folder in a container that records another "
+                 "identifier, or whose metadata plist is absent or unreadable, is skipped and named in the"
+                 " run log. On hickman_ios14 the container records com.microsoft.skype.teams. What DriveIQ"
+                 " is was not established; the name is the folder's. A line that cannot be read as a "
+                 "record is skipped and counted in the run log. Timestamp is the record's sourceTimestamp "
+                 "value, which ends in Z and is read as UTC, with fractions of a second dropped. Record "
+                 "Time is the record's first element, read the same way; a blank means the record holds no"
+                 " time there. The other Microsoft Teams DriveIQ artifacts take their Timestamp from the "
+                 "first element of their own records. On hickman_ios14 Record Time is later than "
+                 "sourceTimestamp on all 53 records, by 0.05 to 4.04 seconds; with the fractions dropped, "
+                 "the two columns differ by 1 to 5 seconds. What each of the two times marks is not "
+                 "established. Speed, Altitude, Vertical Accuracy and Horizontal Accuracy are shown as "
+                 "stored, and the records name no unit. On hickman_ios14 Speed is close to metres per "
+                 "second when compared with the distance and the sourceTimestamp difference between "
+                 "consecutive points (median ratio 0.99, using the average Speed of the two points). "
+                 "Single pairs vary widely. The units of the other three are not established. The records "
+                 "also hold course and approximateSpeed values, which are not reported. The same files "
+                 "hold record types that no artifact reports. On hickman_ios14 these are 32 of 140 "
+                 "records: 16 permissionUpdate, 12 alarm, 2 stay, 1 departure and 1 "
+                 "applicationStateChange. What they record is not established."),
         "paths": ('*/mobile/Containers/Data/Application/*/Library/DriveIQ/segments/current/*.*',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist'),
         "output_types": ["html", "tsv", "timeline", "lava", "kml"],
@@ -75,22 +74,21 @@ __artifacts_v2__ = {
                        "the Microsoft Teams app container",
         "author": "@abrignoni, Claude",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Messaging",
-        "notes": "Rows come only from an app container whose "
-                 ".com.apple.mobile_container_manager.metadata.plist records "
-                 "MCMMetadataIdentifier com.microsoft.skype.teams. A DriveIQ folder in a "
-                 "container that records another identifier, or whose metadata plist is absent "
-                 "or unreadable, is skipped and named in the run log. On hickman_ios14 the "
-                 "container records com.microsoft.skype.teams. What DriveIQ is was not "
-                 "established; the name is the folder's. A line that cannot be read as a record "
-                 "is skipped and counted in the run log. Timestamp is the record's first "
-                 "element, which ends in Z and is read as UTC, with fractions of a second "
-                 "dropped. Timezone Offset is shown as stored. On both rows of hickman_ios14 it "
-                 "equals the named timezone's offset from UTC, in hours, at the record's time. "
-                 "Timezone reason is the record's reason value; what it refers to is not "
-                 "established. The same files hold other record types that no artifact reports.",
+        "notes": ("Rows come only from an app container whose "
+                 ".com.apple.mobile_container_manager.metadata.plist records MCMMetadataIdentifier "
+                 "com.microsoft.skype.teams. A DriveIQ folder in a container that records another "
+                 "identifier, or whose metadata plist is absent or unreadable, is skipped and named in the"
+                 " run log. On hickman_ios14 the container records com.microsoft.skype.teams. What DriveIQ"
+                 " is was not established; the name is the folder's. A line that cannot be read as a "
+                 "record is skipped and counted in the run log. Timestamp is the record's first element, "
+                 "which ends in Z and is read as UTC, with fractions of a second dropped. Timezone Offset "
+                 "is shown as stored. On both rows of hickman_ios14 it equals the named timezone's offset "
+                 "from UTC, in hours, at the record's time. Reason (as stored) is the record's reason "
+                 "value; what it refers to is not established. The same files hold other record types that"
+                 " no artifact reports."),
         "paths": ('*/mobile/Containers/Data/Application/*/Library/DriveIQ/segments/current/*.*',
                   '*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist'),
         "output_types": "standard",
@@ -266,8 +264,8 @@ def _iter_records(context):
 
 @artifact_processor
 def teamsSegmentLocations(context):
-    data_headers = (('Timestamp', 'datetime'), 'Longitude', 'Latitude', 'Speed', 'Altitude',
-                    'Vertical Accuracy', 'Horizontal Accuracy')
+    data_headers = (('Timestamp', 'datetime'), ('Record Time', 'datetime'), 'Longitude', 'Latitude',
+                    'Speed', 'Altitude', 'Vertical Accuracy', 'Horizontal Accuracy')
     data_list = []
     records, source_path = _iter_records(context)
     for serial in records:
@@ -275,6 +273,7 @@ def teamsSegmentLocations(context):
             payload = serial[2]
             data_list.append((
                 _seg_ts(payload.get('sourceTimestamp', '')),
+                _seg_ts(serial[0]),
                 payload.get('longitude', ''),
                 payload.get('latitude', ''),
                 payload.get('speed', ''),
@@ -297,7 +296,7 @@ def teamsSegmentMotion(context):
 
 @artifact_processor
 def teamsSegmentTimezone(context):
-    data_headers = (('Timestamp', 'datetime'), 'Timezone', 'Timezone Offset', 'Timezone reason')
+    data_headers = (('Timestamp', 'datetime'), 'Timezone', 'Timezone Offset', 'Reason (as stored)')
     data_list = []
     records, source_path = _iter_records(context)
     for serial in records:
