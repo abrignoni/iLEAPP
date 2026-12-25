@@ -4,30 +4,31 @@ __artifacts_v2__ = {
         "description": "Records of the DuetExpertCenter userNotificationEvents stream (SEGB files)",
         "author": "@JohnHyla, Claude",
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": ("Column names other than the SEGB fields are this artifact's labels for numbered protobuf"
-                 " fields and are not taken from a published schema: Notification Time is field 1.1, GUID "
-                 "1.2, Title 1.3, Subtitle 1.4, Body 1.5, Bundle ID 1.8, Optional Data 1.10, Bundle ID 2 "
-                 "1.12, Person Identifier 1.13, Person Info 1.20, Notification Time 2 field 3 and GUID 2 "
-                 "field 4. Fields 1.1 and 3 are read as seconds from 2001-01-01 UTC. Which event "
-                 "Notification Time marks is not established. It is usually the same on every row with one"
-                 " GUID. It can be days before the record, and on 17 records it is after it, by up to 24 "
-                 "days. A blank Notification Time on a Written row can be a stored 0 (88 records on "
-                 "abe_ios16, dexter_ios18, felix_ios17, hickman_ios15, iphone11_ios17 and "
-                 "wilkerson_iphone16_ios26). Notification Time 2 is within one second of the SEGB "
-                 "Timestamp on all 32,131 Written records of the images listed in sample_data, so it "
-                 "repeats the time of the record. Rows often share a GUID: 11,080 of the 14,144 GUIDs on "
-                 "those images are on more than one Written row. A row count is therefore not a count of "
-                 "notifications. On those images no Body is longer than 256 UTF-16 units and 1,435 are "
-                 "exactly 256, so a Body of that length may be cut short in the stored record. Some "
-                 "characters, such as most emoji, count as two units, so 334 of the 1,435 have only 251 to"
-                 " 255 characters. Deleted is the state of the SEGB record and does not show that a person"
-                 " cleared or deleted a notification. Such a record is listed with its SEGB timestamp, "
-                 "state, file name and offset and no decoded field. A record that does not decode, or "
-                 "whose state is neither Written nor Deleted, is not listed. There were none on those "
-                 "images. Files whose path contains 'tombstone' are not read."),
+        "notes": ("The names GUID, Title, Subtitle, Body, Bundle ID, Optional Data, Bundle ID 2, Person "
+                 "Identifier, Person Info and GUID 2 are this artifact's labels for numbered protobuf "
+                 "fields and are not taken from a published schema: GUID is field 1.2, Title 1.3, Subtitle"
+                 " 1.4, Body 1.5, Bundle ID 1.8, Optional Data 1.10, Bundle ID 2 1.12, Person Identifier "
+                 "1.13, Person Info 1.20 and GUID 2 field 4. The two Time columns carry their field number"
+                 " and are read as seconds from 2001-01-01 UTC. Which event Time (field 1.1) marks is not "
+                 "established. It is usually the same on every row with one GUID. It can be days before "
+                 "the record, and on 17 records it is more than a second after it, by up to 24 days. A "
+                 "blank Time (field 1.1) on a Written row can be a stored 0 (88 records on abe_ios16, "
+                 "dexter_ios18, felix_ios17, hickman_ios15, iphone11_ios17 and wilkerson_iphone16_ios26). "
+                 "Time (field 3) is within one second of the SEGB Timestamp on all 32,131 Written records "
+                 "of the images listed in sample_data, so on those images it gives no separate event time."
+                 " Rows often share a GUID: 11,080 of the 14,144 GUIDs on those images are on more than "
+                 "one Written row. Do not read a row count as a count of notifications. On those images no"
+                 " Body is longer than 256 UTF-16 units and 1,435 records have a Body of exactly 256, so a"
+                 " Body of that length may be cut short in the stored record. Some characters, such as "
+                 "most emoji, count as two units, so 334 of the 1,435 have only 251 to 255 characters. "
+                 "Deleted is the state of the SEGB record and does not show that a person cleared or "
+                 "deleted a notification. Such a record is listed with its SEGB timestamp, state, file "
+                 "name and offset and no decoded field. A record that does not decode, or whose state is "
+                 "neither Written nor Deleted, is not listed. There were none on those images. Files whose"
+                 " path contains 'tombstone' are not read."),
         "paths": ('*/userNotificationEvents/local/*',),
         "output_types": "standard",
         "artifact_icon": "bell",
@@ -95,8 +96,8 @@ _TYPEDEF = {
 
 @artifact_processor
 def get_notificationsDuet(context):
-    data_headers = (('SEGB Timestamp', 'datetime'), ('Notification Time', 'datetime'),
-                    ('Notification Time 2', 'datetime'), 'SEGB State', 'GUID', 'Title', 'Subtitle',
+    data_headers = (('SEGB Timestamp', 'datetime'), ('Time (field 1.1)', 'datetime'),
+                    ('Time (field 3)', 'datetime'), 'SEGB State', 'GUID', 'Title', 'Subtitle',
                     'Body', 'Bundle ID', 'Bundle ID 2', 'Optional Data', 'Person Identifier',
                     'Person Info', 'GUID 2', 'Filename', 'Offset')
     data_list = []
