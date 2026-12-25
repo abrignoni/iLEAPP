@@ -120,6 +120,9 @@ DEGRADED_RE = re.compile(
 # names in a profile as unknown.
 ALWAYS_RUN = ("last_build", "ios_version_diagnostic_reports")
 ALWAYS_RUN_MODULES = ("iTunesBackupInfo.py",)
+# Always put in a profile: these can give the tool the iOS version, and an artifact that picks
+# its query by version returns nothing without one. The same names as VERSION_READERS in ileapp.py.
+VERSION_READERS = ("system_version_plist", "Ph087UFEDdevcievaluesplist")
 # How the tool's warning starts when a profile lists an artifact it does not have.
 UNKNOWN_PLUGIN_WARNING = "Warning: the profile names"
 
@@ -357,14 +360,15 @@ def profile_names(modules, artifacts):
 
     Names the tool runs whatever the profile says are left out, because it lists them as
     unknown. The unified log's other artifacts follow the one named logarchive, so naming
-    any of that module asks for that one. With nothing left to name, the run stays whole.
+    any of that module asks for that one. The version readers are added because other
+    artifacts depend on them. With nothing else to name, the run stays whole.
     """
     names = set()
     for key, (module, _) in artifacts.items():
         if module not in modules or module in ALWAYS_RUN_MODULES or key in ALWAYS_RUN:
             continue
         names.add("logarchive" if module == "logarchive.py" else key)
-    return sorted(names) or None
+    return sorted(names.union(VERSION_READERS)) if names else None
 
 
 def lava_output_predicate(report):

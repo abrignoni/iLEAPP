@@ -1,6 +1,7 @@
 """--modules limits the parse itself, for --run and --emit, and not only what is reported.
 All entries here are made up."""
 # pylint: disable=protected-access
+import ast
 import contextlib
 import importlib.util
 import io
@@ -45,6 +46,9 @@ class ModulesTest(unittest.TestCase):
     def setUpClass(cls):
         cls.vsd = _load()
 
+    def _with_readers(self, *names):
+        return sorted(names + self.vsd.VERSION_READERS)
+
     def _tool_run(self, produced, extra='', call=None):
         """Run call(source, registry path, report) with the tool itself replaced; the
         profile each command carried is read before the output folder is deleted."""
@@ -85,7 +89,7 @@ class ModulesTest(unittest.TestCase):
 
     def test_run_with_modules_runs_and_compares_only_those(self):
         profiles, report, _ = self._run_corpus({'One': 3, 'Two': 1}, ['a.py'])
-        self.assertEqual(profiles, [['one', 'two']])
+        self.assertEqual(profiles, [self._with_readers('one', 'two')])
         self.assertEqual(len(report.errors), 1, report.errors)
         self.assertIn('a.py:two', report.errors[0])
 
@@ -109,14 +113,15 @@ class ModulesTest(unittest.TestCase):
         profiles, report, printed = self._tool_run(
             {'Other': 5}, call=lambda source, _registry, report: self.vsd.emit_counts(
                 source, 'k1', 'b', ARTIFACTS, report))
-        self.assertEqual(profiles, [['other']])
+        self.assertEqual(profiles, [self._with_readers('other')])
         self.assertEqual(report.errors, [])
         self.assertIn('"k1": "5 rows"', printed)
 
     def test_names_the_tool_handles_itself_stay_out_of_the_profile(self):
         names = self.vsd.profile_names
-        self.assertEqual(names(['logarchive.py'], ARTIFACTS), ['logarchive'])
-        self.assertEqual(names(['b.py', 'lastBuild.py', 'iTunesBackupInfo.py'], ARTIFACTS), ['other'])
+        self.assertEqual(names(['logarchive.py'], ARTIFACTS), self._with_readers('logarchive'))
+        self.assertEqual(names(['b.py', 'lastBuild.py', 'iTunesBackupInfo.py'], ARTIFACTS),
+                         self._with_readers('other'))
         self.assertIsNone(names(['lastBuild.py'], ARTIFACTS))
 
     def test_unknown_or_empty_module_names_are_refused(self):
@@ -125,7 +130,18 @@ class ModulesTest(unittest.TestCase):
             self.assertEqual(self.vsd.named_modules(value, {'a.py'}, report), [])
             self.assertEqual(len(report.errors), 1)
 
-    def test_every_selectable_name_is_one_the_tool_would_accept(self):
+    def test_every_artifact_that_sets_the_ios_version_runs(self):
+        tree = ast.parse((REPO_ROOT / 'ileapp.py').read_text(encoding='utf-8'))
+        readers = next(ast.literal_eval(node.value) for node in tree.body
+                       if isinstance(node, ast.Assign) and node.targets[0].id == 'VERSION_READERS')
+        self.assertEqual(self.vsd.VERSION_READERS, readers)
+        setters = {path.name for path in self.vsd.ARTIFACTS_DIR.glob('*.py')
+                   if 'iOS.set_version(' in path.read_text(encoding='utf-8')}
+        covered = {module for key, (module, _) in self.vsd.read_artifacts().items()
+                   if key in self.vsd.VERSION_READERS + self.vsd.ALWAYS_RUN}
+        self.assertEqual(setters, covered | set(self.vsd.ALWAYS_RUN_MODULES))
+
+    def test_the_names_handled_apart_exist(self):
         artifacts = self.vsd.read_artifacts()
         keys = set(artifacts)
         self.assertLessEqual(set(self.vsd.ALWAYS_RUN) | {'logarchive'}, keys)
