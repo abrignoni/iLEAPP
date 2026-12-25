@@ -26,32 +26,35 @@ __artifacts_v2__ = {
                  " hc_ios18_7, hc_ios26 and wilkerson_iphone16_ios26). Participant Handles lists the "
                  "stored handle of each participant joined to the call, usually a phone number but "
                  "sometimes another identifier (for example 2 rows on abe_ios16 and 3 on iphone12_ios18). "
-                 "Call Description is set by this module from the number of those handles: one is shown as"
-                 " Direct Call and more as Group Call with a number of other parties. That number counts "
-                 "the joined handles, not different people. A call with no participant handle has a blank "
-                 "Participant Handles and Call Description (1 row on abe_ios16). The images in sample_data"
-                 " hold 9 Group Call rows. On the 8 on adams_iphone12mini both handles are the same phone "
-                 "number. The one on abe_ios16 joins a phone number and an identifier that is not a phone "
-                 "number. None of them is shown to be a call with two other people. Call Direction shows "
-                 "Incoming for a stored 0 and Outgoing for 1, and Answered shows No for 0 and Yes for 1. "
-                 "Any other value in those two columns is blank; the images in sample_data hold none. "
-                 "Answered is No on every outgoing call on abe_ios16 (24 rows) and hc_ios18_7 (471 rows), "
-                 "including the 18 and 160 of them with a nonzero duration, so on outgoing calls it does "
-                 "not show whether the other party picked up. Call Type shows 'Third-Party App', 'Phone "
-                 "Call', 'FaceTime Video' and 'FaceTime Audio' for the stored values 0, 1, 8 and 16. "
-                 "Disconnected Cause shows 'Ended' for 0 and 41, 'No Answer' for 2 and 49 and 'Rejected' "
-                 "for 6, and for WhatsApp calls applies its own rules from the cause, the duration and the"
-                 " direction. Other values of these two are reported as stored. No source for these "
-                 "mappings is cited, so treat the labels as unconfirmed. 'Rejected' does not show how a "
-                 "call ended: on hc_ios18_7, 526 of the 528 rows with stored value 6 are answered calls "
-                 "with a nonzero duration. 'Ended' does not show that a call connected: on hc_ios18_7, 273"
-                 " of the 275 rows with stored value 41 have a duration of 0. The Call History artifact "
-                 "reports 41 and 49 as stored, and 2 as stored except on WhatsApp calls. FaceTime Data is "
-                 "the ZFACE_TIME_DATA integer as stored; its unit is not established. It is empty on most "
-                 "rows, and on hc_ios18_7 it is 0 on 11 Phone Call rows. ISO Country Code is "
-                 "ZISO_COUNTRY_CODE in upper case and Location is ZLOCATION as stored. What each describes"
-                 " is not established, so do not read either as the position of the device. Of the images "
-                 "in sample_data, only ctf2020_ios12, hickman_ios13, falken_ios26, hc_ios26, "
+                 "Call Description is set by this module from the number of different values among those "
+                 "handles: one is shown as Direct Call and more as Group Call with a number of other "
+                 "parties. A joined handle with no stored value is counted separately and is not listed in"
+                 " Participant Handles; no image in sample_data has one. The values are compared as "
+                 "stored, so one phone number written two ways counts as two. The count is of different "
+                 "handles, not people. A call with no participant handle has a blank Participant Handles "
+                 "and Call Description (1 row on abe_ios16). The images in sample_data hold one Group Call"
+                 " row, on abe_ios16. It joins a phone number and an identifier that is not a phone "
+                 "number, and is not shown to be a call with two other people. On 8 Direct Call rows on "
+                 "adams_iphone12mini two handles hold the same phone number, and Participant Handles shows"
+                 " it twice. Call Direction shows Incoming for a stored 0 and Outgoing for 1, and Answered"
+                 " shows No for 0 and Yes for 1. Any other value in those two columns is blank; the images"
+                 " in sample_data hold none. Answered is No on every outgoing call on abe_ios16 (24 rows) "
+                 "and hc_ios18_7 (471 rows), including the 18 and 160 of them with a nonzero duration, so "
+                 "on outgoing calls it does not show whether the other party picked up. Call Type shows "
+                 "'Third-Party App', 'Phone Call', 'FaceTime Video' and 'FaceTime Audio' for the stored "
+                 "values 0, 1, 8 and 16. Disconnected Cause shows 'Ended' for 0 and 41, 'No Answer' for 2 "
+                 "and 49 and 'Rejected' for 6, and for WhatsApp calls applies its own rules from the "
+                 "cause, the duration and the direction. Other values of these two are reported as stored."
+                 " No source for these mappings is cited, so treat the labels as unconfirmed. 'Rejected' "
+                 "does not show how a call ended: on hc_ios18_7, 526 of the 528 rows with stored value 6 "
+                 "are answered calls with a nonzero duration. 'Ended' does not show that a call connected:"
+                 " on hc_ios18_7, 273 of the 275 rows with stored value 41 have a duration of 0. The Call "
+                 "History artifact reports 41 and 49 as stored, and 2 as stored except on WhatsApp calls. "
+                 "FaceTime Data is the ZFACE_TIME_DATA integer as stored; its unit is not established. It "
+                 "is empty on most rows, and on hc_ios18_7 it is 0 on 11 Phone Call rows. ISO Country Code"
+                 " is ZISO_COUNTRY_CODE in upper case and Location is ZLOCATION as stored. What each "
+                 "describes is not established, so do not read either as the position of the device. Of "
+                 "the images in sample_data, only ctf2020_ios12, hickman_ios13, falken_ios26, hc_ios26, "
                  "hill_iphone15pro_ios26 and wilkerson_iphone16_ios26 have a Location."),
         "paths": ('*/mobile/Library/CallHistoryDB/CallHistory*'),
         "output_types": "standard",
@@ -209,10 +212,10 @@ def callHistoryGroupCall(context):
             END AS "Call Direction", 
             GROUP_CONCAT(ZHANDLE.ZVALUE, ', ') AS "Participant Handles",
             CASE 
-               WHEN COUNT(z_2remoteparticipanthandles.z_2remoteparticipantcalls) = 1 
+               WHEN COUNT(DISTINCT IFNULL(ZHANDLE.ZVALUE, Z_2REMOTEPARTICIPANTHANDLES.Z_3REMOTEPARTICIPANTHANDLES)) = 1 
                THEN 'Direct Call' 
-               WHEN COUNT(z_2remoteparticipanthandles.z_2remoteparticipantcalls) > 1 
-               THEN 'Group Call - ' || COUNT(z_2remoteparticipanthandles.z_2remoteparticipantcalls) || ' other parties'
+               WHEN COUNT(DISTINCT IFNULL(ZHANDLE.ZVALUE, Z_2REMOTEPARTICIPANTHANDLES.Z_3REMOTEPARTICIPANTHANDLES)) > 1 
+               THEN 'Group Call - ' || COUNT(DISTINCT IFNULL(ZHANDLE.ZVALUE, Z_2REMOTEPARTICIPANTHANDLES.Z_3REMOTEPARTICIPANTHANDLES)) || ' other parties'
             END AS "Call Description",
             CASE ZANSWERED
                 WHEN 0 then 'No'
@@ -267,10 +270,10 @@ def callHistoryGroupCall(context):
             END AS "Call Direction", 
             GROUP_CONCAT(ZHANDLE.ZVALUE, ', ') AS "Participant Handles",
             CASE 
-               WHEN COUNT(z_2remoteparticipanthandles.z_2remoteparticipantcalls) = 1 
+               WHEN COUNT(DISTINCT IFNULL(ZHANDLE.ZVALUE, Z_2REMOTEPARTICIPANTHANDLES.Z_4REMOTEPARTICIPANTHANDLES)) = 1 
                THEN 'Direct Call' 
-               WHEN COUNT(z_2remoteparticipanthandles.z_2remoteparticipantcalls) > 1 
-               THEN 'Group Call - ' || COUNT(z_2remoteparticipanthandles.z_2remoteparticipantcalls) || ' other parties'
+               WHEN COUNT(DISTINCT IFNULL(ZHANDLE.ZVALUE, Z_2REMOTEPARTICIPANTHANDLES.Z_4REMOTEPARTICIPANTHANDLES)) > 1 
+               THEN 'Group Call - ' || COUNT(DISTINCT IFNULL(ZHANDLE.ZVALUE, Z_2REMOTEPARTICIPANTHANDLES.Z_4REMOTEPARTICIPANTHANDLES)) || ' other parties'
             END AS "Call Description",
             CASE ZANSWERED
                 WHEN 0 then 'No'
