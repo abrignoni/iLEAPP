@@ -1,4 +1,4 @@
-"""LastSeenTime of the Bluetooth device plist is reported as the stored number. The entries are synthetic."""
+"""The Bluetooth device plist values are reported as stored. The entries are synthetic."""
 from pathlib import Path
 import plistlib
 import tempfile
@@ -20,9 +20,10 @@ class Context:
 
 
 class BluetoothPairedRegTest(unittest.TestCase):
-    def test_last_seen_time_is_the_stored_number(self):
+    def test_values_are_reported_as_stored(self):
         entries = {'00:00:00:00:00:01': {'LastSeenTime': 1600000000, 'Name': 'n', 'UserNameKey': 'u',
-                                         'DefaultName': 'd', 'DeviceIdProduct': 7},
+                                         'DefaultName': 'd', 'DeviceIdProduct': 7,
+                                         'DeviceIdVendor': 5, 'DeviceIdVendorSource': 2},
                    '00:00:00:00:00:02': {'ServiceA2DP': 1}}
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'com.apple.MobileBluetooth.devices.plist'
@@ -30,10 +31,11 @@ class BluetoothPairedRegTest(unittest.TestCase):
 
             headers, rows, source = module.get_bluetoothPairedReg.__wrapped__(Context(folder, [path]))
 
-        self.assertEqual(headers, ('Last Seen Time', 'MAC Address', 'Name Key', 'Name', 'Device Product ID',
+        self.assertEqual(headers, ('LastSeenTime (as stored)', 'MAC Address', 'UserNameKey', 'Name',
+                                   'Device Vendor ID', 'Device Vendor ID Source', 'Device Product ID',
                                    'Default Name', 'Source File'))
-        self.assertEqual(rows, [(1600000000, '00:00:00:00:00:01', 'u', 'n', 7, 'd', path.name),
-                                ('', '00:00:00:00:00:02', '', '', '', '', path.name)])
+        self.assertEqual(rows, [(1600000000, '00:00:00:00:00:01', 'u', 'n', 5, 2, 7, 'd', path.name),
+                                ('', '00:00:00:00:00:02', '', '', '', '', '', '', path.name)])
         self.assertIs(type(rows[0][0]), int)
         self.assertEqual(source, str(path))
 
