@@ -34,31 +34,34 @@ __artifacts_v2__ = {
                        "the album and the file names it stored them under.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Photos & Media",
-        "notes": "One row per row of ZMEDIAITEM in Library/Application "
-                 "Support/PPVCoreData.sqlite, with the album title from ZALBUM. Two albums can "
-                 "have the same title, one of them the decoy album, and this artifact does not "
-                 "say which of the two an item is in. Created, Last Modified and Trashed are "
-                 "Core Data times, seconds since 2001, reported in UTC. Which event Created "
-                 "marks is not established, so it should not be read as the time a picture was "
-                 "taken. On hickman_ios14 it is within one second of the modification time of "
-                 "the stored files on both rows. Trashed was empty on all four rows of "
-                 "ctf2020_ios12 and hickman_ios14. Full Size File, Medium File and Thumbnail "
-                 "File are the names stored in ZLARGEFILE, ZMEDIUMFILE and ZTHUMBFILE; which of "
-                 "them is the original is not established. Each name is looked for in "
-                 "Library/PPV_Pics inside the same app container, and every name on the four "
-                 "rows was found there, so the byte sizes reported are of the files themselves. "
-                 "One row, on ctf2020_ios12, holds a medium file name. Medium File Present is "
-                 "blank when the row holds no medium file name. No picture is shown. Encrypted "
-                 "reads Yes on all four rows. None of the nine files those rows name (five on "
-                 "ctf2020_ios12, four on hickman_ios14) begins with the signature of the format "
-                 "its name claims. Files in Library/PPV_Pics that no row names are not reported: "
-                 "felix23_ios16 has 12 files in that folder across two app containers and no "
-                 "PPVCoreData.sqlite, so it gives no rows. Encrypted, Downloaded, Thumbnail "
-                 "Downloaded, Uploaded and Marked Deleted are the app's own flags, stored as "
-                 "numbers and shown as No for 0, Yes for any other number and blank for a null.",
+        "notes": ("One row per row of ZMEDIAITEM in Library/Application Support/PPVCoreData.sqlite, with "
+                 "the album title from ZALBUM. Two albums can have the same title, one of them the decoy "
+                 "album. Decoy Album is the flag of the album the item is in. It is blank when that flag "
+                 "is null, when the item names no album, when the album has no row in ZALBUM, or when "
+                 "ZALBUM has no ZISDECOY column. It reads No on all four rows of ctf2020_ios12 and "
+                 "hickman_ios14. Created, Last Modified and Trashed are Core Data times, seconds since "
+                 "2001, reported in UTC. Which event Created marks is not established, so it should not be"
+                 " read as the time a picture was taken. On hickman_ios14 it is within one second of the "
+                 "modification time of the stored files on both rows. Trashed was empty on all four rows "
+                 "of ctf2020_ios12 and hickman_ios14. Large File, Medium File and Thumbnail File are the "
+                 "names stored in ZLARGEFILE, ZMEDIUMFILE and ZTHUMBFILE; which of them is the original is"
+                 " not established. Each name is looked for in Library/PPV_Pics inside the same app "
+                 "container, and every name on the four rows was found there, so the byte sizes reported "
+                 "are of the files themselves. One row, on ctf2020_ios12, holds a medium file name. Medium"
+                 " File Present is blank when the row holds no medium file name. No picture is shown. "
+                 "Encrypted reads Yes on all four rows. None of the nine files those rows name (five on "
+                 "ctf2020_ios12, four on hickman_ios14) begins with the signature of the format its name "
+                 "claims. Files in Library/PPV_Pics that no row names are not reported. felix23_ios16 and "
+                 "felix_ios17 each have 12 such files, six in the container of "
+                 "com.enchantedcloud.photovault and six in the container of "
+                 "com.enchantedcloud.photovaultpro. hickman_ios15 and iphone11_ios17 each have 4. None of "
+                 "these four images has a PPVCoreData.sqlite, so they give no rows. Decoy Album, "
+                 "Encrypted, Downloaded, Thumbnail Downloaded, Uploaded and Marked Deleted are the app's "
+                 "own flags, stored as numbers and shown as No for 0, Yes for any other number and blank "
+                 "for a null."),
         "paths": ('*/Containers/Data/Application/*/Library/Application Support/PPVCoreData.sqlite*',
                   '*/Containers/Data/Application/*/Library/PPV_Pics/*'),
         "output_types": "standard",
@@ -66,7 +69,10 @@ __artifacts_v2__ = {
         "sample_data": {
                            "ctf2020_ios12": "iOS 12.4 | Private Photo Vault | 2 rows",
                            "felix23_ios16": "iOS 16.5 | Private Photo Vault | 0 rows",
+                           "felix_ios17": "iOS 17.6.1 | Private Photo Vault | 0 rows",
                            "hickman_ios14": "iOS 14.3 | Private Photo Vault | 2 rows",
+                           "hickman_ios15": "iOS 15.3.1 | Private Photo Vault | 0 rows",
+                           "iphone11_ios17": "iOS 17.3 | Private Photo Vault | 0 rows",
                        },
     },
     "photo_vault_ios_break_in_attempts": {
@@ -75,7 +81,7 @@ __artifacts_v2__ = {
                        "type, coordinates and file names stored in each.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": "One row per row of ZTRESSPASSRECORD in Library/Application "
@@ -83,7 +89,7 @@ __artifacts_v2__ = {
                  "device name, a latitude, a longitude, two file names, an encrypted flag, a "
                  "sync ID and a UDID. The table was empty on ctf2020_ios12 and hickman_ios14, so "
                  "this reader is code present and was not exercised, and its columns are the "
-                 "ones the table declares rather than ones observed carrying values. Photo File "
+                 "ones the table declares rather than ones observed carrying values. File Name "
                  "is the name stored in ZFILENAME; what kind of file it names is not "
                  "established. Date is read as a Core Data time, seconds since 2001, in UTC, "
                  "with no row to confirm it. An empty table shows only that the table holds no "
@@ -229,6 +235,9 @@ def photo_vault_ios_media(context):
         albums = {}
         for (pk, title) in _rows(source_path, 'ZALBUM', 'Z_PK, ZTITLE'):
             albums[pk] = _text(title)
+        # Read apart from the title, so a store without the flag keeps its album titles.
+        decoys = {pk: _flag(decoy)
+                  for (pk, decoy) in _rows(source_path, 'ZALBUM', 'Z_PK, ZISDECOY')}
         for (created, modified, trashed, file_type, large, medium, thumb, album,
              encrypted, downloaded, thumb_downloaded, uploaded, deleted, udid) in _rows(
                 source_path, 'ZMEDIAITEM',
@@ -240,8 +249,8 @@ def photo_vault_ios_media(context):
             thumb_present, thumb_size = _file_state(on_disk, container, _text(thumb))
             data_list.append((
                 _core_data_to_utc(created), _core_data_to_utc(modified),
-                _core_data_to_utc(trashed), albums.get(album, ''), _text(file_type),
-                _text(large), present, size, _text(medium), medium_present, medium_size,
+                _core_data_to_utc(trashed), albums.get(album, ''), decoys.get(album, ''),
+                _text(file_type), _text(large), present, size, _text(medium), medium_present, medium_size,
                 _text(thumb), thumb_present,
                 thumb_size, _flag(encrypted), _flag(downloaded), _flag(thumb_downloaded),
                 _flag(uploaded), _flag(deleted), _text(udid),
@@ -250,8 +259,8 @@ def photo_vault_ios_media(context):
     data_list.sort(key=lambda row: str(row[0]), reverse=True)
     data_headers = (
         ('Created', 'datetime'), ('Last Modified', 'datetime'), ('Trashed', 'datetime'),
-        'Album', 'File Type (as stored)', 'Full Size File', 'Full Size File Present',
-        'Full Size File Bytes', 'Medium File', 'Medium File Present', 'Medium File Bytes',
+        'Album', 'Decoy Album', 'File Type (as stored)', 'Large File', 'Large File Present',
+        'Large File Bytes', 'Medium File', 'Medium File Present', 'Medium File Bytes',
         'Thumbnail File', 'Thumbnail Present',
         'Thumbnail Bytes', 'Encrypted', 'Downloaded', 'Thumbnail Downloaded', 'Uploaded',
         'Marked Deleted', 'Media UDID',
@@ -279,6 +288,6 @@ def photo_vault_ios_break_in_attempts(context):
     data_list.sort(key=lambda row: str(row[0]), reverse=True)
     data_headers = (
         ('Date', 'datetime'), 'Login Type (as stored)', 'Device Name', 'Latitude', 'Longitude',
-        'Photo File', 'Thumbnail File', 'Encrypted', 'Sync ID', 'Record UDID',
+        'File Name', 'Thumbnail File', 'Encrypted', 'Sync ID', 'Record UDID',
     )
     return data_headers, data_list, '\n'.join(sources)
