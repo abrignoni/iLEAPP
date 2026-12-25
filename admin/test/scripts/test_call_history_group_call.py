@@ -58,6 +58,32 @@ def call_rows(handle_column, call_count, participants):
         return run(module.callHistoryGroupCall, db)
 
 
+class TestHeaders(unittest.TestCase):
+    def test_each_report_names_its_own_times_and_identifiers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            headers = {}
+            for function, name, schema in (
+                    (module.callHistoryGroupCall, 'CallHistory.storedata',
+                     'CREATE TABLE ZCALLRECORD (Z_PK, ZDATE, ZDURATION, ZSERVICE_PROVIDER, ZCALLTYPE, ZORIGINATED, '
+                     'ZANSWERED, ZFACE_TIME_DATA, ZDISCONNECTED_CAUSE, ZISO_COUNTRY_CODE, ZLOCATION);'
+                     'CREATE TABLE ZHANDLE (Z_PK, ZVALUE); CREATE TABLE Z_2REMOTEPARTICIPANTHANDLES '
+                     '(Z_2REMOTEPARTICIPANTCALLS, Z_4REMOTEPARTICIPANTHANDLES);'),
+                    (module.callHistoryInteractionC, 'interactionC.db',
+                     'CREATE TABLE ZINTERACTIONS (Z_PK, ZSTARTDATE, ZENDDATE, ZBUNDLEID, ZDIRECTION, ZSENDER, '
+                     'ZRECIPIENTCOUNT); CREATE TABLE ZCONTACTS (Z_PK, ZDISPLAYNAME, ZIDENTIFIER);'
+                     'CREATE TABLE Z_2INTERACTIONRECIPIENT (Z_2RECIPIENTS, Z_3INTERACTIONRECIPIENT);')):
+                db = Path(temp) / name
+                conn = sqlite3.connect(db)
+                conn.executescript(schema)
+                conn.close()
+                headers[name] = function.__wrapped__(SimpleNamespace(get_files_found=lambda db=db: [str(db)]))[0]
+        calls, interactions = headers['CallHistory.storedata'], headers['interactionC.db']
+        self.assertEqual(calls[:2], (('Call Date/Time', 'datetime'), ('Call End Date/Time', 'datetime')))
+        self.assertEqual(calls[5], ('Participant Handles', 'phonenumber'))
+        self.assertEqual(interactions[:2], (('Interaction Start', 'datetime'), ('Interaction End', 'datetime')))
+        self.assertEqual(interactions[5], ('Phone Number', 'phonenumber'))
+
+
 class TestInteractions(unittest.TestCase):
     CONTACTS = [(1, 'Sender One', '+15550100'), (2, 'Sender Two', '+15550101'), (3, None, '+15550102')]
 
