@@ -65,6 +65,9 @@ def _soup_names(tree):
 def bs4_calls(source, filename='<module>'):
     """(line, parser) for each BeautifulSoup call: the parser is the literal name,
     '' when the call names none, or None when it is not a string literal."""
+    # Every call or alias found below has the name in the text, so a module without it is not parsed.
+    if (b'BeautifulSoup' if isinstance(source, bytes) else 'BeautifulSoup') not in source:
+        return []
     with warnings.catch_warnings():
         warnings.simplefilter('ignore', SyntaxWarning)
         tree = ast.parse(source, filename)
@@ -144,6 +147,12 @@ class Bs4ParserDependencies(unittest.TestCase):
         for call in ('BeautifulSoup(data)', "BeautifulSoup(data, 'html')", 'BeautifulSoup(data, parser)'):
             with self.subTest(call=call):
                 self.assertEqual(len(problems({'m.py': f'soup = {call}\n'}, {'lxml', 'html5lib'})), 1)
+
+    def test_a_module_is_read_as_bytes_or_as_text(self):
+        source = "from bs4 import BeautifulSoup as Soup\nsoup = Soup(data, 'lxml')\n"
+        self.assertEqual(bs4_calls(source), [(2, 'lxml')])
+        self.assertEqual(bs4_calls(source.encode()), [(2, 'lxml')])
+        self.assertEqual(bs4_calls(b'soup = other(data)\n'), [])
 
     def test_requirement_names_are_read_like_pip(self):
         text = 'beautifulsoup4==4.8.2\nLXML>=5  # parser\n# a comment\n\npdfminer.six\n-r other.txt'
