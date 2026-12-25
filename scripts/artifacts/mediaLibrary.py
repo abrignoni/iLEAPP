@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Media items (music, video, podcasts, e-books) from MediaLibrary.sqlitedb",
         "author": "@ydkhatri, Claude",
         "creation_date": "2023-11-21",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Music, Video & News",
         "notes": ("One row per media item. An item can hold more than one artwork token; Artwork shows the "
@@ -16,26 +16,61 @@ __artifacts_v2__ = {
                  " the other values are not established here. Value 1 was on 4664 items, whose File Format"
                  " was m4a or blank; value 4 on 113, all with base_location path Podcasts and a feed_url; "
                  "value 0 on 4, all with File Format .epub; value 33 on 4, all with File Format m4v. Album"
-                 " Name, Album Artist, Composer and Genre are read through the item row's own album_pid, "
-                 "album_artist_pid, composer_pid and genre_id. Every non-zero value resolved to a row; "
-                 "composer_pid was 0 on 683 items and genre_id on 113, and those cells are blank. Date "
-                 "Purchased is item_store.date_purchased read as seconds from 2001-01-01 UTC. The "
-                 "MusicLibrary code of iOS 18.2, as decompiled by a third party, subtracts 978307200 from "
-                 "a purchase date it imports (ML3DAAPTrackImportItem::getIntegerValue, "
+                 " Name, Album Artist, Item Artist, Composer and Genre are read through the item row's own"
+                 " album_pid, album_artist_pid, item_artist_pid, composer_pid and genre_id. Every non-zero"
+                 " value resolved to a row; composer_pid was 0 on 683 items and genre_id on 113, and those"
+                 " cells are blank. Item Artist differed from Album Artist on 244 items. Date Purchased is"
+                 " item_store.date_purchased read as seconds from 2001-01-01 UTC. The MusicLibrary code of"
+                 " iOS 18.2, as decompiled by a third party, subtracts 978307200 from a purchase date it "
+                 "imports (ML3DAAPTrackImportItem::getIntegerValue, "
                  "https://raw.githubusercontent.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/MusicLibrary.framework/MusicLibrary.m)."
                  " The 4 items with a value (abe_ios16) have the same time in item.date_added and "
-                 "item_extra.date_modified, so what event it marks is not established; a stored 0 is shown"
-                 " blank. Content Rating is item_video.extended_content_rating; it and Movie Information "
-                 "were blank on every item, while item_extra.content_rating, which is not reported, was "
-                 "not 0 on 701. File is a file name without its folder and was blank on 3574 items, 3567 "
-                 "of which have a File Size, so a size does not show that a file name is recorded. Item ID"
-                 " is item_store.store_item_id, not the database's own item_pid. Media Kind, Total Time "
-                 "(ms), File Size, Year, Track Number, Account ID, Item ID and Purchase History ID default"
-                 " to 0 in the schema of those nine images, so a 0 there may mean no value was recorded. "
-                 "Stored values not reported here include item.date_added (not 0 on 422 items), "
-                 "item.date_downloaded (1211), item_stats.date_played (947), item_stats.play_count_user "
-                 "(724), item_store.date_released (4781) and the item artist, which differed from Album "
-                 "Artist on 244."),
+                 "item_extra.date_modified, so what event it marks is not established. Date Added is "
+                 "item.date_added, Date Downloaded is item.date_downloaded and Last Played is "
+                 "item_stats.date_played, also read as seconds from 2001-01-01 UTC. The MediaPlayer code "
+                 "of iOS 18.2, from the same decompile, reads its date added, date downloaded and date "
+                 "played properties as seconds from that date and names them, for songs, library added "
+                 "date, downloaded date and last device playback date "
+                 "(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/Frameworks/MediaPlayer.framework/MediaPlayer.m#L11459"
+                 " and "
+                 "https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/Frameworks/MediaPlayer.framework/MediaPlayer.m#L57686)."
+                 " A stored 0 is shown blank in all four. 62 of the 947 items with a Last Played have no "
+                 "File. The public iOS 27 notes describe a sync operation that carries a played date with "
+                 "the track "
+                 "(https://github.com/fbiba/rustunes/blob/1cfb4db3e598515e43d101891d53c71943461d89/docs/04-media-library-database.md#L1055),"
+                 " so Last Played does not by itself show that the item was played on this device. On the "
+                 "113 items with Media Kind 4, Date Added equals item_store.date_released, so there it "
+                 "does not show when the item was added. Date Downloaded was set on the 1211 items that "
+                 "have a File and on no other. 904 of those items have the Folder Music/Cache or "
+                 "Music/Cache_LoFi, and the public iOS 27 notes describe one played item whose download "
+                 "time was the time of the play "
+                 "(https://github.com/fbiba/rustunes/blob/1cfb4db3e598515e43d101891d53c71943461d89/docs/04-media-library-database.md#L150),"
+                 " so the time does not show that a person chose to download the item; on 170 items the "
+                 "stored Last Played is earlier than the stored Date Downloaded. The iOS 12.4 schema has "
+                 "no date_downloaded, so the column would be blank there; the iOS 12.4 image holds no "
+                 "items. Play Count is item_stats.play_count_user as stored. It was lower than "
+                 "item_stats.play_count_recent, which is not reported, on 314 of the 947 items with a Last"
+                 " Played: it was 0 on 223 of them and above 0 on 91. A 0 does not show that an item was "
+                 "never played, and a higher value may be less than the number of plays. Content Rating is"
+                 " item_video.extended_content_rating; it and Movie Information were blank on every item. "
+                 "Item Content Rating (as stored) is item_extra.content_rating: 1 on 672 items, which the "
+                 "public iOS 27 notes call explicit "
+                 "(https://github.com/fbiba/rustunes/blob/1cfb4db3e598515e43d101891d53c71943461d89/docs/04-media-library-database.md#L379),"
+                 " 2 on 29, whose meaning is not established here, and 0 on the rest. File is a file name "
+                 "and Folder is the item's base_location path, under private/var/mobile/Media. Both were "
+                 "blank on 3574 items, 3567 of which have a File Size, so a size does not show that a file"
+                 " name is recorded. On the six images whose archive times were compared (abe_ios16, "
+                 "hc_ios17_2, iphone11_ios17, otto_ios17, dexter_ios18 and wilkerson_iphone16_ios26) the "
+                 "named file was in the extraction for 521 of 960 items. For 503 of those Date Downloaded "
+                 "was within a minute of the time the archive stores for that file; for 12 the file time "
+                 "was three days or more later. Item ID is item_store.store_item_id, not the database's "
+                 "own item_pid. Play Count, Media Kind, Total Time (ms), File Size, Year, Track Number, "
+                 "Item Content Rating (as stored), Account ID, Item ID and Purchase History ID default to "
+                 "0 in the schema of those nine images, so a 0 there may mean no value was recorded. "
+                 "Stored values not reported here include item_store.date_released (not 0 on 4781 items), "
+                 "item_extra.date_modified (2243), item_stats.date_accessed (1518), "
+                 "item_stats.play_count_recent (860), item_stats.has_been_played (667), "
+                 "item_stats.date_skipped (46) and the skip counts."),
         "paths": ('**/[Mm]edia[Ll]ibrary.sqlitedb*',),
         "output_types": "standard",
         "artifact_icon": "music",
@@ -119,31 +154,37 @@ __artifacts_v2__ = {
 
 import sqlite3
 
-from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, logfunc
+from scripts.ilapfuncs import (artifact_processor, does_column_exist_in_db,
+                               get_sqlite_db_records, logfunc)
 
+# A date column holds 0 when no time is stored.
 _MEDIA_QUERY = '''
 SELECT
-    CASE
-        WHEN sto.date_purchased IS NULL OR sto.date_purchased = 0 THEN NULL
-        ELSE datetime(sto.date_purchased + 978307200, 'unixepoch')
-    END,
+    datetime(nullif(sto.date_purchased, 0) + 978307200, 'unixepoch'),
+    datetime(nullif(ite.date_added, 0) + 978307200, 'unixepoch'),
+    datetime(nullif({downloaded}, 0) + 978307200, 'unixepoch'),
+    datetime(nullif(sta.date_played, 0) + 978307200, 'unixepoch'),
+    sta.play_count_user,
     ext.title, ext.media_kind, itep.format,
-    ext.location, ext.total_time_ms, ext.file_size, ext.year,
-    alb.album, alba.album_artist, com.composer, gen.genre,
+    ext.location, bas.path, ext.total_time_ms, ext.file_size, ext.year,
+    alb.album, alba.album_artist, itea.item_artist, com.composer, gen.genre,
     ite.track_number,
     (SELECT group_concat(artwork_token, ' | ') FROM (
         SELECT artwork_token FROM artwork_token WHERE entity_pid = sto.item_pid
         ORDER BY artwork_source_type, artwork_token)),
-    itev.extended_content_rating, itev.movie_info,
+    itev.extended_content_rating, ext.content_rating, itev.movie_info,
     ext.description_long, sto.account_id,
     sto.store_item_id, sto.purchase_history_id, ext.copyright
 FROM item_extra ext
 JOIN item_store sto USING (item_pid)
 JOIN item ite USING (item_pid)
+LEFT JOIN item_stats sta USING (item_pid)
 LEFT JOIN item_playback itep USING (item_pid)
+LEFT JOIN base_location bas ON ite.base_location_id = bas.base_location_id
 LEFT JOIN item_video itev USING (item_pid)
 LEFT JOIN album alb ON ite.album_pid = alb.album_pid
 LEFT JOIN album_artist alba ON ite.album_artist_pid = alba.album_artist_pid
+LEFT JOIN item_artist itea ON ite.item_artist_pid = itea.item_artist_pid
 LEFT JOIN composer com ON ite.composer_pid = com.composer_pid
 LEFT JOIN genre gen ON ite.genre_id = gen.genre_id
 '''
@@ -163,17 +204,22 @@ def _find_db(context):
 @artifact_processor
 def mediaLibrary(context):
     data_headers = (
-        ('Date Purchased', 'datetime'), 'Title', 'Media Kind', 'File Format', 'File',
-        'Total Time (ms)', 'File Size', 'Year', 'Album Name', 'Album Artist', 'Composer', 'Genre',
-        'Track Number', 'Artwork', 'Content Rating', 'Movie Information', 'Description',
-        'Account ID', 'Item ID', 'Purchase History ID', 'Copyright')
+        ('Date Purchased', 'datetime'), ('Date Added', 'datetime'), ('Date Downloaded', 'datetime'),
+        ('Last Played', 'datetime'), ('Play Count', 'number'), 'Title', 'Media Kind', 'File Format',
+        'File', 'Folder', 'Total Time (ms)', 'File Size', 'Year', 'Album Name', 'Album Artist',
+        'Item Artist', 'Composer', 'Genre', 'Track Number', 'Artwork', 'Content Rating',
+        'Item Content Rating (as stored)', 'Movie Information', 'Description', 'Account ID',
+        'Item ID', 'Purchase History ID', 'Copyright')
     data_list = []
     source_path = _find_db(context)
     if not source_path:
         return data_headers, data_list, ''
 
     try:
-        rows = get_sqlite_db_records(source_path, _MEDIA_QUERY)
+        # The iOS 12.4 schema has no item.date_downloaded.
+        downloaded = ('ite.date_downloaded'
+                      if does_column_exist_in_db(source_path, 'item', 'date_downloaded') else 'NULL')
+        rows = get_sqlite_db_records(source_path, _MEDIA_QUERY.format(downloaded=downloaded))
     except sqlite3.Error as ex:
         logfunc(f'Error reading Media Library: {ex}')
         return data_headers, data_list, context.get_relative_path(source_path)
