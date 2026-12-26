@@ -9,7 +9,7 @@ __artifacts_v2__ = {
                        'A row is one asset, detected face and album combination, not one asset.',
         "author": "@abrignoni",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": "Last Share Recorded (may be unsent) is ZLASTSHAREDDATE. In Scott Koenig's tests on an iPhone X with iOS 14.7, a video placed in a message draft that was never sent also got this date, and some shares "
@@ -240,7 +240,7 @@ _QUERY_IOS12 = """
                         ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILWIDTH AS 'EmbeddedThumbnailWidth',
                         ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILHEIGHT AS 'EmbeddedThumbnailHeight',
                         ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILOFFSET AS 'EmbeddedThumbnailOffset',
-                        ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILLENGTH AS 'EmbeddedThumbnailLenght',
+                        ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILLENGTH AS 'EmbeddedThumbnailLength',
                         ZGENERICASSET.ZMOMENT AS 'MomentPK',
                         DateTime( ZMOMENT.ZSTARTDATE + 978307200, 'UNIXEPOCH' ) AS 'MomentStartDate',
                         DateTime( ZMOMENT.Zrepresentativedate + 978307200, 'UNIXEPOCH' ) AS 'MomentRepresentativeDate',
@@ -422,7 +422,7 @@ _QUERY_IOS13 = """
                         ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILWIDTH AS 'EmbeddedThumbnailWidth',
                         ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILHEIGHT AS 'EmbeddedThumbnailHeight',
                         ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILOFFSET AS 'EmbeddedThumbnailOffset',
-                        ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILLENGTH AS 'EmbeddedThumbnailLenght',
+                        ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILLENGTH AS 'EmbeddedThumbnailLength',
                         ZGENERICASSET.ZMOMENT AS 'MomentPK',
                         DateTime( ZMOMENT.ZSTARTDATE + 978307200, 'UNIXEPOCH' ) AS 'MomentStartDate',
                         DateTime( ZMOMENT.Zrepresentativedate + 978307200, 'UNIXEPOCH' ) AS 'MomentRepresentativeDate',
@@ -605,7 +605,7 @@ _QUERY_IOS14 = """
                         ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILWIDTH AS 'EmbeddedThumbnailWidth',
                         ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILHEIGHT AS 'EmbeddedThumbnailHeight',
                         ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILOFFSET AS 'EmbeddedThumbnailOffset',
-                        ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILLENGTH AS 'EmbeddedThumbnailLenght',
+                        ZADDITIONALASSETATTRIBUTES.ZEMBEDDEDTHUMBNAILLENGTH AS 'EmbeddedThumbnailLength',
                         ZASSET.ZMOMENT AS 'MomentPK',
         ZMOMENT.ZTITLE AS 'MomentTitle',
                         DateTime( ZMOMENT.ZSTARTDATE + 978307200, 'UNIXEPOCH' ) AS 'MomentStartDate',
@@ -668,7 +668,7 @@ _HEADERS_IOS12 = (
     'Embedded Thumbnail Height', 'Embedded Thumbnail Offset', 'Embedded Thumbnail Length', 'Moment PK',
     'Moment Start Date', 'Moment Representative Date', 'Moment Modification Date', 'Moment End Date',
     'Moment Title', 'Moment Approx Latitude', 'Moment Approx Longitude', 'UUID', 'Media Group UUID',
-    'Cloud Assets GUID', 'Public Global UUID', 'Master Fingerprint', 'Adjusted Fingerprint')
+    'Cloud Asset GUID', 'Public Global UUID', 'Master Fingerprint', 'Adjusted Fingerprint')
 
 _HEADERS_IOS13 = (
     ('Thumbnail', 'media'), ('Timestamp', 'datetime'), ('Date Created', 'datetime'), 'Postal Address', 'Postal Subadmin Area',
@@ -683,13 +683,13 @@ _HEADERS_IOS13 = (
     'Hidden File?', 'Trash State', 'File Trash Date', 'View Count', 'Play Count', 'Share Count',
     'Last Share Recorded (may be unsent)', 'Library Record Modified', 'Has Adjustments?', 'Adjustment Timestamp',
     'Original File Size', 'File Height', 'Org File Height', 'File Width', 'Org File Width', 'Orientation',
-    'Org Orientation', 'Timezone Name', 'Timezone Offset', 'Infered Timezone Offset', 'File Location Data',
+    'Org Orientation', 'Timezone Name', 'Timezone Offset', 'Inferred Timezone Offset', 'File Location Data',
     'Latitude', 'Longitude', ('Horizontal Accuracy (as stored)', 'number'), 'Shifted Location Valid', 'Reverse Location Data is Valid',
     'Org File Reverse Location Data', 'Thumbnail Index', 'Embedded Thumbnail Width',
-    'Embedded Thumbnail Height', 'Embedded Thumbnail Offset', 'Embedded Thumbnail Lenght', 'Moment PK',
+    'Embedded Thumbnail Height', 'Embedded Thumbnail Offset', 'Embedded Thumbnail Length', 'Moment PK',
     'Moment Start Date', 'Moment Representative Date', 'Moment Modification Date', 'Moment End Date',
     'Moment Title', 'Moment Approx Latitude', 'Moment Approx Longitude', 'UUID', 'Media Group UUID',
-    'Cloud Assest GUID', 'Public Global UUID', 'Master Fingetprint', 'Adjusted Fingerprint')
+    'Cloud Asset GUID', 'Public Global UUID', 'Master Fingerprint', 'Adjusted Fingerprint')
 
 _HEADERS_IOS14 = (
     ('Timestamp', 'datetime'), ('Date Created', 'datetime'), 'Postal Address', 'Postal Subadmin Area', 'Postal Sublocality',
@@ -704,13 +704,13 @@ _HEADERS_IOS14 = (
     'Hidden File?', 'Trash State', 'File Trash Date', 'View Count', 'Play Count', 'Share Count',
     'Last Share Recorded (may be unsent)', 'Library Record Modified', 'Has Adjustments?', 'Adjustment Timestamp',
     'Original File Size', 'File Height', 'Org File Height', 'File Width', 'Org File Width', 'Orientation',
-    'Org Orientation', 'Timezone Name', 'Timezone Offset', 'Infered Timezone Offset', 'File Location Data',
+    'Org Orientation', 'Timezone Name', 'Timezone Offset', 'Inferred Timezone Offset', 'File Location Data',
     'Latitude', 'Longitude', ('Horizontal Accuracy (as stored)', 'number'), 'Shifted Location Valid', 'Reverse Location Data is Valid',
     'Org File Reverse Location Data', 'Thumbnail Index', 'Embedded Thumbnail Width',
-    'Embedded Thumbnail Height', 'Embedded Thumbnail Offset', 'Embedded Thumbnail Lenght', 'Moment PK',
+    'Embedded Thumbnail Height', 'Embedded Thumbnail Offset', 'Embedded Thumbnail Length', 'Moment PK',
     'Moment Title', 'Moment Start Date', 'Moment Representative Date', 'Moment Modification Date',
     'Moment End Date', 'Moment Trash State', 'Moment Approx Latitude', 'Moment Approx Longitude', 'UUID',
-    'Media Group UUID', 'Cloud Assest GUID', 'Public Global UUID', 'Master Fingetprint',
+    'Media Group UUID', 'Cloud Asset GUID', 'Public Global UUID', 'Master Fingerprint',
     'Adjusted Fingerprint')
 
 

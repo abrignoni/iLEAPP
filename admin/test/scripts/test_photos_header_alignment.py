@@ -256,14 +256,17 @@ class TestPhotosHeaderAlignment(unittest.TestCase):
                  'AAAzCldMastMedData.Z_PK': 'zAddAssetAttr.ZMEDIAMETADATA',
                  'zMedAnlyAstAttr.Z_PK': 'zAsset.ZMEDIAANALYSISATTRIBUTES',
                  'zCldSharedCommentLiked.ZLIKEDASSET': 'zAsset.Z_PK'}
-        misspelt = re.compile('Lenght|Ignor |Premission|Squence|Canidate|Predicte|Cahed|Analyisis|Intersting|'
+        misspelt = re.compile('Lenght|Lenth|Audion |Assest|Fingetprint|Infered|'
+                              'Ignor |Premission|Squence|Canidate|Predicte|Cahed|Analyisis|Intersting|'
                               'Tastfully|Timeed|Highligh |Modificaion|Alternat |Assset|Orginating|Orignial|'
                               'Recogition|zDetFace-In Trash.Recently|zDetFace-Hidden.Asset|Sequence Number Key|FOK-3Assets=|'
                               "z3MemoryBCAs-[^'\n]*Custom User")
         seen, problems = set(), []
-        for path in sorted(ARTIFACTS.glob('Ph*.py')):
+        for path in sorted([*ARTIFACTS.glob('Ph*.py'), ARTIFACTS / 'photosMetadata.py']):
             source = path.read_text(encoding='utf-8')
             problems += [f'{path.stem}: {word}' for word in set(misspelt.findall(source))]
+            if path.stem == 'photosMetadata':
+                continue
             for key in joins:
                 table = key.split('.')[0]
                 problems += [f'{path.stem}: {left} = {right}' for left, right in
@@ -279,6 +282,17 @@ class TestPhotosHeaderAlignment(unittest.TestCase):
                             problems.append(f'{path.stem} {ios}: {header!r} is over {column}')
         self.assertEqual(problems, [])
         self.assertEqual(seen, set(names))
+
+    def test_share_titles_name_the_kind_of_share_the_query_selects(self):
+        # Ph030 lists every share, Ph031 Shared Photo Libraries, Ph034 iCloud link shares,
+        # Ph035 iCloud link assets and the share each one points to
+        expected = {'Ph030iCloudShareMethodsNAD': 'zShare-Title', 'Ph031iCloudSharePhotoLibraryNAD': 'zShare-Title-SPL',
+                    'Ph034iCloudSharedLinksNAD': 'zShare-Title-CMM', 'Ph035iCloudSharedLinkAssets': 'zShare-Title-CMM'}
+        for module, title in expected.items():
+            for ios, columns, cells, headers in branches((ARTIFACTS / f'{module}.py').read_text(encoding='utf-8')):
+                with self.subTest(module=module, ios=ios):
+                    self.assertEqual([re.sub(r'-\d+$', '', header) for cell, (header, _) in zip(cells, headers)
+                                      if columns[cell][0] == 'zShare.ZTITLE'], [title])
 
     def test_spelling_passes_but_a_swap_or_a_shift_does_not(self):
         def problems(old='', new=''):

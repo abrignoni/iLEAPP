@@ -1193,7 +1193,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zExtAttr.ZFLASHFIRED || ''
 		END AS 'zExtAttr-Flash Fired',
 		zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Length',
-		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Lenth in 35MM',
+		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Length in 35MM',
 		zExtAttr.ZDIGITALZOOMRATIO AS 'zExtAttr-Digital Zoom Ratio',
 		CASE zAsset.ZDERIVEDCAMERACAPTUREDEVICE
 			WHEN 0 THEN '0-Back-Camera-Other-0'
@@ -2284,7 +2284,7 @@ def Ph051PossibleOptimizedAssetsIntResouPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zExtAttr.ZFLASHFIRED || ''
 		END AS 'zExtAttr-Flash Fired',
 		zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Length',
-		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Lenth in 35MM',
+		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Length in 35MM',
 		zExtAttr.ZDIGITALZOOMRATIO AS 'zExtAttr-Digital Zoom Ratio',
 		CASE zAsset.ZDERIVEDCAMERACAPTUREDEVICE
 			WHEN 0 THEN '0-Back-Camera-Other-0'

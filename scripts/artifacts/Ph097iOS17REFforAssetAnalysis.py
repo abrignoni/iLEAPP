@@ -177,7 +177,7 @@ def Ph097_1iOS17RefforAssetAnalysisPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zExtAttr.ZFLASHFIRED || ''
 		END AS 'zExtAttr-Flash Fired',
 		zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Length',
-		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Lenth in 35MM',
+		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Length in 35MM',
 		zExtAttr.ZDIGITALZOOMRATIO AS 'zExtAttr-Digital Zoom Ratio',
 		CASE zAsset.ZDERIVEDCAMERACAPTUREDEVICE
 			WHEN 0 THEN '0-Back-Camera-Other-0'
@@ -2867,7 +2867,7 @@ def Ph097_1iOS17RefforAssetAnalysisPhDaPsql(context):
         'zExtAttr-Lens Model-16',
         'zExtAttr-Flash Fired-17',
         'zExtAttr-Focal Length-18',
-        'zExtAttr-Focal Lenth in 35MM-19',
+        'zExtAttr-Focal Length in 35MM-19',
         'zExtAttr-Digital Zoom Ratio-20',
         'zAsset-Derived Camera Capture Device-21',
         'zAddAssetAttr-Camera Captured Device-22',
@@ -4012,7 +4012,7 @@ def Ph097_1iOS17RefforAssetAnalysisPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || zExtAttr.ZFLASHFIRED || ''
 		END AS 'zExtAttr-Flash Fired',
 		zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Length',
-		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Lenth in 35MM',
+		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Length in 35MM',
 		zExtAttr.ZDIGITALZOOMRATIO AS 'zExtAttr-Digital Zoom Ratio',
 		CASE zAsset.ZDERIVEDCAMERACAPTUREDEVICE
 			WHEN 0 THEN '0-Back-Camera-Other-0'
@@ -6702,7 +6702,7 @@ def Ph097_1iOS17RefforAssetAnalysisPhDaPsql(context):
         'zExtAttr-Lens Model-16',
         'zExtAttr-Flash Fired-17',
         'zExtAttr-Focal Length-18',
-        'zExtAttr-Focal Lenth in 35MM-19',
+        'zExtAttr-Focal Length in 35MM-19',
         'zExtAttr-Digital Zoom Ratio-20',
         'zAsset-Derived Camera Capture Device-21',
         'zAddAssetAttr-Camera Captured Device-22',
@@ -7869,7 +7869,7 @@ def Ph097_2iOS17RefforAssetAnalysisSyndPL(context):
 			ELSE 'Unknown-New-Value!: ' || zExtAttr.ZFLASHFIRED || ''
 		END AS 'zExtAttr-Flash Fired',
 		zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Length',
-		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Lenth in 35MM',
+		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Length in 35MM',
 		zExtAttr.ZDIGITALZOOMRATIO AS 'zExtAttr-Digital Zoom Ratio',
 		CASE zAsset.ZDERIVEDCAMERACAPTUREDEVICE
 			WHEN 0 THEN '0-Back-Camera-Other-0'
@@ -10559,7 +10559,7 @@ def Ph097_2iOS17RefforAssetAnalysisSyndPL(context):
         'zExtAttr-Lens Model-16',
         'zExtAttr-Flash Fired-17',
         'zExtAttr-Focal Length-18',
-        'zExtAttr-Focal Lenth in 35MM-19',
+        'zExtAttr-Focal Length in 35MM-19',
         'zExtAttr-Digital Zoom Ratio-20',
         'zAsset-Derived Camera Capture Device-21',
         'zAddAssetAttr-Camera Captured Device-22',
@@ -11704,7 +11704,7 @@ def Ph097_2iOS17RefforAssetAnalysisSyndPL(context):
 			ELSE 'Unknown-New-Value!: ' || zExtAttr.ZFLASHFIRED || ''
 		END AS 'zExtAttr-Flash Fired',
 		zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Length',
-		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Lenth in 35MM',
+		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Length in 35MM',
 		zExtAttr.ZDIGITALZOOMRATIO AS 'zExtAttr-Digital Zoom Ratio',
 		CASE zAsset.ZDERIVEDCAMERACAPTUREDEVICE
 			WHEN 0 THEN '0-Back-Camera-Other-0'
@@ -14394,7 +14394,7 @@ def Ph097_2iOS17RefforAssetAnalysisSyndPL(context):
         'zExtAttr-Lens Model-16',
         'zExtAttr-Flash Fired-17',
         'zExtAttr-Focal Length-18',
-        'zExtAttr-Focal Lenth in 35MM-19',
+        'zExtAttr-Focal Length in 35MM-19',
         'zExtAttr-Digital Zoom Ratio-20',
         'zAsset-Derived Camera Capture Device-21',
         'zAddAssetAttr-Camera Captured Device-22',

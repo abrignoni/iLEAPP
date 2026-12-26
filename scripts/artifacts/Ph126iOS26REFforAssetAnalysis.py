@@ -246,7 +246,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zExtAttr.ZFLASHFIRED || ''
           END AS 'zExtAttr-Flash Fired',
           zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Length',
-          zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Lenth in 35MM',
+          zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Length in 35MM',
           zExtAttr.ZDIGITALZOOMRATIO AS 'zExtAttr-Digital Zoom Ratio',
           CASE zExtAttr.ZGENERATIVEAITYPE
             WHEN 0 THEN '0-GenAI_Not_Detected Still_Testing-0'
@@ -2689,7 +2689,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
           zEditedIPTCAttr.ZAUDIOOUTCUE AS 'zEdIPTCAttr-Audio Outcue',
           zEditedIPTCAttr.ZAUDIOSAMPLINGRATE AS 'zEdIPTCAttr-Audio Sampling Rate',
           zEditedIPTCAttr.ZAUDIOSAMPLINGRES AS 'zEdIPTCAttr-Audio Sampling Res',
-          zEditedIPTCAttr.ZAUDIOTYPE AS 'zEdIPTCAttr-Audion Type',
+          zEditedIPTCAttr.ZAUDIOTYPE AS 'zEdIPTCAttr-Audio Type',
           zEditedIPTCAttr.ZBYLINE AS 'zEdIPTCAttr-ByLine',
           zEditedIPTCAttr.ZBYLINETITLE AS 'zEdIPTCAttr-ByLine Title',
           zEditedIPTCAttr.ZCAPTION AS 'zEdIPTCAttr-Caption',
@@ -3188,7 +3188,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'zExtAttr-Lens Model-16',
         'zExtAttr-Flash Fired-17',
         'zExtAttr-Focal Length-18',
-        'zExtAttr-Focal Lenth in 35MM-19',
+        'zExtAttr-Focal Length in 35MM-19',
         'zExtAttr-Digital Zoom Ratio-20',
         'zExtAttr-Generative_AI_Type-21',
         'zExtAttr-Credit-22',
@@ -4161,7 +4161,7 @@ def Ph126_1iOS26RefforAssetAnalysisPhDaPsql(context):
         'zEdIPTCAttr-Audio Outcue-990',
         'zEdIPTCAttr-Audio Sampling Rate-991',
         'zEdIPTCAttr-Audio Sampling Res-992',
-        'zEdIPTCAttr-Audion Type-993',
+        'zEdIPTCAttr-Audio Type-993',
         'zEdIPTCAttr-ByLine-994',
         'zEdIPTCAttr-ByLine Title-995',
         'zEdIPTCAttr-Caption-996',
@@ -4514,7 +4514,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
             ELSE 'Unknown-New-Value!: ' || zExtAttr.ZFLASHFIRED || ''
           END AS 'zExtAttr-Flash Fired',
           zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Length',
-          zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Lenth in 35MM',
+          zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Length in 35MM',
           zExtAttr.ZDIGITALZOOMRATIO AS 'zExtAttr-Digital Zoom Ratio',
           CASE zExtAttr.ZGENERATIVEAITYPE
             WHEN 0 THEN '0-GenAI_Not_Detected Still_Testing-0'
@@ -6957,7 +6957,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
           zEditedIPTCAttr.ZAUDIOOUTCUE AS 'zEdIPTCAttr-Audio Outcue',
           zEditedIPTCAttr.ZAUDIOSAMPLINGRATE AS 'zEdIPTCAttr-Audio Sampling Rate',
           zEditedIPTCAttr.ZAUDIOSAMPLINGRES AS 'zEdIPTCAttr-Audio Sampling Res',
-          zEditedIPTCAttr.ZAUDIOTYPE AS 'zEdIPTCAttr-Audion Type',
+          zEditedIPTCAttr.ZAUDIOTYPE AS 'zEdIPTCAttr-Audio Type',
           zEditedIPTCAttr.ZBYLINE AS 'zEdIPTCAttr-ByLine',
           zEditedIPTCAttr.ZBYLINETITLE AS 'zEdIPTCAttr-ByLine Title',
           zEditedIPTCAttr.ZCAPTION AS 'zEdIPTCAttr-Caption',
@@ -7456,7 +7456,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'zExtAttr-Lens Model-16',
         'zExtAttr-Flash Fired-17',
         'zExtAttr-Focal Length-18',
-        'zExtAttr-Focal Lenth in 35MM-19',
+        'zExtAttr-Focal Length in 35MM-19',
         'zExtAttr-Digital Zoom Ratio-20',
         'zExtAttr-Generative_AI_Type-21',
         'zExtAttr-Credit-22',
@@ -8429,7 +8429,7 @@ def Ph126_2iOS26RefforAssetAnalysisSyndPL(context):
         'zEdIPTCAttr-Audio Outcue-990',
         'zEdIPTCAttr-Audio Sampling Rate-991',
         'zEdIPTCAttr-Audio Sampling Res-992',
-        'zEdIPTCAttr-Audion Type-993',
+        'zEdIPTCAttr-Audio Type-993',
         'zEdIPTCAttr-ByLine-994',
         'zEdIPTCAttr-ByLine Title-995',
         'zEdIPTCAttr-Caption-996',
@@ -8783,7 +8783,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
             ELSE 'Unknown-New-Value!: ' || zExtAttr.ZFLASHFIRED || ''
           END AS 'zExtAttr-Flash Fired',
           zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Length',
-          zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Lenth in 35MM',
+          zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Length in 35MM',
           zExtAttr.ZDIGITALZOOMRATIO AS 'zExtAttr-Digital Zoom Ratio',
           CASE zExtAttr.ZGENERATIVEAITYPE
             WHEN 0 THEN '0-GenAI_Not_Detected Still_Testing-0'
@@ -11226,7 +11226,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
           zEditedIPTCAttr.ZAUDIOOUTCUE AS 'zEdIPTCAttr-Audio Outcue',
           zEditedIPTCAttr.ZAUDIOSAMPLINGRATE AS 'zEdIPTCAttr-Audio Sampling Rate',
           zEditedIPTCAttr.ZAUDIOSAMPLINGRES AS 'zEdIPTCAttr-Audio Sampling Res',
-          zEditedIPTCAttr.ZAUDIOTYPE AS 'zEdIPTCAttr-Audion Type',
+          zEditedIPTCAttr.ZAUDIOTYPE AS 'zEdIPTCAttr-Audio Type',
           zEditedIPTCAttr.ZBYLINE AS 'zEdIPTCAttr-ByLine',
           zEditedIPTCAttr.ZBYLINETITLE AS 'zEdIPTCAttr-ByLine Title',
           zEditedIPTCAttr.ZCAPTION AS 'zEdIPTCAttr-Caption',
@@ -11725,7 +11725,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'zExtAttr-Lens Model-16',
         'zExtAttr-Flash Fired-17',
         'zExtAttr-Focal Length-18',
-        'zExtAttr-Focal Lenth in 35MM-19',
+        'zExtAttr-Focal Length in 35MM-19',
         'zExtAttr-Digital Zoom Ratio-20',
         'zExtAttr-Generative_AI_Type-21',
         'zExtAttr-Credit-22',
@@ -12698,7 +12698,7 @@ def Ph126_3iOS26RefforAssetAnalysisGenPlayPsql(context):
         'zEdIPTCAttr-Audio Outcue-990',
         'zEdIPTCAttr-Audio Sampling Rate-991',
         'zEdIPTCAttr-Audio Sampling Res-992',
-        'zEdIPTCAttr-Audion Type-993',
+        'zEdIPTCAttr-Audio Type-993',
         'zEdIPTCAttr-ByLine-994',
         'zEdIPTCAttr-ByLine Title-995',
         'zEdIPTCAttr-Caption-996',
