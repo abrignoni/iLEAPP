@@ -129,6 +129,18 @@ class TestLearnedPlaces(unittest.TestCase):
             self.assertEqual([row[headers.index('Device Model (as stored)')] for row in rows], [f'MODEL{1:0100}', None])
             self.assertEqual(log.call_count, 1)
 
+    def test_the_coordinates_of_the_two_location_reports_are_typed(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'Local.sqlite'
+            with closing(sqlite3.connect(path)) as db:
+                db.executescript(SCHEMA + 'CREATE TABLE ZRTLEARNEDLOCATIONOFINTERESTVISITMO (Z_PK INTEGER PRIMARY KEY, '
+                                          'ZLOCATIONLATITUDE FLOAT, ZLOCATIONLONGITUDE FLOAT);')
+            for report in (artifact.appleMapsSignificantLocations, artifact.appleMapsSignificantLocationsVisits):
+                with self.subTest(report=report.__name__):
+                    headers, _, _ = report.__wrapped__(Context(root, [str(path)]))
+                    self.assertEqual([h for h in headers if h[1] in ('latitude', 'longitude')],
+                                     [('Latitude', 'latitude'), ('Longitude', 'longitude')])
+
     def test_the_two_location_reports_do_not_name_apple_maps(self):
         for key in ('appleMapsSignificantLocations', 'appleMapsSignificantLocationsVisits'):
             self.assertNotIn('Apple Maps', artifact.__artifacts_v2__[key]['name'])

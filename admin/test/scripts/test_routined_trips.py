@@ -40,6 +40,9 @@ class TestTrips(unittest.TestCase):
                                [(1, 1), (2, 4), (3, 2)])
                 db.commit()
             headers, rows, _ = artifact.appleMapsTrips.__wrapped__(Context(root, [str(path)]))
+        self.assertEqual([h for h in headers if h[1] in ('latitude', 'longitude')],
+                         [('Origin Latitude', 'latitude'), ('Origin Longitude', 'longitude'),
+                          ('Destination Latitude', 'latitude'), ('Destination Longitude', 'longitude')])
         names = [h[0] if isinstance(h, tuple) else h for h in headers]
         motion, link = names.index('ZPREDOMINANTMOTIONACTIVITYTYPE'), names.index('Google Maps Link')
         self.assertEqual([(row[motion], row[link]) for row in rows],
