@@ -1171,7 +1171,7 @@ __artifacts_v2__ = {
                        "orientation-deferral shutdown notice, and locationd shutting down",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-08-01",
-        "last_update_date": "2026-08-01",
+        "last_update_date": "2026-12-25",
         "requirements": "logarchive module must be executed first",
         "category": "Unified Logs",
         "notes": "Documented at https://www.ios-unifiedlogs.com/post/ios-unified-logs-unlock "
@@ -1182,8 +1182,9 @@ __artifacts_v2__ = {
                  "artifact matches the text in any process. All three entry families were "
                  "observed on iOS 16.5 and 17.1. The iBoot line marks a boot; the "
                  "SpringBoard and locationd lines mark orderly shutdowns. Pair with the "
-                 "Sysdiagnose shutdown.log artifacts, which record reboot times and the "
-                 "processes delaying them.",
+                 "Sysdiagnose shutdown.log artifacts, which report the time on each SIGTERM "
+                 "line logged during a shutdown and the client processes listed as still "
+                 "running.",
         "paths": None,
         "output_types": "standard",
         "artifact_icon": "power",

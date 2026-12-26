@@ -20,19 +20,20 @@ __artifacts_v2__ = {
                  "them. No published rule for separating the sequences was found, so the rows are reported"
                  " as they are. For the counts here, a new sequence starts when, in Entry Number order "
                  "within one Timestamp, Delay (s) drops, or more than half of the PIDs under a notice were"
-                 " not under the notice before it. At least 9 of the 207 SIGTERM lines on 14 test images "
-                 "follow more than one sequence. Six show both signs and three, all on hc_ios18_7, show "
-                 "only the new PIDs. A join that shows neither sign is not counted. Rows in the earlier "
-                 "sequences: 340 of 537 on hickman_ios13, 91 of 1,064 on hc_ios18_7, 33 of 79 on "
-                 "iphone12_ios18 and 13 of 188 on otto_ios17. Client lines with no SIGTERM line after them"
-                 " are kept with no Timestamp value. This does not establish a reboot or a complete log. "
-                 "On ctf2020_ios12 the live log holds one SIGTERM line, so Timestamp is filled on 10 of "
-                 "its 626 rows and the other 616 are client lines after it. By the same rule those 616 "
-                 "rows hold eight sequences. They are not part of the 9 of 207. The Location Indicator "
-                 "column marks processes running from /private/var/db/ or /private/var/tmp/. Kaspersky "
-                 "reports a Pegasus process ('rolexd') listed in Shutdown.log under /private/var/db/, says"
-                 " the Reign path Citizen Lab published is similar, and says Predator often uses "
-                 "/private/var/tmp/ "
+                 " not under the notice before it. At least 11 of the 369 different SIGTERM lines on 23 "
+                 "test images follow more than one sequence (hc_ios26 and hc_ios26_sysdiag share 5 lines, "
+                 "counted once). Eight show both signs and three, all on hc_ios18_7, show only the new "
+                 "PIDs. A join that shows neither sign is not counted. Rows in the earlier sequences: 340 "
+                 "of 537 on hickman_ios13, 91 of 1,064 on hc_ios18_7, 37 of 257 on cookbook_ios1751, 33 of"
+                 " 79 on iphone12_ios18, 27 of 668 on falken_ios26 and 13 of 188 on otto_ios17. Client "
+                 "lines with no SIGTERM line after them are kept with no Timestamp value. This does not "
+                 "establish a reboot or a complete log. On ctf2020_ios12 the live log holds one SIGTERM "
+                 "line, so Timestamp is filled on 10 of its 626 rows and the other 616 are client lines "
+                 "after it. By the same rule those 616 rows hold eight sequences. They are not part of the"
+                 " 11 of 369. The Location Indicator column marks processes running from /private/var/db/ "
+                 "or /private/var/tmp/. Kaspersky reports a Pegasus process ('rolexd') listed in "
+                 "Shutdown.log under /private/var/db/, says the Reign path Citizen Lab published is "
+                 "similar, and says Predator often uses /private/var/tmp/ "
                  "(https://securelist.com/shutdown-log-lightweight-ios-malware-detection-method/111734/). "
                  "Legitimate software can also run from these paths, so a mark is a lead to review, not a "
                  "finding. Location Indicator was empty on every row of the test images except "
@@ -64,13 +65,22 @@ __artifacts_v2__ = {
             "hickman_ios13": "iOS 13.3.1 | 537 rows",
             "hickman_ios14": "iOS 14.3 | 217 rows",
             "jess_ios15": "iOS 15.0.2 | 448 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 173 rows",
+            "belkactf6_tar": "iOS 16.3 | 135 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 257 rows",
+            "falken_ios26": "iOS 26.2.1 | 668 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 461 rows",
+            "hc_ios26": "iOS 26.5.2 | 166 rows",
+            "hickman_ios15": "iOS 15.3.1 | 118 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 1051 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 1217 rows",
             "ai16_ios26_sysdiag": "iOS 26.5.2 sysdiagnose | 554 rows",
             "hc_ios26_sysdiag": "iOS 26 sysdiagnose | 192 rows",
             "rodeo_ios17_sysdiag": "iOS 17.3 sysdiagnose | 0 rows",
         }
     },
     "sysShutdownReboots": {
-        "name": "Sysdiagnose - Shutdown Log Reboots",
+        "name": "Sysdiagnose - Shutdown Log SIGTERM Lines",
         "description": "SIGTERM lines in shutdown.log, from the live log and from the copy a sysdiagnose "
                        "holds, based off work by Kaspersky Lab https://github.com/KasperskyLab/iShutdown, whose "
                        "script counts each one as a reboot. Includes the count of shutdown delay notices and the "
@@ -83,28 +93,30 @@ __artifacts_v2__ = {
         "notes": ("Each row is one 'SIGTERM:' line. Kaspersky's script counts these lines as reboots "
                  "(https://github.com/KasperskyLab/iShutdown/blob/6e1312ce58b99f46bd7a155d234c61e2205409c6/iShutdown_stats.py#L25-L45)."
                  " Timestamp is the Unix time on the line, which Kaspersky's article describes as memory "
-                 "buffers being flushed in preparation for a full shutdown. It does not show when the "
-                 "phone started again. SIGTERM Number is assigned by this module and counts the SIGTERM "
-                 "lines in a file, so a shutdown with no SIGTERM line in the log is not counted. Delay "
-                 "Notices counts the 'these clients are still here' messages since the previous SIGTERM "
-                 "line or the start of the file, and Longest Delay (s) is the highest delay among them. "
-                 "Both can cover more than one shutdown sequence. By the rule in the Processes notes (a "
-                 "delay that drops, or more than half new PIDs) this was seen on at least 9 of the 207 "
-                 "rows of 14 test images. Four of those rows have more than four notices: 14 and 13 on "
-                 "hickman_ios13, each three sequences, and 6 on hc_ios18_7 and 5 on otto_ios17, each two. "
-                 "Check the PIDs and delays in the Processes artifact before reading a count. Delay "
-                 "notices after the last SIGTERM line have no row here (35 of the 36 on ctf2020_ios12); "
-                 "their client lines are in the Processes artifact with no Timestamp. Kaspersky reports "
-                 "two to three delay notices on non-infected phones and Pegasus-related processes in more "
-                 "than four, and treats more than four as an anomaly to investigate "
+                 "buffers being flushed in preparation for a full shutdown. It does not show whether or "
+                 "when the phone started again. SIGTERM Number is assigned by this module and counts the "
+                 "SIGTERM lines in a file, so a shutdown with no SIGTERM line in the log is not counted. "
+                 "Delay Notices counts the 'these clients are still here' messages since the previous "
+                 "SIGTERM line or the start of the file, and Longest Delay (s) is the highest delay among "
+                 "them. Both can cover more than one shutdown sequence. By the rule in the Processes notes"
+                 " (a delay that drops, or more than half new PIDs) this was seen on at least 11 of the "
+                 "369 different SIGTERM lines on 23 test images. Five of those rows have more than four "
+                 "notices: 14 and 13 on hickman_ios13 and 7 on cookbook_ios1751, each three sequences, and"
+                 " 6 on hc_ios18_7 and 5 on otto_ios17, each two. Check the PIDs and delays in the "
+                 "Processes artifact before reading a count. Delay notices after the last SIGTERM line "
+                 "have no row here (35 of the 36 on ctf2020_ios12); their client lines are in the "
+                 "Processes artifact with no Timestamp. Kaspersky reports two to three delay notices on "
+                 "non-infected phones and Pegasus-related processes in more than four, and treats more "
+                 "than four as an anomaly to investigate "
                  "(https://securelist.com/shutdown-log-lightweight-ios-malware-detection-method/111734/). "
-                 "A high count is a lead to review, not a finding. On abe_ios16, felix23_ios16, "
-                 "fsfull002_ios17, hickman_ios14 and jess_ios15, 16 rows in all have 5 notices in a single"
-                 " sequence. The log is read from every file the paths match: the live shutdown.log and "
-                 "the copy a sysdiagnose, packed (sysdiagnose_*.tar.gz or *_sysdiagnose.tar.gz) or not, "
-                 "holds under system_logs.logarchive/Extra. A row identical to one already reported from "
-                 "another copy is reported once, from the copy read first; SIGTERM numbers restart per "
-                 "file."),
+                 "A high count is a lead to review, not a finding. On ten test images, 24 rows in all have"
+                 " 5 notices and show neither sign: abe_ios16, belkactf6_tar, cookbook_ios1751, "
+                 "felix23_ios16, fsfull002_ios17, hc_ios17_2, hickman_ios14, hill_iphone15pro_ios26, "
+                 "jess_ios15 and wilkerson_iphone16_ios26. The log is read from every file the paths "
+                 "match: the live shutdown.log and the copy a sysdiagnose, packed (sysdiagnose_*.tar.gz or"
+                 " *_sysdiagnose.tar.gz) or not, holds under system_logs.logarchive/Extra. A row identical"
+                 " to one already reported from another copy is reported once, from the copy read first; "
+                 "SIGTERM numbers restart per file."),
         "paths": (
             '*/shutdown*.log',
             '*/sysdiagnose_*.tar.gz', '*/*_sysdiagnose.tar.gz',
@@ -124,6 +136,15 @@ __artifacts_v2__ = {
             "hickman_ios13": "iOS 13.3.1 | 3 rows",
             "hickman_ios14": "iOS 14.3 | 7 rows",
             "jess_ios15": "iOS 15.0.2 | 12 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 11 rows",
+            "belkactf6_tar": "iOS 16.3 | 7 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 8 rows",
+            "falken_ios26": "iOS 26.2.1 | 32 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 48 rows",
+            "hc_ios26": "iOS 26.5.2 | 5 rows",
+            "hickman_ios15": "iOS 15.3.1 | 4 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 29 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 23 rows",
             "ai16_ios26_sysdiag": "iOS 26.5.2 sysdiagnose | 11 rows",
             "hc_ios26_sysdiag": "iOS 26 sysdiagnose | 8 rows",
             "rodeo_ios17_sysdiag": "iOS 17.3 sysdiagnose | 0 rows",
