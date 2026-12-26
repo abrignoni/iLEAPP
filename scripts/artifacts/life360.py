@@ -419,12 +419,12 @@ __artifacts_v2__ = {
                  "these rows are 134 pixels wide. On the one row with a file in both folders the first "
                  "folder's picture is 570 by 531 pixels and the second's is 134 by 144. An Avatar URL with"
                  " no Avatar means neither lookup returned a picture. It does not show that the member had"
-                 " none. The JSON file also holds a lastRetrieved time, which is not reported. Who set the"
-                 " picture, and whether it shows that member, is not established. Only the current state "
-                 "of the database is read. dexter_ios18, hc_ios18_7 and hc_ios26 have no Messaging.sqlite."
-                 " dexter_ios18 (2 files) and hc_ios18_7 (9 files) have files in "
-                 "com.life360.datakit.cache, which are not reported."),
-        "paths": ('*/Library/Application Support/Messaging.sqlite*',),
+                 " none. Who set the picture, and whether it shows that member, is not established. Only "
+                 "the current state of the database is read. dexter_ios18, hc_ios18_7 and hc_ios26 have no"
+                 " Messaging.sqlite. Life360 - Cached Pictures lists every file of "
+                 "com.life360.datakit.cache with its stored time, whether or not a member row names it."),
+        "paths": ('*/Library/Application Support/Messaging.sqlite*',
+                  '*/Library/Caches/com.life360.datakit.cache/*',),
         "output_types": ['html', 'tsv', 'lava'],
         "artifact_icon": "users",
         "sample_data": {
@@ -438,7 +438,60 @@ __artifacts_v2__ = {
             "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 0 rows",
             "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 0 rows",
         }
-    }
+    },
+    "life360CachedPictures": {
+        "name": "Life360 - Cached Pictures",
+        "description": ("Pictures Life360 kept in its own picture cache, with the picture URL, the stored "
+                        "lastRetrieved time and, where one was found, the account, member or pet entry of the "
+                        "app's preferences that holds the same URL or ID"),
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-25",
+        "last_update_date": "2026-12-25",
+        "requirements": "none",
+        "category": "Locations & Maps",
+        "notes": ("One row per file in Library/Caches/com.life360.datakit.cache of the app group container, a JSON "
+                 "file per picture. Picture URL is the file name with its percent-encoding removed. On most images "
+                 "the name leaves out the query part (from the question mark on), so it may not be the full URL. "
+                 "Picture is the base64 under data. Last Retrieved is the stored lastRetrieved, read as seconds "
+                 "since 2001 in UTC. On each of the seven images with files, at least one of these times is within "
+                 "35 seconds of a date the app's preferences store in another form. What sets lastRetrieved is not "
+                 "established, and it does not show that anyone viewed the picture. A file that could not be read "
+                 "keeps its row, with Picture and Last Retrieved blank. ID in URL is the first ID that is a folder "
+                 "in the URL. On the 25 Life360 - Members rows with an Avatar URL (abe_ios16, felix_ios17, "
+                 "hc_ios17_2, iphone11_ios17 and otto_ios17) that ID was the row's Member ID. That is what these "
+                 "images show, not a documented rule. Linked Entry is the first entry of "
+                 "com.life360.safetymap.plist found to hold the URL or the ID. The whole URL is tried first, then "
+                 "the URL without the query part, then the ID. Within each, the order is CurrentUser, "
+                 "pet-profiles-client and active_circle_member_list, so the same ID can also be in a later one. "
+                 "CurrentUser is com.life360.datakit.CurrentUser.Type, the account. The other two, for pets and "
+                 "circle members, are under kL360UserDefaultsStorebrazeCache. Linked Entry Name is the name stored "
+                 "in that entry, first and last name joined for a person. It is not a statement of who is in the "
+                 "picture. When entries with that ID hold different names, Linked Entry Name is blank. Matched On "
+                 "says what the two share. With only the ID, the entry does not name this picture. For a pet, the "
+                 "ID compared is the one in the stored pet_photo URL, and what that ID stands for is not "
+                 "established. Who set a picture, and who or what it shows, is not established. The link columns "
+                 "are blank when none of these keys holds the URL or the ID (16 of the 31 rows). Compare ID in URL "
+                 "with Member ID in Life360 - Members where that report has rows. dexter_ios18 (2 rows) and "
+                 "hc_ios18_7 (9 rows) have no Messaging.sqlite, so Life360 - Members has no rows there. On the "
+                 "other five images with files, Life360 - Members has a row for each of the 20 URLs, matched "
+                 "without the query part. Pictures in Life360's com.hackemist.SDImageCache folder are not listed "
+                 "here."),
+        "paths": ('*/Library/Caches/com.life360.datakit.cache/*',
+                  '*/Library/Preferences/com.life360.safetymap.plist',),
+        "output_types": ['html', 'tsv', 'lava'],
+        "artifact_icon": "photo",
+        "sample_data": {
+            "felix_ios17": "iOS 17.6.1 | Life360: Find Family & Friends 24.34.0 | 7 rows",
+            "fsfull002_ios17": "iOS 17.1 | Life360: Find Friends & Family 23.43.1 | 0 rows",
+            "iphone11_ios17": "iOS 17.3 | Life360: Find Friends & Family 24.28.0 | 3 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360: Find Friends & Family 24.31.0 | 7 rows",
+            "abe_ios16": "iOS 16.5 | Life360: Find Friends & Family 23.19.0 | 1 row",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 2 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 2 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 9 rows",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 0 rows",
+        },
+    },
 }
 
 import base64
@@ -448,9 +501,11 @@ import os
 import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
+from urllib.parse import unquote
 
-from scripts.ilapfuncs import (artifact_processor, check_in_embedded_media, check_in_media, convert_ts_human_to_utc,
-                               does_table_exist_in_db, get_sqlite_db_records, logfunc)
+from scripts.ilapfuncs import (artifact_processor, check_in_embedded_media, check_in_media,
+                               does_table_exist_in_db, get_plist_file_content, get_sqlite_db_records, logfunc)
+from scripts.life360_common import seconds_to_utc
 from scripts.sqlite_wal import (KIND_COMMITTED, KIND_EARLIER, KIND_UNCOMMITTED,
                                 rows_not_in_current)
 
@@ -467,6 +522,7 @@ _MOTION = re.compile(r'CMMotionActivity @ [\d.]+,<startDate,(\d{4}-\d{2}-\d{2} \
 _HTTP_USERCONTEXT = re.compile(r'"X-UserContext": "([A-Za-z0-9+/=]+)"')
 # CoreMotion CMMotionActivity.h: CMMotionActivityConfidenceLow = 0, Medium, High
 _CONFIDENCE = {'0': 'Low', '1': 'Medium', '2': 'High'}
+_UUID_FOLDER = re.compile(r'/([0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12})/')
 
 
 def _zone(sign, hours, minutes):
@@ -764,38 +820,54 @@ def _cached_photo(context, db_file, url):
 
     SDWebImage names a cached file by the MD5 of its cache key, which is the URL unless the
     app sets another (SDDiskCache.m and SDWebImageManager.m, see the artifact notes).
+
+    The folder is searched here and not declared in paths. Many apps have a folder of this
+    name and only the container ID in the path tells them apart, so a pattern would copy every
+    app's pictures into the report (12 containers and 717 files on iphone11_ios17). Recorded
+    test cases therefore do not hold this folder.
     """
     if not url:
         return ''
     container = os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(db_file))))
     name = hashlib.md5(url.encode('utf-8'), usedforsecurity=False).hexdigest()
-    found = context.get_seeker().search(
-        f'*/{container}/Library/Caches/com.hackemist.SDImageCache/*/{name}*', return_on_first_hit=True)
-    return check_in_media(found) or '' if found else ''
+    found = str(context.get_seeker().search(
+        f'*/{container}/Library/Caches/com.hackemist.SDImageCache/*/{name}*', return_on_first_hit=True))
+    # nothing found, or the stand-in seeker of a recorded test case, gives no file
+    return check_in_media(found) or '' if os.path.isfile(found) else ''
 
 
-def _cached_avatar(context, db_file, url):
+def _picture_files(context):
+    """The files found in Life360's own picture cache, one JSON file per picture."""
+    return [path for path in map(str, context.get_files_found())
+            if os.path.basename(os.path.dirname(path)) == 'com.life360.datakit.cache' and os.path.isfile(path)]
+
+
+def _read_picture_file(path):
+    """(picture bytes, stored lastRetrieved) of one file of Life360's picture cache."""
+    try:
+        with open(path, encoding='utf-8') as fh:
+            entry = json.load(fh)
+        return base64.b64decode(entry['data']), entry.get('lastRetrieved')
+    except (OSError, ValueError, KeyError, TypeError) as ex:
+        logfunc(f'Life360: a file of com.life360.datakit.cache was not read: {type(ex).__name__}')
+        return b'', None
+
+
+def _cached_avatar(context, db_file, url, picture_files):
     """The picture for a member's avatar URL from SDWebImage's cache, else from Life360's own, or ''.
 
-    Life360 keeps a JSON file per picture in its app group container, named by the URL with
-    every character but letters and digits percent-encoded, on most images without the query.
+    Life360 names a file by the URL with every character but letters and digits
+    percent-encoded, on most images without the query.
     """
     picture = _cached_photo(context, db_file, url)
     if picture or not url:
         return picture
     for key in dict.fromkeys((url, url.split('?')[0])):
         name = re.sub(rb'[^A-Za-z0-9]', lambda m: b'%%%02X' % ord(m.group()), key.encode()).decode()
-        found = context.get_seeker().search(
-            f'*/Library/Caches/com.life360.datakit.cache/{name}', return_on_first_hit=True)
-        if not found:
-            continue
-        try:
-            with open(found, encoding='utf-8') as fh:
-                data = base64.b64decode(json.load(fh)['data'])
-        except (OSError, ValueError, KeyError, TypeError) as ex:
-            logfunc(f'Life360 - Members: cached avatar not read: {type(ex).__name__}')
-            continue
-        return check_in_embedded_media(found, data) or ''
+        if name in picture_files:
+            data = _read_picture_file(picture_files[name])[0]
+            if data:
+                return check_in_embedded_media(picture_files[name], data) or ''
     return ''
 
 
@@ -816,9 +888,8 @@ def life360ChatMessages(context):
     delivered = read = photo_url = thread_id = 'NULL'
     photo_join = thread_join = ''
     if does_table_exist_in_db(source_path, 'ZCHATMESSAGERECEIVERSTATUS'):
-        delivered, read = (f'''(SELECT datetime(MIN({column}) + 978307200, 'unixepoch')
-            FROM ZCHATMESSAGERECEIVERSTATUS WHERE ZMESSAGE = ZCHATMESSAGE.Z_PK)'''
-                           for column in ('ZDELIVEREDDATE', 'ZREADDATE'))
+        delivered, read = (f'''(SELECT MIN({column}) FROM ZCHATMESSAGERECEIVERSTATUS
+            WHERE ZMESSAGE = ZCHATMESSAGE.Z_PK)''' for column in ('ZDELIVEREDDATE', 'ZREADDATE'))
     if does_table_exist_in_db(source_path, 'ZCHATMESSAGEPHOTO'):
         photo_url = 'ZCHATMESSAGEPHOTO.ZREMOTEURL'
         photo_join = 'LEFT JOIN ZCHATMESSAGEPHOTO ON ZCHATMESSAGEPHOTO.Z_PK = ZCHATMESSAGE.ZPHOTO'
@@ -827,7 +898,7 @@ def life360ChatMessages(context):
         thread_join = 'LEFT JOIN ZCHATMESSAGETHREAD ON ZCHATMESSAGETHREAD.Z_PK = ZCHATMESSAGE.ZTHREAD'
     query = f'''
     SELECT
-        datetime(ZCHATMESSAGE.ZDATE + 978307200, 'unixepoch'),
+        ZCHATMESSAGE.ZDATE,
         {delivered},
         {read},
         CASE ZCHATMEMBER.ZISLOGGEDINUSER WHEN 1 THEN 'Outgoing' WHEN 0 THEN 'Incoming'
@@ -865,7 +936,7 @@ def life360ChatMessages(context):
     records.extend((row, _ORIGIN_RECOVERED, method, location) for row, method, location
                    in _removed_messages(source_path, query, {row[_MESSAGE_PK] for row in rows}))
     for row, origin, method, location in records:
-        times = tuple(convert_ts_human_to_utc(value) if value else '' for value in row[:3])
+        times = tuple(seconds_to_utc(value, 2001) for value in row[:3])
         data_list.append(times + tuple(row[3:6]) + (_cached_photo(context, source_path, row[6]),)
                          + tuple(row[6:_MESSAGE_PK]) + (origin, method, location))
 
@@ -901,7 +972,86 @@ def life360Members(context):
         logfunc(f'Error reading Life360 members: {ex}')
         return data_headers, data_list, context.get_relative_path(source_path)
 
+    picture_files = {os.path.basename(path): path for path in _picture_files(context)}
     for row in rows:
-        data_list.append(tuple(row[:5]) + (_cached_avatar(context, source_path, row[5]),) + tuple(row[5:]))
+        data_list.append(tuple(row[:5]) + (_cached_avatar(context, source_path, row[5], picture_files),)
+                         + tuple(row[5:]))
 
     return data_headers, data_list, context.get_relative_path(source_path)
+
+
+def _stored_objects(value, label):
+    """The objects of a preferences array, which some keys hold as JSON bytes."""
+    if isinstance(value, (bytes, str)):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            logfunc(f'Life360 - Cached Pictures: {label} did not hold JSON and was skipped')
+            return []
+    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+
+
+def _url_id(url):
+    """The first ID that is a folder name in a picture URL, or ''."""
+    found = _UUID_FOLDER.search(url)
+    return found.group(1) if found else ''
+
+
+def _preference_entries(plist):
+    """(name, preferences key, picture URL, ID) of each user, pet and member the preferences hold."""
+    def full_name(item, *keys):
+        return ' '.join(str(item[key]) for key in keys if item.get(key))
+
+    entries = [(full_name(user, 'firstName', 'lastName'), 'CurrentUser', user.get('avatar') or '', user.get('id'))
+               for user in _stored_objects(plist.get('com.life360.datakit.CurrentUser.Type'), 'CurrentUser')]
+    braze = plist.get('kL360UserDefaultsStorebrazeCache')
+    braze = braze if isinstance(braze, dict) else {}
+    for pet in _stored_objects(braze.get('pet-profiles-client'), 'pet-profiles-client'):
+        photo = pet.get('pet_photo') or ''
+        entries.append((full_name(pet, 'pet_name'), 'pet-profiles-client', photo, _url_id(photo)))
+    entries.extend((full_name(member, 'first_name', 'last_name'), 'active_circle_member_list', '',
+                    member.get('user_id'))
+                   for member in _stored_objects(braze.get('active_circle_member_list'), 'active_circle_member_list'))
+    return entries
+
+
+def _picture_link(url, entries):
+    """(name, preferences key, what matched) of the entry recorded for a picture URL, else blanks.
+
+    The name is blank when only the ID matched and the entries with that ID hold different names.
+    """
+    bare, url_id = url.split('?')[0], _url_id(url)
+    for matched_on, matches in (('URL', lambda stored: stored == url),
+                                ('URL without query', lambda stored: stored.split('?')[0] == bare)):
+        for name, key, stored, _ in entries:
+            if matches(stored):
+                return name, key, matched_on
+    same_id = [(name, key) for name, key, _, stored_id in entries if url_id and stored_id == url_id]
+    if not same_id:
+        return '', '', ''
+    names = {name for name, _ in same_id if name}
+    return names.pop() if len(names) == 1 else '', same_id[0][1], 'ID in URL'
+
+
+@artifact_processor
+def life360CachedPictures(context):
+    data_headers = (('Last Retrieved', 'datetime'), ('Picture', 'media'), 'Linked Entry Name', 'Linked Entry',
+                    'Matched On', 'ID in URL', 'Picture URL')
+    data_list = []
+    entries = []
+    pictures = _picture_files(context)
+    if not pictures:
+        return data_headers, data_list, ''
+    sources = list(pictures)
+    for path in map(str, context.get_files_found()):
+        if os.path.basename(path) == 'com.life360.safetymap.plist':
+            plist = get_plist_file_content(path)
+            if isinstance(plist, dict):
+                entries.extend(_preference_entries(plist))
+                sources.append(path)
+    for path in pictures:
+        data, retrieved = _read_picture_file(path)
+        url = unquote(os.path.basename(path))
+        data_list.append((seconds_to_utc(retrieved, 2001), check_in_embedded_media(path, data) or '',
+                          *_picture_link(url, entries), _url_id(url), url))
+    return data_headers, data_list, '\n'.join(context.get_relative_path(path) for path in sources)
