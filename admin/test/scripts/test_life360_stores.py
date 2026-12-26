@@ -390,6 +390,25 @@ class Life360StoreTests(unittest.TestCase):
         self.assertEqual(orphan['Created At'], '')
         self.assertEqual(orphan['Invite Code'], 'XYZ-789')
 
+    def test_circle_without_circle_object_takes_name_and_date_from_member_count_entry(self):
+        path = self.root / 'Library/Preferences/com.life360.safetymap.plist'
+        preferences = plistlib.loads(path.read_bytes())
+        created = datetime(2024, 2, 3, 4, 5, 6)
+        entry_only = fixture.uid(0x9300)
+        preferences['kL360UserDefaultsStorebrazeCache'] = {'member_count_by_circle': [
+            {'circle_id': circle_id, 'name': name, 'circle_created': created}
+            for circle_id, name in ((fixture.CIRCLE1, 'other name'), (fixture.CIRCLE2, 'code circle'),
+                                    (entry_only, 'entry circle'))]}
+        before = {row['Circle ID']: row for row in _run(stores, 'life360Circles', self.root)}
+        path.write_bytes(plistlib.dumps(preferences))
+        rows = {row['Circle ID']: row for row in _run(stores, 'life360Circles', self.root)}
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[fixture.CIRCLE1], before[fixture.CIRCLE1])
+        for circle_id, name, code in ((fixture.CIRCLE2, 'code circle', 'XYZ-789'), (entry_only, 'entry circle', '')):
+            self.assertEqual(rows[circle_id]['Circle Name'], name)
+            self.assertEqual(rows[circle_id]['Created At'], created.replace(tzinfo=timezone.utc))
+            self.assertEqual(rows[circle_id]['Invite Code'], code)
+
     def test_circle_roles_decode_dictionaries_json_text_and_bytes(self):
         path = self.root / 'Library/Preferences/com.life360.safetymap.plist'
         preferences = plistlib.loads(path.read_bytes())
