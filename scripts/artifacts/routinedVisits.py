@@ -83,7 +83,7 @@ __artifacts_v2__ = {
                  "trip for the same time."),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-24",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": ("Times are Cocoa (Core Data) seconds converted to UTC. The origin and destination columns"
@@ -272,8 +272,8 @@ def _by_key(cloud_db, query, records):
 @artifact_processor
 def routinedCloudTrips(context):
     data_headers = (('Start DateTime', 'datetime'), ('End DateTime', 'datetime'),
-                    'Origin Latitude', 'Origin Longitude', ('Origin Uncertainty', 'number'),
-                    'Destination Latitude', 'Destination Longitude', ('Destination Uncertainty', 'number'),
+                    ('Origin Latitude', 'latitude'), ('Origin Longitude', 'longitude'), ('Origin Uncertainty', 'number'),
+                    ('Destination Latitude', 'latitude'), ('Destination Longitude', 'longitude'), ('Destination Uncertainty', 'number'),
                     'ZPREDOMINANTMOTIONACTIVITYTYPE', 'Trip in Local.sqlite',
                     'Device Class (as stored)', 'Device Model (as stored)')
     data_list = []
