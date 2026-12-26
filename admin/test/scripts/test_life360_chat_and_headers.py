@@ -228,6 +228,63 @@ class PictureTests(Case):
         self.assertEqual({row['Last Retrieved'] for row in rows.values()},
                          {datetime.fromtimestamp(COCOA + 1000.5, timezone.utc)})
 
+    def _linked(self, preferences, *names):
+        """{picture name: (Linked Entry Name, Linked Entry, Matched On)} for these preferences."""
+        path = self.app / 'Library/Preferences/com.life360.safetymap.plist'
+        path.parent.mkdir(parents=True)
+        path.write_bytes(plistlib.dumps(preferences))
+        for name in names:
+            self._cache_file(f'{self.HOST}/{name}', self._entry(name))
+        return {row['Picture']: (row['Linked Entry Name'], row['Linked Entry'], row['Matched On'])
+                for row in _rows('life360CachedPictures', self.root, self.staged)}
+
+    def test_a_stored_url_that_is_not_text_keeps_the_picture_rows(self):
+        self.assertEqual(self._linked({
+            'com.life360.datakit.CurrentUser.Type': [{'id': self.ME, 'firstName': 'Pat', 'avatar': 5}],
+            'kL360UserDefaultsStorebrazeCache': {'pet-profiles-client': [
+                {'pet_name': 'Rex', 'pet_photo': {'synthetic': 1}},
+                {'pet_name': 'Ace', 'pet_photo': f'{self.HOST}/{self.PET}/t1.png'}]}},
+            f'img/{self.ME}/a.png', f'{self.PET}/t1.png'), {
+                f'img/{self.ME}/a.png': ('Pat', 'CurrentUser', 'ID in URL'),
+                f'{self.PET}/t1.png': ('Ace', 'pet-profiles-client', 'URL')})
+
+    def test_name_and_entry_matched_by_id_come_from_the_same_entry(self):
+        self.assertEqual(self._linked({
+            'com.life360.datakit.CurrentUser.Type': [{'id': self.ME}, {'id': self.SAM}],
+            'kL360UserDefaultsStorebrazeCache': {'active_circle_member_list': [
+                {'user_id': self.ME, 'first_name': 'Pat'}]}},
+            f'img/{self.ME}/a.png', f'img/{self.SAM}/b.png'), {
+                f'img/{self.ME}/a.png': ('Pat', 'active_circle_member_list', 'ID in URL'),
+                f'img/{self.SAM}/b.png': ('', 'CurrentUser', 'ID in URL')})
+
+    def test_active_circle_members_with_the_pictures_that_carry_their_id(self):
+        preferences = self.app / 'Library/Preferences/com.life360.safetymap.plist'
+        preferences.parent.mkdir(parents=True)
+        updated = datetime(2024, 1, 2, 3, 4, 5)
+        braze = {
+            'active-circle-id': 'circle-two', 'active-circle-name': 'Example Circle',
+            'member_count_by_circle': [{'circle_id': 'circle-one', 'last_updated': datetime(2023, 1, 1)},
+                                       {'circle_id': 'circle-two', 'last_updated': updated}],
+            'active_circle_member_list': [
+                {'user_id': self.ME, 'first_name': 'Pat', 'last_name': 'Example', 'role': 'synthetic',
+                 'is_self': True, 'is_admin': False},
+                {'user_id': self.SAM, 'first_name': 'Sam', 'is_self': False, 'is_admin': True},
+                {'first_name': 'Kim', 'user_id': [7]}]}
+        preferences.write_bytes(plistlib.dumps({'kL360UserDefaultsStorebrazeCache': braze}))
+        for name in (f'img/{self.ME}/a.png', f'img/{self.ME}/b.png', f'img/{self.NOBODY}/c.png', 'd.png'):
+            self._cache_file(f'{self.HOST}/{name}', self._entry(name[-5:]))
+        rows = _rows('life360ActiveCircleMembers', self.root, self.staged)
+        self.assertEqual([(row['First Name'], row['Last Name'], row['Local User'], row['Admin'],
+                           row['Role (as stored)'], row['Member ID'], sorted(row['Picture'])) for row in rows],
+                         [('Pat', 'Example', 'Yes', 'No', 'synthetic', self.ME, ['a.png', 'b.png']),
+                          ('Sam', '', 'No', 'Yes', '', self.SAM, []), ('Kim', '', '', '', '', '', [])])
+        self.assertEqual({(row['Circle Name'], row['Circle ID'], row['Circle Entry Last Updated']) for row in rows},
+                         {('Example Circle', 'circle-two', updated.replace(tzinfo=timezone.utc))})
+        # older app versions keep the dictionary without the list
+        del braze['active_circle_member_list']
+        preferences.write_bytes(plistlib.dumps({'kL360UserDefaultsStorebrazeCache': braze}))
+        self.assertEqual(_rows('life360ActiveCircleMembers', self.root, self.staged.with_name('older')), [])
+
     def test_a_file_that_cannot_be_read_keeps_its_row(self):
         self._cache_file(f'{self.HOST}/a_1.png', '{cut')
         self._cache_file(f'{self.HOST}/b.png', self._entry('b'))

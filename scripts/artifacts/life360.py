@@ -446,7 +446,7 @@ __artifacts_v2__ = {
                         "app's preferences that holds the same URL or ID"),
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-12-25",
-        "last_update_date": "2026-12-25",
+        "last_update_date": "2026-12-26",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": ("One row per file in Library/Caches/com.life360.datakit.cache of the app group container, a JSON "
@@ -463,19 +463,20 @@ __artifacts_v2__ = {
                  "com.life360.safetymap.plist found to hold the URL or the ID. The whole URL is tried first, then "
                  "the URL without the query part, then the ID. Within each, the order is CurrentUser, "
                  "pet-profiles-client and active_circle_member_list, so the same ID can also be in a later one. "
-                 "CurrentUser is com.life360.datakit.CurrentUser.Type, the account. The other two, for pets and "
-                 "circle members, are under kL360UserDefaultsStorebrazeCache. Linked Entry Name is the name stored "
-                 "in that entry, first and last name joined for a person. It is not a statement of who is in the "
-                 "picture. When entries with that ID hold different names, Linked Entry Name is blank. Matched On "
-                 "says what the two share. With only the ID, the entry does not name this picture. For a pet, the "
-                 "ID compared is the one in the stored pet_photo URL, and what that ID stands for is not "
-                 "established. Who set a picture, and who or what it shows, is not established. The link columns "
-                 "are blank when none of these keys holds the URL or the ID (16 of the 31 rows). Compare ID in URL "
-                 "with Member ID in Life360 - Members where that report has rows. dexter_ios18 (2 rows) and "
-                 "hc_ios18_7 (9 rows) have no Messaging.sqlite, so Life360 - Members has no rows there. On the "
-                 "other five images with files, Life360 - Members has a row for each of the 20 URLs, matched "
-                 "without the query part. Pictures in Life360's com.hackemist.SDImageCache folder are not listed "
-                 "here."),
+                 "With only the ID, the first entry that has a name is used, or the first entry when none has a "
+                 "name. CurrentUser is com.life360.datakit.CurrentUser.Type, the account. The other two, for pets "
+                 "and circle members, are under kL360UserDefaultsStorebrazeCache. Linked Entry Name is the name "
+                 "stored in that entry, first and last name joined for a person. It is not a statement of who is "
+                 "in the picture. When entries with that ID hold different names, Linked Entry Name is blank. "
+                 "Matched On says what the two share. With only the ID, the entry does not name this picture. For "
+                 "a pet, the ID compared is the one in the stored pet_photo URL, and what that ID stands for is "
+                 "not established. Who set a picture, and who or what it shows, is not established. The link "
+                 "columns are blank when none of these keys holds the URL or the ID (16 of the 31 rows). Compare "
+                 "ID in URL with Member ID in Life360 - Members, or in Life360 - Active Circle Members, where that "
+                 "report has rows. dexter_ios18 (2 rows) and hc_ios18_7 (9 rows) have no Messaging.sqlite, so "
+                 "Life360 - Members has no rows there. On the other five images with files, Life360 - Members has "
+                 "a row for each of the 20 URLs, matched without the query part. Pictures in Life360's "
+                 "com.hackemist.SDImageCache folder are not listed here."),
         "paths": ('*/Library/Caches/com.life360.datakit.cache/*',
                   '*/Library/Preferences/com.life360.safetymap.plist',),
         "output_types": ['html', 'tsv', 'lava'],
@@ -490,6 +491,57 @@ __artifacts_v2__ = {
             "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 2 rows",
             "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 9 rows",
             "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 0 rows",
+        },
+    },
+    "life360ActiveCircleMembers": {
+        "name": "Life360 - Active Circle Members",
+        "description": ("Members of the active Life360 circle as listed in the app's preferences, with name, role, "
+                        "admin and local user flags, member ID and circle, and any cached picture whose URL has the "
+                        "member's ID"),
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-26",
+        "last_update_date": "2026-12-26",
+        "requirements": "none",
+        "category": "Locations & Maps",
+        "notes": ("One row per member in active_circle_member_list, an array under kL360UserDefaultsStorebrazeCache "
+                 "in com.life360.safetymap.plist. By its key name it holds the members of the active circle, as "
+                 "last written to the file. The list itself holds no circle ID. It is not a history: it does not "
+                 "show when a person joined, who left, or the members of another circle. Only hc_ios18_7 and "
+                 "hc_ios26 (deviceRegistrationInfo in the file has app versions 26.22.0 and 26.24.0) have the "
+                 "array, 4 members each. Both also have no Messaging.sqlite, so Life360 - Members has no rows "
+                 "there. The other seven tested images with this file have no such array, and no rows here does "
+                 "not mean the circle had no members. First Name, Last Name, Role and Member ID (user_id) are as "
+                 "stored. A Member ID that is not text is left blank. Role was friend on all 8 rows, and what it "
+                 "means is not established. Local User is is_self and Admin is is_admin, Yes for true and No for "
+                 "false. Blank means the field was missing or held another value. On both images the one Local "
+                 "User row had the ID stored in CurrentUser. Circle Name and Circle ID are active-circle-name and "
+                 "active-circle-id of the same dictionary, and the circle ID was also the value of "
+                 "kL360UserDefaultsStoreselectedCircleID. Life360 - Circles has a row for that ID on both images "
+                 "with no name. Circle Entry Last Updated is last_updated in the member_count_by_circle entry for "
+                 "that circle, a plist date in UTC. It is a time of that entry, not of the list: no time is stored "
+                 "with the members. On hc_ios26 other dates in the same file are up to 15 days later. On both "
+                 "images the entry's time was within 2 seconds of the lastRetrieved time of CurrentUser, and the "
+                 "entry's member count was the number of members listed. What sets it is not established. The "
+                 "entry also stores circle_created, which is not reported here. Picture is each picture in "
+                 "com.life360.datakit.cache whose URL has the Member ID as its first folder ID. That is a match by "
+                 "ID only: it does not show that the picture is the member's current one or who is in it. All 4 "
+                 "members on hc_ios18_7 have one, and on hc_ios26 that cache folder is empty. The URL and time of "
+                 "each picture are in Life360 - Cached Pictures. The list holds no email, phone or avatar URL. "
+                 "Pets (pet-profiles-client) are not reported here."),
+        "paths": ('*/Library/Preferences/com.life360.safetymap.plist',
+                  '*/Library/Caches/com.life360.datakit.cache/*',),
+        "output_types": ['html', 'tsv', 'lava'],
+        "artifact_icon": "users",
+        "sample_data": {
+            "felix_ios17": "iOS 17.6.1 | Life360: Find Family & Friends 24.34.0 | 0 rows",
+            "fsfull002_ios17": "iOS 17.1 | Life360: Find Friends & Family 23.43.1 | 0 rows",
+            "iphone11_ios17": "iOS 17.3 | Life360: Find Friends & Family 24.28.0 | 0 rows",
+            "otto_ios17": "iOS 17.5.1 | Life360: Find Friends & Family 24.31.0 | 0 rows",
+            "abe_ios16": "iOS 16.5 | Life360: Find Friends & Family 23.19.0 | 0 rows",
+            "dexter_ios18": "iOS 18.3.2 | Life360 25.37.0 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | Life360 23.43.1 | 0 rows",
+            "hc_ios18_7": "iOS 18.7.8 | Life360 26.22.0 | 4 rows",
+            "hc_ios26": "iOS 26.5.2 | Life360 26.26.0 | 4 rows",
         },
     },
 }
@@ -986,7 +1038,7 @@ def _stored_objects(value, label):
         try:
             value = json.loads(value)
         except ValueError:
-            logfunc(f'Life360 - Cached Pictures: {label} did not hold JSON and was skipped')
+            logfunc(f'Life360: {label} did not hold JSON and was skipped')
             return []
     return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
@@ -997,17 +1049,27 @@ def _url_id(url):
     return found.group(1) if found else ''
 
 
+def _text(value):
+    """The stored value where it is text, else ''."""
+    return value if isinstance(value, str) else ''
+
+
+def _braze_cache(plist):
+    """The preferences dictionary that holds the pets, the active circle and its members."""
+    braze = plist.get('kL360UserDefaultsStorebrazeCache')
+    return braze if isinstance(braze, dict) else {}
+
+
 def _preference_entries(plist):
     """(name, preferences key, picture URL, ID) of each user, pet and member the preferences hold."""
     def full_name(item, *keys):
         return ' '.join(str(item[key]) for key in keys if item.get(key))
 
-    entries = [(full_name(user, 'firstName', 'lastName'), 'CurrentUser', user.get('avatar') or '', user.get('id'))
+    entries = [(full_name(user, 'firstName', 'lastName'), 'CurrentUser', _text(user.get('avatar')), user.get('id'))
                for user in _stored_objects(plist.get('com.life360.datakit.CurrentUser.Type'), 'CurrentUser')]
-    braze = plist.get('kL360UserDefaultsStorebrazeCache')
-    braze = braze if isinstance(braze, dict) else {}
+    braze = _braze_cache(plist)
     for pet in _stored_objects(braze.get('pet-profiles-client'), 'pet-profiles-client'):
-        photo = pet.get('pet_photo') or ''
+        photo = _text(pet.get('pet_photo'))
         entries.append((full_name(pet, 'pet_name'), 'pet-profiles-client', photo, _url_id(photo)))
     entries.extend((full_name(member, 'first_name', 'last_name'), 'active_circle_member_list', '',
                     member.get('user_id'))
@@ -1018,7 +1080,8 @@ def _preference_entries(plist):
 def _picture_link(url, entries):
     """(name, preferences key, what matched) of the entry recorded for a picture URL, else blanks.
 
-    The name is blank when only the ID matched and the entries with that ID hold different names.
+    With only the ID matched, the first entry that has a name is used, and the name is blank
+    when the entries with that ID hold different names.
     """
     bare, url_id = url.split('?')[0], _url_id(url)
     for matched_on, matches in (('URL', lambda stored: stored == url),
@@ -1029,8 +1092,9 @@ def _picture_link(url, entries):
     same_id = [(name, key) for name, key, _, stored_id in entries if url_id and stored_id == url_id]
     if not same_id:
         return '', '', ''
-    names = {name for name, _ in same_id if name}
-    return names.pop() if len(names) == 1 else '', same_id[0][1], 'ID in URL'
+    named = [entry for entry in same_id if entry[0]]
+    name, key = (named or same_id)[0]
+    return name if len({entry[0] for entry in named}) == 1 else '', key, 'ID in URL'
 
 
 @artifact_processor
@@ -1055,3 +1119,39 @@ def life360CachedPictures(context):
         data_list.append((seconds_to_utc(retrieved, 2001), check_in_embedded_media(path, data) or '',
                           *_picture_link(url, entries), _url_id(url), url))
     return data_headers, data_list, '\n'.join(context.get_relative_path(path) for path in sources)
+
+
+@artifact_processor
+def life360ActiveCircleMembers(context):
+    data_headers = ('First Name', 'Last Name', 'Local User', 'Admin', 'Role (as stored)', 'Member ID',
+                    ('Picture', 'media'), 'Circle Name', 'Circle ID', ('Circle Entry Last Updated', 'datetime'))
+    data_list = []
+    sources = []
+    pictures = {}
+    for path in _picture_files(context):
+        pictures.setdefault(_url_id(unquote(os.path.basename(path))), []).append(path)
+    for path in map(str, context.get_files_found()):
+        if os.path.basename(path) != 'com.life360.safetymap.plist':
+            continue
+        plist = get_plist_file_content(path)
+        braze = _braze_cache(plist) if isinstance(plist, dict) else {}
+        members = _stored_objects(braze.get('active_circle_member_list'), 'active_circle_member_list')
+        if not members:
+            continue
+        sources.append(path)
+        circle_id = braze.get('active-circle-id', '')
+        updated = next((circle.get('last_updated') for circle
+                        in _stored_objects(braze.get('member_count_by_circle'), 'member_count_by_circle')
+                        if circle.get('circle_id') == circle_id), '')
+        updated = updated.replace(tzinfo=updated.tzinfo or timezone.utc) if isinstance(updated, datetime) else ''
+        for member in members:
+            member_id = _text(member.get('user_id'))
+            found = pictures.get(member_id, []) if member_id else []
+            shown = [check_in_embedded_media(picture, _read_picture_file(picture)[0]) for picture in found]
+            sources.extend(found)
+            flags = ['Yes' if member.get(flag) is True else 'No' if member.get(flag) is False else ''
+                     for flag in ('is_self', 'is_admin')]
+            data_list.append((member.get('first_name', ''), member.get('last_name', ''), *flags,
+                              member.get('role', ''), member_id, [ref for ref in shown if ref] or '',
+                              braze.get('active-circle-name', ''), circle_id, updated))
+    return data_headers, data_list, '\n'.join(context.get_relative_path(path) for path in dict.fromkeys(sources))
