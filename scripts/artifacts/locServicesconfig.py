@@ -21,9 +21,9 @@ __artifacts_v2__ = {
                  "checked, the one that repeats the Routine.bundle path held a FenceTimeStarted that was "
                  "later than the main entry's, or present when the main entry had none. The one that ends "
                  "in FedMobility.bundle, on the nine iOS 18 and 26 images checked, held none of the five "
-                 "keys and has no row. Other keys of these entries are not reported, among them "
-                 "LocationTimeStarted, FenceTimeStopped, ReceivingLocationInformationTimeStarted, "
-                 "VisitTimeStarted and VisitTimeStopped. The four time keys are read as seconds since 2001"
+                 "keys and has no row. Other keys of these entries are not "
+                 "reported here. The start and stop times of every entry in the file are in LSC - Client "
+                 "Location Times. The four time keys are read as seconds since 2001"
                  " and shown in UTC. No other recorded time was found to check that reading for "
                  "ConsumptionPeriodBegin. Authorization is shown as stored. ConsumptionPeriodBegin can be "
                  "later than the extraction. On hill_iphone15pro_ios26 and iphone14plus_ios18_mvs2025 it "
@@ -61,6 +61,122 @@ __artifacts_v2__ = {
             "magnet_ios16": "iOS 16.1.1 | 5 rows",
             "otto_ios17": "iOS 17.5.1 | 9 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 7 rows",
+        }
+    },
+    "locServicesClientTimes": {
+        "name": "LSC - Client Location Times",
+        "description": ("Start and stop times stored in locationd's clients.plist for apps and system "
+                        "services, one row per stored time"),
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-25",
+        "last_update_date": "2026-12-25",
+        "requirements": "none",
+        "category": "Locations & Maps",
+        "notes": ("One row for every key of an entry whose name ends in TimeStarted or TimeStopped, read as "
+                 "seconds since 2001 and shown in UTC to the whole second. Eight entries on hickman_ios13 and "
+                 "hickman_ios14 also hold such times inside a RemoteUsage dictionary. Those rows have "
+                 "RemoteUsage before the key name, and what the dictionary refers to was not established. Each "
+                 "entry keeps one value per key, so the rows are not a history. A client can have more than one "
+                 "entry, and so more than one row for the same key. In one test on the iOS 27.2 simulator, Maps "
+                 "was opened with While Using permission and later closed with Apple's simctl tool. "
+                 "LocationTimeStarted and ReceivingLocationInformationTimeStarted held a time a few seconds "
+                 "after the opening. Eight seconds after the closing the file still held them. About 18 seconds "
+                 "later they were gone, and LocationTimeStopped and ReceivingLocationInformationTimeStopped held "
+                 "times within a few seconds of the closing. A started time therefore does not show that the "
+                 "client was still using location. The other kinds (Significant, Visit, Fence, Push and so on) "
+                 "are read the same way and shown under their stored names, and what sets them was not tested. "
+                 "Three times, one on belkactf6_tar and two on ctf2020_ios12, hold the same whole number, which "
+                 "reads as a date in 2001. Why was not established. Do not read them as event times. Client is "
+                 "the bundle ID of the entry, or its bundle path, or else its key. Some keys name two bundle "
+                 "paths: Client shows the second, Client Entry shows both, and what the first means was not "
+                 "established. Entries for system services are included. Authorization is explained in LSC - "
+                 "Client Permissions and is blank when the entry has none. It is the value stored in the file, "
+                 "not the permission at the time of the row. Other time values in the file are not reported "
+                 "here: ConsumptionPeriodBegin, which can be later than the extraction, VisitMonitoring "
+                 "startDate, TimeMissing, VisitHistoryAccessAllowedTime and ProvisionalMonitoringBegin. Their "
+                 "meanings were not established."),
+        "paths": ('*/Library/Caches/locationd/clients.plist',),
+        "output_types": "standard",
+        "artifact_icon": "clock",
+        "sample_data": {
+            "abe_ios16": "iOS 16.5 | 157 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 74 rows",
+            "belkactf6_tar": "iOS 16.3 | 51 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 76 rows",
+            "ctf2020_ios12": "iOS 12.4 | 75 rows",
+            "dexter_ios18": "iOS 18.3.2 | 134 rows",
+            "falken_ios26": "iOS 26.2.1 | 88 rows",
+            "felix23_ios16": "iOS 16.5 | 79 rows",
+            "felix_ios17": "iOS 17.6.1 | 131 rows",
+            "fsfull002_ios17": "iOS 17.1 | 61 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 98 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 84 rows",
+            "hc_ios26": "iOS 26.5.2 | 99 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 63 rows",
+            "hickman_ios13": "iOS 13.3.1 | 102 rows",
+            "hickman_ios14": "iOS 14.3 | 116 rows",
+            "hickman_ios15": "iOS 15.3.1 | 131 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 101 rows",
+            "iphone11_ios17": "iOS 17.3 | 173 rows",
+            "iphone12_ios18": "iOS 18.7 | 76 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 69 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 73 rows",
+            "jess_ios15": "iOS 15.0.2 | 59 rows",
+            "magnet_ios16": "iOS 16.1.1 | 71 rows",
+            "otto_ios17": "iOS 17.5.1 | 207 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 132 rows",
+        }
+    },
+    "locServicesClientPermissions": {
+        "name": "LSC - Client Permissions",
+        "description": ("The location permission locationd keeps in clients.plist for each app and system "
+                        "service that has one"),
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-25",
+        "last_update_date": "2026-12-25",
+        "requirements": "none",
+        "category": "Locations & Maps",
+        "notes": ("One row per entry with an Authorization value. Values 1, 2 and 4 get a label, with the stored "
+                 "number in brackets. Any other number is shown as stored. One entry on wilkerson_iphone16_ios26 "
+                 "holds 0. The labels come from a test on the iOS 27.2 simulator with two Apple apps, using "
+                 "Apple's simctl tool: granting location while in use stored 2, granting it at all times stored "
+                 "4, revoking it stored 1 and resetting it removed the key. These numbers are not those of "
+                 "Apple's public CLAuthorizationStatus, where 2 is denied and 4 is while in use. Entries for "
+                 "system services, earlier iOS versions and Allow Once were not tested. An app with no "
+                 "Authorization value has no row here, so a missing app does not mean its access was denied. No "
+                 "key that gives the time of the permission was identified, so the report shows none. Supported "
+                 "Authorization Mask is shown as stored, and its meaning is not established here. Client is the "
+                 "bundle ID of the entry, or its bundle path, or else its key."),
+        "paths": ('*/Library/Caches/locationd/clients.plist',),
+        "output_types": ['html', 'tsv', 'lava'],
+        "artifact_icon": "shield",
+        "sample_data": {
+            "abe_ios16": "iOS 16.5 | 67 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 8 rows",
+            "belkactf6_tar": "iOS 16.3 | 16 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 6 rows",
+            "ctf2020_ios12": "iOS 12.4 | 47 rows",
+            "dexter_ios18": "iOS 18.3.2 | 21 rows",
+            "falken_ios26": "iOS 26.2.1 | 20 rows",
+            "felix23_ios16": "iOS 16.5 | 40 rows",
+            "felix_ios17": "iOS 17.6.1 | 21 rows",
+            "fsfull002_ios17": "iOS 17.1 | 9 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 22 rows",
+            "hc_ios18_7": "iOS 18.7.8 | 6 rows",
+            "hc_ios26": "iOS 26.5.2 | 14 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 9 rows",
+            "hickman_ios13": "iOS 13.3.1 | 54 rows",
+            "hickman_ios14": "iOS 14.3 | 63 rows",
+            "hickman_ios15": "iOS 15.3.1 | 65 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 18 rows",
+            "iphone11_ios17": "iOS 17.3 | 46 rows",
+            "iphone12_ios18": "iOS 18.7 | 9 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 6 rows",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 13 rows",
+            "jess_ios15": "iOS 15.0.2 | 40 rows",
+            "magnet_ios16": "iOS 16.1.1 | 11 rows",
+            "otto_ios17": "iOS 17.5.1 | 44 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 35 rows",
         }
     },
     "locServicesConfigLocationd": {
@@ -229,6 +345,50 @@ def locServicesConfigClients(context):
                 if key in entry:
                     data_list.append((_client_value(entry, key), key, entry_key))
 
+    return data_headers, data_list, source_path
+
+
+# Stored Authorization values, as the iOS 27.2 simulator wrote them for each permission.
+AUTHORIZATIONS = {1: 'Denied (1)', 2: 'While Using (2)', 4: 'Always (4)'}
+
+
+def _client_entries(context):
+    """The entries of clients.plist as (key, client, authorization, entry), and the file's path."""
+    plist, source_path = _load_plist(context, 'clients.plist')
+    entries = []
+    for key, entry in (plist or {}).items():
+        if isinstance(entry, dict):
+            stored = entry.get('Authorization', '')
+            entries.append((key, entry.get('BundleId') or entry.get('BundlePath') or key,
+                            AUTHORIZATIONS.get(stored, stored), entry))
+    return entries, source_path
+
+
+def _start_stop_times(entry):
+    """The start and stop times of an entry, then those of its RemoteUsage dictionary."""
+    times = list(entry.items())
+    remote = entry.get('RemoteUsage')
+    if isinstance(remote, dict):
+        times += [(f'RemoteUsage {name}', value) for name, value in remote.items()]
+    return [(name, value) for name, value in times if name.endswith(('TimeStarted', 'TimeStopped'))]
+
+
+@artifact_processor
+def locServicesClientTimes(context):
+    data_headers = (('Timestamp', 'datetime'), 'Time Key', 'Client', 'Authorization', 'Client Entry')
+    entries, source_path = _client_entries(context)
+    data_list = [(convert_cocoa_core_data_ts_to_utc(value), name, client, authorization, key)
+                 for key, client, authorization, entry in entries
+                 for name, value in _start_stop_times(entry)]
+    return data_headers, data_list, source_path
+
+
+@artifact_processor
+def locServicesClientPermissions(context):
+    data_headers = ('Client', 'Authorization', 'Supported Authorization Mask (as stored)')
+    entries, source_path = _client_entries(context)
+    data_list = [(client, authorization, entry.get('SupportedAuthorizationMask', ''))
+                 for _, client, authorization, entry in entries if 'Authorization' in entry]
     return data_headers, data_list, source_path
 
 
