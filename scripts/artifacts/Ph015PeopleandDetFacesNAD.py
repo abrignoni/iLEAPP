@@ -20,7 +20,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -68,7 +68,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-14',
+'last_update_date': '2026-12-25',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
@@ -288,7 +288,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -304,12 +304,12 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -323,7 +323,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         zDetFace.ZPOSEYAW AS 'zDetFace.Pose Yaw',
         zDetFace.ZROLL AS 'zDetFace-Roll',
         zDetFace.ZSIZE AS 'zDetFace-Size',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZBLURSCORE AS 'zDetFace-Blur Score',
         zDetFacePrint.ZFACEPRINTVERSION AS 'zDetFacePrint-Face Print Version',
         zDetFaceGroup.ZUUID AS 'zDetFaceGroup-UUID',
@@ -384,7 +384,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         zDetFaceGroup.Z_PK AS 'zDetFaceGroup-zPK',
         zDetFace.ZUUID AS 'zDetFace-UUID',		
         zFaceCrop.ZUUID AS 'zFaceCrop-UUID',		
-        zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Canidate Person UUID',		
+        zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Candidate Person UUID',		
         zPerson.ZPERSONUUID AS 'zPerson-Person UUID',
         zPerson.ZPERSONURI AS 'zPerson-Person URI',		
         zDetFaceGroup.ZUUID AS 'zDetFaceGroup-UUID'      
@@ -473,7 +473,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         'zDetFace-Is Right Eye Closed-30',
         'zDetFace-Eye Glasses Type-31',
         'zDetFace-Eye Makeup Type-32',
-        'zDetFace-Cluster Sequence Number Key-33',
+        'zDetFace-Cluster Sequence Number-33',
         'zDetFace-Grouping ID-34',
         'zDetFace-Master ID-35',
         'zDetFace-Quality-36',
@@ -481,8 +481,8 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         'zDetFace-Source Height-38',
         'zDetFace-Source Width-39',
         'zDetFace-Asset Visible-40',
-        'zDetFace-Hidden/Asset Hidden-41',
-        'zDetFace-In Trash/Recently Deleted-42',
+        'zDetFace-Hidden-41',
+        'zDetFace-In Trash-42',
         'zDetFace-Cloud Local State-43',
         'zDetFace-Training Type-44',
         'zDetFace.Pose Yaw-45',
@@ -789,7 +789,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -805,12 +805,12 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -828,7 +828,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         zDetFace.ZBODYWIDTH AS 'zDetFace-Body Width',
         zDetFace.ZROLL AS 'zDetFace-Roll',
         zDetFace.ZSIZE AS 'zDetFace-Size',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZBLURSCORE AS 'zDetFace-Blur Score',
         zDetFacePrint.ZFACEPRINTVERSION AS 'zDetFacePrint-Face Print Version',
         zDetFaceGroup.ZUUID AS 'zDetFaceGroup-UUID',
@@ -991,7 +991,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         'zDetFace-Face Gaze Type-42',
         'zDetFace-Eye Glasses Type-43',
         'zDetFace-Eye Makeup Type-44',
-        'zDetFace-Cluster Squence Number Key-45',
+        'zDetFace-Cluster Sequence Number-45',
         'zDetFace-Grouping ID-46',
         'zDetFace-Master ID-47',
         'zDetFace-Quality-48',
@@ -999,8 +999,8 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         'zDetFace-Source Height-50',
         'zDetFace-Source Width-51',
         'zDetFace-Asset Visible-52',
-        'zDetFace-Hidden/Asset Hidden-53',
-        'zDetFace-In Trash/Recently Deleted-54',
+        'zDetFace-Hidden-53',
+        'zDetFace-In Trash-54',
         'zDetFace-Cloud Local State-55',
         'zDetFace-Training Type-56',
         'zDetFace.Pose Yaw-57',
@@ -1010,7 +1010,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         'zDetFace-Body Width-61',
         'zDetFace-Roll-62',
         'zDetFace-Size-63',
-        'zDetFace-Cluster Squence Number-64',
+        'zDetFace-Cluster Sequence Number-64',
         'zDetFace-Blur Score-65',
         'zDetFacePrint-Face Print Version-66',
         'zDetFaceGroup-UUID-67',
@@ -1050,7 +1050,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         'zDetFaceGroup-zPK-101',
         'zDetFace-UUID-102',
         'zFaceCrop-UUID-103',
-        'zFaceCrop-Invalid Merge Canidate Person UUID-104',
+        'zFaceCrop-Invalid Merge Candidate Person UUID-104',
         'zPerson-Person UUID-105',
         'zPerson-Person URI-106',
         'zDetFaceGroup-UUID-107')
@@ -1312,7 +1312,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -1328,12 +1328,12 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -1517,7 +1517,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         'zDetFace-Face Gaze Type-43',
         'zDetFace-Eye Glasses Type-44',
         'zDetFace-Eye Makeup Type-45',
-        'zDetFace-Cluster Squence Number Key-46',
+        'zDetFace-Cluster Sequence Number-46',
         'zDetFace-Grouping ID-47',
         'zDetFace-Master ID-48',
         'zDetFace-Quality-49',
@@ -1525,8 +1525,8 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         'zDetFace-Source Height-51',
         'zDetFace-Source Width-52',
         'zDetFace-Asset Visible-53',
-        'zDetFace-Hidden/Asset Hidden-54',
-        'zDetFace-In Trash/Recently Deleted-55',
+        'zDetFace-Hidden-54',
+        'zDetFace-In Trash-55',
         'zDetFace-Cloud Local State-56',
         'zDetFace-Training Type-57',
         'zDetFace.Pose Yaw-58',
@@ -1841,7 +1841,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -1857,12 +1857,12 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -2050,7 +2050,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         'zDetFace-Face Gaze Type-45',
         'zDetFace-Eye Glasses Type-46',
         'zDetFace-Eye Makeup Type-47',
-        'zDetFace-Cluster Sequence Number Key-48',
+        'zDetFace-Cluster Sequence Number-48',
         'zDetFace-Grouping ID-49',
         'zDetFace-Master ID-50',
         'zDetFace-Quality-51',
@@ -2058,8 +2058,8 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         'zDetFace-Source Height-53',
         'zDetFace-Source Width-54',
         'zDetFace-Asset Visible-55',
-        'zDetFace-Hidden/Asset Hidden-56',
-        'zDetFace-In Trash/Recently Deleted-57',
+        'zDetFace-Hidden-56',
+        'zDetFace-In Trash-57',
         'zDetFace-Cloud Local State-58',
         'zDetFace-Training Type-59',
         'zDetFace.Pose Yaw-60',
@@ -2377,7 +2377,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -2393,12 +2393,12 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -2587,7 +2587,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         'zDetFace-Face Gaze Type-46',
         'zDetFace-Eye Glasses Type-47',
         'zDetFace-Eye Makeup Type-48',
-        'zDetFace-Cluster Sequence Number Key-49',
+        'zDetFace-Cluster Sequence Number-49',
         'zDetFace-Grouping ID-50',
         'zDetFace-Master ID-51',
         'zDetFace-Quality-52',
@@ -2595,8 +2595,8 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
         'zDetFace-Source Height-54',
         'zDetFace-Source Width-55',
         'zDetFace-Asset Visible-56',
-        'zDetFace-Hidden/Asset Hidden-57',
-        'zDetFace-In Trash/Recently Deleted-58',
+        'zDetFace-Hidden-57',
+        'zDetFace-In Trash-58',
         'zDetFace-Cloud Local State-59',
         'zDetFace-Training Type-60',
         'zDetFace.Pose Yaw-61',
@@ -2846,7 +2846,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -2862,12 +2862,12 @@ def Ph015_2PeopleFacesNADSyndPL(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -2881,7 +2881,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         zDetFace.ZPOSEYAW AS 'zDetFace.Pose Yaw',
         zDetFace.ZROLL AS 'zDetFace-Roll',
         zDetFace.ZSIZE AS 'zDetFace-Size',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZBLURSCORE AS 'zDetFace-Blur Score',
         zDetFacePrint.ZFACEPRINTVERSION AS 'zDetFacePrint-Face Print Version',
         zDetFaceGroup.ZUUID AS 'zDetFaceGroup-UUID',
@@ -2942,7 +2942,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         zDetFaceGroup.Z_PK AS 'zDetFaceGroup-zPK',
         zDetFace.ZUUID AS 'zDetFace-UUID',		
         zFaceCrop.ZUUID AS 'zFaceCrop-UUID',		
-        zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Canidate Person UUID',		
+        zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Candidate Person UUID',		
         zPerson.ZPERSONUUID AS 'zPerson-Person UUID',
         zPerson.ZPERSONURI AS 'zPerson-Person URI',		
         zDetFaceGroup.ZUUID AS 'zDetFaceGroup-UUID'      
@@ -3031,7 +3031,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Is Right Eye Closed-30',
         'zDetFace-Eye Glasses Type-31',
         'zDetFace-Eye Makeup Type-32',
-        'zDetFace-Cluster Sequence Number Key-33',
+        'zDetFace-Cluster Sequence Number-33',
         'zDetFace-Grouping ID-34',
         'zDetFace-Master ID-35',
         'zDetFace-Quality-36',
@@ -3039,8 +3039,8 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Source Height-38',
         'zDetFace-Source Width-39',
         'zDetFace-Asset Visible-40',
-        'zDetFace-Hidden/Asset Hidden-41',
-        'zDetFace-In Trash/Recently Deleted-42',
+        'zDetFace-Hidden-41',
+        'zDetFace-In Trash-42',
         'zDetFace-Cloud Local State-43',
         'zDetFace-Training Type-44',
         'zDetFace.Pose Yaw-45',
@@ -3347,7 +3347,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -3363,12 +3363,12 @@ def Ph015_2PeopleFacesNADSyndPL(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -3549,7 +3549,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Face Gaze Type-42',
         'zDetFace-Eye Glasses Type-43',
         'zDetFace-Eye Makeup Type-44',
-        'zDetFace-Cluster Squence Number Key-45',
+        'zDetFace-Cluster Sequence Number-45',
         'zDetFace-Grouping ID-46',
         'zDetFace-Master ID-47',
         'zDetFace-Quality-48',
@@ -3557,8 +3557,8 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Source Height-50',
         'zDetFace-Source Width-51',
         'zDetFace-Asset Visible-52',
-        'zDetFace-Hidden/Asset Hidden-53',
-        'zDetFace-In Trash/Recently Deleted-54',
+        'zDetFace-Hidden-53',
+        'zDetFace-In Trash-54',
         'zDetFace-Cloud Local State-55',
         'zDetFace-Training Type-56',
         'zDetFace.Pose Yaw-57',
@@ -3568,7 +3568,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Body Width-61',
         'zDetFace-Roll-62',
         'zDetFace-Size-63',
-        'zDetFace-Cluster Squence Number-64',
+        'zDetFace-Cluster Sequence Number-64',
         'zDetFace-Blur Score-65',
         'zDetFacePrint-Face Print Version-66',
         'zDetFaceGroup-UUID-67',
@@ -3608,7 +3608,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFaceGroup-zPK-101',
         'zDetFace-UUID-102',
         'zFaceCrop-UUID-103',
-        'zFaceCrop-Invalid Merge Canidate Person UUID-104',
+        'zFaceCrop-Invalid Merge Candidate Person UUID-104',
         'zPerson-Person UUID-105',
         'zPerson-Person URI-106',
         'zDetFaceGroup-UUID-107')
@@ -3870,7 +3870,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -3886,12 +3886,12 @@ def Ph015_2PeopleFacesNADSyndPL(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -4075,7 +4075,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Face Gaze Type-43',
         'zDetFace-Eye Glasses Type-44',
         'zDetFace-Eye Makeup Type-45',
-        'zDetFace-Cluster Squence Number Key-46',
+        'zDetFace-Cluster Sequence Number-46',
         'zDetFace-Grouping ID-47',
         'zDetFace-Master ID-48',
         'zDetFace-Quality-49',
@@ -4083,8 +4083,8 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Source Height-51',
         'zDetFace-Source Width-52',
         'zDetFace-Asset Visible-53',
-        'zDetFace-Hidden/Asset Hidden-54',
-        'zDetFace-In Trash/Recently Deleted-55',
+        'zDetFace-Hidden-54',
+        'zDetFace-In Trash-55',
         'zDetFace-Cloud Local State-56',
         'zDetFace-Training Type-57',
         'zDetFace.Pose Yaw-58',
@@ -4094,7 +4094,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Body Width-62',
         'zDetFace-Roll-63',
         'zDetFace-Size-64',
-        'zDetFace-Cluster Squence Number-65',
+        'zDetFace-Cluster Sequence Number-65',
         'zDetFace-Blur Score-66',
         'zDetFacePrint-Face Print Version-67',
         'zDetFaceGroup-UUID-68',
@@ -4135,7 +4135,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zPerson-Share Participant= zSharePartic-zPK-103',
         'zDetFace-UUID-104',
         'zFaceCrop-UUID-105',
-        'zFaceCrop-Invalid Merge Canidate Person UUID-106',
+        'zFaceCrop-Invalid Merge Candidate Person UUID-106',
         'zPerson-Person UUID-107',
         'zPerson-Person URI-108',
         'zDetFaceGroup-UUID-109')
@@ -4399,7 +4399,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -4415,12 +4415,12 @@ def Ph015_2PeopleFacesNADSyndPL(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -4608,7 +4608,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Face Gaze Type-45',
         'zDetFace-Eye Glasses Type-46',
         'zDetFace-Eye Makeup Type-47',
-        'zDetFace-Cluster Squence Number Key-48',
+        'zDetFace-Cluster Sequence Number-48',
         'zDetFace-Grouping ID-49',
         'zDetFace-Master ID-50',
         'zDetFace-Quality-51',
@@ -4616,8 +4616,8 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Source Height-53',
         'zDetFace-Source Width-54',
         'zDetFace-Asset Visible-55',
-        'zDetFace-Hidden/Asset Hidden-56',
-        'zDetFace-In Trash/Recently Deleted-57',
+        'zDetFace-Hidden-56',
+        'zDetFace-In Trash-57',
         'zDetFace-Cloud Local State-58',
         'zDetFace-Training Type-59',
         'zDetFace.Pose Yaw-60',
@@ -4627,7 +4627,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Body Width-64',
         'zDetFace-Roll-65',
         'zDetFace-Size-66',
-        'zDetFace-Cluster Squence Number-67',
+        'zDetFace-Cluster Sequence Number-67',
         'zDetFace-Blur Score-68',
         'zDetFacePrint-Face Print Version-69',
         'zDetFaceGroup-UUID-70',
@@ -4670,7 +4670,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zPerson-Share Participant= zSharePartic-zPK-107',
         'zDetFace-UUID-108',
         'zFaceCrop-UUID-109',
-        'zFaceCrop-Invalid Merge Canidate Person UUID-110',
+        'zFaceCrop-Invalid Merge Candidate Person UUID-110',
         'zPerson-Person UUID-111',
         'zPerson-Person URI-112',
         'zDetFaceGroup-UUID-113')
@@ -4935,7 +4935,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -4951,12 +4951,12 @@ def Ph015_2PeopleFacesNADSyndPL(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -5146,7 +5146,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Face Gaze Type-46',
         'zDetFace-Eye Glasses Type-47',
         'zDetFace-Eye Makeup Type-48',
-        'zDetFace-Cluster Sequence Number Key-49',
+        'zDetFace-Cluster Sequence Number-49',
         'zDetFace-Grouping ID-50',
         'zDetFace-Master ID-51',
         'zDetFace-Quality-52',
@@ -5154,8 +5154,8 @@ def Ph015_2PeopleFacesNADSyndPL(context):
         'zDetFace-Source Height-54',
         'zDetFace-Source Width-55',
         'zDetFace-Asset Visible-56',
-        'zDetFace-Hidden/Asset Hidden-57',
-        'zDetFace-In Trash/Recently Deleted-58',
+        'zDetFace-Hidden-57',
+        'zDetFace-In Trash-58',
         'zDetFace-Cloud Local State-59',
         'zDetFace-Training Type-60',
         'zDetFace.Pose Yaw-61',

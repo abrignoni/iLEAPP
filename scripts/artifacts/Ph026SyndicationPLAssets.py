@@ -22,10 +22,10 @@ __artifacts_v2__ = {
                  " since 2001-01-01 UTC and are reported in UTC to the whole second. The EXIF string is "
                  "shown as stored and carries no zone on the rows seen. On the 19 rows that have a string,"
                  " it equals Date Created shifted by the time zone offset stored with the same asset. Each"
-                 " time header except SortToken follows the stored column name. Which event the time marks"
+                 " time header follows the stored column name. Which event the time marks"
                  " is not established. SortToken is a FLOAT column, not a date column. The module shows it"
-                 " as a time. It equals Date Created on all 20 rows. A stored 0 is left blank. What it "
-                 "marks, and the CameraRoll in its header, are not established. iOS 27 is read with the "
+                 " as a time. It equals Date Created on all 20 rows. A stored 0 is left blank. What it marks is not established. "
+                 "iOS 27 is read with the "
                  "same query as iOS 26. No image in sample_data is iOS 27. On iOS 27 the album list join "
                  "table and its column (Z_32ALBUMLISTS and Z_32ALBUMS on iOS 26) take the GenericAlbum "
                  "entity number from the Z_PRIMARYKEY table of the store before the query runs."),
@@ -89,11 +89,11 @@ __artifacts_v2__ = {
                  "stored as seconds since 2001-01-01 UTC and are reported in UTC to the whole second. The "
                  "EXIF string is shown as stored and carries no zone on the rows seen. On the 158 rows "
                  "that have a string and a stored offset, it equals Date Created shifted by the time zone "
-                 "offset stored with the same asset. Each time header except SortToken follows the stored "
+                 "offset stored with the same asset. Each time header follows the stored "
                  "column name. Which event the time marks is not established. SortToken is a FLOAT column,"
                  " not a date column. The module shows it as a time. It equals Date Created on all 177 "
-                 "rows where it is not 0. A stored 0 is left blank, as on the other 93. What it marks, and"
-                 " the CameraRoll in its header, are not established. The SWYConverszGenAlbum dates belong"
+                 "rows where it is not 0. A stored 0 is left blank, as on the other 93. What it marks is not established. "
+                 "The SWYConverszGenAlbum dates belong"
                  " to the conversation record, not to the asset. The Ph025.2 notes say what is known about"
                  " them. The images with rows run iOS 15.3.1 to 26.5.2. iOS 27 is read with the same query"
                  " as iOS 26. No image in sample_data is iOS 27. On iOS 27 the album list join table and "
@@ -184,7 +184,7 @@ def Ph026_1SyndicationIDAssetsPhDaPsql(context):
         zAsset.ZVISIBILITYSTATE AS 'zAsset-ZVISIBILITYSTATE Raw Value',
         zAsset.ZSAVEDASSETTYPE AS 'zAsset-ZSAVEDASSETTYPE Raw Value',
         zAddAssetAttr.ZSHARETYPE AS 'zAddAssetAttr-ZSHARETYPE Raw Value',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -247,7 +247,7 @@ def Ph026_1SyndicationIDAssetsPhDaPsql(context):
         'zAsset-ZVISIBILITYSTATE Raw Value-17',
         'zAsset-ZSAVEDASSETTYPE Raw Value-18',
         'zAddAssetAttr-ZSHARETYPE Raw Value-19',
-        ('zAsset- SortToken -CameraRoll-20', 'datetime'),
+        ('zAsset-SortToken-20', 'datetime'),
         ('zAsset-Added Date-21', 'datetime'),
         ('zCldMast-Creation Date-22', 'datetime'),
         'zAddAssetAttr-Time Zone Name-23',
@@ -305,7 +305,7 @@ def Ph026_1SyndicationIDAssetsPhDaPsql(context):
         zAsset.ZSAVEDASSETTYPE AS 'zAsset-ZSAVEDASSETTYPE Raw Value',
         zAddAssetAttr.ZSHARETYPE AS 'zAddAssetAttr-ZSHARETYPE Raw Value',
         zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE AS 'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -372,7 +372,7 @@ def Ph026_1SyndicationIDAssetsPhDaPsql(context):
         'zAsset-ZSAVEDASSETTYPE Raw Value-18',
         'zAddAssetAttr-ZSHARETYPE Raw Value-19',
         'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value-20',
-        ('zAsset- SortToken -CameraRoll-21', 'datetime'),
+        ('zAsset-SortToken-21', 'datetime'),
         ('zAsset-Added Date-22', 'datetime'),
         ('zCldMast-Creation Date-23', 'datetime'),
         'zAddAssetAttr-Time Zone Name-24',
@@ -432,7 +432,7 @@ def Ph026_1SyndicationIDAssetsPhDaPsql(context):
         zAsset.ZSAVEDASSETTYPE AS 'zAsset-ZSAVEDASSETTYPE Raw Value',
         zAddAssetAttr.ZSHARETYPE AS 'zAddAssetAttr-ZSHARETYPE Raw Value',
         zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE AS 'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -499,7 +499,7 @@ def Ph026_1SyndicationIDAssetsPhDaPsql(context):
         'zAsset-ZSAVEDASSETTYPE Raw Value-18',
         'zAddAssetAttr-ZSHARETYPE Raw Value-19',
         'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value-20',
-        ('zAsset- SortToken -CameraRoll-21', 'datetime'),
+        ('zAsset-SortToken-21', 'datetime'),
         ('zAsset-Added Date-22', 'datetime'),
         ('zCldMast-Creation Date-23', 'datetime'),
         'zAddAssetAttr-Time Zone Name-24',
@@ -559,7 +559,7 @@ def Ph026_1SyndicationIDAssetsPhDaPsql(context):
         zAsset.ZSAVEDASSETTYPE AS 'zAsset-ZSAVEDASSETTYPE Raw Value',
         zAddAssetAttr.ZSHARETYPE AS 'zAddAssetAttr-ZSHARETYPE Raw Value',
         zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE AS 'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -627,7 +627,7 @@ def Ph026_1SyndicationIDAssetsPhDaPsql(context):
         'zAsset-ZSAVEDASSETTYPE Raw Value-18',
         'zAddAssetAttr-ZSHARETYPE Raw Value-19',
         'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value-20',
-        ('zAsset- SortToken -CameraRoll-21', 'datetime'),
+        ('zAsset-SortToken-21', 'datetime'),
         ('zAsset-Added Date-22', 'datetime'),
         ('zCldMast-Creation Date-23', 'datetime'),
         'zAddAssetAttr-Time Zone Name-24',
@@ -688,7 +688,7 @@ def Ph026_1SyndicationIDAssetsPhDaPsql(context):
         zAsset.ZSAVEDASSETTYPE AS 'zAsset-ZSAVEDASSETTYPE Raw Value',
         zAddAssetAttr.ZSHARETYPE AS 'zAddAssetAttr-ZSHARETYPE Raw Value',
         zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE AS 'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -756,7 +756,7 @@ def Ph026_1SyndicationIDAssetsPhDaPsql(context):
         'zAsset-ZSAVEDASSETTYPE Raw Value-18',
         'zAddAssetAttr-ZSHARETYPE Raw Value-19',
         'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value-20',
-        ('zAsset- SortToken -CameraRoll-21', 'datetime'),
+        ('zAsset-SortToken-21', 'datetime'),
         ('zAsset-Added Date-22', 'datetime'),
         ('zCldMast-Creation Date-23', 'datetime'),
         'zAddAssetAttr-Time Zone Name-24',
@@ -836,7 +836,7 @@ def Ph026_2SyndicationPLAssetsSyndPL(context):
         zAsset.ZVISIBILITYSTATE AS 'zAsset-ZVISIBILITYSTATE Raw Value',
         zAsset.ZSAVEDASSETTYPE AS 'zAsset-ZSAVEDASSETTYPE Raw Value',
         zAddAssetAttr.ZSHARETYPE AS 'zAddAssetAttr-ZSHARETYPE Raw Value',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -899,7 +899,7 @@ def Ph026_2SyndicationPLAssetsSyndPL(context):
         'zAsset-ZVISIBILITYSTATE Raw Value-17',
         'zAsset-ZSAVEDASSETTYPE Raw Value-18',
         'zAddAssetAttr-ZSHARETYPE Raw Value-19',
-        ('zAsset- SortToken -CameraRoll-20', 'datetime'),
+        ('zAsset-SortToken-20', 'datetime'),
         ('zAsset-Added Date-21', 'datetime'),
         ('zCldMast-Creation Date-22', 'datetime'),
         'zAddAssetAttr-Time Zone Name-23',
@@ -957,7 +957,7 @@ def Ph026_2SyndicationPLAssetsSyndPL(context):
         zAsset.ZSAVEDASSETTYPE AS 'zAsset-ZSAVEDASSETTYPE Raw Value',
         zAddAssetAttr.ZSHARETYPE AS 'zAddAssetAttr-ZSHARETYPE Raw Value',
         zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE AS 'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1024,7 +1024,7 @@ def Ph026_2SyndicationPLAssetsSyndPL(context):
         'zAsset-ZSAVEDASSETTYPE Raw Value-18',
         'zAddAssetAttr-ZSHARETYPE Raw Value-19',
         'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value-20',
-        ('zAsset- SortToken -CameraRoll-21', 'datetime'),
+        ('zAsset-SortToken-21', 'datetime'),
         ('zAsset-Added Date-22', 'datetime'),
         ('zCldMast-Creation Date-23', 'datetime'),
         'zAddAssetAttr-Time Zone Name-24',
@@ -1084,7 +1084,7 @@ def Ph026_2SyndicationPLAssetsSyndPL(context):
         zAsset.ZSAVEDASSETTYPE AS 'zAsset-ZSAVEDASSETTYPE Raw Value',
         zAddAssetAttr.ZSHARETYPE AS 'zAddAssetAttr-ZSHARETYPE Raw Value',
         zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE AS 'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1151,7 +1151,7 @@ def Ph026_2SyndicationPLAssetsSyndPL(context):
         'zAsset-ZSAVEDASSETTYPE Raw Value-18',
         'zAddAssetAttr-ZSHARETYPE Raw Value-19',
         'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value-20',
-        ('zAsset- SortToken -CameraRoll-21', 'datetime'),
+        ('zAsset-SortToken-21', 'datetime'),
         ('zAsset-Added Date-22', 'datetime'),
         ('zCldMast-Creation Date-23', 'datetime'),
         'zAddAssetAttr-Time Zone Name-24',
@@ -1211,7 +1211,7 @@ def Ph026_2SyndicationPLAssetsSyndPL(context):
         zAsset.ZSAVEDASSETTYPE AS 'zAsset-ZSAVEDASSETTYPE Raw Value',
         zAddAssetAttr.ZSHARETYPE AS 'zAddAssetAttr-ZSHARETYPE Raw Value',
         zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE AS 'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1279,7 +1279,7 @@ def Ph026_2SyndicationPLAssetsSyndPL(context):
         'zAsset-ZSAVEDASSETTYPE Raw Value-18',
         'zAddAssetAttr-ZSHARETYPE Raw Value-19',
         'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value-20',
-        ('zAsset- SortToken -CameraRoll-21', 'datetime'),
+        ('zAsset-SortToken-21', 'datetime'),
         ('zAsset-Added Date-22', 'datetime'),
         ('zCldMast-Creation Date-23', 'datetime'),
         'zAddAssetAttr-Time Zone Name-24',
@@ -1340,7 +1340,7 @@ def Ph026_2SyndicationPLAssetsSyndPL(context):
         zAsset.ZSAVEDASSETTYPE AS 'zAsset-ZSAVEDASSETTYPE Raw Value',
         zAddAssetAttr.ZSHARETYPE AS 'zAddAssetAttr-ZSHARETYPE Raw Value',
         zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE AS 'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1408,7 +1408,7 @@ def Ph026_2SyndicationPLAssetsSyndPL(context):
         'zAsset-ZSAVEDASSETTYPE Raw Value-18',
         'zAddAssetAttr-ZSHARETYPE Raw Value-19',
         'zAsset-ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE Raw Value-20',
-        ('zAsset- SortToken -CameraRoll-21', 'datetime'),
+        ('zAsset-SortToken-21', 'datetime'),
         ('zAsset-Added Date-22', 'datetime'),
         ('zCldMast-Creation Date-23', 'datetime'),
         'zAddAssetAttr-Time Zone Name-24',

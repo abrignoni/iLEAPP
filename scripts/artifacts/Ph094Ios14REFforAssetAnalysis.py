@@ -881,13 +881,13 @@ def Ph094_1iOS14RefforAssetAnalysisPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZLOCALPUBLISHSTATE || ''
 		END AS 'SPLzShare-Local Publish State-SPL',
 		CASE zShare.ZPUBLICPERMISSION
-			WHEN 1 THEN '1-Public_Premission_Denied-Private-1'
-			WHEN 2 THEN '2-Public_Premission_Granted-Public-2'
+			WHEN 1 THEN '1-Public_Permission_Denied-Private-1'
+			WHEN 2 THEN '2-Public_Permission_Granted-Public-2'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZPUBLICPERMISSION || ''
 		END AS 'zShare-Public Permission-CMM',
 		CASE SPLzShare.ZPUBLICPERMISSION
-			WHEN 1 THEN '1-Public_Premission_Denied-Private-1'
-			WHEN 2 THEN '2-Public_Premission_Granted-Public-2'
+			WHEN 1 THEN '1-Public_Permission_Denied-Private-1'
+			WHEN 2 THEN '2-Public_Permission_Granted-Public-2'
 			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZPUBLICPERMISSION || ''
 		END AS 'SPLzShare-Public Permission-SPL',
 		zShare.ZORIGINATINGSCOPEIDENTIFIER AS 'zShare-Originating Scope ID-CMM',
@@ -985,11 +985,11 @@ def Ph094_1iOS14RefforAssetAnalysisPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.ZROLE || ''
 		END AS 'SPLzSharePartic-Role',
 		CASE zSharePartic.ZPERMISSION
-			WHEN 3 THEN '3-Participant-has-Full-Premissions-3'
+			WHEN 3 THEN '3-Participant-has-Full-Permissions-3'
 			ELSE 'Unknown-New-Value!: ' || zSharePartic.ZPERMISSION || ''
 		END AS 'zSharePartic-Permission',
 		CASE SPLzSharePartic.ZPERMISSION
-			WHEN 3 THEN '3-Participant-has-Full-Premissions-3'
+			WHEN 3 THEN '3-Participant-has-Full-Permissions-3'
 			ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.ZPERMISSION || ''
 		END AS 'SPLzSharePartic-Permission',
 		zSharePartic.ZUSERIDENTIFIER AS 'zSharePartic-User ID',
@@ -5387,13 +5387,13 @@ def Ph094_2iOS14RefforAssetAnalysisSyndPL(context):
 			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZLOCALPUBLISHSTATE || ''
 		END AS 'SPLzShare-Local Publish State-SPL',
 		CASE zShare.ZPUBLICPERMISSION
-			WHEN 1 THEN '1-Public_Premission_Denied-Private-1'
-			WHEN 2 THEN '2-Public_Premission_Granted-Public-2'
+			WHEN 1 THEN '1-Public_Permission_Denied-Private-1'
+			WHEN 2 THEN '2-Public_Permission_Granted-Public-2'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZPUBLICPERMISSION || ''
 		END AS 'zShare-Public Permission-CMM',
 		CASE SPLzShare.ZPUBLICPERMISSION
-			WHEN 1 THEN '1-Public_Premission_Denied-Private-1'
-			WHEN 2 THEN '2-Public_Premission_Granted-Public-2'
+			WHEN 1 THEN '1-Public_Permission_Denied-Private-1'
+			WHEN 2 THEN '2-Public_Permission_Granted-Public-2'
 			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZPUBLICPERMISSION || ''
 		END AS 'SPLzShare-Public Permission-SPL',
 		zShare.ZORIGINATINGSCOPEIDENTIFIER AS 'zShare-Originating Scope ID-CMM',
@@ -5491,11 +5491,11 @@ def Ph094_2iOS14RefforAssetAnalysisSyndPL(context):
 			ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.ZROLE || ''
 		END AS 'SPLzSharePartic-Role',
 		CASE zSharePartic.ZPERMISSION
-			WHEN 3 THEN '3-Participant-has-Full-Premissions-3'
+			WHEN 3 THEN '3-Participant-has-Full-Permissions-3'
 			ELSE 'Unknown-New-Value!: ' || zSharePartic.ZPERMISSION || ''
 		END AS 'zSharePartic-Permission',
 		CASE SPLzSharePartic.ZPERMISSION
-			WHEN 3 THEN '3-Participant-has-Full-Premissions-3'
+			WHEN 3 THEN '3-Participant-has-Full-Permissions-3'
 			ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.ZPERMISSION || ''
 		END AS 'SPLzSharePartic-Permission',
 		zSharePartic.ZUSERIDENTIFIER AS 'zSharePartic-User ID',
