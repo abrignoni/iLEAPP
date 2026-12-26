@@ -20,7 +20,7 @@ __artifacts_v2__ = {
         "author": "Scott Koenig, Claude",
         "creation_date": "2026-05-28",
         "created_date": "2025-01-05",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "Acquisition that contains PhotoData-Photos.sqlite",
         "category": "Photos.sqlite",
         "notes": "The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z61SHARE and SPLzSharePartic-z61SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes and zUserFeedback dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAssetAnalyState-Sort Token is a FLOAT column, not a date column. It is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset's Date Created. Those values were rounded to 64 seconds, so the seconds shown are not exact. What it marks is not established. A stored 0 is left blank. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on iphone14plus_ios18, iphone14plus_ios18_mvs2025, dexter_ios18, iphone12_ios18 and hc_ios18_7, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns.",
@@ -67,7 +67,7 @@ __artifacts_v2__ = {
         "author": "Scott Koenig, Claude",
         "creation_date": "2026-05-28",
         "created_date": "2025-01-05",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "Acquisition that contains Syndication.photoslibrary-database-Photos.sqlite",
         "category": "Photos.sqlite",
         "notes": "The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z61SHARE and SPLzSharePartic-z61SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes and zUserFeedback dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAssetAnalyState-Sort Token is a FLOAT column, not a date column. It is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset's Date Created. Those values were rounded to 64 seconds, so the seconds shown are not exact. What it marks is not established. A stored 0 is left blank. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on iphone14plus_ios18, iphone14plus_ios18_mvs2025, dexter_ios18, iphone12_ios18 and hc_ios18_7, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns.",
@@ -111,7 +111,7 @@ __artifacts_v2__ = {
         "author": "Scott Koenig, Claude",
         "creation_date": "2026-05-28",
         "created_date": "2025-02-05",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "Acquisition that contains Library GenPlay Photos.sqlite",
         "category": "Photos.sqlite",
         "notes": "The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z61SHARE and SPLzSharePartic-z61SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The zCldRes and zUserFeedback dates, zCldRes-Prunedat included, are converted from seconds since 2001-01-01 UTC. zAssetAnalyState-Sort Token is a FLOAT column, not a date column. It is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset's Date Created. Those values were rounded to 64 seconds, so the seconds shown are not exact. What it marks is not established. A stored 0 is left blank. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on dexter_ios18, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns.",
@@ -1142,23 +1142,23 @@ def Ph098_1iOS18RefforAssetAnalysisPhDaPsql(context):
 			WHEN 3 THEN '3-SPL-Actively-Sharing-3'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZSTATUS || ''
 		END AS 'zShare-Status-CMM',
-		CASE zShare.ZSTATUS
+		CASE SPLzShare.ZSTATUS
 			WHEN 1 THEN '1-Active_Share-CMM_or_SPL-1'
 			WHEN 3 THEN '3-SPL-Actively-Sharing-3'
-			ELSE 'Unknown-New-Value!: ' || zShare.ZSTATUS || ''
-		END AS 'zShare-Status-SPL',
+			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZSTATUS || ''
+		END AS 'SPLzShare-Status-SPL',
 		CASE zShare.ZSCOPETYPE
 			WHEN 2 THEN '2-iCloudLink-CMMoment-2'
 			WHEN 4 THEN '4-iCld-Shared-Photo-Library-SPL-4'
 			WHEN 5 THEN '5-SPL-Active-Participant-5'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZSCOPETYPE || ''
 		END AS 'zShare-Scope Type-CMM',
-		CASE zShare.ZSCOPETYPE
+		CASE SPLzShare.ZSCOPETYPE
 			WHEN 2 THEN '2-iCloudLink-CMMoment-2'
 			WHEN 4 THEN '4-iCld-Shared-Photo-Library-SPL-4'
 			WHEN 5 THEN '5-SPL-Active-Participant-5'
-			ELSE 'Unknown-New-Value!: ' || zShare.ZSCOPETYPE || ''
-		END AS 'zShare-Scope Type-SPL',
+			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZSCOPETYPE || ''
+		END AS 'SPLzShare-Scope Type-SPL',
 		CASE zShare.ZLOCALPUBLISHSTATE
 			WHEN 2 THEN '2-Published-2'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZLOCALPUBLISHSTATE || ''
@@ -1341,10 +1341,10 @@ def Ph098_1iOS18RefforAssetAnalysisPhDaPsql(context):
 			WHEN 1 THEN '1-Participant-Is_CloudStorageOwner-1'
 			ELSE 'Unknown-New-Value!: ' || zSharePartic.ZISCURRENTUSER || ''
 		END AS 'zSharePartic-Is Current User',
-		CASE zSharePartic.ZISCURRENTUSER
+		CASE SPLzSharePartic.ZISCURRENTUSER
 			WHEN 0 THEN '0-Participant-Not_This_User-0'
 			WHEN 1 THEN '1-Participant-Is_This_User-1'
-			ELSE 'Unknown-New-Value!: ' || zSharePartic.ZISCURRENTUSER || ''
+			ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.ZISCURRENTUSER || ''
 		END AS 'SPLzSharePartic-Is Current User',
 		CASE zSharePartic.ZROLE
 			WHEN 1 THEN '1-Participant-is-Owner-Role-1'
@@ -3338,9 +3338,9 @@ def Ph098_1iOS18RefforAssetAnalysisPhDaPsql(context):
         'zSharePartic-z61SHARE-340',
         'SPLzSharePartic-z61SHARE-341',
         'zShare-Status-CMM-342',
-        'zShare-Status-SPL-343',
+        'SPLzShare-Status-SPL-343',
         'zShare-Scope Type-CMM-344',
-        'zShare-Scope Type-SPL-345',
+        'SPLzShare-Scope Type-SPL-345',
         'zShare-Local Publish State-CMM-346',
         'SPLzShare-Local Publish State-SPL-347',
         'zShare-Public Permission-CMM-348',
@@ -5174,23 +5174,23 @@ def Ph098_2iOS18RefforAssetAnalysisSyndPL(context):
 			WHEN 3 THEN '3-SPL-Actively-Sharing-3'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZSTATUS || ''
 		END AS 'zShare-Status-CMM',
-		CASE zShare.ZSTATUS
+		CASE SPLzShare.ZSTATUS
 			WHEN 1 THEN '1-Active_Share-CMM_or_SPL-1'
 			WHEN 3 THEN '3-SPL-Actively-Sharing-3'
-			ELSE 'Unknown-New-Value!: ' || zShare.ZSTATUS || ''
-		END AS 'zShare-Status-SPL',
+			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZSTATUS || ''
+		END AS 'SPLzShare-Status-SPL',
 		CASE zShare.ZSCOPETYPE
 			WHEN 2 THEN '2-iCloudLink-CMMoment-2'
 			WHEN 4 THEN '4-iCld-Shared-Photo-Library-SPL-4'
 			WHEN 5 THEN '5-SPL-Active-Participant-5'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZSCOPETYPE || ''
 		END AS 'zShare-Scope Type-CMM',
-		CASE zShare.ZSCOPETYPE
+		CASE SPLzShare.ZSCOPETYPE
 			WHEN 2 THEN '2-iCloudLink-CMMoment-2'
 			WHEN 4 THEN '4-iCld-Shared-Photo-Library-SPL-4'
 			WHEN 5 THEN '5-SPL-Active-Participant-5'
-			ELSE 'Unknown-New-Value!: ' || zShare.ZSCOPETYPE || ''
-		END AS 'zShare-Scope Type-SPL',
+			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZSCOPETYPE || ''
+		END AS 'SPLzShare-Scope Type-SPL',
 		CASE zShare.ZLOCALPUBLISHSTATE
 			WHEN 2 THEN '2-Published-2'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZLOCALPUBLISHSTATE || ''
@@ -5373,10 +5373,10 @@ def Ph098_2iOS18RefforAssetAnalysisSyndPL(context):
 			WHEN 1 THEN '1-Participant-Is_CloudStorageOwner-1'
 			ELSE 'Unknown-New-Value!: ' || zSharePartic.ZISCURRENTUSER || ''
 		END AS 'zSharePartic-Is Current User',
-		CASE zSharePartic.ZISCURRENTUSER
+		CASE SPLzSharePartic.ZISCURRENTUSER
 			WHEN 0 THEN '0-Participant-Not_This_User-0'
 			WHEN 1 THEN '1-Participant-Is_This_User-1'
-			ELSE 'Unknown-New-Value!: ' || zSharePartic.ZISCURRENTUSER || ''
+			ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.ZISCURRENTUSER || ''
 		END AS 'SPLzSharePartic-Is Current User',
 		CASE zSharePartic.ZROLE
 			WHEN 1 THEN '1-Participant-is-Owner-Role-1'
@@ -7370,9 +7370,9 @@ def Ph098_2iOS18RefforAssetAnalysisSyndPL(context):
         'zSharePartic-z61SHARE-340',
         'SPLzSharePartic-z61SHARE-341',
         'zShare-Status-CMM-342',
-        'zShare-Status-SPL-343',
+        'SPLzShare-Status-SPL-343',
         'zShare-Scope Type-CMM-344',
-        'zShare-Scope Type-SPL-345',
+        'SPLzShare-Scope Type-SPL-345',
         'zShare-Local Publish State-CMM-346',
         'SPLzShare-Local Publish State-SPL-347',
         'zShare-Public Permission-CMM-348',
@@ -9207,23 +9207,23 @@ def Ph098_3iOS18RefforAssetAnalysisGenPlayPsql(context):
 			WHEN 3 THEN '3-SPL-Actively-Sharing-3'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZSTATUS || ''
 		END AS 'zShare-Status-CMM',
-		CASE zShare.ZSTATUS
+		CASE SPLzShare.ZSTATUS
 			WHEN 1 THEN '1-Active_Share-CMM_or_SPL-1'
 			WHEN 3 THEN '3-SPL-Actively-Sharing-3'
-			ELSE 'Unknown-New-Value!: ' || zShare.ZSTATUS || ''
-		END AS 'zShare-Status-SPL',
+			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZSTATUS || ''
+		END AS 'SPLzShare-Status-SPL',
 		CASE zShare.ZSCOPETYPE
 			WHEN 2 THEN '2-iCloudLink-CMMoment-2'
 			WHEN 4 THEN '4-iCld-Shared-Photo-Library-SPL-4'
 			WHEN 5 THEN '5-SPL-Active-Participant-5'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZSCOPETYPE || ''
 		END AS 'zShare-Scope Type-CMM',
-		CASE zShare.ZSCOPETYPE
+		CASE SPLzShare.ZSCOPETYPE
 			WHEN 2 THEN '2-iCloudLink-CMMoment-2'
 			WHEN 4 THEN '4-iCld-Shared-Photo-Library-SPL-4'
 			WHEN 5 THEN '5-SPL-Active-Participant-5'
-			ELSE 'Unknown-New-Value!: ' || zShare.ZSCOPETYPE || ''
-		END AS 'zShare-Scope Type-SPL',
+			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZSCOPETYPE || ''
+		END AS 'SPLzShare-Scope Type-SPL',
 		CASE zShare.ZLOCALPUBLISHSTATE
 			WHEN 2 THEN '2-Published-2'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZLOCALPUBLISHSTATE || ''
@@ -9406,10 +9406,10 @@ def Ph098_3iOS18RefforAssetAnalysisGenPlayPsql(context):
 			WHEN 1 THEN '1-Participant-Is_CloudStorageOwner-1'
 			ELSE 'Unknown-New-Value!: ' || zSharePartic.ZISCURRENTUSER || ''
 		END AS 'zSharePartic-Is Current User',
-		CASE zSharePartic.ZISCURRENTUSER
+		CASE SPLzSharePartic.ZISCURRENTUSER
 			WHEN 0 THEN '0-Participant-Not_This_User-0'
 			WHEN 1 THEN '1-Participant-Is_This_User-1'
-			ELSE 'Unknown-New-Value!: ' || zSharePartic.ZISCURRENTUSER || ''
+			ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.ZISCURRENTUSER || ''
 		END AS 'SPLzSharePartic-Is Current User',
 		CASE zSharePartic.ZROLE
 			WHEN 1 THEN '1-Participant-is-Owner-Role-1'
@@ -11403,9 +11403,9 @@ def Ph098_3iOS18RefforAssetAnalysisGenPlayPsql(context):
         'zSharePartic-z61SHARE-340',
         'SPLzSharePartic-z61SHARE-341',
         'zShare-Status-CMM-342',
-        'zShare-Status-SPL-343',
+        'SPLzShare-Status-SPL-343',
         'zShare-Scope Type-CMM-344',
-        'zShare-Scope Type-SPL-345',
+        'SPLzShare-Scope Type-SPL-345',
         'zShare-Local Publish State-CMM-346',
         'SPLzShare-Local Publish State-SPL-347',
         'zShare-Public Permission-CMM-348',

@@ -242,6 +242,25 @@ class TestPhotosHeaderAlignment(unittest.TestCase):
         self.assertTrue(problems("'zAsset-Focal Length in 35MM-1', ", ''), 'header left out')
         self.assertTrue(problems(', row[3]', ''), 'column not reported')
 
+    def test_shared_photo_library_columns_read_the_shared_photo_library_tables(self):
+        seen, problems = set(), []
+        for path in sorted(ARTIFACTS.glob('Ph*.py')):
+            if path.stem in QUERY_BUILT_AT_RUN_TIME:
+                continue
+            for ios, columns, _, _ in branches(path.read_text(encoding='utf-8')):
+                both = any('SPLzShare.' in sql for sql, _ in columns)
+                for sql, alias in columns:
+                    table = re.match(r'SPLz\w+(?=-)', alias)
+                    if both and re.match(r'zShare-.*-SPL( |$)', alias):
+                        problems.append(f'{path.stem} {ios}: {alias!r} is named for the other share')
+                    if table:
+                        seen.add(table.group())
+                        read = set(re.findall(r'(\w+)\.\w+', re.sub(r"'[^']*'", '', sql)))
+                        if read != {table.group()}:
+                            problems.append(f'{path.stem} {ios}: {alias!r} reads {sorted(read)}')
+        self.assertEqual(problems, [])
+        self.assertEqual(seen, {'SPLzShare', 'SPLzSharePartic'})
+
 
 if __name__ == '__main__':
     unittest.main()
