@@ -55,7 +55,7 @@ __artifacts_v2__ = {
                        "seconds and the reason as stored",
         'author': '@AlexisBrignoni, Claude',
         'creation_date': '2026-07-29',
-        'last_update_date': '2026-12-24',
+        'last_update_date': '2026-12-25',
         'requirements': 'none',
         'category': 'Accounts & Credentials',
         'notes': (
@@ -71,10 +71,14 @@ __artifacts_v2__ = {
             'value (decompiled iOS 18.2, '
             'https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit.m#L41594-L41640). '
             'Which date it compares is not visible in the decompiled code. An empty table or a '
-            'missing device does not show that no device was removed. The mid column keeps its '
-            "database name. In Apple's AuthKit code (class AKRemoteDevice, decompiled iOS 18.2) the "
-            'key of this name is read into machineId '
-            '(https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AKRemoteDevice.m#L143-L153).'),
+            'missing device does not show that no device was removed. machineId is the name in '
+            "Apple's AuthKit code, with the database column in brackets. Class AKRemoteDevice reads "
+            'the key mid into a property named machineId (decompiled iOS 18.2, '
+            'https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AKRemoteDevice.m#L143-L153). '
+            'akd passes machineId as the first value when it saves a deleted device (same version, '
+            'https://github.com/EthanArbuckle/iPhone17-1_18.2_22C152_Restore/blob/e26ed4563f78871c59d2d96856756a65d62517e5/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit.m#L41227-L41334), '
+            'and mid is the first column of this table. No source was found for what machineId '
+            'identifies.'),
         'paths': ('*/mobile/Library/Application Support/com.apple.akd/devicelist.db*',),
         'output_types': 'standard',
         'artifact_icon': 'device-mobile-off',
@@ -187,7 +191,7 @@ def appleAccountDeletedDeviceList(context):
     data_list = []
     data_headers = (
         ('Deleted', 'datetime'), ('Last Updated', 'datetime'), 'Reason Code',
-        'mid', 'altDSID')
+        'machineId (mid)', 'altDSID')
     if not source_path or not does_table_exist_in_db(source_path, 'deleted_device_list'):
         return data_headers, data_list, source_path
 
