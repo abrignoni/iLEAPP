@@ -22,7 +22,7 @@ __artifacts_v2__ = {
 'date': '2025-01-05',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z54SHARE and SPLzSharePartic-z54SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. zAsset- SortToken -CameraRoll and zAssetAnalyState-Sort Token are FLOAT columns, not date columns. The first is shown as a time because it is close to Date Created on most PhotoData assets. The second is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so its seconds are not exact. What either one marks, and the CameraRoll in the first header, are not established. A stored 0 is left blank in both. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on magnet_ios16, belkactf6_tar, abe_ios16, felix23_ios16 and hexordia_ios1651, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns.',
+'notes': 'The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z54SHARE and SPLzSharePartic-z54SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. zAsset-SortToken and zAssetAnalyState-Sort Token are FLOAT columns, not date columns. The first is shown as a time because it is close to Date Created on most PhotoData assets. The second is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so its seconds are not exact. What either one marks is not established. A stored 0 is left blank in both. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on magnet_ios16, belkactf6_tar, abe_ios16, felix23_ios16 and hexordia_ios1651, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns.',
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "database",
@@ -68,7 +68,7 @@ __artifacts_v2__ = {
 'date': '2025-01-05',
 'requirements': 'Acquisition that contains Syndication.photoslibrary-database-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': 'The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z54SHARE and SPLzSharePartic-z54SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. zAsset- SortToken -CameraRoll and zAssetAnalyState-Sort Token are FLOAT columns, not date columns. The first is shown as a time because it is close to Date Created on most PhotoData assets. The second is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so its seconds are not exact. What either one marks, and the CameraRoll in the first header, are not established. A stored 0 is left blank in both. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on magnet_ios16, belkactf6_tar, abe_ios16, felix23_ios16 and hexordia_ios1651, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns.',
+'notes': 'The zGenAlbum-zENT- Entity columns, zShare-zENT-CMM, SPLzShare-zENT-SPL, zSharePartic-z54SHARE and SPLzSharePartic-z54SHARE show the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. zAsset-SortToken and zAssetAnalyState-Sort Token are FLOAT columns, not date columns. The first is shown as a time because it is close to Date Created on most PhotoData assets. The second is shown as a time because on ctf2020_ios12 and hickman_ios13 every value was within 32 seconds of the asset\'s Date Created. Those values were rounded to 64 seconds, so its seconds are not exact. What either one marks is not established. A stored 0 is left blank in both. ZCLOUDRESOURCE, ZUSERFEEDBACK and ZASSETANALYSISSTATE are empty on magnet_ios16, belkactf6_tar, abe_ios16, felix23_ios16 and hexordia_ios1651, so no real value has been seen in the zCldRes and zUserFeedback date columns or in the zAssetAnalyState columns.',
 'paths': ('*/mobile/Library/Photos/Libraries/Syndication.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "database",
@@ -124,7 +124,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         query = '''
 		SELECT
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
 		CASE zAsset.ZCOMPLETE
 			WHEN 1 THEN '1-Yes-1'
 		END AS 'zAsset Complete',
@@ -178,7 +178,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 			WHEN 1 THEN '1-Flash Fired-1'
 			ELSE 'Unknown-New-Value!: ' || zExtAttr.ZFLASHFIRED || ''
 		END AS 'zExtAttr-Flash Fired',
-		zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Lenght',
+		zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Length',
 		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Lenth in 35MM',
 		zExtAttr.ZDIGITALZOOMRATIO AS 'zExtAttr-Digital Zoom Ratio',
 		CASE zAsset.ZDERIVEDCAMERACAPTUREDEVICE
@@ -849,7 +849,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		END AS 'zIntResou-PTP Trashed State',
 		zIntResou.ZCLOUDDELETEASSETUUIDWITHRESOURCETYPE AS 'zIntResou-Cloud Delete Asset UUID With Resource Type-4TableStart',
 		DateTime(zMedAnlyAstAttr.ZMEDIAANALYSISTIMESTAMP + 978307200, 'UNIXEPOCH') AS 'zMedAnlyAstAttr-Media Analysis Timestamp',
-		DateTime(zAsset.ZANALYSISSTATEMODIFICATIONDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Analysis State Modificaion Date',
+		DateTime(zAsset.ZANALYSISSTATEMODIFICATIONDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Analysis State Modification Date',
 		zAddAssetAttr.ZPENDINGVIEWCOUNT AS 'zAddAssetAttr- Pending View Count',
 		zAddAssetAttr.ZVIEWCOUNT AS 'zAddAssetAttr- View Count',
 		zAddAssetAttr.ZPENDINGPLAYCOUNT AS 'zAddAssetAttr- Pending Play Count',
@@ -1000,7 +1000,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 			WHEN 0 THEN 'Asset Not Liked-0'
 			WHEN 1 THEN 'Asset Liked-1'
 			ELSE 'Unknown-New-Value!: ' || zCldSharedCommentLiked.ZISLIKE || ''
-		END AS 'zCldSharedComment-Liked',
+		END AS 'zCldSharedCommentLiked-Is Like',
 		CASE zAddAssetAttr.ZSHARETYPE
 			WHEN 0 THEN '0-Not_Shared-or-Shared_via_Phy_Device_StillTesting-0'
 			WHEN 1 THEN '1-Shared_via_iCldPhotos_Web-or-Other_Device_StillTesting-1'
@@ -1049,13 +1049,13 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZLOCALPUBLISHSTATE || ''
 		END AS 'SPLzShare-Local Publish State-SPL',
 		CASE zShare.ZPUBLICPERMISSION
-			WHEN 1 THEN '1-Public_Premission_Denied-Private-1'
-			WHEN 2 THEN '2-Public_Premission_Granted-Public-2'
+			WHEN 1 THEN '1-Public_Permission_Denied-Private-1'
+			WHEN 2 THEN '2-Public_Permission_Granted-Public-2'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZPUBLICPERMISSION || ''
 		END AS 'zShare-Public Permission-CMM',
 		CASE SPLzShare.ZPUBLICPERMISSION
-			WHEN 1 THEN '1-Public_Premission_Denied-Private-1'
-			WHEN 2 THEN '2-Public_Premission_Granted-Public-2'
+			WHEN 1 THEN '1-Public_Permission_Denied-Private-1'
+			WHEN 2 THEN '2-Public_Permission_Granted-Public-2'
 			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZPUBLICPERMISSION || ''
 		END AS 'SPLzShare-Public Permission-SPL',
 		zShare.ZORIGINATINGSCOPEIDENTIFIER AS 'zShare-Originating Scope ID-CMM',
@@ -1178,11 +1178,11 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		CASE zShare.ZSHOULDIGNOREBUDGETS
 			WHEN 1 THEN '1-StillTesting-CMM-1'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZSHOULDIGNOREBUDGETS || ''
-		END AS 'zShare-Should Ignor Budgets-CMM',
+		END AS 'zShare-Should Ignore Budgets-CMM',
 		CASE SPLzShare.ZSHOULDIGNOREBUDGETS
 			WHEN 1 THEN '1-StillTesting-CMM-1'
 			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZSHOULDIGNOREBUDGETS || ''
-		END AS 'SPLzShare-Should Ignor Budgets-SPL',
+		END AS 'SPLzShare-Should Ignore Budgets-SPL',
 		CASE zShare.ZPREVIEWSTATE
 			WHEN 0 THEN '0-NotInPreviewState-StillTesting-SPL-0'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZPREVIEWSTATE || ''
@@ -1238,13 +1238,13 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 			ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.ZROLE || ''
 		END AS 'SPLzSharePartic-Role',
 		CASE zSharePartic.ZPERMISSION
-			WHEN 3 THEN '3-Participant-has-Full-Premissions-3'
+			WHEN 3 THEN '3-Participant-has-Full-Permissions-3'
 			ELSE 'Unknown-New-Value!: ' || zSharePartic.ZPERMISSION || ''
-		END AS 'zSharePartic-Premission',
+		END AS 'zSharePartic-Permission',
 		CASE SPLzSharePartic.ZPERMISSION
-			WHEN 3 THEN '3-Participant-has-Full-Premissions-3'
+			WHEN 3 THEN '3-Participant-has-Full-Permissions-3'
 			ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.ZPERMISSION || ''
-		END AS 'SPLzSharePartic-Premission',
+		END AS 'SPLzSharePartic-Permission',
 		zSharePartic.ZPARTICIPANTID AS 'zSharePartic-Participant ID',
 		SPLzSharePartic.ZPARTICIPANTID AS 'SPLzSharePartic-Participant ID',
 		zSharePartic.ZUSERIDENTIFIER AS 'zSharePartic-User ID',
@@ -1472,8 +1472,8 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 			WHEN 0 THEN 'SWYConverszGenAlbum Multi-Contributor-0'
 			ELSE 'Unknown-New-Value!: ' || SWYConverszGenAlbum.ZCLOUDALBUMSUBTYPE || ''
 		END AS 'SWYConverszGenAlbum-Cloud Album Sub Type',
-		DateTime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS 'zGenAlbum-Cloud Contribution Date',
-		DateTime(SWYConverszGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS 'SWYConverszGenAlbum-Cloud Contribution Date',
+		DateTime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS 'zGenAlbum-Cloud Last Contribution Date',
+		DateTime(SWYConverszGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS 'SWYConverszGenAlbum-Cloud Last Contribution Date',
 		DateTime(zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'UNIXEPOCH') AS 'zGenAlbum-Cloud Last Interesting Change Date',
 		DateTime(SWYConverszGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'UNIXEPOCH') AS 'SWYConverszGenAlbum-Cloud Last Interesting Change Date',
 		CASE zGenAlbum.ZCLOUDNOTIFICATIONSENABLED
@@ -1713,7 +1713,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		CASE
 			WHEN zAsset.ZFACEAREAPOINTS > 0 THEN 'Face Area Points Detected in zAsset'
 			ELSE 'Face Area Points Not Detected in zAsset'
-		END AS 'zFaceCrop-Face Area Points',
+		END AS 'zAsset-Face Area Points',
 		zAsset.ZFACEADJUSTMENTVERSION AS 'zAsset-Face Adjustment Version',
 		zAddAssetAttr.ZFACEANALYSISVERSION AS 'zAddAssetAttr-Face Analysis Version',
 		CASE zDetFace.ZASSETVISIBLE
@@ -1966,7 +1966,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 			WHEN 1 THEN 'Eye Makeup Detected-1'
 			ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
 		END AS 'zDetFace-Eye Makeup Type',
-		zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+		zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
 		zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
 		zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
 		zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -1977,12 +1977,12 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 			WHEN 0 THEN 'Not Hidden-0'
 			WHEN 1 THEN 'Hidden-1'
 			ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-		END AS 'zDetFace-Hidden-Asset Hidden',
+		END AS 'zDetFace-Hidden',
 		CASE zDetFace.ZISINTRASH
 			WHEN 0 THEN 'Not In Trash-0'
 			WHEN 1 THEN 'In Trash-1'
 			ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-		END AS 'zDetFace-In Trash-Recently Deleted',
+		END AS 'zDetFace-In Trash',
 		CASE zDetFace.ZCLOUDLOCALSTATE
 			WHEN 0 THEN 'Not Synced with Cloud-0'
 			WHEN 1 THEN 'Synced with Cloud-1'
@@ -2000,7 +2000,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		zDetFace.ZBODYWIDTH AS 'zDetFace-Body Width',
 		zDetFace.ZROLL AS 'zDetFace-Roll',
 		zDetFace.ZSIZE AS 'zDetFace-Size',
-		zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number',
+		zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
 		zDetFace.ZBLURSCORE AS 'zDetFace-Blur Score',
 		zDetFacePrint.ZFACEPRINTVERSION AS 'zDetFacePrint-Face Print Version',
 		zMedAnlyAstAttr.ZFACECOUNT AS 'zMedAnlyAstAttr-Face Count',
@@ -2039,10 +2039,10 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 			WHEN 1 THEN 'Cloud Deleted-1'
 			ELSE 'Unknown-New-Value!: ' || zFaceCrop.ZCLOUDDELETESTATE || ''
 		END AS 'zFaceCrop-Cloud Delete State',
-		zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Canidate Person UUID-4TableStart',
+		zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Candidate Person UUID-4TableStart',
 		zAsset.ZHIGHLIGHTVISIBILITYSCORE AS 'zAsset-Highlight Visibility Score',
 		zMemory.ZUUID AS 'zMemory-UUID-4TableStart',
-		zMemory.ZASSETLISTPREDICATE AS 'zMemory-AssetListPredicte',
+		zMemory.ZASSETLISTPREDICATE AS 'zMemory-AssetListPredicate',
 		zMemory.ZSCORE AS 'zMemory-Score',
 		zMemory.ZSUBTITLE AS 'zMemory-SubTitle',
 		zMemory.ZTITLE AS 'zMemory-Title',
@@ -2212,7 +2212,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		SBKAzSugg.ZTITLE AS 'SBKAzSugg-Title',
 		SBKAzSugg.ZSUBTITLE AS 'SBKAzSugg-Sub Title',
 		SBKAzSugg.ZCACHEDCOUNT AS 'SBKAzSugg-Cached Count',
-		SBKAzSugg.ZCACHEDPHOTOSCOUNT AS 'SBKAzSugg-Cahed Photos Count',
+		SBKAzSugg.ZCACHEDPHOTOSCOUNT AS 'SBKAzSugg-Cached Photos Count',
 		SBKAzSugg.ZCACHEDVIDEOSCOUNT AS 'SBKAzSugg-Cached Videos Count',
 		CASE SBKAzSugg.ZTYPE
 			WHEN 5 THEN '5-StillTesting'
@@ -2262,7 +2262,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		SBRAzSugg.ZTITLE AS 'SBRAzSugg-Title',
 		SBRAzSugg.ZSUBTITLE AS 'SBRAzSugg-Sub Title',
 		SBRAzSugg.ZCACHEDCOUNT AS 'SBRAzSugg-Cached Count',
-		SBRAzSugg.ZCACHEDPHOTOSCOUNT AS 'SBRAzSugg-Cahed Photos Count',
+		SBRAzSugg.ZCACHEDPHOTOSCOUNT AS 'SBRAzSugg-Cached Photos Count',
 		SBRAzSugg.ZCACHEDVIDEOSCOUNT AS 'SBRAzSugg-Cached Videos Count',
 		CASE SBRAzSugg.ZTYPE
 			WHEN 5 THEN '5-StillTesting'
@@ -2303,7 +2303,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		zMedAnlyAstAttr.ZPROBABLEROTATIONDIRECTION AS 'zMedAnlyAstAttr-Probable Rotation Direction',
 		zMedAnlyAstAttr.ZSCREENTIMEDEVICEIMAGESENSITIVITY AS 'zMedAnlyAstAttr-Screen Time Device Image Sensitivity',
 		zAssetAnalyState.ZASSETUUID AS 'zAssetAnalyState-Asset UUID-4TableStart',
-		zAssetAnalyState.ZANALYSISSTATE AS 'zAssetAnalyState-Analyisis State',
+		zAssetAnalyState.ZANALYSISSTATE AS 'zAssetAnalyState-Analysis State',
 		zAssetAnalyState.ZWORKERFLAGS AS 'zAssetAnalyState-Worker Flags',
 		zAssetAnalyState.ZWORKERTYPE AS 'zAssetAnalyState-Worker Type',
 		DateTime(zAssetAnalyState.ZIGNOREUNTILDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Ignore Until Date',
@@ -2321,7 +2321,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		zCompAssetAttr.ZHARMONIOUSCOLORSCORE AS 'zCompAssetAttr-Harmonious Color Score',
 		zCompAssetAttr.ZIMMERSIVENESSSCORE AS 'zCompAssetAttr-Immersiveness Score',
 		zCompAssetAttr.ZINTERACTIONSCORE AS 'zCompAssetAttr-Interaction Score',
-		zCompAssetAttr.ZINTERESTINGSUBJECTSCORE AS 'zCompAssetAttr-Intersting Subject Score',
+		zCompAssetAttr.ZINTERESTINGSUBJECTSCORE AS 'zCompAssetAttr-Interesting Subject Score',
 		zCompAssetAttr.ZINTRUSIVEOBJECTPRESENCESCORE AS 'zCompAssetAttr-Intrusive Object Presence Score',
 		zCompAssetAttr.ZLIVELYCOLORSCORE AS 'zCompAssetAttr-Lively Color Score',
 		zCompAssetAttr.ZLOWLIGHT AS 'zCompAssetAttr-Low Light',
@@ -2335,10 +2335,10 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		zCompAssetAttr.ZPLEASANTREFLECTIONSSCORE AS 'zCompAssetAttr-Pleasant Reflection Score',
 		zCompAssetAttr.ZPLEASANTSYMMETRYSCORE AS 'zCompAssetAttrPleasant Symmetry Score',
 		zCompAssetAttr.ZSHARPLYFOCUSEDSUBJECTSCORE AS 'zCompAssetAttr-Sharply Focused Subject Score',
-		zCompAssetAttr.ZTASTEFULLYBLURREDSCORE AS 'zCompAssetAttr-Tastfully Blurred Score',
+		zCompAssetAttr.ZTASTEFULLYBLURREDSCORE AS 'zCompAssetAttr-Tastefully Blurred Score',
 		zCompAssetAttr.ZWELLCHOSENSUBJECTSCORE AS 'zCompAssetAttr-Well Chosen Subject Score',
 		zCompAssetAttr.ZWELLFRAMEDSUBJECTSCORE AS 'zCompAssetAttr-Well Framed Subject Score',
-		zCompAssetAttr.ZWELLTIMEDSHOTSCORE AS 'zCompAssetAttr-Well Timeed Shot Score',
+		zCompAssetAttr.ZWELLTIMEDSHOTSCORE AS 'zCompAssetAttr-Well Timed Shot Score',
 		zCldRes.ZASSETUUID AS 'zCldRes-Asset UUID-4TableStart',
 		zCldRes.ZCLOUDLOCALSTATE AS 'zCldRes-Cloud Local State',
 		zCldRes.ZFILESIZE AS 'zCldRes-File Size',
@@ -2356,7 +2356,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		zCldRes.ZFILEPATH AS 'zCldRes-File Path',
 		zCldRes.ZFINGERPRINT AS 'zCldRes-Fingerprint',
 		zCldRes.ZITEMIDENTIFIER AS 'zCldRes-Item ID',
-		zCldRes.ZUNIFORMTYPEIDENTIFIER AS 'zCldRes-UniID',
+		zCldRes.ZUNIFORMTYPEIDENTIFIER AS 'zCldRes-Uniform Type Identifier',
 		zUserFeedback.ZUUID AS 'zUserFeedback-UUID-4TableStart',
 		zUserFeedback.ZFEATURE AS 'zUserFeedback-Feature',
 		zUserFeedback.ZTYPE AS 'zUserFeedback-Type',
@@ -2399,7 +2399,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		zAsset.ZHIGHLIGHTBEINGEXTENDEDASSETS AS 'zAsset-Highlight Being Extended Assets-HBEA Key',
 		zAsset.ZHIGHLIGHTBEINGKEYASSETPRIVATE AS 'zAsset-Highlight Being Key Asset Private-HBKAP Key',
 		zAsset.ZHIGHLIGHTBEINGKEYASSETSHARED AS 'zAsset-Highlight Being Key Asset Shared-HBKAS Key',
-		zAsset.ZHIGHLIGHTBEINGSUMMARYASSETS AS 'zAsset-Highligh Being Summary Assets-HBSA Key',
+		zAsset.ZHIGHLIGHTBEINGSUMMARYASSETS AS 'zAsset-Highlight Being Summary Assets-HBSA Key',
 		zAsset.ZDAYGROUPHIGHLIGHTBEINGASSETS AS 'zAsset-Day Group Highlight Being Assets-DGHBA Key',
 		zAsset.ZDAYGROUPHIGHLIGHTBEINGEXTENDEDASSETS AS 'zAsset-Day Group Highlight Being Extended Assets-DGHBEA Key',
 		zAsset.ZDAYGROUPHIGHLIGHTBEINGKEYASSETPRIVATE AS 'zAsset-Day Group Highlight Being Key Asset Private-DGHBKAP Key',
@@ -2424,7 +2424,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		zAssetContrib.Z_PK AS 'zAsstContrib-zPK',
 		zAssetContrib.Z_ENT AS 'zAsstContrib-zEnt',
 		zAssetContrib.Z_OPT AS 'zAsstContrib-zOpt',
-		zAssetContrib.Z3LIBRARYSCOPEASSETCONTRIBUTORS AS 'zAsstContrib-3Library Scope Asset Contributors= zAssset-zPK',
+		zAssetContrib.Z3LIBRARYSCOPEASSETCONTRIBUTORS AS 'zAsstContrib-3Library Scope Asset Contributors= zAsset-zPK',
 		zAssetContrib.ZPARTICIPANT AS 'zAsstContrib-Participant= zSharePartic-zPK',
 		zAssetDes.Z_PK AS 'zAssetDes-zPK',
 		zAssetDes.Z_ENT AS 'zAssetDes-zENT',
@@ -2448,11 +2448,11 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		zCldMast.ZCLOUDMASTERGUID AS 'zCldMast-Cloud_Master_GUID = store.cloudphotodb',
 		zCldMast.ZORIGINATINGASSETIDENTIFIER AS 'zCldMast-Originating Asset ID',
 		zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID- AirDrop-StillTesting',
-		CMzCldMastMedData.Z_PK AS 'CMzCldMastMedData-zPK= zAddAssetAttr&zCldMast-MediaMetaData Key',
+		CMzCldMastMedData.Z_PK AS 'CMzCldMastMedData-zPK= zCldMast-MediaMetaData Key',
 		CMzCldMastMedData.Z_ENT AS 'CMzCldMastMedData-zENT',
 		CMzCldMastMedData.Z_OPT AS 'CMzCldMastMedData-zOPT',
 		CMzCldMastMedData.ZCLOUDMASTER AS 'CMzCldMastMedData-CldMast= zCldMast-zPK',
-		AAAzCldMastMedData.Z_PK AS 'AAAzCldMastMedData-zPK= zAddAssetAttr&zCldMast-MediaMetaData',
+		AAAzCldMastMedData.Z_PK AS 'AAAzCldMastMedData-zPK= zAddAssetAttr-MediaMetaData',
 		AAAzCldMastMedData.Z_ENT AS 'AAAzCldMastMedData-zENT',
 		AAAzCldMastMedData.Z_OPT AS 'AAAzCldMastMedData-zOPT',
 		AAAzCldMastMedData.ZCLOUDMASTER AS 'AAAzCldMastMedData-CldMast key',
@@ -2477,9 +2477,9 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		zCldSharedComment.ZCOMMENTEDASSET AS 'zCldSharedComment-Commented Asset Key= zAsset-zPK',
 		zCldSharedComment.ZCLOUDFEEDCOMMENTENTRY AS 'zCldSharedComment-CldFeedCommentEntry= zCldFeedEnt.zPK',
 		zCldSharedComment.Z_FOK_CLOUDFEEDCOMMENTENTRY AS 'zCldSharedComment-FOK-Cld-Feed-Comment-Entry-Key',
-		zCldSharedCommentLiked.ZLIKEDASSET AS 'zCldSharedComment-Liked Asset Key= zAsset-zPK',
-		zCldSharedCommentLiked.ZCLOUDFEEDLIKECOMMENTENTRY AS 'zCldSharedComment-CldFeedLikeCommentEntry Key',
-		zCldSharedCommentLiked.Z_FOK_CLOUDFEEDLIKECOMMENTENTRY AS 'zCldSharedComment-FOK-Cld-Feed-Like-Comment-Entry-Key',
+		zCldSharedCommentLiked.ZLIKEDASSET AS 'zCldSharedCommentLiked-Liked Asset Key= zAsset-zPK',
+		zCldSharedCommentLiked.ZCLOUDFEEDLIKECOMMENTENTRY AS 'zCldSharedCommentLiked-CldFeedLikeCommentEntry Key',
+		zCldSharedCommentLiked.Z_FOK_CLOUDFEEDLIKECOMMENTENTRY AS 'zCldSharedCommentLiked-FOK-Cld-Feed-Like-Comment-Entry-Key',
 		zCldSharedComment.ZCLOUDGUID AS 'zCldSharedComment-Cloud GUID',
 		zCompAssetAttr.Z_PK AS 'zCompAssetAttr-zPK',
 		zCompAssetAttr.Z_ENT AS 'zCompAssetAttr-zEnt',
@@ -2513,7 +2513,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		zFaceCrop.Z_ENT AS 'zFaceCrop-zEnt',
 		zFaceCrop.Z_OPT AS 'zFaceCrop-zOpt',
 		zFaceCrop.ZASSET AS 'zFaceCrop-Asset Key',
-		zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Canidate Person UUID',
+		zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Candidate Person UUID',
 		zFaceCrop.ZPERSON AS 'zFaceCrop-Person=zPerson-zPK&zDetFace-Person-Key',
 		zFaceCrop.ZFACE AS 'zFaceCrop-Face Key',
 		zFaceCrop.ZUUID AS 'zFaceCrop-UUID',
@@ -2539,7 +2539,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		zIntResou.ZASSET AS 'zIntResou-Asset= zAsset_zPK',
 		zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint',
 		zIntResou.ZCLOUDDELETEASSETUUIDWITHRESOURCETYPE AS 'zIntResou-Cloud Delete Asset UUID With Resource Type',
-		zMedAnlyAstAttr.Z_PK AS 'zMedAnlyAstAttr-zPK= zAddAssetAttr-Media Metadata',
+		zMedAnlyAstAttr.Z_PK AS 'zMedAnlyAstAttr-zPK= zAsset-Media Analysis Attributes Key',
 		zMedAnlyAstAttr.Z_ENT AS 'zMedAnlyAstAttr-zEnt',
 		zMedAnlyAstAttr.Z_OPT AS 'zMedAnlyAstAttr-zOpt',
 		zMedAnlyAstAttr.ZASSET AS 'zMedAnlyAstAttr-Asset= zAsset-zPK',
@@ -2613,7 +2613,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		z27AlbumLists.Z_FOK_27ALBUMS AS 'z27AlbumList-FOK27Albums Key',
 		z28Assets.Z_28ALBUMS AS 'z28Assets-28Albums= zGenAlbum-zPK',
 		z28Assets.Z_3ASSETS AS 'z28Assets-3Asset Key= zAsset-zPK in the Album',
-		z28Assets.Z_FOK_3ASSETS AS 'z28Asset-FOK-3Assets= zAsset.Z_FOK_CLOUDFEEDASSETSENTRY',
+		z28Assets.Z_FOK_3ASSETS AS 'z28Asset-FOK-3Assets',
 		z3MemoryBMCAs.Z_3MOVIECURATEDASSETS AS 'z3MemoryBMCAs-3MovieCuratedAssets= zAsset-zPK',
 		z3MemoryBCAs.Z_3CURATEDASSETS AS 'z3MemoryBCAs-3CuratedAssets= zAsset-zPK',
 		z3MemoryBCAs.Z_44MEMORIESBEINGCURATEDASSETS AS 'z3MemoryBCAs-44MemoriesBeingCuratedAssets= zMemory-zPK',
@@ -2623,9 +2623,9 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 		z3MemoryBRAs.Z_44MEMORIESBEINGREPRESENTATIVEASSETS AS 'z3MemoryBRAs-44RepresentativeAssets= zMemory-zPK',
 		z3MemoryBUCAs.Z_3USERCURATEDASSETS AS 'z3MemoryBUCAs-3UserCuratedAssets= zAsset-zPK',
 		z3MemoryBUCAs.Z_44MEMORIESBEINGUSERCURATEDASSETS AS 'z3MemoryBUCAs-44MemoriesBeingUserCuratedAssets= zMemory-zPK',
-		z3MemoryBCUAs.Z_44MEMORIESBEINGCUSTOMUSERASSETS AS 'z3MemoryBCAs-44Memories Being Custom User Assets',
-		z3MemoryBCUAs.Z_3CUSTOMUSERASSETS AS 'z3MemoryBCAs-3Custom User Assets',
-		z3MemoryBCUAs.Z_FOK_3CUSTOMUSERASSETS AS 'z3MemoryBCAs-FOK-3Custom User Assets'
+		z3MemoryBCUAs.Z_44MEMORIESBEINGCUSTOMUSERASSETS AS 'z3MemoryBCUAs-44Memories Being Custom User Assets',
+		z3MemoryBCUAs.Z_3CUSTOMUSERASSETS AS 'z3MemoryBCUAs-3Custom User Assets',
+		z3MemoryBCUAs.Z_FOK_3CUSTOMUSERASSETS AS 'z3MemoryBCUAs-FOK-3Custom User Assets'
 		FROM ZASSET zAsset
 			LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
 			LEFT JOIN ZEXTENDEDATTRIBUTES zExtAttr ON zExtAttr.Z_PK = zAsset.ZEXTENDEDATTRIBUTES
@@ -2819,7 +2819,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
             row[1080], row[1081], row[1082]))
 
         data_headers = (('zAsset-Added Date-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         'zAsset Complete-2',
         'zAsset-zPK-4QueryStart-3',
         'zAddAssetAttr-zPK-4QueryStart-4',
@@ -2836,7 +2836,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zExtAttr-Camera Model-15',
         'zExtAttr-Lens Model-16',
         'zExtAttr-Flash Fired-17',
-        'zExtAttr-Focal Lenght-18',
+        'zExtAttr-Focal Length-18',
         'zExtAttr-Focal Lenth in 35MM-19',
         'zExtAttr-Digital Zoom Ratio-20',
         'zAsset-Derived Camera Capture Device-21',
@@ -3105,7 +3105,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zCldSharedComment-Is Deletable-284',
         'zAsset-Cloud Has Comments Conversation-285',
         'zAsset-Cloud Has Unseen Comments-286',
-        'zCldSharedComment-Liked-287',
+        'zCldSharedCommentLiked-Is Like-287',
         'zAddAssetAttr-Share Type-288',
         'zAsset-Library Scope Share State- StillTesting-289',
         'zAsset-Active Library Scope Participation State-290',
@@ -3185,8 +3185,8 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'SPLzShare-SPL_Exit State-SPL-364',
         'zShare-Exit Type-CMM-365',
         'SPLzShare-Exit Type-SPL-366',
-        'zShare-Should Ignor Budgets-CMM-367',
-        'SPLzShare-Should Ignor Budgets-SPL-368',
+        'zShare-Should Ignore Budgets-CMM-367',
+        'SPLzShare-Should Ignore Budgets-SPL-368',
         'zShare-Preview State-CMM-369',
         'SPLzShare-Preview State-SPL-370',
         'zShare-Preview Data-CMM-371',
@@ -3205,8 +3205,8 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'SPLzSharePartic-Is Current User-384',
         'zSharePartic-Role-385',
         'SPLzSharePartic-Role-386',
-        'zSharePartic-Premission-387',
-        'SPLzSharePartic-Premission-388',
+        'zSharePartic-Permission-387',
+        'SPLzSharePartic-Permission-388',
         'zSharePartic-Participant ID-389',
         'SPLzSharePartic-Participant ID-390',
         'zSharePartic-User ID-391',
@@ -3302,8 +3302,8 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'SWYConverszGenAlbum-Cloud Multi-Contributors Enabled-481',
         'zGenAlbum-Cloud Album Sub Type-482',
         'SWYConverszGenAlbum-Cloud Album Sub Type-483',
-        ('zGenAlbum-Cloud Contribution Date-484', 'datetime'),
-        ('SWYConverszGenAlbum-Cloud Contribution Date-485', 'datetime'),
+        ('zGenAlbum-Cloud Last Contribution Date-484', 'datetime'),
+        ('SWYConverszGenAlbum-Cloud Last Contribution Date-485', 'datetime'),
         ('zGenAlbum-Cloud Last Interesting Change Date-486', 'datetime'),
         ('SWYConverszGenAlbum-Cloud Last Interesting Change Date-487', 'datetime'),
         'zGenAlbum-Cloud Notification Enabled-488',
@@ -3370,7 +3370,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zCldShareAlbumInvRec-Invitee Hashed Person ID-549',
         'zCldShareAlbumInvRec-Invitee Email Key-550',
         'zGenAlbum-Key Asset Face ID-551',
-        'zFaceCrop-Face Area Points-552',
+        'zAsset-Face Area Points-552',
         'zAsset-Face Adjustment Version-553',
         'zAddAssetAttr-Face Analysis Version-554',
         'zDetFace-Asset Visible-555',
@@ -3423,15 +3423,15 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zDetFace-Face Gaze Type-602',
         'zDetFace-Eye Glasses Type-603',
         'zDetFace-Eye Makeup Type-604',
-        'zDetFace-Cluster Squence Number Key-605',
+        'zDetFace-Cluster Sequence Number-605',
         'zDetFace-Grouping ID-606',
         'zDetFace-Master ID-607',
         'zDetFace-Quality-608',
         'zDetFace-Quality Measure-609',
         'zDetFace-Source Height-610',
         'zDetFace-Source Width-611',
-        'zDetFace-Hidden-Asset Hidden-612',
-        'zDetFace-In Trash-Recently Deleted-613',
+        'zDetFace-Hidden-612',
+        'zDetFace-In Trash-613',
         'zDetFace-Cloud Local State-614',
         'zDetFace-Training Type-615',
         'zDetFace.Pose Yaw-616',
@@ -3441,7 +3441,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zDetFace-Body Width-620',
         'zDetFace-Roll-621',
         'zDetFace-Size-622',
-        'zDetFace-Cluster Squence Number-623',
+        'zDetFace-Cluster Sequence Number-623',
         'zDetFace-Blur Score-624',
         'zDetFacePrint-Face Print Version-625',
         'zMedAnlyAstAttr-Face Count-626',
@@ -3459,10 +3459,10 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zFaceCrop-Cloud Type-638',
         'zPerson-Cloud Delete State-639',
         'zFaceCrop-Cloud Delete State-640',
-        'zFaceCrop-Invalid Merge Canidate Person UUID-4TableStart-641',
+        'zFaceCrop-Invalid Merge Candidate Person UUID-4TableStart-641',
         'zAsset-Highlight Visibility Score-642',
         'zMemory-UUID-4TableStart-643',
-        'zMemory-AssetListPredicte-644',
+        'zMemory-AssetListPredicate-644',
         'zMemory-Score-645',
         'zMemory-SubTitle-646',
         'zMemory-Title-647',
@@ -3529,7 +3529,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'SBKAzSugg-Title-708',
         'SBKAzSugg-Sub Title-709',
         'SBKAzSugg-Cached Count-710',
-        'SBKAzSugg-Cahed Photos Count-711',
+        'SBKAzSugg-Cached Photos Count-711',
         'SBKAzSugg-Cached Videos Count-712',
         'SBKAzSugg-Type-713',
         'SBKAzSugg-Sub Type-714',
@@ -3552,7 +3552,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'SBRAzSugg-Title-731',
         'SBRAzSugg-Sub Title-732',
         'SBRAzSugg-Cached Count-733',
-        'SBRAzSugg-Cahed Photos Count-734',
+        'SBRAzSugg-Cached Photos Count-734',
         'SBRAzSugg-Cached Videos Count-735',
         'SBRAzSugg-Type-736',
         'SBRAzSugg-Sub Type-737',
@@ -3578,7 +3578,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zMedAnlyAstAttr-Probable Rotation Direction-757',
         'zMedAnlyAstAttr-Screen Time Device Image Sensitivity-758',
         'zAssetAnalyState-Asset UUID-4TableStart-759',
-        'zAssetAnalyState-Analyisis State-760',
+        'zAssetAnalyState-Analysis State-760',
         'zAssetAnalyState-Worker Flags-761',
         'zAssetAnalyState-Worker Type-762',
         ('zAssetAnalyState-Ignore Until Date-763', 'datetime'),
@@ -3596,7 +3596,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zCompAssetAttr-Harmonious Color Score-775',
         'zCompAssetAttr-Immersiveness Score-776',
         'zCompAssetAttr-Interaction Score-777',
-        'zCompAssetAttr-Intersting Subject Score-778',
+        'zCompAssetAttr-Interesting Subject Score-778',
         'zCompAssetAttr-Intrusive Object Presence Score-779',
         'zCompAssetAttr-Lively Color Score-780',
         'zCompAssetAttr-Low Light-781',
@@ -3610,10 +3610,10 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zCompAssetAttr-Pleasant Reflection Score-789',
         'zCompAssetAttrPleasant Symmetry Score-790',
         'zCompAssetAttr-Sharply Focused Subject Score-791',
-        'zCompAssetAttr-Tastfully Blurred Score-792',
+        'zCompAssetAttr-Tastefully Blurred Score-792',
         'zCompAssetAttr-Well Chosen Subject Score-793',
         'zCompAssetAttr-Well Framed Subject Score-794',
-        'zCompAssetAttr-Well Timeed Shot Score-795',
+        'zCompAssetAttr-Well Timed Shot Score-795',
         'zCldRes-Asset UUID-4TableStart-796',
         'zCldRes-Cloud Local State-797',
         'zCldRes-File Size-798',
@@ -3631,7 +3631,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zCldRes-File Path-810',
         'zCldRes-Fingerprint-811',
         'zCldRes-Item ID-812',
-        'zCldRes-UniID-813',
+        'zCldRes-Uniform Type Identifier-813',
         'zUserFeedback-UUID-4TableStart-814',
         'zUserFeedback-Feature-815',
         'zUserFeedback-Type-816',
@@ -3674,7 +3674,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zAsset-Highlight Being Extended Assets-HBEA Key-853',
         'zAsset-Highlight Being Key Asset Private-HBKAP Key-854',
         'zAsset-Highlight Being Key Asset Shared-HBKAS Key-855',
-        'zAsset-Highligh Being Summary Assets-HBSA Key-856',
+        'zAsset-Highlight Being Summary Assets-HBSA Key-856',
         'zAsset-Day Group Highlight Being Assets-DGHBA Key-857',
         'zAsset-Day Group Highlight Being Extended Assets-DGHBEA Key-858',
         'zAsset-Day Group Highlight Being Key Asset Private-DGHBKAP Key-859',
@@ -3699,7 +3699,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zAsstContrib-zPK-878',
         'zAsstContrib-zEnt-879',
         'zAsstContrib-zOpt-880',
-        'zAsstContrib-3Library Scope Asset Contributors= zAssset-zPK-881',
+        'zAsstContrib-3Library Scope Asset Contributors= zAsset-zPK-881',
         'zAsstContrib-Participant= zSharePartic-zPK-882',
         'zAssetDes-zPK-883',
         'zAssetDes-zENT-884',
@@ -3723,11 +3723,11 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zCldMast-Cloud_Master_GUID = store.cloudphotodb-902',
         'zCldMast-Originating Asset ID-903',
         'zCldMast-Import Session ID- AirDrop-StillTesting-904',
-        'CMzCldMastMedData-zPK= zAddAssetAttr&zCldMast-MediaMetaData Key-905',
+        'CMzCldMastMedData-zPK= zCldMast-MediaMetaData Key-905',
         'CMzCldMastMedData-zENT-906',
         'CMzCldMastMedData-zOPT-907',
         'CMzCldMastMedData-CldMast= zCldMast-zPK-908',
-        'AAAzCldMastMedData-zPK= zAddAssetAttr&zCldMast-MediaMetaData-909',
+        'AAAzCldMastMedData-zPK= zAddAssetAttr-MediaMetaData-909',
         'AAAzCldMastMedData-zENT-910',
         'AAAzCldMastMedData-zOPT-911',
         'AAAzCldMastMedData-CldMast key-912',
@@ -3752,9 +3752,9 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zCldSharedComment-Commented Asset Key= zAsset-zPK-931',
         'zCldSharedComment-CldFeedCommentEntry= zCldFeedEnt.zPK-932',
         'zCldSharedComment-FOK-Cld-Feed-Comment-Entry-Key-933',
-        'zCldSharedComment-Liked Asset Key= zAsset-zPK-934',
-        'zCldSharedComment-CldFeedLikeCommentEntry Key-935',
-        'zCldSharedComment-FOK-Cld-Feed-Like-Comment-Entry-Key-936',
+        'zCldSharedCommentLiked-Liked Asset Key= zAsset-zPK-934',
+        'zCldSharedCommentLiked-CldFeedLikeCommentEntry Key-935',
+        'zCldSharedCommentLiked-FOK-Cld-Feed-Like-Comment-Entry-Key-936',
         'zCldSharedComment-Cloud GUID-937',
         'zCompAssetAttr-zPK-938',
         'zCompAssetAttr-zEnt-939',
@@ -3788,7 +3788,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zFaceCrop-zEnt-967',
         'zFaceCrop-zOpt-968',
         'zFaceCrop-Asset Key-969',
-        'zFaceCrop-Invalid Merge Canidate Person UUID-970',
+        'zFaceCrop-Invalid Merge Candidate Person UUID-970',
         'zFaceCrop-Person=zPerson-zPK&zDetFace-Person-Key-971',
         'zFaceCrop-Face Key-972',
         'zFaceCrop-UUID-973',
@@ -3814,7 +3814,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zIntResou-Asset= zAsset_zPK-993',
         'zIntResou-Fingerprint-994',
         'zIntResou-Cloud Delete Asset UUID With Resource Type-995',
-        'zMedAnlyAstAttr-zPK= zAddAssetAttr-Media Metadata-996',
+        'zMedAnlyAstAttr-zPK= zAsset-Media Analysis Attributes Key-996',
         'zMedAnlyAstAttr-zEnt-997',
         'zMedAnlyAstAttr-zOpt-998',
         'zMedAnlyAstAttr-Asset= zAsset-zPK-999',
@@ -3888,7 +3888,7 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'z27AlbumList-FOK27Albums Key-1067',
         'z28Assets-28Albums= zGenAlbum-zPK-1068',
         'z28Assets-3Asset Key= zAsset-zPK in the Album-1069',
-        'z28Asset-FOK-3Assets= zAsset.Z_FOK_CLOUDFEEDASSETSENTRY-1070',
+        'z28Asset-FOK-3Assets-1070',
         'z3MemoryBMCAs-3MovieCuratedAssets= zAsset-zPK-1071',
         'z3MemoryBCAs-3CuratedAssets= zAsset-zPK-1072',
         'z3MemoryBCAs-44MemoriesBeingCuratedAssets= zMemory-zPK-1073',
@@ -3898,9 +3898,9 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'z3MemoryBRAs-44RepresentativeAssets= zMemory-zPK-1077',
         'z3MemoryBUCAs-3UserCuratedAssets= zAsset-zPK-1078',
         'z3MemoryBUCAs-44MemoriesBeingUserCuratedAssets= zMemory-zPK-1079',
-        'z3MemoryBCAs-44Memories Being Custom User Assets-1080',
-        'z3MemoryBCAs-3Custom User Assets-1081',
-        'z3MemoryBCAs-FOK-3Custom User Assets-1082')
+        'z3MemoryBCUAs-44Memories Being Custom User Assets-1080',
+        'z3MemoryBCUAs-3Custom User Assets-1081',
+        'z3MemoryBCUAs-FOK-3Custom User Assets-1082')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
         return data_headers, data_list, source_path
@@ -3938,7 +3938,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         query = '''
 		SELECT
 		DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
-		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+		DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
 		CASE zAsset.ZCOMPLETE
 			WHEN 1 THEN '1-Yes-1'
 		END AS 'zAsset Complete',
@@ -3992,7 +3992,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 			WHEN 1 THEN '1-Flash Fired-1'
 			ELSE 'Unknown-New-Value!: ' || zExtAttr.ZFLASHFIRED || ''
 		END AS 'zExtAttr-Flash Fired',
-		zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Lenght',
+		zExtAttr.ZFOCALLENGTH AS 'zExtAttr-Focal Length',
 		zExtAttr.ZFOCALLENGTHIN35MM AS 'zExtAttr-Focal Lenth in 35MM',
 		zExtAttr.ZDIGITALZOOMRATIO AS 'zExtAttr-Digital Zoom Ratio',
 		CASE zAsset.ZDERIVEDCAMERACAPTUREDEVICE
@@ -4663,7 +4663,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		END AS 'zIntResou-PTP Trashed State',
 		zIntResou.ZCLOUDDELETEASSETUUIDWITHRESOURCETYPE AS 'zIntResou-Cloud Delete Asset UUID With Resource Type-4TableStart',
 		DateTime(zMedAnlyAstAttr.ZMEDIAANALYSISTIMESTAMP + 978307200, 'UNIXEPOCH') AS 'zMedAnlyAstAttr-Media Analysis Timestamp',
-		DateTime(zAsset.ZANALYSISSTATEMODIFICATIONDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Analysis State Modificaion Date',
+		DateTime(zAsset.ZANALYSISSTATEMODIFICATIONDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Analysis State Modification Date',
 		zAddAssetAttr.ZPENDINGVIEWCOUNT AS 'zAddAssetAttr- Pending View Count',
 		zAddAssetAttr.ZVIEWCOUNT AS 'zAddAssetAttr- View Count',
 		zAddAssetAttr.ZPENDINGPLAYCOUNT AS 'zAddAssetAttr- Pending Play Count',
@@ -4814,7 +4814,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 			WHEN 0 THEN 'Asset Not Liked-0'
 			WHEN 1 THEN 'Asset Liked-1'
 			ELSE 'Unknown-New-Value!: ' || zCldSharedCommentLiked.ZISLIKE || ''
-		END AS 'zCldSharedComment-Liked',
+		END AS 'zCldSharedCommentLiked-Is Like',
 		CASE zAddAssetAttr.ZSHARETYPE
 			WHEN 0 THEN '0-Not_Shared-or-Shared_via_Phy_Device_StillTesting-0'
 			WHEN 1 THEN '1-Shared_via_iCldPhotos_Web-or-Other_Device_StillTesting-1'
@@ -4863,13 +4863,13 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZLOCALPUBLISHSTATE || ''
 		END AS 'SPLzShare-Local Publish State-SPL',
 		CASE zShare.ZPUBLICPERMISSION
-			WHEN 1 THEN '1-Public_Premission_Denied-Private-1'
-			WHEN 2 THEN '2-Public_Premission_Granted-Public-2'
+			WHEN 1 THEN '1-Public_Permission_Denied-Private-1'
+			WHEN 2 THEN '2-Public_Permission_Granted-Public-2'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZPUBLICPERMISSION || ''
 		END AS 'zShare-Public Permission-CMM',
 		CASE SPLzShare.ZPUBLICPERMISSION
-			WHEN 1 THEN '1-Public_Premission_Denied-Private-1'
-			WHEN 2 THEN '2-Public_Premission_Granted-Public-2'
+			WHEN 1 THEN '1-Public_Permission_Denied-Private-1'
+			WHEN 2 THEN '2-Public_Permission_Granted-Public-2'
 			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZPUBLICPERMISSION || ''
 		END AS 'SPLzShare-Public Permission-SPL',
 		zShare.ZORIGINATINGSCOPEIDENTIFIER AS 'zShare-Originating Scope ID-CMM',
@@ -4992,11 +4992,11 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		CASE zShare.ZSHOULDIGNOREBUDGETS
 			WHEN 1 THEN '1-StillTesting-CMM-1'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZSHOULDIGNOREBUDGETS || ''
-		END AS 'zShare-Should Ignor Budgets-CMM',
+		END AS 'zShare-Should Ignore Budgets-CMM',
 		CASE SPLzShare.ZSHOULDIGNOREBUDGETS
 			WHEN 1 THEN '1-StillTesting-CMM-1'
 			ELSE 'Unknown-New-Value!: ' || SPLzShare.ZSHOULDIGNOREBUDGETS || ''
-		END AS 'SPLzShare-Should Ignor Budgets-SPL',
+		END AS 'SPLzShare-Should Ignore Budgets-SPL',
 		CASE zShare.ZPREVIEWSTATE
 			WHEN 0 THEN '0-NotInPreviewState-StillTesting-SPL-0'
 			ELSE 'Unknown-New-Value!: ' || zShare.ZPREVIEWSTATE || ''
@@ -5052,13 +5052,13 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 			ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.ZROLE || ''
 		END AS 'SPLzSharePartic-Role',
 		CASE zSharePartic.ZPERMISSION
-			WHEN 3 THEN '3-Participant-has-Full-Premissions-3'
+			WHEN 3 THEN '3-Participant-has-Full-Permissions-3'
 			ELSE 'Unknown-New-Value!: ' || zSharePartic.ZPERMISSION || ''
-		END AS 'zSharePartic-Premission',
+		END AS 'zSharePartic-Permission',
 		CASE SPLzSharePartic.ZPERMISSION
-			WHEN 3 THEN '3-Participant-has-Full-Premissions-3'
+			WHEN 3 THEN '3-Participant-has-Full-Permissions-3'
 			ELSE 'Unknown-New-Value!: ' || SPLzSharePartic.ZPERMISSION || ''
-		END AS 'SPLzSharePartic-Premission',
+		END AS 'SPLzSharePartic-Permission',
 		zSharePartic.ZPARTICIPANTID AS 'zSharePartic-Participant ID',
 		SPLzSharePartic.ZPARTICIPANTID AS 'SPLzSharePartic-Participant ID',
 		zSharePartic.ZUSERIDENTIFIER AS 'zSharePartic-User ID',
@@ -5286,8 +5286,8 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 			WHEN 0 THEN 'SWYConverszGenAlbum Multi-Contributor-0'
 			ELSE 'Unknown-New-Value!: ' || SWYConverszGenAlbum.ZCLOUDALBUMSUBTYPE || ''
 		END AS 'SWYConverszGenAlbum-Cloud Album Sub Type',
-		DateTime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS 'zGenAlbum-Cloud Contribution Date',
-		DateTime(SWYConverszGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS 'SWYConverszGenAlbum-Cloud Contribution Date',
+		DateTime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS 'zGenAlbum-Cloud Last Contribution Date',
+		DateTime(SWYConverszGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS 'SWYConverszGenAlbum-Cloud Last Contribution Date',
 		DateTime(zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'UNIXEPOCH') AS 'zGenAlbum-Cloud Last Interesting Change Date',
 		DateTime(SWYConverszGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'UNIXEPOCH') AS 'SWYConverszGenAlbum-Cloud Last Interesting Change Date',
 		CASE zGenAlbum.ZCLOUDNOTIFICATIONSENABLED
@@ -5527,7 +5527,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		CASE
 			WHEN zAsset.ZFACEAREAPOINTS > 0 THEN 'Face Area Points Detected in zAsset'
 			ELSE 'Face Area Points Not Detected in zAsset'
-		END AS 'zFaceCrop-Face Area Points',
+		END AS 'zAsset-Face Area Points',
 		zAsset.ZFACEADJUSTMENTVERSION AS 'zAsset-Face Adjustment Version',
 		zAddAssetAttr.ZFACEANALYSISVERSION AS 'zAddAssetAttr-Face Analysis Version',
 		CASE zDetFace.ZASSETVISIBLE
@@ -5780,7 +5780,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 			WHEN 1 THEN 'Eye Makeup Detected-1'
 			ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
 		END AS 'zDetFace-Eye Makeup Type',
-		zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+		zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
 		zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
 		zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
 		zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -5791,12 +5791,12 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 			WHEN 0 THEN 'Not Hidden-0'
 			WHEN 1 THEN 'Hidden-1'
 			ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-		END AS 'zDetFace-Hidden-Asset Hidden',
+		END AS 'zDetFace-Hidden',
 		CASE zDetFace.ZISINTRASH
 			WHEN 0 THEN 'Not In Trash-0'
 			WHEN 1 THEN 'In Trash-1'
 			ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-		END AS 'zDetFace-In Trash-Recently Deleted',
+		END AS 'zDetFace-In Trash',
 		CASE zDetFace.ZCLOUDLOCALSTATE
 			WHEN 0 THEN 'Not Synced with Cloud-0'
 			WHEN 1 THEN 'Synced with Cloud-1'
@@ -5814,7 +5814,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		zDetFace.ZBODYWIDTH AS 'zDetFace-Body Width',
 		zDetFace.ZROLL AS 'zDetFace-Roll',
 		zDetFace.ZSIZE AS 'zDetFace-Size',
-		zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number',
+		zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
 		zDetFace.ZBLURSCORE AS 'zDetFace-Blur Score',
 		zDetFacePrint.ZFACEPRINTVERSION AS 'zDetFacePrint-Face Print Version',
 		zMedAnlyAstAttr.ZFACECOUNT AS 'zMedAnlyAstAttr-Face Count',
@@ -5853,10 +5853,10 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 			WHEN 1 THEN 'Cloud Deleted-1'
 			ELSE 'Unknown-New-Value!: ' || zFaceCrop.ZCLOUDDELETESTATE || ''
 		END AS 'zFaceCrop-Cloud Delete State',
-		zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Canidate Person UUID-4TableStart',
+		zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Candidate Person UUID-4TableStart',
 		zAsset.ZHIGHLIGHTVISIBILITYSCORE AS 'zAsset-Highlight Visibility Score',
 		zMemory.ZUUID AS 'zMemory-UUID-4TableStart',
-		zMemory.ZASSETLISTPREDICATE AS 'zMemory-AssetListPredicte',
+		zMemory.ZASSETLISTPREDICATE AS 'zMemory-AssetListPredicate',
 		zMemory.ZSCORE AS 'zMemory-Score',
 		zMemory.ZSUBTITLE AS 'zMemory-SubTitle',
 		zMemory.ZTITLE AS 'zMemory-Title',
@@ -6026,7 +6026,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		SBKAzSugg.ZTITLE AS 'SBKAzSugg-Title',
 		SBKAzSugg.ZSUBTITLE AS 'SBKAzSugg-Sub Title',
 		SBKAzSugg.ZCACHEDCOUNT AS 'SBKAzSugg-Cached Count',
-		SBKAzSugg.ZCACHEDPHOTOSCOUNT AS 'SBKAzSugg-Cahed Photos Count',
+		SBKAzSugg.ZCACHEDPHOTOSCOUNT AS 'SBKAzSugg-Cached Photos Count',
 		SBKAzSugg.ZCACHEDVIDEOSCOUNT AS 'SBKAzSugg-Cached Videos Count',
 		CASE SBKAzSugg.ZTYPE
 			WHEN 5 THEN '5-StillTesting'
@@ -6076,7 +6076,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		SBRAzSugg.ZTITLE AS 'SBRAzSugg-Title',
 		SBRAzSugg.ZSUBTITLE AS 'SBRAzSugg-Sub Title',
 		SBRAzSugg.ZCACHEDCOUNT AS 'SBRAzSugg-Cached Count',
-		SBRAzSugg.ZCACHEDPHOTOSCOUNT AS 'SBRAzSugg-Cahed Photos Count',
+		SBRAzSugg.ZCACHEDPHOTOSCOUNT AS 'SBRAzSugg-Cached Photos Count',
 		SBRAzSugg.ZCACHEDVIDEOSCOUNT AS 'SBRAzSugg-Cached Videos Count',
 		CASE SBRAzSugg.ZTYPE
 			WHEN 5 THEN '5-StillTesting'
@@ -6117,7 +6117,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		zMedAnlyAstAttr.ZPROBABLEROTATIONDIRECTION AS 'zMedAnlyAstAttr-Probable Rotation Direction',
 		zMedAnlyAstAttr.ZSCREENTIMEDEVICEIMAGESENSITIVITY AS 'zMedAnlyAstAttr-Screen Time Device Image Sensitivity',
 		zAssetAnalyState.ZASSETUUID AS 'zAssetAnalyState-Asset UUID-4TableStart',
-		zAssetAnalyState.ZANALYSISSTATE AS 'zAssetAnalyState-Analyisis State',
+		zAssetAnalyState.ZANALYSISSTATE AS 'zAssetAnalyState-Analysis State',
 		zAssetAnalyState.ZWORKERFLAGS AS 'zAssetAnalyState-Worker Flags',
 		zAssetAnalyState.ZWORKERTYPE AS 'zAssetAnalyState-Worker Type',
 		DateTime(zAssetAnalyState.ZIGNOREUNTILDATE + 978307200, 'UNIXEPOCH') AS 'zAssetAnalyState-Ignore Until Date',
@@ -6135,7 +6135,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		zCompAssetAttr.ZHARMONIOUSCOLORSCORE AS 'zCompAssetAttr-Harmonious Color Score',
 		zCompAssetAttr.ZIMMERSIVENESSSCORE AS 'zCompAssetAttr-Immersiveness Score',
 		zCompAssetAttr.ZINTERACTIONSCORE AS 'zCompAssetAttr-Interaction Score',
-		zCompAssetAttr.ZINTERESTINGSUBJECTSCORE AS 'zCompAssetAttr-Intersting Subject Score',
+		zCompAssetAttr.ZINTERESTINGSUBJECTSCORE AS 'zCompAssetAttr-Interesting Subject Score',
 		zCompAssetAttr.ZINTRUSIVEOBJECTPRESENCESCORE AS 'zCompAssetAttr-Intrusive Object Presence Score',
 		zCompAssetAttr.ZLIVELYCOLORSCORE AS 'zCompAssetAttr-Lively Color Score',
 		zCompAssetAttr.ZLOWLIGHT AS 'zCompAssetAttr-Low Light',
@@ -6149,10 +6149,10 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		zCompAssetAttr.ZPLEASANTREFLECTIONSSCORE AS 'zCompAssetAttr-Pleasant Reflection Score',
 		zCompAssetAttr.ZPLEASANTSYMMETRYSCORE AS 'zCompAssetAttrPleasant Symmetry Score',
 		zCompAssetAttr.ZSHARPLYFOCUSEDSUBJECTSCORE AS 'zCompAssetAttr-Sharply Focused Subject Score',
-		zCompAssetAttr.ZTASTEFULLYBLURREDSCORE AS 'zCompAssetAttr-Tastfully Blurred Score',
+		zCompAssetAttr.ZTASTEFULLYBLURREDSCORE AS 'zCompAssetAttr-Tastefully Blurred Score',
 		zCompAssetAttr.ZWELLCHOSENSUBJECTSCORE AS 'zCompAssetAttr-Well Chosen Subject Score',
 		zCompAssetAttr.ZWELLFRAMEDSUBJECTSCORE AS 'zCompAssetAttr-Well Framed Subject Score',
-		zCompAssetAttr.ZWELLTIMEDSHOTSCORE AS 'zCompAssetAttr-Well Timeed Shot Score',
+		zCompAssetAttr.ZWELLTIMEDSHOTSCORE AS 'zCompAssetAttr-Well Timed Shot Score',
 		zCldRes.ZASSETUUID AS 'zCldRes-Asset UUID-4TableStart',
 		zCldRes.ZCLOUDLOCALSTATE AS 'zCldRes-Cloud Local State',
 		zCldRes.ZFILESIZE AS 'zCldRes-File Size',
@@ -6170,7 +6170,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		zCldRes.ZFILEPATH AS 'zCldRes-File Path',
 		zCldRes.ZFINGERPRINT AS 'zCldRes-Fingerprint',
 		zCldRes.ZITEMIDENTIFIER AS 'zCldRes-Item ID',
-		zCldRes.ZUNIFORMTYPEIDENTIFIER AS 'zCldRes-UniID',
+		zCldRes.ZUNIFORMTYPEIDENTIFIER AS 'zCldRes-Uniform Type Identifier',
 		zUserFeedback.ZUUID AS 'zUserFeedback-UUID-4TableStart',
 		zUserFeedback.ZFEATURE AS 'zUserFeedback-Feature',
 		zUserFeedback.ZTYPE AS 'zUserFeedback-Type',
@@ -6213,7 +6213,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		zAsset.ZHIGHLIGHTBEINGEXTENDEDASSETS AS 'zAsset-Highlight Being Extended Assets-HBEA Key',
 		zAsset.ZHIGHLIGHTBEINGKEYASSETPRIVATE AS 'zAsset-Highlight Being Key Asset Private-HBKAP Key',
 		zAsset.ZHIGHLIGHTBEINGKEYASSETSHARED AS 'zAsset-Highlight Being Key Asset Shared-HBKAS Key',
-		zAsset.ZHIGHLIGHTBEINGSUMMARYASSETS AS 'zAsset-Highligh Being Summary Assets-HBSA Key',
+		zAsset.ZHIGHLIGHTBEINGSUMMARYASSETS AS 'zAsset-Highlight Being Summary Assets-HBSA Key',
 		zAsset.ZDAYGROUPHIGHLIGHTBEINGASSETS AS 'zAsset-Day Group Highlight Being Assets-DGHBA Key',
 		zAsset.ZDAYGROUPHIGHLIGHTBEINGEXTENDEDASSETS AS 'zAsset-Day Group Highlight Being Extended Assets-DGHBEA Key',
 		zAsset.ZDAYGROUPHIGHLIGHTBEINGKEYASSETPRIVATE AS 'zAsset-Day Group Highlight Being Key Asset Private-DGHBKAP Key',
@@ -6238,7 +6238,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		zAssetContrib.Z_PK AS 'zAsstContrib-zPK',
 		zAssetContrib.Z_ENT AS 'zAsstContrib-zEnt',
 		zAssetContrib.Z_OPT AS 'zAsstContrib-zOpt',
-		zAssetContrib.Z3LIBRARYSCOPEASSETCONTRIBUTORS AS 'zAsstContrib-3Library Scope Asset Contributors= zAssset-zPK',
+		zAssetContrib.Z3LIBRARYSCOPEASSETCONTRIBUTORS AS 'zAsstContrib-3Library Scope Asset Contributors= zAsset-zPK',
 		zAssetContrib.ZPARTICIPANT AS 'zAsstContrib-Participant= zSharePartic-zPK',
 		zAssetDes.Z_PK AS 'zAssetDes-zPK',
 		zAssetDes.Z_ENT AS 'zAssetDes-zENT',
@@ -6262,11 +6262,11 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		zCldMast.ZCLOUDMASTERGUID AS 'zCldMast-Cloud_Master_GUID = store.cloudphotodb',
 		zCldMast.ZORIGINATINGASSETIDENTIFIER AS 'zCldMast-Originating Asset ID',
 		zCldMast.ZIMPORTSESSIONID AS 'zCldMast-Import Session ID- AirDrop-StillTesting',
-		CMzCldMastMedData.Z_PK AS 'CMzCldMastMedData-zPK= zAddAssetAttr&zCldMast-MediaMetaData Key',
+		CMzCldMastMedData.Z_PK AS 'CMzCldMastMedData-zPK= zCldMast-MediaMetaData Key',
 		CMzCldMastMedData.Z_ENT AS 'CMzCldMastMedData-zENT',
 		CMzCldMastMedData.Z_OPT AS 'CMzCldMastMedData-zOPT',
 		CMzCldMastMedData.ZCLOUDMASTER AS 'CMzCldMastMedData-CldMast= zCldMast-zPK',
-		AAAzCldMastMedData.Z_PK AS 'AAAzCldMastMedData-zPK= zAddAssetAttr&zCldMast-MediaMetaData',
+		AAAzCldMastMedData.Z_PK AS 'AAAzCldMastMedData-zPK= zAddAssetAttr-MediaMetaData',
 		AAAzCldMastMedData.Z_ENT AS 'AAAzCldMastMedData-zENT',
 		AAAzCldMastMedData.Z_OPT AS 'AAAzCldMastMedData-zOPT',
 		AAAzCldMastMedData.ZCLOUDMASTER AS 'AAAzCldMastMedData-CldMast key',
@@ -6291,9 +6291,9 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		zCldSharedComment.ZCOMMENTEDASSET AS 'zCldSharedComment-Commented Asset Key= zAsset-zPK',
 		zCldSharedComment.ZCLOUDFEEDCOMMENTENTRY AS 'zCldSharedComment-CldFeedCommentEntry= zCldFeedEnt.zPK',
 		zCldSharedComment.Z_FOK_CLOUDFEEDCOMMENTENTRY AS 'zCldSharedComment-FOK-Cld-Feed-Comment-Entry-Key',
-		zCldSharedCommentLiked.ZLIKEDASSET AS 'zCldSharedComment-Liked Asset Key= zAsset-zPK',
-		zCldSharedCommentLiked.ZCLOUDFEEDLIKECOMMENTENTRY AS 'zCldSharedComment-CldFeedLikeCommentEntry Key',
-		zCldSharedCommentLiked.Z_FOK_CLOUDFEEDLIKECOMMENTENTRY AS 'zCldSharedComment-FOK-Cld-Feed-Like-Comment-Entry-Key',
+		zCldSharedCommentLiked.ZLIKEDASSET AS 'zCldSharedCommentLiked-Liked Asset Key= zAsset-zPK',
+		zCldSharedCommentLiked.ZCLOUDFEEDLIKECOMMENTENTRY AS 'zCldSharedCommentLiked-CldFeedLikeCommentEntry Key',
+		zCldSharedCommentLiked.Z_FOK_CLOUDFEEDLIKECOMMENTENTRY AS 'zCldSharedCommentLiked-FOK-Cld-Feed-Like-Comment-Entry-Key',
 		zCldSharedComment.ZCLOUDGUID AS 'zCldSharedComment-Cloud GUID',
 		zCompAssetAttr.Z_PK AS 'zCompAssetAttr-zPK',
 		zCompAssetAttr.Z_ENT AS 'zCompAssetAttr-zEnt',
@@ -6327,7 +6327,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		zFaceCrop.Z_ENT AS 'zFaceCrop-zEnt',
 		zFaceCrop.Z_OPT AS 'zFaceCrop-zOpt',
 		zFaceCrop.ZASSET AS 'zFaceCrop-Asset Key',
-		zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Canidate Person UUID',
+		zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Candidate Person UUID',
 		zFaceCrop.ZPERSON AS 'zFaceCrop-Person=zPerson-zPK&zDetFace-Person-Key',
 		zFaceCrop.ZFACE AS 'zFaceCrop-Face Key',
 		zFaceCrop.ZUUID AS 'zFaceCrop-UUID',
@@ -6353,7 +6353,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		zIntResou.ZASSET AS 'zIntResou-Asset= zAsset_zPK',
 		zIntResou.ZFINGERPRINT AS 'zIntResou-Fingerprint',
 		zIntResou.ZCLOUDDELETEASSETUUIDWITHRESOURCETYPE AS 'zIntResou-Cloud Delete Asset UUID With Resource Type',
-		zMedAnlyAstAttr.Z_PK AS 'zMedAnlyAstAttr-zPK= zAddAssetAttr-Media Metadata',
+		zMedAnlyAstAttr.Z_PK AS 'zMedAnlyAstAttr-zPK= zAsset-Media Analysis Attributes Key',
 		zMedAnlyAstAttr.Z_ENT AS 'zMedAnlyAstAttr-zEnt',
 		zMedAnlyAstAttr.Z_OPT AS 'zMedAnlyAstAttr-zOpt',
 		zMedAnlyAstAttr.ZASSET AS 'zMedAnlyAstAttr-Asset= zAsset-zPK',
@@ -6427,7 +6427,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		z27AlbumLists.Z_FOK_27ALBUMS AS 'z27AlbumList-FOK27Albums Key',
 		z28Assets.Z_28ALBUMS AS 'z28Assets-28Albums= zGenAlbum-zPK',
 		z28Assets.Z_3ASSETS AS 'z28Assets-3Asset Key= zAsset-zPK in the Album',
-		z28Assets.Z_FOK_3ASSETS AS 'z28Asset-FOK-3Assets= zAsset.Z_FOK_CLOUDFEEDASSETSENTRY',
+		z28Assets.Z_FOK_3ASSETS AS 'z28Asset-FOK-3Assets',
 		z3MemoryBMCAs.Z_3MOVIECURATEDASSETS AS 'z3MemoryBMCAs-3MovieCuratedAssets= zAsset-zPK',
 		z3MemoryBCAs.Z_3CURATEDASSETS AS 'z3MemoryBCAs-3CuratedAssets= zAsset-zPK',
 		z3MemoryBCAs.Z_44MEMORIESBEINGCURATEDASSETS AS 'z3MemoryBCAs-44MemoriesBeingCuratedAssets= zMemory-zPK',
@@ -6437,9 +6437,9 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 		z3MemoryBRAs.Z_44MEMORIESBEINGREPRESENTATIVEASSETS AS 'z3MemoryBRAs-44RepresentativeAssets= zMemory-zPK',
 		z3MemoryBUCAs.Z_3USERCURATEDASSETS AS 'z3MemoryBUCAs-3UserCuratedAssets= zAsset-zPK',
 		z3MemoryBUCAs.Z_44MEMORIESBEINGUSERCURATEDASSETS AS 'z3MemoryBUCAs-44MemoriesBeingUserCuratedAssets= zMemory-zPK',
-		z3MemoryBCUAs.Z_44MEMORIESBEINGCUSTOMUSERASSETS AS 'z3MemoryBCAs-44Memories Being Custom User Assets',
-		z3MemoryBCUAs.Z_3CUSTOMUSERASSETS AS 'z3MemoryBCAs-3Custom User Assets',
-		z3MemoryBCUAs.Z_FOK_3CUSTOMUSERASSETS AS 'z3MemoryBCAs-FOK-3Custom User Assets'
+		z3MemoryBCUAs.Z_44MEMORIESBEINGCUSTOMUSERASSETS AS 'z3MemoryBCUAs-44Memories Being Custom User Assets',
+		z3MemoryBCUAs.Z_3CUSTOMUSERASSETS AS 'z3MemoryBCUAs-3Custom User Assets',
+		z3MemoryBCUAs.Z_FOK_3CUSTOMUSERASSETS AS 'z3MemoryBCUAs-FOK-3Custom User Assets'
 		FROM ZASSET zAsset
 			LEFT JOIN ZADDITIONALASSETATTRIBUTES zAddAssetAttr ON zAddAssetAttr.Z_PK = zAsset.ZADDITIONALATTRIBUTES
 			LEFT JOIN ZEXTENDEDATTRIBUTES zExtAttr ON zExtAttr.Z_PK = zAsset.ZEXTENDEDATTRIBUTES
@@ -6633,7 +6633,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
             row[1080], row[1081], row[1082]))
 
         data_headers = (('zAsset-Added Date-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         'zAsset Complete-2',
         'zAsset-zPK-4QueryStart-3',
         'zAddAssetAttr-zPK-4QueryStart-4',
@@ -6650,7 +6650,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zExtAttr-Camera Model-15',
         'zExtAttr-Lens Model-16',
         'zExtAttr-Flash Fired-17',
-        'zExtAttr-Focal Lenght-18',
+        'zExtAttr-Focal Length-18',
         'zExtAttr-Focal Lenth in 35MM-19',
         'zExtAttr-Digital Zoom Ratio-20',
         'zAsset-Derived Camera Capture Device-21',
@@ -6919,7 +6919,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zCldSharedComment-Is Deletable-284',
         'zAsset-Cloud Has Comments Conversation-285',
         'zAsset-Cloud Has Unseen Comments-286',
-        'zCldSharedComment-Liked-287',
+        'zCldSharedCommentLiked-Is Like-287',
         'zAddAssetAttr-Share Type-288',
         'zAsset-Library Scope Share State- StillTesting-289',
         'zAsset-Active Library Scope Participation State-290',
@@ -6999,8 +6999,8 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'SPLzShare-SPL_Exit State-SPL-364',
         'zShare-Exit Type-CMM-365',
         'SPLzShare-Exit Type-SPL-366',
-        'zShare-Should Ignor Budgets-CMM-367',
-        'SPLzShare-Should Ignor Budgets-SPL-368',
+        'zShare-Should Ignore Budgets-CMM-367',
+        'SPLzShare-Should Ignore Budgets-SPL-368',
         'zShare-Preview State-CMM-369',
         'SPLzShare-Preview State-SPL-370',
         'zShare-Preview Data-CMM-371',
@@ -7019,8 +7019,8 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'SPLzSharePartic-Is Current User-384',
         'zSharePartic-Role-385',
         'SPLzSharePartic-Role-386',
-        'zSharePartic-Premission-387',
-        'SPLzSharePartic-Premission-388',
+        'zSharePartic-Permission-387',
+        'SPLzSharePartic-Permission-388',
         'zSharePartic-Participant ID-389',
         'SPLzSharePartic-Participant ID-390',
         'zSharePartic-User ID-391',
@@ -7116,8 +7116,8 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'SWYConverszGenAlbum-Cloud Multi-Contributors Enabled-481',
         'zGenAlbum-Cloud Album Sub Type-482',
         'SWYConverszGenAlbum-Cloud Album Sub Type-483',
-        ('zGenAlbum-Cloud Contribution Date-484', 'datetime'),
-        ('SWYConverszGenAlbum-Cloud Contribution Date-485', 'datetime'),
+        ('zGenAlbum-Cloud Last Contribution Date-484', 'datetime'),
+        ('SWYConverszGenAlbum-Cloud Last Contribution Date-485', 'datetime'),
         ('zGenAlbum-Cloud Last Interesting Change Date-486', 'datetime'),
         ('SWYConverszGenAlbum-Cloud Last Interesting Change Date-487', 'datetime'),
         'zGenAlbum-Cloud Notification Enabled-488',
@@ -7184,7 +7184,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zCldShareAlbumInvRec-Invitee Hashed Person ID-549',
         'zCldShareAlbumInvRec-Invitee Email Key-550',
         'zGenAlbum-Key Asset Face ID-551',
-        'zFaceCrop-Face Area Points-552',
+        'zAsset-Face Area Points-552',
         'zAsset-Face Adjustment Version-553',
         'zAddAssetAttr-Face Analysis Version-554',
         'zDetFace-Asset Visible-555',
@@ -7237,15 +7237,15 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zDetFace-Face Gaze Type-602',
         'zDetFace-Eye Glasses Type-603',
         'zDetFace-Eye Makeup Type-604',
-        'zDetFace-Cluster Squence Number Key-605',
+        'zDetFace-Cluster Sequence Number-605',
         'zDetFace-Grouping ID-606',
         'zDetFace-Master ID-607',
         'zDetFace-Quality-608',
         'zDetFace-Quality Measure-609',
         'zDetFace-Source Height-610',
         'zDetFace-Source Width-611',
-        'zDetFace-Hidden-Asset Hidden-612',
-        'zDetFace-In Trash-Recently Deleted-613',
+        'zDetFace-Hidden-612',
+        'zDetFace-In Trash-613',
         'zDetFace-Cloud Local State-614',
         'zDetFace-Training Type-615',
         'zDetFace.Pose Yaw-616',
@@ -7255,7 +7255,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zDetFace-Body Width-620',
         'zDetFace-Roll-621',
         'zDetFace-Size-622',
-        'zDetFace-Cluster Squence Number-623',
+        'zDetFace-Cluster Sequence Number-623',
         'zDetFace-Blur Score-624',
         'zDetFacePrint-Face Print Version-625',
         'zMedAnlyAstAttr-Face Count-626',
@@ -7273,10 +7273,10 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zFaceCrop-Cloud Type-638',
         'zPerson-Cloud Delete State-639',
         'zFaceCrop-Cloud Delete State-640',
-        'zFaceCrop-Invalid Merge Canidate Person UUID-4TableStart-641',
+        'zFaceCrop-Invalid Merge Candidate Person UUID-4TableStart-641',
         'zAsset-Highlight Visibility Score-642',
         'zMemory-UUID-4TableStart-643',
-        'zMemory-AssetListPredicte-644',
+        'zMemory-AssetListPredicate-644',
         'zMemory-Score-645',
         'zMemory-SubTitle-646',
         'zMemory-Title-647',
@@ -7343,7 +7343,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'SBKAzSugg-Title-708',
         'SBKAzSugg-Sub Title-709',
         'SBKAzSugg-Cached Count-710',
-        'SBKAzSugg-Cahed Photos Count-711',
+        'SBKAzSugg-Cached Photos Count-711',
         'SBKAzSugg-Cached Videos Count-712',
         'SBKAzSugg-Type-713',
         'SBKAzSugg-Sub Type-714',
@@ -7366,7 +7366,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'SBRAzSugg-Title-731',
         'SBRAzSugg-Sub Title-732',
         'SBRAzSugg-Cached Count-733',
-        'SBRAzSugg-Cahed Photos Count-734',
+        'SBRAzSugg-Cached Photos Count-734',
         'SBRAzSugg-Cached Videos Count-735',
         'SBRAzSugg-Type-736',
         'SBRAzSugg-Sub Type-737',
@@ -7392,7 +7392,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zMedAnlyAstAttr-Probable Rotation Direction-757',
         'zMedAnlyAstAttr-Screen Time Device Image Sensitivity-758',
         'zAssetAnalyState-Asset UUID-4TableStart-759',
-        'zAssetAnalyState-Analyisis State-760',
+        'zAssetAnalyState-Analysis State-760',
         'zAssetAnalyState-Worker Flags-761',
         'zAssetAnalyState-Worker Type-762',
         ('zAssetAnalyState-Ignore Until Date-763', 'datetime'),
@@ -7410,7 +7410,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zCompAssetAttr-Harmonious Color Score-775',
         'zCompAssetAttr-Immersiveness Score-776',
         'zCompAssetAttr-Interaction Score-777',
-        'zCompAssetAttr-Intersting Subject Score-778',
+        'zCompAssetAttr-Interesting Subject Score-778',
         'zCompAssetAttr-Intrusive Object Presence Score-779',
         'zCompAssetAttr-Lively Color Score-780',
         'zCompAssetAttr-Low Light-781',
@@ -7424,10 +7424,10 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zCompAssetAttr-Pleasant Reflection Score-789',
         'zCompAssetAttrPleasant Symmetry Score-790',
         'zCompAssetAttr-Sharply Focused Subject Score-791',
-        'zCompAssetAttr-Tastfully Blurred Score-792',
+        'zCompAssetAttr-Tastefully Blurred Score-792',
         'zCompAssetAttr-Well Chosen Subject Score-793',
         'zCompAssetAttr-Well Framed Subject Score-794',
-        'zCompAssetAttr-Well Timeed Shot Score-795',
+        'zCompAssetAttr-Well Timed Shot Score-795',
         'zCldRes-Asset UUID-4TableStart-796',
         'zCldRes-Cloud Local State-797',
         'zCldRes-File Size-798',
@@ -7445,7 +7445,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zCldRes-File Path-810',
         'zCldRes-Fingerprint-811',
         'zCldRes-Item ID-812',
-        'zCldRes-UniID-813',
+        'zCldRes-Uniform Type Identifier-813',
         'zUserFeedback-UUID-4TableStart-814',
         'zUserFeedback-Feature-815',
         'zUserFeedback-Type-816',
@@ -7488,7 +7488,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zAsset-Highlight Being Extended Assets-HBEA Key-853',
         'zAsset-Highlight Being Key Asset Private-HBKAP Key-854',
         'zAsset-Highlight Being Key Asset Shared-HBKAS Key-855',
-        'zAsset-Highligh Being Summary Assets-HBSA Key-856',
+        'zAsset-Highlight Being Summary Assets-HBSA Key-856',
         'zAsset-Day Group Highlight Being Assets-DGHBA Key-857',
         'zAsset-Day Group Highlight Being Extended Assets-DGHBEA Key-858',
         'zAsset-Day Group Highlight Being Key Asset Private-DGHBKAP Key-859',
@@ -7513,7 +7513,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zAsstContrib-zPK-878',
         'zAsstContrib-zEnt-879',
         'zAsstContrib-zOpt-880',
-        'zAsstContrib-3Library Scope Asset Contributors= zAssset-zPK-881',
+        'zAsstContrib-3Library Scope Asset Contributors= zAsset-zPK-881',
         'zAsstContrib-Participant= zSharePartic-zPK-882',
         'zAssetDes-zPK-883',
         'zAssetDes-zENT-884',
@@ -7537,11 +7537,11 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zCldMast-Cloud_Master_GUID = store.cloudphotodb-902',
         'zCldMast-Originating Asset ID-903',
         'zCldMast-Import Session ID- AirDrop-StillTesting-904',
-        'CMzCldMastMedData-zPK= zAddAssetAttr&zCldMast-MediaMetaData Key-905',
+        'CMzCldMastMedData-zPK= zCldMast-MediaMetaData Key-905',
         'CMzCldMastMedData-zENT-906',
         'CMzCldMastMedData-zOPT-907',
         'CMzCldMastMedData-CldMast= zCldMast-zPK-908',
-        'AAAzCldMastMedData-zPK= zAddAssetAttr&zCldMast-MediaMetaData-909',
+        'AAAzCldMastMedData-zPK= zAddAssetAttr-MediaMetaData-909',
         'AAAzCldMastMedData-zENT-910',
         'AAAzCldMastMedData-zOPT-911',
         'AAAzCldMastMedData-CldMast key-912',
@@ -7566,9 +7566,9 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zCldSharedComment-Commented Asset Key= zAsset-zPK-931',
         'zCldSharedComment-CldFeedCommentEntry= zCldFeedEnt.zPK-932',
         'zCldSharedComment-FOK-Cld-Feed-Comment-Entry-Key-933',
-        'zCldSharedComment-Liked Asset Key= zAsset-zPK-934',
-        'zCldSharedComment-CldFeedLikeCommentEntry Key-935',
-        'zCldSharedComment-FOK-Cld-Feed-Like-Comment-Entry-Key-936',
+        'zCldSharedCommentLiked-Liked Asset Key= zAsset-zPK-934',
+        'zCldSharedCommentLiked-CldFeedLikeCommentEntry Key-935',
+        'zCldSharedCommentLiked-FOK-Cld-Feed-Like-Comment-Entry-Key-936',
         'zCldSharedComment-Cloud GUID-937',
         'zCompAssetAttr-zPK-938',
         'zCompAssetAttr-zEnt-939',
@@ -7602,7 +7602,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zFaceCrop-zEnt-967',
         'zFaceCrop-zOpt-968',
         'zFaceCrop-Asset Key-969',
-        'zFaceCrop-Invalid Merge Canidate Person UUID-970',
+        'zFaceCrop-Invalid Merge Candidate Person UUID-970',
         'zFaceCrop-Person=zPerson-zPK&zDetFace-Person-Key-971',
         'zFaceCrop-Face Key-972',
         'zFaceCrop-UUID-973',
@@ -7628,7 +7628,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zIntResou-Asset= zAsset_zPK-993',
         'zIntResou-Fingerprint-994',
         'zIntResou-Cloud Delete Asset UUID With Resource Type-995',
-        'zMedAnlyAstAttr-zPK= zAddAssetAttr-Media Metadata-996',
+        'zMedAnlyAstAttr-zPK= zAsset-Media Analysis Attributes Key-996',
         'zMedAnlyAstAttr-zEnt-997',
         'zMedAnlyAstAttr-zOpt-998',
         'zMedAnlyAstAttr-Asset= zAsset-zPK-999',
@@ -7702,7 +7702,7 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'z27AlbumList-FOK27Albums Key-1067',
         'z28Assets-28Albums= zGenAlbum-zPK-1068',
         'z28Assets-3Asset Key= zAsset-zPK in the Album-1069',
-        'z28Asset-FOK-3Assets= zAsset.Z_FOK_CLOUDFEEDASSETSENTRY-1070',
+        'z28Asset-FOK-3Assets-1070',
         'z3MemoryBMCAs-3MovieCuratedAssets= zAsset-zPK-1071',
         'z3MemoryBCAs-3CuratedAssets= zAsset-zPK-1072',
         'z3MemoryBCAs-44MemoriesBeingCuratedAssets= zMemory-zPK-1073',
@@ -7712,9 +7712,9 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'z3MemoryBRAs-44RepresentativeAssets= zMemory-zPK-1077',
         'z3MemoryBUCAs-3UserCuratedAssets= zAsset-zPK-1078',
         'z3MemoryBUCAs-44MemoriesBeingUserCuratedAssets= zMemory-zPK-1079',
-        'z3MemoryBCAs-44Memories Being Custom User Assets-1080',
-        'z3MemoryBCAs-3Custom User Assets-1081',
-        'z3MemoryBCAs-FOK-3Custom User Assets-1082')
+        'z3MemoryBCUAs-44Memories Being Custom User Assets-1080',
+        'z3MemoryBCUAs-3Custom User Assets-1081',
+        'z3MemoryBCUAs-FOK-3Custom User Assets-1082')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
         return data_headers, data_list, source_path

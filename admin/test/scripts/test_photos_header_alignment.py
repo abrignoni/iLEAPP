@@ -229,6 +229,57 @@ class TestPhotosHeaderAlignment(unittest.TestCase):
                                  [re.sub(r'-\d+$', '', header) for header, _ in headers])
                 self.assertEqual(len(headers), len({header for header, _ in headers}))
 
+    def test_a_column_has_the_same_name_in_every_module(self):
+        names = {
+            'zAsset.ZSORTTOKEN': 'zAsset-SortToken',
+            'zAsset.ZANALYSISSTATEMODIFICATIONDATE': 'zAsset-Analysis State Modification Date',
+            'zAsset.ZFACEAREAPOINTS': 'zAsset-Face Area Points',
+            'zAsset.ZHIGHLIGHTBEINGSUMMARYASSETS': 'zAsset-Highlight Being Summary Assets',
+            'zExtAttr.ZFOCALLENGTH': 'zExtAttr-Focal Length',
+            'zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE': 'zGenAlbum-Cloud Last Contribution Date',
+            'SWYConverszGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE': 'SWYConverszGenAlbum-Cloud Last Contribution Date',
+            'zDetFace.ZHIDDEN': 'zDetFace-Hidden',
+            'zDetFace.ZISINTRASH': 'zDetFace-In Trash',
+            'zDetFace.ZCLUSTERSEQUENCENUMBER': 'zDetFace-Cluster Sequence Number',
+            'zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID': 'zFaceCrop-Invalid Merge Candidate Person UUID',
+            'zCldRes.ZUNIFORMTYPEIDENTIFIER': 'zCldRes-Uniform Type Identifier',
+            'zCldSharedCommentLiked.ZISLIKE': 'zCldSharedCommentLiked-Is Like',
+            'zCldSharedCommentLiked.ZLIKEDASSET': 'zCldSharedCommentLiked-Liked Asset Key= zAsset-zPK',
+            'zCldSharedCommentLiked.ZCLOUDFEEDLIKECOMMENTENTRY':
+                'zCldSharedCommentLiked-CldFeedLikeCommentEntry Key',
+            'zCldSharedCommentLiked.Z_FOK_CLOUDFEEDLIKECOMMENTENTRY':
+                'zCldSharedCommentLiked-FOK-Cld-Feed-Like-Comment-Entry-Key',
+            'CMzCldMastMedData.Z_PK': 'CMzCldMastMedData-zPK= zCldMast-MediaMetaData Key',
+            'AAAzCldMastMedData.Z_PK': 'AAAzCldMastMedData-zPK= zAddAssetAttr-MediaMetaData',
+            'zMedAnlyAstAttr.Z_PK': 'zMedAnlyAstAttr-zPK= zAsset-Media Analysis Attributes Key'}
+        joins = {'CMzCldMastMedData.Z_PK': 'zCldMast.ZMEDIAMETADATA',
+                 'AAAzCldMastMedData.Z_PK': 'zAddAssetAttr.ZMEDIAMETADATA',
+                 'zMedAnlyAstAttr.Z_PK': 'zAsset.ZMEDIAANALYSISATTRIBUTES',
+                 'zCldSharedCommentLiked.ZLIKEDASSET': 'zAsset.Z_PK'}
+        misspelt = re.compile('Lenght|Ignor |Premission|Squence|Canidate|Predicte|Cahed|Analyisis|Intersting|'
+                              'Tastfully|Timeed|Highligh |Modificaion|Alternat |Assset|Orginating|Orignial|'
+                              'Recogition|zDetFace-In Trash.Recently|zDetFace-Hidden.Asset|Sequence Number Key|FOK-3Assets=|'
+                              "z3MemoryBCAs-[^'\n]*Custom User")
+        seen, problems = set(), []
+        for path in sorted(ARTIFACTS.glob('Ph*.py')):
+            source = path.read_text(encoding='utf-8')
+            problems += [f'{path.stem}: {word}' for word in set(misspelt.findall(source))]
+            for key in joins:
+                table = key.split('.')[0]
+                problems += [f'{path.stem}: {left} = {right}' for left, right in
+                             re.findall(rf'JOIN \w+ {table} ON ([\w.]+) = ([\w.]+)', source)
+                             if key in joins and {left, right} != {key, joins[key]}]
+            if path.stem in QUERY_BUILT_AT_RUN_TIME:
+                continue
+            for ios, columns, cells, headers in branches(source):
+                for cell, (header, _) in zip(cells, headers):
+                    for column in set(re.findall(r'\w+\.\w+', columns[cell][0])) & set(names):
+                        seen.add(column)
+                        if not header.startswith(names[column]):
+                            problems.append(f'{path.stem} {ios}: {header!r} is over {column}')
+        self.assertEqual(problems, [])
+        self.assertEqual(seen, set(names))
+
     def test_spelling_passes_but_a_swap_or_a_shift_does_not(self):
         def problems(old='', new=''):
             self.assertIn(old, EXAMPLE)

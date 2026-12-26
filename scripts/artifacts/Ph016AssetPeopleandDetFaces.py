@@ -23,7 +23,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -80,7 +80,7 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
@@ -147,7 +147,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',  
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -175,7 +175,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         CASE
             WHEN zAsset.ZFACEAREAPOINTS > 0 THEN 'Face Area Points Detected in zAsset'
             ELSE 'Face Area Points Not Detected in zAsset'
-        END AS 'zFaceCrop-Face Area Points',
+        END AS 'zAsset-Face Area Points',
         zAsset.ZFACEADJUSTMENTVERSION AS 'zAsset-Face Adjustment Version',
         CASE
             WHEN zAddAssetAttr.ZFACEREGIONS > 0 THEN 'zAddAssetAttr-Face_Regions_has_Data'
@@ -339,7 +339,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -355,12 +355,12 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -374,7 +374,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         zDetFace.ZPOSEYAW AS 'zDetFace.Pose Yaw',
         zDetFace.ZROLL AS 'zDetFace-Roll',
         zDetFace.ZSIZE AS 'zDetFace-Size',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZBLURSCORE AS 'zDetFace-Blur Score',
         zDetFacePrint.ZFACEPRINTVERSION AS 'zDetFacePrint-Face Print Version',
         zDetFaceGroup.ZUUID AS 'zDetFaceGroup-UUID',
@@ -435,7 +435,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         zDetFaceGroup.Z_PK AS 'zDetFaceGroup-zPK',
         zDetFace.ZUUID AS 'zDetFace-UUID',		
         zFaceCrop.ZUUID AS 'zFaceCrop-UUID',		
-        zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Canidate Person UUID',		
+        zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Candidate Person UUID',		
         zPerson.ZPERSONUUID AS 'zPerson-Person UUID',
         zPerson.ZPERSONURI AS 'zPerson-Person URI',		
         zDetFaceGroup.ZUUID AS 'zDetFaceGroup-UUID',
@@ -511,7 +511,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             row[116]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -528,7 +528,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zCldMast-Imported by Bundle ID-15',
         'zCldMast-Imported by Display Name-16',
         'zAsset-Visibility State-17',
-        'zFaceCrop-Face Area Points-18',
+        'zAsset-Face Area Points-18',
         'zAsset-Face Adjustment Version-19',
         'zAddAssetAttr-Face_Regions-SeeRawDBData-20',
         'zDetFacePrint-Data-SeeRawDBData-21',
@@ -562,7 +562,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zDetFace-Is Right Eye Closed-49',
         'zDetFace-Eye Glasses Type-50',
         'zDetFace-Eye Makeup Type-51',
-        'zDetFace-Cluster Sequence Number Key-52',
+        'zDetFace-Cluster Sequence Number-52',
         'zDetFace-Grouping ID-53',
         'zDetFace-Master ID-54',
         'zDetFace-Quality-55',
@@ -570,8 +570,8 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zDetFace-Source Height-57',
         'zDetFace-Source Width-58',
         'zDetFace-Asset Visible-59',
-        'zDetFace-Hidden/Asset Hidden-60',
-        'zDetFace-In Trash/Recently Deleted-61',
+        'zDetFace-Hidden-60',
+        'zDetFace-In Trash-61',
         'zDetFace-Cloud Local State-62',
         'zDetFace-Training Type-63',
         'zDetFace.Pose Yaw-64',
@@ -641,7 +641,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',  
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -671,7 +671,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         CASE
             WHEN zAsset.ZFACEAREAPOINTS > 0 THEN 'Face Area Points Detected in zAsset'
             ELSE 'Face Area Points Not Detected in zAsset'
-        END AS 'zFaceCrop-Face Area Points',
+        END AS 'zAsset-Face Area Points',
         zAsset.ZFACEADJUSTMENTVERSION AS 'zAsset-Face Adjustment Version',
         CASE
             WHEN zAddAssetAttr.ZFACEREGIONS > 0 THEN 'zAddAssetAttr-Face_Regions_has_Data'
@@ -920,7 +920,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -936,12 +936,12 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -959,7 +959,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         zDetFace.ZBODYWIDTH AS 'zDetFace-Body Width',
         zDetFace.ZROLL AS 'zDetFace-Roll',
         zDetFace.ZSIZE AS 'zDetFace-Size',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZBLURSCORE AS 'zDetFace-Blur Score',
         zDetFacePrint.ZFACEPRINTVERSION AS 'zDetFacePrint-Face Print Version',
         zDetFaceGroup.ZUUID AS 'zDetFaceGroup-UUID',
@@ -1099,7 +1099,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             row[132], row[133], row[134], row[135]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -1118,7 +1118,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zCldMast-Imported by Bundle ID-17',
         'zCldMast-Imported by Display Name-18',
         'zAsset-Visibility State-19',
-        'zFaceCrop-Face Area Points-20',
+        'zAsset-Face Area Points-20',
         'zAsset-Face Adjustment Version-21',
         'zAddAssetAttr-Face_Regions-SeeRawDBData-22',
         'zAddAssetAttr-Face Analysis Version-23',
@@ -1165,7 +1165,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zDetFace-Face Gaze Type-64',
         'zDetFace-Eye Glasses Type-65',
         'zDetFace-Eye Makeup Type-66',
-        'zDetFace-Cluster Sequence Number Key-67',
+        'zDetFace-Cluster Sequence Number-67',
         'zDetFace-Grouping ID-68',
         'zDetFace-Master ID-69',
         'zDetFace-Quality-70',
@@ -1173,8 +1173,8 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zDetFace-Source Height-72',
         'zDetFace-Source Width-73',
         'zDetFace-Asset Visible-74',
-        'zDetFace-Hidden/Asset Hidden-75',
-        'zDetFace-In Trash/Recently Deleted-76',
+        'zDetFace-Hidden-75',
+        'zDetFace-In Trash-76',
         'zDetFace-Cloud Local State-77',
         'zDetFace-Training Type-78',
         'zDetFace.Pose Yaw-79',
@@ -1248,7 +1248,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',  
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1279,7 +1279,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         CASE
             WHEN zAsset.ZFACEAREAPOINTS > 0 THEN 'Face Area Points Detected in zAsset'
             ELSE 'Face Area Points Not Detected in zAsset'
-        END AS 'zFaceCrop-Face Area Points',
+        END AS 'zAsset-Face Area Points',
         zAsset.ZFACEADJUSTMENTVERSION AS 'zAsset-Face Adjustment Version',
         CASE
             WHEN zAddAssetAttr.ZFACEREGIONS > 0 THEN 'zAddAssetAttr-Face_Regions_has_Data'
@@ -1529,7 +1529,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -1545,12 +1545,12 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -1708,7 +1708,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             row[132], row[133], row[134], row[135], row[136], row[137], row[138]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -1728,7 +1728,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zCldMast-Imported by Bundle ID-18',
         'zCldMast-Imported by Display Name-19',
         'zAsset-Visibility State-20',
-        'zFaceCrop-Face Area Points-21',
+        'zAsset-Face Area Points-21',
         'zAsset-Face Adjustment Version-22',
         'zAddAssetAttr-Face_Regions-SeeRawDBData-23',
         'zAddAssetAttr-Face Analysis Version-24',
@@ -1776,7 +1776,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zDetFace-Face Gaze Type-66',
         'zDetFace-Eye Glasses Type-67',
         'zDetFace-Eye Makeup Type-68',
-        'zDetFace-Cluster Sequence Number Key-69',
+        'zDetFace-Cluster Sequence Number-69',
         'zDetFace-Grouping ID-70',
         'zDetFace-Master ID-71',
         'zDetFace-Quality-72',
@@ -1784,8 +1784,8 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zDetFace-Source Height-74',
         'zDetFace-Source Width-75',
         'zDetFace-Asset Visible-76',
-        'zDetFace-Hidden/Asset Hidden-77',
-        'zDetFace-In Trash/Recently Deleted-78',
+        'zDetFace-Hidden-77',
+        'zDetFace-In Trash-78',
         'zDetFace-Cloud Local State-79',
         'zDetFace-Training Type-80',
         'zDetFace.Pose Yaw-81',
@@ -1860,7 +1860,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',  
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1891,7 +1891,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         CASE
             WHEN zAsset.ZFACEAREAPOINTS > 0 THEN 'Face Area Points Detected in zAsset'
             ELSE 'Face Area Points Not Detected in zAsset'
-        END AS 'zFaceCrop-Face Area Points',
+        END AS 'zAsset-Face Area Points',
         zAsset.ZFACEADJUSTMENTVERSION AS 'zAsset-Face Adjustment Version',
         CASE
             WHEN zAddAssetAttr.ZFACEREGIONS > 0 THEN 'zAddAssetAttr-Face_Regions_has_Data'
@@ -2142,7 +2142,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -2158,12 +2158,12 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -2325,7 +2325,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             row[140], row[141], row[142]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -2345,7 +2345,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zCldMast-Imported by Bundle ID-18',
         'zCldMast-Imported by Display Name-19',
         'zAsset-Visibility State-20',
-        'zFaceCrop-Face Area Points-21',
+        'zAsset-Face Area Points-21',
         'zAsset-Face Adjustment Version-22',
         'zAddAssetAttr-Face_Regions-SeeRawDBData-23',
         'zAddAssetAttr-Face Analysis Version-24',
@@ -2394,7 +2394,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zDetFace-Face Gaze Type-67',
         'zDetFace-Eye Glasses Type-68',
         'zDetFace-Eye Makeup Type-69',
-        'zDetFace-Cluster Squence Number Key-70',
+        'zDetFace-Cluster Sequence Number-70',
         'zDetFace-Grouping ID-71',
         'zDetFace-Master ID-72',
         'zDetFace-Quality-73',
@@ -2402,8 +2402,8 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zDetFace-Source Height-75',
         'zDetFace-Source Width-76',
         'zDetFace-Asset Visible-77',
-        'zDetFace-Hidden/Asset Hidden-78',
-        'zDetFace-In Trash/Recently Deleted-79',
+        'zDetFace-Hidden-78',
+        'zDetFace-In Trash-79',
         'zDetFace-Cloud Local State-80',
         'zDetFace-Training Type-81',
         'zDetFace.Pose Yaw-82',
@@ -2481,7 +2481,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',  
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -2512,7 +2512,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         CASE
             WHEN zAsset.ZFACEAREAPOINTS > 0 THEN 'Face Area Points Detected in zAsset'
             ELSE 'Face Area Points Not Detected in zAsset'
-        END AS 'zFaceCrop-Face Area Points',
+        END AS 'zAsset-Face Area Points',
         zAsset.ZFACEADJUSTMENTVERSION AS 'zAsset-Face Adjustment Version',
         CASE
             WHEN zAddAssetAttr.ZFACEREGIONS > 0 THEN 'zAddAssetAttr-Face_Regions_has_Data'
@@ -2769,7 +2769,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -2785,12 +2785,12 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -2952,7 +2952,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
             row[140], row[141], row[142], row[143], row[144], row[145]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -2972,7 +2972,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zCldMast-Imported by Bundle ID-18',
         'zCldMast-Imported by Display Name-19',
         'zAsset-Visibility State-20',
-        'zFaceCrop-Face Area Points-21',
+        'zAsset-Face Area Points-21',
         'zAsset-Face Adjustment Version-22',
         'zAddAssetAttr-Face_Regions-SeeRawDBData-23',
         'zAddAssetAttr-Has_People_Scene Mid_Or_Greater_Confidence-24',
@@ -3023,7 +3023,7 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zDetFace-Face Gaze Type-69',
         'zDetFace-Eye Glasses Type-70',
         'zDetFace-Eye Makeup Type-71',
-        'zDetFace-Cluster Squence Number Key-72',
+        'zDetFace-Cluster Sequence Number-72',
         'zDetFace-Grouping ID-73',
         'zDetFace-Master ID-74',
         'zDetFace-Quality-75',
@@ -3031,8 +3031,8 @@ def Ph016_1PeopleFacesAssetDataPhDaPsql(context):
         'zDetFace-Source Height-77',
         'zDetFace-Source Width-78',
         'zDetFace-Asset Visible-79',
-        'zDetFace-Hidden/Asset Hidden-80',
-        'zDetFace-In Trash/Recently Deleted-81',
+        'zDetFace-Hidden-80',
+        'zDetFace-In Trash-81',
         'zDetFace-Cloud Local State-82',
         'zDetFace-Training Type-83',
         'zDetFace.Pose Yaw-84',
@@ -3131,7 +3131,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',  
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -3159,7 +3159,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         CASE
             WHEN zAsset.ZFACEAREAPOINTS > 0 THEN 'Face Area Points Detected in zAsset'
             ELSE 'Face Area Points Not Detected in zAsset'
-        END AS 'zFaceCrop-Face Area Points',
+        END AS 'zAsset-Face Area Points',
         zAsset.ZFACEADJUSTMENTVERSION AS 'zAsset-Face Adjustment Version',
         CASE
             WHEN zAddAssetAttr.ZFACEREGIONS > 0 THEN 'zAddAssetAttr-Face_Regions_has_Data'
@@ -3323,7 +3323,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -3339,12 +3339,12 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -3358,7 +3358,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         zDetFace.ZPOSEYAW AS 'zDetFace.Pose Yaw',
         zDetFace.ZROLL AS 'zDetFace-Roll',
         zDetFace.ZSIZE AS 'zDetFace-Size',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZBLURSCORE AS 'zDetFace-Blur Score',
         zDetFacePrint.ZFACEPRINTVERSION AS 'zDetFacePrint-Face Print Version',
         zDetFaceGroup.ZUUID AS 'zDetFaceGroup-UUID',
@@ -3419,7 +3419,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         zDetFaceGroup.Z_PK AS 'zDetFaceGroup-zPK',
         zDetFace.ZUUID AS 'zDetFace-UUID',		
         zFaceCrop.ZUUID AS 'zFaceCrop-UUID',		
-        zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Canidate Person UUID',		
+        zFaceCrop.ZINVALIDMERGECANDIDATEPERSONUUID AS 'zFaceCrop-Invalid Merge Candidate Person UUID',		
         zPerson.ZPERSONUUID AS 'zPerson-Person UUID',
         zPerson.ZPERSONURI AS 'zPerson-Person URI',		
         zDetFaceGroup.ZUUID AS 'zDetFaceGroup-UUID',
@@ -3495,7 +3495,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             row[116]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -3512,7 +3512,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zCldMast-Imported by Bundle ID-15',
         'zCldMast-Imported by Display Name-16',
         'zAsset-Visibility State-17',
-        'zFaceCrop-Face Area Points-18',
+        'zAsset-Face Area Points-18',
         'zAsset-Face Adjustment Version-19',
         'zAddAssetAttr-Face_Regions-SeeRawDBData-20',
         'zDetFacePrint-Data-SeeRawDBData-21',
@@ -3546,7 +3546,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zDetFace-Is Right Eye Closed-49',
         'zDetFace-Eye Glasses Type-50',
         'zDetFace-Eye Makeup Type-51',
-        'zDetFace-Cluster Sequence Number Key-52',
+        'zDetFace-Cluster Sequence Number-52',
         'zDetFace-Grouping ID-53',
         'zDetFace-Master ID-54',
         'zDetFace-Quality-55',
@@ -3554,8 +3554,8 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zDetFace-Source Height-57',
         'zDetFace-Source Width-58',
         'zDetFace-Asset Visible-59',
-        'zDetFace-Hidden/Asset Hidden-60',
-        'zDetFace-In Trash/Recently Deleted-61',
+        'zDetFace-Hidden-60',
+        'zDetFace-In Trash-61',
         'zDetFace-Cloud Local State-62',
         'zDetFace-Training Type-63',
         'zDetFace.Pose Yaw-64',
@@ -3625,7 +3625,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',  
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -3655,7 +3655,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         CASE
             WHEN zAsset.ZFACEAREAPOINTS > 0 THEN 'Face Area Points Detected in zAsset'
             ELSE 'Face Area Points Not Detected in zAsset'
-        END AS 'zFaceCrop-Face Area Points',
+        END AS 'zAsset-Face Area Points',
         zAsset.ZFACEADJUSTMENTVERSION AS 'zAsset-Face Adjustment Version',
         CASE
             WHEN zAddAssetAttr.ZFACEREGIONS > 0 THEN 'zAddAssetAttr-Face_Regions_has_Data'
@@ -3904,7 +3904,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -3920,12 +3920,12 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -3943,7 +3943,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         zDetFace.ZBODYWIDTH AS 'zDetFace-Body Width',
         zDetFace.ZROLL AS 'zDetFace-Roll',
         zDetFace.ZSIZE AS 'zDetFace-Size',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZBLURSCORE AS 'zDetFace-Blur Score',
         zDetFacePrint.ZFACEPRINTVERSION AS 'zDetFacePrint-Face Print Version',
         zDetFaceGroup.ZUUID AS 'zDetFaceGroup-UUID',
@@ -4083,7 +4083,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             row[132], row[133], row[134], row[135]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -4102,7 +4102,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zCldMast-Imported by Bundle ID-17',
         'zCldMast-Imported by Display Name-18',
         'zAsset-Visibility State-19',
-        'zFaceCrop-Face Area Points-20',
+        'zAsset-Face Area Points-20',
         'zAsset-Face Adjustment Version-21',
         'zAddAssetAttr-Face_Regions-SeeRawDBData-22',
         'zAddAssetAttr-Face Analysis Version-23',
@@ -4149,7 +4149,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zDetFace-Face Gaze Type-64',
         'zDetFace-Eye Glasses Type-65',
         'zDetFace-Eye Makeup Type-66',
-        'zDetFace-Cluster Sequence Number Key-67',
+        'zDetFace-Cluster Sequence Number-67',
         'zDetFace-Grouping ID-68',
         'zDetFace-Master ID-69',
         'zDetFace-Quality-70',
@@ -4157,8 +4157,8 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zDetFace-Source Height-72',
         'zDetFace-Source Width-73',
         'zDetFace-Asset Visible-74',
-        'zDetFace-Hidden/Asset Hidden-75',
-        'zDetFace-In Trash/Recently Deleted-76',
+        'zDetFace-Hidden-75',
+        'zDetFace-In Trash-76',
         'zDetFace-Cloud Local State-77',
         'zDetFace-Training Type-78',
         'zDetFace.Pose Yaw-79',
@@ -4168,7 +4168,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zDetFace-Body Width-83',
         'zDetFace-Roll-84',
         'zDetFace-Size-85',
-        'zDetFace-Cluster Squence Number-86',
+        'zDetFace-Cluster Sequence Number-86',
         'zDetFace-Blur Score-87',
         'zDetFacePrint-Face Print Version-88',
         'zDetFaceGroup-UUID-89',
@@ -4232,7 +4232,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',  
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -4263,7 +4263,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         CASE
             WHEN zAsset.ZFACEAREAPOINTS > 0 THEN 'Face Area Points Detected in zAsset'
             ELSE 'Face Area Points Not Detected in zAsset'
-        END AS 'zFaceCrop-Face Area Points',
+        END AS 'zAsset-Face Area Points',
         zAsset.ZFACEADJUSTMENTVERSION AS 'zAsset-Face Adjustment Version',
         CASE
             WHEN zAddAssetAttr.ZFACEREGIONS > 0 THEN 'zAddAssetAttr-Face_Regions_has_Data'
@@ -4513,7 +4513,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -4529,12 +4529,12 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -4692,7 +4692,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             row[132], row[133], row[134], row[135], row[136], row[137], row[138]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -4712,7 +4712,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zCldMast-Imported by Bundle ID-18',
         'zCldMast-Imported by Display Name-19',
         'zAsset-Visibility State-20',
-        'zFaceCrop-Face Area Points-21',
+        'zAsset-Face Area Points-21',
         'zAsset-Face Adjustment Version-22',
         'zAddAssetAttr-Face_Regions-SeeRawDBData-23',
         'zAddAssetAttr-Face Analysis Version-24',
@@ -4760,7 +4760,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zDetFace-Face Gaze Type-66',
         'zDetFace-Eye Glasses Type-67',
         'zDetFace-Eye Makeup Type-68',
-        'zDetFace-Cluster Sequence Number Key-69',
+        'zDetFace-Cluster Sequence Number-69',
         'zDetFace-Grouping ID-70',
         'zDetFace-Master ID-71',
         'zDetFace-Quality-72',
@@ -4768,8 +4768,8 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zDetFace-Source Height-74',
         'zDetFace-Source Width-75',
         'zDetFace-Asset Visible-76',
-        'zDetFace-Hidden/Asset Hidden-77',
-        'zDetFace-In Trash/Recently Deleted-78',
+        'zDetFace-Hidden-77',
+        'zDetFace-In Trash-78',
         'zDetFace-Cloud Local State-79',
         'zDetFace-Training Type-80',
         'zDetFace.Pose Yaw-81',
@@ -4844,7 +4844,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',  
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -4875,7 +4875,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         CASE
             WHEN zAsset.ZFACEAREAPOINTS > 0 THEN 'Face Area Points Detected in zAsset'
             ELSE 'Face Area Points Not Detected in zAsset'
-        END AS 'zFaceCrop-Face Area Points',
+        END AS 'zAsset-Face Area Points',
         zAsset.ZFACEADJUSTMENTVERSION AS 'zAsset-Face Adjustment Version',
         CASE
             WHEN zAddAssetAttr.ZFACEREGIONS > 0 THEN 'zAddAssetAttr-Face_Regions_has_Data'
@@ -5126,7 +5126,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -5142,12 +5142,12 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -5309,7 +5309,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             row[140], row[141], row[142]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -5329,7 +5329,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zCldMast-Imported by Bundle ID-18',
         'zCldMast-Imported by Display Name-19',
         'zAsset-Visibility State-20',
-        'zFaceCrop-Face Area Points-21',
+        'zAsset-Face Area Points-21',
         'zAsset-Face Adjustment Version-22',
         'zAddAssetAttr-Face_Regions-SeeRawDBData-23',
         'zAddAssetAttr-Face Analysis Version-24',
@@ -5378,7 +5378,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zDetFace-Face Gaze Type-67',
         'zDetFace-Eye Glasses Type-68',
         'zDetFace-Eye Makeup Type-69',
-        'zDetFace-Cluster Squence Number Key-70',
+        'zDetFace-Cluster Sequence Number-70',
         'zDetFace-Grouping ID-71',
         'zDetFace-Master ID-72',
         'zDetFace-Quality-73',
@@ -5386,8 +5386,8 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zDetFace-Source Height-75',
         'zDetFace-Source Width-76',
         'zDetFace-Asset Visible-77',
-        'zDetFace-Hidden/Asset Hidden-78',
-        'zDetFace-In Trash/Recently Deleted-79',
+        'zDetFace-Hidden-78',
+        'zDetFace-In Trash-79',
         'zDetFace-Cloud Local State-80',
         'zDetFace-Training Type-81',
         'zDetFace.Pose Yaw-82',
@@ -5465,7 +5465,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',  
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -5496,7 +5496,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         CASE
             WHEN zAsset.ZFACEAREAPOINTS > 0 THEN 'Face Area Points Detected in zAsset'
             ELSE 'Face Area Points Not Detected in zAsset'
-        END AS 'zFaceCrop-Face Area Points',
+        END AS 'zAsset-Face Area Points',
         zAsset.ZFACEADJUSTMENTVERSION AS 'zAsset-Face Adjustment Version',
         CASE
             WHEN zAddAssetAttr.ZFACEREGIONS > 0 THEN 'zAddAssetAttr-Face_Regions_has_Data'
@@ -5753,7 +5753,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             WHEN 1 THEN 'Eye Makeup Detected-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZEYEMAKEUPTYPE || ''
         END AS 'zDetFace-Eye Makeup Type',
-        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Squence Number Key',
+        zDetFace.ZCLUSTERSEQUENCENUMBER AS 'zDetFace-Cluster Sequence Number',
         zDetFace.ZGROUPINGIDENTIFIER AS 'zDetFace-Grouping ID',
         zDetFace.ZMASTERIDENTIFIER AS 'zDetFace-Master ID',
         zDetFace.ZQUALITY AS 'zDetFace-Quality',
@@ -5769,12 +5769,12 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             WHEN 0 THEN 'Not Hidden-0'
             WHEN 1 THEN 'Hidden-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZHIDDEN || ''
-        END AS 'zDetFace-Hidden/Asset Hidden',
+        END AS 'zDetFace-Hidden',
         CASE zDetFace.ZISINTRASH
             WHEN 0 THEN 'Not In Trash-0'
             WHEN 1 THEN 'In Trash-1'
             ELSE 'Unknown-New-Value!: ' || zDetFace.ZISINTRASH || ''
-        END AS 'zDetFace-In Trash/Recently Deleted',
+        END AS 'zDetFace-In Trash',
         CASE zDetFace.ZCLOUDLOCALSTATE
             WHEN 0 THEN 'Not Synced with Cloud-0'
             WHEN 1 THEN 'Synced with Cloud-1'
@@ -5936,7 +5936,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
             row[140], row[141], row[142], row[143], row[144], row[145]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -5956,7 +5956,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zCldMast-Imported by Bundle ID-18',
         'zCldMast-Imported by Display Name-19',
         'zAsset-Visibility State-20',
-        'zFaceCrop-Face Area Points-21',
+        'zAsset-Face Area Points-21',
         'zAsset-Face Adjustment Version-22',
         'zAddAssetAttr-Face_Regions-SeeRawDBData-23',
         'zAddAssetAttr-Has_People_Scene Mid_Or_Greater_Confidence-24',
@@ -6007,7 +6007,7 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zDetFace-Face Gaze Type-69',
         'zDetFace-Eye Glasses Type-70',
         'zDetFace-Eye Makeup Type-71',
-        'zDetFace-Cluster Squence Number Key-72',
+        'zDetFace-Cluster Sequence Number-72',
         'zDetFace-Grouping ID-73',
         'zDetFace-Master ID-74',
         'zDetFace-Quality-75',
@@ -6015,8 +6015,8 @@ def Ph016_2PeopleFacesAssetDataSyndPL(context):
         'zDetFace-Source Height-77',
         'zDetFace-Source Width-78',
         'zDetFace-Asset Visible-79',
-        'zDetFace-Hidden/Asset Hidden-80',
-        'zDetFace-In Trash/Recently Deleted-81',
+        'zDetFace-Hidden-80',
+        'zDetFace-In Trash-81',
         'zDetFace-Cloud Local State-82',
         'zDetFace-Training Type-83',
         'zDetFace.Pose Yaw-84',

@@ -13,7 +13,7 @@ __artifacts_v2__ = {
 "https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/",
 'author': 'Scott Koenig, Claude, @AlexisBrignoni, Codex',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '6.1',
 'date': '2026-05-27',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -111,8 +111,8 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zShare.ZLOCALPUBLISHSTATE || ''
         END AS 'zShare-Local Publish State',
         CASE zShare.ZPUBLICPERMISSION
-            WHEN 1 THEN '1-Public_Premission_Denied-Private-1'
-            WHEN 2 THEN '2-Public_Premission_Granted-Public-2'
+            WHEN 1 THEN '1-Public_Permission_Denied-Private-1'
+            WHEN 2 THEN '2-Public_Permission_Granted-Public-2'
             ELSE 'Unknown-New-Value!: ' || zShare.ZPUBLICPERMISSION || ''
         END AS 'zShare-Public Permission',
         CASE zSharePartic.ZACCEPTANCESTATUS
@@ -137,7 +137,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
         CASE zSharePartic.ZPERMISSION
             WHEN 3 THEN '3-Participant-has-Full-Permissions-3'
             ELSE 'Unknown-New-Value!: ' || zSharePartic.ZPERMISSION || ''
-        END AS 'zSharePartic-Premission',
+        END AS 'zSharePartic-Permission',
         CASE zShare.ZSHOULDNOTIFYONUPLOADCOMPLETION
             WHEN 0 THEN '0-DoNotNotify-SPL-0'
             ELSE 'Unknown-New-Value!: ' || zShare.ZSHOULDNOTIFYONUPLOADCOMPLETION || ''
@@ -187,7 +187,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
         'zSharePartic-Phone Number-17',
         'zSharePartic-Is Current User-18',
         'zSharePartic-Role-19',
-        'zSharePartic-Premission-20',
+        'zSharePartic-Permission-20',
         'zShare-Should Notify On Upload Completion-21',
         'zShare-Should Ignore Budgets-22',
         'zShare-Trashed State-23',
@@ -235,8 +235,8 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zShare.ZLOCALPUBLISHSTATE || ''
         END AS 'zShare-Local Publish State',
         CASE zShare.ZPUBLICPERMISSION
-            WHEN 1 THEN '1-Public_Premission_Denied-Private-1'
-            WHEN 2 THEN '2-Public_Premission_Granted-Public-2'
+            WHEN 1 THEN '1-Public_Permission_Denied-Private-1'
+            WHEN 2 THEN '2-Public_Permission_Granted-Public-2'
             ELSE 'Unknown-New-Value!: ' || zShare.ZPUBLICPERMISSION || ''
         END AS 'zShare-Public Permission',
         CASE zShare.ZCLOUDLOCALSTATE
@@ -275,7 +275,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
         CASE zSharePartic.ZPERMISSION
             WHEN 3 THEN '3-Participant-has-Full-Permissions-3'
             ELSE 'Unknown-New-Value!: ' || zSharePartic.ZPERMISSION || ''
-        END AS 'zSharePartic-Premission',
+        END AS 'zSharePartic-Permission',
         CASE zShare.ZPARTICIPANTCLOUDUPDATESTATE
             WHEN 2 THEN '2-ParticipantAllowedToUpdate_SPL_StillTesting-2'
             ELSE 'Unknown-New-Value!: ' || zShare.ZPARTICIPANTCLOUDUPDATESTATE || ''
@@ -363,7 +363,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
         'zSharePartic-UUID-26',
         'zSharePartic-Is Current User-27',
         'zSharePartic-Role-28',
-        'zSharePartic-Premission-29',
+        'zSharePartic-Permission-29',
         'zShare-Participant Cloud Update State-30',
         'zSharePartic-Exit State-31',
         'zShare-Preview State-32',
@@ -420,8 +420,8 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zShare.ZLOCALPUBLISHSTATE || ''
         END AS 'zShare-Local Publish State',
         CASE zShare.ZPUBLICPERMISSION
-            WHEN 1 THEN '1-Public_Premission_Denied-Private-1'
-            WHEN 2 THEN '2-Public_Premission_Granted-Public-2'
+            WHEN 1 THEN '1-Public_Permission_Denied-Private-1'
+            WHEN 2 THEN '2-Public_Permission_Granted-Public-2'
             ELSE 'Unknown-New-Value!: ' || zShare.ZPUBLICPERMISSION || ''
         END AS 'zShare-Public Permission',
         CASE zShare.ZCLOUDLOCALSTATE
@@ -460,7 +460,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
         CASE zSharePartic.ZPERMISSION
             WHEN 3 THEN '3-Participant-has-Full-Permissions-3'
             ELSE 'Unknown-New-Value!: ' || zSharePartic.ZPERMISSION || ''
-        END AS 'zSharePartic-Premission',
+        END AS 'zSharePartic-Permission',
         CASE zShare.ZPARTICIPANTCLOUDUPDATESTATE
             WHEN 2 THEN '2-ParticipantAllowedToUpdate_SPL_StillTesting-2'
             ELSE 'Unknown-New-Value!: ' || zShare.ZPARTICIPANTCLOUDUPDATESTATE || ''
@@ -548,7 +548,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
         'zSharePartic-UUID-26',
         'zSharePartic-Is Current User-27',
         'zSharePartic-Role-28',
-        'zSharePartic-Premission-29',
+        'zSharePartic-Permission-29',
         'zShare-Participant Cloud Update State-30',
         'zSharePartic-Exit State-31',
         'zShare-Preview State-32',
@@ -605,8 +605,8 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zShare.ZLOCALPUBLISHSTATE || ''
         END AS 'zShare-Local Publish State',
         CASE zShare.ZPUBLICPERMISSION
-            WHEN 1 THEN '1-Public_Premission_Denied-Private-1'
-            WHEN 2 THEN '2-Public_Premission_Granted-Public-2'
+            WHEN 1 THEN '1-Public_Permission_Denied-Private-1'
+            WHEN 2 THEN '2-Public_Permission_Granted-Public-2'
             ELSE 'Unknown-New-Value!: ' || zShare.ZPUBLICPERMISSION || ''
         END AS 'zShare-Public Permission',
         CASE zShare.ZCLOUDLOCALSTATE
@@ -645,7 +645,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
         CASE zSharePartic.ZPERMISSION
             WHEN 3 THEN '3-Participant-has-Full-Permissions-3'
             ELSE 'Unknown-New-Value!: ' || zSharePartic.ZPERMISSION || ''
-        END AS 'zSharePartic-Premission',
+        END AS 'zSharePartic-Permission',
         CASE zShare.ZPARTICIPANTCLOUDUPDATESTATE
             WHEN 2 THEN '2-ParticipantAllowedToUpdate_SPL_StillTesting-2'
             ELSE 'Unknown-New-Value!: ' || zShare.ZPARTICIPANTCLOUDUPDATESTATE || ''
@@ -737,7 +737,7 @@ def Ph031iCloudSPLwithParticipantswithNADPhDaPsql(context):
         'zSharePartic-UUID-26',
         'zSharePartic-Is Current User-27',
         'zSharePartic-Role-28',
-        'zSharePartic-Premission-29',
+        'zSharePartic-Permission-29',
         'zShare-Participant Cloud Update State-30',
         'zSharePartic-Exit State-31',
         'zShare-Preview State-32',
