@@ -28,7 +28,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 98 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 98 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
 | 92 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
-| 90 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
+| 91 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
 | 86 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
 | 49 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
 | 46 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
@@ -41,7 +41,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 27 | `get_sysdiagnose_files` | `get_sysdiagnose_files(files_found, target, text_mode=True, encoding='utf-8')` | Yields (file_object, source_path) for target (string or compiled regex) |
 | 21 | `is_sqlite_sidecar` | `is_sqlite_sidecar(path)` | True for the -wal, -shm or -journal file SQLite keeps beside a database. |
 | 18 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
-| 15 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
+| 14 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
 | 11 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
 | 10 | `attach_sqlite_db_readonly` | `attach_sqlite_db_readonly(path, db_name)` | Return the query to attach a sqlite db in read-only mode. |
 | 6 | `get_sqlite_db_path` | `get_sqlite_db_path(path)` | (no docstring) |
@@ -217,6 +217,20 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | | `Context.get_installed_os_version` | `get_installed_os_version()` | Retrieves the OS version of the installed device. |
 | | `Context.clear` | `clear()` | Resets all context-related class variables to None, effectively |
 
+## `scripts.life360_common`
+
+`scripts/life360_common.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 5 | `seconds_to_utc` | `seconds_to_utc(value, epoch_year)` | Known seconds must not be magnitude-scaled or truncated to whole seconds. |
+| 4 | `get_life360_files` | `get_life360_files(context, logger=None)` | Validate relevant container markers and log every excluded matching file. |
+| 3 | `columns_first` | `columns_first(headers, rows, first)` | Move the named columns to the front in the given order; the rest keep their order. |
+| 2 | `life360_logger` | `life360_logger(context, logger)` | Report each distinct structural diagnostic once per context/run, never across runs. |
+| 2 | `read_life360_rows` | `read_life360_rows(path, query, label)` | Keep a deferred SQLite read failure local to its source file; label is its extraction-relative path. |
+| 2 | `stored_dict` | `stored_dict(value, label)` | Keep an optional object; report a present value with the wrong shape. |
+| 2 | `stored_list` | `stored_list(value, label)` | Keep an optional array; report a present value with the wrong shape. |
+
 ## `scripts.sms_deep`
 
 `scripts/sms_deep.py`
@@ -294,20 +308,6 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | | `KTX_reader.convert_to_png` | `convert_to_png(self, f, save_to_path)` | Exports KTX as a PNG file |
 | | `KTX_reader.save_uncompressed_texture` | `save_uncompressed_texture(self, f, save_to_path)` | (no docstring) |
 | 0 | `main` | `main()` | (no docstring) |
-
-## `scripts.life360_common`
-
-`scripts/life360_common.py`
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 4 | `get_life360_files` | `get_life360_files(context, logger=None)` | Validate relevant container markers and log every excluded matching file. |
-| 4 | `seconds_to_utc` | `seconds_to_utc(value, epoch_year)` | Known seconds must not be magnitude-scaled or truncated to whole seconds. |
-| 3 | `columns_first` | `columns_first(headers, rows, first)` | Move the named columns to the front in the given order; the rest keep their order. |
-| 2 | `life360_logger` | `life360_logger(context, logger)` | Report each distinct structural diagnostic once per context/run, never across runs. |
-| 2 | `read_life360_rows` | `read_life360_rows(path, query, label)` | Keep a deferred SQLite read failure local to its source file; label is its extraction-relative path. |
-| 2 | `stored_dict` | `stored_dict(value, label)` | Keep an optional object; report a present value with the wrong shape. |
-| 2 | `stored_list` | `stored_list(value, label)` | Keep an optional array; report a present value with the wrong shape. |
 
 ## `scripts.mmkv_parser`
 
