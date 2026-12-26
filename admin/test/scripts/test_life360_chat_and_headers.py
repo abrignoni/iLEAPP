@@ -5,13 +5,15 @@ Every database, log line, identifier and address here is invented; coordinates a
 import base64
 import hashlib
 import json
+import plistlib
 import sqlite3
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
+from urllib.parse import quote as percent_encode
 
 from scripts.artifacts import life360
 from scripts.search_files import FileSeekerDir
@@ -39,11 +41,11 @@ INSERT INTO ZCHATMESSAGETHREAD VALUES (5, 'synthetic-thread');
 '''
 
 
-def _rows(artifact, root, staged):
+def _rows(artifact, root, staged, search=None):
     seeker = FileSeekerDir(str(root), str(staged))
     paths = life360.__artifacts_v2__[artifact]['paths']
     found = [str(path) for pattern in paths for path in seeker.search(pattern)]
-    context = SimpleNamespace(get_files_found=lambda: found, get_seeker=lambda: seeker,
+    context = SimpleNamespace(get_files_found=lambda: found, get_seeker=lambda: search or seeker,
                               get_relative_path=lambda path: str(Path(path).relative_to(staged)))
     with patch.object(life360, 'check_in_media', create=True,
                       side_effect=lambda path: Path(path).parts[-6] + '/' + Path(path).name), \
@@ -66,6 +68,11 @@ class Case(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root, self.staged = Path(folder.name) / 'in', Path(folder.name) / 'data'
         self.app = self.root / 'Containers/Data/Application/APP-ONE'
+
+    def _picture(self, file_name, text):
+        folder = self.root / 'Containers/Shared/AppGroup/GROUP/Library/Caches/com.life360.datakit.cache'
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / file_name).write_text(text)
 
 
 class ChatTests(Case):
@@ -135,14 +142,12 @@ class ChatTests(Case):
               (5, 'Max', 'Example', NULL, NULL, 'm', 'https://a.example.invalid/y.png?fd=2', 0, 0, 3),
               (6, 'Ned', 'Example', NULL, NULL, 'n', 'https://a.example.invalid/z.png', 0, 0, 3);
         ''')
-        group = self.root / 'Containers/Shared/AppGroup/GROUP/Library/Caches/com.life360.datakit.cache'
-        group.mkdir(parents=True)
         for file_name, content in (
                 ('https%3A%2F%2Fa%2Eexample%2Einvalid%2Fx%5F1%2Epng', b'without query'),
                 ('https%3A%2F%2Fa%2Eexample%2Einvalid%2Fy%2Epng%3Ffd%3D2', b'with query'),
                 ('https%3A%2F%2Fphotos%2Eexample%2Einvalid%2Fsynthetic%2Fone%2Ejpg', b'small copy')):
-            (group / file_name).write_text(json.dumps({'data': base64.b64encode(content).decode()}))
-        (group / 'https%3A%2F%2Fa%2Eexample%2Einvalid%2Fz%2Epng').write_text('{cut')
+            self._picture(file_name, json.dumps({'data': base64.b64encode(content).decode()}))
+        self._picture('https%3A%2F%2Fa%2Eexample%2Einvalid%2Fz%2Epng', '{cut')
         name = self._cache('APP-ONE', URL)
         self._cache('APP-TWO', URL + '?two')
         rows = _rows('life360Members', self.root, self.staged)
@@ -156,6 +161,82 @@ class ChatTests(Case):
                           ('Max', 'm', 'with query', 'https://a.example.invalid/y.png?fd=2', '', '',
                            'Example Circle'),
                           ('Ned', 'n', '', 'https://a.example.invalid/z.png', '', '', 'Example Circle')])
+        # a recorded test case has the files found by paths and a mock in place of the seeker
+        rows = _rows('life360Members', self.root, self.staged.with_name('case'), search=MagicMock())
+        self.assertEqual([row['Avatar'] for row in rows],
+                         ['small copy', 'small copy', '', 'without query', 'with query', ''])
+
+    def test_dates_keep_their_fractions_and_a_moved_one_is_not_a_second_message(self):
+        self._store(SCHEMA, EXTRAS)
+        path = self.app / 'Library/Application Support/Messaging.sqlite'
+        writer = sqlite3.connect(path)
+        self.addCleanup(writer.close)
+        writer.execute('PRAGMA journal_mode=WAL')
+        for change in ('UPDATE ZCHATMESSAGE SET ZDATE = ZDATE + 0.25',
+                       'UPDATE ZCHATMESSAGERECEIVERSTATUS SET ZDELIVEREDDATE = 1010.125 WHERE Z_PK = 2',
+                       'UPDATE ZCHATMESSAGE SET ZDATE = ZDATE + 0.25',
+                       'DELETE FROM ZCHATMESSAGE WHERE Z_PK = 2'):
+            writer.execute(change)
+            writer.commit()
+        rows = _rows('life360ChatMessages', self.root, self.staged)
+        self.assertEqual([(row['Message'], row['Record Origin'], row['Timestamp']) for row in rows],
+                         [('one', 'Live', datetime.fromtimestamp(COCOA + 1000.5, timezone.utc)),
+                          ('two', 'Recovered', datetime.fromtimestamp(COCOA + 2000.5, timezone.utc))])
+        self.assertEqual(rows[0]['Earliest Delivered Date'], datetime.fromtimestamp(COCOA + 1010.125, timezone.utc))
+
+
+class PictureTests(Case):
+    ME, SAM, TWO_PETS, PET, NOBODY = (f'{number}0000000-0000-4000-8000-000000000000' for number in range(1, 6))
+    HOST = 'https://a.example.invalid'
+
+    def _cache_file(self, url, entry):
+        self._picture(percent_encode(url, safe='').replace('.', '%2E').replace('_', '%5F'), entry)
+
+    def _entry(self, text, when=1000.5):
+        return json.dumps({'data': base64.b64encode(text.encode()).decode(), 'lastRetrieved': when})
+
+    def test_each_picture_has_the_entry_that_shares_its_url_or_id(self):
+        preferences = self.app / 'Library/Preferences/com.life360.safetymap.plist'
+        preferences.parent.mkdir(parents=True)
+        preferences.write_bytes(plistlib.dumps({
+            'com.life360.datakit.CurrentUser.Type': json.dumps([{
+                'id': self.ME, 'firstName': 'Pat', 'lastName': 'Example',
+                'avatar': f'{self.HOST}/img/{self.ME}/now.png?fd=2'}]).encode(),
+            'kL360UserDefaultsStorebrazeCache': {
+                'active_circle_member_list': [{'user_id': self.ME, 'first_name': 'Pat', 'last_name': 'Example'},
+                                              {'user_id': self.SAM, 'first_name': 'Sam'}],
+                'pet-profiles-client': [{'pet_name': 'Rex', 'pet_photo': f'{self.HOST}/{self.PET}/t1.png'},
+                                        {'pet_name': 'Ace', 'pet_photo': f'{self.HOST}/{self.TWO_PETS}/t2.png'},
+                                        {'pet_name': 'Bo', 'pet_photo': f'{self.HOST}/{self.TWO_PETS}/t3.png'}]}}))
+        for name in (f'img/{self.ME}/now.png', f'img/{self.ME}/other.png', f'img/{self.SAM}/a.png',
+                     f'{self.TWO_PETS}/t3.png', f'{self.TWO_PETS}/13.png', f'{self.PET}/t1.png',
+                     f'{self.PET}/11.png', f'img/{self.NOBODY}/c.png'):
+            self._cache_file(f'{self.HOST}/{name}', self._entry(name[-7:]))
+        rows = {row['Picture URL'].removeprefix(self.HOST + '/'): row
+                for row in _rows('life360CachedPictures', self.root, self.staged)}
+        self.assertEqual({name: (row['Linked Entry Name'], row['Linked Entry'], row['Matched On'], row['ID in URL'])
+                          for name, row in rows.items()}, {
+            f'img/{self.ME}/now.png': ('Pat Example', 'CurrentUser', 'URL without query', self.ME),
+            f'img/{self.ME}/other.png': ('Pat Example', 'CurrentUser', 'ID in URL', self.ME),
+            f'img/{self.SAM}/a.png': ('Sam', 'active_circle_member_list', 'ID in URL', self.SAM),
+            f'{self.TWO_PETS}/t3.png': ('Bo', 'pet-profiles-client', 'URL', self.TWO_PETS),
+            f'{self.TWO_PETS}/13.png': ('', 'pet-profiles-client', 'ID in URL', self.TWO_PETS),
+            f'{self.PET}/t1.png': ('Rex', 'pet-profiles-client', 'URL', self.PET),
+            f'{self.PET}/11.png': ('Rex', 'pet-profiles-client', 'ID in URL', self.PET),
+            f'img/{self.NOBODY}/c.png': ('', '', '', self.NOBODY)})
+        self.assertTrue(all(name.endswith(row['Picture']) for name, row in rows.items()))
+        self.assertEqual({row['Last Retrieved'] for row in rows.values()},
+                         {datetime.fromtimestamp(COCOA + 1000.5, timezone.utc)})
+
+    def test_a_file_that_cannot_be_read_keeps_its_row(self):
+        self._cache_file(f'{self.HOST}/a_1.png', '{cut')
+        self._cache_file(f'{self.HOST}/b.png', self._entry('b'))
+        with patch.object(life360, 'logfunc') as log:
+            rows = _rows('life360CachedPictures', self.root, self.staged)
+        self.assertEqual(sorted((row['Picture URL'], row['Picture'], row['ID in URL'], row['Linked Entry'])
+                                for row in rows),
+                         [(f'{self.HOST}/a_1.png', '', '', ''), (f'{self.HOST}/b.png', 'b', '', '')])
+        self.assertEqual(log.call_count, 1)
 
 
 class HeaderTests(Case):
