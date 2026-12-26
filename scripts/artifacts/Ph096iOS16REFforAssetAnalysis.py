@@ -17,7 +17,7 @@ __artifacts_v2__ = {
 " https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/",
 'author': 'Scott Koenig, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '5.0',
 'date': '2025-01-05',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -63,7 +63,7 @@ __artifacts_v2__ = {
 " https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/",
 'author': 'Scott Koenig, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '5.0',
 'date': '2025-01-05',
 'requirements': 'Acquisition that contains Syndication.photoslibrary-database-Photos.sqlite',
@@ -254,8 +254,8 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
 			WHEN 0 THEN '0-Asset-Not-In-SPL-0'
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting -4QueryStart',
-		zShare.ZCLOUDPHOTOCOUNT AS 'zShare-Cloud Photo Count-SPL -4QueryStart',
-		zShare.ZCLOUDVIDEOCOUNT AS 'zShare-Cloud Video Count-SPL -4QueryStart',
+		SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL -4QueryStart',
+		SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL -4QueryStart',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -2855,8 +2855,8 @@ def Ph096_1iOS16RefforAssetAnalysisPhDaPsql(context):
         'zAddAssetAttr- Syndication Identifier-SWY-34',
         'zAsset-Active Library Scope Participation State -4QueryStart-35',
         'zAsset-Library Scope Share State- StillTesting -4QueryStart-36',
-        'zShare-Cloud Photo Count-SPL -4QueryStart-37',
-        'zShare-Cloud Video Count-SPL -4QueryStart-38',
+        'SPLzShare-Cloud Photo Count-SPL -4QueryStart-37',
+        'SPLzShare-Cloud Video Count-SPL -4QueryStart-38',
         'zAddAssetAttr-Date Created Source-39',
         ('zAsset-Date Created-40', 'datetime'),
         ('zCldMast-Creation Date-41', 'datetime'),
@@ -4068,8 +4068,8 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
 			WHEN 0 THEN '0-Asset-Not-In-SPL-0'
 			ELSE 'Unknown-New-Value!: ' || zAsset.ZLIBRARYSCOPESHARESTATE || ''
 		END AS 'zAsset-Library Scope Share State- StillTesting -4QueryStart',
-		zShare.ZCLOUDPHOTOCOUNT AS 'zShare-Cloud Photo Count-SPL -4QueryStart',
-		zShare.ZCLOUDVIDEOCOUNT AS 'zShare-Cloud Video Count-SPL -4QueryStart',
+		SPLzShare.ZCLOUDPHOTOCOUNT AS 'SPLzShare-Cloud Photo Count-SPL -4QueryStart',
+		SPLzShare.ZCLOUDVIDEOCOUNT AS 'SPLzShare-Cloud Video Count-SPL -4QueryStart',
 		CASE zAddAssetAttr.ZDATECREATEDSOURCE
 			WHEN 0 THEN '0-Cloud-Asset-0'
 			WHEN 1 THEN '1-Local_Asset_EXIF-1'
@@ -6669,8 +6669,8 @@ def Ph096_2iOS16RefforAssetAnalysisSyndPL(context):
         'zAddAssetAttr- Syndication Identifier-SWY-34',
         'zAsset-Active Library Scope Participation State -4QueryStart-35',
         'zAsset-Library Scope Share State- StillTesting -4QueryStart-36',
-        'zShare-Cloud Photo Count-SPL -4QueryStart-37',
-        'zShare-Cloud Video Count-SPL -4QueryStart-38',
+        'SPLzShare-Cloud Photo Count-SPL -4QueryStart-37',
+        'SPLzShare-Cloud Video Count-SPL -4QueryStart-38',
         'zAddAssetAttr-Date Created Source-39',
         ('zAsset-Date Created-40', 'datetime'),
         ('zCldMast-Creation Date-41', 'datetime'),
