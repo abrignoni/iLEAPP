@@ -1,4 +1,4 @@
-"""Clock timers and alarms: the plist dates and the iOS 26 database (SYNTHETIC records)."""
+"""Clock timers and alarms: the plist and the iOS 26 database (SYNTHETIC records)."""
 import plistlib
 import sqlite3
 import tempfile
@@ -32,6 +32,31 @@ def archive(name, values, *extra):
                {'$classname': name, '$classes': [name, 'NSObject']}, *extra]
     return plistlib.dumps({'$version': 100000, '$archiver': 'NSKeyedArchiver',
                            '$top': {'root': plistlib.UID(1)}, '$objects': objects}, fmt=plistlib.FMT_BINARY)  # pylint: disable=no-member
+
+
+def saved_durations(*entries, one=False):
+    """A keyed archive of MTTimerDuration records: a list, or the one record alone."""
+    objects = ['$null']
+
+    def add(value):
+        objects.append(value)
+        return plistlib.UID(len(objects) - 1)
+
+    def kind(name):
+        return add({'$classname': name, '$classes': [name, 'NSObject']})
+
+    def keyed(name, **values):
+        """The record with each value in its own slot. A value of None points at the null in slot 0."""
+        return add({key: plistlib.UID(0) if value is None else value if isinstance(value, plistlib.UID) else add(value)
+                    for key, value in values.items()} | {'$class': kind(name)})
+
+    uids = [keyed('MTTimerDuration', kMTTimerDurationInterval=length, kMTTimerDurationTitle=title,
+                  kMTTimerDurationLastModified=add({'$class': kind('NSDate'), 'NS.time': saved}),
+                  kMTTimerDurationSound=keyed('MTSound', MTSoundType=2, MTSoundToneID=tone, MTSoundMediaItemID=item))
+            for length, title, saved, tone, item in entries]
+    root = uids[0] if one else add({'$class': kind('NSMutableArray'), 'NS.objects': uids})
+    return plistlib.dumps({'$version': 100000, '$archiver': 'NSKeyedArchiver', '$top': {'root': root},
+                           '$objects': objects}, fmt=plistlib.FMT_BINARY)  # pylint: disable=no-member
 
 
 RUNNING = archive('MTTimerDate', {'MTTimerTimeDate': plistlib.UID(3)}, {'$class': plistlib.UID(4), 'NS.time': COCOA},
@@ -92,6 +117,44 @@ class TimerPlist(ClockTest):
         self.assertEqual({value for name, value in row.items() if 'Date' in name}, {''})
 
 
+class TimerDurationsPlist(ClockTest):
+    def durations(self, **keys):
+        path = self.root / 'com.apple.mobiletimerd.plist'
+        path.write_bytes(plistlib.dumps({'MTTimers': {}, **keys}, fmt=plistlib.FMT_BINARY))  # pylint: disable=no-member
+        rows, source = self.read(appleTimers.timerDurations, str(path))
+        self.assertEqual(source, str(path))
+        return [tuple(row.values()) for row in rows]
+
+    def test_each_row_names_the_key_it_was_saved_under(self):
+        rows = self.durations(
+            kMTTimerDurationLatest=saved_durations((120.0, 'Synthetic B', COCOA, None, 42), one=True),
+            kMTTimerDurationRecents=saved_durations((60.0, 'Synthetic A', COCOA - 60, 'system:Synthetic', None),
+                                                    (120.0, 'Synthetic B', COCOA, None, 42)),
+            kMTTimerDurationFavorites=saved_durations((5400.0, 'Synthetic C', COCOA, 'system:Synthetic', None)))
+        self.assertEqual(rows, [
+            (datetime(2023, 3, 8, 20, 25, 40, tzinfo=timezone.utc), 'Synthetic A', '0:01:00', 'system:Synthetic',
+             'Recents'),
+            (WHEN, 'Synthetic B', '0:02:00', 'media item: 42', 'Recents'),
+            (WHEN, 'Synthetic B', '0:02:00', 'media item: 42', 'Latest (can be saved by the system)'),
+            (WHEN, 'Synthetic C', '1:30:00', 'system:Synthetic', 'Favorites')])
+
+    def test_a_title_and_a_sound_that_are_not_stored_are_blank(self):
+        rows = self.durations(kMTTimerDurationLatest=saved_durations((900.0, None, COCOA, None, None), one=True))
+        self.assertEqual(rows, [(WHEN, '', '0:15:00', '', 'Latest (can be saved by the system)')])
+
+    def test_a_plist_without_saved_durations_or_with_an_empty_list_has_no_rows(self):
+        self.assertEqual(self.durations(), [])
+        self.assertEqual(self.durations(kMTTimerDurationRecents=saved_durations()), [])
+
+    def test_a_key_that_cannot_be_read_is_logged_and_does_not_lose_the_other(self):
+        with mock.patch.object(appleTimers, 'logfunc') as log:
+            rows = self.durations(
+                kMTTimerDurationRecents=b'synthetic damage',
+                kMTTimerDurationLatest=saved_durations((60.0, 'Synthetic', COCOA, None, None), one=True))
+        self.assertEqual([row[-1] for row in rows], ['Latest (can be saved by the system)'])
+        self.assertIn('kMTTimerDurationRecents', log.call_args.args[0])
+
+
 class ClockDatabase(ClockTest):
     def test_a_running_timer_has_a_fire_time_date_and_a_stopped_one_does_not(self):
         path = self.store('clock', [SOUNDS, {'Z_PK': 1, 'ZTONEIDENTIFIER': 'system:Synthetic'}],
@@ -126,6 +189,15 @@ class ClockDatabase(ClockTest):
         self.assertIs(row['Alarm Enabled'], True)
         self.assertIs(row['Is Sleep Alarm'], False)
         self.assertEqual(row['Repeat Schedule'], 'Monday, Tuesday, Wednesday, Thursday, Friday')
+
+    def test_an_identifier_that_is_not_16_bytes_is_shown_as_hex_and_keeps_the_other_rows(self):
+        records = ({'ZTITLE': 'Short', 'ZMTID': ID.bytes[-3:]}, {'ZTITLE': 'None'},
+                   {'ZTITLE': 'Whole', 'ZMTID': ID.bytes})
+        for name, table, artifact, column in (('timer', TIMERS, appleTimers.timerDatabase, 'Timer ID'),
+                                              ('alarm', ALARMS, appleAlarms.alarmsDatabase, 'Alarm ID')):
+            with self.subTest(name):
+                rows, _ = self.read(artifact, self.store(name, [SOUNDS], [table, *records]))
+                self.assertEqual([row[column] for row in rows], ['0000AB', '', str(ID).upper()])
 
     def test_another_local_sqlite_is_not_a_source(self):
         other = self.store('other', ['CREATE TABLE ZOTHER (Z_PK INTEGER PRIMARY KEY)'])

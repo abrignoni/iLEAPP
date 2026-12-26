@@ -7,48 +7,47 @@ __artifacts_v2__ = {
         "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Device Activity",
-        "notes": ("Rows come from the MTAlarms list and, for sleep alarms, the MTSleepAlarms list. Alarm "
-                 "Title is blank when no MTAlarmTitle is stored; no sleep alarm in the checked images "
-                 "stored one. Alarm Time and Bedtime are HH:MM text built from MTAlarmHour and "
-                 "MTAlarmMinute, and from MTAlarmBedtimeHour and MTAlarmBedtimeMinute. The stored values "
-                 "are integers; the module zero-pads them and joins them with a colon, and attaches no "
-                 "date or time zone. Fire Date, Dismiss Date and Last Modified are MTAlarmFireDate, "
-                 "MTAlarmDismissDate and MTAlarmLastModifiedDate. On the eight images checked "
-                 "(ctf2020_ios12, hickman_ios13, hickman_ios14, hickman_ios15, abe_ios16, iphone11_ios17, "
-                 "otto_ios17 and hc_ios18_7) every Fire Date is at or before Last Modified, on an enabled "
-                 "repeating alarm too, so do not assume it is the next time the alarm will sound; whether "
-                 "the key can hold a future time was not tested. On the 16 rows there holding both, "
-                 "Dismiss Date is 3 minutes or less after Fire Date on 14 and days after it on 2 sleep "
-                 "alarms, so the two dates of a row cannot be assumed to belong to the same event. What "
-                 "sets either date on a device was not tested. The notes of Clock - Alarms (Database) give"
-                 " what iOS 26.1 code stores as the fire date. Dates are cut to the whole second, not "
-                 "rounded; the stored Dismiss Date and Last Modified values, and one Fire Date on "
-                 "hc_ios26, also hold a fraction of a second. Keys not read by this module include "
-                 "MTAlarmDay, MTAlarmMonth and MTAlarmYear, carried by some sleep alarms; MTAlarmID, "
-                 "MTAlarmAllowsSnooze and MTAlarmDismissAction; the bedtime keys of regular alarms, which "
-                 "held 0 and 0 on those images; and the plist's own MTAlarmLastTriggerDate and "
-                 "MTAlarmModifiedDate. Keep Off Until, Snooze Fire Date, Bedtime Fire Date, Bedtime Snooze"
-                 " Fire Date and Bedtime Dismiss Date are read from MTAlarmKeepOffUntilDate, "
-                 "MTAlarmSnoozeFireDate, MTAlarmBedtimeFireDate, MTAlarmBedtimeSnoozeFireDate and "
-                 "MTAlarmBedtimeDismissDate. These key names come from Apple's MobileTimer framework on "
-                 "macOS 27.0.1, whose alarm serializer wrote each key once the matching date was set on an"
-                 " alarm. The column names follow the key names; what sets each date on a device was not "
-                 "tested. Keep Off Until is filled on rows from MTSleepAlarms in abe_ios16, otto_ios17, "
-                 "iphone11_ios17 and hickman_ios14, and is empty on every row in the other images listed "
-                 "in sample_data. Snooze Fire Date, Bedtime Fire Date, Bedtime Snooze Fire Date and "
-                 "Bedtime Dismiss Date are empty in every image listed in sample_data. Bedtime is filled "
-                 "only for rows from MTSleepAlarms, and its meaning is taken from the key names, not "
-                 "compared with the device's display. Sleep alarm sounds in the checked images held a "
-                 "sound type and volume but no tone or media item ID, so Alarm Sound is blank for them. "
-                 "The Repeat Schedule labels (1 Monday, 2 Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 "
-                 "Saturday, 64 Sunday, 127 Every Day, 0 Never) are assigned by this module; no vendor "
-                 "documentation for them was found. The stored number is not shown; days are combined as a"
-                 " comma-separated list. Those eight images held only 0, 31, 64 and 127, and a number "
-                 "above 127 would not be labeled reliably. The comparison they were derived from is not "
-                 "recorded here. Three of the four iOS 26 test images hold local.sqlite of the "
-                 "systemgroup.com.apple.mobiletimerd container. Its table ZMTCDALARM holds alarms too, and"
-                 " Clock - Alarms (Database) reads it. On the two with alarms (hc_ios26 with 5 and "
-                 "wilkerson_iphone16_ios26 with 1) both stores hold the same alarms."),
+        "notes": ("Rows come from the MTAlarms list and, for sleep alarms, the MTSleepAlarms list. Alarm Title is "
+                 "blank when no MTAlarmTitle is stored; no sleep alarm in the checked images stored one. Alarm Time "
+                 "and Bedtime are HH:MM text built from MTAlarmHour and MTAlarmMinute, and from MTAlarmBedtimeHour "
+                 "and MTAlarmBedtimeMinute. The stored values are integers; the module zero-pads them and joins them "
+                 "with a colon, and attaches no date or time zone. Fire Date, Dismiss Date and Last Modified are "
+                 "MTAlarmFireDate, MTAlarmDismissDate and MTAlarmLastModifiedDate. On the eight images checked "
+                 "(ctf2020_ios12, hickman_ios13, hickman_ios14, hickman_ios15, abe_ios16, iphone11_ios17, otto_ios17 "
+                 "and hc_ios18_7) every Fire Date is at or before Last Modified, on an enabled repeating alarm too, "
+                 "so do not assume it is the next time the alarm will sound; whether the key can hold a future time "
+                 "was not tested. On the 16 rows there holding both, Dismiss Date is 3 minutes or less after Fire "
+                 "Date on 14 and days after it on 2 sleep alarms, so the two dates of a row cannot be assumed to "
+                 "belong to the same event. What sets either date on a device was not tested. The notes of Clock - "
+                 "Alarms (Database) give what iOS 26.1 code stores as the fire date. Dates are cut to the whole "
+                 "second, not rounded; the stored Dismiss Date and Last Modified values, and one Fire Date on "
+                 "hc_ios26, also hold a fraction of a second. Keys not read by this module include MTAlarmDay, "
+                 "MTAlarmMonth and MTAlarmYear, carried by some sleep alarms; MTAlarmID, MTAlarmAllowsSnooze and "
+                 "MTAlarmDismissAction; the bedtime keys of regular alarms, which held 0 and 0 on those images; and "
+                 "the plist's own MTAlarmLastTriggerDate and MTAlarmModifiedDate. Keep Off Until, Snooze Fire Date, "
+                 "Bedtime Fire Date, Bedtime Snooze Fire Date and Bedtime Dismiss Date are read from "
+                 "MTAlarmKeepOffUntilDate, MTAlarmSnoozeFireDate, MTAlarmBedtimeFireDate, "
+                 "MTAlarmBedtimeSnoozeFireDate and MTAlarmBedtimeDismissDate. These key names come from Apple's "
+                 "MobileTimer framework on macOS 27.0.1, whose alarm serializer wrote each key once the matching "
+                 "date was set on an alarm. The column names follow the key names; what sets each date on a device "
+                 "was not tested. Keep Off Until is filled on rows from MTSleepAlarms in abe_ios16, otto_ios17, "
+                 "iphone11_ios17 and hickman_ios14, and is empty on every row in the other images listed in "
+                 "sample_data. The sleep alarm on cookbook_ios1751 stores 0001-01-01 there, Apple's far past "
+                 "placeholder, and the column is blank. A blank date means the plist holds none, or holds one "
+                 "outside the range this tool can read. The run log then gives the file and the number of such "
+                 "dates, not which date it was. Snooze Fire Date, Bedtime Fire Date, Bedtime Snooze Fire Date and "
+                 "Bedtime Dismiss Date are empty in every image listed in sample_data. Bedtime is filled only for "
+                 "rows from MTSleepAlarms, and its meaning is taken from the key names, not compared with the "
+                 "device's display. Sleep alarm sounds in the checked images held a sound type and volume but no "
+                 "tone or media item ID, so Alarm Sound is blank for them. The Repeat Schedule labels (1 Monday, 2 "
+                 "Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64 Sunday, 127 Every Day, 0 Never) are "
+                 "assigned by this module; no vendor documentation for them was found. The stored number is not "
+                 "shown; days are combined as a comma-separated list. Those eight images held only 0, 31, 64 and "
+                 "127, and a number above 127 would not be labeled reliably. The comparison they were derived from "
+                 "is not recorded here. Three of the four iOS 26 test images hold local.sqlite of the "
+                 "systemgroup.com.apple.mobiletimerd container. Its table ZMTCDALARM holds alarms too, and Clock - "
+                 "Alarms (Database) reads it. On the two with alarms (hc_ios26 with 5 and wilkerson_iphone16_ios26 "
+                 "with 1) both stores hold the same alarms."),
         "paths": ('*/mobile/Library/Preferences/com.apple.mobiletimerd.plist',),
         "output_types": "standard",
         "artifact_icon": "clock",
@@ -73,6 +72,12 @@ __artifacts_v2__ = {
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 1 row",
             "falken_ios26": "iOS 26.2.1 | 0 rows",
+            "belkactf6_tar": "iOS 16.3 | 0 rows",
+            "hexordia_ios1651": "iOS 16.5.1 | 0 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 0 rows",
+            "cookbook_ios1751": "iOS 17.5.1 | 1 row",
+            "iphone14plus_ios18_mvs2025": "iOS 18.0 | 0 rows",
         }
     },
     "alarmsDatabase": {
@@ -115,7 +120,8 @@ __artifacts_v2__ = {
                  "ZENABLED, False on all 6 rows. Alarm Time is HH:MM built from the stored hour and "
                  "minute, with no date or time zone attached. The Repeat Schedule labels are assigned by "
                  "this module, as the notes of Clock - Alarms explain. Alarm Sound is the tone identifier,"
-                 " or the media library item number when no tone is stored. Is Sleep Alarm is ZSLEEPALARM,"
+                 " or the media library item number when no tone is stored. Alarm ID is the stored "
+                 "identifier, shown as hex when it is not 16 bytes. Is Sleep Alarm is ZSLEEPALARM,"
                  " False on all 6 rows, so how a sleep alarm looks here was not seen. This table has no "
                  "bedtime columns. Not reported: a stored day, month and year, which held the largest "
                  "integer in place of a date on all 6 rows, the snooze, silent mode, sleep schedule and "
@@ -284,12 +290,19 @@ def _flag(value):
     return bool(value) if value in (0, 1) else value
 
 
+def _identifier(value):
+    """A stored 16 byte identifier as a UUID, and any other length as hex."""
+    if not value:
+        return ''
+    return str(uuid.UUID(bytes=value)).upper() if len(value) == 16 else value.hex().upper()
+
+
 def _database_row(record):
     return (*(convert_cocoa_core_data_ts_to_utc(record[column]) for column in (
                 'ZFIREDDATE', 'ZDISMISSEDDATE', 'ZLASTMODIFIEDDATE', 'ZKEEPOFFUNTILDATE', 'ZSNOOZEFIREDATE')),
             _hour_minute(record['ZHOUR'], record['ZMINUTE']), record['ZTITLE'], _flag(record['ZENABLED']),
             _repeat_text(record['ZREPEATSCHEDULE']), record['SOUND'], _flag(record['ZSLEEPALARM']),
-            str(uuid.UUID(bytes=record['ZMTID'])).upper() if record['ZMTID'] else '')
+            _identifier(record['ZMTID']))
 
 
 @artifact_processor
