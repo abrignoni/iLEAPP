@@ -10,7 +10,7 @@ from tkinter import messagebox, ttk
 
 from leapp_functions.app.gui import quick_exit
 from leapp_functions import leapp
-from leapp_functions.app import artifact_list, history
+from leapp_functions.app import artifact_list, heic_check, history
 from leapp_functions.app.gui import images, themes, window_area
 from leapp_functions.app.gui.app_state import AppState
 from leapp_functions.app.gui.header import Header
@@ -100,6 +100,7 @@ class MainWindow(tk.Tk):
         if show:
             self.deiconify()
             self.watch_unlock()
+            self.watch_heic(heic_check.start())
             if sys.platform == "darwin":
                 self.after(300, self.redraw)
 
@@ -241,6 +242,14 @@ class MainWindow(tk.Tk):
             self.unlock_watch = None
         self.run_control.stop_watching()
         super().destroy()
+
+    def watch_heic(self, check):
+        """ Show what the Source screen says about HEIC photos once the check in the background
+        has its answer. """
+        if check.is_alive():
+            self.after(500, self.watch_heic, check)
+        elif heic_check.steps():
+            self.refresh_steps()
 
     def refresh_steps(self):
         """ Redraw the steps ans status bar after the application state changes. """
