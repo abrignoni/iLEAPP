@@ -29,7 +29,8 @@ def run_summary(modules, plugins):
         modules (list of dict): the modules of the LAVA manifest, one per artifact.
         plugins (list of PluginSpec): the artifacts of the run, for their titles.
     Returns:
-        SimpleNamespace: with_files, without_files, errors (titles), the run time, and losses.
+        SimpleNamespace: with_files, without_files, errors (titles), the run time, losses
+            and heic_not_converted.
     """
     selected = [module for module in modules
                 if not artifact_list.is_hidden(module.get("artifact_name", ""))]
@@ -43,7 +44,7 @@ def run_summary(modules, plugins):
     return SimpleNamespace(with_files=len(having("Complete")),
                            without_files=len(having("No files found")),
                            errors=sorted(errors, key=str.upper), run_time=GuiWindow.run_time,
-                           losses=GuiWindow.losses)
+                           losses=GuiWindow.losses, heic_not_converted=GuiWindow.heic_not_converted)
 
 
 class RunWorker:

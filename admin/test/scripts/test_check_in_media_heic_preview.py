@@ -182,7 +182,9 @@ class CheckInMediaHeicPreviewTests(unittest.TestCase):
     def test_a_caller_that_forces_the_heic_type_still_gets_a_jpeg(self):
         rel_path, staged = self._stage('forced.heic', fixture('plain.heic'))
 
-        ilapfuncs.check_in_media(staged, force_type='image/heic', force_extension='heic')
+        with mock.patch.object(ilapfuncs.GuiWindow, 'heic_not_converted', 0):
+            ilapfuncs.check_in_media(staged, force_type='image/heic', force_extension='heic')
+            self.assertEqual(ilapfuncs.GuiWindow.heic_not_converted, 0)
 
         _, extraction_path, mime = self._media_item(rel_path)
         self.assertEqual(mime, 'image/jpeg')
@@ -216,8 +218,11 @@ class CheckInMediaHeicPreviewTests(unittest.TestCase):
 
     def test_without_a_decoder_the_report_says_so_and_links_the_original(self):
         with mock.patch.object(heicreader, 'to_pil', side_effect=heicreader.Unavailable('no decoder')), \
+                mock.patch.object(ilapfuncs.GuiWindow, 'heic_not_converted', 0), \
                 mock.patch.object(ilapfuncs, 'logfunc'):
             _, state, html = self._check(fixture('plain.heic'), 'photo.html')
+            ilapfuncs.check_in_media(next(self.data_folder.rglob('photo.html')), name='again')
+            self.assertEqual(ilapfuncs.GuiWindow.heic_not_converted, 1)
         self.assertEqual((state, self._row()['type']), ({}, 'image/heic'))
         path = self._row()['extraction_path']
         self.assertTrue(path.endswith('.heic'))

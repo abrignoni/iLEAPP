@@ -947,6 +947,9 @@ def crunch_artifacts(
         logfunc(f'Report location: {report_location}')
         for loss in seeker.losses:
             logfunc(f'{loss} The lines above name them.')
+        if GuiWindow.heic_not_converted:
+            logfunc('HEIC photos that could not be converted: '
+                    f'{GuiWindow.heic_not_converted:,}. The report links the originals.')
 
         return True
     finally:

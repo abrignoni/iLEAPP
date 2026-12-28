@@ -154,6 +154,8 @@ class GuiWindow:
     run_time = ''
     # What of the evidence the run could not read or write, a sentence each (FileSeekerBase.losses)
     losses = ()
+    # How many HEIC photos the report links as they are, because their conversion failed
+    heic_not_converted = 0
 
     @staticmethod
     def end_worker_run():
@@ -167,6 +169,7 @@ class GuiWindow:
         GuiWindow.stop_requested = GuiWindow.stopped = False
         GuiWindow.run_time = ''
         GuiWindow.losses = ()
+        GuiWindow.heic_not_converted = 0
         sys.stdout.write = _console_write
 
     @staticmethod
@@ -599,6 +602,7 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
             else:
                 # The report links to it, so the extension is that of its type, not of its name.
                 suffix = _heic_extension(media_item.mimetype)
+                GuiWindow.heic_not_converted += 1
 
         # 1. Create the canonical media file
         canonical_media_path = Path(output_params.media_folder).joinpath(media_id).with_suffix(suffix)
