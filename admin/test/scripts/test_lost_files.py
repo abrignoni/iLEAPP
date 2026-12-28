@@ -107,12 +107,15 @@ class LostFilesTest(unittest.TestCase):
         path = os.path.join(self.root, 'in.tar')
         with tarfile.open(path, 'w') as archive:
             archive.add(os.path.join(self.input, 'notes'), 'notes')
+            pathlib.Path(self.input, 'notes', 'one.txt').write_text('another version', encoding='utf8')
+            archive.add(os.path.join(self.input, 'notes'), 'notes')
         seeker = self.quiet(search_files.FileSeekerTar, path, self.data)[0]
         self.addCleanup(seeker.cleanup)
         with mock.patch.object(search_files.os, 'utime', side_effect=OSError(22, 'Invalid argument')):
             found, log = self.quiet(seeker.search, '*/one.txt')
         self.assertTrue(os.path.isfile(found[0]))
         self.assertIn('Invalid argument', log)
+        self.assertIn('stored more than once', log)
         self.assertEqual(seeker.lost_files, 0)
 
     def test_a_single_file(self):

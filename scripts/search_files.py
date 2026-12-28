@@ -1746,11 +1746,11 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
                                              else 'file', times=tar_member_times(member))
                         self.file_infos[full_path] = file_info
                         self.copied[member.name] = full_path
-                        os.utime(full_path, (member.mtime, member.mtime))
+                        self._set_time(full_path, member)
                         self._stage_other_versions(member.name)
                 except OSError as ex:
                     line = f'Could not write file to filesystem, path was {member.name} ' + str(ex)
-                    if member.isdir() or member.name in self.copied:  # only its time was not set
+                    if member.isdir():
                         logfunc(line)
                     else:
                         self._say_not_staged(member.name, line)
@@ -1765,6 +1765,14 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
         self.searched[filepattern] = pathlist
         return pathlist
 
+    @staticmethod
+    def _set_time(path, member):
+        """Give the staged copy its time. Without it the file is there all the same, so it is not lost."""
+        try:
+            os.utime(path, (member.mtime, member.mtime))
+        except OSError as ex:
+            logfunc(f'Could not set the time of {path}: {ex}')
+
     def _stage_other_versions(self, name):
         """Stage each other version of a name whose entries hold different content."""
         for index, member in self._other_versions.get(name, ()):
@@ -1778,7 +1786,7 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
                     os.makedirs(parent, exist_ok=True)
                 with tarfile.ExFileObject(self.tar_file, member) as fin, open(dest_path, 'wb') as fout:
                     copyfileobj(fin, fout)
-                os.utime(dest_path, (member.mtime, member.mtime))
+                self._set_time(dest_path, member)
                 logfunc(f'INFO: {name} is stored more than once with different content; '
                         f'entry {index} ({member.size} bytes) staged as {dest_path}')
             except OSError as ex:
