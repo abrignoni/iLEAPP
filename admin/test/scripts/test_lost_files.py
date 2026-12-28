@@ -204,13 +204,28 @@ class LostFilesTest(unittest.TestCase):
         self.assertEqual(seeker.lost_files, 0)
 
     def test_a_good_copy_outlives_a_later_one_that_breaks_off(self):
-        seeker = self.quiet(search_files.FileSeekerDir, self.input, self.data)[0]
-        found = self.quiet(seeker.search, '*/one.txt')[0]
-        with self.cut('one.txt'):
-            self.assertEqual(self.quiet(seeker.search, '*/one.txt', force=True)[0], found)
-        self.assertEqual(pathlib.Path(found[0]).read_text(encoding='utf-8'), 'one.txt')
-        self.quiet(seeker.search, '*/one.txt', force=True)
-        self.assertEqual(self.staged(), ['one.txt'])
+        pathlib.Path(self.input, 'notes', 'one.txt~new').write_text('a file of its own', encoding='utf-8')
+        archive = self.make_zip()
+        for kind, source, where, writer in (
+                (search_files.FileSeekerDir, self.input, search_files, 'copy2'),
+                (search_files.FileSeekerZip, archive, search_files, 'open')):
+            shutil.rmtree(self.data, True)
+            seeker = self.quiet(kind, source, self.data)[0]
+            self.addCleanup(seeker.cleanup)
+            found = self.quiet(seeker.search, '*/notes/*')[0]
+            before = {name: pathlib.Path(name).read_bytes() for name in found if os.path.isfile(name)}
+
+            def part(*names, **_options):
+                target = names[0] if names[-1] == 'wb' else names[-1]
+                pathlib.Path(target).write_bytes(b'cut')
+                raise FULL
+            with mock.patch.object(where, writer, part, create=True):
+                self.assertEqual(self.quiet(seeker.search, '*/notes/*', force=True)[0], found)
+            self.assertGreater(seeker.lost_files, 0)
+            for name, content in before.items():
+                self.assertEqual(pathlib.Path(name).read_bytes(), content)
+            self.quiet(seeker.search, '*/notes/*', force=True)
+            self.assertEqual(self.staged(), sorted(map(os.path.basename, before)))
 
     def test_an_archive_leaves_no_part_of_a_file(self):
         def part(source, target, *_length):

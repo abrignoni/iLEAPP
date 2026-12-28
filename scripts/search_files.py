@@ -346,7 +346,9 @@ def _in_full(path):
     '''Where to write the copy meant for path. A copy that breaks off is removed, so part of a
     file never passes for the whole, and one from an earlier search stays until the new one is
     complete.'''
-    target = f'{path}~new' if os.path.lexists(path) else path
+    target = path
+    while os.path.lexists(target):
+        target += '~new'
     try:
         yield target
         if target != path:
@@ -1783,7 +1785,7 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
                         parent_dir = os.path.dirname(full_path)
                         if not os.path.exists(parent_dir):
                             os.makedirs(parent_dir)
-                        with _in_full(full_path) as target, content, open(target, "wb") as fout:
+                        with content, _in_full(full_path) as target, open(target, "wb") as fout:
                             copyfileobj(content, fout, 1 << 20)
                         file_info = FileInfo(member.name, 0, member.mtime,
                                              kind='link' if member.issym() or member.islnk()
@@ -2530,15 +2532,18 @@ class FileSeekerZip(_IndexedNames, FileSeekerBase):
                     if member.endswith('/'):
                         logfunc(line)
                     else:
-                        if member not in self.copied:
-                            _remove_partial(dest_path)
                         self._say_not_staged(member, line)
-                    continue
+                    if member not in self.copied:
+                        _remove_partial(dest_path)
+                        continue
+                    extracted_path = self.copied[member]
                 except _ZIP_MEMBER_ERRORS as ex:
                     # One corrupt member must not abort the whole run.
-                    _remove_partial(dest_path)
                     self._say_not_staged(member, f'{_zip_member_skip_reason(ex)}: {member} ({ex})')
-                    continue
+                    if member not in self.copied:
+                        _remove_partial(dest_path)
+                        continue
+                    extracted_path = self.copied[member]
                 self._stage_other_versions(member)
             else:
                 extracted_path = self.copied[member]
@@ -2604,7 +2609,8 @@ class FileSeekerZip(_IndexedNames, FileSeekerBase):
         if source is None:
             source = member
         clean_member = sanitize_file_path(member)
-        if dest_path == intended and clean_member == member:
+        if dest_path == intended and clean_member == member and (
+                member.endswith('/') or not os.path.lexists(dest_path)):
             return self.zip_file.extract(source, path=self.data_folder)
         if member.endswith('/'):
             os.makedirs(dest_path, exist_ok=True)
@@ -2612,7 +2618,8 @@ class FileSeekerZip(_IndexedNames, FileSeekerBase):
             parent = os.path.dirname(dest_path)
             if parent:
                 os.makedirs(parent, exist_ok=True)
-            with self.zip_file.open(source) as fin, open(dest_path, 'wb') as fout:
+            with _in_full(dest_path) as target, self.zip_file.open(source) as fin, \
+                    open(target, 'wb') as fout:
                 fout.write(fin.read())
         return dest_path
 
