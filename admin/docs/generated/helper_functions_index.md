@@ -45,10 +45,10 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 11 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
 | 10 | `attach_sqlite_db_readonly` | `attach_sqlite_db_readonly(path, db_name)` | Return the query to attach a sqlite db in read-only mode. |
 | 6 | `get_sqlite_db_path` | `get_sqlite_db_path(path)` | (no docstring) |
+| 5 | `lava_get_full_media_info` | `lava_get_full_media_info(media_ref_id)` | Defined in `scripts.lavafuncs`. Retrieves complete media information for a given media reference ID from the LAVA database. |
 | 4 | `convert_human_ts_to_utc` | `convert_human_ts_to_utc(ts)` | (no docstring) |
 | 4 | `convert_time_obj_to_utc` | `convert_time_obj_to_utc(ts)` | (no docstring) |
 | 4 | `convert_ts_int_to_utc` | `convert_ts_int_to_utc(ts)` | (no docstring) |
-| 4 | `lava_get_full_media_info` | `lava_get_full_media_info(media_ref_id)` | Defined in `scripts.lavafuncs`. Retrieves complete media information for a given media reference ID from the LAVA database. |
 | 3 | `convert_bytes_to_unit` | `convert_bytes_to_unit(size)` | (no docstring) |
 | 3 | `get_birthdate` | `get_birthdate(date)` | (no docstring) |
 | 3 | `get_txt_file_content` | `get_txt_file_content(file_path)` | (no docstring) |
@@ -56,6 +56,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 1 | `get_birthdate_from_unix_ts` | `get_birthdate_from_unix_ts(date)` | (no docstring) |
 | 1 | `get_next_unused_name` | `get_next_unused_name(path)` | Checks if path exists, if it does, finds an unused name by appending -xx |
 | 1 | `get_resolution_for_model_id` | `get_resolution_for_model_id(model_id: str)` | (no docstring) |
+| 1 | `heic_state` | `heic_state(media_item)` | What is known of the conversion of a HEIC media item. |
 | 1 | `is_platform_windows` | `is_platform_windows()` | Returns True if running on Windows |
 | 1 | `is_sysdiagnose_archive` | `is_sysdiagnose_archive(path)` | True for the name of a finished sysdiagnose tar archive. |
 | 1 | `lava_insert_sqlite_data` | `lava_insert_sqlite_data(table_name, data, object_columns, headers, column_map, batch_size=10000, async_write=False, queue_size=5000, label=None)` | Defined in `scripts.lavafuncs`. Insert data into a SQLite database table with automatic column sanitization and type conversion. |
@@ -82,6 +83,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 0 | class `GuiWindow` | | This only exists to hold window handle if script is run from GUI |
 | | `GuiWindow.end_worker_run` | `end_worker_run()` | Called on the main thread once the worker is finished. |
 | | `GuiWindow.SetProgressBar` | `SetProgressBar(n, total)` | (no docstring) |
+| 0 | `heic_state_text` | `heic_state_text(state)` | The sentence for the report, or an empty text when the whole image was read. |
 | 0 | `html_media_tag` | `html_media_tag(media_path, mimetype, style, title='')` | (no docstring) |
 | 0 | `is_platform_linux` | `is_platform_linux()` | Returns True if running on Linux |
 | 0 | `is_platform_macos` | `is_platform_macos()` | Returns True if running on macOS |
@@ -217,6 +219,30 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | | `Context.get_installed_os_version` | `get_installed_os_version()` | Retrieves the OS version of the installed device. |
 | | `Context.clear` | `clear()` | Resets all context-related class variables to None, effectively |
 
+## `scripts.filetype`
+
+`scripts/filetype.py`
+
+Imported as a module by 1 artifact module(s), whose uses of its names are not counted below.
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 5 | `guess_mime` | `guess_mime(obj)` | Infers the file type of the given input |
+| 2 | `get_signature_bytes` | `get_signature_bytes(path)` | Reads file from disk and returns the first 8192 bytes |
+| 2 | `get_type` | `get_type(mime=None, ext=None)` | Returns the file type instance searching by |
+| 1 | `audio_match` | `audio_match(obj)` | Matches the given input against the available |
+| 1 | `guess` | `guess(obj)` | Infers the type of the given input. |
+| 1 | `guess_extension` | `guess_extension(obj)` | Infers the file type of the given input |
+| 0 | `application_match` | `application_match(obj)` | Matches the given input against the available |
+| 0 | `archive_match` | `archive_match(obj)` | Matches the given input against the available |
+| 0 | `document_match` | `document_match(obj)` | Matches the given input against the available |
+| 0 | `font_match` | `font_match(obj)` | Matches the given input against the available |
+| 0 | `get_bytes` | `get_bytes(obj)` | Infers the input type and reads the first 8192 bytes, |
+| 0 | `image_match` | `image_match(obj)` | Matches the given input against the available |
+| 0 | `match` | `match(obj, matchers)` | Matches the given input against the available |
+| 0 | `signature` | `signature(array)` | Returns the first 8192 bytes of the given bytearray |
+| 0 | `video_match` | `video_match(obj)` | Matches the given input against the available |
+
 ## `scripts.life360_common`
 
 `scripts/life360_common.py`
@@ -268,30 +294,6 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | | `WebKitOwnerResolver.resolve` | `resolve(self, path)` | (no docstring) |
 | 2 | `unix_timestamp` | `unix_timestamp(value)` | Return UTC for positive, finite Unix seconds; retain sentinels separately. |
 | 0 | `web_data_store` | `web_data_store(path)` | (no docstring) |
-
-## `scripts.filetype`
-
-`scripts/filetype.py`
-
-Imported as a module by 1 artifact module(s), whose uses of its names are not counted below.
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 4 | `guess_mime` | `guess_mime(obj)` | Infers the file type of the given input |
-| 2 | `get_type` | `get_type(mime=None, ext=None)` | Returns the file type instance searching by |
-| 1 | `audio_match` | `audio_match(obj)` | Matches the given input against the available |
-| 1 | `get_signature_bytes` | `get_signature_bytes(path)` | Reads file from disk and returns the first 8192 bytes |
-| 1 | `guess` | `guess(obj)` | Infers the type of the given input. |
-| 1 | `guess_extension` | `guess_extension(obj)` | Infers the file type of the given input |
-| 0 | `application_match` | `application_match(obj)` | Matches the given input against the available |
-| 0 | `archive_match` | `archive_match(obj)` | Matches the given input against the available |
-| 0 | `document_match` | `document_match(obj)` | Matches the given input against the available |
-| 0 | `font_match` | `font_match(obj)` | Matches the given input against the available |
-| 0 | `get_bytes` | `get_bytes(obj)` | Infers the input type and reads the first 8192 bytes, |
-| 0 | `image_match` | `image_match(obj)` | Matches the given input against the available |
-| 0 | `match` | `match(obj, matchers)` | Matches the given input against the available |
-| 0 | `signature` | `signature(array)` | Returns the first 8192 bytes of the given bytearray |
-| 0 | `video_match` | `video_match(obj)` | Matches the given input against the available |
 
 ## `scripts.ktx.ios_ktx2png`
 
