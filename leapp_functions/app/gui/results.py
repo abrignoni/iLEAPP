@@ -54,6 +54,9 @@ def notices(worker):
         lines.append(("attention", f"Artifacts with too much data to be viewed in a Web browser: "
                                    f"{count:,}. See the 'LAVA only artifacts' tab of the report "
                                    "for how to view them."))
+    if shown.summary.heic_in_part:
+        lines.append(("attention", f"HEIC photos shown only in part: {shown.summary.heic_in_part:,}. "
+                                   "The missing parts are striped."))
     if shown.summary.heic_not_converted:
         lines.append(("attention", "HEIC photos that could not be converted: "
                                    f"{shown.summary.heic_not_converted:,}. The report links the originals."))
@@ -152,7 +155,7 @@ class ResultsScreen(tk.Frame):
                 row += 1
         shown = self.worker.shown
         if shown.outcome != "failed" and shown.summary.heic_not_converted and heic_check.steps():
-            # The line about the photos is the last one
+            # The line about the photos not converted is the last one
             OutlineButton(card.body, app, text="How to fix", style="in_card",
                           command=lambda: HeicWindow(app)).grid(
                               row=row, column=1, sticky="w", padx=(px(8), 0), pady=(px(6), 0))

@@ -348,13 +348,18 @@ class LostFilesTest(unittest.TestCase):
 
     @mock.patch('leapp_functions.app.gui.results.lava_only_count', return_value=0)
     def test_the_results_screen(self, _count):
-        summary = SimpleNamespace(errors=[], losses=[FOLDER, LINE], heic_not_converted=2)
+        summary = SimpleNamespace(errors=[], losses=[FOLDER, LINE], heic_not_converted=2,
+                                  heic_in_part=1)
         worker = SimpleNamespace(shown=SimpleNamespace(outcome='done', summary=summary))
         self.assertEqual(notices(worker), [('attention', f'{loss} The log on the Run screen names them.')
                                            for loss in (FOLDER, LINE)]
-                         + [('attention', 'HEIC photos that could not be converted: 2. '
+                         + [('attention', 'HEIC photos shown only in part: 1. The missing parts are striped.'),
+                            ('attention', 'HEIC photos that could not be converted: 2. '
                              'The report links the originals.')])
         summary.losses, summary.heic_not_converted = (), 0
+        self.assertEqual(len(notices(worker)), 1)
+        self.assertEqual(notices(worker)[0][0], 'attention')
+        summary.heic_in_part = 0
         self.assertEqual(notices(worker), [('ok', 'Nothing needs your attention.')])
 
     def run_leapp(self, name, *source):
