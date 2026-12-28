@@ -146,6 +146,38 @@ class DownloadTests(unittest.TestCase):
         self.assertFalse(os.path.exists(self.destination))
 
 
+class KeptWheelTests(unittest.TestCase):
+    """The wheel a GitHub Actions job restores from its cache is used only when it is the right one."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.runner_temp = os.path.join(folder.name, 'runner')
+        self.kept = pathlib.Path(self.runner_temp, 'heicreader-wheel', os.path.basename(URL))
+        self.downloaded = pathlib.Path(folder.name, 'downloaded.whl')
+        self.downloaded.write_bytes(WHEEL)
+
+    def wheel(self, runner_temp):
+        with mock.patch.dict(os.environ, {'RUNNER_TEMP': runner_temp}), \
+                mock.patch.object(installer, 'download_checked', return_value=str(self.downloaded)) as download:
+            return installer.checked_wheel(URL, WHEEL_SHA256, 'unused'), download.call_count
+
+    def test_a_download_is_kept_and_used_by_the_next_job(self):
+        self.assertEqual(self.wheel(self.runner_temp), (str(self.downloaded), 1))
+        self.assertEqual(self.kept.read_bytes(), WHEEL)
+        self.assertEqual(self.wheel(self.runner_temp), (str(self.kept), 0))
+
+    def test_a_kept_file_with_another_sha256_is_replaced(self):
+        self.kept.parent.mkdir(parents=True)
+        self.kept.write_bytes(SHORT_BODY)
+        self.assertEqual(self.wheel(self.runner_temp), (str(self.downloaded), 1))
+        self.assertEqual(self.kept.read_bytes(), WHEEL)
+
+    def test_outside_github_actions_nothing_is_kept(self):
+        self.assertEqual(self.wheel(''), (str(self.downloaded), 1))
+        self.assertFalse(self.kept.exists())
+
+
 class MainTests(unittest.TestCase):
 
     def setUp(self):
@@ -172,7 +204,7 @@ class MainTests(unittest.TestCase):
             self.assertEqual(pip_options, ['--prefer-binary', '-q'])
             return os.path.join(folder, os.path.basename(url))
         with mock.patch.object(installer.subprocess, 'run', self.fake_run), \
-                mock.patch.object(installer, 'download_checked', download), \
+                mock.patch.object(installer, 'checked_wheel', download), \
                 mock.patch.object(installer, 'marker_matches', lambda marker: 'AMD64' in marker):
             installer.main(['--prefer-binary', '-q'])
 

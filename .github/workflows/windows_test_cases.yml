@@ -50,6 +50,9 @@ jobs:
           $value = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem').LongPathsEnabled
           Write-Output "LongPathsEnabled=$value"
 
+      - name: Restore the heicreader wheel
+        uses: ./.github/actions/heicreader-wheel
+
       - name: Install dependencies
         run: python admin/scripts/install_requirements.py --prefer-binary
 

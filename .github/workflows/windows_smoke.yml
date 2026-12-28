@@ -40,6 +40,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Restore the heicreader wheel
+        uses: ./.github/actions/heicreader-wheel
+
       - name: Install dependencies
         run: python admin/scripts/install_requirements.py --prefer-binary
 

@@ -81,6 +81,9 @@ jobs:
             requirements.txt
             packaging/requirements-build.txt
 
+      - name: Restore the heicreader wheel
+        uses: ./.github/actions/heicreader-wheel
+
       - name: Linux, the window's toolkit and a display for its self-check
         # The window imports tkinter, and PyInstaller needs that import to succeed at
         # analysis time; the hard check turns a missing toolkit into a readable failure.

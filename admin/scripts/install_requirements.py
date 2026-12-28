@@ -21,11 +21,16 @@ then resolved together with requirements.txt. Of them, only the network and outp
 (``--proxy``, ``--cert``, ``-q`` and the like) are passed to ``pip download``.
 A plain ``pip install -r requirements.txt`` still works and checks the same sha256.
 
+In a GitHub Actions job the wheel is also kept in RUNNER_TEMP/heicreader-wheel, which
+.github/actions/heicreader-wheel saves and restores with actions/cache. A restored wheel is
+used only when its sha256 is the one in requirements.txt.
+
 Usage: python admin/scripts/install_requirements.py [pip options]
 """
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -139,6 +144,22 @@ def download_checked(url, sha256, folder, pip_options=(), run=subprocess.run, sl
     raise SystemExit(f'heicreader: no download of {url} matched sha256 {sha256} in {len(pauses) + 1} tries')
 
 
+def checked_wheel(url, sha256, folder, pip_options=()):
+    """The wheel with this sha256: the one kept by a GitHub Actions job, or a checked download."""
+    kept = None
+    if os.environ.get('RUNNER_TEMP'):
+        kept = os.path.join(os.environ['RUNNER_TEMP'], 'heicreader-wheel',
+                            os.path.basename(urllib.parse.urlparse(url).path))
+        if os.path.exists(kept) and file_sha256(kept) == sha256:
+            print('heicreader: the wheel from the cache matches the sha256, not downloading it', flush=True)
+            return kept
+    wheel = download_checked(url, sha256, folder, pip_options)
+    if kept:
+        os.makedirs(os.path.dirname(kept), exist_ok=True)
+        shutil.copyfile(wheel, kept)
+    return wheel
+
+
 def main(pip_options):
     pip = [sys.executable, '-m', 'pip', 'install'] + pip_options
     with open(REQUIREMENTS, encoding='utf-8') as handle:
@@ -151,7 +172,7 @@ def main(pip_options):
             print('requirements.txt has no heicreader wheel for this platform; installing without it')
         else:
             base, sha256 = split_sha256(url)
-            wheel = download_checked(base, sha256, folder, pip_options)
+            wheel = checked_wheel(base, sha256, folder, pip_options)
         # The file stays in the repository root so the relative whl_files/ paths in it resolve.
         with tempfile.NamedTemporaryFile('w', suffix='.txt', dir=ROOT, delete=False, encoding='utf-8') as handle:
             handle.write(trimmed_text)
