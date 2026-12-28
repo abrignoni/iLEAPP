@@ -33,11 +33,12 @@ def get_tabler_icon_names():
 
 
 def generate_report(reportfolderbase, time_in_secs, time_hms, extraction_type, image_input_path,
-                    casedata, profile_filename, icons, lava_only, stopped_note=''):
+                    casedata, profile_filename, icons, lava_only, stopped_note='', losses=()):
     """
     Builds the full HTML report by assembling sidebar navigation from .temphtml artifact files,
     writing final .html pages, and generating the index.html summary page.
     stopped_note says why the run left artifacts unparsed, when it did.
+    losses says what of the evidence could not be read or written, a sentence each.
     """
 
     tabler_icon_names = get_tabler_icon_names()
@@ -148,7 +149,7 @@ def generate_report(reportfolderbase, time_in_secs, time_hms, extraction_type, i
 
     # Create index.html's page content
     create_index_html(reportfolderbase, time_in_secs, time_hms, extraction_type, image_input_path,
-                      nav_list_data, casedata, profile_filename, lava_only, stopped_note)
+                      nav_list_data, casedata, profile_filename, lava_only, stopped_note, losses)
     elements_folder = os.path.join(reportfolderbase, '_HTML', '_elements')
     __location__ = os.path.dirname(os.path.abspath(__file__))
 
@@ -241,7 +242,7 @@ def get_file_content(path):
 
 
 def create_index_html(reportfolderbase, time_in_secs, time_hms, extraction_type, image_input_path,
-                      nav_list_data, casedata, profile_filename, lava_only, stopped_note=''):
+                      nav_list_data, casedata, profile_filename, lava_only, stopped_note='', losses=()):
     '''Write out the index.html page to the report folder'''
     case_list = []
     agency_logo_mimetype = ''
@@ -251,6 +252,9 @@ def create_index_html(reportfolderbase, time_in_secs, time_hms, extraction_type,
         content += (f'<div class="note note-warning mb-4"><b>Incomplete report.</b> '
                     f'{html.escape(stopped_note)} An artifact missing from this report may still '
                     f'have data in the extraction.</div>')
+    if losses:
+        content += ('<div class="note note-warning mb-4"><b>Incomplete report.</b> '
+                    f'{" ".join(losses)} The run log names them.</div>')
     content += """
                    <div class="card bg-white" style="padding: 20px;">
                    <h2 class="card-title">Case Information</h2>

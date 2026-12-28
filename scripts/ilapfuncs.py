@@ -40,6 +40,7 @@ from leapp_functions.app.platform import (
     illegal_chars_in_filename,
     sanitize_file_name,
     sanitize_file_path,
+    short_path,
     validate_filename,
 )
 from leapp_functions.app.output import (
@@ -151,6 +152,10 @@ class GuiWindow:
     stopped = False
     # The wall clock time crunch_artifacts logs and reports, for the GUI to show the same one
     run_time = ''
+    # What of the evidence the run could not read or write, a sentence each (FileSeekerBase.losses)
+    losses = ()
+    # How many HEIC photos the report links as they are, because their conversion failed
+    heic_not_converted = 0
 
     @staticmethod
     def end_worker_run():
@@ -163,6 +168,8 @@ class GuiWindow:
         GuiWindow.message_queue = None
         GuiWindow.stop_requested = GuiWindow.stopped = False
         GuiWindow.run_time = ''
+        GuiWindow.losses = ()
+        GuiWindow.heic_not_converted = 0
         sys.stdout.write = _console_write
 
     @staticmethod
@@ -586,6 +593,7 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
         # The original goes beside the copy, and heic_state() says where and what was read.
         converted_data = None
         state = None
+        not_converted = False
         if not converted_file_path and media_item.mimetype in _HEIC_MIME_TYPES:
             converted, state = _heic_to_viewable(media_data if is_embedded else str(file_to_copy))
             if converted is not None:
@@ -595,6 +603,7 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
             else:
                 # The report links to it, so the extension is that of its type, not of its name.
                 suffix = _heic_extension(media_item.mimetype)
+                not_converted = True
 
         # 1. Create the canonical media file
         canonical_media_path = Path(output_params.media_folder).joinpath(media_id).with_suffix(suffix)
@@ -618,6 +627,8 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
         _html_media_copy(media_item.extraction_path)
         media_item.is_embedded = 1 if is_embedded else 0
         lava_insert_sqlite_media_item(media_item)
+        if not_converted:  # counted now that the original is saved
+            GuiWindow.heic_not_converted += 1
 
     # Always set the reference
     set_media_references(media_ref_id, media_id, Context.get_module_name(), Context.get_artifact_name(), name)
@@ -1428,7 +1439,7 @@ def get_sqlite_db_uri_query(path):
     if (header[:16] == b'SQLite format 3\x00' and header[18:20] == b'\x02\x02'
             and not os.path.exists(path + '-wal')
             and not os.path.exists(path + '-journal')):
-        logfunc(f'{path} is in WAL mode and no -wal is beside it. Opened read-only '
+        logfunc(f'{short_path(path)} is in WAL mode and no -wal is beside it. Opened read-only '
                 'with immutable=1, which reads the database file alone.')
         return 'mode=ro&immutable=1'
     return 'mode=ro'

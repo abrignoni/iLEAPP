@@ -16,6 +16,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
 
 import scripts.raw_image as raw_image  # pylint: disable=wrong-import-position
+from leapp_functions.app.platform import full_path  # pylint: disable=wrong-import-position
 
 ENTRY_POINT = next(path for path in REPO_ROOT.glob('*leapp.py') if not path.name.endswith('GUI.py'))
 FIXTURES = REPO_ROOT / 'admin' / 'test' / 'data' / 'raw_images'
@@ -34,7 +35,7 @@ def _validate_args():
     tree = ast.parse(ENTRY_POINT.read_text(encoding='utf-8'))
     wanted = [node for node in tree.body
               if isinstance(node, ast.FunctionDef) and node.name == 'validate_args']
-    namespace = {'argparse': argparse, 'os': os,
+    namespace = {'argparse': argparse, 'os': os, 'full_path': full_path,
                  'validate_output_folder_available': lambda _o, _n: (True, ''),
                  'logical_among': raw_image.logical_among,
                  'logical_refusal': raw_image.logical_refusal}

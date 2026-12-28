@@ -2321,6 +2321,7 @@ class FileSeekerRaw(_IndexedNames, FileSeekerBase):
                 listing.sort(key=lambda item: item[0])
             except Exception as exc:  # pylint: disable=broad-exception-caught
                 logfunc(f'Could not list {path}/ in the image: {exc}')
+                self._folders_not_listed += 1
                 continue
             for child_name, child, reading, known, *recorded in listing:
                 try:
@@ -2480,11 +2481,17 @@ class FileSeekerRaw(_IndexedNames, FileSeekerBase):
                 try:
                     staged = self._stage(member)
                 except OSError as ex:
-                    logfunc(f'Could not write file to filesystem, path was {member} ' + str(ex))
+                    line = f'Could not write file to filesystem, path was {member} ' + str(ex)
+                    if member.endswith('/'):
+                        logfunc(line)
+                    else:
+                        self._say_not_staged(member, line)
                     continue
                 finally:
                     self._say_met(member)
                 if staged is None:
+                    if member not in self._free:
+                        self._not_staged.add(member)  # _stage() has logged why
                     continue
                 zeros = self._zeros_read() - zeros_before
                 if zeros:
