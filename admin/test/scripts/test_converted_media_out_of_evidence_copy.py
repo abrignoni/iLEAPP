@@ -20,6 +20,7 @@ import types
 import unittest
 from unittest import mock
 
+import heicreader
 from PIL import Image
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -69,6 +70,7 @@ class ConvertedMediaOutOfEvidenceCopyTest(unittest.TestCase):
         Context.clear()
         shutil.rmtree(self.tmpdir, ignore_errors=True)
 
+    @unittest.skipUnless(heicreader.available(), 'this computer has no HEVC decoder')
     def test_a_heic_layer_beside_a_png_of_the_same_name(self):
         data = pathlib.Path(self.output_params.data_folder)
         folder = data / LAYERS
