@@ -181,6 +181,8 @@ class LostFilesTest(unittest.TestCase):
         pathlib.Path(self.root, 'elsewhere', 'here').touch()
         typed = os.path.join(self.root, 'link', '..', 'here')
         self.assertTrue(os.path.samefile(full_path(typed), typed))
+        seeker = self.quiet(search_files.FileSeekerFile, typed, self.data)[0]
+        self.assertTrue(os.path.samefile(seeker.single_file_abs_path, typed))
         self.assertEqual(full_path('./in/'), os.path.join(os.getcwd(), 'in'))
         self.assertEqual(full_path(''), '')
 

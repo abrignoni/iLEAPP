@@ -49,6 +49,7 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.padding import PKCS7
 
 
+from leapp_functions.app.platform import full_path as full_input_path
 from scripts.ilapfuncs import get_plist_file_content, get_plist_content, logfunc, \
     is_platform_windows, open_sqlite_db_readonly, sanitize_file_path
 from scripts.filetype import guess_mime
@@ -2587,7 +2588,7 @@ class FileSeekerFile(FileSeekerBase):
 
     def __init__(self, file_path, data_folder):
         FileSeekerBase.__init__(self)
-        self.single_file_abs_path = os.path.abspath(file_path)
+        self.single_file_abs_path = full_input_path(file_path)
         self.data_folder = data_folder
 
         if not os.path.isfile(self.single_file_abs_path):

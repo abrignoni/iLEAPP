@@ -77,7 +77,7 @@ def validate_args(args):
         raise argparse.ArgumentError(None, output_folder_error)
 
     # Validate input_path based on type
-    abs_input_path = os.path.abspath(args.input_path)
+    abs_input_path = full_path(args.input_path)
     if args.t == 'fs': # Filesystem input type
         # Check if input path is a directory
         if not os.path.isdir(abs_input_path):
