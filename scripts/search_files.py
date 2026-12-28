@@ -512,6 +512,22 @@ def _probe_volume_case_insensitive(folder):
                 pass
 
 
+def _path_inside(data_folder, clean_name, folder=False):
+    """Where a stored name is staged, always under data_folder.
+
+    Empty, '.' and '..' parts are left out, as the zip seeker does, so a name with
+    parent steps or an absolute one cannot place a file outside the data folder. A
+    backslash separates parts only on Windows; elsewhere a name can hold one. When no
+    part is left, a folder is data_folder itself and a file is staged as _unnamed in it.
+    """
+    if os.sep == '\\':
+        clean_name = clean_name.replace('\\', '/')
+    parts = [part for part in clean_name.split('/') if part not in ('', '.', '..')]
+    if not parts:
+        return data_folder if folder else os.path.join(data_folder, '_unnamed')
+    return os.path.join(data_folder, *parts)
+
+
 def _dest_claim_key(data_path, folds_case):
     normalized = os.path.normpath(data_path)
     return normalized.casefold() if folds_case else normalized
@@ -1259,7 +1275,7 @@ class FileSeekerItunes(FileSeekerBase):
                 creation_date = 0
                 modification_date = 0
                 times = None  # the mbdb record's times are not read
-            data_path = os.path.join(self.data_folder, sanitize_file_path(relative_path))
+            data_path = _path_inside(self.data_folder, sanitize_file_path(relative_path))
             if is_platform_windows():
                 data_path = data_path.replace('/', '\\')
             if original_location not in self.copied or force:
@@ -1667,7 +1683,7 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
         for position in self._matching_positions(pattern):
             member = self._search_members[position]
             clean_name = sanitize_file_path(member.name)
-            full_path = os.path.join(self.data_folder, Path(clean_name))
+            full_path = _path_inside(self.data_folder, clean_name, folder=member.isdir())
             if member.name not in self.copied or force:
                 try:
                     content = self._member_content(member)
@@ -1712,7 +1728,7 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
     def _stage_other_versions(self, name):
         """Stage each other version of a name whose entries hold different content."""
         for index, member in self._other_versions.get(name, ()):
-            base, ext = os.path.splitext(os.path.join(self.data_folder, Path(sanitize_file_path(name))))
+            base, ext = os.path.splitext(_path_inside(self.data_folder, sanitize_file_path(name)))
             dest_path = self._unique_data_path(
                 f'{base}~tar-entry-{index}{ext}', (name, index),
                 hash_source=f'{name}~tar-entry-{index}')
