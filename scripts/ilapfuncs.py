@@ -593,6 +593,7 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
         # The original goes beside the copy, and heic_state() says where and what was read.
         converted_data = None
         state = None
+        not_converted = False
         if not converted_file_path and media_item.mimetype in _HEIC_MIME_TYPES:
             converted, state = _heic_to_viewable(media_data if is_embedded else str(file_to_copy))
             if converted is not None:
@@ -602,7 +603,7 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
             else:
                 # The report links to it, so the extension is that of its type, not of its name.
                 suffix = _heic_extension(media_item.mimetype)
-                GuiWindow.heic_not_converted += 1
+                not_converted = True
 
         # 1. Create the canonical media file
         canonical_media_path = Path(output_params.media_folder).joinpath(media_id).with_suffix(suffix)
@@ -626,6 +627,8 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
         _html_media_copy(media_item.extraction_path)
         media_item.is_embedded = 1 if is_embedded else 0
         lava_insert_sqlite_media_item(media_item)
+        if not_converted:  # counted now that the original is saved
+            GuiWindow.heic_not_converted += 1
 
     # Always set the reference
     set_media_references(media_ref_id, media_id, Context.get_module_name(), Context.get_artifact_name(), name)
