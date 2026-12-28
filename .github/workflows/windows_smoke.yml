@@ -142,13 +142,21 @@ jobs:
       - name: Compare test-case output with Windows separators
         run: python admin/test/scripts/test_run_test_cases.py
 
+      - name: Give paths on a drive and on a network share the extended-length prefix
+        run: python admin/test/scripts/test_long_path.py
+
       - name: Stage case members under the names a run gives them
         run: python admin/test/scripts/test_harness_stages_like_the_seeker.py
 
       # Windows limits a path without the extended-length prefix to 260 characters unless
-      # LongPathsEnabled is set, so it is turned off for this check. Keep this step last.
+      # LongPathsEnabled is set, so it is turned off for this check and the next. Keep these two last.
       - name: Build a report in a folder whose files pass 260 characters
         shell: cmd
         run: |
           reg add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem /v LongPathsEnabled /t REG_DWORD /d 0 /f || exit /b 1
           python admin/test/scripts/test_long_report_folder.py
+
+      # The same limit for evidence files in a report on a network share, which needs a
+      # prefix of its own. It relies on the setting turned off above.
+      - name: Write a report on a network share whose files pass 260 characters
+        run: python admin/test/scripts/test_report_on_a_share.py

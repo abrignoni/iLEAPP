@@ -1,5 +1,6 @@
 """Cross-platform filename and path string safety utilities."""
 
+import ntpath
 import re
 
 ILLEGAL_FILENAME_CHARS = {
@@ -16,6 +17,31 @@ ILLEGAL_FILENAME_CHARS = {
     '\r': '\\r carriage return',
     '\n': '\\n newline',
 }
+
+# Windows opens a path of more than 260 characters only with this in front. A share has the second one.
+_LONG_PREFIX = '\\\\?\\'
+_LONG_SHARE_PREFIX = '\\\\?\\UNC\\'
+
+
+def long_path(path):
+    '''A full Windows path, on a drive or on a network share, in the form that has no limit of
+    260 characters. Any other path comes back as it is.'''
+    windows = path.replace('/', '\\')
+    if windows.startswith((_LONG_PREFIX, '\\\\.\\')):
+        return windows
+    # With the prefix Windows takes each name as it stands, '..' and an empty one too.
+    windows = ntpath.normpath(windows)
+    if windows.startswith('\\\\'):
+        return _LONG_SHARE_PREFIX + windows[2:]
+    return _LONG_PREFIX + windows if windows[1:3] == ':\\' else path
+
+
+def short_path(path):
+    '''A path without what long_path() put in front, for showing it.'''
+    if path.startswith(_LONG_SHARE_PREFIX):
+        return '\\\\' + path[len(_LONG_SHARE_PREFIX):]
+    return path.removeprefix(_LONG_PREFIX)
+
 
 # ASCII control characters (0x00-0x1F, 0x7F): Windows rejects them in paths
 # with EINVAL, so they must be sanitized alongside the printable illegal set.

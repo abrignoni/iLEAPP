@@ -41,6 +41,7 @@ import queue
 import threading
 
 from leapp_functions import leapp
+from leapp_functions.app.platform import short_path
 from scripts.context import Context
 
 # Global variables
@@ -326,8 +327,8 @@ def initialize_lava(input_path, output_path, input_type, profile_filename=None, 
             "architecture": machine(),
             "start_timestamp": int(datetime.datetime.now(datetime.timezone.utc).timestamp())
         },
-        "param_input": input_path,
-        "param_output": output_path,
+        "param_input": short_path(input_path),
+        "param_output": short_path(output_path),
         "param_type": input_type,
         "param_profile": profile_filename,
         "profile_used": profile_filename is not None,

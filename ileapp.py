@@ -24,6 +24,7 @@ from scripts.ilapfuncs import *  # pylint: disable=wildcard-import,unused-wildca
 from scripts.html_safe import esc
 from leapp_functions.app.input_type import cli_backup_keys, decrypt_itunes_backup, log_backup_password
 from leapp_functions.app.output import validate_output_folder_available
+from leapp_functions.app.platform import long_path, short_path
 from scripts.version_info import check_runtime_dependencies
 from leapp_functions import leapp
 from time import process_time, gmtime, strftime, perf_counter
@@ -439,10 +440,11 @@ def main():
     Context.set_keychain_path(args.keychain)
 
     # ios file system extractions contain paths > 260 char, which causes problems
-    # This fixes the problem by prefixing \\?\ on each windows path.
+    # This fixes the problem by prefixing \\?\ (\\?\UNC\ for a network share) on each windows path.
     if is_platform_windows():
-        if input_path[1] == ':' and extracttype =='fs': input_path = '\\\\?\\' + input_path.replace('/', '\\')
-        if output_path[1] == ':': output_path = '\\\\?\\' + output_path.replace('/', '\\')
+        if extracttype == 'fs':
+            input_path = long_path(input_path)
+        output_path = long_path(output_path)
 
     # An encrypted image opens only with what locked it, and a BitLocker, APFS or LUKS
     # volume in an image with its own key: from a file, an environment variable or the options
@@ -619,7 +621,7 @@ class FilesFoundLog:
         for path in found:
             # Strip \\?\ only for log display; file_infos is keyed with the
             # original long-path form on Windows.
-            display_path = path[4:] if path.startswith('\\\\?\\') else path
+            display_path = short_path(path)
             self.log.write(f'<ul><li>{esc(Context.get_relative_path(display_path))}</li></ul>')
             file_info = self.seeker.file_infos.get(path)
             if file_info:
@@ -730,7 +732,8 @@ def crunch_artifacts(
         if profile_filename:
             logfunc(f'  Profile: {profile_filename}')
         logfunc(f'  Artifacts to parse: {selected_count:,}')
-        input_path = input_text(input_path, found_members)
+        # From here on it is only shown: the seeker has its own.
+        input_path = short_path(input_text(input_path, found_members))
         logfunc(f'  Input: {input_path}')
         hashes = None
         if hash_files:
@@ -933,18 +936,13 @@ def crunch_artifacts(
 
         logfunc('')
         logfunc('Report generation started.')
-        # What is shown goes without the \\?\ prefix added to the input and output paths. The
-        # output folder itself keeps it to the end of the run: on Windows its files can pass
-        # 260 characters, which only the prefix opens.
-        if is_platform_windows():
-            if input_path.startswith('\\\\?\\'):
-                input_path = input_path[4:]
-
+        # The output folder keeps the \\?\ prefix to the end of the run: on Windows its files can
+        # pass 260 characters, which only the prefix opens. What is shown goes without it.
         report.generate_report(out_params.output_folder_base, run_time_secs, run_time_HMS, extracttype, input_path, casedata, profile_filename, icons, lava_only, stopped_note)
         logfunc('Report generation Completed.')
 
         logfunc('')
-        report_location = out_params.output_folder_base.removeprefix('\\\\?\\')
+        report_location = short_path(out_params.output_folder_base)
         logfunc(f'Report location: {report_location}')
 
         return True

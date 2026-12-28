@@ -222,6 +222,7 @@ import os
 import json
 from datetime import datetime, timedelta, timezone
 import scripts.vendor.ccl.ccl_leveldb
+from leapp_functions.app.platform import short_path
 from scripts.ilapfuncs import (
     logfunc,
     artifact_processor,
@@ -304,8 +305,7 @@ def format_location(location, values, item, key,
     str_values = str(values)
     str_item = str(item)
     if bool(str_values):
-        if str_item.startswith('\\\\?\\'):
-            str_item = str_item[4:]
+        str_item = short_path(str_item)
         str_values = str_values.split(sep_split)
         for elem in range(0, len(str_values)):
             if bool(str_values[elem]) and (str_values[elem].lower() != 'none'):
