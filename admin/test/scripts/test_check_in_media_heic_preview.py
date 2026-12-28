@@ -11,6 +11,9 @@ is 1100x700 with its alpha stored as a grid of its own, transparent outside an e
 These tests check a file and an embedded image in through the shared code and read back the
 media item, the media file and the evidence copy. A HEIC that cannot be decoded, and a caller
 that forces a type other than HEIC, keep the original bytes.
+
+The rest check the original beside the converted copy, what the metadata of the media item says,
+and what the HTML report shows for a damaged photo (iLEAPP issue 3611).
 """
 import hashlib
 import io
@@ -35,6 +38,8 @@ from scripts.filetype import guess_mime  # pylint: disable=wrong-import-position
 from scripts.search_files import FileSeekerDir  # pylint: disable=wrong-import-position
 
 FIXTURES = REPO_ROOT / 'admin' / 'test' / 'fixtures' / 'heic'
+# The third of the six tiles of grid_alpha.heic ends here.
+CUT_AFTER_THREE_TILES = 14759
 CACHE = 'private/var/mobile/Containers/Data/Application/A/Library/Caches/com.example/fsCachedData'
 
 
@@ -202,12 +207,138 @@ class CheckInMediaHeicPreviewTests(unittest.TestCase):
                 mock.patch.object(ilapfuncs, 'logfunc') as log:
             heicreader.close()
             self.assertIsNotNone(ilapfuncs.check_in_media(staged))
-            self.assertIsNone(ilapfuncs._heic_to_viewable(original))  # pylint: disable=protected-access
+            self.assertEqual(ilapfuncs._heic_to_viewable(original), (None, None))  # pylint: disable=protected-access
         heicreader.close()
         _, extraction_path, mime = self._media_item(rel_path)
         self.assertEqual(mime, 'image/heic')
         self.assertEqual(self._media_bytes(extraction_path), original)
         self.assertEqual(sum('heicreader' in str(call) for call in log.call_args_list), 1)
+
+    # From here on: the original beside the copy, and what is said of a damaged photo.
+
+    def _row(self):
+        ref, = lavafuncs.lava_db.execute('SELECT id FROM _lava_media_references').fetchone()
+        return lavafuncs.lava_get_full_media_info(ref)
+
+    def _html(self, ref):
+        html, text = ilapfuncs.get_data_list_with_media({0: ''}, [(ref,)])
+        self.assertEqual(html, list(ilapfuncs.iter_data_list_with_media({0: ''}, [(ref,)], html_output=True)))
+        self.assertEqual(text, list(ilapfuncs.iter_data_list_with_media({0: ''}, [(ref,)])))
+        self.assertEqual(text[0][0], self._row()['extraction_path'])
+        return html[0][0]
+
+    def _check(self, content, name='photo.HEIC'):
+        """Check content in. Returns the staged file, the state and the HTML of the cell."""
+        _, staged = self._stage(name, content)
+        ref = ilapfuncs.check_in_media(staged, name)
+        self.assertEqual(pathlib.Path(staged).read_bytes(), content, 'the evidence copy changed')
+        state = ilapfuncs.heic_state(self._row())
+        html = self._html(ref)
+        if state:
+            for folder in (self.report, self.report / '_HTML'):
+                self.assertEqual((folder / state['original']).read_bytes(), content)
+            self.assertIn(f'<a href="{state["original"]}" target="_blank">Original (HEIC)</a>', html)
+        self.assertEqual(lavafuncs.lava_db.execute('SELECT COUNT(*) FROM _lava_media_items').fetchone()[0], 1)
+        return pathlib.Path(staged), state, html
+
+    def test_a_whole_photo_has_its_original_and_no_sentence(self):
+        staged, state, html = self._check(fixture('plain.heic'))
+        self.assertEqual(state['readable'], 'all')
+        self.assertNotIn('damaged', state)
+        self.assertIn('<img', html)
+        self.assertNotIn('could', html)
+        self.assertTrue((self.report / state['original']).samefile(staged))
+
+    def test_a_heic_named_jpg_does_not_lose_its_evidence_copy(self):
+        # The converted copy is a .jpg. Were the original beside it named after the evidence, the
+        # copy would be written into the hard link, and so into the evidence copy.
+        _, state, _ = self._check(fixture('plain.heic'), 'IMG_0001.jpg')
+        self.assertTrue(state['original'].endswith('_original.heic'))
+
+    def test_without_hard_links_the_original_is_a_copy(self):
+        with mock.patch.object(ilapfuncs.os, 'link', side_effect=OSError), \
+                mock.patch.object(pathlib.Path, 'hardlink_to', side_effect=OSError):
+            staged, state, _ = self._check(fixture('plain.heic'))
+        self.assertFalse((self.report / state['original']).samefile(staged))
+
+    def test_no_link_to_a_file_outside_the_report_folder(self):
+        outside = self.input / 'outside.heic'
+        outside.write_bytes(fixture('plain.heic'))
+        path = ilapfuncs._save_heic_original('0' * 40, 'image/heic', outside, None)  # pylint: disable=protected-access
+        self.assertEqual((self.report / path).read_bytes(), outside.read_bytes())
+        self.assertFalse((self.report / path).samefile(outside))
+
+    def test_an_embedded_photo_has_its_original_too(self):
+        _, staged = self._stage('container.db', b'SQLite format 3\x00')
+        ref = ilapfuncs.check_in_embedded_media(staged, fixture('plain.heic'), name='thumb')
+        state = ilapfuncs.heic_state(self._row())
+        self.assertEqual((self.report / state['original']).read_bytes(), fixture('plain.heic'))
+        self.assertIn('Original (HEIC)', self._html(ref))
+
+    def test_a_photo_cut_short_shows_its_readable_part_with_stripes(self):
+        _, state, html = self._check(fixture('grid_alpha.heic')[:CUT_AFTER_THREE_TILES])
+        self.assertEqual({k: v for k, v in state.items() if k != 'original'},
+                         {'readable': 'part', 'damaged': True, 'parts': 6, 'parts_read': 3})
+        self.assertIn('<img', html)
+        self.assertIn('>Damaged. 3 of 6 parts could be read.</div>', html)
+        with Image.open(self.report / self._row()['extraction_path']) as image:
+            self.assertEqual(image.size, (1100, 700))
+            grey = image.convert('RGB')
+            lost = {grey.getpixel((x, 600)) for x in range(0, 1100, 3)}
+            self.assertTrue(all(max(p) - min(p) < 12 for p in lost), 'a colour where nothing was read')
+            self.assertGreater(max(lost)[0] - min(lost)[0], 60, 'no stripes')
+            self.assertGreater(max(max(p) - min(p) for p in (grey.getpixel((x, 350)) for x in range(400, 700))), 12)
+
+    def test_a_photo_cut_short_with_nothing_to_read(self):
+        _, state, html = self._check(fixture('plain.heic')[:-10])
+        self.assertEqual((state['readable'], state['damaged']), ('none', True))
+        self.assertIn('>Damaged. No part could be read.</div>', html)
+        self.assertNotIn('<img', html)
+
+    def test_a_photo_the_decoder_refuses_is_not_called_damaged(self):
+        with mock.patch.object(heicreader, 'to_pil', side_effect=heicreader.HeicReaderError('refused')):
+            _, state, html = self._check(fixture('plain.heic'))
+        self.assertEqual((state['readable'], state['damaged']), ('none', False))
+        self.assertIn('>This photo could not be read.</div>', html)
+        self.assertNotIn('Damaged', html)
+        self.assertNotIn('<img', html)
+
+    def test_a_refused_photo_whose_parts_can_all_be_read(self):
+        with mock.patch.object(heicreader, 'to_pil', side_effect=heicreader.HeicReaderError('refused')):
+            _, state, html = self._check(fixture('grid_alpha.heic'))
+        self.assertEqual((state['readable'], state['damaged']), ('all', False))
+        self.assertIn('>6 of 6 parts could be read.</div>', html)
+
+    def test_an_unreadable_photo_is_linked_by_its_type_whatever_its_name(self):
+        _, state, html = self._check(fixture('plain.heic')[:-10], 'photo.html')
+        self.assertTrue(state['original'].endswith('.heic'))
+        self.assertNotIn('.html"', html)
+
+    def test_without_a_decoder_nothing_is_called_damaged(self):
+        real = heicreader._helper.request  # pylint: disable=protected-access
+        for number, content in enumerate((fixture('plain.heic'), fixture('plain.heic')[:-10],
+                                          fixture('grid_alpha.heic')[:CUT_AFTER_THREE_TILES])):
+            with self.subTest(number), mock.patch.object(ilapfuncs, 'logfunc'):
+                def request(op, data, timeout):
+                    try:
+                        real(op, data, timeout)
+                    except heicreader.CutShort:
+                        if op == 'decode':  # found without a decoder
+                            raise
+                    except heicreader.HeicReaderError:
+                        if op == 'readable':  # nothing to ask a decoder for
+                            raise
+                    raise heicreader.Unavailable('no decoder')
+
+                with mock.patch.object(heicreader._helper, 'request', request):  # pylint: disable=protected-access
+                    converted, state = ilapfuncs._heic_to_viewable(content)  # pylint: disable=protected-access
+                self.assertEqual((converted, state), (None, None))
+
+    def test_an_item_of_any_other_kind_has_no_state(self):
+        _, state, html = self._check(b'\xff\xd8\xff\xe0' + bytes(20), 'a.jpg')
+        self.assertEqual((state, self._row()['metadata']), ({}, 'not parsed yet'))
+        self.assertNotIn('Original', html)
+        self.assertEqual(ilapfuncs.heic_state(None), {})
 
 
 if __name__ == '__main__':

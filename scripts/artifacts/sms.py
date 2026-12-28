@@ -7,7 +7,7 @@ __artifacts_v2__ = {
                        "participant, exactly or by the ending of the number.",
         "author": "@AlexisBrignoni, @XperyLab, @ydkhatri, @tobraha, @snoop168",
         "creation_date": "2020-04-30",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-28",
         "requirements": "none",
         "category": "Messaging",
         "notes": "A message with more than one attachment is reported once per attachment, so rows can "
@@ -96,10 +96,16 @@ __artifacts_v2__ = {
                  "or Library/SMS/StickerCache. Where it does not, the stored path is still shown. "
                  "imessage-exporter documents attachment.filename as the path to the file on disk "
                  "(imessage-database/src/tables/attachment.rs at commit 4d90fc8d, lines 161-162). An "
-                 "HEIC attachment is shown as a JPEG or PNG copy when it can be converted, and the "
-                 "media source path still names the stored file. When it cannot be converted "
-                 "(heicreader is not available, or decoding fails), the original HEIC file is "
-                 "attached and the run log says so. "
+                 "HEIC attachment is shown as a JPEG or PNG copy when it can be converted, and "
+                 "the media source path still names the stored file. When the decoder refuses a "
+                 "file that is stored in parts (tiles), the parts that can be read are shown as a "
+                 "JPEG, with grey stripes where parts are missing. The table of this artifact "
+                 "gives the number of parts read and a link to the original below the picture; "
+                 "the threaded page shows the picture alone. Damage that the computer's decoder "
+                 "does not report is not marked, so a picture without a mark can still be wrong. "
+                 "When nothing can be converted (heicreader is not available, or no part can be "
+                 "read), the original HEIC file is attached and the run log says so, once per run "
+                 "when heicreader is not available. "
                  "Destination Caller ID is message.destination_caller_id as "
                  "stored, documented by Josh Hickman as the number of the account used to send or "
                  "receive the message, which is what separates the lines on a dual SIM device "

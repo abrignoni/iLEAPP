@@ -90,8 +90,8 @@ class ConvertedMediaOutOfEvidenceCopyTest(unittest.TestCase):
 
         self.assertEqual(tree_digest(data), before)
         self.assertEqual(headers[2], ('Layer Image', 'media'))
-        self.assertEqual(sorted(row[5] for row in rows), ['Converted HEIC to PNG', 'Media checked in'])
-        self.assertEqual(len(list(pathlib.Path(self.output_params.media_folder).glob('*.png'))), 2)
+        self.assertEqual(sorted(row[5] for row in rows), ['Converted HEIC to JPEG', 'Media checked in'])
+        self.assertEqual(len(list(pathlib.Path(self.output_params.media_folder).iterdir())), 3)
         self.assertEqual(list(pathlib.Path(self.output_params.output_folder_base).glob('_converting_*')), [])
 
     def _run_wallpaper(self, artifact, files):
@@ -119,11 +119,10 @@ class ConvertedMediaOutOfEvidenceCopyTest(unittest.TestCase):
                 (springboard.posterboard_wallpaper, f'{LAYERS}/layer.HEIC'),
                 (springboard.springboard_wallpaper, 'private/var/mobile/Library/SpringBoard/HomeBackground.heic')):
             with self.subTest(evidence_path):
-                with mock.patch.object(springboard.heicreader, 'to_pil',
-                                       wraps=springboard.heicreader.to_pil) as decode:
+                with mock.patch.object(heicreader, 'to_pil', wraps=heicreader.to_pil) as decode:
                     rows = self._run_wallpaper(artifact, {evidence_path: damaged})
                 row = rows[os.path.basename(evidence_path)]
-                self.assertEqual(row[5], 'HEIC conversion failed, original attached')
+                self.assertEqual(row[5], 'HEIC could not be read, original attached')
                 mime, attached = self._attached(row[2])
                 self.assertEqual(mime, 'image/heic')
                 self.assertEqual(attached.read_bytes(), damaged)

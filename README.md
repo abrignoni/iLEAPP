@@ -306,6 +306,9 @@ file is attached instead and the log says so.
 - Fedora: `sudo dnf install libheif-freeworld`, after adding
   [RPM Fusion free](https://rpmfusion.org/Configuration)
 
+The report links the original below each converted image. When the decoder refuses a damaged HEIC, the
+parts that can still be read are shown, with stripes where parts are missing and the number of parts read.
+
 A damaged HEIC can come out as a picture that is partly wrong with no error, above all on Linux.
 [heicreader's README](https://github.com/abrignoni/heicreader#damaged-files) has the measurements.
 

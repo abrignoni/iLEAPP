@@ -61,7 +61,7 @@ from functools import wraps
 
 # LEAPP version unique imports
 import binascii
-from PIL import Image
+from PIL import Image, ImageDraw
 import heicreader
 
 from html import escape as _html_escape
@@ -369,33 +369,141 @@ _HEIC_MIME_TYPES = ('image/heic', 'image/heif')
 _heic_unavailable_logged = False
 
 
+def _heic_unavailable(ex):
+    # Said once per run, not once per image: every HEIC would fail the same way.
+    global _heic_unavailable_logged  # pylint: disable=global-statement
+    if not _heic_unavailable_logged:
+        logfunc(f'HEIC images are attached as they are: heicreader is not available ({ex})')
+        _heic_unavailable_logged = True
+
+
+def _missing_as_stripes(image):
+    '''
+    Put grey stripes where a partly read image has nothing, so that it cannot be taken for a
+    plain area of the photo.
+    '''
+    width, height = image.size
+    size = max(width, height)
+    stripes = Image.new('RGBA', image.size, (236, 236, 236, 255))
+    draw = ImageDraw.Draw(stripes)
+    for x in range(-height, width, max(size // 24, 4)):
+        draw.line((x, height, x + height, 0), fill=(150, 150, 150, 255), width=max(size // 160, 1))
+    stripes.alpha_composite(image)
+    return stripes.convert('RGB')
+
+
 def _heic_to_viewable(source):
     '''
     Decode a HEIC or HEIF image with heicreader and encode it as JPEG, or as PNG when it has
-    transparency, which JPEG cannot hold.
+    transparency, which JPEG cannot hold. Of a damaged image, the part that can be read.
     Args:
         source: A file path, or the image's bytes.
     Returns:
-        (bytes, mime type, extension), or None when the image could not be decoded.
+        (converted, state). converted is (bytes, mime type, extension), or None when nothing could
+        be decoded. state is what heic_state() returns, without the original, or None when this
+        computer cannot decode HEIC, which says nothing about the image.
     '''
-    global _heic_unavailable_logged  # pylint: disable=global-statement
+    state = {'readable': 'all'}
     try:
         image = heicreader.to_pil(source)
     except heicreader.Unavailable as ex:
-        # Said once per run, not once per image: every HEIC would fail the same way.
-        if not _heic_unavailable_logged:
-            logfunc(f'HEIC images are attached as they are: heicreader is not available ({ex})')
-            _heic_unavailable_logged = True
-        return None
-    except (heicreader.HeicReaderError, OSError, ValueError) as ex:
-        logfunc(f'HEIC image could not be converted for display, the original is attached instead: {ex}')
-        return None
+        _heic_unavailable(ex)
+        return None, None
+    except OSError as ex:
+        logfunc(f'HEIC image could not be read, the original is attached instead: {ex}')
+        return None, None
+    except (heicreader.HeicReaderError, ValueError) as ex:
+        reason = ex
+        cut_short = isinstance(ex, heicreader.CutShort)
+        try:
+            part = heicreader.readable_part(source)
+            image = Image.frombytes(part.image.mode, (part.image.width, part.image.height), part.image.pixels)
+        except heicreader.Unavailable as unavailable:
+            _heic_unavailable(unavailable)
+            return None, None
+        except (heicreader.HeicReaderError, OSError, ValueError):
+            # A file cut short is found without a decoder, so ask whether there is one.
+            if not heicreader.available():
+                _heic_unavailable('this computer cannot decode HEIC')
+                return None, None
+            logfunc(f'HEIC image could not be converted for display, the original is attached instead: {reason}')
+            return None, {'readable': 'none', 'damaged': cut_short}
+        missing = part.read < part.tiles
+        state = {'readable': 'part' if missing else 'all', 'damaged': cut_short or missing,
+                 'parts': part.tiles, 'parts_read': part.read}
+        logfunc(f'HEIC image: {part.read} of {part.tiles} parts could be read: {reason}')
+        if missing:
+            image = _missing_as_stripes(image)
     buffer = io.BytesIO()
     if image.mode == 'RGBA':
         image.save(buffer, format='PNG')
-        return buffer.getvalue(), 'image/png', '.png'
+        return (buffer.getvalue(), 'image/png', '.png'), state
     image.save(buffer, format='JPEG', quality=90)
-    return buffer.getvalue(), 'image/jpeg', '.jpg'
+    return (buffer.getvalue(), 'image/jpeg', '.jpg'), state
+
+
+def heic_state(media_item):
+    '''
+    What is known of the conversion of a HEIC media item.
+    Args:
+        media_item: A row of _lava_media_items or _lava_media_info, or None.
+    Returns:
+        A dictionary, empty when the item is no HEIC that was converted or tried:
+        original: path of the original from the report folder, as extraction_path is.
+        readable: 'all', 'part' or 'none'.
+        damaged: True or False, only when the decoder refused the image as a whole.
+        parts, parts_read: how many tiles the image has and how many could be read, when known.
+    '''
+    try:
+        state = json.loads(media_item['metadata'] or '') if media_item else None
+    except ValueError:  # 'not parsed yet', or nothing
+        return {}
+    return state if isinstance(state, dict) and state.get('original') else {}
+
+
+def heic_state_text(state):
+    '''The sentence for the report, or an empty text when the whole image was read.'''
+    damaged = 'Damaged. ' if state.get('damaged') else ''
+    if state.get('parts'):
+        return f"{damaged}{state['parts_read']} of {state['parts']} parts could be read."
+    if state.get('readable') == 'none':
+        return 'Damaged. No part could be read.' if damaged else 'This photo could not be read.'
+    return ''
+
+
+def _link_or_copy(source, target):
+    '''Hard link a file of the report folder, or copy it where that is not possible.'''
+    try:
+        os.link(source, target)
+    except OSError:
+        shutil.copy2(source, target)
+
+
+def _heic_extension(mimetype):
+    return '.heif' if mimetype == 'image/heif' else '.heic'
+
+
+def _save_heic_original(media_id, mimetype, source_file, data):
+    '''
+    Put the unchanged original beside its converted copy.
+    Args:
+        media_id: The ID of the media.
+        mimetype: The type of the original, which gives the extension. Its own name can end in .jpg.
+        source_file: The staged file, or None for embedded media.
+        data: The bytes of embedded media.
+    Returns:
+        Its path from the report folder.
+    '''
+    output_params = Context.get_output_params()
+    name = f'{media_id}_original{_heic_extension(mimetype)}'
+    target = Path(output_params.media_folder, name)
+    if source_file is None:
+        target.write_bytes(data)
+    elif Path(source_file).resolve().is_relative_to(Path(output_params.output_folder_base).resolve()):
+        _link_or_copy(Path(source_file).resolve(), target)
+    else:
+        shutil.copy2(source_file, target)
+    return f'media/{name}'
 
 
 def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, converted_file_path=None, force_type=None,
@@ -471,14 +579,20 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
 
         # An image sniffed as image/heic, or forced by the caller as image/heic or image/heif,
         # is attached as a JPEG copy (PNG when it has transparency) so the report can show it.
-        # The original stays in the evidence copy, and the media's source path still names it.
         # A caller that passed its own converted file, or forced another type, is left as it
         # asked.
+        # The original goes beside the copy, and heic_state() says where and what was read.
         converted_data = None
+        state = None
         if not converted_file_path and media_item.mimetype in _HEIC_MIME_TYPES:
-            converted = _heic_to_viewable(media_data if is_embedded else str(file_to_copy))
+            converted, state = _heic_to_viewable(media_data if is_embedded else str(file_to_copy))
             if converted is not None:
+                state['original'] = _save_heic_original(
+                    media_id, media_item.mimetype, None if is_embedded else file_to_copy, media_data)
                 converted_data, media_item.mimetype, suffix = converted
+            elif state:
+                # The report links to it, so the extension is that of its type, not of its name.
+                suffix = _heic_extension(media_item.mimetype)
 
         # 1. Create the canonical media file
         canonical_media_path = Path(output_params.media_folder).joinpath(media_id).with_suffix(suffix)
@@ -493,15 +607,13 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
                 shutil.copy2(file_to_copy, canonical_media_path)
 
         # 2. Create the HTML media file link/copy
-        html_media_path = Path(output_params.html_media_folder).joinpath(media_id).with_suffix(suffix)
-        if not html_media_path.exists():
-            try:
-                html_media_path.hardlink_to(canonical_media_path)
-            except OSError:
-                shutil.copy2(canonical_media_path, html_media_path)
-
         media_item.extraction_path = f"media/{media_id}{suffix}"
         media_item.metadata = "not parsed yet"
+        if state:
+            state.setdefault('original', media_item.extraction_path)
+            media_item.metadata = json.dumps(state)
+            _html_media_copy(state['original'])
+        _html_media_copy(media_item.extraction_path)
         media_item.is_embedded = 1 if is_embedded else 0
         lava_insert_sqlite_media_item(media_item)
 
@@ -569,6 +681,14 @@ def check_in_embedded_media(source_file, data, name="", force_type=None, force_e
                            force_extension=force_extension, force_creation_date=force_creation_date,
                            force_modification_date=force_modification_date)
 
+def _html_media_copy(extraction_path):
+    '''Make the link or copy of a media file for the HTML report, if it is not there.'''
+    output_params = Context.get_output_params()
+    canonical_path = os.path.join(output_params.output_folder_base, extraction_path)
+    html_path = os.path.join(output_params.html_media_folder, Path(canonical_path).name)
+    if os.path.exists(canonical_path) and not os.path.exists(html_path):
+        _link_or_copy(canonical_path, html_path)
+
 def html_media_tag(media_path, mimetype, style, title=''):
     def relative_paths(source):
         # HTML report is in <report_folder>/_HTML/<artifact_name>.html
@@ -607,6 +727,25 @@ def html_media_tag(media_path, mimetype, style, title=''):
         thumb = f'media/{filename} (not linked: a browser could run it as a web page)'
     return thumb
 
+def _html_media_cell(media_item, style):
+    '''
+    The HTML for one media item in a report cell. For a HEIC that was converted or tried, also
+    what could be read of it and a link to the original.
+    '''
+    _html_media_copy(media_item['extraction_path'])
+    state = heic_state(media_item)
+    html_code = '' if state.get('readable') == 'none' else html_media_tag(
+        media_item['extraction_path'], media_item['type'], style, media_item['name'])
+    if not state:
+        return html_code
+    _html_media_copy(state['original'])
+    text = heic_state_text(state)
+    if text:
+        html_code += ('<div style="border:2px solid #b45309; padding:2px 6px; margin-top:4px; '
+                      f'max-width:400px; font-weight:bold;">{esc(text)}</div>')
+    link = safe_local_path(f"media/{Path(state['original']).name}")
+    return f'{html_code}<div style="font-size:12px;"><a href="{link}" target="_blank">Original (HEIC)</a></div>'
+
 def get_data_list_with_media(media_header_info, data_list):
     ''' 
     For columns with media item, generate:
@@ -615,9 +754,6 @@ def get_data_list_with_media(media_header_info, data_list):
     '''
     html_data_list = []
     txt_data_list = []
-
-    # Get the correct output paths from the context
-    output_params = Context.get_output_params()
 
     for data in data_list:
         html_row = list(data)
@@ -641,21 +777,8 @@ def get_data_list_with_media(media_header_info, data_list):
                 if not (media_item and media_item['extraction_path']):
                     continue
 
-                # Construct the full, absolute path to the canonical media file
-                canonical_path = os.path.join(output_params.output_folder_base, media_item['extraction_path'])
-
-                # Construct the full, absolute path for the HTML link destination
-                html_path = os.path.join(output_params.html_media_folder, Path(canonical_path).name)
-
-                # Create the link/copy for the HTML report if it doesn't exist
-                if os.path.exists(canonical_path) and not os.path.exists(html_path):
-                    try:
-                        os.link(canonical_path, html_path)
-                    except OSError:
-                        shutil.copy2(canonical_path, html_path)
-
                 # Generate the HTML tag and add the path for the text report
-                html_code += html_media_tag(media_item['extraction_path'], media_item['type'], style, media_item['name'])
+                html_code += _html_media_cell(media_item, style)
                 path_list.append(media_item['extraction_path'])
 
             # Assign the generated values to the rows
@@ -675,8 +798,6 @@ def iter_data_list_with_media(media_header_info, data_list, html_output=False):
     """
     Stream rows with media reference columns converted for the requested output.
     """
-    output_params = Context.get_output_params()
-
     for data in data_list:
         row = list(data)
 
@@ -695,18 +816,8 @@ def iter_data_list_with_media(media_header_info, data_list, html_output=False):
                 if not (media_item and media_item['extraction_path']):
                     continue
 
-                canonical_path = os.path.join(output_params.output_folder_base, media_item['extraction_path'])
-                html_path = os.path.join(output_params.html_media_folder, Path(canonical_path).name)
-
-                if os.path.exists(canonical_path) and not os.path.exists(html_path):
-                    try:
-                        os.link(canonical_path, html_path)
-                    except OSError:
-                        shutil.copy2(canonical_path, html_path)
-
                 if html_output:
-                    html_code += html_media_tag(
-                        media_item['extraction_path'], media_item['type'], style, media_item['name'])
+                    html_code += _html_media_cell(media_item, style)
                 else:
                     path_list.append(media_item['extraction_path'])
 
