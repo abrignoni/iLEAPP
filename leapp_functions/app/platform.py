@@ -1,6 +1,7 @@
 """Cross-platform filename and path string safety utilities."""
 
 import ntpath
+import os
 import re
 
 ILLEGAL_FILENAME_CHARS = {
@@ -34,6 +35,14 @@ def long_path(path):
     if windows.startswith('\\\\'):
         return _LONG_SHARE_PREFIX + windows[2:]
     return _LONG_PREFIX + windows if windows[1:3] == ':\\' else path
+
+
+def full_path(path):
+    '''A path as it was typed, made a full one. Outside Windows a '..' stays in it: the system
+    follows a link before it, so taking both out could name another file.'''
+    if os.name != 'nt' and '..' in path.split('/'):
+        return os.path.join(os.getcwd(), path)
+    return os.path.abspath(path) if path else path
 
 
 def short_path(path):

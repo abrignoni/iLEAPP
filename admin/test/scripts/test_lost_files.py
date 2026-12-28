@@ -24,6 +24,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from leapp_functions import leapp  # pylint: disable=wrong-import-position
 from leapp_functions.app.gui.results import notices  # pylint: disable=wrong-import-position
+from leapp_functions.app.platform import full_path  # pylint: disable=wrong-import-position
 from scripts import raw_image, search_files  # pylint: disable=wrong-import-position
 
 FOLDER = 'Evidence folders that could not be listed: 1.'
@@ -166,6 +167,22 @@ class LostFilesTest(unittest.TestCase):
         folders = log.count('Could not list ')
         self.assertGreater(folders, 0)
         self.assertEqual(seeker.losses, [f'Evidence folders that could not be listed: {folders:,}.'])
+
+    def test_a_folder_that_is_gone_is_not_a_lost_file(self):
+        seeker = self.quiet(search_files.FileSeekerDir, self.input, self.data)[0]
+        shutil.rmtree(os.path.join(self.input, 'notes'))
+        self.quiet(seeker.search, '*/notes*')
+        self.assertEqual(seeker.lost_files, 2)
+
+    @unittest.skipIf(sys.platform == 'win32', 'Windows takes a .. out before it follows a link')
+    def test_a_full_path_names_the_same_file(self):
+        os.makedirs(os.path.join(self.root, 'elsewhere', 'folder'))
+        os.symlink(os.path.join(self.root, 'elsewhere', 'folder'), os.path.join(self.root, 'link'))
+        pathlib.Path(self.root, 'elsewhere', 'here').touch()
+        typed = os.path.join(self.root, 'link', '..', 'here')
+        self.assertTrue(os.path.samefile(full_path(typed), typed))
+        self.assertEqual(full_path('./in/'), os.path.join(os.getcwd(), 'in'))
+        self.assertEqual(full_path(''), '')
 
     @unittest.skipIf(sys.platform == 'win32', 'a link needs a right that a Windows user may not have')
     def test_a_link_that_leads_nowhere_is_not_a_lost_file(self):

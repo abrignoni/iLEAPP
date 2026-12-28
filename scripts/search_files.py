@@ -929,6 +929,7 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
         self._real_directory = os.path.normcase(os.path.realpath(directory))
         self._links_outside = {}
         self._all_files = []
+        self._folders = set()
         self.data_folder = data_folder
         logfunc('Building files listing...')
         self.build_files_list(directory)
@@ -956,6 +957,7 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
             for item in files_list:
                 self._all_files.append(item.path)
                 if item.is_dir(follow_symlinks=False):
+                    self._folders.add(item.path)
                     self.build_files_list(item.path)
         except OSError as ex:
             logfunc(f'Error reading {directory} ' + str(ex))
@@ -1058,7 +1060,11 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
                         logfunc(f"INFO: Item '{item}' is neither a file nor a directory "
                                 "(e.g. symlink not followed, or broken). Skipped.")
                 except OSError as ex:
-                    self._say_not_staged(item, f'Could not copy {item} to {data_path} ' + str(ex))
+                    line = f'Could not copy {item} to {data_path} ' + str(ex)
+                    if item in self._folders:
+                        logfunc(line)
+                    else:
+                        self._say_not_staged(item, line)
             else:
                 data_path = self.copied[item]
             pathlist.append(data_path)
