@@ -200,6 +200,7 @@ class LostFilesTest(unittest.TestCase):
         self.assertTrue(os.path.samefile(seeker.single_file_abs_path, typed))
         self.assertEqual(full_path('./in/'), os.path.join(os.getcwd(), 'in'))
         self.assertEqual(full_path(''), '')
+        self.assertEqual(full_path(pathlib.Path(typed)), typed)
 
     @unittest.skipIf(sys.platform == 'win32', 'a link needs a right that a Windows user may not have')
     def test_a_link_that_leads_nowhere_is_not_a_lost_file(self):

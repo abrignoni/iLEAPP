@@ -40,6 +40,7 @@ def long_path(path):
 def full_path(path):
     '''A path as it was typed, made a full one. Outside Windows a '..' stays in it: the system
     follows a link before it, so taking both out could name another file.'''
+    path = os.fspath(path)
     if os.name != 'nt' and '..' in path.split('/'):
         return os.path.join(os.getcwd(), path)
     return os.path.abspath(path) if path else path
