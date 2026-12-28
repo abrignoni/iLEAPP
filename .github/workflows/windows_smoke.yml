@@ -95,6 +95,11 @@ jobs:
       - name: Stage from a directory input with and without the extended-length prefix
         run: python admin/test/scripts/test_seeker_source_path.py
 
+      # The output folder has that prefix too, and with it a path joined with a / is not found,
+      # so the HTML report would have no media files.
+      - name: Copy media files for the HTML report
+        run: python admin/test/scripts/test_html_media_copy.py
+
       # A link in a directory input is followed only when it resolves inside the input
       # folder. Windows resolves links through drive letters and the extended-length
       # prefix, so the check runs here with and without that prefix.

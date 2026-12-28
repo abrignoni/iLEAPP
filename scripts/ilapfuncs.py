@@ -681,13 +681,24 @@ def check_in_embedded_media(source_file, data, name="", force_type=None, force_e
                            force_extension=force_extension, force_creation_date=force_creation_date,
                            force_modification_date=force_modification_date)
 
+_html_media_missing = set()
+
+
 def _html_media_copy(extraction_path):
     '''Make the link or copy of a media file for the HTML report, if it is not there.'''
     output_params = Context.get_output_params()
-    canonical_path = os.path.join(output_params.output_folder_base, extraction_path)
-    html_path = os.path.join(output_params.html_media_folder, Path(canonical_path).name)
-    if os.path.exists(canonical_path) and not os.path.exists(html_path):
+    # Path gives it the separators of the system. The output folder starts with \\?\ on Windows,
+    # and there a path with a / in it is not found.
+    canonical_path = Path(output_params.output_folder_base, extraction_path)
+    html_path = Path(output_params.html_media_folder, canonical_path.name)
+    if html_path.exists():
+        return
+    if canonical_path.exists():
         _link_or_copy(canonical_path, html_path)
+    elif canonical_path not in _html_media_missing:
+        # Once for each file: many rows can name the same one.
+        _html_media_missing.add(canonical_path)
+        logfunc(f'The HTML report cannot show {extraction_path}: the file is not in the report folder')
 
 def html_media_tag(media_path, mimetype, style, title=''):
     def relative_paths(source):
