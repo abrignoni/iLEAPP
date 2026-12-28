@@ -27,6 +27,7 @@ on:
       - 'packaging/**'
       - 'requirements.txt'
       - 'admin/scripts/install_requirements.py'
+      - '.github/actions/heicreader-wheel/action.yml'
       - 'LICENSES/**'
       # data/ ships in the bundle and gives the build its version
       - 'data/**'

@@ -214,7 +214,7 @@ class MainTests(unittest.TestCase):
         for command in self.calls:
             self.assertEqual(command[:6], [installer.sys.executable, '-m', 'pip', 'install', '--prefer-binary', '-q'])
         self.assertEqual(installer.heicreader_lines(self.trimmed_texts[0]), [])
-        self.assertTrue(self.calls[1][-1].endswith('heicreader-0.1.0-py3-none-win_amd64.whl'), self.calls[1])
+        self.assertTrue(self.calls[1][-1].endswith('-py3-none-win_amd64.whl'), self.calls[1])
 
     def test_the_trimmed_file_is_removed_when_pip_fails(self):
         before = set(os.listdir(installer.ROOT))

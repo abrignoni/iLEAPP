@@ -42,7 +42,7 @@ def fixture(name):
     return (FIXTURES / name).read_bytes()
 
 
-@unittest.skipUnless(heicreader.available(), 'heicreader has no helper for this platform')
+@unittest.skipUnless(heicreader.available(), 'this computer has no HEVC decoder')
 class CheckInMediaHeicPreviewTests(unittest.TestCase):
 
     def setUp(self):
