@@ -59,6 +59,10 @@ jobs:
       - name: Restore the heicreader wheel
         uses: ./.github/actions/heicreader-wheel
 
+      - name: Install the system's HEIC decoder
+        # The HEIC tests are skipped on a computer without one
+        run: sudo apt-get update -q && sudo apt-get install -y -q libheif1 libheif-plugin-libde265
+
       - name: Install runtime dependencies
         run: python admin/scripts/install_requirements.py
 

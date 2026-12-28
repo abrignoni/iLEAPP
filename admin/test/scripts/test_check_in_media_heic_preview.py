@@ -42,7 +42,7 @@ def fixture(name):
     return (FIXTURES / name).read_bytes()
 
 
-@unittest.skipUnless(heicreader.available(), 'heicreader has no helper for this platform')
+@unittest.skipUnless(heicreader.available(), 'this computer has no HEVC decoder')
 class CheckInMediaHeicPreviewTests(unittest.TestCase):
 
     def setUp(self):
@@ -98,6 +98,14 @@ class CheckInMediaHeicPreviewTests(unittest.TestCase):
     def test_the_fixtures_sniff_as_heic(self):
         self.assertEqual(guess_mime(fixture('plain.heic')), 'image/heic')
         self.assertEqual(guess_mime(fixture('grid_alpha.heic')), 'image/heic')
+
+    def test_a_heic_with_10_bits_per_colour_sniffs_as_heic(self):
+        original = fixture('plain.heic')
+        end = int.from_bytes(original[:4], 'big')
+        brands = original[16:end].replace(b'heic', b'heix')
+        for major in (b'heix', b'mif1'):
+            self.assertEqual(guess_mime(original[:8] + major + original[12:16] + brands + original[end:]),
+                             'image/heic')
 
     def test_a_heic_file_is_attached_as_a_jpeg_and_the_evidence_copy_is_untouched(self):
         original = fixture('plain.heic')
