@@ -40,7 +40,8 @@ class LongPathTests(unittest.TestCase):
         self.assertEqual(long_path(r'C:\\a\.\case'), r'\\?\C:\a\case')
 
     def test_another_path_stays_as_it_is(self):
-        for path in ('', 'x', r'in\case', 'in/case', '/Volumes/case', r'C:case', r'\\.\PhysicalDrive1'):
+        for path in ('', 'x', r'in\case', 'in/case', '/Volumes/case', r'C:case', r'\\.\PhysicalDrive1',
+                     r'\\?\Volume{0}\case'):
             with self.subTest(path=path):
                 self.assertEqual(long_path(path), path)
                 self.assertEqual(short_path(path), path)

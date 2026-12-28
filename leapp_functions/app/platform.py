@@ -40,7 +40,9 @@ def short_path(path):
     '''A path without what long_path() put in front, for showing it.'''
     if path.startswith(_LONG_SHARE_PREFIX):
         return '\\\\' + path[len(_LONG_SHARE_PREFIX):]
-    return path.removeprefix(_LONG_PREFIX)
+    bare = path.removeprefix(_LONG_PREFIX)
+    # Of a volume without a letter (\\?\Volume{...}) it is a part of the name.
+    return bare if bare[1:2] == ':' else path
 
 
 # ASCII control characters (0x00-0x1F, 0x7F): Windows rejects them in paths
