@@ -67,9 +67,7 @@ class TestPhotosExifDiscoveryCases(unittest.TestCase):
                                 with Image.open(path) as image:
                                     exif = image.getexif()
                             self.assertEqual(exif[306], '2024:01:02 03:04:05')
-                        close = getattr(seeker, 'close', None)
-                        if close:
-                            close()
+                        seeker.cleanup()
 
 
 if __name__ == '__main__':
