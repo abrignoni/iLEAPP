@@ -98,6 +98,26 @@ class TestStagedInside(unittest.TestCase):
         self.assertEqual(sorted(files.values()), [b'one', b'two'])
         self.assertTrue(all(name.startswith('report/data/') for name in files))
 
+    def test_tar_name_with_no_part_left(self):
+        self._tar(('..', b'one'), ('..', b'two'), ('.', b'three'), ('../..', None)).search('*')
+        self.assertEqual(sorted(os.listdir(os.path.dirname(self.data))), ['data'])
+        contents = []
+        for name in os.listdir(self.data):
+            with open(os.path.join(self.data, name), 'rb') as handle:
+                contents.append(handle.read())
+        self.assertEqual(sorted(contents), [b'one', b'three', b'two'])
+
+    def test_tar_root_folder_adds_nothing(self):
+        path = os.path.join(self.root, 'rooted.tar')
+        with tarfile.open(path, 'w') as archive:
+            info = tarfile.TarInfo('./')
+            info.type = tarfile.DIRTYPE
+            archive.addfile(info)
+        seeker = search_files.FileSeekerTar(path, self.data)
+        self.addCleanup(seeker.cleanup)
+        self.assertEqual(seeker.search('*'), [self.data])
+        self.assertEqual(os.listdir(self.data), [])
+
     def test_tar_folder_and_dangling_link(self):
         path = os.path.join(self.root, 'folder.tar')
         with tarfile.open(path, 'w') as archive:

@@ -512,17 +512,20 @@ def _probe_volume_case_insensitive(folder):
                 pass
 
 
-def _path_inside(data_folder, clean_name):
+def _path_inside(data_folder, clean_name, folder=False):
     """Where a stored name is staged, always under data_folder.
 
     Empty, '.' and '..' parts are left out, as the zip seeker does, so a name with
     parent steps or an absolute one cannot place a file outside the data folder. A
-    backslash separates parts only on Windows; elsewhere a name can hold one.
+    backslash separates parts only on Windows; elsewhere a name can hold one. When no
+    part is left, a folder is data_folder itself and a file is staged as _unnamed in it.
     """
     if os.sep == '\\':
         clean_name = clean_name.replace('\\', '/')
-    return os.path.join(data_folder, *(part for part in clean_name.split('/')
-                                       if part not in ('', '.', '..')))
+    parts = [part for part in clean_name.split('/') if part not in ('', '.', '..')]
+    if not parts:
+        return data_folder if folder else os.path.join(data_folder, '_unnamed')
+    return os.path.join(data_folder, *parts)
 
 
 def _dest_claim_key(data_path, folds_case):
@@ -1680,7 +1683,7 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
         for position in self._matching_positions(pattern):
             member = self._search_members[position]
             clean_name = sanitize_file_path(member.name)
-            full_path = _path_inside(self.data_folder, clean_name)
+            full_path = _path_inside(self.data_folder, clean_name, folder=member.isdir())
             if member.name not in self.copied or force:
                 try:
                     content = self._member_content(member)
