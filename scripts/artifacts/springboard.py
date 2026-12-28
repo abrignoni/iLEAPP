@@ -95,18 +95,20 @@ __artifacts_v2__ = {
         "description": "Wallpaper and thumbnail files named *Background* under the SpringBoard folder",
         "author": "@JamesHabben, Claude",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-28",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "Wallpaper files in the cpbitmap format are converted to PNG when possible. A "
                  "cpbitmap file is converted with the first row alignment (16, 8 or 4 pixels, tried in "
                  "an order set from the iOS version) whose pixel data is no larger than the file. The "
                  "Status column names the alignment used. The choice is not checked against the image. "
-                 "Variant is derived by this module from the words lock, home, original, thumbnail and dark in the file name. Image-backed "
-                 "wallpapers and thumbnails are checked into the media report as PNG when conversion "
-                 "is needed. File Created and File Modified are the times the extraction gives for "
+                 "Variant is derived by this module from the words lock, home, original, thumbnail and dark in the file name. HEIC files "
+                 "are converted to PNG. JPEG and PNG files are attached without conversion. When a "
+                 "cpbitmap or HEIC file cannot be converted, the original file is attached if possible. "
+                 "Status says whether it was attached. File Created and File Modified are the times the extraction gives for "
                  "the file, not read from the image. For a folder input they are the times of the "
-                 "examiner's copy. A tar extraction gives no creation time.",
+                 "examiner's copy, and on macOS and Linux File Created is then the copy's inode change "
+                 "time. A tar extraction gives no creation time, and File Created is blank.",
         "paths": (
             '**/SpringBoard/*Background*.cpbitmap',
             '**/SpringBoard/*Background*.jpg',
@@ -130,18 +132,22 @@ __artifacts_v2__ = {
         "description": "Image files in folders named output.layerStack",
         "author": "@JamesHabben, Claude",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-28",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "HEIC, JPEG and PNG files in folders named output.layerStack are reported. The paths "
                  "match any folder of that name and do not check that it sits in a PosterBoard "
                  "container. Layer Image is named after that folder. Whether an image was ever set as "
                  "the wallpaper is not established: on iphone11_ios17, 248 of 250 rows sit under a tmp folder. "
-                 "HEIC layers are converted to PNG for reporting. Layer Name is made by this module "
+                 "HEIC layers are converted to PNG for reporting. When a HEIC layer cannot be "
+                 "converted, the original file is attached if possible. Status says whether it was "
+                 "attached. Layer Name is made by this module "
                  "from the file name (extension removed, underscores and hyphens replaced by "
                  "spaces). File Created and File Modified are the times the extraction gives for the "
                  "file, not read from the image. For a folder input they are the times of the "
-                 "examiner's copy. A tar extraction gives no creation time. The two are equal to the second on every row of abe_ios16, "
+                 "examiner's copy, and on macOS and Linux File Created is then the copy's inode change "
+                 "time. A tar extraction gives no creation time, and File Created is blank. File Created and "
+                 "File Modified are equal to the second on every row of abe_ios16, "
                  "dexter_ios18, iphone11_ios17 and otto_ios17.",
         "paths": (
             '**/output.layerStack/*.[hH][eE][iI][cC]',
@@ -357,7 +363,8 @@ def _file_timestamps(context, file_found):
         return '', ''
 
     return (
-        convert_unix_ts_to_utc(file_info.creation_date),
+        # 0 is what the tar reader gives when the archive holds no creation time.
+        convert_unix_ts_to_utc(file_info.creation_date) if file_info.creation_date else '',
         convert_unix_ts_to_utc(file_info.modification_date)
     )
 
@@ -407,6 +414,23 @@ def _convert_cpbitmap_to_png(cpbitmap_path, png_path, ios_version=''):
 
 def _convert_heic_to_png(heic_path, png_path):
     heicreader.to_pil(heic_path).convert('RGBA').save(png_path, 'PNG')
+
+
+def _attach_original(file_found, filename, kind, **forced):
+    """Check in a wallpaper that could not be converted as its original file.
+
+    The original is passed as the converted file too, so check_in_media attaches it as it is
+    and does not try to decode a HEIC a second time.
+    Returns the media reference, or None, and the row's status.
+    """
+    try:
+        media_ref = check_in_media(file_found, filename, file_found, **forced)
+    except OSError as ex:
+        logfunc(f'Failed to check in wallpaper media {file_found}: {ex}')
+        media_ref = None
+    if media_ref:
+        return media_ref, f'{kind} conversion failed, original attached'
+    return None, f'Found, but {kind} conversion failed'
 
 
 def _conversion_dir():
@@ -530,7 +554,10 @@ def springboard_wallpaper(context):
                     status = f'Converted cpbitmap to PNG (alignment {alignment})'
                 except (OSError, ValueError) as ex:
                     logfunc(f'Failed to convert cpbitmap wallpaper {file_found}: {ex}')
-                    status = 'Found, but cpbitmap conversion failed'
+                    # The type is given: a sniffer would read the first pixels as a signature.
+                    media_ref, status = _attach_original(
+                        file_found, filename, 'cpbitmap', force_type='application/octet-stream',
+                        force_extension='cpbitmap')
             elif suffix == _HEIC_EXT:
                 png_path = _converted_png_path(work_dir, file_found)
                 try:
@@ -540,7 +567,7 @@ def springboard_wallpaper(context):
                     status = 'Converted HEIC to PNG'
                 except (OSError, ValueError, heicreader.HeicReaderError) as ex:
                     logfunc(f'Failed to convert HEIC wallpaper {file_found}: {ex}')
-                    status = 'Found, but HEIC conversion failed'
+                    media_ref, status = _attach_original(file_found, filename, 'HEIC')
             else:
                 try:
                     media_ref = check_in_media(file_found, filename)
@@ -599,7 +626,7 @@ def posterboard_wallpaper(context):
                     status = 'Converted HEIC to PNG'
                 except (OSError, ValueError, heicreader.HeicReaderError) as ex:
                     logfunc(f'Failed to convert HEIC wallpaper {file_found}: {ex}')
-                    status = 'Found, but HEIC conversion failed'
+                    media_ref, status = _attach_original(file_found, filename, 'HEIC')
             else:
                 try:
                     media_ref = check_in_media(file_found, filename)
