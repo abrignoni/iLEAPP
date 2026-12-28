@@ -330,9 +330,10 @@ class Heic(IsoBmff):
             return False
 
         major_brand, _, compatible_brands = self._get_ftyp(buf)
-        if major_brand == 'heic':
+        # heix is a HEIC with 10 bits per colour.
+        if major_brand in ('heic', 'heix'):
             return True
-        if major_brand in ['mif1', 'msf1'] and 'heic' in compatible_brands:
+        if major_brand in ['mif1', 'msf1'] and {'heic', 'heix'} & set(compatible_brands):
             return True
         return False
 
