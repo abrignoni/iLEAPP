@@ -75,7 +75,7 @@ class LostFilesTest(unittest.TestCase):
         return path
 
     def check(self, seeker, writer):
-        """One file cannot be written: it counts once for two patterns, and not once it was written."""
+        """One file cannot be written: it counts once for two patterns, and still when it was written later."""
         self.addCleanup(seeker.cleanup)
         with mock.patch.object(search_files, writer, side_effect=FULL):
             self.quiet(seeker.search, '*/one.txt')
@@ -83,7 +83,7 @@ class LostFilesTest(unittest.TestCase):
         self.assertIn('No space left on device', log)
         self.assertEqual(seeker.lost_files, 1)
         self.quiet(seeker.search, '*/notes/*')
-        self.assertEqual(seeker.lost_files, 0)
+        self.assertEqual(seeker.lost_files, 1)
 
     def test_a_folder(self):
         self.check(self.quiet(search_files.FileSeekerDir, self.input, self.data)[0], 'copy2')
@@ -94,7 +94,7 @@ class LostFilesTest(unittest.TestCase):
             self.quiet(seeker.search, '*/one.txt')
         self.assertEqual(seeker.lost_files, 1)
         self.quiet(seeker.search, '*/notes/*')
-        self.assertEqual(seeker.lost_files, 0)
+        self.assertEqual(seeker.lost_files, 1)
         seeker.cleanup()
 
     def test_a_tar(self):
@@ -117,13 +117,13 @@ class LostFilesTest(unittest.TestCase):
             shutil.copyfileobj(source, out)
         seeker = self.quiet(raw_image.FileSeekerRaw, image, self.data)[0]
         self.addCleanup(seeker.cleanup)
+        self.quiet(seeker.search, '*')
+        self.assertEqual(seeker.lost_files, 0)
         for result in ({'side_effect': FULL}, {'return_value': None}):
             with mock.patch.object(seeker, '_stage', **result):
                 self.quiet(seeker.search, '*', force=True)
             files = [name for name in seeker.name_list if not name.endswith('/')]
             self.assertGreaterEqual(seeker.lost_files, len(files))
-        self.quiet(seeker.search, '*', force=True)
-        self.assertEqual(seeker.lost_files, 0)
 
     def test_a_damaged_member_of_a_zip(self):
         seeker = self.quiet(search_files.FileSeekerZip, self.make_zip(damage=True), self.data)[0]

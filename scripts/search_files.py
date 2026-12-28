@@ -840,8 +840,8 @@ class FileSeekerBase:
     @property
     def lost_files(self):
         '''How many files of the evidence could not be read or written. A file is counted once,
-        and not when a later search did stage it.'''
-        return len(self._not_staged - self.copied.keys())
+        and also when a later search did stage it: the artifact before went without it.'''
+        return len(self._not_staged)
 
     @property
     def losses(self):
