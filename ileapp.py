@@ -15,6 +15,7 @@ import sys
 
 import scripts.plugin_loader as plugin_loader
 import leapp_functions.app.history as history
+from leapp_functions.app import heic_check
 
 from shutil import copy2
 from scripts.search_files import *  # pylint: disable=wildcard-import,unused-wildcard-import
@@ -475,6 +476,8 @@ def main():
             sys.exit(1)
         if opened:
             decryption_keys, itunes_backup_password = opened
+
+    heic_check.start(heic_check.print_steps)
 
     out_params = OutputParameters(output_path, custom_output_folder)
     Context.set_output_params(out_params)
