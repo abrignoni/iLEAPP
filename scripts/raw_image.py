@@ -2328,8 +2328,15 @@ class FileSeekerRaw(_IndexedNames, FileSeekerBase):
                     ent = known if known is not None else walker.entry(child)
                 except Exception as exc:  # pylint: disable=broad-exception-caught
                     logfunc(f'Could not read the entry for {path}/{child_name}: {exc}')
+                    self._entries_not_read += 1
                     continue
                 if not ent:
+                    # A folder names it and what it names cannot be read: damage in every
+                    # reader, but for a locked APFS volume, reported when the image opened.
+                    if not self._is_locked_volume(walker, child):
+                        logfunc(f'Could not read the entry for {path}/{child_name}: what the '
+                                'folder names cannot be read')
+                        self._entries_not_read += 1
                     continue
                 mode, size, mtime = ent
                 member = f'{path}/{child_name}'
@@ -2351,6 +2358,12 @@ class FileSeekerRaw(_IndexedNames, FileSeekerBase):
                 streams += self._add_streams(streams_of, walker, child, member,
                                              mtime, reading)
         return files, dirs, streams, route
+
+    @staticmethod
+    def _is_locked_volume(walker, node):
+        """True for the folder of an APFS container's volume that is still locked."""
+        return (isinstance(walker, qnxprobe.ApfsWalker)
+                and walker.encryption(node >> qnxprobe.APFS_VOL_SHIFT) == 'locked')
 
     def _add_streams(self, streams_of, walker, node, member, mtime, reading):
         """Register the alternate data streams of one file or directory as
