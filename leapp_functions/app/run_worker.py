@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from leapp_functions import leapp
 from leapp_functions.app import artifact_list, history, input_type
 from leapp_functions.app.output import resolve_output_folder_name, validate_output_folder_available
+from leapp_functions.app.platform import long_path, short_path
 from leapp_functions.lava_launcher import find_lava_launcher
 from scripts import lavafuncs
 from scripts.context import Context
@@ -20,16 +21,6 @@ from scripts.raw_image import input_text
 
 TSV_FOLDER = "_TSV Exports"
 SOURCE_CHANGED = "The extraction has changed since it was chosen: check it on the Source screen."
-
-
-def long_path(path):
-    """ Extractions can hold paths over 260 characters: Windows needs \\\\?\\ in front of them. """
-    return "\\\\?\\" + path.replace("/", "\\") if path[1:2] == ":" else path
-
-
-def short_path(path):
-    """ A path as the examiner gave it, for showing it. """
-    return path[4:] if path.startswith("\\\\?\\") else path
 
 
 def run_summary(modules, plugins):

@@ -4,6 +4,7 @@ import sys
 from scripts.html_parts import *
 #from scripts.ilapfuncs import is_platform_windows
 from leapp_functions import leapp
+from leapp_functions.app.platform import short_path
 
 # Rows above which write_artifact_data_table leaves the table off the page and writes a
 # notice pointing at the LAVA database and the TSV export instead. Measured 2026-09-19 on
@@ -161,9 +162,7 @@ class ArtifactHtmlReport:
         if write_location:
             if sys.platform == 'win32':
                 source_path = source_path.replace('/', '\\')
-            if source_path.startswith('\\\\?\\'):
-                source_path = source_path[4:]
-            self.write_lead_text(f'{self.artifact_name} located at: {source_path}')
+            self.write_lead_text(f'{self.artifact_name} located at: {short_path(source_path)}')
 
         self.report_file.write('<br />')
 

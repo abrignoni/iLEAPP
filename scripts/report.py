@@ -22,6 +22,7 @@ from scripts.version_info import ileapp_contributors
 from leapp_functions.data_sources.text_files import get_txt_file_content
 from leapp_functions.data_sources.json_files import get_json_file_content
 from leapp_functions import leapp
+from leapp_functions.app.platform import short_path
 
 
 def get_tabler_icon_names():
@@ -272,7 +273,7 @@ def create_index_html(reportfolderbase, time_in_secs, time_hms, extraction_type,
     case_list += [
         ['Extraction location', image_input_path],
         ['Extraction type', extraction_type],
-        ['Report directory', reportfolderbase.removeprefix('\\\\?\\')],
+        ['Report directory', short_path(reportfolderbase)],
         ['Run time (wall clock)', f'{time_hms} (Total {time_in_secs} seconds)']
     ]
 
