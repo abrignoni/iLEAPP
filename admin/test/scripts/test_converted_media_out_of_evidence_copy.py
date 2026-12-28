@@ -115,6 +115,8 @@ class ConvertedMediaOutOfEvidenceCopyTest(unittest.TestCase):
 
     def test_a_heic_that_cannot_be_converted_is_attached_as_it_is(self):
         damaged = (REPO_ROOT / 'admin' / 'test' / 'fixtures' / 'heic' / 'plain.heic').read_bytes()[:200]
+        # Without a decoder nobody tried to read it, so it is not called unreadable.
+        failed = 'could not be read' if heicreader.available() else 'conversion failed'
         for artifact, evidence_path in (
                 (springboard.posterboard_wallpaper, f'{LAYERS}/layer.HEIC'),
                 (springboard.springboard_wallpaper, 'private/var/mobile/Library/SpringBoard/HomeBackground.heic')):
@@ -122,7 +124,7 @@ class ConvertedMediaOutOfEvidenceCopyTest(unittest.TestCase):
                 with mock.patch.object(heicreader, 'to_pil', wraps=heicreader.to_pil) as decode:
                     rows = self._run_wallpaper(artifact, {evidence_path: damaged})
                 row = rows[os.path.basename(evidence_path)]
-                self.assertEqual(row[5], 'HEIC could not be read, original attached')
+                self.assertEqual(row[5], f'HEIC {failed}, original attached')
                 mime, attached = self._attached(row[2])
                 self.assertEqual(mime, 'image/heic')
                 self.assertEqual(attached.read_bytes(), damaged)

@@ -297,7 +297,7 @@ distribution will not start on older ones; build on Ubuntu 22.04 to match the re
 ### HEIC images
 
 iLEAPP shows HEIC images with the decoder of the computer it runs on. Without one, the original
-file is attached instead and the log says so.
+file is attached instead, and the report and the log say so.
 
 - macOS: nothing to install.
 - Windows: install the HEIF Image Extensions and the HEVC Video Extensions from the Microsoft Store.

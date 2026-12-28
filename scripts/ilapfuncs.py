@@ -466,6 +466,8 @@ def heic_state_text(state):
     damaged = 'Damaged. ' if state.get('damaged') else ''
     if state.get('parts'):
         return f"{damaged}{state['parts_read']} of {state['parts']} parts could be read."
+    if state.get('tried') is False:
+        return 'This photo could not be converted on this computer.'
     if state.get('readable') == 'none':
         return 'Damaged. No part could be read.' if damaged else 'This photo could not be read.'
     return ''
@@ -590,7 +592,7 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
                 state['original'] = _save_heic_original(
                     media_id, media_item.mimetype, None if is_embedded else file_to_copy, media_data)
                 converted_data, media_item.mimetype, suffix = converted
-            elif state:
+            else:
                 # The report links to it, so the extension is that of its type, not of its name.
                 suffix = _heic_extension(media_item.mimetype)
 
@@ -741,10 +743,13 @@ def html_media_tag(media_path, mimetype, style, title=''):
 def _html_media_cell(media_item, style):
     '''
     The HTML for one media item in a report cell. For a HEIC that was converted or tried, also
-    what could be read of it and a link to the original.
+    what could be read of it and a link to the original. One that could not be tried is no picture
+    here either: most browsers cannot show HEIC.
     '''
     _html_media_copy(media_item['extraction_path'])
     state = heic_state(media_item)
+    if not state and media_item['type'] in _HEIC_MIME_TYPES:
+        state = {'readable': 'none', 'original': media_item['extraction_path'], 'tried': False}
     html_code = '' if state.get('readable') == 'none' else html_media_tag(
         media_item['extraction_path'], media_item['type'], style, media_item['name'])
     if not state:

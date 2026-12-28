@@ -214,6 +214,18 @@ class CheckInMediaHeicPreviewTests(unittest.TestCase):
         self.assertEqual(self._media_bytes(extraction_path), original)
         self.assertEqual(sum('heicreader' in str(call) for call in log.call_args_list), 1)
 
+    def test_without_a_decoder_the_report_says_so_and_links_the_original(self):
+        with mock.patch.object(heicreader, 'to_pil', side_effect=heicreader.Unavailable('no decoder')), \
+                mock.patch.object(ilapfuncs, 'logfunc'):
+            _, state, html = self._check(fixture('plain.heic'), 'photo.html')
+        self.assertEqual((state, self._row()['type']), ({}, 'image/heic'))
+        path = self._row()['extraction_path']
+        self.assertTrue(path.endswith('.heic'))
+        self.assertEqual((self.report / '_HTML' / path).read_bytes(), fixture('plain.heic'))
+        self.assertIn('>This photo could not be converted on this computer.</div>', html)
+        self.assertIn(f'<a href="{path}" target="_blank">Original (HEIC)</a>', html)
+        self.assertNotIn('<img', html)
+
     # From here on: the original beside the copy, and what is said of a damaged photo.
 
     def _row(self):
