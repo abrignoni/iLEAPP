@@ -732,9 +732,9 @@ def crunch_artifacts(
         if profile_filename:
             logfunc(f'  Profile: {profile_filename}')
         logfunc(f'  Artifacts to parse: {selected_count:,}')
-        # From here on it is only shown: the seeker has its own.
-        input_path = short_path(input_text(input_path, found_members))
-        logfunc(f'  Input: {input_path}')
+        input_path = input_text(input_path, found_members)
+        shown_input = short_path(input_path)
+        logfunc(f'  Input: {shown_input}')
         hashes = None
         if hash_files:
             # opt in (--hash): each staged file is hashed once, after it is staged and
@@ -750,7 +750,7 @@ def crunch_artifacts(
         logfunc('\n--------------------------------------------------------------------------------------')
 
         log = open(os.path.join(out_params.output_folder_base, '_HTML', '_Script_Logs', 'ProcessedFilesLog.html'), 'w+', encoding='utf8')
-        log.write(f'Extraction/Path selected: {esc(input_path)}<br><br>')
+        log.write(f'Extraction/Path selected: {esc(shown_input)}<br><br>')
         log.write(f'Timezone selected: {esc(time_offset)}<br><br>')
 
         # Special processing for iTunesBackup Info.plist as it is a seperate entity, not part of the Manifest.db. Seeker won't find it
@@ -938,7 +938,7 @@ def crunch_artifacts(
         logfunc('Report generation started.')
         # The output folder keeps the \\?\ prefix to the end of the run: on Windows its files can
         # pass 260 characters, which only the prefix opens. What is shown goes without it.
-        report.generate_report(out_params.output_folder_base, run_time_secs, run_time_HMS, extracttype, input_path, casedata, profile_filename, icons, lava_only, stopped_note)
+        report.generate_report(out_params.output_folder_base, run_time_secs, run_time_HMS, extracttype, shown_input, casedata, profile_filename, icons, lava_only, stopped_note)
         logfunc('Report generation Completed.')
 
         logfunc('')
