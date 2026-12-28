@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "description": "Boolean values under restrictedBool in UserSettings.plist, from the live ConfigurationProfiles copy of a full file system extraction or iTunes backup and the MCState copy of a sysdiagnose, as stored",
         "author": "@Hexordia",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-10-31",
+        "last_update_date": "2026-12-28",
         "requirements": "none",
         "category": "Sysdiagnose",
         "notes": (
@@ -65,7 +65,7 @@ __artifacts_v2__ = {
         "description": "Values under restrictedValue in UserSettings.plist, from the live ConfigurationProfiles copy of a full file system extraction or iTunes backup and the MCState copy of a sysdiagnose, as stored, with the Display Auto-Lock (maxInactivity) and Require Passcode (maxGracePeriod) entries decoded",
         "author": "@Hexordia",
         "creation_date": "2026-09-01",
-        "last_update_date": "2026-10-31",
+        "last_update_date": "2026-12-28",
         "requirements": "none",
         "category": "Sysdiagnose",
         "notes": (
@@ -186,9 +186,9 @@ def _settings(context):
     for file_obj, source_path in get_sysdiagnose_files(
             context.get_files_found(), 'UserSettings.plist', text_mode=False):
         rel = context.get_relative_path(source_path)
-        parts = rel.replace(' >> ', '/').split('/')
+        parts = rel.replace(' >> ', '/').replace('\\', '/').split('/')
         live = parts[-3:] == ['Library', 'ConfigurationProfiles', 'UserSettings.plist']
-        if not live and ('MCState' not in parts or 'Shared' not in parts):
+        if not live and parts[-3:] != ['MCState', 'Shared', 'UserSettings.plist']:
             continue
         try:
             plist = plistlib.loads(file_obj.read())

@@ -5,7 +5,7 @@ __artifacts_v2__ = {
                        "file",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-10-31",
-        "last_update_date": "2026-10-31",
+        "last_update_date": "2026-12-28",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "One row per entry in data[0].modeConfigurations of ModeConfigurations.json. Created and "
@@ -55,7 +55,7 @@ __artifacts_v2__ = {
                        "DoNotDisturb Assertions.json file",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-10-31",
-        "last_update_date": "2026-10-31",
+        "last_update_date": "2026-12-28",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "One row per record in the storeAssertionRecords, storeInvalidationRecords and "
@@ -104,7 +104,8 @@ from scripts.ilapfuncs import artifact_processor, logfunc, convert_unix_ts_to_ut
 
 
 def _files(context, name):
-    return [str(f) for f in context.get_files_found() if str(f).endswith('/' + name) or str(f) == name]
+    # On Windows the paths come with backslashes
+    return [str(f) for f in context.get_files_found() if str(f).replace('\\', '/').rsplit('/', 1)[-1] == name]
 
 
 def _data(file_found):
