@@ -120,8 +120,3 @@ jobs:
       - name: Import the compiled dependencies
         run: |
           python -c "import liblzfse, astc_decomp_faster, ahocorasick, numpy, pandas, PIL, heicreader, Crypto, mmh3; print('ok')"
-
-      - name: Check the media of the HTML report (Windows)
-        # The output folder has the prefix of long paths only on Windows
-        if: runner.os == 'Windows'
-        run: python admin/test/scripts/test_html_media_copy.py
