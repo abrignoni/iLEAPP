@@ -448,7 +448,7 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | | `FileSeekerBase.search` | `search(self, filepattern, return_on_first_hit=False)` | Returns a list of paths for files/folders that matched |
 | | `FileSeekerBase.peek` | `peek(self, filepattern, size=PEEK_SIZE)` | A PeekedFile for each file filepattern matches, holding its first size bytes, |
 | | `FileSeekerBase.lost_files` | property | How many files of the evidence could not be read or written. A file is counted once, |
-| | `FileSeekerBase.losses` | property | A sentence for each kind of loss: folders of the evidence that could not be listed, and |
+| | `FileSeekerBase.losses` | property | A sentence for each kind of loss: folders of the evidence that could not be listed, names |
 | | `FileSeekerBase.cleanup` | `cleanup(self)` | close any open handles |
 | 0 | class `FileSeekerDir` | `FileSeekerDir(directory, data_folder)` | This class extends FileSeekerBase to provide functionality for searching files |
 | | `FileSeekerDir.build_files_list` | `build_files_list(self, directory)` | Populates all paths in directory into _all_files |
