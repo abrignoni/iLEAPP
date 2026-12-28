@@ -1750,7 +1750,7 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
                         self._stage_other_versions(member.name)
                 except OSError as ex:
                     line = f'Could not write file to filesystem, path was {member.name} ' + str(ex)
-                    if member.isdir():
+                    if member.isdir() or member.name in self.copied:  # only its time was not set
                         logfunc(line)
                     else:
                         self._say_not_staged(member.name, line)
