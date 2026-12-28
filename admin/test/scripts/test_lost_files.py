@@ -183,6 +183,38 @@ class LostFilesTest(unittest.TestCase):
         self.assertGreater(folders, 0)
         self.assertEqual(seeker.losses, [f'Evidence folders that could not be listed: {folders:,}.'])
 
+    def test_an_entry_of_a_raw_image_that_cannot_be_read(self):
+        image = os.path.join(self.root, 'apfs.img')
+        packed = REPO_ROOT / 'admin' / 'test' / 'data' / 'raw_images' / 'apfs-fixture.img.gz'
+        with gzip.open(packed) as source, open(image, 'wb') as out:
+            shutil.copyfileobj(source, out)
+        walker = raw_image.qnxprobe.ApfsWalker
+        entry, line = walker.entry, 'Evidence files or folders whose entry could not be read: '
+
+        def open_with(answer, *others):
+            def damaged(self, node):
+                got = entry(self, node)
+                return answer() if got and got[0] & 0o170000 == 0o100000 else got
+            with mock.patch.object(walker, 'entry', damaged), contextlib.ExitStack() as stack:
+                for other in others:
+                    stack.enter_context(other)
+                seeker, log = self.quiet(raw_image.FileSeekerRaw, image, self.data)
+            self.addCleanup(seeker.cleanup)
+            return seeker, log
+
+        whole = self.quiet(raw_image.FileSeekerRaw, image, self.data)[0]
+        self.addCleanup(whole.cleanup)
+        self.assertEqual(whole.losses, [])
+        files = len([name for name in whole.name_list if not name.endswith('/')])
+        self.assertGreater(files, 0)
+        for answer in (lambda: None, mock.Mock(side_effect=ValueError('damaged'))):
+            seeker, log = open_with(answer)
+            self.assertEqual(seeker.losses, [f'{line}{files:,}.'])
+            self.assertEqual(log.count('Could not read the entry for '), files)
+        # A locked volume is reported when the image opens and is no damage.
+        locked = mock.patch.object(walker, 'encryption', return_value='locked')
+        self.assertEqual(open_with(lambda: None, locked)[0].losses, [])
+
     def test_a_folder_that_is_gone_is_not_a_lost_file(self):
         seeker = self.quiet(search_files.FileSeekerDir, self.input, self.data)[0]
         shutil.rmtree(os.path.join(self.input, 'notes'))
