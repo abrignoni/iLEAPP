@@ -41,6 +41,8 @@ def notices(worker):
     if shown.summary.errors:
         lines.append(("problem", f"Artifacts with errors: {len(shown.summary.errors):,}. "
                                  "The log on the Run screen says why."))
+    for loss in shown.summary.losses:
+        lines.append(("attention", f"{loss} The log on the Run screen names them."))
     if shown.outcome == "stopped":
         left = shown.total - shown.done
         lines.append(("attention", f"Incomplete report, artifacts not run: {left:,}. An artifact "

@@ -1,0 +1,214 @@
+"""Files of the evidence that a run could not read or write, and folders that it could not list,
+are counted, each once, and the examiner is told: on the Results screen, at the end of the command line and in the report.
+
+Until then only a line in the log said so, and the Results screen read "Nothing needs your
+attention." (https://github.com/abrignoni/iLEAPP/issues/3623).
+"""
+import contextlib
+import gzip
+import io
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+import zipfile
+from types import SimpleNamespace
+from unittest import mock
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO_ROOT))
+
+from leapp_functions import leapp  # pylint: disable=wrong-import-position
+from leapp_functions.app.gui.results import notices  # pylint: disable=wrong-import-position
+from scripts import raw_image, search_files  # pylint: disable=wrong-import-position
+
+FOLDER = 'Evidence folders that could not be listed: 1.'
+LINE = 'Evidence files that could not be read or written: 1.'
+FULL = OSError(28, 'No space left on device')
+ARTIFACT = '''
+__artifacts_v2__ = {
+    'lost_files_test': {
+        'name': 'Lost Files Test', 'description': '', 'author': '', 'creation_date': '2026-12-28',
+        'last_update_date': '2026-12-28', 'requirements': 'none', 'category': 'Lost Files Test',
+        'notes': '', 'paths': ('*/notes/*.txt', '*/notes/*'), 'output_types': 'standard'}}
+from scripts.ilapfuncs import artifact_processor
+
+@artifact_processor
+def lost_files_test(context):
+    return ('Files',), [(len(context.get_files_found()),)], ''
+'''
+
+
+class LostFilesTest(unittest.TestCase):
+    """What each seeker counts, and where the count is told."""
+
+    def setUp(self):
+        self.root = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root, True)
+        self.data = os.path.join(self.root, 'data')
+        self.input = os.path.join(self.root, 'in')
+        os.makedirs(os.path.join(self.input, 'notes'))
+        for name in ('one.txt', 'two.txt'):
+            pathlib.Path(self.input, 'notes', name).write_text(name, encoding='utf-8')
+
+    def quiet(self, function, *args, **kwargs):
+        """Call it, and return what it returned and what it logged."""
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            result = function(*args, **kwargs)
+        return result, log.getvalue()
+
+    def make_zip(self, damage=False):
+        """A zip of the two files, the bytes of the first changed when damage is asked for."""
+        path = os.path.join(self.root, 'in.zip')
+        with zipfile.ZipFile(path, 'w') as archive:
+            for name in ('one.txt', 'two.txt'):
+                archive.writestr(f'notes/{name}', f'the text of {name}')
+        if damage:
+            whole = pathlib.Path(path).read_bytes()
+            pathlib.Path(path).write_bytes(whole.replace(b'the text of one', b'THE text of one', 1))
+        return path
+
+    def check(self, seeker, writer):
+        """One file cannot be written: it counts once for two patterns, and not once it was written."""
+        self.addCleanup(seeker.cleanup)
+        with mock.patch.object(search_files, writer, side_effect=FULL):
+            self.quiet(seeker.search, '*/one.txt')
+            _found, log = self.quiet(seeker.search, '*/one.t*')
+        self.assertIn('No space left on device', log)
+        self.assertEqual(seeker.lost_files, 1)
+        self.quiet(seeker.search, '*/notes/*')
+        self.assertEqual(seeker.lost_files, 0)
+
+    def test_a_folder(self):
+        self.check(self.quiet(search_files.FileSeekerDir, self.input, self.data)[0], 'copy2')
+
+    def test_a_zip(self):
+        seeker = self.quiet(search_files.FileSeekerZip, self.make_zip(), self.data)[0]
+        with mock.patch.object(seeker, '_extract_member', side_effect=FULL):
+            self.quiet(seeker.search, '*/one.txt')
+        self.assertEqual(seeker.lost_files, 1)
+        self.quiet(seeker.search, '*/notes/*')
+        self.assertEqual(seeker.lost_files, 0)
+        seeker.cleanup()
+
+    def test_a_tar(self):
+        path = os.path.join(self.root, 'in.tar')
+        with tarfile.open(path, 'w') as archive:
+            archive.add(os.path.join(self.input, 'notes'), 'notes')
+        self.check(self.quiet(search_files.FileSeekerTar, path, self.data)[0], 'copyfileobj')
+
+    def test_a_single_file(self):
+        path = os.path.join(self.input, 'notes', 'one.txt')
+        seeker = self.quiet(search_files.FileSeekerFile, path, self.data)[0]
+        with mock.patch.object(search_files, 'copy2', side_effect=FULL):
+            self.quiet(seeker.search, '*.txt')
+        self.assertEqual(seeker.lost_files, 1)
+
+    def test_a_raw_image(self):
+        image = os.path.join(self.root, 'ntfs.img')
+        packed = REPO_ROOT / 'admin' / 'test' / 'data' / 'raw_images' / 'ntfs-fixture.img.gz'
+        with gzip.open(packed) as source, open(image, 'wb') as out:
+            shutil.copyfileobj(source, out)
+        seeker = self.quiet(raw_image.FileSeekerRaw, image, self.data)[0]
+        self.addCleanup(seeker.cleanup)
+        for result in ({'side_effect': FULL}, {'return_value': None}):
+            with mock.patch.object(seeker, '_stage', **result):
+                self.quiet(seeker.search, '*', force=True)
+            files = [name for name in seeker.name_list if not name.endswith('/')]
+            self.assertGreaterEqual(seeker.lost_files, len(files))
+        self.quiet(seeker.search, '*', force=True)
+        self.assertEqual(seeker.lost_files, 0)
+
+    def test_a_damaged_member_of_a_zip(self):
+        seeker = self.quiet(search_files.FileSeekerZip, self.make_zip(damage=True), self.data)[0]
+        self.addCleanup(seeker.cleanup)
+        self.quiet(seeker.search, '*/notes/*')
+        self.assertEqual(seeker.lost_files, 1)
+
+    def test_a_file_of_a_folder_that_cannot_be_reached(self):
+        seeker = self.quiet(search_files.FileSeekerDir, self.input, self.data)[0]
+        os.remove(os.path.join(self.input, 'notes', 'one.txt'))
+        _found, log = self.quiet(seeker.search, '*/notes/*')
+        self.assertEqual(seeker.lost_files, 1)
+        self.assertIn('Could not copy', log)
+        self.assertNotIn('symlink', log)
+
+    def test_a_folder_that_cannot_be_listed(self):
+        scandir = os.scandir
+
+        def closed(path):
+            if os.path.basename(path) == 'notes':
+                raise PermissionError(13, 'Permission denied')
+            return scandir(path)
+        with mock.patch.object(search_files.os, 'scandir', closed):
+            seeker = self.quiet(search_files.FileSeekerDir, self.input, self.data)[0]
+        self.assertEqual(seeker.losses, [FOLDER])
+
+    def test_a_folder_of_a_raw_image_that_cannot_be_listed(self):
+        image = os.path.join(self.root, 'apfs.img')
+        packed = REPO_ROOT / 'admin' / 'test' / 'data' / 'raw_images' / 'apfs-fixture.img.gz'
+        with gzip.open(packed) as source, open(image, 'wb') as out:
+            shutil.copyfileobj(source, out)
+        listdir = raw_image.qnxprobe.ApfsWalker.listdir
+
+        def damaged(walker, node):
+            if node != walker.root:
+                raise ValueError('damaged')
+            return listdir(walker, node)
+        with mock.patch.object(raw_image.qnxprobe.ApfsWalker, 'listdir', damaged):
+            seeker, log = self.quiet(raw_image.FileSeekerRaw, image, self.data)
+        self.addCleanup(seeker.cleanup)
+        folders = log.count('Could not list ')
+        self.assertGreater(folders, 0)
+        self.assertEqual(seeker.losses, [f'Evidence folders that could not be listed: {folders:,}.'])
+
+    @unittest.skipIf(sys.platform == 'win32', 'a link needs a right that a Windows user may not have')
+    def test_a_link_that_leads_nowhere_is_not_a_lost_file(self):
+        os.symlink('nowhere', os.path.join(self.input, 'notes', 'link.txt'))
+        seeker = self.quiet(search_files.FileSeekerDir, self.input, self.data)[0]
+        self.quiet(seeker.search, '*/notes/*')
+        self.assertEqual(seeker.lost_files, 0)
+
+    @mock.patch('leapp_functions.app.gui.results.lava_only_count', return_value=0)
+    def test_the_results_screen(self, _count):
+        summary = SimpleNamespace(errors=[], losses=[FOLDER, LINE])
+        worker = SimpleNamespace(shown=SimpleNamespace(outcome='done', summary=summary))
+        self.assertEqual(notices(worker), [('attention', f'{loss} The log on the Run screen names them.')
+                                           for loss in (FOLDER, LINE)])
+        summary.losses = ()
+        self.assertEqual(notices(worker), [('ok', 'Nothing needs your attention.')])
+
+    def run_leapp(self, name, *source):
+        """A run of the command line from self.root, and its log and its report's first page."""
+        modules = os.path.join(self.root, 'modules')
+        os.makedirs(modules, exist_ok=True)
+        pathlib.Path(modules, 'lostFilesTest.py').write_text(ARTIFACT, encoding='utf-8')
+        environment = {**os.environ, 'PYTHONPATH': str(REPO_ROOT)}
+        run = subprocess.run(
+            [sys.executable, str(REPO_ROOT / f'{leapp.name.lower()}.py'), *source, '-o', self.root,
+             '--custom_output_folder', name, '--custom_artifacts_path', modules],
+            cwd=self.root, env=environment, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+            encoding='utf-8', errors='replace', timeout=900, check=False)
+        self.assertEqual(run.returncode, 0, run.stdout[-3000:] + run.stderr[-3000:])
+        page = pathlib.Path(self.root, name, '_HTML', 'index.html').read_text(encoding='utf-8')
+        return run.stdout, page
+
+    def test_the_command_line_and_the_report(self):
+        self.make_zip(damage=True)
+        log, page = self.run_leapp('damaged', '-t', 'zip', '-i', 'in.zip')
+        self.assertIn(LINE + ' The lines above name them.', log[-400:])
+        self.assertIn(LINE + ' The run log names them.', page)
+
+    def test_a_run_without_a_loss_and_with_a_relative_input(self):
+        log, page = self.run_leapp('whole', '-t', 'fs', '-i', 'in')
+        self.assertNotIn('could not be read or written', log + page)
+        self.assertIn(f'  Input: {self.input}\n', log)
+
+
+if __name__ == '__main__':
+    unittest.main()

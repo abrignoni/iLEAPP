@@ -296,7 +296,7 @@ def main():
 
     args = parser.parse_args()
     # -i takes one path, or with -t raw the several images of a RAID set
-    args.input_paths = list(args.input_path or [])
+    args.input_paths = [os.path.abspath(path) if path else path for path in args.input_path or []]
     args.input_path = args.input_paths[0] if args.input_paths else None
     if args.html_row_limit < 0:
         parser.error('--html_row_limit must be 0 or a positive number of rows')
@@ -778,7 +778,7 @@ def crunch_artifacts(
                         logfunc('Error was {}'.format(str(ex)))
                 loader["itunes_backup_installed_applications"].method([info_plist_path], report_folder, seeker, wrap_text, time_offset)
                 #del search_list['last_build'] # removing last_build as this takes its place
-                print([info_plist_path])  # Future: remove special consideration for itunes? Merge into main search
+                print([short_path(info_plist_path)])  # Future: remove special consideration for itunes? Merge into main search
             else:
                 logfunc('Info.plist not found for iTunes Backup!')
                 log.write('Info.plist not found for iTunes Backup!')
@@ -923,6 +923,7 @@ def crunch_artifacts(
         run_time_HMS = strftime('%H:%M:%S', gmtime(run_time_secs))
         logfunc("Run time (wall clock) = {}".format(run_time_HMS))
         GuiWindow.run_time = run_time_HMS
+        GuiWindow.losses = seeker.losses
 
         # Filtered on the rounded value so the list holds exactly what the per-artifact
         # lines showed as 1.0s or more, with no artifact visible above the cut but missing here.
@@ -938,12 +939,14 @@ def crunch_artifacts(
         logfunc('Report generation started.')
         # The output folder keeps the \\?\ prefix to the end of the run: on Windows its files can
         # pass 260 characters, which only the prefix opens. What is shown goes without it.
-        report.generate_report(out_params.output_folder_base, run_time_secs, run_time_HMS, extracttype, shown_input, casedata, profile_filename, icons, lava_only, stopped_note)
+        report.generate_report(out_params.output_folder_base, run_time_secs, run_time_HMS, extracttype, shown_input, casedata, profile_filename, icons, lava_only, stopped_note, seeker.losses)
         logfunc('Report generation Completed.')
 
         logfunc('')
         report_location = short_path(out_params.output_folder_base)
         logfunc(f'Report location: {report_location}')
+        for loss in seeker.losses:
+            logfunc(f'{loss} The lines above name them.')
 
         return True
     finally:

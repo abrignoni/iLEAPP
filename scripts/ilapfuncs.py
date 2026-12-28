@@ -40,6 +40,7 @@ from leapp_functions.app.platform import (
     illegal_chars_in_filename,
     sanitize_file_name,
     sanitize_file_path,
+    short_path,
     validate_filename,
 )
 from leapp_functions.app.output import (
@@ -151,6 +152,8 @@ class GuiWindow:
     stopped = False
     # The wall clock time crunch_artifacts logs and reports, for the GUI to show the same one
     run_time = ''
+    # What of the evidence the run could not read or write, a sentence each (FileSeekerBase.losses)
+    losses = ()
 
     @staticmethod
     def end_worker_run():
@@ -163,6 +166,7 @@ class GuiWindow:
         GuiWindow.message_queue = None
         GuiWindow.stop_requested = GuiWindow.stopped = False
         GuiWindow.run_time = ''
+        GuiWindow.losses = ()
         sys.stdout.write = _console_write
 
     @staticmethod
@@ -1428,7 +1432,7 @@ def get_sqlite_db_uri_query(path):
     if (header[:16] == b'SQLite format 3\x00' and header[18:20] == b'\x02\x02'
             and not os.path.exists(path + '-wal')
             and not os.path.exists(path + '-journal')):
-        logfunc(f'{path} is in WAL mode and no -wal is beside it. Opened read-only '
+        logfunc(f'{short_path(path)} is in WAL mode and no -wal is beside it. Opened read-only '
                 'with immutable=1, which reads the database file alone.')
         return 'mode=ro&immutable=1'
     return 'mode=ro'
