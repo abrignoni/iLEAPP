@@ -383,7 +383,7 @@ class LostFilesTest(unittest.TestCase):
                          [('notes/one.txt', True), ('notes/two.txt', False)])
 
     @mock.patch('leapp_functions.app.gui.results.lava_only_count', return_value=0)
-    def test_the_results_screen(self, _count):
+    def test_the_results_screen(self, count):
         summary = SimpleNamespace(errors=[], losses=[FOLDER, LINE], heic_not_converted=2,
                                   heic_in_part=1)
         worker = SimpleNamespace(shown=SimpleNamespace(outcome='done', summary=summary))
@@ -397,6 +397,10 @@ class LostFilesTest(unittest.TestCase):
         self.assertEqual(notices(worker)[0][0], 'attention')
         summary.heic_in_part = 0
         self.assertEqual(notices(worker), [('ok', 'Nothing needs your attention.')])
+        count.return_value = 1
+        self.assertEqual(notices(worker), [
+            ('attention', "Artifacts that are only in LAVA, not in the HTML report: 1. See the "
+             "'LAVA only artifacts' tab of the report for how to view them.")])
 
     def run_leapp(self, name, *source):
         """A run of the command line from self.root, and its log and its report's first page."""

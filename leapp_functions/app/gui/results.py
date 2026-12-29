@@ -51,7 +51,7 @@ def notices(worker):
                                    "missing from this report may still have data in the extraction."))
     count = lava_only_count()
     if count:
-        lines.append(("attention", f"Artifacts with too much data to be viewed in a Web browser: "
+        lines.append(("attention", "Artifacts that are only in LAVA, not in the HTML report: "
                                    f"{count:,}. See the 'LAVA only artifacts' tab of the report "
                                    "for how to view them."))
     if shown.summary.heic_in_part:
