@@ -85,6 +85,24 @@ class InstagramReactionsAndContainer(unittest.TestCase):
                                    ('ONE', 'TWO'), {'ONE': 'com.example.one'})
             self.assertEqual([row['App Container'] for row in rows], ['com.example.one', 'TWO'])
 
+    def test_conversation_key_separates_copies_in_two_app_containers(self):
+        """Same thread and account in two containers must not merge into one conversation."""
+        rows = self.run_module(module.instagram_threads, [message()],
+                               ('ONE', 'TWO'), {'ONE': 'com.example.one'})
+        self.assertEqual([row['Account ID'] for row in rows], ['7', '7'])
+        self.assertEqual([row['Thread ID'] for row in rows], ['t', 't'])
+        keys = [row['Conversation Key'] for row in rows]
+        self.assertEqual(keys, ['com.example.one/7/t', 'TWO/7/t'])
+        self.assertEqual(len(set(keys)), 2)
+        self.assertEqual(
+            module.__artifacts_v2__['instagram_threads']['data_views']['conversation']
+            ['conversationDiscriminatorColumn'], 'Conversation Key')
+
+    def test_calls_carry_the_account_id(self):
+        rows = self.run_module(module.instagram_calls,
+                               [message(activity={'NSString*voipTitle': 'x'})], ('ONE',))
+        self.assertEqual([row['Account ID'] for row in rows], ['7'])
+
 
 if __name__ == '__main__':
     unittest.main()
