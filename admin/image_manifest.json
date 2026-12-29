@@ -10,7 +10,7 @@
         "/home/user/images/iphone_001.zip"
       ],
       "file_path_list": "admin/data/filepath-lists/josh-hickman-ios15.csv.zip",
-      "download_url": "https://digitalcorpora.org/corpora/cell-phones/",
+      "download_url": "https://digitalcorpora.s3.amazonaws.com/s3_browser.html#corpora/mobile/android_13/ios_15_3_1/",
       "author": {
         "name": "Josh Hickman"
       },
@@ -38,7 +38,7 @@
         "/Volumes/Corpus-Main/iOS Extractions/iOS_17/Cellebrite_Extraction/UFED Apple iPhone 11 (N104AP) 2024_07_28 (001)/EXTRACTION_FFS 01/EXTRACTION_FFS.zip"
       ],
       "file_path_list": "admin/data/filepath-lists/josh-hickman-ios17.csv.zip",
-      "download_url": "https://digitalcorpora.org/corpora/cell-phones/",
+      "download_url": "https://digitalcorpora.s3.amazonaws.com/s3_browser.html#corpora/mobile/iOS17/",
       "author": {
         "name": "Josh Hickman"
       },
@@ -138,7 +138,7 @@
       "sample_data_key": "hickman_ios13",
       "description": "iOS 13.3.1. Josh Hickman, public images.",
       "published_file": "ios_13_3_1.zip",
-      "download_url": "https://digitalcorpora.org/corpora/cell-phones/",
+      "download_url": "https://digitalcorpora.s3.amazonaws.com/s3_browser.html#corpora/mobile/ios_13_3_1/",
       "author": {
         "name": "Josh Hickman"
       },
@@ -156,7 +156,7 @@
       "sample_data_key": "hickman_ios14",
       "description": "iPhone SE, iOS 14.3. Josh Hickman, public images.",
       "published_file": "iOS 14-3 - Apple iPhone SE.tar",
-      "download_url": "https://digitalcorpora.org/corpora/cell-phones/",
+      "download_url": "https://theevidencelocker.github.io/",
       "author": {
         "name": "Josh Hickman"
       },
