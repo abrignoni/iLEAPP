@@ -129,8 +129,7 @@ class TestStagedInside(unittest.TestCase):
         seeker.search('*probe*')
         self.assertFalse(os.path.exists(os.path.join(self.root, 'probe_folder')))
         self.assertTrue(os.path.isdir(os.path.join(self.data, 'probe_folder')))
-        self.assertEqual(self._tar(('../../probe_link', None)).search('*probe*'),
-                         [os.path.join(self.data, 'probe_link')])
+        self.assertEqual(self._tar(('../../probe_link', None)).search('*probe*'), [])
 
     def test_windows_separators(self):
         with mock.patch.object(search_files.os, 'sep', '\\'):

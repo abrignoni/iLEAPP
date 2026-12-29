@@ -9,15 +9,14 @@ case under the evidence path, with that file's times. A relative link that climb
 out of the input folder did the same.
 
 The seeker now stages a link's target only when the target, with every link on the
-way resolved, is inside the input folder. Any other link is still returned, so an
-artifact can report the link (Linux System Information reads its target text), but
-nothing is staged at its path and file_infos holds the link's own times.
+way resolved, is inside the input folder. Any other link is left out of what a search
+returns, and the log names it and its target: an artifact that opens each path it is
+given stopped at a path with nothing behind it.
 
 These tests build a tree with a link that stays inside, a link that climbs out and
 comes back in, an absolute link to a file outside, a relative link that climbs out,
 a link inside that points to the absolute one and an absolute link to a folder
-outside. They check what is staged, what is returned, what file_infos records and
-what is logged, for each form the input path can take. The files outside stand in
+outside. They check what is staged, what is returned and what is logged, for each form the input path can take. The files outside stand in
 for ones on the examiner's machine, and their folder's name begins with the input
 folder's name, so a check by string prefix would take them for the inside.
 """
@@ -29,7 +28,6 @@ import shutil
 import sys
 import tempfile
 import unittest
-from unittest import mock
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
@@ -100,23 +98,18 @@ class TestDirectorySeekerLinks(unittest.TestCase):
             seeker = FileSeekerDir(directory, data_folder)
             found = seeker.search(PATTERN)
             single = seeker.search('*/etc/localtime')
+            first = seeker.search('*/etc/*', return_on_first_hit=True)
         by_rel = {os.path.relpath(p, data_folder).replace(os.sep, '/'): p for p in found}
-        self.assertEqual(sorted(by_rel), sorted(STAGED + list(OUTSIDE)), label)
-        self.assertEqual(single, [by_rel['etc/localtime']], label)
+        self.assertEqual(sorted(by_rel), STAGED, label)
+        self.assertEqual(single, [], label)
+        self.assertIn(first, found, label)
+        self.assertEqual(seeker.lost_files, 0, label)
         for rel in STAGED:
             staged = by_rel[rel]
             self.assertEqual(seeker.file_infos[staged].source_path, rel, label)
             with open(staged, 'rb') as fin:
                 self.assertEqual(fin.read(), HOSTNAME if rel == 'etc/hostname' else EVIDENCE,
                                  (label, rel))
-        for rel in OUTSIDE:
-            path = by_rel[rel]
-            self.assertFalse(os.path.lexists(path), (label, rel))
-            info = seeker.file_infos[path]
-            self.assertEqual(info.source_path, rel, (label, rel))
-            link_mtime = os.lstat(os.path.join(self.root, *rel.split('/'))).st_mtime
-            self.assertEqual(info.modification_date, link_mtime, (label, rel))
-            self.assertNotEqual(info.modification_date, EXAMINER_MTIME, (label, rel))
         on_disk = []
         for folder, _dirs, files in os.walk(data_folder):
             for name in files:
@@ -132,6 +125,7 @@ class TestDirectorySeekerLinks(unittest.TestCase):
             self.assertEqual(len(named), 1, (label, rel, lines))
             self.assertIn(target_name, named[0], (label, rel))
             self.assertNotIn(EXAMINER.decode(), named[0], (label, rel))
+        self.assertIn("INFO: Links left out for '*/etc/localtime': 1. ", log.getvalue(), label)
 
     def test_absolute_directory_input(self):
         self._check_directory_input('absolute', self.root)
@@ -152,28 +146,6 @@ class TestDirectorySeekerLinks(unittest.TestCase):
         prefixed = '\\\\?\\' + self.root.replace('/', '\\')
         self._check_directory_input('prefixed', prefixed)
         self._check_directory_input('prefixed_trailing', prefixed + '\\')
-
-    def test_a_file_that_folds_onto_an_outside_link_gets_its_own_path(self):
-        # On a data folder that folds case, nothing may be staged at the path returned
-        # for an outside link, so a file named like it but for case is written elsewhere.
-        try:
-            with open(os.path.join(self.root, 'etc', 'LOCALTIME'), 'xb') as fout:
-                fout.write(EVIDENCE)
-        except FileExistsError:
-            self.skipTest('the input folder folds case, so it cannot hold both names')
-        data_folder = os.path.join(self.tmp, 'data_folds')
-        with mock.patch('scripts.search_files._probe_volume_case_insensitive',
-                        return_value=True), contextlib.redirect_stdout(io.StringIO()):
-            seeker = FileSeekerDir(self.root, data_folder)
-            found = seeker.search('*/etc/[lL][oO][cC][aA][lL][tT][iI][mM][eE]')
-        by_source = {seeker.file_infos[p].source_path: p for p in found}
-        self.assertEqual(sorted(by_source), ['etc/LOCALTIME', 'etc/localtime'])
-        link_path, file_path = by_source['etc/localtime'], by_source['etc/LOCALTIME']
-        self.assertNotEqual(os.path.normcase(link_path).casefold(),
-                            os.path.normcase(file_path).casefold())
-        self.assertFalse(os.path.lexists(link_path))
-        with open(file_path, 'rb') as fin:
-            self.assertEqual(fin.read(), EVIDENCE)
 
 
 if __name__ == '__main__':

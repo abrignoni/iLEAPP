@@ -22,6 +22,7 @@ Functions:
 import time as timex
 import atexit
 import bisect
+import errno
 import heapq
 from array import array
 import importlib
@@ -38,7 +39,6 @@ import struct
 import zlib
 from datetime import datetime as _datetime, timedelta as _timedelta, timezone as _timezone
 
-from pathlib import Path
 from shutil import copy2, copyfileobj
 import zipfile
 from zipfile import ZipFile, BadZipFile
@@ -650,7 +650,7 @@ class FileInfo:
         modification_date (datetime): The date and time when the file was last modified.
         kind (str): What the evidence holds at source_path, as the seeker that
             staged it knows: "file", or "link", "folder", "stream", "directory
-            index", "deleted", "free space", "link outside the input", "decrypted
+            index", "deleted", "free space", "decrypted
             file" (an encrypted iTunes backup's file, staged as plaintext). Only some
             kinds are hashed (HASHED_KINDS): a link's or a folder's staged bytes are
             not what the evidence holds there.
@@ -849,7 +849,9 @@ class FileSeekerBase:
     in different storage contexts (e.g., filesystem, archives, databases).
     """
     def search(self, filepattern, return_on_first_hit=False):
-        '''Returns a list of paths for files/folders that matched'''
+        '''Returns a list of paths for files/folders that matched. A link with no file or folder of
+        the input behind it (its target is missing or outside the input) is not in the list: the log
+        names it and its target.'''
         raise NotImplementedError
 
     def peek(self, filepattern, size=PEEK_SIZE):
@@ -865,8 +867,24 @@ class FileSeekerBase:
         self._data_folder_folds_case = False
         self.copied = {}
         self._not_staged = set()
+        self._links_named = set()
+        self._links_left_out = {}
         self._folders_not_listed = 0
         self._entries_not_read = 0
+
+    def _leave_out_link(self, name, target, why, filepattern):
+        '''Keep a link out of what search() returns for filepattern. Its line is logged once.'''
+        if name not in self._links_named:
+            logfunc(f"INFO: Link '{name}' points to '{target}', which {why}. It was left out.")
+            self._links_named.add(name)
+        self._links_left_out.setdefault(filepattern, set()).add(name)
+
+    def _say_links_left_out(self, filepattern):
+        '''Say it on each search, so that one that finds nothing for a link that was left out
+        does not look like one that matched nothing.'''
+        if filepattern in self._links_left_out:
+            count = len(self._links_left_out[filepattern])
+            logfunc(f"INFO: Links left out for '{filepattern}': {count:,}. Their lines are above.")
 
     def _say_not_staged(self, key, line):
         '''Log why a file of the evidence could not be read or written, and remember it.'''
@@ -951,9 +969,8 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
     A symbolic link is followed only when its target, with every link on the way
     resolved, is inside directory. A link to anywhere else (an absolute link such as
     etc/localtime, or a relative one that climbs out) resolves on the examiner's own
-    machine, so nothing is staged for it: it is logged, its path is returned with no
-    file behind it, and file_infos holds the link's own times, so an artifact can
-    still report the link.
+    machine, so nothing is staged for it: it is logged with its target and left out of
+    what search() returns, as a link inside directory that leads to nothing is.
 
     The staged-file record's times (FileInfo.times) are left empty, source
     TIME_SOURCE_NONE: what os.stat reads here are the times of the copy on the
@@ -966,7 +983,6 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
         FileSeekerBase.__init__(self)
         self.directory = directory
         self._real_directory = os.path.normcase(os.path.realpath(directory))
-        self._links_outside = {}
         self._all_files = []
         self._folders = set()
         self.data_folder = data_folder
@@ -1014,25 +1030,25 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
             # A target on another drive (Windows).
             return True
 
-    def _outside_link_path(self, item, data_path, source_path):
-        '''The data path returned for a link that resolves outside the input folder.
-        Nothing is written there. The first time, the link is logged and file_infos
-        records the link's own times.'''
-        if item not in self._links_outside:
-            data_path = self._unique_data_path(data_path, item, hash_source=source_path)
-            try:
-                link_text = os.readlink(item)
-                link_stat = os.lstat(item)
-            except OSError:
-                link_text = '(unreadable)'
-            else:
-                self.file_infos[data_path] = FileInfo(source_path, link_stat.st_ctime,
-                                                      link_stat.st_mtime,
-                                                      kind='link outside the input')
-            logfunc(f"INFO: Link '{source_path}' points to '{link_text}', which resolves "
-                    "outside the input folder. Its target was not staged.")
-            self._links_outside[item] = data_path
-        return self._links_outside[item]
+    @staticmethod
+    def _link_target(item):
+        '''The target a link holds, as stored.'''
+        try:
+            return os.readlink(item)
+        except OSError:
+            return '(unreadable)'
+
+    @staticmethod
+    def _what_is_at(item):
+        '''What os.stat() says of item, or None for a link that leads to nothing or in a circle.'''
+        try:
+            return os.stat(item)
+        except OSError as ex:
+            nowhere = (ex.errno in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP)
+                       or getattr(ex, 'winerror', None) == 1921)  # ERROR_CANT_RESOLVE_FILENAME
+            if nowhere and os.path.islink(item):
+                return None
+            raise
 
     def peek(self, filepattern, size=PEEK_SIZE):
         """Each file filepattern matches, as search() matches it, read from the input
@@ -1041,11 +1057,13 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
         pattern = _PathPattern(filepattern)
         for position in self._matching_positions(pattern):
             item = self._all_files[position]
-            if self._leaves_input(item) or not os.path.isfile(item):
+            if self._leaves_input(item) or item in self._folders:
                 continue
             source_path = os.path.relpath(item, self.directory).replace('\\', '/')
             try:
-                details = Path(item).stat()
+                details = self._what_is_at(item)
+                if details is None or not stat.S_ISREG(details.st_mode):
+                    continue
                 with open(item, 'rb') as handle:
                     head, note = handle.read(size), ''
             except OSError as ex:
@@ -1059,6 +1077,7 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
 
     def search(self, filepattern, return_on_first_hit=False, force=False):
         if filepattern in self.searched and not force:
+            self._say_links_left_out(filepattern)
             pathlist = self.searched[filepattern]
             return self.searched[filepattern][0] if return_on_first_hit and pathlist else pathlist
         pathlist = []
@@ -1075,18 +1094,17 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
             source_path = item_rel_path.replace('\\', '/')
             data_path = os.path.join(self.data_folder, item_rel_path)
             if self._leaves_input(item):
-                data_path = self._outside_link_path(item, data_path, source_path)
-            elif item not in self.copied or force:
+                self._leave_out_link(source_path, self._link_target(item),
+                                     'resolves outside the input folder', filepattern)
+                continue
+            if item not in self.copied or force:
                 try:
-                    if not os.path.islink(item):
-                        os.stat(item)  # says why a file cannot be reached; isfile() does not
-                    if os.path.isdir(item):
-                        pass
-                    elif os.path.isfile(item):
+                    # asked once: a file that goes away between two questions is lost, and not skipped
+                    details = self._what_is_at(item)
+                    if details and stat.S_ISREG(details.st_mode):
                         data_path = self._unique_data_path(
                             data_path, item, hash_source=source_path)
                         os.makedirs(os.path.dirname(data_path), exist_ok=True)
-                        details = os.stat(item)
                         _copy_in_full(item, data_path)
                         self.copied[item] = data_path
                         # a link inside the input is copied as its target, as a tar
@@ -1094,9 +1112,14 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
                         file_info = FileInfo(source_path, details.st_ctime, details.st_mtime,
                                              kind='link' if os.path.islink(item) else 'file')
                         self.file_infos[data_path] = file_info
-                    else:
+                    elif details is None:
+                        self._leave_out_link(source_path, self._link_target(item),
+                                             'leads to nothing', filepattern)
+                        continue
+                    elif not stat.S_ISDIR(details.st_mode):
                         logfunc(f"INFO: Item '{item}' is neither a file nor a directory "
-                                "(e.g. symlink not followed, or broken). Skipped.")
+                                "(a socket or a pipe). Skipped.")
+                        continue  # nothing was staged, so there is no path to hand over
                 except OSError as ex:
                     line = f'Could not copy {item} to {data_path} ' + str(ex)
                     if item in self._folders:
@@ -1112,6 +1135,7 @@ class FileSeekerDir(_IndexedNames, FileSeekerBase):
             if return_on_first_hit:
                 self.searched[filepattern] = pathlist
                 return data_path
+        self._say_links_left_out(filepattern)
         self.searched[filepattern] = pathlist
         return pathlist
 
@@ -1706,9 +1730,8 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
         reads a link that stays inside the input. Read as themselves they staged as
         empty files, and a link to a folder staged that way blocked every file under
         its name: in an Android full file system tar, data/user/0 is a hard link to
-        data/data. A link whose target the archive does not hold is handed back by
-        search with nothing staged, as the folder seeker hands back a link that
-        resolves outside the input, so an artifact can still report the link.
+        data/data. A link whose target the archive does not hold is left out by search
+        and logged, as the folder seeker leaves out a link that resolves outside the input.
         A GNU dumpdir member is a folder too: staged as a file, it blocked every
         file under its name."""
         if member.isdir() or member.type == _GNUTYPE_DUMPDIR:
@@ -1717,8 +1740,6 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
             try:
                 return self.tar_file.extractfile(member)
             except KeyError:
-                logfunc(f"INFO: Link '{member.name}' points to '{member.linkname}', which "
-                        "is not in the archive. Its target was not staged.")
                 return _NOT_IN_ARCHIVE
         return tarfile.ExFileObject(self.tar_file, member)
 
@@ -1758,6 +1779,7 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
 
     def search(self, filepattern, return_on_first_hit=False, force=False):
         if filepattern in self.searched and not force:
+            self._say_links_left_out(filepattern)
             pathlist = self.searched[filepattern]
             return self.searched[filepattern][0] if return_on_first_hit and pathlist else pathlist
         pathlist = []
@@ -1770,14 +1792,10 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
                 try:
                     content = self._member_content(member)
                     if content is _NOT_IN_ARCHIVE:
-                        # nothing is written; the path is returned, as the folder
-                        # seeker returns a link that resolves outside the input
-                        full_path = self._unique_data_path(str(full_path), member.name)
-                        self.file_infos[full_path] = FileInfo(
-                            member.name, 0, member.mtime, kind='link outside the input',
-                            times=tar_member_times(member))
-                        self.copied[member.name] = full_path
-                    elif content is None:
+                        self._leave_out_link(member.name, member.linkname,
+                                             'is not in the archive', filepattern)
+                        continue
+                    if content is None:
                         # a folder, or a link to one: no file to hand over
                         os.makedirs(full_path, exist_ok=True)
                     else:
@@ -1808,6 +1826,7 @@ class FileSeekerTar(_IndexedNames, FileSeekerBase):
             if return_on_first_hit:
                 self.searched[filepattern] = pathlist
                 return full_path
+        self._say_links_left_out(filepattern)
         self.searched[filepattern] = pathlist
         return pathlist
 
