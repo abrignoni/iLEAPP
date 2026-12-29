@@ -52,6 +52,7 @@ the rows marked MD5 where the two are known to agree.
 | `cookbook_ios1751` | iOS 17.5.1 | Cody Bounds, Digital Forensics Cookbook Datasets | `Apple iOS.7z` | `374891EAE84E4D380C632B9B47ACBB9D` | Extraction metadata |
 | `felix_ios17` | iPhone 8, iOS 17.6.1 | Cellebrite CTF 2024 ("Felix") | `CellebriteCTF24_Felix.zip` | `986FB9022E9AF1BF143126BE4E65AAAF` | Extraction metadata |
 | `iphone14plus_ios18` | iPhone 14 Plus, iOS 18.0 | Hexordia, Magnet Virtual Summit CTF 2026 | `iPhone14Plus.zip` | `23075789FE93781A9A99E1DB952F47C5` | **MD5** |
+| `iphone14plus_ios18_mvs2025` | iPhone 14 Plus, iOS 18.0 | Hexordia, Magnet Virtual Summit CTF 2025 | `00008110-0008196A2299401E_files_full.zip` | `A8E9DF3FC94C5C66F8CA8824773C0332` | **MD5** |
 | `dexter_ios18` | iPhone 16, iOS 18.3.2 | Cellebrite CTF 2025 ("Dexter King") | `2025CellebriteCTF_DexterKing.zip` | `4D455F968C61EC43960AB6B66B55AC4A` | Extraction metadata |
 | `iphone12_ios18` | iPhone 12, iOS 18.7 | MSAB, Mobile Forensics Digital Summit CTF 2026 | `iPhone12.zip` | `0E1D586E89098EC0EBC4E6C12852F462` | Extraction metadata |
 
@@ -76,7 +77,7 @@ cross-referenced. See ALEAPP's `admin/docs/public_corpus_images.md`.
 
 | Publisher | Source |
 | --- | --- |
-| Josh Hickman | <https://digitalcorpora.org/corpora/cell-phones/> and the release posts on <https://thebinaryhick.blog/> |
+| Josh Hickman | <https://thebinaryhick.blog/public_images/>, which links every image. `download_url` in `admin/image_manifest.json` has the page for each one |
 | Magnet Forensics, Magnet Virtual Summit 2023 | <https://cfreds.nist.gov/all/MagnetForensics/MagnetVirtualSummit2023> |
 | Belkasoft, BelkaCTF 6 | <https://cfreds.nist.gov/all/Belkasoft/BelkaCTF6BogusBill> |
 | Everything above, indexed together | The Evidence Locker, <https://theevidencelocker.github.io/> |
