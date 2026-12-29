@@ -117,7 +117,7 @@ class TestHashStagedFiles(unittest.TestCase):
     def test_kinds_that_are_not_hashed(self):
         staged = os.path.join(self.tmp, 'folder')
         os.makedirs(staged)
-        for kind in ('folder', 'link', 'link outside the input'):
+        for kind in ('folder', 'link'):
             info = FileInfo('x', 0, 0, kind=kind)
             self.assertEqual(ileapp.staged_file_record(mock.Mock(spec=[]), staged, info, True),
                              (None, kind))

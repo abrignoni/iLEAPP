@@ -341,10 +341,46 @@ class LostFilesTest(unittest.TestCase):
 
     @unittest.skipIf(sys.platform == 'win32', 'a link needs a right that a Windows user may not have')
     def test_a_link_that_leads_nowhere_is_not_a_lost_file(self):
-        os.symlink('nowhere', os.path.join(self.input, 'notes', 'link.txt'))
+        notes = os.path.join(self.input, 'notes')
+        os.symlink('nowhere', os.path.join(notes, 'link.txt'))
+        os.symlink('circle.txt', os.path.join(notes, 'circle.txt'))
         seeker = self.quiet(search_files.FileSeekerDir, self.input, self.data)[0]
-        self.quiet(seeker.search, '*/notes/*')
+        found, log = self.quiet(seeker.search, '*/notes/*')
+        self.assertEqual(sorted(map(os.path.basename, found)), ['one.txt', 'two.txt'])
+        self.assertEqual(self.staged(), ['one.txt', 'two.txt'])
+        self.assertEqual(log.count(' leads to nothing. It was left out.'), 2)
+        self.assertIn("points to 'nowhere'", log)
         self.assertEqual(seeker.lost_files, 0)
+        self.assertEqual(len(self.quiet(seeker.peek, '*/notes/*')[0]), 2)
+
+    @unittest.skipIf(sys.platform == 'win32', 'a pipe with a path of its own')
+    def test_a_pipe_is_skipped(self):
+        os.mkfifo(os.path.join(self.input, 'notes', 'pipe.txt'))
+        seeker = self.quiet(search_files.FileSeekerDir, self.input, self.data)[0]
+        found, log = self.quiet(seeker.search, '*/notes/*')
+        self.assertEqual(sorted(map(os.path.basename, found)), ['one.txt', 'two.txt'])
+        self.assertIn('neither a file nor a directory', log)
+        self.assertEqual(seeker.lost_files, 0)
+        self.assertEqual(len(self.quiet(seeker.peek, '*/notes/*')[0]), 2)
+
+    def test_a_file_that_goes_away_between_two_looks(self):
+        seeker = self.quiet(search_files.FileSeekerDir, self.input, self.data)[0]
+        gone, look = os.path.join(self.input, 'notes', 'one.txt'), os.stat
+
+        def then_gone(path, *args, **kwargs):
+            details = look(path, *args, **kwargs)
+            if path == gone:
+                os.remove(gone)
+            return details
+        with mock.patch.object(search_files.os, 'stat', then_gone):
+            found, log = self.quiet(seeker.search, '*/notes/*')
+        self.quiet(seeker.search, '*/one.txt')
+        self.assertEqual(list(map(os.path.basename, found)), ['two.txt'])
+        self.assertEqual(seeker.lost_files, 1)
+        self.assertIn('Could not copy ' + gone, log)
+        peeked = self.quiet(seeker.peek, '*/notes/*')[0]
+        self.assertEqual(sorted((item.path, item.head is None) for item in peeked),
+                         [('notes/one.txt', True), ('notes/two.txt', False)])
 
     @mock.patch('leapp_functions.app.gui.results.lava_only_count', return_value=0)
     def test_the_results_screen(self, _count):
