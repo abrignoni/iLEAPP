@@ -445,7 +445,7 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 0 | `clbx_metadata_members` | `clbx_metadata_members(zip_file)` | {filesystem&lt;suffix&gt;/: metadata&lt;suffix&gt;/metadata.msgpack} for a CLBX zip, else None. |
 | 0 | class `FileInfo` | `FileInfo(source_path, creation_date, modification_date, kind='file', times=None)` | A class to store file metadata information. |
 | 0 | class `FileSeekerBase` | `FileSeekerBase()` | Abstract base class for file seeking operations. |
-| | `FileSeekerBase.search` | `search(self, filepattern, return_on_first_hit=False)` | Returns a list of paths for files/folders that matched |
+| | `FileSeekerBase.search` | `search(self, filepattern, return_on_first_hit=False)` | Returns a list of paths for files/folders that matched. A link with no file or folder of |
 | | `FileSeekerBase.peek` | `peek(self, filepattern, size=PEEK_SIZE)` | A PeekedFile for each file filepattern matches, holding its first size bytes, |
 | | `FileSeekerBase.lost_files` | property | How many files of the evidence could not be read or written. A file is counted once, |
 | | `FileSeekerBase.losses` | property | A sentence for each kind of loss: folders of the evidence that could not be listed, names |
