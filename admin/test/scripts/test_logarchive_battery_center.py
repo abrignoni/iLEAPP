@@ -58,6 +58,14 @@ class BatteryCenterSourceTests(unittest.TestCase):
             '1', '0', '0', '1', '1', '1', '1', '123', '', '', '', '1234',
             'Battery Provides Time Remaining = 1; LPM Active = 0; BatteryHealthCondition = '))
 
+    def test_two_halves_of_a_character_are_joined_and_one_alone_is_shown_as_an_escape(self):
+        message = ('Found power source: {\n    Name = "One \\Ud83c\\Udfa7 two";\n'
+                   '    "Key \\Udfa7" = "cut \\Ud83c";\n}')
+        pairs, leftover = module._bc_source_pairs(message)  # pylint: disable=protected-access
+        row = module._bc_row(pairs, leftover, module._BC_SOURCE_KEYS)  # pylint: disable=protected-access
+        self.assertEqual((row[0], row[-1]), ('One \U0001f3a7 two', 'Key \\udfa7 = cut \\ud83c'))
+        self.assertEqual(sqlite3.connect(':memory:').execute('SELECT ?', (row[-1],)).fetchone(), (row[-1],))
+
     def test_a_key_without_a_column_is_kept(self):
         message = 'Found power source: {\n    Name = One;\n    "Product ID" = "00-11";\n}'
         pairs, leftover = module._bc_source_pairs(message)  # pylint: disable=protected-access
