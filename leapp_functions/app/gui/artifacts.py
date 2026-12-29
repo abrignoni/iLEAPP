@@ -15,8 +15,10 @@ from leapp_functions.app.artifact_list import (by_title, group_by_category, load
                                                toggle, write_profile)
 from leapp_functions.app.gui import images, themes
 from leapp_functions.app.gui.custom_widgets import (GAP, SIDE_WIDTH, Caption, Card, Field,
-                                                    LabeledEntry, OutlineButton, open_menu, show_example)
+                                                    LabeledEntry, OutlineButton, open_in_browser,
+                                                    open_menu, show_example)
 from leapp_functions.app.gui.scale import px
+from leapp_functions.catalog import CATALOG_TEXT, CATALOG_WEBSITE, catalog_note
 
 SEARCH_EXAMPLE = "Search an artifact or a category"
 VIEWS = (("all", "All"), ("category", "Category"))
@@ -424,6 +426,25 @@ class ArtifactTree(tk.Frame):
         self.on_toggle(artifact.category)
 
 
+class CatalogLine(tk.Frame):
+    """ The link that opens the artifact catalog in the browser, and what the catalog is about.
+    A text and not a button: at the smallest size of the window, the screen has no room for one. """
+
+    def __init__(self, parent, app):
+        colors = app.colors
+        super().__init__(parent, bg=colors.main_bg)
+        self.columnconfigure(1, weight=1)
+        link = tk.Label(self, text=CATALOG_TEXT, bg=colors.main_bg, fg=colors.text_primary,
+                        font=themes.sans(11) + ("underline",), cursor="hand2", takefocus=True,
+                        borderwidth=0, highlightthickness=px(1), highlightbackground=colors.main_bg,
+                        highlightcolor=colors.text_primary)
+        link.grid(row=0, column=0)
+        for sequence in ("<Button-1>", "<Return>", "<space>"):
+            link.bind(sequence, lambda _event: open_in_browser(app, CATALOG_WEBSITE))
+        Caption(self, app, catalog_note("this version"), colors.main_bg).grid(
+            row=0, column=1, sticky="ew", padx=(px(8), 0))
+
+
 class ArtifactsScreen(tk.Frame):
     """ The artifacts screen layout. """
 
@@ -470,6 +491,8 @@ class ArtifactsScreen(tk.Frame):
         summary_details = ArtifactDetails(summary.body, app, summary.background, stacked=True)
         summary_details.pack(fill="x", pady=(px(14), 0))
         self.artifact_list.add_details(summary_details)
+
+        CatalogLine(self, app).grid(row=2, column=0, columnspan=2, sticky="ew", pady=(px(8), 0))
 
         self.category_list.tree.bind("<<TreeviewSelect>>", lambda _event: self.category_chosen())
         trace = search_text.trace_add("write", lambda *_args: self.searched())
