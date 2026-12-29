@@ -77,7 +77,7 @@ cross-referenced. See ALEAPP's `admin/docs/public_corpus_images.md`.
 
 | Publisher | Source |
 | --- | --- |
-| Josh Hickman | <https://thebinaryhick.blog/public_images/>, which links every image. `download_url` in `admin/image_manifest.json` has the page for each one |
+| Josh Hickman | <https://digitalcorpora.org/corpora/cell-phones/> and the release posts on <https://thebinaryhick.blog/>. The iOS 13, 15 and 17 images are in folders of <https://digitalcorpora.s3.amazonaws.com/s3_browser.html#corpora/mobile/> (iOS 15 under `android_13/`), and iOS 14 is linked from The Evidence Locker. |
 | Magnet Forensics, Magnet Virtual Summit 2023 | <https://cfreds.nist.gov/all/MagnetForensics/MagnetVirtualSummit2023> |
 | Belkasoft, BelkaCTF 6 | <https://cfreds.nist.gov/all/Belkasoft/BelkaCTF6BogusBill> |
 | Everything above, indexed together | The Evidence Locker, <https://theevidencelocker.github.io/> |
