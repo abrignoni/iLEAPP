@@ -6,13 +6,13 @@ import os
 from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox, ttk
-import webbrowser
 
 from leapp_functions import leapp
 from leapp_functions.app import heic_check
 from leapp_functions.app.gui import themes
-from leapp_functions.app.gui.custom_widgets import (Card, OutlineButton, mark_line, open_menu,
-                                                    two_columns, wrap_to_width)
+from leapp_functions.app.gui.custom_widgets import (Card, OutlineButton, mark_line,
+                                                    open_in_browser, open_menu, two_columns,
+                                                    wrap_to_width)
 from leapp_functions.app.gui.scale import px
 from leapp_functions.app.gui.source import HeicWindow
 from leapp_functions.lava_launcher import LAVA_WEBSITE, open_lava_project, open_output_folder
@@ -191,19 +191,13 @@ class ResultsScreen(tk.Frame):
             shown.grid(row=row, column=1, sticky="ew", padx=(px(12), 0), pady=(ROW_GAP, 0))
             shown.bind("<Configure>", wrap_to_width)
 
-    def open_in_browser(self, url):
-        """ Open a page in the default browser. """
-        if not webbrowser.open_new_tab(url):
-            messagebox.showerror("Unable to open a browser", f"{leapp.name} could not open:\n{url}",
-                                 parent=self.app)
-
     def open_report(self):
         """ The HTML report. as_uri() also handles a network path, spaces and a # in the path. """
-        self.open_in_browser(Path(self.worker.shown.folder, REPORT_FILE).as_uri())
+        open_in_browser(self.app, Path(self.worker.shown.folder, REPORT_FILE).as_uri())
 
     def explore_lava(self):
         """ The LAVA website. """
-        self.open_in_browser(LAVA_WEBSITE)
+        open_in_browser(self.app, LAVA_WEBSITE)
 
     def open_lava(self):
         """ The project in LAVA. """
