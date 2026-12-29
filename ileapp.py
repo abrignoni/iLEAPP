@@ -636,16 +636,25 @@ class FilesFoundLog:
         self.recorded[id(file_info)] = file_info
 
 
-def _run_logarchive_followup(sub_plugin, db_path, category_folder, seeker, wrap_text, time_offset):
+def _log_artifact_error(artifact_name, module_name, ex):
+    logfunc('Reading {} artifact had errors!'.format(artifact_name))
+    logfunc('Error was {}'.format(str(ex)))
+    logfunc('Exception Traceback: {}'.format(traceback.format_exc()))
+    lava_add_module(module_name, "Error", 1, artifact_name)
+    lava_commit()
+
+
+def _run_logarchive_followup(loader, artifact_name, db_path, category_folder, seeker, wrap_text, time_offset):
+    module_name = 'logarchive'
     try:
+        sub_plugin = loader[artifact_name]
+        module_name = sub_plugin.module_name
         sub_plugin.method([db_path], category_folder, seeker, wrap_text, time_offset)
         lava_commit()
+        return True
     except Exception as ex:  # pylint: disable=broad-exception-caught
-        logfunc('Reading {} artifact had errors!'.format(sub_plugin.name))
-        logfunc('Error was {}'.format(str(ex)))
-        logfunc('Exception Traceback: {}'.format(traceback.format_exc()))
-        lava_add_module(sub_plugin.module_name, "Error", 1, sub_plugin.name)
-        lava_commit()
+        _log_artifact_error(artifact_name, module_name, ex)
+        return False
 
 
 @screen_log_session
@@ -888,20 +897,33 @@ def crunch_artifacts(
                 lava_add_module(plugin.module_name, "Complete", len(files_found), plugin.name)
                 if plugin.name == 'logarchive':
                     logarchive_db_path = os.path.join(out_params.output_folder_base, '_lava_artifacts.db')
-                    if does_table_exist_in_db(logarchive_db_path, 'logarchive'):
-                        _run_logarchive_followup(
-                            loader["logarchive_artifacts"], logarchive_db_path, category_folder,
+                    try:
+                        has_logarchive_table = does_table_exist_in_db(logarchive_db_path, 'logarchive')
+                    except Exception as ex:  # pylint: disable=broad-exception-caught
+                        _log_artifact_error('logarchive_artifacts', plugin.module_name, ex)
+                        has_logarchive_table = False
+                    if has_logarchive_table:
+                        artifacts_ok = _run_logarchive_followup(
+                            loader, "logarchive_artifacts", logarchive_db_path, category_folder,
                             seeker, wrap_text, time_offset)
-                    if does_table_exist_in_db(logarchive_db_path, 'logarchive_artifacts'):
-                        unifed_logs_artifacts = [
-                            p.name for p in loader.plugins
-                            if p.module_name == 'logarchive'
-                            and p.name != 'logarchive'
-                            and p.name != 'logarchive_artifacts'
-                        ]
+                    else:
+                        artifacts_ok = True
+                    if artifacts_ok:
+                        try:
+                            has_artifacts_table = does_table_exist_in_db(
+                                logarchive_db_path, 'logarchive_artifacts')
+                            unifed_logs_artifacts = [
+                                p.name for p in loader.plugins
+                                if p.module_name == 'logarchive'
+                                and p.name != 'logarchive'
+                                and p.name != 'logarchive_artifacts'
+                            ] if has_artifacts_table else []
+                        except Exception as ex:  # pylint: disable=broad-exception-caught
+                            _log_artifact_error('logarchive_artifacts', plugin.module_name, ex)
+                            unifed_logs_artifacts = []
                         for unifed_log_artifact in unifed_logs_artifacts:
                             _run_logarchive_followup(
-                                loader[unifed_log_artifact], logarchive_db_path, category_folder,
+                                loader, unifed_log_artifact, logarchive_db_path, category_folder,
                                 seeker, wrap_text, time_offset)
             else:
                 lava_add_module(plugin.module_name, "No files found", 0, plugin.name)
