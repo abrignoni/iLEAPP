@@ -156,6 +156,8 @@ class GuiWindow:
     losses = ()
     # How many HEIC photos the report links as they are, because their conversion failed
     heic_not_converted = 0
+    # How many HEIC photos the report shows with stripes where a part could not be read
+    heic_in_part = 0
 
     @staticmethod
     def end_worker_run():
@@ -169,7 +171,7 @@ class GuiWindow:
         GuiWindow.stop_requested = GuiWindow.stopped = False
         GuiWindow.run_time = ''
         GuiWindow.losses = ()
-        GuiWindow.heic_not_converted = 0
+        GuiWindow.heic_not_converted = GuiWindow.heic_in_part = 0
         sys.stdout.write = _console_write
 
     @staticmethod
@@ -629,6 +631,8 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
         lava_insert_sqlite_media_item(media_item)
         if not_converted:  # counted now that the original is saved
             GuiWindow.heic_not_converted += 1
+        elif state and state['readable'] == 'part':
+            GuiWindow.heic_in_part += 1
 
     # Always set the reference
     set_media_references(media_ref_id, media_id, Context.get_module_name(), Context.get_artifact_name(), name)

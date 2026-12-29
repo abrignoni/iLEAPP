@@ -314,6 +314,22 @@ class CheckInMediaHeicPreviewTests(unittest.TestCase):
             self.assertGreater(max(lost)[0] - min(lost)[0], 60, 'no stripes')
             self.assertGreater(max(max(p) - min(p) for p in (grey.getpixel((x, 350)) for x in range(400, 700))), 12)
 
+    def test_each_photo_is_counted_once_and_in_one_line(self):
+        photos = (fixture('grid_alpha.heic')[:CUT_AFTER_THREE_TILES], fixture('plain.heic')[:-10],
+                  fixture('plain.heic'))
+        window = ilapfuncs.GuiWindow
+        with mock.patch.object(window, 'heic_not_converted', 0), mock.patch.object(window, 'heic_in_part', 0), \
+                mock.patch.object(ilapfuncs, 'logfunc'):
+            with mock.patch.object(ilapfuncs, 'lava_insert_sqlite_media_item', side_effect=OSError(28, 'full')), \
+                    self.assertRaises(OSError):
+                self._check(photos[0], 'part.heic')
+            self.assertEqual((window.heic_in_part, window.heic_not_converted), (0, 0))
+            for number, content in enumerate(photos):
+                _, staged = self._stage(f'photo{number}', content)
+                ilapfuncs.check_in_media(staged)
+                ilapfuncs.check_in_media(staged, name='again')
+            self.assertEqual((window.heic_in_part, window.heic_not_converted), (1, 1))
+
     def test_a_photo_cut_short_with_nothing_to_read(self):
         _, state, html = self._check(fixture('plain.heic')[:-10])
         self.assertEqual((state['readable'], state['damaged']), ('none', True))

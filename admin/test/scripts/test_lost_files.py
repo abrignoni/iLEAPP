@@ -6,10 +6,12 @@ attention." (https://github.com/abrignoni/iLEAPP/issues/3623).
 """
 import contextlib
 import gzip
+import hashlib
 import io
 import os
 import pathlib
 import shutil
+import struct
 import subprocess
 import sys
 import tarfile
@@ -118,6 +120,15 @@ class LostFilesTest(unittest.TestCase):
         self.assertIn('stored more than once', log)
         self.assertEqual(seeker.lost_files, 0)
 
+    def test_a_zip_member_whose_time_cannot_be_set(self):
+        seeker = self.quiet(search_files.FileSeekerZip, self.make_zip(), self.data)[0]
+        self.addCleanup(seeker.cleanup)
+        with mock.patch.object(search_files.os, 'utime', side_effect=OSError(22, 'Invalid argument')):
+            found, log = self.quiet(seeker.search, '*/one.txt')
+        self.assertTrue(os.path.isfile(found[0]))
+        self.assertIn('Invalid argument', log)
+        self.assertEqual(seeker.lost_files, 0)
+
     def test_a_single_file(self):
         path = os.path.join(self.input, 'notes', 'one.txt')
         seeker = self.quiet(search_files.FileSeekerFile, path, self.data)[0]
@@ -153,6 +164,100 @@ class LostFilesTest(unittest.TestCase):
         self.assertEqual(seeker.lost_files, 1)
         self.assertIn('Could not copy', log)
         self.assertNotIn('symlink', log)
+
+    def cut(self, name, error=FULL):
+        """A copy2 that breaks off half way through the file of that name."""
+        whole = search_files.copy2
+
+        def copy(source, target):
+            if os.path.basename(source) != name:
+                return whole(source, target)
+            pathlib.Path(target).write_bytes(pathlib.Path(source).read_bytes()[:3])
+            raise error
+        return mock.patch.object(search_files, 'copy2', copy)
+
+    def staged(self):
+        """The names of the files in the data folder."""
+        return sorted(name for _folder, _folders, names in os.walk(self.data) for name in names)
+
+    def test_a_lost_file_is_not_handed_over(self):
+        pathlib.Path(self.input, 'notes', 'three.txt').write_text('three.txt', encoding='utf-8')
+        first = self.quiet(self.quiet(search_files.FileSeekerDir, self.input, self.data)[0].search,
+                           '*/notes/*.txt', return_on_first_hit=True)[0]
+        shutil.rmtree(self.data)
+        seeker = self.quiet(search_files.FileSeekerDir, self.input, self.data)[0]
+        with self.cut(os.path.basename(first)):
+            found = self.quiet(seeker.search, '*/notes/*.txt')[0]
+            self.assertEqual(len(found), 2)
+            self.assertEqual(sorted(map(os.path.basename, found)), self.staged())
+            again = self.quiet(seeker.search, '*/notes/*.tx*', return_on_first_hit=True)[0]
+        self.assertIn(again, found)
+        self.assertEqual(seeker.lost_files, 1)
+        self.assertEqual(len(self.quiet(seeker.search, '*/notes/*.t*')[0]), 3)
+
+    def test_a_copy_without_its_times_is_there(self):
+        seeker = self.quiet(search_files.FileSeekerDir, self.input, self.data)[0]
+        with mock.patch('shutil.copystat', side_effect=PermissionError(1, 'Operation not permitted')):
+            found, log = self.quiet(seeker.search, '*/one.txt')
+        self.assertEqual(pathlib.Path(found[0]).read_text(encoding='utf-8'), 'one.txt')
+        self.assertIn('Could not set the times', log)
+        self.assertEqual(seeker.lost_files, 0)
+
+    def test_a_good_copy_outlives_a_later_one_that_breaks_off(self):
+        pathlib.Path(self.input, 'notes', 'one.txt~new').write_text('a file of its own', encoding='utf-8')
+        archive = self.make_zip()
+        for kind, source, where, writer in (
+                (search_files.FileSeekerDir, self.input, search_files, 'copy2'),
+                (search_files.FileSeekerZip, archive, search_files, 'open')):
+            shutil.rmtree(self.data, True)
+            seeker = self.quiet(kind, source, self.data)[0]
+            self.addCleanup(seeker.cleanup)
+            found = self.quiet(seeker.search, '*/notes/*')[0]
+            before = {name: pathlib.Path(name).read_bytes() for name in found if os.path.isfile(name)}
+
+            def part(*names, **_options):
+                target = names[0] if names[-1] == 'wb' else names[-1]
+                pathlib.Path(target).write_bytes(b'cut')
+                raise FULL
+            with mock.patch.object(where, writer, part, create=True):
+                self.assertEqual(self.quiet(seeker.search, '*/notes/*', force=True)[0], found)
+            self.assertGreater(seeker.lost_files, 0)
+            for name, content in before.items():
+                self.assertEqual(pathlib.Path(name).read_bytes(), content)
+            self.quiet(seeker.search, '*/notes/*', force=True)
+            self.assertEqual(self.staged(), sorted(map(os.path.basename, before)))
+
+    def test_an_archive_leaves_no_part_of_a_file(self):
+        def part(source, target, *_length):
+            target.write(source.read(3))
+            raise FULL
+        path = os.path.join(self.root, 'in.tar')
+        with tarfile.open(path, 'w') as archive:
+            archive.add(os.path.join(self.input, 'notes'), 'notes')
+        for kind, source, where in ((search_files.FileSeekerTar, path, search_files),
+                                    (search_files.FileSeekerZip, self.make_zip(), shutil)):
+            seeker = self.quiet(kind, source, self.data)[0]
+            self.addCleanup(seeker.cleanup)
+            with mock.patch.object(where, 'copyfileobj', part):
+                self.assertEqual(self.quiet(seeker.search, '*/*.txt')[0], [])
+            self.assertEqual((self.staged(), seeker.lost_files), ([], 2))
+
+    def test_a_file_of_a_backup(self):
+        rows = ((0o100644, 'Library/one.txt'), (0o040755, 'Library/folder'), (0o100644, 'Library/two.txt'))
+        record = b'mbdb\x05\x00'
+        for mode, path in rows:
+            for text in ('HomeDomain', path):
+                record += struct.pack('>H', len(text)) + text.encode()
+            record += b'\xff\xff' * 3 + struct.pack('>H', mode) + bytes(4 * 7 + 8 + 1 + 1)
+            if mode & 0o100000:
+                name = hashlib.sha1(f'HomeDomain-{path}'.encode()).hexdigest()
+                pathlib.Path(self.input, name).write_text(path, encoding='utf-8')
+        pathlib.Path(self.input, 'Manifest.mbdb').write_bytes(record)
+        seeker = self.quiet(search_files.FileSeekerItunes, self.input, self.data, 'mbdb', None)[0]
+        os.remove(os.path.join(self.input, hashlib.sha1(b'HomeDomain-Library/one.txt').hexdigest()))
+        found = self.quiet(seeker.search, '*/Library/*')[0]
+        self.assertEqual(sorted(map(os.path.basename, found)), ['folder', 'two.txt'])
+        self.assertEqual(seeker.lost_files, 1)
 
     def test_a_folder_that_cannot_be_listed(self):
         scandir = os.scandir
@@ -243,13 +348,18 @@ class LostFilesTest(unittest.TestCase):
 
     @mock.patch('leapp_functions.app.gui.results.lava_only_count', return_value=0)
     def test_the_results_screen(self, _count):
-        summary = SimpleNamespace(errors=[], losses=[FOLDER, LINE], heic_not_converted=2)
+        summary = SimpleNamespace(errors=[], losses=[FOLDER, LINE], heic_not_converted=2,
+                                  heic_in_part=1)
         worker = SimpleNamespace(shown=SimpleNamespace(outcome='done', summary=summary))
         self.assertEqual(notices(worker), [('attention', f'{loss} The log on the Run screen names them.')
                                            for loss in (FOLDER, LINE)]
-                         + [('attention', 'HEIC photos that could not be converted: 2. '
+                         + [('attention', 'HEIC photos shown only in part: 1. The missing parts are striped.'),
+                            ('attention', 'HEIC photos that could not be converted: 2. '
                              'The report links the originals.')])
         summary.losses, summary.heic_not_converted = (), 0
+        self.assertEqual(len(notices(worker)), 1)
+        self.assertEqual(notices(worker)[0][0], 'attention')
+        summary.heic_in_part = 0
         self.assertEqual(notices(worker), [('ok', 'Nothing needs your attention.')])
 
     def run_leapp(self, name, *source):
