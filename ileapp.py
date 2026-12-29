@@ -636,6 +636,18 @@ class FilesFoundLog:
         self.recorded[id(file_info)] = file_info
 
 
+def _run_logarchive_followup(sub_plugin, db_path, category_folder, seeker, wrap_text, time_offset):
+    try:
+        sub_plugin.method([db_path], category_folder, seeker, wrap_text, time_offset)
+        lava_commit()
+    except Exception as ex:  # pylint: disable=broad-exception-caught
+        logfunc('Reading {} artifact had errors!'.format(sub_plugin.name))
+        logfunc('Error was {}'.format(str(ex)))
+        logfunc('Exception Traceback: {}'.format(traceback.format_exc()))
+        lava_add_module(sub_plugin.module_name, "Error", 1, sub_plugin.name)
+        lava_commit()
+
+
 @screen_log_session
 def crunch_artifacts(
         plugins: typing.Sequence[plugin_loader.PluginSpec], extracttype, input_path, out_params, wrap_text,
@@ -862,18 +874,6 @@ def crunch_artifacts(
                     files_log.artifact_starts(plugin)
                     plugin.method(files_found, category_folder, seeker, wrap_text, time_offset)
                     lava_commit()
-                    if plugin.name == 'logarchive':
-                        lava_db_path = os.path.join(out_params.output_folder_base, '_lava_artifacts.db')
-                        if does_table_exist_in_db(lava_db_path, 'logarchive'):
-                            loader["logarchive_artifacts"].method([lava_db_path], category_folder, seeker, wrap_text, time_offset)
-                        if does_table_exist_in_db(lava_db_path, 'logarchive_artifacts'):
-                            unifed_logs_artifacts = []
-                            unifed_logs_artifacts = [plugin.name for plugin in loader.plugins
-                                                     if plugin.module_name=='logarchive'
-                                                     and plugin.name != 'logarchive'
-                                                     and plugin.name != 'logarchive_artifacts']
-                            for unifed_log_artifact in unifed_logs_artifacts:
-                                loader[unifed_log_artifact].method([lava_db_path], category_folder, seeker, wrap_text, time_offset)
                 except Exception as ex:  # pylint: disable=broad-exception-caught
                     logfunc('Reading {} artifact had errors!'.format(plugin.name))
                     logfunc('Error was {}'.format(str(ex)))
@@ -886,6 +886,23 @@ def crunch_artifacts(
                     lava_commit()
                     continue  # nope
                 lava_add_module(plugin.module_name, "Complete", len(files_found), plugin.name)
+                if plugin.name == 'logarchive':
+                    logarchive_db_path = os.path.join(out_params.output_folder_base, '_lava_artifacts.db')
+                    if does_table_exist_in_db(logarchive_db_path, 'logarchive'):
+                        _run_logarchive_followup(
+                            loader["logarchive_artifacts"], logarchive_db_path, category_folder,
+                            seeker, wrap_text, time_offset)
+                    if does_table_exist_in_db(logarchive_db_path, 'logarchive_artifacts'):
+                        unifed_logs_artifacts = [
+                            p.name for p in loader.plugins
+                            if p.module_name == 'logarchive'
+                            and p.name != 'logarchive'
+                            and p.name != 'logarchive_artifacts'
+                        ]
+                        for unifed_log_artifact in unifed_logs_artifacts:
+                            _run_logarchive_followup(
+                                loader[unifed_log_artifact], logarchive_db_path, category_folder,
+                                seeker, wrap_text, time_offset)
             else:
                 lava_add_module(plugin.module_name, "No files found", 0, plugin.name)
                 logfunc("No file found")
