@@ -53,6 +53,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 3 | `get_birthdate` | `get_birthdate(date)` | (no docstring) |
 | 3 | `get_txt_file_content` | `get_txt_file_content(file_path)` | (no docstring) |
 | 2 | `does_view_exist_in_db` | `does_view_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
+| 2 | `sysdiagnose_copy_path` | `sysdiagnose_copy_path(folder, member_name, path=os.path)` | Where to write a copy of a sysdiagnose archive member under folder, or None. |
 | 1 | `get_birthdate_from_unix_ts` | `get_birthdate_from_unix_ts(date)` | (no docstring) |
 | 1 | `get_next_unused_name` | `get_next_unused_name(path)` | Checks if path exists, if it does, finds an unused name by appending -xx |
 | 1 | `get_resolution_for_model_id` | `get_resolution_for_model_id(model_id: str)` | (no docstring) |
@@ -335,13 +336,14 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | | `ArtifactHtmlReport.write_artifact_data_table` | `write_artifact_data_table(self, data_headers, data_list, source_path, write_total=True, write_location=True, html_escape=True, cols_repeated_at_bottom=True, table_responsive=True, table_style='', table_id='dtBasicExample', html_no_escape=[], row_count=None, row_limit=None, full_data_locations=None, html_multiline=())` | Writes info about data, then writes the table to html file |
 | | `ArtifactHtmlReport.add_section_heading` | `add_section_heading(self, heading, size='h2')` | (no docstring) |
 | | `ArtifactHtmlReport.write_minor_header` | `write_minor_header(self, heading, heading_tag='')` | (no docstring) |
-| | `ArtifactHtmlReport.write_lead_text` | `write_lead_text(self, text)` | (no docstring) |
+| | `ArtifactHtmlReport.write_lead_text` | `write_lead_text(self, text)` | Writes a line of plain text above the table. It is escaped: it holds paths from the evidence. |
 | | `ArtifactHtmlReport.write_raw_html` | `write_raw_html(self, code)` | (no docstring) |
 | | `ArtifactHtmlReport.end_artifact_report` | `end_artifact_report(self)` | (no docstring) |
 | 0 | `cell_html` | `cell_html(value, header, html_no_escape, html_multiline)` | One cell's markup. Only the page changes: the stored value keeps its plain newlines. |
 | 0 | `notes_section` | `notes_section(notes)` | An artifact's notes as a collapsed section, or '' when it has none. |
 | 0 | `set_html_row_limit` | `set_html_row_limit(limit)` | Set the row limit for HTML tables; 0 turns it off. |
 | 0 | `table_held_back_notice` | `table_held_back_notice(num_entries, row_limit, full_data_locations=None)` | The notice written in place of a table that exceeds the row limit. |
+| 0 | `take_opened_pages` | `take_opened_pages(report_folder_base)` | The pages opened under this report folder that are still there, each once, sorted by |
 | 0 | `tsv_export_location` | `tsv_export_location(tsv_name)` | Describe an artifact's TSV export for the held-back table notice. |
 
 ## `scripts.bluetooth_le_wal`
