@@ -236,7 +236,7 @@ class CheckInMediaHeicPreviewTests(unittest.TestCase):
         self.assertTrue(path.endswith('.heic'))
         self.assertEqual((self.report / '_HTML' / path).read_bytes(), fixture('plain.heic'))
         self.assertIn('>This photo could not be converted on this computer.</div>', html)
-        self.assertIn(f'<a href="{path}" target="_blank">Original (HEIC)</a>', html)
+        self.assertIn(f'<a href="{path}" target="_blank" title="photo.html">Original (HEIC)</a>', html)
         self.assertNotIn('<img', html)
 
     # From here on: the original beside the copy, and what is said of a damaged photo.
@@ -262,9 +262,43 @@ class CheckInMediaHeicPreviewTests(unittest.TestCase):
         if state:
             for folder in (self.report, self.report / '_HTML'):
                 self.assertEqual((folder / state['original']).read_bytes(), content)
-            self.assertIn(f'<a href="{state["original"]}" target="_blank">Original (HEIC)</a>', html)
+            title = f' title="{name}"' if state['readable'] == 'none' else ''
+            self.assertIn(f'<a href="{state["original"]}" target="_blank"{title}>Original (HEIC)</a>', html)
         self.assertEqual(lavafuncs.lava_db.execute('SELECT COUNT(*) FROM _lava_media_items').fetchone()[0], 1)
         return pathlib.Path(staged), state, html
+
+    def test_a_second_try_after_a_failed_write_uses_the_link_that_is_there(self):
+        """The first try leaves hard links in the report folder."""
+        png = io.BytesIO()
+        Image.new('RGB', (4, 4)).save(png, 'PNG')
+        for name, content in (('photo.HEIC', fixture('plain.heic')), ('photo.png', png.getvalue())):
+            with self.subTest(name):
+                _, staged = self._stage(name, content)
+                with mock.patch.object(ilapfuncs, 'lava_insert_sqlite_media_item',
+                                       side_effect=OSError('disk full')), self.assertRaises(OSError):
+                    ilapfuncs.check_in_media(staged, name)
+                self.assertIsNotNone(ilapfuncs.check_in_media(staged, name))
+                self.assertEqual(pathlib.Path(staged).read_bytes(), content, 'the evidence copy changed')
+
+    def test_a_second_try_does_not_write_through_the_link_into_the_evidence_copy(self):
+        """The first try links media/<id>.jpg to the staged file. The second writes a JPEG there."""
+        content = fixture('plain.heic')
+        _, staged = self._stage('photo.HEIC', content)
+        with mock.patch.object(ilapfuncs, 'lava_insert_sqlite_media_item',
+                               side_effect=OSError('disk full')), self.assertRaises(OSError):
+            ilapfuncs.check_in_media(staged, 'photo.jpg', force_type='image/jpeg')
+        ilapfuncs.check_in_media(staged, 'photo.jpg')
+        self.assertEqual(pathlib.Path(staged).read_bytes(), content, 'the evidence copy changed')
+        shown = self._row()['extraction_path']
+        self.assertEqual((self.report / '_HTML' / shown).read_bytes(), self._media_bytes(shown))
+
+    def test_an_unreadable_photo_has_its_name_on_the_link(self):
+        """The name comes from the evidence, so it is escaped."""
+        _, staged = self._stage('photo.HEIC', fixture('plain.heic'))
+        with mock.patch.object(ilapfuncs, '_heic_to_viewable', return_value=(None, {'readable': 'none'})):
+            ref = ilapfuncs.check_in_media(staged, 'IMG "1" <b>.HEIC')
+        self.assertIn('target="_blank" title="IMG &quot;1&quot; &lt;b&gt;.HEIC">Original (HEIC)</a>',
+                      self._html(ref))
 
     def test_a_whole_photo_has_its_original_and_no_sentence(self):
         staged, state, html = self._check(fixture('plain.heic'))
@@ -353,7 +387,7 @@ class CheckInMediaHeicPreviewTests(unittest.TestCase):
     def test_an_unreadable_photo_is_linked_by_its_type_whatever_its_name(self):
         _, state, html = self._check(fixture('plain.heic')[:-10], 'photo.html')
         self.assertTrue(state['original'].endswith('.heic'))
-        self.assertNotIn('.html"', html)
+        self.assertNotRegex(html, r'href="[^"]*\.html"')
 
     def test_without_a_decoder_nothing_is_called_damaged(self):
         real = heicreader._helper.request  # pylint: disable=protected-access

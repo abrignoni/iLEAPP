@@ -492,6 +492,17 @@ def _link_or_copy(source, target):
         shutil.copy2(source, target)
 
 
+def _remove_leftover(path):
+    '''
+    Remove what a check-in that failed left in the report folder, before the file is made again.
+    It can be a hard link to the staged file, so nothing may be written through it.
+    Args:
+        path: The path of the file in the media folder. Its copy for the HTML report goes too.
+    '''
+    Path(path).unlink(missing_ok=True)
+    Path(Context.get_output_params().html_media_folder, Path(path).name).unlink(missing_ok=True)
+
+
 def _heic_extension(mimetype):
     return '.heif' if mimetype == 'image/heif' else '.heic'
 
@@ -510,6 +521,7 @@ def _save_heic_original(media_id, mimetype, source_file, data):
     output_params = Context.get_output_params()
     name = f'{media_id}_original{_heic_extension(mimetype)}'
     target = Path(output_params.media_folder, name)
+    _remove_leftover(target)
     if source_file is None:
         target.write_bytes(data)
     elif Path(source_file).resolve().is_relative_to(Path(output_params.output_folder_base).resolve()):
@@ -612,6 +624,7 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
 
         # 1. Create the canonical media file
         canonical_media_path = Path(output_params.media_folder).joinpath(media_id).with_suffix(suffix)
+        _remove_leftover(canonical_media_path)
         if converted_data is not None:
             canonical_media_path.write_bytes(converted_data)
         elif is_embedded:
@@ -778,7 +791,11 @@ def _html_media_cell(media_item, style):
         html_code += ('<div style="border:2px solid #b45309; padding:2px 6px; margin-top:4px; '
                       f'max-width:400px; font-weight:bold;">{esc(text)}</div>')
     link = safe_local_path(f"media/{Path(state['original']).name}")
-    return f'{html_code}<div style="font-size:12px;"><a href="{link}" target="_blank">Original (HEIC)</a></div>'
+    # With no picture to hover over, the link carries the name.
+    unreadable = state.get('readable') == 'none'
+    title = f' title="{esc(media_item["name"])}"' if unreadable and media_item['name'] else ''
+    return (f'{html_code}<div style="font-size:12px;">'
+            f'<a href="{link}" target="_blank"{title}>Original (HEIC)</a></div>')
 
 def get_data_list_with_media(media_header_info, data_list):
     ''' 
