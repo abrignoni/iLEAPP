@@ -6,6 +6,7 @@ UTF-8 file takes. It is shown as that escape. Every value here is made up.
 import contextlib
 import csv
 import datetime
+import hashlib
 import html
 import io
 import json
@@ -187,6 +188,45 @@ class Outputs(unittest.TestCase):
         names = lavafuncs.lava_db.execute('SELECT id, name FROM _lava_media_references').fetchall()
         self.assertEqual([tuple(row) for row in names], [(stored[0][1], r'photo \ud83c')])
         self.assertEqual([tuple(row) for row in stored], [('one', stored[0][1]), ('two', None)])
+
+    def test_a_name_with_a_raw_byte_and_the_same_byte_spelled_out_stay_two_files(self):
+        raw, spelled, words = 'a\udcff.png', r'a\udcff.png', f'é{EMOJI}.png'
+        infos, folder = {}, self.base / 'staged'
+        folder.mkdir()
+        for number, source in enumerate((raw, spelled, words)):
+            staged = folder / f'{number}.png'
+            staged.write_bytes(b'\x89PNG\r\n\x1a\n' + bytes([number]))
+            infos[str(staged)] = SimpleNamespace(source_path=source, creation_date=0, modification_date=0)
+        Context.set_seeker(SimpleNamespace(file_infos=infos))
+        Context.set_artifact_info({'name': 'A'})
+        Context.set_artifact_name('A')
+        Context.set_module_name('m')
+        Context.set_module_file_path('m.py')
+        Context.set_files_found(list(infos))
+        references = [ilapfuncs.check_in_media(staged, 'same name') for staged in infos]
+        items = [tuple(row) for row in lavafuncs.lava_db.execute(
+            'SELECT id, source_path, extraction_path FROM _lava_media_items ORDER BY rowid')]
+        self.assertEqual((len(set(references)), len({row[0] for row in items})), (3, 3))
+        self.assertEqual([row[1] for row in items], [spelled, spelled, words])
+        self.assertEqual([(self.base / row[2]).read_bytes()[-1] for row in items], [0, 1, 2])
+        self.assertEqual(items[2][0], hashlib.sha1(words.encode()).hexdigest())
+
+    def test_two_names_of_one_file_stay_two_references(self):
+        Context.set_artifact_info({'name': 'A'})
+        Context.set_artifact_name('A')
+        Context.set_module_name('m')
+        Context.set_module_file_path('m.py')
+        Context.set_files_found(['a.json'])
+        Context.set_seeker(SimpleNamespace(file_infos={}))
+        names = (f'photo {HIGH}', r'photo \ud83c', f'é{EMOJI}')
+        data = b'\x89PNG\r\n\x1a\n'
+        references = [ilapfuncs.check_in_embedded_media('a.json', data, name) for name in names]
+        stored = [tuple(row) for row in lavafuncs.lava_db.execute(
+            'SELECT id, name FROM _lava_media_references ORDER BY rowid')]
+        self.assertEqual(stored, list(zip(references, (names[1], names[1], names[2]))))
+        self.assertEqual(len(set(references)), 3)
+        media_id = hashlib.sha1(data).hexdigest()
+        self.assertEqual(references[2], hashlib.sha1(f'{media_id}-A-{names[2]}'.encode()).hexdigest())
 
     def test_file_paths_and_the_manifest(self):
         lavafuncs.lava_insert_sqlite_artifact_search_pattern(1, 'm', 'a', f'*/{HIGH}')

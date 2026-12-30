@@ -313,7 +313,7 @@ def get_media_references_id(media_id, artifact_name, name):
     Returns:
         The media references ID.
     '''
-    return hashlib.sha1(f"{media_id}-{artifact_name}-{name}".encode('utf-8', HALVES)).hexdigest()
+    return hashlib.sha1(f"{media_id}-{artifact_name}-{name}".encode('utf-8', 'surrogatepass')).hexdigest()
 
 def set_media_references(media_ref_id, media_id, module_name, artifact_name, name):
     '''
@@ -550,9 +550,8 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
         The media reference ID or None.
     '''
     output_params = Context.get_output_params()
-    name = storable(name)
-
     media_ref_id = get_media_references_id(media_id, Context.get_artifact_name(), name)
+    name = storable(name)
     if lava_get_media_references(media_ref_id):
         return media_ref_id # Reference already exists, we're done.
 
@@ -683,7 +682,8 @@ def check_in_media(file_path, name="", converted_file_path=False, force_type=Non
             return None
         file_info = seeker.file_infos.get(extraction_path)
     if file_info:
-        media_id = hashlib.sha1(f"{file_info.source_path}".encode('utf-8', HALVES)).hexdigest()
+        # The path as it is: as HALVES shows it, two files could get one ID
+        media_id = hashlib.sha1(f"{file_info.source_path}".encode('utf-8', 'surrogatepass')).hexdigest()
         # Only the type sniffer reads media_data for a file on disk, and it looks at no more
         # than the first 8,192 bytes, so read just those instead of the whole file.
         file_data = get_signature_bytes(extraction_path)
