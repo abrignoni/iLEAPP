@@ -26,6 +26,7 @@ from pathlib import Path
 from urllib.parse import quote
 import scripts.artifact_report as artifact_report
 from scripts.context import Context
+from scripts.utf16_halves import HALVES, storable
 
 # new location for modules imported for backward compatibility
 # existing functions that are moved should leave a commented out def line
@@ -272,6 +273,7 @@ def logfunc(message=""):
         log_text = GuiWindow.window_handle.nametowidget('logs_frame.log_text')
         sys.stdout.write = redirect_logs
 
+    message = storable(str(message))
     if OutputParameters.screen_output_file_path:
         _screen_log.write(OutputParameters.screen_output_file_path,
                           _html_log_line(message) + '<br>' + OutputParameters.nl)
@@ -311,7 +313,7 @@ def get_media_references_id(media_id, artifact_name, name):
     Returns:
         The media references ID.
     '''
-    return hashlib.sha1(f"{media_id}-{artifact_name}-{name}".encode()).hexdigest()
+    return hashlib.sha1(f"{media_id}-{artifact_name}-{name}".encode('utf-8', 'surrogatepass')).hexdigest()
 
 def set_media_references(media_ref_id, media_id, module_name, artifact_name, name):
     '''
@@ -548,8 +550,8 @@ def _check_in_media(media_id, source_path, is_embedded, name, media_data=None, c
         The media reference ID or None.
     '''
     output_params = Context.get_output_params()
-
     media_ref_id = get_media_references_id(media_id, Context.get_artifact_name(), name)
+    name = storable(name)
     if lava_get_media_references(media_ref_id):
         return media_ref_id # Reference already exists, we're done.
 
@@ -680,7 +682,8 @@ def check_in_media(file_path, name="", converted_file_path=False, force_type=Non
             return None
         file_info = seeker.file_infos.get(extraction_path)
     if file_info:
-        media_id = hashlib.sha1(f"{file_info.source_path}".encode()).hexdigest()
+        # The path as it is: as HALVES shows it, two files could get one ID
+        media_id = hashlib.sha1(f"{file_info.source_path}".encode('utf-8', 'surrogatepass')).hexdigest()
         # Only the type sniffer reads media_data for a file on disk, and it looks at no more
         # than the first 8,192 bytes, so read just those instead of the whole file.
         file_data = get_signature_bytes(extraction_path)
@@ -1823,7 +1826,7 @@ def tsv(report_folder, data_headers, data_list, tsvname, source_file=None):  # p
     else:
         os.makedirs(tsv_report_folder)
     
-    with open(os.path.join(tsv_report_folder, tsvname + '.tsv'), 'a', encoding='utf-8-sig', newline='') as tsvfile:
+    with open(os.path.join(tsv_report_folder, tsvname + '.tsv'), 'a', encoding='utf-8-sig', errors=HALVES, newline='') as tsvfile:
         tsv_writer = csv.writer(tsvfile, delimiter='\t')
         tsv_writer.writerow(data_headers)
         
@@ -1863,6 +1866,11 @@ def timeline(report_folder, tlactivity, data_list, data_headers):
         data_dict = dict(zip(data_headers, entry))
 
         data_str = json.dumps(data_dict)
+        if '\\ud' in data_str:
+            # an emoji or half of one, which json.dumps takes and the other outputs do not
+            shown = [storable(field) for field in entry]
+            if shown != entry:
+                entry, data_str = shown, json.dumps(dict(zip(data_headers, shown)))
         cursor.executemany(
             "INSERT INTO data VALUES(?,?,?)", [(str(entry[0]), tlactivity, data_str)])
 
@@ -1921,8 +1929,8 @@ def kmlgen(report_folder, kmlactivity, data_list, data_headers, kml_columns=()):
     kml = simplekml.Kml(open=1)    
     for row in data_list:
         modifiedDict = dict(zip(data_headers, row))
-        lon = modifiedDict['Longitude']
-        lat = modifiedDict['Latitude']
+        lon = storable(modifiedDict['Longitude'])
+        lat = storable(modifiedDict['Latitude'])
         times_header = "Timestamp"
         if _kml_has_point(lat, lon):
             pnt = kml.newpoint()
@@ -1933,9 +1941,10 @@ def kmlgen(report_folder, kmlactivity, data_list, data_headers, kml_columns=()):
                         times_header = key
                         times = value
                         break
+            times = storable(times)
             pnt.name = times
             pnt.description = f"{times_header}: {times} - {kmlactivity}"
-            labels = [(column, modifiedDict[column]) for column in kml_columns
+            labels = [(column, storable(modifiedDict[column])) for column in kml_columns
                       if modifiedDict.get(column) not in (None, '')]
             if labels:
                 # viewers such as Google Earth render a description as HTML
@@ -2055,7 +2064,7 @@ def utf8_in_extended_ascii(input_string, *, raise_on_unexpected=False):
     return mis_encoded_utf8_present, "".join(output)
 
 def write_device_info():
-    with open(OutputParameters.screen_output_file_path_devinfo, 'a', encoding='utf8') as b:
+    with open(OutputParameters.screen_output_file_path_devinfo, 'a', encoding='utf8', errors=HALVES) as b:
         for category, values in identifiers.items():
             b.write('<b>--- <u>' + _html_text(category) + ' </u>---</b><br>' + OutputParameters.nl)
             b.write('<ul>' + OutputParameters.nl)

@@ -2,6 +2,7 @@ import html
 import os
 import sys
 from scripts.html_parts import *
+from scripts.utf16_halves import HALVES
 #from scripts.ilapfuncs import is_platform_windows
 from leapp_functions import leapp
 from leapp_functions.app.platform import short_path
@@ -80,7 +81,7 @@ class ArtifactHtmlReport:
     def start_artifact_report(self, report_folder, artifact_file_name, artifact_description='', artifact_notes=''):
         '''Creates the report HTML file and writes the artifact name as a heading'''
         # artifact_file_name =  artifact_file_name.replace(" ", "_") # Replace " " with "_" in HTML filenames
-        self.report_file = open(os.path.join(report_folder, f'{artifact_file_name}.temphtml'), 'w', encoding='utf8')
+        self.report_file = open(os.path.join(report_folder, f'{artifact_file_name}.temphtml'), 'w', encoding='utf8', errors=HALVES)
         self.report_file.write(page_header.format(f'{leapp.name} - {self.artifact_name} report'))
         self.report_file.write(body_start.format(f'{leapp.name} {leapp.version}'))
         self.report_file.write(body_sidebar_setup)

@@ -17,6 +17,7 @@ from scripts.html_parts import nav_bar_script, nav_bar_script_footer, \
     tabs_code_with_lava, body_sidebar_dynamic_data_placeholder
 from scripts.ilapfuncs import logfunc, html_tables_held_back
 import scripts.artifact_report as artifact_report
+from scripts.utf16_halves import HALVES
 from scripts.version_info import ileapp_contributors
 
 from leapp_functions.data_sources.text_files import get_txt_file_content
@@ -345,7 +346,7 @@ def create_index_html(reportfolderbase, time_in_secs, time_hms, extraction_type,
 
     html_reportfolderbase = Path(reportfolderbase).joinpath('_HTML')
     html_reportfolderbase.mkdir(exist_ok=True)
-    with html_reportfolderbase.joinpath(filename).open('w', encoding='utf8') as f:
+    with html_reportfolderbase.joinpath(filename).open('w', encoding='utf8', errors=HALVES) as f:
         f.write(page_header.format(page_title))
         f.write(body_start.format(f"{leapp.name} {leapp.version}"))
         f.write(body_sidebar_setup + active_nav_list_data + body_sidebar_trailer)
@@ -365,7 +366,7 @@ def create_index_html(reportfolderbase, time_in_secs, time_hms, extraction_type,
             </head>
         </html>
         """
-    f = open(os.path.join(reportfolderbase, filename), 'w', encoding='utf8')
+    f = open(os.path.join(reportfolderbase, filename), 'w', encoding='utf8', errors=HALVES)
     f.write(redirection)
     f.close()
 
