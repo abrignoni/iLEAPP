@@ -2444,7 +2444,8 @@ from datetime import datetime, timedelta, timezone
 from contextlib import closing
 from scripts import unifiedlogs
 from scripts.ilapfuncs import artifact_processor, get_file_path, \
-    get_sqlite_db_records, logfunc, get_sysdiagnose_files, is_sysdiagnose_archive
+    get_sqlite_db_records, logfunc, get_sysdiagnose_files, is_sysdiagnose_archive, \
+    sysdiagnose_copy_path
 
 DATA_HEADERS = (('Timestamp', 'datetime'), ('Row Number', 'number'), 'Process Image Path', ('Process ID', 'number'),
                 'Subsystem', 'Category', 'Event Message', 'Trace ID')
@@ -2736,7 +2737,8 @@ def logarchive(context):
             temp_log_dir = sysdiag_extractions[current_sysdiag]['temp_dir']
 
             # Reconstruct the inner directory paths
-            inner_path = virt_path.split(' >> ')[-1].lstrip('/\\')
+            member_name = virt_path.partition(' >> ')[2]
+            inner_path = member_name
             if 'system_logs.logarchive' in inner_path:
                 inner_path = inner_path[inner_path.find('system_logs.logarchive'):]
             elif 'db/diagnostics' in inner_path:
@@ -2744,11 +2746,18 @@ def logarchive(context):
             elif 'db/uuidtext' in inner_path:
                 inner_path = inner_path[inner_path.find('db/uuidtext'):]
 
-            inner_path = os.path.normpath(inner_path.replace('/', os.sep))
-            out_path = os.path.join(temp_log_dir, inner_path)
-            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+            out_path = sysdiagnose_copy_path(temp_log_dir, inner_path)
+            if out_path is None:
+                logfunc(f'logarchive: {member_name!r} in {os.path.basename(current_sysdiag)} was not '
+                        'read: its stored name leads out of the folder made for it.')
+                continue
+            if os.path.lexists(out_path):
+                logfunc(f'logarchive: {member_name!r} in {os.path.basename(current_sysdiag)} was not '
+                        'read: an earlier file of the archive has the same path.')
+                continue
 
             try:
+                os.makedirs(os.path.dirname(out_path), exist_ok=True)
                 with open(out_path, 'wb') as f_out:
                     shutil.copyfileobj(file_obj, f_out)
                 sysdiag_extractions[current_sysdiag]['extracted_files'].append(Path(out_path))

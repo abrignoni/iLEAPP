@@ -1444,6 +1444,30 @@ def get_sysdiagnose_files(files_found, target, text_mode=True, encoding='utf-8')
             except (tarfile.TarError, EOFError, OSError) as e:
                 print(f"Error processing archive {file_path}: {e}")
 
+def sysdiagnose_copy_path(folder, member_name, path=os.path):
+    """Where to write a copy of a sysdiagnose archive member under folder, or None.
+
+    member_name is what the archive stores, so it is evidence and can hold '..', a drive
+    letter or a device name. The characters and names Windows does not take are replaced as
+    the seekers replace them, and a leading separator is dropped. None means the result is
+    not inside folder: the caller writes nothing and logs the stored name. The resolved
+    paths are compared, so a link on the way is followed first. path is there for the
+    tests, which pass ntpath to check the Windows rules on any system.
+    """
+    name = path.normpath(sanitize_file_path(member_name).lstrip('/\\') or '.')
+    # Below a \\?\ folder Windows does not resolve '..', so the name is judged by itself too.
+    if name == path.curdir or name.split(path.sep)[0] == path.pardir:
+        return None
+    target = path.abspath(path.join(folder, name))
+    try:
+        inside = path.normcase(path.realpath(folder))
+        if path.commonpath([inside, path.normcase(path.realpath(target))]) != inside:
+            return None
+    except (OSError, ValueError):  # another drive, or a name the system cannot take
+        return None
+    return target
+
+
 def get_sqlite_db_uri_query(path):
     '''Return the URI query for a read-only open of the SQLite file at path.
 

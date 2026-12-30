@@ -17,6 +17,7 @@ from scripts.html_parts import nav_bar_script, nav_bar_script_footer, \
     tabs_code_with_lava, body_sidebar_dynamic_data_placeholder
 from scripts.ilapfuncs import logfunc, html_tables_held_back
 import scripts.artifact_report as artifact_report
+from scripts.html_safe import esc
 from scripts.utf16_halves import HALVES
 from scripts.version_info import ileapp_contributors
 
@@ -68,64 +69,54 @@ def generate_report(reportfolderbase, time_in_secs, time_hms, extraction_type, i
     # Start with the 'saved reports' (home) page link and then append elements
     nav_list_data = side_heading.format('Saved Reports') + \
         list_item.format('', 'index.html', 'home', 'Report Home')
-    # Get all files
+    # The pages the artifacts wrote, and nothing else in the report folder
     # { Category1 : [path1, path2, ..], Cat2:[..] } Dictionary containing paths as values, key=category
     side_list = OrderedDict()
 
-    for root, _, files in sorted(os.walk(reportfolderbase)):
-        files = sorted(files)
-        for file in files:
-            if file.startswith('._'):
-                continue
-            if file.endswith(".temphtml"):
-                fullpath = os.path.join(root, file)
-                _, tail = os.path.split(fullpath)
-                filename = tail.replace(".temphtml", "")
-                p = Path(fullpath)
-                section_header = p.parts[-2]
-                if section_header == '_elements':
-                    pass
-                else:
-                    if control != section_header:
-                        control = section_header
-                        side_list[section_header] = []
-                        nav_list_data += side_heading.format(section_header)
-                    side_list[section_header].append(fullpath)
-                    icon_name = icons.get(section_header, {}).get(filename, "")
-                    if not icon_name:
-                        # Some modules write reports under runtime names that differ from the
-                        # artifact metadata name (e.g. chrome.py's "Chrome - Web History" vs
-                        # "Web History", sms.py's "SMS & iMessage - ..." vs "SMS"). Fall back
-                        # to the longest registered artifact name the report name starts or
-                        # ends with, so those reports keep their artifact's icon.
-                        matches = [(len(art_name), art_icon)
-                                   for art_name, art_icon in icons.get(section_header, {}).items()
-                                   if filename.endswith(art_name) or filename.startswith(art_name)]
-                        if not matches and ' - ' in filename:
-                            # A module that names its reports per app ("Edge - Web History",
-                            # "Chrome - Account Bookmarks") under an artifact named for the
-                            # family ("Chromium - Web History", "Chromium - Bookmarks") is
-                            # matched on the part after the app name, the same way.
-                            suffix = filename.split(' - ', 1)[1]
-                            matches = [(len(art_name), art_icon)
-                                       for art_name, art_icon in icons.get(section_header, {}).items()
-                                       if ' - ' in art_name
-                                       and (suffix.endswith(art_name.split(' - ', 1)[1])
-                                            or suffix.startswith(art_name.split(' - ', 1)[1]))]
-                        if matches:
-                            icon_name = max(matches)[1]
-                    if icon_name in tabler_icon_names:
-                        if icon_name in tabler_icon_correction:
-                            icon_name = tabler_icon_correction[icon_name]
-                        icon = icon_name
-                    elif icon_name in feather_to_tabler_icon_names:
-                        icon = feather_to_tabler_icon_names[icon_name]
-                    else:
-                        icon = 'alert-triangle'
+    for fullpath in artifact_report.take_opened_pages(reportfolderbase):
+        tail = os.path.basename(fullpath)
+        filename = tail.replace(".temphtml", "")
+        section_header = Path(fullpath).parts[-2]
+        if control != section_header:
+            control = section_header
+            side_list[section_header] = []
+            nav_list_data += side_heading.format(esc(section_header))
+        side_list[section_header].append(fullpath)
+        icon_name = icons.get(section_header, {}).get(filename, "")
+        if not icon_name:
+            # Some modules write reports under runtime names that differ from the
+            # artifact metadata name (e.g. chrome.py's "Chrome - Web History" vs
+            # "Web History", sms.py's "SMS & iMessage - ..." vs "SMS"). Fall back
+            # to the longest registered artifact name the report name starts or
+            # ends with, so those reports keep their artifact's icon.
+            matches = [(len(art_name), art_icon)
+                       for art_name, art_icon in icons.get(section_header, {}).items()
+                       if filename.endswith(art_name) or filename.startswith(art_name)]
+            if not matches and ' - ' in filename:
+                # A module that names its reports per app ("Edge - Web History",
+                # "Chrome - Account Bookmarks") under an artifact named for the
+                # family ("Chromium - Web History", "Chromium - Bookmarks") is
+                # matched on the part after the app name, the same way.
+                suffix = filename.split(' - ', 1)[1]
+                matches = [(len(art_name), art_icon)
+                           for art_name, art_icon in icons.get(section_header, {}).items()
+                           if ' - ' in art_name
+                           and (suffix.endswith(art_name.split(' - ', 1)[1])
+                                or suffix.startswith(art_name.split(' - ', 1)[1]))]
+            if matches:
+                icon_name = max(matches)[1]
+        if icon_name in tabler_icon_names:
+            if icon_name in tabler_icon_correction:
+                icon_name = tabler_icon_correction[icon_name]
+            icon = icon_name
+        elif icon_name in feather_to_tabler_icon_names:
+            icon = feather_to_tabler_icon_names[icon_name]
+        else:
+            icon = 'alert-triangle'
 
-                    nav_list_data += list_item.format(
-                        '', tail.replace(".temphtml", ".html").replace(" ", "_"),
-                        icon, filename.replace("_", " "))
+        nav_list_data += list_item.format(
+            '', esc(tail.replace(".temphtml", ".html").replace(" ", "_")),
+            icon, esc(filename.replace("_", " ")))
 
     # Now that we have all the file paths, start writing the files
 
@@ -416,7 +407,7 @@ def generate_key_val_table_without_headings(title, data_list, agency_logo_mimety
     code += '<tr>'
     if agency_logo_b64 and agency_logo_mimetype:
         code += f'<td rowspan="{len(data_list) + 1}" style="text-align: center; vertical-align: middle">\
-            <img src="data:{agency_logo_mimetype};base64,{agency_logo_b64}" \
+            <img src="data:{esc(agency_logo_mimetype)};base64,{esc(agency_logo_b64)}" \
             style="min-width: 50px; max-width:200px"></div>\
             </td>'
     for row in data_list:
@@ -475,7 +466,7 @@ def stream_insert_sidebar_code(src_path, dest_path, sidebar_code):
 
 def mark_item_active(data, itemname):
     '''Finds itemname in data, then marks that node as active. Return value is changed data'''
-    pos = data.find(f'" href="{itemname}"')
+    pos = data.find(f'" href="{esc(itemname)}"')
     if pos < 0:
         logfunc(f'Error, could not find {itemname} in {data}')
         return data

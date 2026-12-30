@@ -151,15 +151,16 @@ import os
 import plistlib
 import nska_deserialize as nd
 from packaging import version
-from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS
+from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS, sanitize_file_name
 
 def _export_name(filename, asset_pk):
     """Name an exported plist after the asset file name and the asset row key.
 
     The row key keeps two assets that share a file name, or an asset with no stored
-    file name, from writing to one file.
+    file name, from writing to one file. A separator or a character Windows does not
+    take in a file name is replaced.
     """
-    return f"{'' if filename is None else filename}-zPK{asset_pk}"
+    return sanitize_file_name(f"{'' if filename is None else filename}-zPK{asset_pk}")
 
 
 @artifact_processor
