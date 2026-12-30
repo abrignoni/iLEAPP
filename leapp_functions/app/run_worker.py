@@ -39,8 +39,9 @@ def run_summary(modules, plugins):
     def having(status):
         return [module for module in selected if module["module_status"] == status]
 
-    errors = [titles.get(module.get("artifact_name"), module["module_name"])
-              for module in having("Error")]
+    # One that is not in the list can fail too, and only this says so
+    errors = [titles.get(module.get("artifact_name")) or module.get("artifact_name") or module["module_name"]
+              for module in modules if module["module_status"] == "Error"]
     return SimpleNamespace(with_files=len(having("Complete")),
                            without_files=len(having("No files found")),
                            errors=sorted(errors, key=str.upper), run_time=GuiWindow.run_time,

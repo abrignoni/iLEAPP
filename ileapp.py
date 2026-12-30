@@ -641,6 +641,46 @@ class FilesFoundLog:
         self.recorded[id(file_info)] = file_info
 
 
+def run_logarchive_artifacts(loader, lava_db_path, category_folder, seeker, wrap_text, time_offset):
+    """Run the artifacts that read the logarchive table, each recorded with its own status.
+
+    logarchive_artifacts selects rows of that table into its own, and the others read only that one.
+    One that raises is named in the log with its error, and the next one runs. When it is
+    logarchive_artifacts, the others have nothing to read and are recorded as not run."""
+    def run(name):
+        artifact = loader[name]
+        started = perf_counter()
+        try:
+            artifact.method([lava_db_path], category_folder, seeker, wrap_text, time_offset)
+            lava_commit()
+        except Exception as ex:  # pylint: disable=broad-exception-caught
+            logfunc(f'Reading {name} artifact had errors!')
+            logfunc(f'Error was {ex}')
+            logfunc(f'Exception Traceback: {traceback.format_exc()}')
+            logfunc(f'{name} [{artifact.module_name}] artifact failed after {perf_counter() - started:.1f}s')
+            lava_add_module(artifact.module_name, "Error", 1, name)
+            # rows written before the error must not keep the database locked for the next artifact
+            lava_commit()
+            return False
+        lava_add_module(artifact.module_name, "Complete", 1, name)
+        return True
+
+    if not does_table_exist_in_db(lava_db_path, 'logarchive'):
+        return
+    selected = run('logarchive_artifacts')
+    if selected and not does_table_exist_in_db(lava_db_path, 'logarchive_artifacts'):
+        return
+    others = [plugin for plugin in loader.plugins
+              if plugin.module_name == 'logarchive' and plugin.name not in ('logarchive', 'logarchive_artifacts')]
+    if selected:
+        for plugin in others:
+            run(plugin.name)
+        return
+    logfunc(f'{len(others)} artifacts read what logarchive_artifacts selects, so they were not run.')
+    for plugin in others:
+        lava_add_module(plugin.module_name, "Not run", 0, plugin.name)
+
+
 @screen_log_session
 def crunch_artifacts(
         plugins: typing.Sequence[plugin_loader.PluginSpec], extracttype, input_path, out_params, wrap_text,
@@ -868,18 +908,6 @@ def crunch_artifacts(
                     files_log.artifact_starts(plugin)
                     plugin.method(files_found, category_folder, seeker, wrap_text, time_offset)
                     lava_commit()
-                    if plugin.name == 'logarchive':
-                        lava_db_path = os.path.join(out_params.output_folder_base, '_lava_artifacts.db')
-                        if does_table_exist_in_db(lava_db_path, 'logarchive'):
-                            loader["logarchive_artifacts"].method([lava_db_path], category_folder, seeker, wrap_text, time_offset)
-                        if does_table_exist_in_db(lava_db_path, 'logarchive_artifacts'):
-                            unifed_logs_artifacts = []
-                            unifed_logs_artifacts = [plugin.name for plugin in loader.plugins
-                                                     if plugin.module_name=='logarchive'
-                                                     and plugin.name != 'logarchive'
-                                                     and plugin.name != 'logarchive_artifacts']
-                            for unifed_log_artifact in unifed_logs_artifacts:
-                                loader[unifed_log_artifact].method([lava_db_path], category_folder, seeker, wrap_text, time_offset)
                 except Exception as ex:  # pylint: disable=broad-exception-caught
                     logfunc('Reading {} artifact had errors!'.format(plugin.name))
                     logfunc('Error was {}'.format(str(ex)))
@@ -892,6 +920,10 @@ def crunch_artifacts(
                     lava_commit()
                     continue  # nope
                 lava_add_module(plugin.module_name, "Complete", len(files_found), plugin.name)
+                if plugin.name == 'logarchive':
+                    run_logarchive_artifacts(
+                        loader, os.path.join(out_params.output_folder_base, '_lava_artifacts.db'),
+                        category_folder, seeker, wrap_text, time_offset)
             else:
                 lava_add_module(plugin.module_name, "No files found", 0, plugin.name)
                 logfunc("No file found")
