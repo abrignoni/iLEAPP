@@ -66,7 +66,7 @@ class TeamsReport(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
         self.addCleanup(Context.clear)
 
-    def run_teams(self, name, messages):
+    def run_teams(self, name, messages, base_type='richtext', content_type='html'):
         """Output folder of a run of the artifact, with its wrapper, over these messages."""
         output = self.root / name
         database = output / ('data/private/var/mobile/Containers/Shared/AppGroup/A/SkypeSpacesDogfood/B/'
@@ -78,8 +78,8 @@ class TeamsReport(unittest.TestCase):
         db.execute('CREATE TABLE ZTHREAD (ZTHREADTOPIC, ZTSID)')
         db.execute('CREATE TABLE ZSMESSAGE (ZARRIVALTIME, ZIMDISPLAYNAME, ZCONTENT, ZFROM, ZTHREADID, ZTHREADTYPE, '
                    'ZTS_MESSAGEBASETYPE, ZTS_MESSAGECONTENTTYPE, ZTS_ISSENTBYME)')
-        db.executemany("INSERT INTO ZSMESSAGE VALUES (?, 'Ada', ?, '8:a', 't1', 'chat', 'richtext', 'html', 0)",
-                       list(enumerate(messages, 1)))
+        db.executemany("INSERT INTO ZSMESSAGE VALUES (?, 'Ada', ?, '8:a', 't1', 'chat', ?, ?, 0)",
+                       [(number, text, base_type, content_type) for number, text in enumerate(messages, 1)])
         db.commit()
         db.close()
         lavafuncs.initialize_lava(str(output), str(output), 'fs')
@@ -118,6 +118,15 @@ class TeamsReport(unittest.TestCase):
         self.assertEqual(exported, lava)
         self.assertEqual([(row['Message'], row['Raw Message']) for row in timeline], lava)
         self.assertTrue(all(row[0] for row in lava))
+
+    def test_a_tag_typed_in_a_message_of_type_text_is_kept(self):
+        typed = ['Use <b>bold</b> or <br>', 'Rock &amp; Roll', '<script>alert(1)</script>']
+        output = self.run_teams('typed', typed, 'text', 'text')
+        with sqlite3.connect(output / '_lava_artifacts.db') as db:
+            lava = db.execute('SELECT message, raw_message FROM teamsmessages ORDER BY rowid').fetchall()
+        self.assertEqual(lava, [(text, text) for text in typed])
+        page = Page(next((output / '_HTML').rglob('*.temphtml')))
+        self.assertEqual([row[4] for row in page.rows if row], typed)
 
 
 if __name__ == '__main__':

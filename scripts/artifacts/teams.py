@@ -11,28 +11,30 @@ __artifacts_v2__ = {
         "category": "Messaging",
         "notes": "Message is readable text made from the stored HTML. Tags are taken out and "
                  "character codes become characters. Runs of ordinary spaces and line breaks "
-                 "in the HTML are reduced to at most one space, except in a pre tag; a non-"
-                 "breaking space becomes a space and a br tag a line break. Square brackets "
-                 "hold what the text alone would not show: [picture: name], with the alt of "
-                 "the picture's tag or, when that is empty, its title, or [picture, no name]; "
-                 "[quoted: text] for a blockquote tag, or [quoted, no text]; [link: address] "
-                 "when the words of a link are not its address, leaving aside a mailto: prefix "
-                 "and a slash right after the host name; [comment: text] for an HTML comment "
-                 "or other markup that is not a tag, except a DOCTYPE, which is left out; and "
-                 "the name and text of any other tag that is not one of the usual layout and "
-                 "text tags, such as the tags of a threadactivity row. When a tag shown by "
-                 "name holds nothing, its attributes are given instead. [no text] is a message "
-                 "whose HTML holds no text and none of these; any words after it are the last "
-                 "parts of the itemtype values in that HTML. Text hidden by a style is kept. "
-                 "Someone can also type square brackets in a message. Raw Message holds the "
-                 "ZCONTENT value, blank when there is none. It also has the attributes that "
-                 "Message leaves out, such as a picture's address or the eventtime and "
-                 "initiator of a livesharingstopped tag. Message is the same as Raw Message, "
-                 "character codes included, when the stored value has no closed tag, line "
-                 "break tag or picture tag, or when its HTML could not be read. Thread Name is "
-                 "the thread's topic, or its type and ID when it has no topic. Sender is "
-                 "ZFROM. On the threadactivity rows of the tested images it holds the thread's "
-                 "ID, not a person's.",
+                 "in the HTML are reduced to at most one space, except in a pre tag, and left "
+                 "out at the start and end of a message; a non-breaking space becomes a space "
+                 "and a br tag a line break. Square brackets hold what the text alone would "
+                 "not show: [picture: name], with the alt of the picture's tag or, when that "
+                 "is empty, its title, or [picture, no name]; [quoted: text] for a blockquote "
+                 "tag, or [quoted, no text]; [link: address] when the words of a link are not "
+                 "its address, leaving aside a mailto: prefix and a slash right after the host "
+                 "name; [comment: text] for an HTML comment or other markup that is not a tag, "
+                 "except a DOCTYPE, which is left out; and the name and text of any other tag "
+                 "that is not one of the usual layout and text tags, such as the tags of a "
+                 "threadactivity row. When a tag shown by name holds nothing, its attributes "
+                 "are given instead. [no text] is a message whose HTML holds no text and none "
+                 "of these; any words after it are the last parts of the itemtype values in "
+                 "that HTML. Text hidden by a style is kept. Someone can also type square "
+                 "brackets in a message. Raw Message holds the ZCONTENT value, blank when "
+                 "there is none. It also has the attributes that Message leaves out, such as a "
+                 "picture's address or the eventtime and initiator of a livesharingstopped "
+                 "tag. Message is the same as Raw Message, character codes included, when "
+                 "Message Content Type is text, when the stored value has no closed tag, line "
+                 "break tag or picture tag, or when its HTML could not be read. None of the 72 "
+                 "rows of type text with content on the tested images holds a tag, and all of "
+                 "their other rows do. Thread Name is the thread's topic, or its type and ID "
+                 "when it has no topic. Sender is ZFROM. On the threadactivity rows of the "
+                 "tested images it holds the thread's ID, not a person's.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/SkypeSpacesDogfood/*/Skype*.sqlite*',
                  '*/mobile/Containers/Shared/AppGroup/*/SkypeSpacesDogfood/Downloads/*/Images/*'),
         "output_types": "standard",
@@ -286,6 +288,9 @@ def teamsMessages(context):
         timestamp = _convert_teams_timestamp(row['timestamp'])
         media_ref = None
         raw_message = row['ZCONTENT'] or ''
+        # No message of type text holds HTML on the tested images, so a tag in one is its text
+        is_text = row['ZTS_MESSAGECONTENTTYPE'] == 'text'
+        display_message = raw_message if is_text else readable_text(raw_message)
         
         # Process the first cached image associated with the message.
         image_url = _get_first_image_source(raw_message)
@@ -303,7 +308,7 @@ def teamsMessages(context):
             row['ZTS_ISSENTBYME'],
             row['ZIMDISPLAYNAME'] or '',
             row['thread_name'] or '',
-            readable_text(raw_message),
+            display_message,
             media_ref,
             raw_message,
             row['ZFROM'] or '',
