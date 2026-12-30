@@ -23,7 +23,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 443 | `logfunc` | `logfunc(message='')` | (no docstring) |
 | 250 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 124 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
-| 113 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
+| 114 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
 | 109 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
 | 98 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
 | 98 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
@@ -219,6 +219,24 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | | `Context.get_installed_os_version` | `get_installed_os_version()` | Retrieves the OS version of the installed device. |
 | | `Context.clear` | `clear()` | Resets all context-related class variables to None, effectively |
 
+## `scripts.sms_deep`
+
+`scripts/sms_deep.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 6 | `cocoa_to_utc` | `cocoa_to_utc(value)` | Cocoa seconds or nanoseconds to a UTC datetime; '' for an empty or zero value. |
+| 5 | `message_columns` | `message_columns(db)` | The column names of the message table (empty when it is absent). |
+| 5 | `message_text` | `message_text(text, attributed_body)` | message.text, or the text decoded from attributedBody where text is empty. |
+| 5 | `time_first` | `time_first(headers, rows)` | (headers, rows) with the datetime columns moved to the front, in their own order, so the |
+| 2 | `messages_by_guid` | `messages_by_guid(db, guids)` | {guid: (rowid, date, is_from_me, sender_id, text)} for the given message guids. |
+| 2 | `summary_info` | `summary_info(blob)` | message_summary_info as a dict; {} when absent or unreadable. |
+| 2 | `table_exists` | `table_exists(db, name)` | True when the database has a table of that name. |
+| 2 | `typedstream_text` | `typedstream_text(buffer)` | The text of an NSAttributedString typedstream archive, or None when it cannot be read. |
+| 1 | `keyed_archive` | `keyed_archive(blob)` | An NSKeyedArchiver payload as plain Python objects; None when it cannot be read. |
+| 1 | `query_chunks` | `query_chunks(db, sql_template, keys, chunk=400)` | Run sql_template once per chunk of keys; the template holds one {marks} for the placeholders. |
+| 1 | `split_associated_guid` | `split_associated_guid(value)` | associated_message_guid to (part index or None, target message guid). |
+
 ## `scripts.filetype`
 
 `scripts/filetype.py`
@@ -256,24 +274,6 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 2 | `read_life360_rows` | `read_life360_rows(path, query, label)` | Keep a deferred SQLite read failure local to its source file; label is its extraction-relative path. |
 | 2 | `stored_dict` | `stored_dict(value, label)` | Keep an optional object; report a present value with the wrong shape. |
 | 2 | `stored_list` | `stored_list(value, label)` | Keep an optional array; report a present value with the wrong shape. |
-
-## `scripts.sms_deep`
-
-`scripts/sms_deep.py`
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 5 | `cocoa_to_utc` | `cocoa_to_utc(value)` | Cocoa seconds or nanoseconds to a UTC datetime; '' for an empty or zero value. |
-| 5 | `message_columns` | `message_columns(db)` | The column names of the message table (empty when it is absent). |
-| 5 | `message_text` | `message_text(text, attributed_body)` | message.text, or the text decoded from attributedBody where text is empty. |
-| 5 | `time_first` | `time_first(headers, rows)` | (headers, rows) with the datetime columns moved to the front, in their own order, so the |
-| 2 | `messages_by_guid` | `messages_by_guid(db, guids)` | {guid: (rowid, date, is_from_me, sender_id, text)} for the given message guids. |
-| 2 | `table_exists` | `table_exists(db, name)` | True when the database has a table of that name. |
-| 2 | `typedstream_text` | `typedstream_text(buffer)` | The text of an NSAttributedString typedstream archive, or None when it cannot be read. |
-| 1 | `keyed_archive` | `keyed_archive(blob)` | An NSKeyedArchiver payload as plain Python objects; None when it cannot be read. |
-| 1 | `query_chunks` | `query_chunks(db, sql_template, keys, chunk=400)` | Run sql_template once per chunk of keys; the template holds one {marks} for the placeholders. |
-| 1 | `split_associated_guid` | `split_associated_guid(value)` | associated_message_guid to (part index or None, target message guid). |
-| 1 | `summary_info` | `summary_info(blob)` | message_summary_info as a dict; {} when absent or unreadable. |
 
 ## `scripts.sqlcipher_decrypt`
 
