@@ -102,7 +102,8 @@ def _pyinstaller_stubs():
     what is checked is that the spec asks for a package's submodules, the part a
     regenerated spec loses, rather than whatever a local PyInstaller resolves them to."""
     hooks = types.ModuleType('PyInstaller.utils.hooks')
-    hooks.collect_submodules = lambda package: [f'<collect_submodules:{package}>']
+    hooks.collect_submodules = lambda package, filter=None: [  # pylint: disable=redefined-builtin
+        f'<collect_submodules:{package}{" filtered" if filter else ""}>']
     versioninfo = types.ModuleType('PyInstaller.utils.win32.versioninfo')
     for name in ('VSVersionInfo', 'FixedFileInfo', 'StringFileInfo', 'StringTable',
                  'StringStruct', 'VarFileInfo', 'VarStruct'):
@@ -191,6 +192,14 @@ class TestSpec(unittest.TestCase):
         self.assertIn('<collect_submodules:google.protobuf>', hidden,
                       'frozen builds crash on startup without google.protobuf')
         self.assertIn('<collect_submodules:PIL>', hidden)
+
+    def test_pycryptodome_is_collected_without_its_tests(self):
+        hidden = _run_spec('linux', onefile=False)[0]['Analysis'].kwargs['hiddenimports']
+        self.assertIn('<collect_submodules:Crypto filtered>', hidden,
+                      'pycryptodome 4 imports its curve modules by name, which PyInstaller cannot follow')
+        for name, ships in (('Crypto', True), ('Crypto.PublicKey._nist_ecc', True),
+                            ('Crypto.SelfTest', False), ('Crypto.SelfTest.PublicKey', False)):
+            self.assertEqual(self.driver.ships_from_crypto(name), ships, name)
 
     def test_the_folder_build_is_iLEAPP_with_ileapp_inside(self):  # pylint: disable=invalid-name
         calls, _ = _run_spec('linux', onefile=False)
