@@ -103,7 +103,7 @@ import os
 import io
 import nska_deserialize as nd
 from scripts.ilapfuncs import (artifact_processor, does_table_exist_in_db, logfunc,
-                               open_sqlite_db_readonly)
+                               open_sqlite_db_readonly, sanitize_file_name)
 
 
 def deep_get(data, path, default=''):
@@ -175,7 +175,7 @@ def has_cloudkit_table(file_found):
 
 def write_debug_bplist(report_folder, prefix, z_pk, data):
     """Writes extracted blobs to the report folder for validation."""
-    filename = os.path.join(report_folder, f'{prefix}_{z_pk}.bplist')
+    filename = os.path.join(report_folder, sanitize_file_name(f'{prefix}_{z_pk}.bplist'))
     with open(filename, "wb") as f:
         f.write(data)
 

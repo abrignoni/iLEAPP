@@ -97,7 +97,7 @@ __artifacts_v2__ = {
 import os
 import nska_deserialize as nd
 from packaging import version
-from scripts.ilapfuncs import artifact_processor, check_in_embedded_media, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS
+from scripts.ilapfuncs import artifact_processor, check_in_embedded_media, get_file_path, get_sqlite_db_records, null_absent_columns, logfunc, iOS, sanitize_file_name
 
 @artifact_processor
 def Ph015_1PeopleFacesNADPhDaPsql(context):
@@ -405,7 +405,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
 
             # zPerson.ZCONTACTMATCHINGDICTIONARY-PLIST
             if row[3] is not None:
-                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + row[89] + '.plist')
+                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + sanitize_file_name(row[89]) + '.plist')
                 with open(pathto, 'ab') as wf:
                     wf.write(row[3])
 
@@ -910,7 +910,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
 
             # zPerson.ZCONTACTMATCHINGDICTIONARY-PLIST
             if row[3] is not None:
-                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + row[105] + '.plist')
+                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + sanitize_file_name(row[105]) + '.plist')
                 with open(pathto, 'ab') as wf:
                     wf.write(row[3])
 
@@ -1434,7 +1434,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
 
             # zPerson.ZCONTACTMATCHINGDICTIONARY-PLIST
             if row[3] is not None:
-                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + row[107] + '.plist')
+                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + sanitize_file_name(row[107]) + '.plist')
                 with open(pathto, 'ab') as wf:
                     wf.write(row[3])
 
@@ -1965,7 +1965,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
 
             # zPerson.ZCONTACTMATCHINGDICTIONARY-PLIST
             if row[5] is not None:
-                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + row[111] + '.plist')
+                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + sanitize_file_name(row[111]) + '.plist')
                 with open(pathto, 'ab') as wf:
                     wf.write(row[5])
 
@@ -2501,7 +2501,7 @@ def Ph015_1PeopleFacesNADPhDaPsql(context):
 
             # zPerson.ZCONTACTMATCHINGDICTIONARY-PLIST
             if row[5] is not None:
-                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + row[112] + '.plist')
+                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + sanitize_file_name(row[112]) + '.plist')
                 with open(pathto, 'ab') as wf:
                     wf.write(row[5])
 
@@ -2963,7 +2963,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
 
             # zPerson.ZCONTACTMATCHINGDICTIONARY-PLIST
             if row[3] is not None:
-                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + row[89] + '.plist')
+                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + sanitize_file_name(row[89]) + '.plist')
                 with open(pathto, 'ab') as wf:
                     wf.write(row[3])
 
@@ -3468,7 +3468,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
 
             # zPerson.ZCONTACTMATCHINGDICTIONARY-PLIST
             if row[3] is not None:
-                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + row[105] + '.plist')
+                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + sanitize_file_name(row[105]) + '.plist')
                 with open(pathto, 'ab') as wf:
                     wf.write(row[3])
 
@@ -3992,7 +3992,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
 
             # zPerson.ZCONTACTMATCHINGDICTIONARY-PLIST
             if row[3] is not None:
-                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + row[107] + '.plist')
+                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + sanitize_file_name(row[107]) + '.plist')
                 with open(pathto, 'ab') as wf:
                     wf.write(row[3])
 
@@ -4523,7 +4523,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
 
             # zPerson.ZCONTACTMATCHINGDICTIONARY-PLIST
             if row[5] is not None:
-                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + row[111] + '.plist')
+                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + sanitize_file_name(row[111]) + '.plist')
                 with open(pathto, 'ab') as wf:
                     wf.write(row[5])
 
@@ -5059,7 +5059,7 @@ def Ph015_2PeopleFacesNADSyndPL(context):
 
             # zPerson.ZCONTACTMATCHINGDICTIONARY-PLIST
             if row[5] is not None:
-                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + row[112] + '.plist')
+                pathto = os.path.join(report_folder, 'zPerson-ContactMatchingDict_' + sanitize_file_name(row[112]) + '.plist')
                 with open(pathto, 'ab') as wf:
                     wf.write(row[5])
 

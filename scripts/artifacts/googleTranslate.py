@@ -83,7 +83,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from scripts.filetype import audio_match
 from scripts.html_safe import safe_local_path
-from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, does_table_exist_in_db
+from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, does_table_exist_in_db, \
+    sanitize_file_name
 
 @artifact_processor
 def googleTranslateHistory(context):
@@ -189,7 +190,7 @@ def googleTranslateTts(context):
             mimetype = audio_match(audio)
             if bool(mimetype):
                 Path(f'{report_folder}').mkdir(parents=True, exist_ok=True)
-                audio_filename = f'audio_{record[0]}.{mimetype.extension}'
+                audio_filename = sanitize_file_name(f'audio_{record[0]}.{mimetype.extension}')
                 audio_path = os.path.join(report_folder, audio_filename)
                 with open(audio_path, "wb") as audio_file:
                     audio_file.write(audio)

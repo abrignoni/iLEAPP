@@ -58,7 +58,7 @@ import sqlite3
 import tarfile
 import tempfile
 import zlib
-from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, does_column_exist_in_db, convert_unix_ts_to_utc, get_sysdiagnose_files, logfunc
+from scripts.ilapfuncs import artifact_processor, get_sqlite_db_records, does_column_exist_in_db, convert_unix_ts_to_utc, get_sysdiagnose_files, sysdiagnose_copy_path, logfunc
 
 @artifact_processor
 def tcc(context):
@@ -70,6 +70,7 @@ def tcc(context):
     temp_dir = tempfile.mkdtemp(prefix='tcc_sysdiag_', dir=base_temp)
 
     db_paths_to_query = []
+    archive_folders = {}
     
     # Catch TCC.db, TCC.db-wal, and TCC.db-shm to ensure complete extraction
     pattern = re.compile(r"TCC\.db(?:-wal|-shm)?$")
@@ -80,28 +81,32 @@ def tcc(context):
                 continue
 
             source_name = str(context.get_relative_path(source_path))
-            source_paths.add(source_path)
 
             # If it's a standalone extraction on disk, bypass the stream extraction and queue it for querying directly
             if ' >> ' not in source_path and not source_path.endswith('.tar.gz'):
+                source_paths.add(source_path)
                 if source_path.endswith('TCC.db'):
                     db_paths_to_query.append((source_path, source_name))
                 continue
 
             # Reconstruct the internal archive directory structure to ensure the db, wal, and shm remain adjacent
-            parts = source_path.split(' >> ')
-            if len(parts) == 2:
-                archive_name = os.path.basename(parts[0])
-                inner_path = parts[1].lstrip('/\\')
-                out_path = os.path.join(temp_dir, archive_name, inner_path)
-            else:
-                # Fallback format for unexpected virtual path yields
-                safe_name = source_path.replace(':', '_').replace('/', os.sep).replace('\\', os.sep).replace('>', '_')
-                out_path = os.path.join(temp_dir, safe_name)
-
-            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+            # Each archive gets a folder of its own, since two can have the same file name.
+            archive, _, member_name = source_path.partition(' >> ')
+            archive_folder = archive_folders.setdefault(
+                archive, os.path.join(temp_dir, str(len(archive_folders))))
+            out_path = sysdiagnose_copy_path(archive_folder, member_name)
+            if out_path is None:
+                logfunc(f'TCC: {member_name!r} in {os.path.basename(archive)} was not read: '
+                        'its stored name leads out of the folder made for it.')
+                continue
+            if os.path.lexists(out_path):
+                logfunc(f'TCC: {member_name!r} in {os.path.basename(archive)} was not read: '
+                        'an earlier file of the archive has the same path.')
+                continue
+            source_paths.add(source_path)
 
             try:
+                os.makedirs(os.path.dirname(out_path), exist_ok=True)
                 with open(out_path, 'wb') as f_out:
                     if hasattr(file_obj, 'buffer'):
                         shutil.copyfileobj(file_obj.buffer, f_out)
