@@ -376,6 +376,14 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | ---: | --- | --- | --- |
 | 2 | `template_bodies` | `template_bodies(chat_db)` | {ZWAMESSAGE.Z_PK: body} of the template messages of a ChatStorage.sqlite that have no ZTEXT. |
 
+## `scripts.artifacts.messageHtml`
+
+`scripts/artifacts/messageHtml.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 1 | `readable_text` | `readable_text(stored)` | The text of a message stored as HTML; anything else is returned as it is, and so is HTML |
+
 ## `scripts.chat_rendering`
 
 `scripts/chat_rendering.py`
