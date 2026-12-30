@@ -62,6 +62,8 @@ stubbed out).
   (`kleinanzeigen.de.py`), which ships and loads but is not analysed.
 - `google.protobuf` and `PIL` are still collected whole, for the vendored blackboxprotobuf
   and the PIL plugins the hook leaves out.
+- `Crypto` (pycryptodome) is collected whole too, without its test suite: version 4 imports the
+  module of an elliptic curve by a name built at run time.
 - The Unified Log parser, when `admin/scripts/fetch_unifiedlog_iterator.py` has put it in
   `bin/`, as a binary at `bin/` (only binaries keep their execute bit), never without its
   Apache-2.0 licence and its third-party notices. `scripts/unifiedlogs.py` looks for it at
@@ -107,7 +109,8 @@ refuses to build one layout over the other; `--clean` is the explicit way.
 
 `--version` against `data/leapp_config.json`; a run over an empty extraction, which loads
 and runs every artifact and writes a report; a run over the NTFS raw fixture, whose log has
-to show the walk; the bundled parser, run from where the app looks for it, with its
+to show the walk; a run over a made-up Find My record, whose artifact has to end `Complete`
+with 7 rows, because an artifact that fails leaves the exit code at 0; the bundled parser, run from where the app looks for it, with its
 licence and notices beside it (read from the archive inside the executable for
 `--onefile`); and `ileapp --selfcheck`, which takes the window's path, starts Tk, loads the
 images from `assets/` and every artifact, then exits before drawing a window. The
