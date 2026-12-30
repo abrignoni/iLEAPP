@@ -7,25 +7,36 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '6.0',
 'date': '2026-05-26',
 'reuirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': "Value labels in this report are the module author's working interpretations from testing. The"
-' module cites no source for any of them, marked StillTesting or not. Each label carries the stored value.'
-' A value with no label is shown as Unknown-New-Value! with the stored number.'
-' The label for 0 (Single_Asset) is also in the cloud pick type column of assets in bursts of several,'
-' on abe_ios16, felix23_ios16 and wilkerson_iphone16_ios26, and the label for 4 (KeyImage) is on up to'
-' 23 assets of one burst on abe_ios16. One asset there has the value 12, which has no label.'
-' It is not established whether a value that a label calls Selected or Picked was set by the user or'
-' by Photos. The module does not define LPL, PL or RT. The author\'s query repository uses PL for Photo'
-' Library (https://github.com/ScottKjr3347/iOS_Local_PL_Photos.sqlite_Queries/blob/860ea4c4ebf80a827bee5c4b639d848bf1350d7b/README.md?plain=1#L1). What RT means is not established.'
-' Date Created is shown to the whole second, so frames of one burst can show the same time. Assets in'
-' the trash (ZTRASHEDSTATE 1) are included and not marked: 537 of the 948 rows on abe_ios16. Ph003.1'
-' lists them. The burst identifier (ZAVALANCHEUUID) is not shown, and an asset that has one but holds 0 in both pick types is not listed.'
-' Rows have been seen on iOS 16, 17 and 26. The iOS 11 to 13 query gave none on the two images tried.'
-' iOS 27 is read with the same query as iOS 26. No iOS 27 image is in sample_data.',
+'notes': ("Value labels in this report are the module author's working interpretations from "
+                 "testing. The module cites no source for any of them, marked StillTesting or not. Each "
+                 "label carries the stored value. A value with no label is shown as Unknown-New-Value! "
+                 "with the stored number. The label for 0 (Single_Asset) is also in the cloud pick type "
+                 "column of assets in bursts of several, on abe_ios16, felix23_ios16 and "
+                 "wilkerson_iphone16_ios26, and the label for 4 (KeyImage) is on up to 23 assets of one "
+                 "burst on abe_ios16. One asset there has the value 12, which has no label. It is not "
+                 "established whether a value that a label calls Selected or Picked was set by the user or"
+                 " by Photos. The module does not define LPL, PL or RT. The author's query repository uses"
+                 " PL for Photo Library "
+                 "(https://github.com/ScottKjr3347/iOS_Local_PL_Photos.sqlite_Queries/blob/860ea4c4ebf80a827bee5c4b639d848bf1350d7b/README.md?plain=1#L1)."
+                 " What RT means is not established. Date Created is shown to the whole second, so frames "
+                 "of one burst can show the same time. Assets with ZTRASHEDSTATE 1 are included. Trashed "
+                 "State shows ZTRASHEDSTATE: 1 on 537 of the 948 rows on abe_ios16 and 0 on every row of "
+                 "felix23_ios16, felix_ios17 and wilkerson_iphone16_ios26. A blank means the store holds "
+                 "no value. A label with Visible in it does not mean the asset is outside the trash: one "
+                 "row on abe_ios16 has Visibility State 0 and Trashed State 1. This report does not show "
+                 "who or what set the trashed state. On iOS 16 and later Ph003.1 shows the share "
+                 "participant recorded for it, when there is one. In the PhotoData stores of the 27 images"
+                 " in sample_data, every asset with 1 has a trashed date and no asset with 0 has one. That"
+                 " date is not shown here. Ph003.1 lists the assets with 1 and shows it. The burst "
+                 "identifier (ZAVALANCHEUUID) is not shown, and an asset that has one but holds 0 in both "
+                 "pick types is not listed. Rows have been seen on iOS 16, 17 and 26. The iOS 11 to 13 "
+                 "query gave none on the two images tried. iOS 27 is read with the same query as iOS 26. "
+                 "No iOS 27 image is in sample_data."),
 'paths': ('*/PhotoData/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "stack-2",
@@ -67,21 +78,26 @@ __artifacts_v2__ = {
 ' https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
 'category': 'Photos.sqlite',
-'notes': "Value labels in this report are the module author's working interpretations from testing. The"
-' module cites no source for any of them, marked StillTesting or not. Each label carries the stored value.'
-' A value with no label is shown as Unknown-New-Value! with the stored number.'
-' It is not established whether a value that a label calls Selected or Picked was set by the user or'
-' by Photos. The module does not define LPL, PL or RT. The author\'s query repository uses PL for Photo'
-' Library (https://github.com/ScottKjr3347/iOS_Local_PL_Photos.sqlite_Queries/blob/860ea4c4ebf80a827bee5c4b639d848bf1350d7b/README.md?plain=1#L1). What RT means is not established.'
-' Date Created is shown to the whole second, so frames of one burst can show the same time. Assets in'
-' the trash (ZTRASHEDSTATE 1) are included and not marked. The burst identifier (ZAVALANCHEUUID) is'
-' not shown, and an asset that has one but holds 0 in both pick types is not listed.'
-' Of 27 images run, two hold this store (dexter_ios18 and wilkerson_iphone16_ios26), and neither gave rows.',
+'notes': ("Value labels in this report are the module author's working interpretations from "
+                 "testing. The module cites no source for any of them, marked StillTesting or not. Each "
+                 "label carries the stored value. A value with no label is shown as Unknown-New-Value! "
+                 "with the stored number. It is not established whether a value that a label calls "
+                 "Selected or Picked was set by the user or by Photos. The module does not define LPL, PL "
+                 "or RT. The author's query repository uses PL for Photo Library "
+                 "(https://github.com/ScottKjr3347/iOS_Local_PL_Photos.sqlite_Queries/blob/860ea4c4ebf80a827bee5c4b639d848bf1350d7b/README.md?plain=1#L1)."
+                 " What RT means is not established. Date Created is shown to the whole second, so frames "
+                 "of one burst can show the same time. Assets with ZTRASHEDSTATE 1 are included. Trashed "
+                 "State shows ZTRASHEDSTATE, and a blank means the store holds no value. This report does "
+                 "not show who or what set the trashed state. Ph003.3 shows the share participant recorded"
+                 " for it, when there is one. The trashed date is not shown here. Ph003.3 lists the assets"
+                 " with 1 and shows it. The burst identifier (ZAVALANCHEUUID) is not shown, and an asset "
+                 "that has one but holds 0 in both pick types is not listed. Of 27 images run, two hold "
+                 "this store (dexter_ios18 and wilkerson_iphone16_ios26), and neither gave rows."),
 'paths': ('*/mobile/Library/Photos/Libraries/Application/com.apple.GenerativePlayground/00000000-0000-0000-0000-000000000001.photoslibrary/database/Photos.sqlite*',),
 "output_types": ["standard", "tsv", "none"],
 "artifact_icon": "stack-2",
@@ -151,6 +167,11 @@ def Ph009_1BurstAvalanchePhDaPsql(context):
             WHEN 2 THEN '2-Not-Visible-PL-CameraRoll-2'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZVISIBILITYSTATE || ''
         END AS 'zAsset-Visibility State',
+        CASE zAsset.ZTRASHEDSTATE
+            WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
+            WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
+            ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZDIRECTORY AS 'zAsset-Directory-Path',
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
@@ -171,21 +192,22 @@ def Ph009_1BurstAvalanchePhDaPsql(context):
         db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
-            row[10], row[11], row[12]))
+            row[10], row[11], row[12], row[13]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
         'zAsset-Avalanche_Pick_Type-BurstAsset-1',
         'zAddAssetAttr-Cloud_Avalanche_Pick_Type-BurstAsset-2',
         'zAsset-Visibility State-3',
-        'zAsset-Directory-Path-4',
-        'zAsset-Filename-5',
-        'zAddAssetAttr- Original Filename-6',
-        'zCldMast- Original Filename-7',
-        'zCldMast-Import Session ID-8',
-        'zAsset-zPK-9',
-        'zAddAssetAttr-zPK-10',
-        'zAsset-UUID-11',
-        'zAddAssetAttr-Master Fingerprint-12')
+        'zAsset-Trashed State-RecentlyDeleted-4',
+        'zAsset-Directory-Path-5',
+        'zAsset-Filename-6',
+        'zAddAssetAttr- Original Filename-7',
+        'zCldMast- Original Filename-8',
+        'zCldMast-Import Session ID-9',
+        'zAsset-zPK-10',
+        'zAddAssetAttr-zPK-11',
+        'zAsset-UUID-12',
+        'zAddAssetAttr-Master Fingerprint-13')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
         return data_headers, data_list, source_path
@@ -225,6 +247,11 @@ def Ph009_1BurstAvalanchePhDaPsql(context):
             WHEN 2 THEN '2-Not-Visible-PL-CameraRoll-2'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZVISIBILITYSTATE || ''
         END AS 'zAsset-Visibility State',
+        CASE zAsset.ZTRASHEDSTATE
+            WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
+            WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
+            ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZDIRECTORY AS 'zAsset-Directory-Path',
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
@@ -245,21 +272,22 @@ def Ph009_1BurstAvalanchePhDaPsql(context):
         db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
-            row[10], row[11], row[12]))
+            row[10], row[11], row[12], row[13]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
         'zAsset-Avalanche_Pick_Type-BurstAsset-1',
         'zAddAssetAttr-Cloud_Avalanche_Pick_Type-BurstAsset-2',
         'zAsset-Visibility State-3',
-        'zAsset-Directory-Path-4',
-        'zAsset-Filename-5',
-        'zAddAssetAttr- Original Filename-6',
-        'zCldMast- Original Filename-7',
-        'zCldMast-Import Session ID-8',
-        'zAsset-zPK-9',
-        'zAddAssetAttr-zPK-10',
-        'zAsset-UUID-11',
-        'zAddAssetAttr-Master Fingerprint-12')
+        'zAsset-Trashed State-RecentlyDeleted-4',
+        'zAsset-Directory-Path-5',
+        'zAsset-Filename-6',
+        'zAddAssetAttr- Original Filename-7',
+        'zCldMast- Original Filename-8',
+        'zCldMast-Import Session ID-9',
+        'zAsset-zPK-10',
+        'zAddAssetAttr-zPK-11',
+        'zAsset-UUID-12',
+        'zAddAssetAttr-Master Fingerprint-13')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
         return data_headers, data_list, source_path
@@ -304,6 +332,11 @@ def Ph009_1BurstAvalanchePhDaPsql(context):
             WHEN 2 THEN '2-Not-Visible-PL-CameraRoll-2'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZVISIBILITYSTATE || ''
         END AS 'zAsset-Visibility State',
+        CASE zAsset.ZTRASHEDSTATE
+            WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
+            WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
+            ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZDIRECTORY AS 'zAsset-Directory-Path',
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
@@ -325,23 +358,24 @@ def Ph009_1BurstAvalanchePhDaPsql(context):
         db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
-            row[10], row[11], row[12], row[13], row[14]))
+            row[10], row[11], row[12], row[13], row[14], row[15]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
         'zAsset-Avalanche_Kind-1',
         'zAsset-Avalanche_Pick_Type-BurstAsset-2',
         'zAddAssetAttr-Cloud_Avalanche_Pick_Type-BurstAsset-3',
         'zAsset-Visibility State-4',
-        'zAsset-Directory-Path-5',
-        'zAsset-Filename-6',
-        'zAddAssetAttr- Original Filename-7',
-        'zCldMast- Original Filename-8',
-        'zCldMast-Import Session ID-9',
-        'zAsset-zPK-10',
-        'zAddAssetAttr-zPK-11',
-        'zAsset-UUID-12',
-        'zAddAssetAttr-Original Stable Hash-13',
-        'zAddAssetAttr.Adjusted Stable Hash-14')
+        'zAsset-Trashed State-RecentlyDeleted-5',
+        'zAsset-Directory-Path-6',
+        'zAsset-Filename-7',
+        'zAddAssetAttr- Original Filename-8',
+        'zCldMast- Original Filename-9',
+        'zCldMast-Import Session ID-10',
+        'zAsset-zPK-11',
+        'zAddAssetAttr-zPK-12',
+        'zAsset-UUID-13',
+        'zAddAssetAttr-Original Stable Hash-14',
+        'zAddAssetAttr.Adjusted Stable Hash-15')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
         return data_headers, data_list, source_path
@@ -406,6 +440,11 @@ def Ph009_3BurstAvalancheGenPlayPsql(context):
             WHEN 2 THEN '2-Not-Visible-PL-CameraRoll-2'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZVISIBILITYSTATE || ''
         END AS 'zAsset-Visibility State',
+        CASE zAsset.ZTRASHEDSTATE
+            WHEN 0 THEN '0-Asset Not In Trash-Recently Deleted-0'
+            WHEN 1 THEN '1-Asset In Trash-Recently Deleted-1'
+            ELSE 'Unknown-New-Value!: ' || zAsset.ZTRASHEDSTATE || ''
+        END AS 'zAsset-Trashed State-RecentlyDeleted',
         zAsset.ZDIRECTORY AS 'zAsset-Directory-Path',
         zAsset.ZFILENAME AS 'zAsset-Filename',
         zAddAssetAttr.ZORIGINALFILENAME AS 'zAddAssetAttr- Original Filename',
@@ -427,23 +466,24 @@ def Ph009_3BurstAvalancheGenPlayPsql(context):
         db_records = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
         for row in db_records:
             data_list.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9],
-            row[10], row[11], row[12], row[13], row[14]))
+            row[10], row[11], row[12], row[13], row[14], row[15]))
 
         data_headers = (('zAsset-Date Created-0', 'datetime'),
         'zAsset-Avalanche_Kind-1',
         'zAsset-Avalanche_Pick_Type-BurstAsset-2',
         'zAddAssetAttr-Cloud_Avalanche_Pick_Type-BurstAsset-3',
         'zAsset-Visibility State-4',
-        'zAsset-Directory-Path-5',
-        'zAsset-Filename-6',
-        'zAddAssetAttr- Original Filename-7',
-        'zCldMast- Original Filename-8',
-        'zCldMast-Import Session ID-9',
-        'zAsset-zPK-10',
-        'zAddAssetAttr-zPK-11',
-        'zAsset-UUID-12',
-        'zAddAssetAttr-Original Stable Hash-13',
-        'zAddAssetAttr.Adjusted Stable Hash-14')
+        'zAsset-Trashed State-RecentlyDeleted-5',
+        'zAsset-Directory-Path-6',
+        'zAsset-Filename-7',
+        'zAddAssetAttr- Original Filename-8',
+        'zCldMast- Original Filename-9',
+        'zCldMast-Import Session ID-10',
+        'zAsset-zPK-11',
+        'zAddAssetAttr-zPK-12',
+        'zAsset-UUID-13',
+        'zAddAssetAttr-Original Stable Hash-14',
+        'zAddAssetAttr.Adjusted Stable Hash-15')
 # data_list = get_sqlite_db_records(source_path, null_absent_columns(source_path, query))
 
         return data_headers, data_list, source_path

@@ -142,6 +142,19 @@ class ShutdownEOFTests(unittest.TestCase):
         self.assertEqual(reboots, [])
         log.assert_called_once()
 
+    def test_sigterm_number_counts_the_sigterm_lines_of_each_file(self):
+        first = ('SIGTERM: [1700000000]\n' + client(1) + 'SIGTERM: [1700000100]\n').encode()
+        second = b'SIGTERM: [1700000200]\n'
+        with tempfile.TemporaryDirectory() as root:
+            files = []
+            for name, data in (('shutdown.log', first), ('shutdown.0.log', second)):
+                (Path(root) / name).write_bytes(data)
+                files.append(str(Path(root) / name))
+            headers, rows, _ = mod.sysShutdownReboots.__wrapped__(FileContext(root, files))
+        number = headers.index('SIGTERM Number')
+        self.assertEqual([(row[number], row[-1]) for row in rows],
+                         [(1, 'shutdown.log'), (2, 'shutdown.log'), (1, 'shutdown.0.log')])
+
 
 if __name__ == '__main__':
     unittest.main()

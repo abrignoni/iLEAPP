@@ -4,27 +4,36 @@ __artifacts_v2__ = {
         "description": "Parses the rows of model_TSInteraction in the encrypted Signal database: messages with their direction, author, conversation and body, and other interaction records, which are labelled by their record type.",
         "author": "Alexis Brignoni, Claude",
         "creation_date": "2026-07-26",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Messaging",
         "notes": ("Signal's database is encrypted and needs the device's keychain. When none is supplied "
                  "with --keychain or the keychain field in the GUI, a keychain the extraction carries as "
                  "extra/KeychainDump/backup_keychain_v2.plist or keychain-backup.plist is used. Received "
                  "Timestamp is the stored receivedAtTimestamp. On rows that are not Incoming it is a time "
-                 "the app set for the record, not a receipt by anyone. Conversation With is blank for "
-                 "group conversations; Thread ID keeps the rows of one group together, and Signal - "
-                 "Conversations gives the group's name for that Thread ID. Other record types are shown by"
-                 " number, among them 9 errorMessage, 10 infoMessage and 20 call. Author reads Signed-in "
-                 "account on Outgoing rows, which store no author. Attachments and Attachment Count cover "
-                 "only files found in the extraction that the model_TSAttachment table links to a message."
-                 " Newer databases keep attachments in the Attachment and MessageAttachmentReference "
-                 "tables, which are not read, so a 0 does not show that a message had none. Read, Voice "
-                 "Message, View Once and Remotely Deleted show Yes for a stored value other than 0, No for"
-                 " a stored 0, and are blank where the value is NULL or the column is absent from this "
-                 "database version. Voice Message is not stored on Incoming messages, nor Read on Outgoing"
-                 " ones. Reference: Signal-iOS, 'SDSRecordType.swift (errorMessage = 9, infoMessage = 10, "
+                 "the app set for the record, not a receipt by anyone. Group Name is groupName from the "
+                 "archive in the thread's groupModel: the name last saved on this device, which need not "
+                 "be the name at the time of the row. It is blank on threads that are not groups, on a "
+                 "group with no stored name or an archive that does not decode, and where the thread "
+                 "record or the groupModel column is missing. Conversation With is the thread's "
+                 "contactPhoneNumber or contactUUID, or Group Name where neither holds a value. The "
+                 "conversation view uses it as the label. Thread ID keeps the rows of one group together, "
+                 "and tells apart groups of the same name. Other record types are shown by number, among "
+                 "them 9 errorMessage, 10 infoMessage and 20 call. Author reads Signed-in account on "
+                 "Outgoing rows, which store no author. Attachments and Attachment Count cover only files "
+                 "found in the extraction that the model_TSAttachment table links to a message. Newer "
+                 "databases keep attachments in the Attachment and MessageAttachmentReference tables, "
+                 "which are not read, so a 0 does not show that a message had none. Read, Voice Message, "
+                 "View Once and Remotely Deleted show Yes for a stored value other than 0, No for a stored"
+                 " 0, and are blank where the value is NULL or the column is absent from this database "
+                 "version. Voice Message is not stored on Incoming messages, nor Read on Outgoing ones. "
+                 "Reference: Signal-iOS, 'SDSRecordType.swift (errorMessage = 9, infoMessage = 10, "
                  "incomingMessage = 19, call = 20, outgoingMessage = 21)', "
                  "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Storage/Database/SDSRecordType.swift#L18-L26"
+                 " 'TSGroupModel.m (groupName)', "
+                 "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Groups/TSGroupModel.m#L101-L104"
+                 " 'TSGroupThread.swift (groupModel replaced on update)', "
+                 "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Threads/TSGroupThread.swift#L163-L183"
                  " 'TSInteraction.h (receivedAtTimestamp)', "
                  "https://github.com/signalapp/Signal-iOS/blob/a9f55ea599561e6d3bcee87d4f1540a7191b28dc/SignalServiceKit/Messages/Interactions/TSInteraction.h#L97-L109"
                  " Reference: SQLCipher documentation, 'cipher_plaintext_header_size', "
@@ -373,6 +382,14 @@ def _group_name(blob):
     return str(model.get('groupName') or '') if isinstance(model, dict) else ''
 
 
+def _group_names(connection):
+    """{thread uniqueId: group name} for the threads that hold a groupModel."""
+    if 'groupModel' not in _table_columns(connection, 'model_TSThread'):
+        return {}
+    return {thread_id: _group_name(group_model) for thread_id, group_model in connection.execute(
+        'SELECT uniqueId, groupModel FROM model_TSThread WHERE groupModel IS NOT NULL')}
+
+
 @artifact_processor
 def get_signalIOSMessages(context):
     data_list = []
@@ -383,6 +400,7 @@ def get_signalIOSMessages(context):
             connection.close()
             continue
         attachments_by_message = _attachments_by_message(context, connection)
+        group_names = _group_names(connection)
         cursor = connection.cursor()
         cursor.execute(f'''
         SELECT
@@ -403,16 +421,18 @@ def get_signalIOSMessages(context):
             author = row[4] or row[5] or ('Signed-in account' if row[2] == RECORD_TYPE_OUTGOING else '')
             # A message can carry several attachments, so the media cell takes a list
             attachments = attachments_by_message.get(row[15], [])
+            group_name = group_names.get(row[6], '')
             data_list.append((
                 convert_unix_ts_to_utc(row[0]),
                 convert_unix_ts_to_utc(row[1]),
                 convert_unix_ts_to_utc(row[12]) if row[12] else '',
                 direction,
                 author,
-                row[16] or row[17] or '',
+                row[16] or row[17] or group_name,
                 row[3] or '',
                 attachments,
                 len(attachments),
+                group_name,
                 _yes_no(row[7]),
                 _yes_no(row[8]),
                 _yes_no(row[9]),
@@ -433,6 +453,7 @@ def get_signalIOSMessages(context):
         'Message',
         ('Attachments', 'media'),
         'Attachment Count',
+        'Group Name',
         'Read',
         'Voice Message',
         'View Once',

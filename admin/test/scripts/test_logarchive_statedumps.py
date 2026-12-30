@@ -169,6 +169,10 @@ class ChainTest(unittest.TestCase):
         self.assertEqual(row[:7], ('kTCCServiceCamera', '', '0x7f0b0000a000', 'Allowed', 'Entitled', '2', ''))
         self.assertIn('Service: kTCCServiceMicrophone', row[8])
 
+    def test_tcc_text_that_no_database_can_hold_is_shown_as_an_escape(self):
+        entry = logarchive._tcc_cache_entries('title\n{"svc \\udfa7": {"x": "cut \\ud83c"}}')[0]  # pylint: disable=protected-access
+        self.assertEqual((entry['service'], entry['record']), ('svc \\udfa7', 'cut \\ud83c'))
+
     def test_tcc_summary_collapses_identical_entries(self):
         rows = {(row[0], row[1], row[2], row[3], row[4], row[5]): row[6:] for row in self.db.execute(
             'SELECT process_image_path, process_id, service_as_logged, auth_right_as_logged, reason_as_logged, '

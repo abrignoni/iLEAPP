@@ -1,0 +1,25 @@
+name: Cached heicreader wheel
+description: >-
+  Restores the heicreader wheel for this runner from actions/cache, keyed by the sha256 in
+  requirements.txt, so admin/scripts/install_requirements.py does not download it in every job.
+  Use it after setup-python and before the install. The installer checks the sha256 of the
+  restored file too, and leaves a wheel it had to download in the same folder for the cache.
+
+runs:
+  using: composite
+  steps:
+    - id: wheel
+      shell: bash
+      working-directory: admin/scripts
+      run: |
+        python - >> "$GITHUB_OUTPUT" <<'PY'
+        import install_requirements as installer
+        with open(installer.REQUIREMENTS, encoding='utf-8') as handle:
+            url = installer.wheel_for_this_platform(handle.read())
+        print('sha256=' + installer.split_sha256(url)[1])
+        PY
+
+    - uses: actions/cache@v6
+      with:
+        path: ${{ runner.temp }}/heicreader-wheel
+        key: heicreader-${{ steps.wheel.outputs.sha256 }}

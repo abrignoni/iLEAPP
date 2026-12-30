@@ -294,6 +294,24 @@ has the rest.
 A Linux build needs the glibc of the machine that built it, or newer. A build made on a newer
 distribution will not start on older ones; build on Ubuntu 22.04 to match the release builds.
 
+### HEIC images
+
+iLEAPP shows HEIC images with the decoder of the computer it runs on. Without one, the original
+file is attached instead, and the report and the log say so.
+
+- macOS: nothing to install.
+- Windows: install the HEIF Image Extensions and the HEVC Video Extensions from the Microsoft Store.
+- Ubuntu 24.04, Debian 13 and newer: `sudo apt install libheif1 libheif-plugin-libde265`
+- Ubuntu 22.04 and Debian 12: `sudo apt install libheif1`
+- Fedora: `sudo dnf install libheif-freeworld`, after adding
+  [RPM Fusion free](https://rpmfusion.org/Configuration)
+
+The report links the original below each converted image. When the decoder refuses a damaged HEIC, the
+parts that can still be read are shown, with stripes where parts are missing and the number of parts read.
+
+A damaged HEIC can come out as a picture that is partly wrong with no error, above all on Linux.
+[heicreader's README](https://github.com/abrignoni/heicreader#damaged-files) has the measurements.
+
 ## Code signing policy
 
 Windows releases after v2026.5.0 are signed with
@@ -349,7 +367,7 @@ used: the name and the version.
 ## Licence
 
 iLEAPP's code is under the MIT licence (`LICENSE`). To show HEIC images the packaged programs on
-the releases page include heicreader, which is MIT and built from MIT and BSD-3-Clause code. Its
+the releases page include heicreader, which is MIT and built from MIT, BSD-3-Clause and Apache-2.0 code. Its
 licence texts are in [`LICENSES/`](LICENSES/THIRD-PARTY-NOTICES.md). Every packaged program also
 carries, in `LICENSES/bundled/`, the licence of each Python package it holds and of each library it takes from the build machine, and names the ones
 under copyleft terms, such as simplekml (LGPL), with a link to their source.

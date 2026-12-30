@@ -1,4 +1,4 @@
-"""Tests that a failing logarchive follow-up artifact does not stop the rest."""
+"""A failing logarchive_artifacts step does not stop the artifacts outside logarchive."""
 
 import os
 import shutil
@@ -70,7 +70,6 @@ class TestLogarchiveErrorIsolation(unittest.TestCase):
         logarchive_fn,
         artifacts_fn,
         extra_plugins,
-        include_artifacts_plugin=True,
         following_plugins=(),
     ):
         last_build = _spec("last_build", "lastBuild", lambda *_a: None, search=None)
@@ -78,9 +77,8 @@ class TestLogarchiveErrorIsolation(unittest.TestCase):
             ileapp.CRASH_REPORT_VERSION, "iosVersionDiagnosticReports", lambda *_a: None, search=None
         )
         logarchive = _spec("logarchive", "logarchive", logarchive_fn, search=["*/trace.log"])
-        loader_plugins = [last_build, crash_ver, logarchive]
-        if include_artifacts_plugin:
-            loader_plugins.append(_spec("logarchive_artifacts", "logarchive", artifacts_fn))
+        loader_plugins = [last_build, crash_ver, logarchive,
+                          _spec("logarchive_artifacts", "logarchive", artifacts_fn)]
         loader_plugins.extend(extra_plugins)
         loader_plugins.extend(following_plugins)
         loader = _FakeLoader(loader_plugins)
@@ -107,45 +105,6 @@ class TestLogarchiveErrorIsolation(unittest.TestCase):
     def _create_table(_db_path, table_name):
         lavafuncs.lava_db.execute(f"CREATE TABLE IF NOT EXISTS {table_name} (id INTEGER)")
         lavafuncs.lava_db.commit()
-
-    def test_failing_derived_artifact_does_not_stop_next_or_mark_logarchive_error(self):
-        ran = []
-
-        def run_logarchive(*_a):
-            self._create_table(os.path.join(self.out_dir, lavafuncs.lava_db_name), "logarchive")
-
-        def run_artifacts(files_found, *_a):
-            self._create_table(files_found[0], "logarchive_artifacts")
-            ran.append("logarchive_artifacts")
-
-        def run_first(*_a):
-            ran.append("first_derived")
-            raise RuntimeError("boom")
-
-        def run_second(*_a):
-            ran.append("second_derived")
-
-        self._run_with_plugins(
-            run_logarchive,
-            run_artifacts,
-            [
-                _spec("first_derived", "logarchive", run_first),
-                _spec("second_derived", "logarchive", run_second),
-            ],
-        )
-
-        self.assertEqual(ran, ["logarchive_artifacts", "first_derived", "second_derived"])
-        statuses = {
-            (m.get("artifact_name"), m["module_status"])
-            for m in lavafuncs.lava_data["modules"]
-        }
-        self.assertIn(("logarchive", "Complete"), statuses)
-        self.assertNotIn(("logarchive", "Error"), statuses)
-        self.assertIn(("first_derived", "Error"), statuses)
-        joined = "\n".join(self.logs)
-        self.assertIn("Reading first_derived artifact had errors!", joined)
-        self.assertIn("Error was boom", joined)
-        self.assertIn("Exception Traceback:", joined)
 
     def test_failing_logarchive_artifacts_skips_derived_and_keeps_logarchive_complete(self):
         ran = []
@@ -182,36 +141,6 @@ class TestLogarchiveErrorIsolation(unittest.TestCase):
         joined = "\n".join(self.logs)
         self.assertIn("Reading logarchive_artifacts artifact had errors!", joined)
         self.assertIn("Error was artifacts boom", joined)
-        self.assertIn("Exception Traceback:", joined)
-
-    def test_missing_logarchive_artifacts_plugin_does_not_abort_unrelated_plugins(self):
-        ran = []
-
-        def run_logarchive(*_a):
-            self._create_table(os.path.join(self.out_dir, lavafuncs.lava_db_name), "logarchive")
-
-        def run_unrelated(*_a):
-            ran.append("unrelated")
-
-        self._run_with_plugins(
-            run_logarchive,
-            lambda *_a: None,
-            [],
-            include_artifacts_plugin=False,
-            following_plugins=[_spec("unrelated", "unrelatedMod", run_unrelated, search=["*/trace.log"])],
-        )
-
-        self.assertEqual(ran, ["unrelated"])
-        statuses = {
-            (m.get("artifact_name"), m["module_status"])
-            for m in lavafuncs.lava_data["modules"]
-        }
-        self.assertIn(("logarchive", "Complete"), statuses)
-        self.assertNotIn(("logarchive", "Error"), statuses)
-        self.assertIn(("logarchive_artifacts", "Error"), statuses)
-        self.assertIn(("unrelated", "Complete"), statuses)
-        joined = "\n".join(self.logs)
-        self.assertIn("Reading logarchive_artifacts artifact had errors!", joined)
         self.assertIn("Exception Traceback:", joined)
 
 

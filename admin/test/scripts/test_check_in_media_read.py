@@ -67,7 +67,7 @@ class CheckInMediaReadTests(unittest.TestCase):
             folder.mkdir(parents=True, exist_ok=True)
         Context.set_output_params(types.SimpleNamespace(
             media_folder=str(media_folder), html_media_folder=str(html_media_folder),
-            data_folder=str(self.data_folder)))
+            data_folder=str(self.data_folder), output_folder_base=self.tmpdir))
         Context.set_module_name('test_module')
         Context.set_artifact_name('Test Artifact')
 

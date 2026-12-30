@@ -163,6 +163,20 @@ class Ios26Test(SyntheticMessagesTest):
         self.assertEqual(found['Originator Part (as stored)'], '0:0:27')
         self.assertEqual(orphan['Originator Found'], 'No')
         self.assertEqual(orphan['Originator Text'], '')
+        self.assertEqual(found['Chat Identifier'], SYNTH.ALICE)
+
+    def test_reply_attachment_flags_are_the_stored_values(self):
+        def flags():
+            _names, rows = _run(smsReplies.smsReplies, self.path)
+            return [(row['Reply Attachment Flag (as stored)'], row['Originator Attachment Flag (as stored)'])
+                    for row in rows]
+        self.assertEqual(flags(), [(0, 0), (0, None)])
+        self.execute('UPDATE message SET cache_has_attachments = 1 WHERE guid = ?', (SYNTH.guid('plain-1'),))
+        self.assertEqual(flags(), [(0, 1), (0, None)])
+        self.execute('UPDATE message SET cache_has_attachments = 1 WHERE thread_originator_guid IS NOT NULL')
+        self.assertEqual(flags(), [(1, 1), (1, None)])
+        self.execute('ALTER TABLE message DROP COLUMN cache_has_attachments')
+        self.assertEqual(flags(), [(None, None), (None, None)])
 
     def test_recently_deleted(self):
         _names, rows = _run(smsRecentlyDeleted.smsRecentlyDeleted, self.path)

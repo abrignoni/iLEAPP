@@ -9,20 +9,20 @@ __artifacts_v2__ = {
                  " row for each ZASSET row whose value is greater than 0. Other assets are not listed."),
 'author': 'Scott Koenig, @AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': ("Date columns are stored as seconds since 2001-01-01 UTC and are shown in UTC to the "
                  "whole second. The EXIF string is shown as stored. On the images tested it carries no "
-                 "zone. Apart from "
-                 "SortToken, each time header follows the stored column name. Which event each time marks "
+                 "zone. "
+                 "Each time header follows the stored column name. Which event each time marks "
                  "is not established. SortToken is a FLOAT column, not a date column. It is shown as a "
                  "time because it is within a second of Date Created on every dexter_ios18 asset that "
                  "stores a value other than 0. On wilkerson_iphone16_ios26 it differs by a second or more "
-                 "on 24 of 471 PhotoData assets, by up to about five days. What it marks, and the "
-                 "CameraRoll in its header, are not established. A stored 0 is left blank. The module does"
+                 "on 24 of 471 PhotoData assets, by up to about five days. What it marks is not established. "
+                 "A stored 0 is left blank. The module does"
                  " not check the Shared with You (SWY) meaning that the Syndication Identifier header "
                  "names. The columns numbered 17 to 23 in their headers show the stored number inside a "
                  "label the module assigns. No source is cited for the value lists, so none of the labels "
@@ -68,20 +68,20 @@ __artifacts_v2__ = {
                  "one row for each ZASSET row whose value is greater than 0. Other assets are not listed."),
 'author': 'Scott Koenig, @AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': ("Date columns are stored as seconds since 2001-01-01 UTC and are shown in UTC to the "
                  "whole second. The EXIF string is shown as stored. On the images tested it carries no "
-                 "zone. Apart from "
-                 "SortToken, each time header follows the stored column name. Which event each time marks "
+                 "zone. "
+                 "Each time header follows the stored column name. Which event each time marks "
                  "is not established. SortToken is a FLOAT column, not a date column. It is shown as a "
                  "time because it is within a second of Date Created on every dexter_ios18 asset that "
                  "stores a value other than 0. On wilkerson_iphone16_ios26 it differs by a second or more "
-                 "on 24 of 471 PhotoData assets, by up to about five days. What it marks, and the "
-                 "CameraRoll in its header, are not established. A stored 0 is left blank. The module does"
+                 "on 24 of 471 PhotoData assets, by up to about five days. What it marks is not established. "
+                 "A stored 0 is left blank. The module does"
                  " not check the Shared with You (SWY) meaning that the Syndication Identifier header "
                  "names. The columns numbered 17 to 23 in their headers show the stored number inside a "
                  "label the module assigns. No source is cited for the value lists, so none of the labels "
@@ -127,20 +127,20 @@ __artifacts_v2__ = {
                  "one row for each ZASSET row whose value is greater than 0. Other assets are not listed."),
 'author': 'Scott Koenig, @AlexisBrignoni, Codex, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': ("Date columns are stored as seconds since 2001-01-01 UTC and are shown in UTC to the "
                  "whole second. The EXIF string is shown as stored. On the images tested it carries no "
-                 "zone. Apart from "
-                 "SortToken, each time header follows the stored column name. Which event each time marks "
+                 "zone. "
+                 "Each time header follows the stored column name. Which event each time marks "
                  "is not established. SortToken is a FLOAT column, not a date column. It is shown as a "
                  "time because it is within a second of Date Created on every dexter_ios18 asset that "
                  "stores a value other than 0. On wilkerson_iphone16_ios26 it differs by a second or more "
-                 "on 24 of 471 PhotoData assets, by up to about five days. What it marks, and the "
-                 "CameraRoll in its header, are not established. A stored 0 is left blank. The module does"
+                 "on 24 of 471 PhotoData assets, by up to about five days. What it marks is not established. "
+                 "A stored 0 is left blank. The module does"
                  " not check the Shared with You (SWY) meaning that the Syndication Identifier header "
                  "names. The columns numbered 17 to 23 in their headers show the stored number inside a "
                  "label the module assigns. No source is cited for the value lists, so none of the labels "
@@ -198,7 +198,7 @@ def Ph017_1GenAIDetectedPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -288,7 +288,7 @@ def Ph017_1GenAIDetectedPhDaPsql(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -356,7 +356,7 @@ def Ph017_2GenAIDetectedSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -446,7 +446,7 @@ def Ph017_2GenAIDetectedSyndPL(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -513,7 +513,7 @@ def Ph017_3GenAIDetectedGenPlayPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -603,7 +603,7 @@ def Ph017_3GenAIDetectedGenPlayPsql(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',

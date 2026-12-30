@@ -1171,7 +1171,7 @@ __artifacts_v2__ = {
                        "orientation-deferral shutdown notice, and locationd shutting down",
         "author": "@AlexisBrignoni",
         "creation_date": "2026-08-01",
-        "last_update_date": "2026-08-01",
+        "last_update_date": "2026-12-25",
         "requirements": "logarchive module must be executed first",
         "category": "Unified Logs",
         "notes": "Documented at https://www.ios-unifiedlogs.com/post/ios-unified-logs-unlock "
@@ -1182,8 +1182,9 @@ __artifacts_v2__ = {
                  "artifact matches the text in any process. All three entry families were "
                  "observed on iOS 16.5 and 17.1. The iBoot line marks a boot; the "
                  "SpringBoard and locationd lines mark orderly shutdowns. Pair with the "
-                 "Sysdiagnose shutdown.log artifacts, which record reboot times and the "
-                 "processes delaying them.",
+                 "Sysdiagnose shutdown.log artifacts, which report the time on each SIGTERM "
+                 "line logged during a shutdown and the client processes listed as still "
+                 "running.",
         "paths": None,
         "output_types": "standard",
         "artifact_icon": "power",
@@ -4037,6 +4038,20 @@ LOCATION_STATE_SUMMARY_HEADERS = (
     ('Process ID', 'number'), *(header for _key, header in LOCATION_COLUMNS), 'Other Fields (as logged)')
 
 
+_SURROGATE_PAIR = re.compile('[\ud800-\udbff][\udc00-\udfff]')
+
+
+def _storable(text):
+    """Text with the two UTF-16 halves of one character joined, and a half on its own as '\\ud83d'.
+
+    An escape in a logged value stands for one UTF-16 unit, so an emoji is logged as two. Neither
+    the database nor the reports can hold a half.
+    """
+    text = _SURROGATE_PAIR.sub(
+        lambda pair: pair.group().encode('utf-16-le', 'surrogatepass').decode('utf-16-le'), text)
+    return text.encode('utf-8', 'backslashreplace').decode('utf-8')
+
+
 def _statedump_body(message):
     """The text of a statedump message from its first line that begins with a brace.
 
@@ -4075,8 +4090,8 @@ def _tcc_cache_entries(message):
             credentials = {'': credentials}
         for credential, record in credentials.items():
             entry = dict.fromkeys(('credential', 'authorization', 'right', 'reason', 'version', 'flags'), '')
-            entry['service'] = service
-            entry['record'] = _logged_text(record)
+            entry['service'] = _storable(service)
+            entry['record'] = _storable(_logged_text(record))
             address = TCC_ADDRESS.search(str(credential))
             entry['credential'] = address.group(1) if address else ''
             parsed = TCC_AUTH_RECORD.match(entry['record'])
@@ -4214,7 +4229,7 @@ def _bc_unquote(text):
         if token[0] == 'U' and len(token) == 5:
             return chr(int(token[1:], 16))
         return _BC_ESCAPED.get(token, token)
-    return _BC_ESCAPE.sub(unescape, text[1:-1])
+    return _storable(_BC_ESCAPE.sub(unescape, text[1:-1]))
 
 
 def _bc_source_pairs(message):

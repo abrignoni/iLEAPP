@@ -40,6 +40,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Restore the heicreader wheel
+        uses: ./.github/actions/heicreader-wheel
+
       - name: Install dependencies
         run: python admin/scripts/install_requirements.py --prefer-binary
 
@@ -92,6 +95,11 @@ jobs:
       - name: Stage from a directory input with and without the extended-length prefix
         run: python admin/test/scripts/test_seeker_source_path.py
 
+      # The output folder has that prefix too, and with it a path joined with a / is not found,
+      # so the HTML report would have no media files.
+      - name: Copy media files for the HTML report
+        run: python admin/test/scripts/test_html_media_copy.py
+
       # A link in a directory input is followed only when it resolves inside the input
       # folder. Windows resolves links through drive letters and the extended-length
       # prefix, so the check runs here with and without that prefix.
@@ -134,13 +142,21 @@ jobs:
       - name: Compare test-case output with Windows separators
         run: python admin/test/scripts/test_run_test_cases.py
 
+      - name: Give paths on a drive and on a network share the extended-length prefix
+        run: python admin/test/scripts/test_long_path.py
+
       - name: Stage case members under the names a run gives them
         run: python admin/test/scripts/test_harness_stages_like_the_seeker.py
 
       # Windows limits a path without the extended-length prefix to 260 characters unless
-      # LongPathsEnabled is set, so it is turned off for this check. Keep this step last.
+      # LongPathsEnabled is set, so it is turned off for this check and the next. Keep these two last.
       - name: Build a report in a folder whose files pass 260 characters
         shell: cmd
         run: |
           reg add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem /v LongPathsEnabled /t REG_DWORD /d 0 /f || exit /b 1
           python admin/test/scripts/test_long_report_folder.py
+
+      # The same limit for evidence files in a report on a network share, which needs a
+      # prefix of its own. It relies on the setting turned off above.
+      - name: Write a report on a network share whose files pass 260 characters
+        run: python admin/test/scripts/test_report_on_a_share.py

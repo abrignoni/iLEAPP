@@ -41,6 +41,7 @@ import re
 
 from datetime import datetime
 
+from leapp_functions.app.platform import short_path
 from scripts.ilapfuncs import artifact_processor, get_txt_file_content
 
 
@@ -65,12 +66,9 @@ def app_conduit(context):
     date_filter = re.compile(reg_filter)
 
     for file_found in files_found:
-        if file_found.startswith('\\\\?\\'):
-            file_name = pathlib.Path(file_found[4:]).name
-            file_location = pathlib.Path(file_found[4:]).parent
-        else:
-            file_name = pathlib.Path(file_found).name
-            file_location = pathlib.Path(file_found).parent
+        shown = pathlib.Path(short_path(file_found))
+        file_name = shown.name
+        file_location = shown.parent
         source_paths.add(str(file_location))
 
         file = get_txt_file_content(file_found)

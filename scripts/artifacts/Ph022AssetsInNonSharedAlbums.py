@@ -13,7 +13,7 @@ __artifacts_v2__ = {
                  "list the other label values."),
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -146,7 +146,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
             WHEN 12 THEN '12-SyndPs-SWY-Asset_Auto-Display_In_CameraRoll-12'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZSAVEDASSETTYPE || ''
         END AS 'zAsset-Saved Asset Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -314,7 +314,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
         'zAsset-Visibility State-7',
         'zAsset-Hidden-8',
         'zAsset-Saved Asset Type-9',
-        ('zAsset- SortToken -CameraRoll-10', 'datetime'),
+        ('zAsset-SortToken-10', 'datetime'),
         ('zAsset-Added Date-11', 'datetime'),
         ('zCldMast-Creation Date-12', 'datetime'),
         'zAddAssetAttr-Time Zone Name-13',
@@ -403,7 +403,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
             WHEN 12 THEN '12-SyndPs-SWY-Asset_Auto-Display_In_CameraRoll-12'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZSAVEDASSETTYPE || ''
         END AS 'zAsset-Saved Asset Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -581,7 +581,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
         'zAsset-Visibility State-7',
         'zAsset-Hidden-8',
         'zAsset-Saved Asset Type-9',
-        ('zAsset- SortToken -CameraRoll-10', 'datetime'),
+        ('zAsset-SortToken-10', 'datetime'),
         ( 'zAsset-Added Date-11', 'datetime'),
         ('zCldMast-Creation Date-12', 'datetime'),
         'zAddAssetAttr-Time Zone Name-13',
@@ -672,7 +672,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
             WHEN 12 THEN '12-SyndPs-SWY-Asset_Auto-Display_In_CameraRoll-12'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZSAVEDASSETTYPE || ''
         END AS 'zAsset-Saved Asset Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -860,7 +860,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
         'zAsset-Visibility State-7',
         'zAsset-Hidden-8',
         'zAsset-Saved Asset Type-9',
-        ('zAsset- SortToken -CameraRoll-10', 'datetime'),
+        ('zAsset-SortToken-10', 'datetime'),
         ('zAsset-Added Date-11', 'datetime'),
         ('zCldMast-Creation Date-12', 'datetime'),
         'zAddAssetAttr-Time Zone Name-13',
@@ -961,7 +961,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
             WHEN 1 THEN '1-Shared_via_iCldPhotos_Web-or-Other_Device_StillTesting-1'
             ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZSHARETYPE || ''
         END AS 'zAddAssetAttr-Share Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1163,7 +1163,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
         'zAsset-Hidden-9',
         'zAsset-Saved Asset Type-10',
         'zAddAssetAttr-Share Type-11',
-        ('zAsset- SortToken -CameraRoll-12', 'datetime'),
+        ('zAsset-SortToken-12', 'datetime'),
         ('zAsset-Added Date-13', 'datetime'),
         ('zCldMast-Creation Date-14', 'datetime'),
         'zAddAssetAttr-Time Zone Name-15',
@@ -1285,7 +1285,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
             WHEN 1 THEN '1-Shared_via_iCldPhotos_Web-or-Other_Device_StillTesting-1'
             ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZSHARETYPE || ''
         END AS 'zAddAssetAttr-Share Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1491,7 +1491,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
         'zAsset-Hidden-12',
         'zAsset-Saved Asset Type-13',
         'zAddAssetAttr-Share Type-14',
-        ('zAsset- SortToken -CameraRoll-15', 'datetime'),
+        ('zAsset-SortToken-15', 'datetime'),
         ('zAsset-Added Date-16', 'datetime'),
         ('zCldMast-Creation Date-17', 'datetime'),
         'zAddAssetAttr-Time Zone Name-18',
@@ -1618,7 +1618,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
             WHEN 1 THEN '1-Asset-In-Active-SPL-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE || ''
         END AS 'zAsset-Active Library Scope Participation State',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1844,7 +1844,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
         'zAsset-Saved Asset Type-13',
         'zAddAssetAttr-Share Type-14',
         'zAsset-Active Library Scope Participation State-15',
-        ('zAsset- SortToken -CameraRoll-16', 'datetime'),
+        ('zAsset-SortToken-16', 'datetime'),
         ('zAsset-Added Date-17', 'datetime'),
         ('zCldMast-Creation Date-18', 'datetime'),
         'zAddAssetAttr-Time Zone Name-19',
@@ -1975,7 +1975,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
             WHEN 1 THEN '1-Asset-In-Active-SPL-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE || ''
         END AS 'zAsset-Active Library Scope Participation State',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -2201,7 +2201,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
         'zAsset-Saved Asset Type-13',
         'zAddAssetAttr-Share Type-14',
         'zAsset-Active Library Scope Participation State-15',
-        ('zAsset- SortToken -CameraRoll-16', 'datetime'),
+        ('zAsset-SortToken-16', 'datetime'),
         ('zAsset-Added Date-17', 'datetime'),
         ('zCldMast-Creation Date-18', 'datetime'),
         'zAddAssetAttr-Time Zone Name-19',
@@ -2337,7 +2337,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
             WHEN 1 THEN '1-Asset-In-Active-SPL-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE || ''
         END AS 'zAsset-Active Library Scope Participation State',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -2565,7 +2565,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
         'zAsset-Saved Asset Type-14',
         'zAddAssetAttr-Share Type-15',
         'zAsset-Active Library Scope Participation State-16',
-        ('zAsset- SortToken -CameraRoll-17', 'datetime'),
+        ('zAsset-SortToken-17', 'datetime'),
         ('zAsset-Added Date-18', 'datetime'),
         ('zCldMast-Creation Date-19', 'datetime'),
         'zAddAssetAttr-Time Zone Name-20',
@@ -2702,7 +2702,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
             WHEN 1 THEN '1-Asset-In-Active-SPL-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE || ''
         END AS 'zAsset-Active Library Scope Participation State',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -2930,7 +2930,7 @@ def Ph022AssetsinNonSharedAlbumsPhDaPsql(context):
         'zAsset-Saved Asset Type-14',
         'zAddAssetAttr-Share Type-15',
         'zAsset-Active Library Scope Participation State-16',
-        ('zAsset- SortToken -CameraRoll-17', 'datetime'),
+        ('zAsset-SortToken-17', 'datetime'),
         ('zAsset-Added Date-18', 'datetime'),
         ('zCldMast-Creation Date-19', 'datetime'),
         'zAddAssetAttr-Time Zone Name-20',

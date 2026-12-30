@@ -41,7 +41,9 @@ import queue
 import threading
 
 from leapp_functions import leapp
+from leapp_functions.app.platform import short_path
 from scripts.context import Context
+from scripts.utf16_halves import storable
 
 # Global variables
 lava_data = None
@@ -117,6 +119,31 @@ def get_sql_type(python_type):
         'longitude': 'NUMERIC',
     }
     return type_map.get(python_type, 'TEXT')
+
+
+def _execute(cursor, sql, params):
+    """cursor.execute(). When a text holds half a character, which SQLite refuses, again as storable()."""
+
+    try:
+        return cursor.execute(sql, params)
+    except UnicodeEncodeError:
+        return cursor.execute(sql, [storable(value) for value in params])
+
+
+def _insert_rows(cursor, query, rows):
+    """
+    Insert a list of prepared rows, with text that holds half a character as storable() shows it.
+
+    SQLite refuses such a text when its row is bound. The rows before it are written by then, so
+    only the rest is mended and inserted, and rows without one cost no check.
+    """
+
+    before = cursor.connection.total_changes
+    try:
+        cursor.executemany(query, rows)
+    except UnicodeEncodeError:
+        written = cursor.connection.total_changes - before
+        cursor.executemany(query, [tuple(storable(value) for value in row) for row in rows[written:]])
 
 
 def bind_dates_as_text(value):
@@ -326,8 +353,8 @@ def initialize_lava(input_path, output_path, input_type, profile_filename=None, 
             "architecture": machine(),
             "start_timestamp": int(datetime.datetime.now(datetime.timezone.utc).timestamp())
         },
-        "param_input": input_path,
-        "param_output": output_path,
+        "param_input": short_path(input_path),
+        "param_output": short_path(output_path),
         "param_type": input_type,
         "param_profile": profile_filename,
         "profile_used": profile_filename is not None,
@@ -479,7 +506,7 @@ def lava_process_artifact(
         artifact["record_count"] = record_count
 
     if source_path:
-        artifact['source_path'] = source_path
+        artifact['source_path'] = storable(source_path)
 
     if object_columns:
         artifact["object_columns"] = [{"name": name, "type": type_} for name, type_ in object_columns.items()]
@@ -640,7 +667,7 @@ def lava_create_sqlite_table(table_name, data):
             sanitized_name = sanitize_sql_name(original_name)
             columns.append(f"{quote_sql_name(sanitized_name)} TEXT")
 
-        column_map[sanitized_name] = original_name
+        column_map[sanitized_name] = storable(original_name)
 
     columns_sql = ', '.join(columns)
     cursor.execute(f"CREATE TABLE IF NOT EXISTS {quote_sql_name(sanitized_table_name)} ({columns_sql})")
@@ -795,12 +822,12 @@ def lava_insert_sqlite_data(
     for row in data:
         rows_to_insert.append(prepare_row(row))
         if len(rows_to_insert) >= batch_size:
-            cursor.executemany(query, rows_to_insert)
+            _insert_rows(cursor, query, rows_to_insert)
             inserted_count += len(rows_to_insert)
             rows_to_insert.clear()
 
     if rows_to_insert:
-        cursor.executemany(query, rows_to_insert)
+        _insert_rows(cursor, query, rows_to_insert)
         inserted_count += len(rows_to_insert)
 
     lava_db.commit()
@@ -827,7 +854,7 @@ def _lava_insert_sqlite_data_async(query, data, prepare_row, batch_size, queue_s
                 if batch is _QUEUE_STOP:
                     break
                 prepared_batch = [prepare_row(row) for row in batch]
-                cursor.executemany(query, prepared_batch)
+                _insert_rows(cursor, query, prepared_batch)
                 state["inserted_count"] += len(prepared_batch)
 
             db.commit()
@@ -913,7 +940,7 @@ def lava_update_source_path(category, tablename, source_path):
         return
     for artifact in lava_data["artifacts"].get(category, []):
         if artifact.get("tablename") == tablename:
-            artifact["source_path"] = source_path
+            artifact["source_path"] = storable(source_path)
             return
 def lava_discard_artifact(category, tablename):
     """
@@ -964,7 +991,7 @@ def lava_get_media_item(media_id):
 
     cursor = lava_db.cursor()
     query = "SELECT * FROM _lava_media_items WHERE id = ?"
-    return cursor.execute(query, (media_id,)).fetchone()
+    return _execute(cursor, query, (media_id,)).fetchone()
     # return result.fetchone()
 
 
@@ -1001,7 +1028,7 @@ def lava_insert_sqlite_media_item(media_item):
     )
 
     try:
-        cursor.execute(sql, params)
+        _execute(cursor, sql, params)
     except sqlite3.IntegrityError as e:
         print(str(e))
 
@@ -1017,7 +1044,7 @@ def lava_get_media_references(media_ref):
 
     cursor = lava_db.cursor()
     query = "SELECT * FROM _lava_media_references WHERE id = ?"
-    return cursor.execute(query, (media_ref,)).fetchone()
+    return _execute(cursor, query, (media_ref,)).fetchone()
 
 
 def lava_insert_sqlite_media_references(media_references):
@@ -1047,7 +1074,7 @@ def lava_insert_sqlite_media_references(media_references):
         media_references.artifact_name,
         media_references.name
     )
-    cursor.execute(sql, params)
+    _execute(cursor, sql, params)
 
 
 def lava_get_full_media_info(media_ref_id):
@@ -1070,7 +1097,7 @@ def lava_get_full_media_info(media_ref_id):
     FROM _lava_media_info
     WHERE media_ref_id = ?
     '''
-    return cursor.execute(query, (media_ref_id,)).fetchone()
+    return _execute(cursor, query, (media_ref_id,)).fetchone()
 
 
 def lava_insert_sqlite_artifact_search_pattern(artifact_regex_id, module_name, artifact_name, regex):
@@ -1091,7 +1118,7 @@ def lava_insert_sqlite_artifact_search_pattern(artifact_regex_id, module_name, a
     data = (artifact_regex_id, module_name, artifact_name, regex)
 
     try:
-        cursor.execute(sql, data)
+        _execute(cursor, sql, data)
     except sqlite3.IntegrityError as e:
         print(str(e))
 
@@ -1131,7 +1158,7 @@ def lava_insert_sqlite_file_path(file_id, file_path, sha256=None, kind=None, tim
                 VALUES ({", ".join("?" for _ in columns)})'''
 
     try:
-        cursor.execute(sql, data)
+        _execute(cursor, sql, data)
     except sqlite3.IntegrityError as e:
         print(str(e))
 
@@ -1152,7 +1179,7 @@ def lava_insert_sqlite_artifact_link_pattern_to_file(artifact_regex_id, file_id)
     data = (artifact_regex_id, file_id)
 
     try:
-        cursor.execute(sql, data)
+        _execute(cursor, sql, data)
     except sqlite3.IntegrityError as e:
         print(str(e))
 

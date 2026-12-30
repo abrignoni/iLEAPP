@@ -21,31 +21,21 @@ import datetime
 import logging
 from pathlib import Path
 
+from leapp_functions.app.platform import short_path
+
 # Setup logging to avoid interrupting the main process
 logger = logging.getLogger(__name__)
 
 SCHEMA_VERSION = 1
 
 _WINDOWS_EXTENDED_PREFIX = '\\\\?\\'
-_WINDOWS_EXTENDED_UNC_PREFIX = '\\\\?\\UNC\\'
-
-
-def _strip_windows_extended_prefix(path):
-    """
-    Removes the Windows extended-length path prefix if present.
-    """
-    if path.startswith(_WINDOWS_EXTENDED_UNC_PREFIX):
-        return '\\\\' + path[len(_WINDOWS_EXTENDED_UNC_PREFIX):]
-    if path.startswith(_WINDOWS_EXTENDED_PREFIX):
-        return path[len(_WINDOWS_EXTENDED_PREFIX):]
-    return path
 
 
 def _path_history_key(path):
     """
     Returns a canonical path string for deduplication comparisons.
     """
-    path = _strip_windows_extended_prefix(path)
+    path = short_path(path)
     path = os.path.normpath(path)
     if platform.system() == "Windows":
         path = os.path.normcase(path)
@@ -83,7 +73,7 @@ def format_path_for_display(path):
     """
     Returns a user-friendly path string for display in menus and UI.
     """
-    return _strip_windows_extended_prefix(path)
+    return short_path(path)
 
 
 def get_shared_directory():
@@ -253,7 +243,7 @@ def record_input_path(path):
     """
     if not is_history_enabled():
         return
-    prefer_long_path = os.path.isdir(_strip_windows_extended_prefix(path))
+    prefer_long_path = os.path.isdir(short_path(path))
     _record_path("input_paths", path, _get_limit("path_history_limit", 10), prefer_long_path)
 
 

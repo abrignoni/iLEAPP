@@ -849,6 +849,12 @@ def smoke(onefile: bool) -> int:
         check(result is not None and result.returncode == 0
               and result.stdout.strip() == licenses.pinned_version(),
               f"the HEIC helper is bundled and runs ({bundled})", result)
+        # It uses the decoder of this machine. macOS has one, other machines may not.
+        result = _run_built([str(bundled), "probe"]) if bundled.is_file() else None
+        answer = "" if result is None else (result.stdout + result.stderr).strip()
+        check(result is not None and (result.returncode == 0 or
+              (sys.platform != "darwin" and "no HEVC decoder" in answer)),
+              f"the HEIC helper decodes a test picture or says there is no decoder ({answer})", result)
 
     # The window is built with Tk, so on Linux it needs a display, which CI gets from
     # xvfb-run. Skipping it without one would pass a build nobody has tested.
