@@ -36,6 +36,12 @@ __artifacts_v2__ = {
         "description": "Synthetic recount failure during write error recovery",
         "output_types": ["lava"],
     },
+    "uninitialized_db_recovery": {
+        "name": "Uninitialized DB Recovery",
+        "category": "Test",
+        "description": "Synthetic missing DB during write error recovery",
+        "output_types": ["lava"],
+    },
 }
 
 
@@ -131,6 +137,55 @@ class TestLavaRecordCountOnWriteError(unittest.TestCase):
                 "Failed to update LAVA record count" in msg and "database closed" in msg
                 for msg in logged
             ),
+            f"Expected recount error log, got: {logged!r}",
+        )
+
+    def test_lava_table_row_count_rejects_unavailable_db_and_empty_name(self):
+        with self.assertRaises(ValueError):
+            lavafuncs.lava_table_row_count("")
+
+        lavafuncs.lava_db.execute("CREATE TABLE empty_test (id TEXT)")
+        self.assertEqual(lavafuncs.lava_table_row_count("empty_test"), 0)
+
+        saved_db = lavafuncs.lava_db
+        lavafuncs.lava_db = None
+        try:
+            with self.assertRaises(RuntimeError):
+                lavafuncs.lava_table_row_count("empty_test")
+        finally:
+            lavafuncs.lava_db = saved_db
+
+    def test_uninitialized_db_during_recovery_keeps_existing_manifest_count(self):
+        @ilapfuncs.artifact_processor
+        def uninitialized_db_recovery(_files_found, _report_folder, _seeker, _wrap_text, _tz):
+            rows = [(i, f"row-{i}") for i in range(3)]
+            return ("ID", "Value"), rows, "synthetic.db"
+
+        saved_db = lavafuncs.lava_db
+
+        def fail_and_clear_db(*_args, **_kwargs):
+            lavafuncs.lava_db = None
+            raise OverflowError("simulated write failure")
+
+        try:
+            with (
+                patch.object(
+                    ilapfuncs,
+                    "lava_insert_sqlite_data",
+                    side_effect=fail_and_clear_db,
+                ),
+                patch.object(ilapfuncs, "logfunc") as mock_logfunc,
+            ):
+                with self.assertRaises(OverflowError):
+                    uninitialized_db_recovery([], self.report_dir, self.seeker, False, "UTC")
+        finally:
+            lavafuncs.lava_db = saved_db
+
+        entry = self._manifest_entry("Uninitialized DB Recovery")
+        self.assertEqual(entry["record_count"], 3)
+        logged = [str(call.args[0]) for call in mock_logfunc.call_args_list if call.args]
+        self.assertTrue(
+            any("Failed to update LAVA record count" in msg for msg in logged),
             f"Expected recount error log, got: {logged!r}",
         )
 

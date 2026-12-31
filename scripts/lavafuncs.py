@@ -902,8 +902,10 @@ def _lava_insert_sqlite_data_async(query, data, prepare_row, batch_size, queue_s
 
 def lava_table_row_count(table_name):
     """Return the number of rows currently in a LAVA table."""
-    if lava_db is None or not table_name:
-        return 0
+    if lava_db is None:
+        raise RuntimeError("LAVA database has not been initialized")
+    if not table_name:
+        raise ValueError("LAVA table name must not be empty")
     row = lava_db.execute(f"SELECT COUNT(*) FROM {quote_sql_name(table_name)}").fetchone()
     return int(row[0]) if row else 0
 
