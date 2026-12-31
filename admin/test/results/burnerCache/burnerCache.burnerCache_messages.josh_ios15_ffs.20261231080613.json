@@ -4,30 +4,30 @@
     "artifact_name": "Burner Cache Messages",
     "function_name": "burnerCache_messages",
     "case_number": "josh_ios15_ffs",
-    "number_of_columns": 16,
+    "number_of_columns": 17,
     "number_of_rows": 18,
-    "total_data_size_bytes": 11342,
+    "total_data_size_bytes": 12566,
     "media_checkins": 3,
     "media_embedded_checkins": 0,
     "input_zip_path": "admin/test/cases/data/burnerCache/testdata.burnerCache.burnerCache_messages.josh_ios15_ffs.zip",
-    "start_time": "2026-12-21T23:35:07.709148+00:00",
-    "end_time": "2026-12-21T23:35:07.777133+00:00",
-    "run_time_seconds": 0.008556842803955078,
+    "start_time": "2026-12-31T08:06:13.451473+00:00",
+    "end_time": "2026-12-31T08:06:13.546238+00:00",
+    "run_time_seconds": 0.012472152709960938,
     "last_commit": {
-      "hash": "26a155b0cad99ea64d0c03e67d5c9dbf27df33ea",
+      "hash": "d814d13a1a2e1a0d455d6ee5c96d0c3b9ce14ede",
       "author_name": "Brigs",
       "author_email": "abrignoni@gmail.com",
-      "date": "2026-11-24T18:01:00-05:00",
-      "message": "Group artifacts into 31 categories"
+      "date": "2026-12-21T18:51:33-05:00",
+      "message": "Narrow the notes to what was measured"
     }
   },
   "headers": [
     "Date Created",
     "Direction",
     "Sender",
+    "Thread",
     "Message",
     "Media",
-    "Thread",
     "Read",
     "Recipient",
     "Message type",
@@ -37,16 +37,17 @@
     "Call Duration (as stored)",
     "Voicemail Duration (as stored)",
     "Source file name",
-    "Location"
+    "Location",
+    "Conversation Key"
   ],
   "data": [
     [
       1683568731,
       "Outgoing",
       "+18285205789 (My New Burner)",
+      "+19198887386 (This Is DFIR Two)",
       "Ok. We got that backwards.  You can call me now. Lol.",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+19198887386 (This Is DFIR Two)",
       "Text",
@@ -56,15 +57,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db",
-      "cfurl_cache_receiver_data (entry_ID: 31), receiver_data"
+      "cfurl_cache_receiver_data (entry_ID: 31), receiver_data",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683568881,
       "Incoming",
       "+19198887386 (This Is DFIR Two)",
+      "+19198887386 (This Is DFIR Two)",
       "Missed incoming call with voicemail",
       "mock_hash_for_D4A118AC-21A9-40A4-B655-8809979E9002",
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+18285205789 (My New Burner)",
       "Voicemail",
@@ -74,15 +76,16 @@
       null,
       9.0,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[0]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[0]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683568867,
       "Incoming",
       "+19198887386 (This Is DFIR Two)",
+      "+19198887386 (This Is DFIR Two)",
       "Missed incoming call",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+18285205789 (My New Burner)",
       "Call",
@@ -92,15 +95,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[1]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[1]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683568781,
       "Incoming",
       "+19198887386 (This Is DFIR Two)",
+      "+19198887386 (This Is DFIR Two)",
       "Missed incoming call",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+18285205789 (My New Burner)",
       "Call",
@@ -110,15 +114,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[2]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[2]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683568731,
       "Outgoing",
       "+18285205789 (My New Burner)",
+      "+19198887386 (This Is DFIR Two)",
       "Ok. We got that backwards.  You can call me now. Lol.",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+19198887386 (This Is DFIR Two)",
       "Text",
@@ -128,15 +133,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[3]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[3]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683568618,
       "Outgoing",
       "+18285205789 (My New Burner)",
+      "+19198887386 (This Is DFIR Two)",
       "Completed outgoing call",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+19198887386 (This Is DFIR Two)",
       "Call",
@@ -146,15 +152,16 @@
       2,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[4]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[4]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683568463,
       "Incoming",
       "+19198887386 (This Is DFIR Two)",
+      "+19198887386 (This Is DFIR Two)",
       "Got it. I'll call you in a minute. ",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+18285205789 (My New Burner)",
       "Text",
@@ -164,15 +171,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[5]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[5]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683568403,
       "Outgoing",
       "+18285205789 (My New Burner)",
+      "+19198887386 (This Is DFIR Two)",
       "",
       "mock_hash_for_54F501A4-8AB8-4BCE-8681-163E7559ADA5",
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+19198887386 (This Is DFIR Two)",
       "Picture",
@@ -182,15 +190,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[6]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[6]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683568324,
       "Outgoing",
       "+18285205789 (My New Burner)",
+      "+19198887386 (This Is DFIR Two)",
       "Got it. I\u2019ll send one.",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+19198887386 (This Is DFIR Two)",
       "Text",
@@ -200,15 +209,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[7]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[7]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683568235,
       "Incoming",
       "+19198887386 (This Is DFIR Two)",
+      "+19198887386 (This Is DFIR Two)",
       "",
       "mock_hash_for_F814B55D-2FF3-469B-B901-22D005D47DCC",
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+18285205789 (My New Burner)",
       "Picture",
@@ -218,15 +228,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D\nmock_source_path",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[8]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[8]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683568165,
       "Incoming",
       "+19198887386 (This Is DFIR Two)",
+      "+19198887386 (This Is DFIR Two)",
       "It is. Hang on and I'll send you a picture. ",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+18285205789 (My New Burner)",
       "Text",
@@ -236,15 +247,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[9]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[9]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683568113,
       "Outgoing",
       "+18285205789 (My New Burner)",
+      "+19198887386 (This Is DFIR Two)",
       "That\u2019s what I have heard. Definitely an underrated show.",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+19198887386 (This Is DFIR Two)",
       "Text",
@@ -254,15 +266,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[10]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[10]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683567985,
       "Incoming",
       "+19198887386 (This Is DFIR Two)",
+      "+19198887386 (This Is DFIR Two)",
       "It's a good show. Helps in understanding Picard. ",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+18285205789 (My New Burner)",
       "Text",
@@ -272,15 +285,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[11]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[11]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683567432,
       "Outgoing",
       "+18285205789 (My New Burner)",
+      "+19198887386 (This Is DFIR Two)",
       "Catching up on some DS9. I can\u2019t believe I never watched that when it was on-air.",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+19198887386 (This Is DFIR Two)",
       "Text",
@@ -290,15 +304,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[12]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[12]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683567227,
       "Incoming",
       "+19198887386 (This Is DFIR Two)",
+      "+19198887386 (This Is DFIR Two)",
       "Ah, ok. Nothing in particular. Same as you. ",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+18285205789 (My New Burner)",
       "Text",
@@ -308,15 +323,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[13]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[13]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683566992,
       "Outgoing",
       "+18285205789 (My New Burner)",
+      "+19198887386 (This Is DFIR Two)",
       "Burner. What are you doing?",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+19198887386 (This Is DFIR Two)",
       "Text",
@@ -326,15 +342,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[14]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[14]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683566845,
       "Incoming",
       "+19198887386 (This Is DFIR Two)",
+      "+19198887386 (This Is DFIR Two)",
       "I am. What number is this?",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+18285205789 (My New Burner)",
       "Text",
@@ -344,15 +361,16 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[15]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[15]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ],
     [
       1683566737,
       "Outgoing",
       "+18285205789 (My New Burner)",
+      "+19198887386 (This Is DFIR Two)",
       "You there?",
       null,
-      "+19198887386 (This Is DFIR Two)",
       "Read",
       "+19198887386 (This Is DFIR Two)",
       "Text",
@@ -362,7 +380,8 @@
       null,
       null,
       "filesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/Cache.db\nfilesystem2/mobile/Containers/Data/Application/43637BC0-E3FA-4375-9A56-B85713075C0D/Library/Caches/com.adhoclabs.burner/fsCachedData/34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D",
-      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[16]"
+      "cfurl_cache_receiver_data (entry_ID: 32), 34A0C948-4FFD-4FA3-B5DC-5DB8ADBD8B0D[16]",
+      "3419959a-a3aa-4cd0-b5e1-eed24fa52192:+19198887386 (This Is DFIR Two)"
     ]
   ]
 }
