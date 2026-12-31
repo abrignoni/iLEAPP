@@ -8,7 +8,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from leapp_functions import leapp
-from leapp_functions.app import history, input_type, secret_fields
+from leapp_functions.app import heic_check, history, input_type, secret_fields
 from leapp_functions.app.disk import FILE, PENDING, SILENT, path_status
 from leapp_functions.app.gui import images, themes
 from leapp_functions.app.gui.app_state import WAITING
@@ -511,8 +511,15 @@ class ChecksCard(tk.Frame):
         """ The lines, built again from the state. """
         for child in self.card.body.winfo_children():
             child.destroy()
-        for row, (status, text) in enumerate(self.lines()):
+        lines = self.lines()
+        if heic_check.steps():
+            lines.append(("todo", heic_check.LINE))
+        for row, (status, text) in enumerate(lines):
             mark_line(self.card, self.app, row, status, text)
+        if heic_check.steps():
+            button = OutlineButton(self.card.body, self.app, text="How to fix", style="in_card",
+                                   command=lambda: HeicWindow(self.app))
+            button.grid(row=len(lines), column=1, sticky="w", padx=(px(8), 0), pady=(px(6), 0))
 
     def lines(self):
         """ (status, text) for each card of the left column, in the same order. """
@@ -533,6 +540,28 @@ class ChecksCard(tk.Frame):
         else:
             lines.append(("problem", f"Output: {output}") if output else ("ok", "Output: ready."))
         return lines
+
+
+class HeicWindow(ModalWindow):
+    """ What to install so that the report shows HEIC photos. The text can be selected and copied. """
+
+    def __init__(self, app):
+        super().__init__(app, "HEIC photos")
+        colors = app.colors
+        card = Card(self, app, "TO SEE HEIC PHOTOS IN THE REPORT")
+        card.pack(fill="x", padx=MARGIN, pady=(MARGIN, 0))
+        card.body.columnconfigure(0, weight=1, minsize=MAIN_WIDTH - 2 * MARGIN)
+        steps = tk.Text(card.body, height=1, width=1, wrap="word", borderwidth=0, highlightthickness=0,
+                        padx=px(2), bg=colors.card_bg, fg=colors.text_primary, font=themes.sans(12), spacing3=px(8))
+        steps.insert("1.0", "\n".join(heic_check.steps() + [f"Then close {leapp.name} and start it again."]))
+        steps.configure(state="disabled")
+        steps.grid(row=0, column=0, sticky="ew")
+        Caption(card.body, app, "Without this nothing is lost: the report links each original HEIC "
+                "file, and it can be opened on a computer that reads HEIC.",
+                card.background).grid(row=1, column=0, sticky="ew", pady=(px(4), 0))
+        self.update_idletasks()  # the width is known now, and with it how many lines the text takes
+        steps.configure(height=steps.count("1.0", "end", "displaylines")[0])
+        self.show()
 
 
 class DetectedCard(tk.Frame):

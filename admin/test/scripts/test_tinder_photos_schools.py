@@ -1,4 +1,6 @@
-"""Tinder photo owners, school names, absent columns and unreadable plists (SYNTHETIC store and files)."""
+"""Tinder photo owners, school and job names, link targets, absent columns and unreadable plists.
+
+Every store and file here is SYNTHETIC."""
 import hashlib
 import plistlib
 import sqlite3
@@ -20,12 +22,12 @@ LIMIT_URL = 'https://images.example.com/limit.webp?token='.ljust(200, 'b')
 UNHASHED_URL = 'https://images.example.com/other.webp?token='.ljust(210, 'c')
 USER_COLUMNS = ('Z_PK', 'ZBIRTHDATE', 'ZFIRSTNAME', 'ZUSERID', 'ZBIO', 'ZCITYNAME', 'ZUSERLOCATIONNAME',
                 'ZDISTANCEMILES', 'ZGENDER', 'ZCUSTOMGENDER', 'ZVERIFIED', 'ZLIKED', 'ZSUPERLIKED',
-                'ZINSTAGRAMNAME', 'ZPUBLICUSERNAME', 'ZSCHOOL', 'ZSCHOOLS')
+                'ZINSTAGRAMNAME', 'ZPUBLICUSERNAME', 'ZJOBS', 'ZSCHOOL', 'ZSCHOOLS')
 RECOMMENDATION_COLUMNS = ('Z_PK', 'ZUSER', 'ZRECTYPE', 'ZRECSOURCE', 'ZSUBSOURCE', 'ZISNEW', 'ZDIDREWIND',
                           'ZSWIPENOTE', 'ZEXPIRATIONDATE', 'ZRECOMMENDATIONID')
 
 MESSAGE_COLUMNS = ('ZCREATED', 'ZCLIENTCREATED', 'ZFROMUSERID', 'ZTEXT', 'ZTYPE', 'ZSUBTYPE', 'ZLIKED', 'ZVIEWED',
-                   'ZISHIDDEN', 'ZMEDIAURL', 'ZPHOTOURL', 'ZLOCALIMAGEURL', 'ZLINKURL', 'ZMESSAGEID', 'ZMATCH')
+                   'ZISHIDDEN', 'ZMEDIAURL', 'ZPHOTOURL', 'ZLOCALIMAGEURL', 'ZLINKURL', 'ZFORMATTINGDATA', 'ZMESSAGEID', 'ZMATCH')
 MATCH_COLUMNS = ('Z_PK', 'ZUSER', 'ZCREATED', 'ZLASTACTIVITY', 'ZEXPIRATIONDATE', 'ZTOUCHED', 'ZSERVERMESSAGECOUNT',
                  'ZISSUPERLIKEMATCH', 'ZISFASTMATCH', 'ZISBOOSTMATCH', 'ZISTOPPICKSMATCH', 'ZISEXPIRED',
                  'ZMATCHSEEN', 'ZVIEWED', 'ZFOLLOWING', 'ZSUBSCRIPTIONTIER', 'ZMESSAGEDRAFT', 'ZMATCHID')
@@ -50,6 +52,26 @@ def school_archive(*names):
         objects.append({'$class': uid(3), 'NS.keys': [uid(4)], 'NS.objects': [uid(len(objects) - 1)]})
         objects[1]['NS.objects'].append(uid(len(objects) - 1))
     return plistlib.dumps({'$version': 100000, '$archiver': 'NSKeyedArchiver', '$top': {'root': uid(1)},
+                           '$objects': objects}, fmt=plistlib.PlistFormat.FMT_BINARY)
+
+
+def archive(value):
+    """An NSKeyedArchiver plist of nested lists, dictionaries, texts and numbers."""
+    uid = plistlib.UID
+    objects = ['$null', {'$classname': 'NSArray', '$classes': ['NSArray', 'NSObject']},
+               {'$classname': 'NSDictionary', '$classes': ['NSDictionary', 'NSObject']}]
+
+    def add(item):
+        if isinstance(item, list):
+            item = {'$class': uid(1), 'NS.objects': [add(entry) for entry in item]}
+        elif isinstance(item, dict):
+            item = {'$class': uid(2), 'NS.keys': [add(key) for key in item],
+                    'NS.objects': [add(entry) for entry in item.values()]}
+        objects.append(item)
+        return uid(len(objects) - 1)
+
+    root = add(value)
+    return plistlib.dumps({'$version': 100000, '$archiver': 'NSKeyedArchiver', '$top': {'root': root},
                            '$objects': objects}, fmt=plistlib.PlistFormat.FMT_BINARY)
 
 
@@ -160,6 +182,59 @@ class RecommendationSchools(unittest.TestCase):
     def test_a_store_without_the_column_keeps_its_rows(self):
         self.assertEqual(self.schools([{'ZSCHOOL': 1}, {}], user_columns=USER_COLUMNS[:-1]),
                          ['Linked Example School', ''])
+
+
+class RecommendationJobs(unittest.TestCase):
+    def jobs(self, users, **options):
+        with tempfile.TemporaryDirectory() as folder:
+            return [(row['Job Title'], row['Company']) for row in rows_of(
+                tinder.tinderRecommendations, [write_store(folder, users, **options)])]
+
+    def test_title_and_company_names_come_from_the_archived_list(self):
+        self.assertEqual(self.jobs([
+            {'ZJOBS': archive([{'title': {'name': 'Example Title'}, 'company': {'name': 'Example Company'}}])},
+            {'ZJOBS': archive([{'title': {'name': 'Title Only'}}])},
+            {'ZJOBS': archive([{'company': {'name': 'Company Only'}}])},
+            {'ZJOBS': archive([{'title': {'name': 'One'}}, {'title': {'name': 'Two'}}])},
+            {'ZJOBS': archive([])}, {}]),
+            [('Example Title', 'Example Company'), ('Title Only', ''), ('', 'Company Only'), ('One; Two', ''),
+             ('', ''), ('', '')])
+
+    def test_an_unreadable_list_costs_only_its_own_cells(self):
+        self.assertEqual(self.jobs([{'ZJOBS': b'not a plist'}, {'ZJOBS': plistlib.dumps({'a': 1})},
+                                    {'ZJOBS': archive([{'title': 'text', 'company': {'name': 5}}])},
+                                    {'ZJOBS': archive([{'title': {'name': 'Example Title'}}])}]),
+                         [('', '')] * 3 + [('Example Title', '')])
+
+    def test_a_store_without_the_column_keeps_its_rows(self):
+        columns = tuple(column for column in USER_COLUMNS if column != 'ZJOBS')
+        self.assertEqual(self.jobs([{}, {}], user_columns=columns), [('', '')] * 2)
+
+
+class MessageLinkTargets(unittest.TestCase):
+    def targets(self, *lists):
+        with tempfile.TemporaryDirectory() as folder:
+            store = write_store(folder, [{'ZISCURRENTUSER': 0}], user_columns=USER_COLUMNS + ('ZISCURRENTUSER',))
+            db = sqlite3.connect(store)
+            for table, columns in (('ZMESSAGE', MESSAGE_COLUMNS), ('ZMATCH', MATCH_COLUMNS)):
+                db.execute(f'CREATE TABLE {table} ({", ".join(columns)})')
+            db.executemany('INSERT INTO ZMESSAGE (ZCREATED, ZLINKURL, ZFORMATTINGDATA) VALUES (?, ?, ?)',
+                           [(number, 'example://stored', data) for number, data in enumerate(lists, 1)])
+            db.commit()
+            db.close()
+            rows = rows_of(tinder.tinderMessages, [store])
+        self.assertEqual({row['Link URL'] for row in rows}, {'example://stored'})
+        return [row['Link Target'] for row in rows]
+
+    def test_each_different_target_is_listed_once(self):
+        color = {'type': 'color', 'color': 'synthetic', 'start': 0, 'end': 1}
+        one, two = ({'type': 'link', 'url': f'example://{name}', 'start': 0, 'end': 1} for name in ('one', 'two'))
+        self.assertEqual(self.targets(archive([color, one]), archive([one, two, one]), archive([color]), archive([])),
+                         ['example://one', 'example://one; example://two', '', ''])
+
+    def test_an_unreadable_or_absent_list_costs_only_its_own_cell(self):
+        self.assertEqual(self.targets(b'not a plist', None, archive([{'url': 5}]), archive([{'url': 'example://one'}])),
+                         ['', '', '', 'example://one'])
 
 
 class AbsentColumns(unittest.TestCase):

@@ -95,18 +95,25 @@ __artifacts_v2__ = {
         "description": "Wallpaper and thumbnail files named *Background* under the SpringBoard folder",
         "author": "@JamesHabben, Claude",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-28",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "Wallpaper files in the cpbitmap format are converted to PNG when possible. A "
                  "cpbitmap file is converted with the first row alignment (16, 8 or 4 pixels, tried in "
                  "an order set from the iOS version) whose pixel data is no larger than the file. The "
                  "Status column names the alignment used. The choice is not checked against the image. "
-                 "Variant is derived by this module from the words lock, home, original, thumbnail and dark in the file name. Image-backed "
-                 "wallpapers and thumbnails are checked into the media report as PNG when conversion "
-                 "is needed. File Created and File Modified are the times the extraction gives for "
+                 "Variant is derived by this module from the words lock, home, original, thumbnail and dark in the file name. A HEIC "
+                 "file is converted to JPEG, or to PNG when it has transparency. When the decoder "
+                 "refuses a file that is stored in parts (tiles), the parts that can be read are "
+                 "shown as a JPEG, with grey stripes where parts are missing. The HTML "
+                 "report gives the number of parts read and a link to the original below the "
+                 "picture. Damage that the computer's decoder does not report is not marked, so a "
+                 "picture without a mark can still be wrong. JPEG and PNG files are attached without conversion. When a "
+                 "cpbitmap or HEIC file cannot be converted, the original file is attached if possible. "
+                 "Status says whether it was attached. File Created and File Modified are the times the extraction gives for "
                  "the file, not read from the image. For a folder input they are the times of the "
-                 "examiner's copy. A tar extraction gives no creation time.",
+                 "examiner's copy, and on macOS and Linux File Created is then the copy's inode change "
+                 "time. A tar extraction gives no creation time, and File Created is blank.",
         "paths": (
             '**/SpringBoard/*Background*.cpbitmap',
             '**/SpringBoard/*Background*.jpg',
@@ -130,18 +137,27 @@ __artifacts_v2__ = {
         "description": "Image files in folders named output.layerStack",
         "author": "@JamesHabben, Claude",
         "creation_date": "2026-06-24",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-28",
         "requirements": "none",
         "category": "Device Activity",
         "notes": "HEIC, JPEG and PNG files in folders named output.layerStack are reported. The paths "
                  "match any folder of that name and do not check that it sits in a PosterBoard "
                  "container. Layer Image is named after that folder. Whether an image was ever set as "
                  "the wallpaper is not established: on iphone11_ios17, 248 of 250 rows sit under a tmp folder. "
-                 "HEIC layers are converted to PNG for reporting. Layer Name is made by this module "
+                 "A HEIC layer is converted to JPEG, or to PNG when it has transparency. When the "
+                 "decoder refuses a layer that is stored in parts (tiles), the parts that can be "
+                 "read are shown as a JPEG, with grey stripes where parts are missing. "
+                 "The HTML report gives the number of parts read and a link to the original below "
+                 "the picture. Damage that the computer's decoder does not report is not marked, "
+                 "so a picture without a mark can still be wrong. When a HEIC layer cannot be "
+                 "converted, the original file is attached if possible. Status says whether it was "
+                 "attached. Layer Name is made by this module "
                  "from the file name (extension removed, underscores and hyphens replaced by "
                  "spaces). File Created and File Modified are the times the extraction gives for the "
                  "file, not read from the image. For a folder input they are the times of the "
-                 "examiner's copy. A tar extraction gives no creation time. The two are equal to the second on every row of abe_ios16, "
+                 "examiner's copy, and on macOS and Linux File Created is then the copy's inode change "
+                 "time. A tar extraction gives no creation time, and File Created is blank. File Created and "
+                 "File Modified are equal to the second on every row of abe_ios16, "
                  "dexter_ios18, iphone11_ios17 and otto_ios17.",
         "paths": (
             '**/output.layerStack/*.[hH][eE][iI][cC]',
@@ -170,7 +186,6 @@ import tempfile
 from pathlib import Path
 
 from packaging import version
-import heicreader
 from PIL import Image, ImageDraw, ImageFont
 
 from scripts.context import Context
@@ -180,8 +195,11 @@ from scripts.ilapfuncs import (
     check_in_embedded_media,
     check_in_media,
     convert_unix_ts_to_utc,
+    heic_state,
+    lava_get_full_media_info,
     logfunc
 )
+from scripts.filetype import get_signature_bytes, guess_mime
 
 _COLS = 4
 _CELL_W = 200
@@ -357,7 +375,8 @@ def _file_timestamps(context, file_found):
         return '', ''
 
     return (
-        convert_unix_ts_to_utc(file_info.creation_date),
+        # 0 is what the tar reader gives when the archive holds no creation time.
+        convert_unix_ts_to_utc(file_info.creation_date) if file_info.creation_date else '',
         convert_unix_ts_to_utc(file_info.modification_date)
     )
 
@@ -405,8 +424,47 @@ def _convert_cpbitmap_to_png(cpbitmap_path, png_path, ios_version=''):
     raise ValueError(f'cpbitmap data is too small for dimensions: {width}x{height}')
 
 
-def _convert_heic_to_png(heic_path, png_path):
-    heicreader.to_pil(heic_path).convert('RGBA').save(png_path, 'PNG')
+def _attach_heic(file_found, filename):
+    """Check in a HEIC wallpaper. check_in_media converts it and keeps the original beside it.
+
+    Returns the media reference, or None, and the row's status.
+    """
+    try:
+        # The name says HEIC. A file too damaged for its type to be found is tried as one too.
+        mimetype = guess_mime(get_signature_bytes(file_found)) or 'image/heic'
+        media_ref = check_in_media(file_found, filename, force_type=mimetype)
+    except OSError as ex:
+        logfunc(f'Failed to check in wallpaper media {file_found}: {ex}')
+        media_ref = None
+    if not media_ref:
+        return None, 'Found, but media check-in failed'
+    media_item = lava_get_full_media_info(media_ref)
+    state = heic_state(media_item)
+    if state.get('readable') == 'none':
+        return media_ref, 'HEIC could not be read, original attached'
+    if not state:
+        if mimetype == 'image/heic':
+            return media_ref, 'HEIC conversion failed, original attached'
+        return media_ref, 'Media checked in'
+    damaged = ', damaged' if state.get('damaged') else ''
+    return media_ref, f"Converted HEIC to {media_item['type'].rsplit('/')[-1].upper()}{damaged}"
+
+
+def _attach_original(file_found, filename, kind, **forced):
+    """Check in a wallpaper that could not be converted as its original file.
+
+    The original is passed as the converted file too, so check_in_media attaches it as it is
+    and does not try to decode a HEIC a second time.
+    Returns the media reference, or None, and the row's status.
+    """
+    try:
+        media_ref = check_in_media(file_found, filename, file_found, **forced)
+    except OSError as ex:
+        logfunc(f'Failed to check in wallpaper media {file_found}: {ex}')
+        media_ref = None
+    if media_ref:
+        return media_ref, f'{kind} conversion failed, original attached'
+    return None, f'Found, but {kind} conversion failed'
 
 
 def _conversion_dir():
@@ -530,17 +588,12 @@ def springboard_wallpaper(context):
                     status = f'Converted cpbitmap to PNG (alignment {alignment})'
                 except (OSError, ValueError) as ex:
                     logfunc(f'Failed to convert cpbitmap wallpaper {file_found}: {ex}')
-                    status = 'Found, but cpbitmap conversion failed'
+                    # The type is given: a sniffer would read the first pixels as a signature.
+                    media_ref, status = _attach_original(
+                        file_found, filename, 'cpbitmap', force_type='application/octet-stream',
+                        force_extension='cpbitmap')
             elif suffix == _HEIC_EXT:
-                png_path = _converted_png_path(work_dir, file_found)
-                try:
-                    _convert_heic_to_png(file_found, png_path)
-                    media_ref = check_in_media(file_found, filename, png_path,
-                                               force_type='image/png', force_extension='png')
-                    status = 'Converted HEIC to PNG'
-                except (OSError, ValueError, heicreader.HeicReaderError) as ex:
-                    logfunc(f'Failed to convert HEIC wallpaper {file_found}: {ex}')
-                    status = 'Found, but HEIC conversion failed'
+                media_ref, status = _attach_heic(file_found, filename)
             else:
                 try:
                     media_ref = check_in_media(file_found, filename)
@@ -578,45 +631,33 @@ def posterboard_wallpaper(context):
     data_list = []
     source_dirs = set()
 
-    work_dir = _conversion_dir()
-    try:
-        for file_found in context.get_files_found():
-            file_found = str(file_found)
-            source_dirs.add(os.path.dirname(file_found))
-            source_path = context.get_relative_path(file_found)
-            filename = _path_name(file_found)
-            suffix = Path(filename).suffix.lower()
-            layer_name = _posterboard_layer_name(filename)
-            created_at, modified_at = _file_timestamps(context, file_found)
-            media_ref = None
+    for file_found in context.get_files_found():
+        file_found = str(file_found)
+        source_dirs.add(os.path.dirname(file_found))
+        source_path = context.get_relative_path(file_found)
+        filename = _path_name(file_found)
+        suffix = Path(filename).suffix.lower()
+        layer_name = _posterboard_layer_name(filename)
+        created_at, modified_at = _file_timestamps(context, file_found)
+        media_ref = None
 
-            if suffix == _HEIC_EXT:
-                png_path = _converted_png_path(work_dir, file_found)
-                try:
-                    _convert_heic_to_png(file_found, png_path)
-                    media_ref = check_in_media(file_found, filename, png_path,
-                                               force_type='image/png', force_extension='png')
-                    status = 'Converted HEIC to PNG'
-                except (OSError, ValueError, heicreader.HeicReaderError) as ex:
-                    logfunc(f'Failed to convert HEIC wallpaper {file_found}: {ex}')
-                    status = 'Found, but HEIC conversion failed'
-            else:
-                try:
-                    media_ref = check_in_media(file_found, filename)
-                except OSError as ex:
-                    logfunc(f'Failed to check in PosterBoard wallpaper media {file_found}: {ex}')
-                status = 'Media checked in' if media_ref else 'Found, but media check-in failed'
+        if suffix == _HEIC_EXT:
+            media_ref, status = _attach_heic(file_found, filename)
+        else:
+            try:
+                media_ref = check_in_media(file_found, filename)
+            except OSError as ex:
+                logfunc(f'Failed to check in PosterBoard wallpaper media {file_found}: {ex}')
+            status = 'Media checked in' if media_ref else 'Found, but media check-in failed'
 
-            data_list.append((
-                created_at,
-                modified_at,
-                media_ref,
-                layer_name,
-                filename,
-                status,
-                source_path,
-            ))
-    finally:
-        shutil.rmtree(work_dir, ignore_errors=True)
+        data_list.append((
+            created_at,
+            modified_at,
+            media_ref,
+            layer_name,
+            filename,
+            status,
+            source_path,
+        ))
 
     return data_headers, data_list, '\n'.join(sorted(source_dirs))

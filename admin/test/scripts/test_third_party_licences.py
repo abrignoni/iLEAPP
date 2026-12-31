@@ -1,7 +1,7 @@
 """The third-party licences in LICENSES/ ship with every packaged build and match heicreader.
 
-HEIC images are read with heicreader (MIT), whose helper is built from MIT and BSD-3-Clause
-code. packaging/licenses.py puts LICENSES/ in every build, refuses a build whose installed
+HEIC images are read with heicreader (MIT), whose helper is built from MIT,
+BSD-3-Clause and Apache-2.0 code. packaging/licenses.py puts LICENSES/ in every build, refuses a build whose installed
 heicreader is not the version requirements.txt pins or whose licence texts differ from the
 committed copies, and refuses to package a GPL video codec. These tests check the committed
 folder, requirements.txt, the build's data and binaries, the refusals, and the release

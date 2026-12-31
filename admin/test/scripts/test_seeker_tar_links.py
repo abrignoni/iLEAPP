@@ -88,25 +88,19 @@ class TestTarLinks(unittest.TestCase):
                 for name in ('data/hdir', 'data/symdir'):
                     self.assertTrue(os.path.isdir(staged[name]), name)
                     self.assertNotIn(staged[name], seeker.file_infos)
-                # a target the archive does not hold is said and nothing is staged, but
-                # the link's path is returned with its own record
-                for name in ('data/dangling.db', 'data/hgone.db'):
-                    self.assertIn(name, staged)
-                    self.assertFalse(os.path.lexists(staged[name]), name)
-                    info = seeker.file_infos[staged[name]]
-                    self.assertEqual(info.source_path, name)
-                    self.assertEqual(info.kind, 'link outside the input')
-                    self.assertEqual(info.modification_date, 1_600_000_000)
-                # a second search returns the same path and says nothing more
+                # a link whose target the archive does not hold is left out, and the log says so
+                self.assertNotIn('data/dangling.db', staged)
+                self.assertNotIn('data/hgone.db', staged)
+                self.assertEqual(seeker.lost_files, 0)
                 with mock.patch.object(search_files, 'logfunc', log.append):
-                    again = seeker.search('*/data/dangling.db', return_on_first_hit=True)
-                self.assertEqual(again, staged['data/dangling.db'])
-                said = [line for line in log if line.startswith("INFO: Link '")]
-                self.assertEqual(said, [
+                    self.assertEqual(seeker.search('*/data/dangling.db', return_on_first_hit=True), [])
+                self.assertEqual([line for line in log if line.startswith('INFO: Link')], [
                     "INFO: Link 'data/dangling.db' points to '/system/elsewhere.db', which "
-                    "is not in the archive. Its target was not staged.",
+                    "is not in the archive. It was left out.",
                     "INFO: Link 'data/hgone.db' points to 'data/missing.db', which is not "
-                    "in the archive. Its target was not staged."])
+                    "in the archive. It was left out.",
+                    "INFO: Links left out for '*/data/*': 2. Their lines are above.",
+                    "INFO: Links left out for '*/data/dangling.db': 1. Their lines are above."])
 
 
 if __name__ == '__main__':

@@ -2,8 +2,11 @@ import html
 import os
 import sys
 from scripts.html_parts import *
+from scripts.html_safe import esc
+from scripts.utf16_halves import HALVES
 #from scripts.ilapfuncs import is_platform_windows
 from leapp_functions import leapp
+from leapp_functions.app.platform import short_path
 
 # Rows above which write_artifact_data_table leaves the table off the page and writes a
 # notice pointing at the LAVA database and the TSV export instead. Measured 2026-09-19 on
@@ -16,6 +19,21 @@ HTML_TABLE_ROW_LIMIT = 50000
 
 LAVA_DATABASE_LOCATION = ('the LAVA database (<code>_lava_artifacts.db</code> in the report '
                           'folder, opened with LAVA)')
+
+
+# The pages start_artifact_report opened, in order. report.py makes report pages from these
+# only: the report folder also holds copies of the evidence, whose names prove nothing.
+_opened_pages = []
+
+
+def take_opened_pages(report_folder_base):
+    """The pages opened under this report folder that are still there, each once, sorted by
+    folder and then by name. The list is emptied, so a later run in the same process starts
+    with its own pages."""
+    base = os.path.join(os.path.abspath(report_folder_base), '')
+    pages = {page for page in _opened_pages if page.startswith(base) and os.path.isfile(page)}
+    _opened_pages.clear()
+    return sorted(pages, key=os.path.split)
 
 
 def set_html_row_limit(limit):
@@ -79,14 +97,16 @@ class ArtifactHtmlReport:
     def start_artifact_report(self, report_folder, artifact_file_name, artifact_description='', artifact_notes=''):
         '''Creates the report HTML file and writes the artifact name as a heading'''
         # artifact_file_name =  artifact_file_name.replace(" ", "_") # Replace " " with "_" in HTML filenames
-        self.report_file = open(os.path.join(report_folder, f'{artifact_file_name}.temphtml'), 'w', encoding='utf8')
-        self.report_file.write(page_header.format(f'{leapp.name} - {self.artifact_name} report'))
+        page = os.path.abspath(os.path.join(report_folder, f'{artifact_file_name}.temphtml'))
+        self.report_file = open(page, 'w', encoding='utf8', errors=HALVES)
+        _opened_pages.append(page)
+        self.report_file.write(page_header.format(f'{leapp.name} - {esc(self.artifact_name)} report'))
         self.report_file.write(body_start.format(f'{leapp.name} {leapp.version}'))
         self.report_file.write(body_sidebar_setup)
         self.report_file.write(body_sidebar_dynamic_data_placeholder) # placeholder for sidebar data
         self.report_file.write(body_sidebar_trailer)
         self.report_file.write(body_main_header)
-        self.report_file.write(body_main_data_title.format(f'{self.artifact_name} report', artifact_description))
+        self.report_file.write(body_main_data_title.format(f'{esc(self.artifact_name)} report', artifact_description))
         self.report_file.write(notes_section(artifact_notes))
         self.report_file.write(body_spinner) # Spinner till data finishes loading
         #self.report_file.write(body_infinite_loading_bar) # Not working!
@@ -161,9 +181,7 @@ class ArtifactHtmlReport:
         if write_location:
             if sys.platform == 'win32':
                 source_path = source_path.replace('/', '\\')
-            if source_path.startswith('\\\\?\\'):
-                source_path = source_path[4:]
-            self.write_lead_text(f'{self.artifact_name} located at: {source_path}')
+            self.write_lead_text(f'{self.artifact_name} located at: {short_path(source_path)}')
 
         self.report_file.write('<br />')
 
@@ -221,7 +239,8 @@ class ArtifactHtmlReport:
             self.report_file.write(f'<h3 class="h3">{heading}</h3>')
 
     def write_lead_text(self, text):
-        self.report_file.write(f'<p class="lead">{text}</p>')
+        '''Writes a line of plain text above the table. It is escaped: it holds paths from the evidence.'''
+        self.report_file.write(f'<p class="lead">{esc(text)}</p>')
 
     def write_raw_html(self, code):
         self.report_file.write(code)

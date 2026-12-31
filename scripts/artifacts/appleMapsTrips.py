@@ -10,7 +10,7 @@ __artifacts_v2__ = {
                        "https://doubleblak.com/blogPost.php?k=Locations",
         "author": "ogmini, Claude",
         "creation_date": "2026-03-04",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": ("Origin Uncertainty and Destination Uncertainty are ZLOCATIONHORIZONTALUNCERTAINTY of the"
@@ -69,7 +69,7 @@ __artifacts_v2__ = {
                        "the Google Maps Link column repeats the coordinates as text and is not a stored value.",
         "author": "ogmini, Claude",
         "creation_date": "2026-03-04",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": ("On the images in sample_data the rows come from Local.sqlite, and this table is empty in"
@@ -128,7 +128,7 @@ __artifacts_v2__ = {
                  "as text and is not a stored value."),
         "author": "ogmini, Claude",
         "creation_date": "2026-03-04",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": ("Every learned place is reported. One with no map item row has no name, category, address"
@@ -268,7 +268,7 @@ def appleMapsTrips(context):
             data_list.append((row[0], row[1], row[2], row[3], row[6], row[4], row[5], row[7], row[8], link,
                               context.get_relative_path(LocalDB)))
 
-    data_headers = (('Start DateTime', 'datetime'), ('End DateTime', 'datetime'), 'Origin Latitude', 'Origin Longitude', ('Origin Uncertainty', 'number'), 'Destination Latitude', 'Destination Longitude', ('Destination Uncertainty', 'number'), 'ZPREDOMINANTMOTIONACTIVITYTYPE', 'Google Maps Link','Source File')
+    data_headers = (('Start DateTime', 'datetime'), ('End DateTime', 'datetime'), ('Origin Latitude', 'latitude'), ('Origin Longitude', 'longitude'), ('Origin Uncertainty', 'number'), ('Destination Latitude', 'latitude'), ('Destination Longitude', 'longitude'), ('Destination Uncertainty', 'number'), 'ZPREDOMINANTMOTIONACTIVITYTYPE', 'Google Maps Link','Source File')
     return data_headers, data_list, '\n'.join(LocalDB_found)
 
 @artifact_processor
@@ -320,7 +320,7 @@ def appleMapsSignificantLocationsVisits(context):
 
             data_list.append((row[0],row[1],row[2],row[3],row[4],row[5],row[6],row[7],row[8],row[9],row[10],row[11], get_google_map_link(row[10], row[11]),row[12],None,context.get_relative_path(LocalDB)))
 
-    data_headers = ('Significant Location Name', 'Category', 'Address','City', 'State', 'State-Abbrev',  'Country', 'Zip Code', 'ZSUBLOCALITY', 'ZAREASOFINTEREST', 'Latitude', 'Longitude', 'Google Maps Link', ('Created DateTime','datetime'), 'Device Model (as stored)', 'Source File')
+    data_headers = ('Significant Location Name', 'Category', 'Address','City', 'State', 'State-Abbrev',  'Country', 'Zip Code', 'ZSUBLOCALITY', 'ZAREASOFINTEREST', ('Latitude', 'latitude'), ('Longitude', 'longitude'), 'Google Maps Link', ('Created DateTime','datetime'), 'Device Model (as stored)', 'Source File')
     return data_headers, data_list, '\n'.join(LocalDB_found)
 
 @artifact_processor
@@ -354,5 +354,5 @@ def appleMapsSignificantLocations(context):
 
             data_list.append((row[0],row[1],row[2],row[3],row[4],row[5], get_google_map_link(row[3], row[4]), context.get_relative_path(LocalDB)))
 
-    data_headers = (('Entry DateTime','datetime'), ('Exit DateTime','datetime'), ('Created Datetime','datetime'), 'Latitude', 'Longitude', 'Uncertainty', 'Google Maps Link', 'Source File')
+    data_headers = (('Entry DateTime','datetime'), ('Exit DateTime','datetime'), ('Created Datetime','datetime'), ('Latitude', 'latitude'), ('Longitude', 'longitude'), 'Uncertainty', 'Google Maps Link', 'Source File')
     return data_headers, data_list, '\n'.join(LocalDB_found)

@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from leapp_functions import leapp
 from leapp_functions.app import artifact_list, history, input_type
 from leapp_functions.app.output import resolve_output_folder_name, validate_output_folder_available
+from leapp_functions.app.platform import long_path, short_path
 from leapp_functions.lava_launcher import find_lava_launcher
 from scripts import lavafuncs
 from scripts.context import Context
@@ -22,23 +23,14 @@ TSV_FOLDER = "_TSV Exports"
 SOURCE_CHANGED = "The extraction has changed since it was chosen: check it on the Source screen."
 
 
-def long_path(path):
-    """ Extractions can hold paths over 260 characters: Windows needs \\\\?\\ in front of them. """
-    return "\\\\?\\" + path.replace("/", "\\") if path[1:2] == ":" else path
-
-
-def short_path(path):
-    """ A path as the examiner gave it, for showing it. """
-    return path[4:] if path.startswith("\\\\?\\") else path
-
-
 def run_summary(modules, plugins):
     """ What a run has found for the artifacts selected.
     Args:
         modules (list of dict): the modules of the LAVA manifest, one per artifact.
         plugins (list of PluginSpec): the artifacts of the run, for their titles.
     Returns:
-        SimpleNamespace: with_files, without_files, errors (titles), and the run time.
+        SimpleNamespace: with_files, without_files, errors (titles), the run time, losses,
+            heic_not_converted and heic_in_part.
     """
     selected = [module for module in modules
                 if not artifact_list.is_hidden(module.get("artifact_name", ""))]
@@ -47,11 +39,14 @@ def run_summary(modules, plugins):
     def having(status):
         return [module for module in selected if module["module_status"] == status]
 
-    errors = [titles.get(module.get("artifact_name"), module["module_name"])
-              for module in having("Error")]
+    # One that is not in the list can fail too, and only this says so
+    errors = [titles.get(module.get("artifact_name")) or module.get("artifact_name") or module["module_name"]
+              for module in modules if module["module_status"] == "Error"]
     return SimpleNamespace(with_files=len(having("Complete")),
                            without_files=len(having("No files found")),
-                           errors=sorted(errors, key=str.upper), run_time=GuiWindow.run_time)
+                           errors=sorted(errors, key=str.upper), run_time=GuiWindow.run_time,
+                           losses=GuiWindow.losses, heic_not_converted=GuiWindow.heic_not_converted,
+                           heic_in_part=GuiWindow.heic_in_part)
 
 
 class RunWorker:

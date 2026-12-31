@@ -6,13 +6,15 @@ import os
 from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox, ttk
-import webbrowser
 
 from leapp_functions import leapp
+from leapp_functions.app import heic_check
 from leapp_functions.app.gui import themes
-from leapp_functions.app.gui.custom_widgets import (Card, OutlineButton, mark_line, open_menu,
-                                                    two_columns, wrap_to_width)
+from leapp_functions.app.gui.custom_widgets import (Card, OutlineButton, mark_line,
+                                                    open_in_browser, open_menu, two_columns,
+                                                    wrap_to_width)
 from leapp_functions.app.gui.scale import px
+from leapp_functions.app.gui.source import HeicWindow
 from leapp_functions.lava_launcher import LAVA_WEBSITE, open_lava_project, open_output_folder
 from scripts import ilapfuncs
 from scripts.lavafuncs import lava_json_name
@@ -41,15 +43,23 @@ def notices(worker):
     if shown.summary.errors:
         lines.append(("problem", f"Artifacts with errors: {len(shown.summary.errors):,}. "
                                  "The log on the Run screen says why."))
+    for loss in shown.summary.losses:
+        lines.append(("attention", f"{loss} The log on the Run screen names them."))
     if shown.outcome == "stopped":
         left = shown.total - shown.done
         lines.append(("attention", f"Incomplete report, artifacts not run: {left:,}. An artifact "
                                    "missing from this report may still have data in the extraction."))
     count = lava_only_count()
     if count:
-        lines.append(("attention", f"Artifacts with too much data to be viewed in a Web browser: "
+        lines.append(("attention", "Artifacts that are only in LAVA, not in the HTML report: "
                                    f"{count:,}. See the 'LAVA only artifacts' tab of the report "
                                    "for how to view them."))
+    if shown.summary.heic_in_part:
+        lines.append(("attention", f"HEIC photos shown only in part: {shown.summary.heic_in_part:,}. "
+                                   "The missing parts are striped."))
+    if shown.summary.heic_not_converted:
+        lines.append(("attention", "HEIC photos that could not be converted: "
+                                   f"{shown.summary.heic_not_converted:,}. The report links the originals."))
     return lines or [("ok", "Nothing needs your attention.")]
 
 
@@ -143,6 +153,12 @@ class ResultsScreen(tk.Frame):
                 errors = ErrorList(card.body, app, card.background, self.worker.shown.summary.errors)
                 errors.grid(row=row, column=1, sticky="ew", padx=(px(8), 0), pady=(px(4), px(8)))
                 row += 1
+        shown = self.worker.shown
+        if shown.outcome != "failed" and shown.summary.heic_not_converted and heic_check.steps():
+            # The line about the photos not converted is the last one
+            OutlineButton(card.body, app, text="How to fix", style="in_card",
+                          command=lambda: HeicWindow(app)).grid(
+                              row=row, column=1, sticky="w", padx=(px(8), 0), pady=(px(6), 0))
 
     def build_result(self, main):
         """ The card with what the run has written, and the buttons that open it. """
@@ -175,19 +191,13 @@ class ResultsScreen(tk.Frame):
             shown.grid(row=row, column=1, sticky="ew", padx=(px(12), 0), pady=(ROW_GAP, 0))
             shown.bind("<Configure>", wrap_to_width)
 
-    def open_in_browser(self, url):
-        """ Open a page in the default browser. """
-        if not webbrowser.open_new_tab(url):
-            messagebox.showerror("Unable to open a browser", f"{leapp.name} could not open:\n{url}",
-                                 parent=self.app)
-
     def open_report(self):
         """ The HTML report. as_uri() also handles a network path, spaces and a # in the path. """
-        self.open_in_browser(Path(self.worker.shown.folder, REPORT_FILE).as_uri())
+        open_in_browser(self.app, Path(self.worker.shown.folder, REPORT_FILE).as_uri())
 
     def explore_lava(self):
         """ The LAVA website. """
-        self.open_in_browser(LAVA_WEBSITE)
+        open_in_browser(self.app, LAVA_WEBSITE)
 
     def open_lava(self):
         """ The project in LAVA. """

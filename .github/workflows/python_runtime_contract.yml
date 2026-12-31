@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/python_runtime_contract.yml'
+      - '.github/actions/heicreader-wheel/action.yml'
       - 'README.md'
       - 'requirements.txt'
       - 'admin/scripts/install_requirements.py'
@@ -55,6 +56,13 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Restore the heicreader wheel
+        uses: ./.github/actions/heicreader-wheel
+
+      - name: Install the system's HEIC decoder
+        # The HEIC tests are skipped on a computer without one
+        run: sudo apt-get update -q && sudo apt-get install -y -q libheif1 libheif-plugin-libde265
+
       - name: Install runtime dependencies
         run: python admin/scripts/install_requirements.py
 
@@ -95,6 +103,9 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+
+      - name: Restore the heicreader wheel
+        uses: ./.github/actions/heicreader-wheel
 
       - name: Install runtime dependencies from wheels (Windows)
         if: runner.os == 'Windows'

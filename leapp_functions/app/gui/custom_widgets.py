@@ -4,8 +4,10 @@ from collections import namedtuple
 from pathlib import PureWindowsPath
 import sys
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, ttk
+import webbrowser
 
+from leapp_functions import leapp
 from leapp_functions.app.gui import images, themes
 from leapp_functions.app.gui.scale import px
 
@@ -123,6 +125,13 @@ def open_menu(menu, button):
     menu.bind("<Unmap>", close)
     menu.post(x, y)
     menu.focus_set()
+
+
+def open_in_browser(app, url):
+    """ Open a page in the default browser. """
+    if not webbrowser.open_new_tab(url):
+        messagebox.showerror("Unable to open a browser", f"{leapp.name} could not open:\n{url}",
+                             parent=app)
 
 
 class Tooltip:

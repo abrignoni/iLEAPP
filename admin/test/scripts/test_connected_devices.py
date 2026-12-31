@@ -1,4 +1,4 @@
-"""conDev: File Offset is where each user name starts in iTunesPrefs. Synthetic files only."""
+"""conDev: User Name File Offset is where each user name starts in iTunesPrefs. Synthetic files only."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -22,7 +22,8 @@ def run(*contents):
             path.parent.mkdir()
             path.write_bytes(content)
             files.append(str(path))
-        _, rows, _ = connectedDevices.conDev.__wrapped__(SimpleNamespace(get_files_found=lambda: files))
+        headers, rows, _ = connectedDevices.conDev.__wrapped__(SimpleNamespace(get_files_found=lambda: files))
+    assert headers == ('User Name', 'Computer Name', 'User Name File Offset', 'Source File'), headers
     return rows
 
 

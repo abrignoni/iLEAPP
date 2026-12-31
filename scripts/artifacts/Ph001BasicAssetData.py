@@ -7,7 +7,7 @@ __artifacts_v2__ = {
 'https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
@@ -21,8 +21,8 @@ __artifacts_v2__ = {
          "except on 2 rows of ctf2020_ios12, where it ends in an offset. On most rows tested it "
          "equals Date Created shifted by the time zone offset stored with the same asset. "
          "Sort Token is a FLOAT column, not a date column. It is shown as a time because it is within a "
-         "second of Date Created on nearly every row of the PhotoData libraries tested. What it marks, "
-         "and the CameraRoll in its header, are not established. A stored 0 is left blank. "
+         "second of Date Created on nearly every row of the PhotoData libraries tested. What it marks is not established. "
+         "A stored 0 is left blank. "
          "A Date Created shown as 0000-12-30 00:00:00 is the stored value -63114076800, Foundation's "
          "distantPast constant, and not a capture time; Sort Token holds the same value on those rows. "
          "Trashed by Participant is the stored ZTRASHEDBYPARTICIPANT number, and the "
@@ -62,7 +62,7 @@ __artifacts_v2__ = {
 'https://theforensicscooter.com/2024/05/18/ileapp-parsers-photos-sqlite-queries/',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '6.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Syndication Photo Library Photos.sqlite',
@@ -76,8 +76,8 @@ __artifacts_v2__ = {
          "On most rows tested it "
          "equals Date Created shifted by the time zone offset stored with the same asset. "
          "Sort Token is a FLOAT column, not a date column. It is shown as a time because it is within a "
-         "second of Date Created on nearly every row of the PhotoData libraries tested. What it marks, "
-         "and the CameraRoll in its header, are not established. A stored 0 is left blank. "
+         "second of Date Created on nearly every row of the PhotoData libraries tested. What it marks is not established. "
+         "A stored 0 is left blank. "
          "A Date Created shown as 0000-12-30 00:00:00 is the stored value -63114076800, Foundation's "
          "distantPast constant, and not a capture time; Sort Token holds the same value on those rows. "
          "Trashed by Participant is the stored ZTRASHEDBYPARTICIPANT number, and the "
@@ -110,7 +110,7 @@ __artifacts_v2__ = {
 'One row per ZASSET row. iOS 18 to 27 are handled; other versions return no rows.',
 'author': 'Scott Koenig, @AlexisBrignoni, Claude',
 'creation_date': '2026-05-28',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'version': '2.0',
 'date': '2026-05-26',
 'requirements': 'Acquisition that contains Library GenPlay Photos.sqlite',
@@ -125,8 +125,8 @@ __artifacts_v2__ = {
          "On most rows tested it "
          "equals Date Created shifted by the time zone offset stored with the same asset. "
          "Sort Token is a FLOAT column, not a date column. It is shown as a time because it is within a "
-         "second of Date Created on nearly every row of the PhotoData libraries tested. What it marks, "
-         "and the CameraRoll in its header, are not established. A stored 0 is left blank. "
+         "second of Date Created on nearly every row of the PhotoData libraries tested. What it marks is not established. "
+         "A stored 0 is left blank. "
          "A Date Created shown as 0000-12-30 00:00:00 is the stored value -63114076800, Foundation's "
          "distantPast constant, and not a capture time; Sort Token holds the same value on those rows. "
          "Trashed by Participant is the stored ZTRASHEDBYPARTICIPANT number, and the "
@@ -179,7 +179,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -228,7 +228,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -264,7 +264,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -319,7 +319,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -355,7 +355,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -427,7 +427,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -465,7 +465,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -543,7 +543,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -583,7 +583,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -669,7 +669,7 @@ def Ph001_1AssetBasicDataPhDaPsql(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -732,7 +732,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -781,7 +781,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -814,7 +814,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -869,7 +869,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -904,7 +904,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -977,7 +977,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -1015,7 +1015,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1094,7 +1094,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -1134,7 +1134,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1220,7 +1220,7 @@ def Ph001_2AssetBasicDataSyndPL(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',
@@ -1282,7 +1282,7 @@ def Ph001_3AssetBasicDataGenPlayPsql(context):
         query = '''
         SELECT
         DateTime(zAsset.ZDATECREATED + 978307200, 'UNIXEPOCH') AS 'zAsset-Date Created',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1368,7 +1368,7 @@ def Ph001_3AssetBasicDataGenPlayPsql(context):
 
         data_headers = (
         ('zAsset-Date Created-0', 'datetime'),
-        ('zAsset- SortToken -CameraRoll-1', 'datetime'),
+        ('zAsset-SortToken-1', 'datetime'),
         ('zAsset-Added Date-2', 'datetime'),
         ('zCldMast-Creation Date-3', 'datetime'),
         'zAddAssetAttr-Time Zone Name-4',

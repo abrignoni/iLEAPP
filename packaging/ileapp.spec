@@ -36,6 +36,9 @@ hiddenimports = driver.hidden_imports() + [
     # startup without each of them.
     *collect_submodules("google.protobuf"),
     *collect_submodules("PIL"),
+    # pycryptodome 4 imports an elliptic curve's module by name when the curve is first
+    # used, which the analysis cannot follow. Its own test suite stays out.
+    *collect_submodules("Crypto", filter=driver.ships_from_crypto),
 ]
 
 a = Analysis(

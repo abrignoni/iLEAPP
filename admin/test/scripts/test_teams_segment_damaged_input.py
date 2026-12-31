@@ -1,4 +1,5 @@
 """SYNTHETIC checks that one damaged file does not cost the Microsoft Teams DriveIQ rows of another."""
+from datetime import datetime, timezone
 import fnmatch
 import inspect
 import json
@@ -69,6 +70,15 @@ class DamagedInput(unittest.TestCase):
 
     def _assert_one_row_each(self, rows):
         self.assertEqual({name: len(found) for name, found in rows.items()}, dict.fromkeys(_ARTIFACTS, 1))
+
+    def test_a_location_row_holds_both_of_its_times(self):
+        _container(self.root, 'AAAA', self.teams, _LINES)
+        context = _Context(self.root, teamsSegment.__artifacts_v2__['teamsSegmentLocations']['paths'])
+        headers, rows, _ = inspect.unwrap(teamsSegment.teamsSegmentLocations)(context)
+        self.assertEqual(headers[:2], (('Timestamp', 'datetime'), ('Record Time', 'datetime')))
+        self.assertEqual([len(row) for row in rows], [len(headers)])
+        self.assertEqual(rows[0][:4], (datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc),
+                                       datetime(2026, 1, 2, 3, 4, 6, tzinfo=timezone.utc), 1.5, 2.5))
 
     def test_malformed_plist_of_another_app_keeps_the_teams_rows(self):
         other = plistlib.dumps({'MCMMetadataIdentifier': 'com.example.other'})

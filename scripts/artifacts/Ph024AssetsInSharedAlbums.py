@@ -14,7 +14,7 @@ __artifacts_v2__ = {
 'creation_date': '2026-05-28',
 'version': '6.0',
 'date': '2026-05-27',
-'last_update_date': '2026-12-24',
+'last_update_date': '2026-12-25',
 'requirements': 'Acquisition that contains PhotoData-Photos.sqlite',
 'category': 'Photos.sqlite',
 'notes': '' 'iOS 27.2 is read with the same query as iOS 26. No iOS 27 data was available that produces rows here, so the iOS 27 output has not been seen. On iOS 27 the join table and column names of the AlbumList, Asset, GenericAlbum and Album entities (Z_<n>ASSETS, Z_<n>ALBUMS, Z_<n>ALBUMLISTS) are renumbered by entity name from the Z_PRIMARYKEY table of the store before the query runs. The iOS 27.2 store numbers GenericAlbum and Album higher than iOS 26.5.2 does. This happens after the query has the iOS 26 table names swapped in. zGenAlbum-zENT- Entity shows the stored entity number with the name the Z_PRIMARYKEY table of the same store gives it, or the number alone when it gives none. The numbers can differ between iOS versions.',
@@ -100,7 +100,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             WHEN 12 THEN '12-SyndPs-SWY-Asset_Auto-Display_In_CameraRoll-12'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZSAVEDASSETTYPE || ''
         END AS 'zAsset-Saved Asset Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -192,7 +192,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDALBUMSUBTYPE || ''
         END AS 'zGenAlbum-Cloud Album Sub Type',        
         DateTime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS
-         'zGenAlbum-Cloud Contribution Date',        
+         'zGenAlbum-Cloud Last Contribution Date',        
         DateTime(zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'UNIXEPOCH') AS
          'zGenAlbum-Cloud Last Interesting Change Date',        
         CASE zGenAlbum.ZCLOUDNOTIFICATIONSENABLED
@@ -310,7 +310,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zAddAssetAttr- Creator Bundle ID-6',
         'zAsset-Visibility State-7',
         'zAsset-Saved Asset Type-8',
-        ('zAsset- SortToken -CameraRoll-9', 'datetime'),
+        ('zAsset-SortToken-9', 'datetime'),
         ('zAsset-Added Date-10', 'datetime'),
         ('zCldMast-Creation Date-11', 'datetime'),
         'zAddAssetAttr-Time Zone Name-12',
@@ -352,7 +352,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zGenAlbum-Local Cloud Multi-Contributors Enabled-48',
         'zGenAlbum-Cloud Multi-Contributors Enabled-49',
         'zGenAlbum-Cloud Album Sub Type-50',
-        ('zGenAlbum-Cloud Contribution Date-51', 'datetime'),
+        ('zGenAlbum-Cloud Last Contribution Date-51', 'datetime'),
         ('zGenAlbum-Cloud Last Interesting Change Date-52', 'datetime'),
         'zGenAlbum-Cloud Notification Enabled-53',
         'zGenAlbum-Pinned-54',
@@ -417,7 +417,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             WHEN 12 THEN '12-SyndPs-SWY-Asset_Auto-Display_In_CameraRoll-12'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZSAVEDASSETTYPE || ''
         END AS 'zAsset-Saved Asset Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -508,7 +508,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDALBUMSUBTYPE || ''
         END AS 'zGenAlbum-Cloud Album Sub Type',        
         DateTime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS
-         'zGenAlbum-Cloud Contribution Date',        
+         'zGenAlbum-Cloud Last Contribution Date',        
         DateTime(zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'UNIXEPOCH') AS
          'zGenAlbum-Cloud Last Interesting Change Date',        
         CASE zGenAlbum.ZCLOUDNOTIFICATIONSENABLED
@@ -631,7 +631,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zAddAssetAttr- Creator Bundle ID-6',
         'zAsset-Visibility State-7',
         'zAsset-Saved Asset Type-8',
-        ('zAsset- SortToken -CameraRoll-9', 'datetime'),
+        ('zAsset-SortToken-9', 'datetime'),
         ('zAsset-Added Date-10', 'datetime'),
         ('zCldMast-Creation Date-11', 'datetime'),
         'zAddAssetAttr-Time Zone Name-12',
@@ -672,7 +672,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zGenAlbum-Local Cloud Multi-Contributors Enabled-47',
         'zGenAlbum-Cloud Multi-Contributors Enabled-48',
         'zGenAlbum-Cloud Album Sub Type-49',
-        ('zGenAlbum-Cloud Contribution Date-50', 'datetime'),
+        ('zGenAlbum-Cloud Last Contribution Date-50', 'datetime'),
         ('zGenAlbum-Cloud Last Interesting Change Date-51', 'datetime'),
         'zGenAlbum-Cloud Notification Enabled-52',
         'zGenAlbum-Pinned-53',
@@ -738,7 +738,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             WHEN 12 THEN '12-SyndPs-SWY-Asset_Auto-Display_In_CameraRoll-12'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZSAVEDASSETTYPE || ''
         END AS 'zAsset-Saved Asset Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -830,7 +830,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDALBUMSUBTYPE || ''
         END AS 'zGenAlbum-Cloud Album Sub Type',        
         DateTime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS
-         'zGenAlbum-Cloud Contribution Date',        
+         'zGenAlbum-Cloud Last Contribution Date',        
         DateTime(zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'UNIXEPOCH') AS
          'zGenAlbum-Cloud Last Interesting Change Date',        
         CASE zGenAlbum.ZCLOUDNOTIFICATIONSENABLED
@@ -962,7 +962,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zAddAssetAttr- Creator Bundle ID-6',
         'zAsset-Visibility State-7',
         'zAsset-Saved Asset Type-8',
-        ('zAsset- SortToken -CameraRoll-9', 'datetime'),
+        ('zAsset-SortToken-9', 'datetime'),
         ('zAsset-Added Date-10', 'datetime'),
         ('zCldMast-Creation Date-11', 'datetime'),
         'zAddAssetAttr-Time Zone Name-12',
@@ -1004,7 +1004,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zGenAlbum-Local Cloud Multi-Contributors Enabled-48',
         'zGenAlbum-Cloud Multi-Contributors Enabled-49',
         'zGenAlbum-Cloud Album Sub Type-50',
-        ('zGenAlbum-Cloud Contribution Date-51', 'datetime'),
+        ('zGenAlbum-Cloud Last Contribution Date-51', 'datetime'),
         ('zGenAlbum-Cloud Last Interesting Change Date-52', 'datetime'),
         'zGenAlbum-Cloud Notification Enabled-53',
         'zGenAlbum-Pinned-54',
@@ -1081,7 +1081,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             WHEN 1 THEN '1-Shared_via_iCldPhotos_Web-or-Other_Device_StillTesting-1'
             ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZSHARETYPE || ''
         END AS 'zAddAssetAttr-Share Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1174,7 +1174,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDALBUMSUBTYPE || ''
         END AS 'zGenAlbum-Cloud Album Sub Type',        
         DateTime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS
-         'zGenAlbum-Cloud Contribution Date',        
+         'zGenAlbum-Cloud Last Contribution Date',        
         DateTime(zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'UNIXEPOCH') AS
          'zGenAlbum-Cloud Last Interesting Change Date',        
         CASE zGenAlbum.ZCLOUDNOTIFICATIONSENABLED
@@ -1313,7 +1313,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zAsset-Visibility State-8',
         'zAsset-Saved Asset Type-9',
         'zAddAssetAttr-Share Type-10',
-        ('zAsset- SortToken -CameraRoll-11', 'datetime'),
+        ('zAsset-SortToken-11', 'datetime'),
         ('zAsset-Added Date-12', 'datetime'),
         ('zCldMast-Creation Date-13', 'datetime'),
         'zAddAssetAttr-Time Zone Name-14',
@@ -1356,7 +1356,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zGenAlbum-Local Cloud Multi-Contributors Enabled-51',
         'zGenAlbum-Cloud Multi-Contributors Enabled-52',
         'zGenAlbum-Cloud Album Sub Type-53',
-        ('zGenAlbum-Cloud Contribution Date-54', 'datetime'),
+        ('zGenAlbum-Cloud Last Contribution Date-54', 'datetime'),
         ('zGenAlbum-Cloud Last Interesting Change Date-55', 'datetime'),
         'zGenAlbum-Cloud Notification Enabled-56',
         'zGenAlbum-Pinned-57',
@@ -1452,7 +1452,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             WHEN 1 THEN '1-Shared_via_iCldPhotos_Web-or-Other_Device_StillTesting-1'
             ELSE 'Unknown-New-Value!: ' || zAddAssetAttr.ZSHARETYPE || ''
         END AS 'zAddAssetAttr-Share Type',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1545,7 +1545,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDALBUMSUBTYPE || ''
         END AS 'zGenAlbum-Cloud Album Sub Type',        
         DateTime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS
-         'zGenAlbum-Cloud Contribution Date',        
+         'zGenAlbum-Cloud Last Contribution Date',        
         DateTime(zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'UNIXEPOCH') AS
          'zGenAlbum-Cloud Last Interesting Change Date',        
         CASE zGenAlbum.ZCLOUDNOTIFICATIONSENABLED
@@ -1687,7 +1687,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zAsset-Visibility State-11',
         'zAsset-Saved Asset Type-12',
         'zAddAssetAttr-Share Type-13',
-        ('zAsset- SortToken -CameraRoll-14', 'datetime'),
+        ('zAsset-SortToken-14', 'datetime'),
         ('zAsset-Added Date-15', 'datetime'),
         ('zCldMast-Creation Date-16', 'datetime'),
         'zAddAssetAttr-Time Zone Name-17',
@@ -1730,7 +1730,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zGenAlbum-Local Cloud Multi-Contributors Enabled-54',
         'zGenAlbum-Cloud Multi-Contributors Enabled-55',
         'zGenAlbum-Cloud Album Sub Type-56',
-        ('zGenAlbum-Cloud Contribution Date-57', 'datetime'),
+        ('zGenAlbum-Cloud Last Contribution Date-57', 'datetime'),
         ('zGenAlbum-Cloud Last Interesting Change Date-58', 'datetime'),
         'zGenAlbum-Cloud Notification Enabled-59',
         'zGenAlbum-Pinned-60',
@@ -1831,7 +1831,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             WHEN 1 THEN '1-Asset-In-Active-SPL-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE || ''
         END AS 'zAsset-Active Library Scope Participation State',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -1925,7 +1925,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDALBUMSUBTYPE || ''
         END AS 'zGenAlbum-Cloud Album Sub Type',        
         DateTime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS
-         'zGenAlbum-Cloud Contribution Date',        
+         'zGenAlbum-Cloud Last Contribution Date',        
         DateTime(zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'UNIXEPOCH') AS
          'zGenAlbum-Cloud Last Interesting Change Date',        
         CASE zGenAlbum.ZCLOUDNOTIFICATIONSENABLED
@@ -2088,7 +2088,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zAsset-Saved Asset Type-12',
         'zAddAssetAttr-Share Type-13',
         'zAsset-Active Library Scope Participation State-14',
-        ('zAsset- SortToken -CameraRoll-15', 'datetime'),
+        ('zAsset-SortToken-15', 'datetime'),
         ('zAsset-Added Date-16', 'datetime'),
         ('zCldMast-Creation Date-17', 'datetime'),
         'zAddAssetAttr-Time Zone Name-18',
@@ -2132,7 +2132,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zGenAlbum-Local Cloud Multi-Contributors Enabled-56',
         'zGenAlbum-Cloud Multi-Contributors Enabled-57',
         'zGenAlbum-Cloud Album Sub Type-58',
-        ('zGenAlbum-Cloud Contribution Date-59', 'datetime'),
+        ('zGenAlbum-Cloud Last Contribution Date-59', 'datetime'),
         ('zGenAlbum-Cloud Last Interesting Change Date-60', 'datetime'),
         'zGenAlbum-Cloud Notification Enabled-61',
         'zGenAlbum-Pinned-62',
@@ -2237,7 +2237,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             WHEN 1 THEN '1-Asset-In-Active-SPL-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE || ''
         END AS 'zAsset-Active Library Scope Participation State',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -2331,7 +2331,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDALBUMSUBTYPE || ''
         END AS 'zGenAlbum-Cloud Album Sub Type',        
         DateTime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS
-         'zGenAlbum-Cloud Contribution Date',        
+         'zGenAlbum-Cloud Last Contribution Date',        
         DateTime(zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'UNIXEPOCH') AS
          'zGenAlbum-Cloud Last Interesting Change Date',        
         CASE zGenAlbum.ZCLOUDNOTIFICATIONSENABLED
@@ -2494,7 +2494,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zAsset-Saved Asset Type-12',
         'zAddAssetAttr-Share Type-13',
         'zAsset-Active Library Scope Participation State-14',
-        ('zAsset- SortToken -CameraRoll-15', 'datetime'),
+        ('zAsset-SortToken-15', 'datetime'),
         ('zAsset-Added Date-16', 'datetime'),
         ('zCldMast-Creation Date-17', 'datetime'),
         'zAddAssetAttr-Time Zone Name-18',
@@ -2538,7 +2538,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zGenAlbum-Local Cloud Multi-Contributors Enabled-56',
         'zGenAlbum-Cloud Multi-Contributors Enabled-57',
         'zGenAlbum-Cloud Album Sub Type-58',
-        ('zGenAlbum-Cloud Contribution Date-59', 'datetime'),
+        ('zGenAlbum-Cloud Last Contribution Date-59', 'datetime'),
         ('zGenAlbum-Cloud Last Interesting Change Date-60', 'datetime'),
         'zGenAlbum-Cloud Notification Enabled-61',
         'zGenAlbum-Pinned-62',
@@ -2643,7 +2643,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             WHEN 1 THEN '1-Asset-In-Active-SPL-1'
             ELSE 'Unknown-New-Value!: ' || zAsset.ZACTIVELIBRARYSCOPEPARTICIPATIONSTATE || ''
         END AS 'zAsset-Active Library Scope Participation State',
-        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset- SortToken -CameraRoll',
+        DateTime(NULLIF(zAsset.ZSORTTOKEN, 0) + 978307200, 'UNIXEPOCH') AS 'zAsset-SortToken',
         DateTime(zAsset.ZADDEDDATE + 978307200, 'UNIXEPOCH') AS 'zAsset-Added Date',        
         DateTime(zCldMast.ZCREATIONDATE + 978307200, 'UNIXEPOCH') AS 'zCldMast-Creation Date',
         zAddAssetAttr.ZTIMEZONENAME AS 'zAddAssetAttr-Time Zone Name',
@@ -2738,7 +2738,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
             ELSE 'Unknown-New-Value!: ' || zGenAlbum.ZCLOUDALBUMSUBTYPE || ''
         END AS 'zGenAlbum-Cloud Album Sub Type',        
         DateTime(zGenAlbum.ZCLOUDLASTCONTRIBUTIONDATE + 978307200, 'UNIXEPOCH') AS
-         'zGenAlbum-Cloud Contribution Date',        
+         'zGenAlbum-Cloud Last Contribution Date',        
         DateTime(zGenAlbum.ZCLOUDLASTINTERESTINGCHANGEDATE + 978307200, 'UNIXEPOCH') AS
          'zGenAlbum-Cloud Last Interesting Change Date',        
         CASE zGenAlbum.ZCLOUDNOTIFICATIONSENABLED
@@ -2906,7 +2906,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zAsset-Saved Asset Type-12',
         'zAddAssetAttr-Share Type-13',
         'zAsset-Active Library Scope Participation State-14',
-        ('zAsset- SortToken -CameraRoll-15', 'datetime'),
+        ('zAsset-SortToken-15', 'datetime'),
         ('zAsset-Added Date-16', 'datetime'),
         ('zCldMast-Creation Date-17', 'datetime'),
         'zAddAssetAttr-Time Zone Name-18',
@@ -2951,7 +2951,7 @@ def Ph024AssetinSharedAlbumsInvitesPhDaPsql(context):
         'zGenAlbum-Local Cloud Multi-Contributors Enabled-57',
         'zGenAlbum-Cloud Multi-Contributors Enabled-58',
         'zGenAlbum-Cloud Album Sub Type-59',
-        ('zGenAlbum-Cloud Contribution Date-60', 'datetime'),
+        ('zGenAlbum-Cloud Last Contribution Date-60', 'datetime'),
         ('zGenAlbum-Cloud Last Interesting Change Date-61', 'datetime'),
         'zGenAlbum-Cloud Notification Enabled-62',
         'zGenAlbum-Pinned-63',

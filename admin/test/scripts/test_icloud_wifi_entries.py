@@ -33,11 +33,18 @@ def plist(entries):
 class ICloudWifiEntries(unittest.TestCase):
     def test_a_key_the_entry_does_not_hold_is_blank(self):
         rows, _ = rows_of(plist({'container': {'UserDirected': True}, 'network': {'SSID_STR': 'Synthetic'}}))
-        self.assertEqual(rows, [('', '', '', '', ''), ('', '', 'Synthetic', '', '')])
+        self.assertEqual(rows, [('', 'container', '', '', '', ''), ('', 'network', '', 'Synthetic', '', '')])
 
     def test_stored_values_are_kept(self):
         rows, _ = rows_of(plist({'network': NETWORK}))
-        self.assertEqual(rows, [('Jan 01 2020 00:00:00', '00:00:5e:00:53:01', 'Synthetic', 'Example Phone', 'False')])
+        self.assertEqual(rows, [('Jan 01 2020 00:00:00', 'network', '00:00:5e:00:53:01', 'Synthetic',
+                                 'Example Phone', 'False')])
+
+    def test_the_headers_name_the_entry_column(self):
+        context = SimpleNamespace(get_files_found=lambda: [], get_relative_path=str)
+        headers, _, _ = iCloudWifi.iCloudWifi.__wrapped__(context)
+        self.assertEqual(headers, ('added_at (as stored, no zone)', 'Entry Name', 'BSSID', 'SSID', 'Added By',
+                                   'Enabled'))
 
     def test_an_unreadable_plist_does_not_lose_the_other_file(self):
         good = plist({'network': NETWORK})

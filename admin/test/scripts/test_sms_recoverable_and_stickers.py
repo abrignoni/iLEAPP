@@ -46,7 +46,7 @@ CREATE TABLE message (ROWID INTEGER PRIMARY KEY, guid TEXT, text TEXT, attribute
                       handle_id INTEGER, service TEXT, account TEXT, date INTEGER,
                       date_read INTEGER, date_delivered INTEGER, is_from_me INTEGER,
                       is_sent INTEGER, is_delivered INTEGER, is_read INTEGER,
-                      destination_caller_id TEXT);
+                      destination_caller_id TEXT, error INTEGER);
 CREATE TABLE chat_message_join (chat_id INTEGER, message_id INTEGER, message_date INTEGER);
 CREATE TABLE chat_recoverable_message_join (chat_id INTEGER, message_id INTEGER,
                                             delete_date INTEGER);
@@ -145,7 +145,7 @@ class RecoverableChatTests(SmsArtifactRun):
     """A message with no chat_message_join row takes its chat from chat_recoverable_message_join."""
 
     def populate(self, db):
-        db.executemany('INSERT INTO message VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
+        db.executemany('INSERT INTO message VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)', [
             _message(1, 'Synthetic linked message', (BASE + 60) * NS),
             _message(2, 'Synthetic recently deleted message', (BASE + 120) * NS),
             _message(3, 'Synthetic message deleted twice', (BASE + 180) * NS),
@@ -208,7 +208,7 @@ class StickerCacheTests(SmsArtifactRun):
     """A sticker stored under Library/SMS/StickerCache gets media."""
 
     def populate(self, db):
-        db.executemany('INSERT INTO message VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
+        db.executemany('INSERT INTO message VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)', [
             _message(1, 'Synthetic message with a photo', (BASE + 60) * NS),
             _message(2, None, (BASE + 120) * NS),
         ])

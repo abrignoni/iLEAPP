@@ -27,6 +27,7 @@ on:
       - 'packaging/**'
       - 'requirements.txt'
       - 'admin/scripts/install_requirements.py'
+      - '.github/actions/heicreader-wheel/action.yml'
       - 'LICENSES/**'
       # data/ ships in the bundle and gives the build its version
       - 'data/**'
@@ -80,6 +81,9 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             packaging/requirements-build.txt
+
+      - name: Restore the heicreader wheel
+        uses: ./.github/actions/heicreader-wheel
 
       - name: Linux, the window's toolkit and a display for its self-check
         # The window imports tkinter, and PyInstaller needs that import to succeed at

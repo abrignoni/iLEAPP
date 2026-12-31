@@ -170,6 +170,7 @@ __artifacts_v2__ = {
     }
 }
 
+import re
 from urllib.parse import unquote
 from scripts.ilapfuncs import open_sqlite_db_readonly, does_table_exist_in_db, does_column_exist_in_db,\
     convert_ts_human_to_utc, artifact_processor, get_birthdate, null_absent_columns
@@ -277,8 +278,12 @@ def get_invitees(cursor):
     return data_dict, data_dict_csv
 
 
+# A color is written into the page's style, where any other text could be a rule of its own
+_COLOR = re.compile(r'#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})')
+
+
 def get_calendar_name(name, color):
-    if color:
+    if color and _COLOR.fullmatch(str(color)):
         calendar_name = f'<span style="color: {esc(color)};">&#9673; </span>{esc(name)}'
     else:
         calendar_name = f'&#9711; {esc(name)}'

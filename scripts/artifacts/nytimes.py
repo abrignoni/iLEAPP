@@ -5,36 +5,35 @@ __artifacts_v2__ = {
                        "stored time and headline of each.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-06",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-25",
         "requirements": "none",
         "category": "Music, Video & News",
-        "notes": "One row per entry of the app's recently viewed list, which it keeps in "
-                 "Library/Application Support/productionNewsreaderDatabase.sqlite. That file is "
-                 "a YapDatabase, which stores each record under a collection name and a key. The "
-                 "list is read from the RecentlyViewedList collection, which held one row on "
-                 "ctf2020_ios12; the value is an NSKeyedArchiver archive and is resolved with "
-                 "the nska_deserialize Python package. Each entry carries a stored date (the "
-                 "readDate key, shown as Read Date; the column takes the key's name and what the "
-                 "app does to set it is not established) along with the headline, byline, "
-                 "summary and address held in the entry itself; a row records an entry in the "
-                 "app's recently viewed list with that date. The Article collection can hold "
-                 "another version of the same article, which is not reported: on ctf2020_ios12 "
-                 "its headline, byline and summary differ from the ones in the entry. Article "
-                 "Last Updated is the lastUpdateDate key of the entry's own copy. On "
-                 "ctf2020_ios12 the version in the Article collection holds a later "
-                 "lastUpdateDate, by more than 9 hours, so this column is not the latest update "
-                 "time the app stored. The stored dates are NSDate values, which are seconds "
-                 "since 2001 in UTC, and are reported as UTC. List Capacity is the archive's "
-                 "maximumNumberOfRecentEntries value, repeated on each row; it was 200 on "
-                 "ctf2020_ios12. ctf2020_ios12 held one entry, so this artifact has been run on "
-                 "a single row. The entry also holds fields that are not reported: two image "
-                 "crops, and a kind value and a fingerprint date in the asset identifier record. "
-                 "What the fingerprint date marks is not established. Content Source Kind is the "
-                 "number stored under the kind key of the entry's contentSource record; what its "
-                 "values mean is not established. Kicker held a null on the single entry and is "
-                 "shown blank; a stored empty string would look the same. Nothing else in the "
-                 "same database is reported here. On ctf2020_ios12 the Article collection held "
-                 "250 rows. The sibling userSettingsDatabase.sqlite is not read either.",
+        "notes": ("One row per entry of the app's recently viewed list, which it keeps in "
+                 "Library/Application Support/productionNewsreaderDatabase.sqlite. That file is a "
+                 "YapDatabase, which stores each record under a collection name and a key. The list is "
+                 "read from the RecentlyViewedList collection, which held one row on ctf2020_ios12; the "
+                 "value is an NSKeyedArchiver archive and is resolved with the nska_deserialize Python "
+                 "package. Each entry carries a stored date (the readDate key, shown as Read Date; the "
+                 "column takes the key's name and what the app does to set it is not established) along "
+                 "with the headline, byline, summary and address held in the entry itself; a row records "
+                 "an entry in the app's recently viewed list with that date. The Article collection can "
+                 "hold another version of the same article, which is not reported: on ctf2020_ios12 its "
+                 "headline, byline and summary differ from the ones in the entry. Last Updated (entry "
+                 "copy) is the lastUpdateDate key of the entry's own copy. On ctf2020_ios12 the version in"
+                 " the Article collection holds a later lastUpdateDate, by more than 9 hours, so on that "
+                 "image this column is not the latest lastUpdateDate the app stored. The column takes the "
+                 "key's name, and what the app does to set it is not established. The stored dates are "
+                 "NSDate values, which are seconds since 2001 in UTC, and are reported as UTC. List "
+                 "Capacity is the archive's maximumNumberOfRecentEntries value, repeated on each row; it "
+                 "was 200 on ctf2020_ios12. ctf2020_ios12 held one entry, so this artifact has been run on"
+                 " a single row. The entry also holds fields that are not reported: two image crops, and a"
+                 " kind value and a fingerprint date in the asset identifier record. What the fingerprint "
+                 "date marks is not established. Content Source Kind is the number stored under the kind "
+                 "key of the entry's contentSource record; what its values mean is not established. Kicker"
+                 " held a null on the single entry and is shown blank; a stored empty string would look "
+                 "the same. Nothing else in the same database is reported here. On ctf2020_ios12 the "
+                 "Article collection held 250 rows. The sibling userSettingsDatabase.sqlite is not read "
+                 "either."),
         "paths": ('*/mobile/Containers/Data/Application/*/Library/Application Support/productionNewsreaderDatabase.sqlite*',),
         "output_types": ["html", "tsv", "timeline", "lava"],
         "artifact_icon": "book-open",
@@ -157,7 +156,7 @@ def nytimes_recently_viewed(context):
 
     data_headers = (
         ('Read Date', 'datetime'), 'Headline', 'Byline', 'Summary', 'Kicker (as stored)',
-        'Tone (as stored)', ('Article Last Updated', 'datetime'), 'Article URL',
+        'Tone (as stored)', ('Last Updated (entry copy)', 'datetime'), 'Article URL',
         'Content Source URL', 'Content Source Kind (as stored)', 'Article Identifier',
         'List Capacity (as stored)',
     )

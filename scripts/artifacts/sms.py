@@ -7,7 +7,7 @@ __artifacts_v2__ = {
                        "participant, exactly or by the ending of the number.",
         "author": "@AlexisBrignoni, @XperyLab, @ydkhatri, @tobraha, @snoop168",
         "creation_date": "2020-04-30",
-        "last_update_date": "2026-12-22",
+        "last_update_date": "2026-12-30",
         "requirements": "none",
         "category": "Messaging",
         "notes": "A message with more than one attachment is reported once per attachment, so rows can "
@@ -24,7 +24,10 @@ __artifacts_v2__ = {
                  "attachment.created_date, stored in seconds since 2001-01-01 on the eight images and "
                  "shown in UTC. Which event it marks is not established. Is Sent, Is Delivered and Is "
                  "Read are message.is_sent, is_delivered and is_read as stored, shown as Yes for 1 and "
-                 "blank for 0. Is Delivered is set on most received rows, where its meaning is not "
+                 "blank for 0. Error Code is message.error as stored, blank for 0. On 18 images it was filled "
+                 "on 5 messages (code 4 on four SMS messages, code 22 on one iMessage), and these were the only outgoing messages "
+                 "with Is Sent blank. What each "
+                 "code means is not established. Is Delivered is set on most received rows, where its meaning is not "
                  "established. On a sent message Is Read can be set with no Read Timestamp: 110 of 275 "
                  "sent messages with the flag set on the eight images, all on dexter_ios18, "
                  "fsfull002_ios17 and hickman_ios14. imessage-exporter documents is_read as true when "
@@ -96,10 +99,17 @@ __artifacts_v2__ = {
                  "or Library/SMS/StickerCache. Where it does not, the stored path is still shown. "
                  "imessage-exporter documents attachment.filename as the path to the file on disk "
                  "(imessage-database/src/tables/attachment.rs at commit 4d90fc8d, lines 161-162). An "
-                 "HEIC attachment is shown as a JPEG or PNG copy when it can be converted, and the "
-                 "media source path still names the stored file. When it cannot be converted "
-                 "(heicreader is not available, or decoding fails), the original HEIC file is "
-                 "attached and the run log says so. "
+                 "HEIC attachment is shown as a JPEG or PNG copy when it can be converted, and "
+                 "the media source path still names the stored file. When the decoder refuses a "
+                 "file that is stored in parts (tiles), the parts that can be read are shown as a "
+                 "JPEG, with grey stripes where parts are missing. The table of this artifact "
+                 "gives the number of parts read and a link to the original below the picture; "
+                 "the threaded page shows the picture alone, or a link to the original when "
+                 "nothing could be converted. Damage that the computer's decoder "
+                 "does not report is not marked, so a picture without a mark can still be wrong. "
+                 "When nothing can be converted (heicreader is not available, or no part can be "
+                 "read), the original HEIC file is attached and the run log says so, once per run "
+                 "when heicreader is not available. "
                  "Destination Caller ID is message.destination_caller_id as "
                  "stored, documented by Josh Hickman as the number of the account used to send or "
                  "receive the message, which is what separates the lines on a dual SIM device "
@@ -134,6 +144,10 @@ __artifacts_v2__ = {
             "magnet_ios16": "iOS 16.1.1 | 0 rows",
             "hill_iphone15pro_ios26": "iOS 26.3.1 | 185 rows",
             "wilkerson_iphone16_ios26": "iOS 26.5.2 | 245 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 135 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 92 rows",
+            "falken_ios26": "iOS 26.2.1 | 191 rows",
+            "hc_ios26": "iOS 26.5.2 | 136 rows",
         },
         "data_views": {
             "conversation": {
@@ -145,21 +159,86 @@ __artifacts_v2__ = {
                 "timeColumn": "Message Timestamp",
                 "senderColumn": "Sender",
                 "sentMessageLabelColumn": "Destination Caller ID",
-                "mediaColumn": "Attachment File"
+                "mediaColumn": "Attachment File",
+                "extraColumns": ["Error Code"]
             }
         }
+    },
+    "smsChatsWithoutMessages": {
+        "name": "SMS & iMessage - Chats Without Messages",
+        "description": "Chats listed in sms.db that hold no message, with their participants, any matching "
+                       "contact names, and the LSMD and last read dates stored on the chat record.",
+        "author": "@AlexisBrignoni, Claude",
+        "creation_date": "2026-12-30",
+        "last_update_date": "2026-12-30",
+        "requirements": "none",
+        "category": "Messaging",
+        "notes": "One row per row of the chat table for which neither chat_message_join nor "
+                 "chat_recoverable_message_join (recently deleted) leads to a row of the message table. "
+                 "A row shows that the device has a record of the chat. It does not show that a message "
+                 "was sent or received, and why the chat holds none is not established. LSMD is the date "
+                 "stored under that key in the chat.properties property list, shown in UTC. The key is "
+                 "not described in the imessage-exporter source cited below. On 18 images it was within 2 seconds of the latest "
+                 "outgoing message in 127 of the 132 chats that have both the key and messages. "
+                 "What the date marks is not established. It also matched the 5 outgoing messages that "
+                 "have an error code and Is Sent blank, so it does not show that a message was sent. Of "
+                 "the 2 rows here with a date, one matches an outgoing message still held in another chat "
+                 "with the same Chat Contact ID (dexter_ios18), and the other matches no outgoing message in the "
+                 "database (fsfull002_ios17). Last "
+                 "Read Message Timestamp is chat.last_read_message_timestamp, nanoseconds since "
+                 "2001-01-01 shown in UTC and blank for 0. On the same images it was within 2 seconds of "
+                 "the date_read of a message of the chat in 325 of the 338 chats with messages that have "
+                 "it. In the 41 rows of this artifact on those images LSMD was filled on 2 and Last Read "
+                 "Message Timestamp on 1, so a blank is the usual case. Conversation List is chat.is_filtered: 0 is the main "
+                 "list, 1 Unknown Senders and 2 Junk (imessage-exporter, "
+                 "https://github.com/ReagentX/imessage-exporter/blob/"
+                 "4d90fc8d20a745c0a8acc1e01c0631c4bab89cb4/imessage-database/src/tables/chat.rs#L60-L82); "
+                 "another value is shown as stored. Other Chats With Messages gives the Chat ID and "
+                 "service of each chat that has the same Chat Contact ID and does hold messages, so their "
+                 "messages are in the SMS artifact. Blank there means no other chat with that identifier holds messages. "
+                 "Chat Participants and Contact Names (matched) are worked out as in the SMS artifact, "
+                 "whose notes explain how a contact is matched. When a chat lists no participants, the Chat "
+                 "Contact ID is matched instead. Last Addressed Handle and Account Login "
+                 "are stored values of the chat row.",
+        "paths": ('*/Library/SMS/sms.db*',
+                  '*/mobile/Library/AddressBook/AddressBook.sqlitedb*'),
+        "output_types": ["html", "tsv", "lava"],
+        "artifact_icon": "message",
+        "sample_data": {
+            "ctf2020_ios12": "iOS 12.4 | 0 rows",
+            "jess_ios15": "iOS 15.0.2 | 0 rows",
+            "abe_ios16": "iOS 16.5 | 2 rows",
+            "felix23_ios16": "iOS 16.5 | 0 rows",
+            "fsfull002_ios17": "iOS 17.1 | 3 rows",
+            "adams_iphone12mini": "iOS 17.1.1 | 0 rows",
+            "hc_ios17_2": "iOS 17.2.1 | 1 row",
+            "iphone11_ios17": "iOS 17.3 | 2 rows",
+            "otto_ios17": "iOS 17.5.1 | 1 row",
+            "felix_ios17": "iOS 17.6.1 | 0 rows",
+            "iphone14plus_ios18": "iOS 18.0 | 0 rows",
+            "dexter_ios18": "iOS 18.3.2 | 30 rows",
+            "iphone12_ios18": "iOS 18.7 | 1 row",
+            "hc_ios18_7": "iOS 18.7.8 | 1 row",
+            "falken_ios26": "iOS 26.2.1 | 0 rows",
+            "hill_iphone15pro_ios26": "iOS 26.3.1 | 0 rows",
+            "hc_ios26": "iOS 26.5.2 | 0 rows",
+            "wilkerson_iphone16_ios26": "iOS 26.5.2 | 0 rows",
+        },
     }
 }
 
 import os
 import re
+from datetime import datetime, timezone
 
 import pandas as pd
 
 from scripts.artifact_report import ArtifactHtmlReport
 from scripts.chat_rendering import render_chat, chat_HTML
 from scripts.ilapfuncs import artifact_processor, get_file_path, get_sqlite_db_records, \
-    convert_cocoa_core_data_ts_to_utc, check_in_media, lava_get_full_media_info, logfunc
+    convert_cocoa_core_data_ts_to_utc, check_in_media, lava_get_full_media_info, logfunc, \
+    does_table_exist_in_db
+from scripts.sms_deep import cocoa_to_utc, summary_info
 
 import typedstream
 
@@ -320,7 +399,8 @@ def sms(context):
          where chat_handle_join.chat_id = chat.ROWID
          order by id)) as "Chat Participants",
     message.destination_caller_id as "Destination Caller ID",
-    {rec_delete} as "Recoverable delete_date"
+    {rec_delete} as "Recoverable delete_date",
+    nullif(message.error, 0) as "Error Code"
     from message
     left join handle on message.handle_id = handle.ROWID
     left join message_attachment_join on message.ROWID = message_attachment_join.message_id
@@ -367,6 +447,7 @@ def sms(context):
         'Is Sent',
         'Is Delivered',
         'Is Read',
+        'Error Code',
         'Account',
         'Account Login',
         'Destination Caller ID',
@@ -434,6 +515,7 @@ def sms(context):
             record[5],
             record[6],
             record[7],
+            record[27],
             record[8],
             record[9],
             record[25],
@@ -476,6 +558,7 @@ def sms(context):
                                        'Is Sent',
                                        'Is Delivered',
                                        'Is Read',
+                                       'Error Code',
                                        'Account',
                                        'Account Login',
                                        'Destination Caller ID',
@@ -488,6 +571,10 @@ def sms(context):
                                        'Chat ID'])
 
         sms_df["file-path"] = sms_df.apply(copy_attachments, axis=1)
+        # Not every browser draws an HEIC that could not be converted: without an image type the page links it.
+        not_converted = sms_df["file-path"].map(
+            lambda path: isinstance(path, str) and path.lower().endswith(('.heic', '.heif')))
+        sms_df.loc[not_converted, "content-type"] = None
 
         report = ArtifactHtmlReport('SMS & iMessage - Messages (Threaded)')
         report.start_artifact_report(context.get_report_folder(), 'SMS & iMessage - Messages (Threaded)')
@@ -497,6 +584,59 @@ def sms(context):
         report.write_raw_html(chat_HTML)
         report.add_script(render_chat(sms_df))
         report.end_artifact_report()
+
+    if source_path and address_book:
+        source_path = f'{source_path}\n{address_book}'
+    return data_headers, data_list, source_path
+
+
+CONVERSATION_LISTS = {0: 'Main', 1: 'Unknown Senders', 2: 'Junk'}
+
+
+@artifact_processor
+def smsChatsWithoutMessages(context):
+    """ see artifact description """
+    source_path = get_file_path(context.get_files_found(), "sms.db")
+    address_book = get_file_path(context.get_files_found(), "AddressBook.sqlitedb")
+    contacts = ContactMatcher(address_book if source_path else None)
+    data_headers = (
+        'Chat Contact ID', 'Chat Name', 'Chat Participants', 'Contact Names (matched)', 'Service',
+        'Conversation List', 'Other Chats With Messages', ('LSMD (as stored)', 'datetime'),
+        ('Last Read Message Timestamp', 'datetime'), 'Last Addressed Handle', 'Account Login',
+        'Chat ID')
+    data_list = []
+
+    joined = 'select j.chat_id from {} j join message on message.ROWID = j.message_id'
+    with_messages = joined.format('chat_message_join')
+    if does_table_exist_in_db(source_path, 'chat_recoverable_message_join'):
+        with_messages += ' union ' + joined.format('chat_recoverable_message_join')
+    query = f'''
+    with filled as ({with_messages})
+    select chat.properties, chat.last_read_message_timestamp, chat.chat_identifier, chat.display_name,
+    (select group_concat(id) from
+        (select distinct handle.id as id from chat_handle_join
+         join handle on handle.ROWID = chat_handle_join.handle_id
+         where chat_handle_join.chat_id = chat.ROWID
+         order by id)),
+    chat.service_name, chat.is_filtered,
+    (select group_concat(other.ROWID || ' (' || coalesce(other.service_name, '') || ')', ', ')
+     from chat other where other.chat_identifier = chat.chat_identifier
+     and other.ROWID in (select chat_id from filled)),
+    chat.last_addressed_handle, chat.account_login, chat.ROWID
+    from chat
+    where chat.ROWID not in (select chat_id from filled where chat_id is not null)
+    order by chat.ROWID
+    '''
+    for (properties, last_read, identifier, name, participants, service, filtered, others,
+         addressed, login, chat_id) in get_sqlite_db_records(source_path, query):
+        last_sent = summary_info(properties).get('LSMD')
+        if isinstance(last_sent, datetime):
+            last_sent = last_sent.replace(tzinfo=timezone.utc)
+        data_list.append((
+            identifier, name, participants,
+            contacts.describe((participants or identifier or '').split(',')), service,
+            CONVERSATION_LISTS.get(filtered, filtered), others, last_sent, cocoa_to_utc(last_read),
+            addressed, login, chat_id))
 
     if source_path and address_book:
         source_path = f'{source_path}\n{address_book}'

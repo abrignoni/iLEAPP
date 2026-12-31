@@ -15,6 +15,7 @@ import sys
 
 import scripts.plugin_loader as plugin_loader
 import leapp_functions.app.history as history
+from leapp_functions.app import heic_check
 
 from shutil import copy2
 from scripts.search_files import *  # pylint: disable=wildcard-import,unused-wildcard-import
@@ -23,11 +24,13 @@ from scripts.ilapfuncs import *  # pylint: disable=wildcard-import,unused-wildca
 from scripts.html_safe import esc
 from leapp_functions.app.input_type import cli_backup_keys, decrypt_itunes_backup, log_backup_password
 from leapp_functions.app.output import validate_output_folder_available
+from leapp_functions.app.platform import full_path, long_path, short_path
 from scripts.version_info import check_runtime_dependencies
 from leapp_functions import leapp
 from time import process_time, gmtime, strftime, perf_counter
 from scripts.lavafuncs import *  # pylint: disable=wildcard-import,unused-wildcard-import
 from scripts.context import Context
+from scripts.utf16_halves import HALVES
 from scripts.ios_keychain import report_supplied_keychain
 from scripts.lavafuncs import lava_json_name
 
@@ -75,7 +78,7 @@ def validate_args(args):
         raise argparse.ArgumentError(None, output_folder_error)
 
     # Validate input_path based on type
-    abs_input_path = os.path.abspath(args.input_path)
+    abs_input_path = full_path(args.input_path)
     if args.t == 'fs': # Filesystem input type
         # Check if input path is a directory
         if not os.path.isdir(abs_input_path):
@@ -294,7 +297,7 @@ def main():
 
     args = parser.parse_args()
     # -i takes one path, or with -t raw the several images of a RAID set
-    args.input_paths = list(args.input_path or [])
+    args.input_paths = [full_path(path) for path in args.input_path or []]
     args.input_path = args.input_paths[0] if args.input_paths else None
     if args.html_row_limit < 0:
         parser.error('--html_row_limit must be 0 or a positive number of rows')
@@ -438,10 +441,11 @@ def main():
     Context.set_keychain_path(args.keychain)
 
     # ios file system extractions contain paths > 260 char, which causes problems
-    # This fixes the problem by prefixing \\?\ on each windows path.
+    # This fixes the problem by prefixing \\?\ (\\?\UNC\ for a network share) on each windows path.
     if is_platform_windows():
-        if input_path[1] == ':' and extracttype =='fs': input_path = '\\\\?\\' + input_path.replace('/', '\\')
-        if output_path[1] == ':': output_path = '\\\\?\\' + output_path.replace('/', '\\')
+        if extracttype == 'fs':
+            input_path = long_path(input_path)
+        output_path = long_path(output_path)
 
     # An encrypted image opens only with what locked it, and a BitLocker, APFS or LUKS
     # volume in an image with its own key: from a file, an environment variable or the options
@@ -475,6 +479,8 @@ def main():
             sys.exit(1)
         if opened:
             decryption_keys, itunes_backup_password = opened
+
+    heic_check.start(heic_check.print_steps)
 
     out_params = OutputParameters(output_path, custom_output_folder)
     Context.set_output_params(out_params)
@@ -616,7 +622,7 @@ class FilesFoundLog:
         for path in found:
             # Strip \\?\ only for log display; file_infos is keyed with the
             # original long-path form on Windows.
-            display_path = path[4:] if path.startswith('\\\\?\\') else path
+            display_path = short_path(path)
             self.log.write(f'<ul><li>{esc(Context.get_relative_path(display_path))}</li></ul>')
             file_info = self.seeker.file_infos.get(path)
             if file_info:
@@ -634,6 +640,46 @@ class FilesFoundLog:
             self.hashes.write(staged_files_tsv_line(file_info, kind, digest))
             self.hash_counts[digest is not None] = self.hash_counts.get(digest is not None, 0) + 1
         self.recorded[id(file_info)] = file_info
+
+
+def run_logarchive_artifacts(loader, lava_db_path, category_folder, seeker, wrap_text, time_offset):
+    """Run the artifacts that read the logarchive table, each recorded with its own status.
+
+    logarchive_artifacts selects rows of that table into its own, and the others read only that one.
+    One that raises is named in the log with its error, and the next one runs. When it is
+    logarchive_artifacts, the others have nothing to read and are recorded as not run."""
+    def run(name):
+        artifact = loader[name]
+        started = perf_counter()
+        try:
+            artifact.method([lava_db_path], category_folder, seeker, wrap_text, time_offset)
+            lava_commit()
+        except Exception as ex:  # pylint: disable=broad-exception-caught
+            logfunc(f'Reading {name} artifact had errors!')
+            logfunc(f'Error was {ex}')
+            logfunc(f'Exception Traceback: {traceback.format_exc()}')
+            logfunc(f'{name} [{artifact.module_name}] artifact failed after {perf_counter() - started:.1f}s')
+            lava_add_module(artifact.module_name, "Error", 1, name)
+            # rows written before the error must not keep the database locked for the next artifact
+            lava_commit()
+            return False
+        lava_add_module(artifact.module_name, "Complete", 1, name)
+        return True
+
+    if not does_table_exist_in_db(lava_db_path, 'logarchive'):
+        return
+    selected = run('logarchive_artifacts')
+    if selected and not does_table_exist_in_db(lava_db_path, 'logarchive_artifacts'):
+        return
+    others = [plugin for plugin in loader.plugins
+              if plugin.module_name == 'logarchive' and plugin.name not in ('logarchive', 'logarchive_artifacts')]
+    if selected:
+        for plugin in others:
+            run(plugin.name)
+        return
+    logfunc(f'{len(others)} artifacts read what logarchive_artifacts selects, so they were not run.')
+    for plugin in others:
+        lava_add_module(plugin.module_name, "Not run", 0, plugin.name)
 
 
 @screen_log_session
@@ -728,7 +774,8 @@ def crunch_artifacts(
             logfunc(f'  Profile: {profile_filename}')
         logfunc(f'  Artifacts to parse: {selected_count:,}')
         input_path = input_text(input_path, found_members)
-        logfunc(f'  Input: {input_path}')
+        shown_input = short_path(input_path)
+        logfunc(f'  Input: {shown_input}')
         hashes = None
         if hash_files:
             # opt in (--hash): each staged file is hashed once, after it is staged and
@@ -738,13 +785,13 @@ def crunch_artifacts(
             tsv_folder = os.path.join(out_params.output_folder_base, '_TSV Exports')
             os.makedirs(tsv_folder, exist_ok=True)
             hashes = open(os.path.join(tsv_folder, '_Staged files SHA-256.tsv'), 'w',
-                          encoding='utf8', newline='')
+                          encoding='utf8', errors=HALVES, newline='')
             hashes.write(STAGED_FILES_TSV_HEADER)
             lava_add_file_path_columns(STAGED_TIME_SQL_COLUMNS)
         logfunc('\n--------------------------------------------------------------------------------------')
 
-        log = open(os.path.join(out_params.output_folder_base, '_HTML', '_Script_Logs', 'ProcessedFilesLog.html'), 'w+', encoding='utf8')
-        log.write(f'Extraction/Path selected: {esc(input_path)}<br><br>')
+        log = open(os.path.join(out_params.output_folder_base, '_HTML', '_Script_Logs', 'ProcessedFilesLog.html'), 'w+', encoding='utf8', errors=HALVES)
+        log.write(f'Extraction/Path selected: {esc(shown_input)}<br><br>')
         log.write(f'Timezone selected: {esc(time_offset)}<br><br>')
 
         # Special processing for iTunesBackup Info.plist as it is a seperate entity, not part of the Manifest.db. Seeker won't find it
@@ -772,7 +819,7 @@ def crunch_artifacts(
                         logfunc('Error was {}'.format(str(ex)))
                 loader["itunes_backup_installed_applications"].method([info_plist_path], report_folder, seeker, wrap_text, time_offset)
                 #del search_list['last_build'] # removing last_build as this takes its place
-                print([info_plist_path])  # Future: remove special consideration for itunes? Merge into main search
+                print([short_path(info_plist_path)])  # Future: remove special consideration for itunes? Merge into main search
             else:
                 logfunc('Info.plist not found for iTunes Backup!')
                 log.write('Info.plist not found for iTunes Backup!')
@@ -862,18 +909,6 @@ def crunch_artifacts(
                     files_log.artifact_starts(plugin)
                     plugin.method(files_found, category_folder, seeker, wrap_text, time_offset)
                     lava_commit()
-                    if plugin.name == 'logarchive':
-                        lava_db_path = os.path.join(out_params.output_folder_base, '_lava_artifacts.db')
-                        if does_table_exist_in_db(lava_db_path, 'logarchive'):
-                            loader["logarchive_artifacts"].method([lava_db_path], category_folder, seeker, wrap_text, time_offset)
-                        if does_table_exist_in_db(lava_db_path, 'logarchive_artifacts'):
-                            unifed_logs_artifacts = []
-                            unifed_logs_artifacts = [plugin.name for plugin in loader.plugins
-                                                     if plugin.module_name=='logarchive'
-                                                     and plugin.name != 'logarchive'
-                                                     and plugin.name != 'logarchive_artifacts']
-                            for unifed_log_artifact in unifed_logs_artifacts:
-                                loader[unifed_log_artifact].method([lava_db_path], category_folder, seeker, wrap_text, time_offset)
                 except Exception as ex:  # pylint: disable=broad-exception-caught
                     logfunc('Reading {} artifact had errors!'.format(plugin.name))
                     logfunc('Error was {}'.format(str(ex)))
@@ -886,6 +921,10 @@ def crunch_artifacts(
                     lava_commit()
                     continue  # nope
                 lava_add_module(plugin.module_name, "Complete", len(files_found), plugin.name)
+                if plugin.name == 'logarchive':
+                    run_logarchive_artifacts(
+                        loader, os.path.join(out_params.output_folder_base, '_lava_artifacts.db'),
+                        category_folder, seeker, wrap_text, time_offset)
             else:
                 lava_add_module(plugin.module_name, "No files found", 0, plugin.name)
                 logfunc("No file found")
@@ -917,6 +956,7 @@ def crunch_artifacts(
         run_time_HMS = strftime('%H:%M:%S', gmtime(run_time_secs))
         logfunc("Run time (wall clock) = {}".format(run_time_HMS))
         GuiWindow.run_time = run_time_HMS
+        GuiWindow.losses = seeker.losses
 
         # Filtered on the rounded value so the list holds exactly what the per-artifact
         # lines showed as 1.0s or more, with no artifact visible above the cut but missing here.
@@ -930,19 +970,22 @@ def crunch_artifacts(
 
         logfunc('')
         logfunc('Report generation started.')
-        # What is shown goes without the \\?\ prefix added to the input and output paths. The
-        # output folder itself keeps it to the end of the run: on Windows its files can pass
-        # 260 characters, which only the prefix opens.
-        if is_platform_windows():
-            if input_path.startswith('\\\\?\\'):
-                input_path = input_path[4:]
-
-        report.generate_report(out_params.output_folder_base, run_time_secs, run_time_HMS, extracttype, input_path, casedata, profile_filename, icons, lava_only, stopped_note)
+        # The output folder keeps the \\?\ prefix to the end of the run: on Windows its files can
+        # pass 260 characters, which only the prefix opens. What is shown goes without it.
+        report.generate_report(out_params.output_folder_base, run_time_secs, run_time_HMS, extracttype, shown_input, casedata, profile_filename, icons, lava_only, stopped_note, seeker.losses)
         logfunc('Report generation Completed.')
 
         logfunc('')
-        report_location = out_params.output_folder_base.removeprefix('\\\\?\\')
+        report_location = short_path(out_params.output_folder_base)
         logfunc(f'Report location: {report_location}')
+        for loss in seeker.losses:
+            logfunc(f'{loss} The lines above name them.')
+        if GuiWindow.heic_in_part:
+            logfunc(f'HEIC photos shown only in part: {GuiWindow.heic_in_part:,}. '
+                    'The missing parts are striped.')
+        if GuiWindow.heic_not_converted:
+            logfunc('HEIC photos that could not be converted: '
+                    f'{GuiWindow.heic_not_converted:,}. The report links the originals.')
 
         return True
     finally:

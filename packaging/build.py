@@ -5,8 +5,8 @@
     python packaging/build.py exe --onefile       phase 1: dist/ileapp[.exe], a single executable
                                                   (no installer from this)
     python packaging/build.py smoke [--onefile]   run what phase 1 built: --version, a run
-                                                  over an empty extraction and over a raw image, the
-                                                  bundled parser, and the window's --selfcheck; on
+                                                  over an empty extraction, a raw image and a Find My
+                                                  record, the bundled parser, and the window's --selfcheck; on
                                                   Windows also a double-click's start, which opens
                                                   the window for a few seconds
     python packaging/build.py installer           phase 2: Windows -> dist/iLEAPP-Setup-<version>.exe (Inno Setup);
@@ -51,6 +51,7 @@ import http.client
 import json
 import os
 import platform
+import plistlib
 import re
 import shutil
 import ssl
@@ -60,6 +61,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 import importlib.util
 
@@ -115,8 +117,8 @@ DATA_EXCLUDED_SUFFIXES = (".pyc", ".pyo")
 DATA_EXCLUDED_NAMES = {".DS_Store"}
 
 # Imports that the analysis of the artifacts below does not reach, each learned from a
-# frozen build that failed without it. google.protobuf and PIL are collected whole in the
-# spec, because that needs PyInstaller.
+# frozen build that failed without it. google.protobuf, PIL and Crypto are collected
+# whole in the spec, because that needs PyInstaller.
 FIXED_HIDDEN_IMPORTS = (
     "astc_decomp_faster",
     "bencoding",
@@ -345,6 +347,11 @@ def artifact_modules() -> list[str]:
 
 def hidden_imports() -> list[str]:
     return list(FIXED_HIDDEN_IMPORTS) + artifact_modules()
+
+
+def ships_from_crypto(name: str) -> bool:
+    """Which pycryptodome modules the spec collects: all but its test suite."""
+    return name != "Crypto.SelfTest" and not name.startswith("Crypto.SelfTest.")
 
 
 # -- phase 1 -----------------------------------------------------------------------------
@@ -700,6 +707,54 @@ def _onefile_members(exe: Path) -> set[str]:
     return {name.replace("\\", "/") for name in CArchiveReader(str(exe)).toc}
 
 
+FIND_MY_ARTIFACT = "findMyBeaconDailyAddresses"
+
+
+def write_find_my_evidence(folder: Path) -> None:
+    """A made-up extraction with one Find My beacon record and the keychain that opens it.
+
+    Reading it takes the build through AES, the keychain reader and the P-224 curve. The
+    curve is a module pycryptodome imports by name only when a curve is used, so a build
+    without it starts, loads every artifact and fails at the first real record.
+    """
+    from Crypto.Cipher import AES  # pylint: disable=import-outside-toplevel
+    from Crypto.PublicKey import ECC  # pylint: disable=import-outside-toplevel
+
+    key, scalar = bytes(range(32)), 0x1234567890ABCDEF
+    point = ECC.construct(curve="P-224", d=scalar).pointQ
+    public = b"\x04" + int(point.x).to_bytes(28, "big") + int(point.y).to_bytes(28, "big")
+    beacon = "ABCDEFAB-CDEF-ABCD-EFAB-CDEFABCDEFAB"
+    record = {"identifier": beacon, "pairingDate": datetime(2026, 1, 1, 12),
+              "privateKey": {"key": {"data": public + scalar.to_bytes(28, "big")}},
+              "publicKey": {"key": {"data": public}},
+              "secondarySharedSecret": {"key": {"data": bytes(32)}}}
+    nonce = bytes(16)
+    sealed, tag = AES.new(key, AES.MODE_GCM, nonce=nonce).encrypt_and_digest(
+        plistlib.dumps(record, fmt=plistlib.FMT_BINARY))  # pylint: disable=no-member
+    keychain = {"genp": [{"agrp": "com.apple.icloud.searchpartyd", "svce": "BeaconStore",
+                          "acct": "BeaconStoreKey", "v_Data": key}]}
+    var = folder / "private" / "var"
+    for path, content in (
+            (var / "mobile" / "Library" / "com.apple.icloud.searchpartyd" / "OwnedBeacons"
+             / f"{beacon}.record", [nonce, tag, sealed]),
+            (var / "Keychains" / "keychain-backup.plist", keychain)):
+        path.parent.mkdir(parents=True)
+        path.write_bytes(plistlib.dumps(content, fmt=plistlib.FMT_BINARY))  # pylint: disable=no-member
+
+
+def artifact_outcome(report: Path, artifact: str) -> tuple[str | None, int]:
+    """The status the run's LAVA manifest gives an artifact, and how many rows it wrote."""
+    manifests = list(report.rglob("_lava_data.lava"))
+    if len(manifests) != 1:
+        return None, 0
+    manifest = json.loads(manifests[0].read_text(encoding="utf-8"))
+    status = next((module["module_status"] for module in manifest["modules"]
+                   if module.get("artifact_name") == artifact), None)
+    rows = sum(entry.get("record_count") or 0 for entries in manifest["artifacts"].values()
+               for entry in entries if entry.get("tablename", "").lower() == artifact.lower())
+    return status, rows
+
+
 def _source_artifact_count() -> int:
     """How many artifacts the plugin loader finds from source, in this interpreter."""
     code = "from scripts.plugin_loader import PluginLoader; print(len(PluginLoader()))"
@@ -807,6 +862,20 @@ def smoke(onefile: bool) -> int:
                      for log in logs)
         check(result.returncode == 0 and walked, "a raw image is walked", result)
 
+        # An artifact that fails is logged and the run still exits 0, so this one is judged
+        # by its status and its rows: 7, one per day of the margin it adds after pairing.
+        evidence, report, profile = tmp_path / "fm_in", tmp_path / "fm_out", tmp_path / "fm.ilprofile"
+        report.mkdir()
+        write_find_my_evidence(evidence)
+        profile.write_text(json.dumps({"leapp": "ileapp", "format_version": 1,
+                                       "plugins": [FIND_MY_ARTIFACT]}), encoding="utf-8")
+        result = _run_built([str(exe), "-t", "fs", "-i", str(evidence), "-o", str(report),
+                             "-m", str(profile)])
+        status, rows = artifact_outcome(report, FIND_MY_ARTIFACT)
+        check(result.returncode == 0 and status == "Complete" and rows == 7,
+              "an artifact that derives elliptic curve keys gives its 7 rows "
+              f"({FIND_MY_ARTIFACT}: {status}, {rows} rows)", result)
+
     if _unifiedlog_binary() is not None and onefile:
         # A single executable unpacks at run time, so what it carries is read from the
         # archive inside it, with PyInstaller's reader, which phase 1 installed.
@@ -849,6 +918,12 @@ def smoke(onefile: bool) -> int:
         check(result is not None and result.returncode == 0
               and result.stdout.strip() == licenses.pinned_version(),
               f"the HEIC helper is bundled and runs ({bundled})", result)
+        # It uses the decoder of this machine. macOS has one, other machines may not.
+        result = _run_built([str(bundled), "probe"]) if bundled.is_file() else None
+        answer = "" if result is None else (result.stdout + result.stderr).strip()
+        check(result is not None and (result.returncode == 0 or
+              (sys.platform != "darwin" and "no HEVC decoder" in answer)),
+              f"the HEIC helper decodes a test picture or says there is no decoder ({answer})", result)
 
     # The window is built with Tk, so on Linux it needs a display, which CI gets from
     # xvfb-run. Skipping it without one would pass a build nobody has tested.

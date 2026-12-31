@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "stored placeRequest payloads.",
         "author": '@AlexisBrignoni, @nwish, Codex, Claude, @G33KF',
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-12-21",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "Journey/Map Item addresses are decoded from protobuf BLOBs. Query courtesy of "
@@ -87,7 +87,7 @@ __artifacts_v2__ = {
                        "decoded address and request query text where the row stores them.",
         "author": "@AlexisBrignoni, @nwish, Claude",
         "creation_date": "2026-11-13",
-        "last_update_date": "2026-11-16",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": (
@@ -135,7 +135,7 @@ __artifacts_v2__ = {
                        "note, coordinates and address where the row stores them.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-13",
-        "last_update_date": "2026-11-13",
+        "last_update_date": "2026-12-29",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": (
@@ -214,21 +214,29 @@ def get_recursively(search_dict, field):
     return fields_found
 
 
+def _to_str(value):
+    """Stored text: UTF-8, or one Latin-1 character for each byte when it is not UTF-8."""
+    try:
+        return value.decode('utf-8')
+    except UnicodeDecodeError:
+        return value.decode('latin-1')
+
+
 def _journey_addresses(message, w, agg1):
     """Pull the destination address(es) for a 'create' journey leg out of the decoded protobuf: the last
     waypoint's, the one Journey To gives the position of."""
     msg2 = message['1'][-1]['1'].get('2')
     if msg2 is not None:
         if isinstance(msg2, bytes):
-            return agg1 + ' ' + msg2.decode('latin-1')
+            return agg1 + ' ' + _to_str(msg2)
         directa = ''
         for address in message['1'][-1]['1']['2']['6']:
-            directa += ' ' + address.decode('latin-1')
+            directa += ' ' + _to_str(address)
     else:
         directa = ''
         try:
             for address in w['1']['101']['2']['11']:
-                directa += ' ' + address.decode('latin-1')
+                directa += ' ' + _to_str(address)
         except (KeyError, TypeError, IndexError):
             directa = ''
             for address in w['1']['101']['2']:
@@ -256,7 +264,7 @@ def _parse_journey_blob(blob):
                                 if three[1] == b'create':
                                     agg1 = _journey_addresses(message, w, agg1)
             else:
-                agg1 = x['2']['8']['1'].decode() + ' -> ' + x['2']['8']['3'].decode()
+                agg1 = _to_str(x['2']['8']['1']) + ' -> ' + _to_str(x['2']['8']['3'])
     except _DECODE_ERRORS:
         pass
     return agg1
@@ -272,7 +280,7 @@ def _parse_mapitem_blob(blob):
         get101 = get_recursively(message, '101')
         if not isinstance(get101[0]['2'], bytes):
             for address in get101[0]['2']['11']:
-                mapitem += ' ' + address.decode('latin-1')
+                mapitem += ' ' + _to_str(address)
         else:
             for address in get101[0]['2']:
                 mapitem += ' ' + str(address)

@@ -7,7 +7,7 @@ from os.path import basename
 from pathlib import Path, PurePosixPath
 
 from leapp_functions.app.artifact_result import ArtifactResult
-from leapp_functions.app.platform import sanitize_file_path
+from leapp_functions.app.platform import long_path, sanitize_file_path, short_path
 
 
 class Context:
@@ -695,8 +695,8 @@ class Context:
         if not isinstance(infos, dict) or not infos:
             return None
         windows = full_path.replace('/', '\\')
-        bare = windows.removeprefix('\\\\?\\')
-        for spelling in dict.fromkeys((full_path, windows, bare, '\\\\?\\' + bare)):
+        bare = short_path(windows)
+        for spelling in dict.fromkeys((full_path, windows, bare, long_path(bare))):
             info = infos.get(spelling)
             if info is not None:
                 return info
@@ -743,7 +743,7 @@ class Context:
             # dropped the prefix, hands back the same path spelled differently, so
             # every spelling is stripped, the prefixed ones first because the bare
             # ones are part of them.
-            bare = base.removeprefix('\\\\?\\')
+            bare = short_path(base)
             spellings = [s for s in dict.fromkeys((base, base.replace('\\', '/'),
                                                    bare, bare.replace('\\', '/')))
                          if s in full_path]

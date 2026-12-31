@@ -18,9 +18,8 @@ is not handed back.
 
 Here the tar and the zip seeker stage one member of each kind, plus an ordinary one,
 into a data folder given as an ordinary path and, on Windows, two more ways: with the
-extended-length prefix the entry points add for an output folder on a drive letter, and
-through the drive's administrative share (\\\\localhost\\C$), which stands in for a
-report on a network share, where the entry points add no prefix. Every member is
+extended-length prefix the entry points add to an output folder, and through the drive's
+administrative share (\\\\localhost\\C$) without that prefix. Every member is
 staged before any is read back, so a member written over another shows up as the wrong
 bytes. Each must come back from its own search as its own file holding its own bytes.
 The failure message says what happened to every member, so a Windows run shows which

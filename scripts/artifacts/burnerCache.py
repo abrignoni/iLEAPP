@@ -112,7 +112,7 @@ __artifacts_v2__ = {
         "author": "@djangofaiola",
         "version": "0.3",
         "creation_date": "2024-03-05",
-        "last_update_date": "2026-12-21",
+        "last_update_date": "2026-12-31",
         "requirements": "none",
         "category": "Messaging",
         "notes": "Rows are read from server responses the app cached in Cache.db (cfurl_cache_response "
@@ -141,8 +141,14 @@ __artifacts_v2__ = {
                  "a lastUpdatedDate value and, for voicemail on iphone11_ios17, its own created and "
                  "updated times; these are not reported. Media is filled only when the cache holds the "
                  "file for the row, and Media URL is the stored remote address (6 of the 15 rows with "
-                 "a Media URL have no Media). Thread is the contact, so two burner numbers in touch "
-                 "with the same contact would show as one conversation. Thread and conversation list "
+                 "a Media URL have no Media). Thread is the contact's number, with a "
+                 "name where one was found. Conversation Key is the Burner ID and the Thread value joined "
+                 "by a colon, and the conversation view groups by it, so entries with one contact under "
+                 "two Burner IDs are two conversations. One number shown with different names is also "
+                 "more than one conversation. A part with no value is left empty. iphone11_ios17 holds "
+                 "entries under two Burner IDs, each with a different contact number, and hickman_ios13, "
+                 "hickman_ios14 and hickman_ios15 each hold one Burner ID, so one contact under two "
+                 "Burner IDs was not seen. Thread and conversation list "
                  "responses are not read. Source file name lists the database, the fsCachedData file "
                  "holding the response and the file holding the row's media, where there is one. "
                  "Reference: Django Faiola, 'iOS Burner - Cache.db', "
@@ -162,12 +168,14 @@ __artifacts_v2__ = {
         "data_views": {
             "conversation": {
                 "directionSentValue": "Outgoing",
-                "conversationDiscriminatorColumn": "Thread",
+                "conversationDiscriminatorColumn": "Conversation Key",
+                "conversationLabelColumn": "Thread",
                 "textColumn": "Message",
                 "directionColumn": "Direction",
                 "timeColumn": "Date Created",
                 "senderColumn": "Sender",
-                "mediaColumn": "Media"
+                "mediaColumn": "Media",
+                "extraColumns": ["Burner ID"]
             }
         }
     }
@@ -753,9 +761,9 @@ def burnerCache_messages(context):
         ('Date Created', 'datetime'),
         'Direction',
         'Sender',
+        'Thread',
         'Message',
         ('Media', 'media', 'height: 96px; border-radius: 5%;'),
-        'Thread',
         'Read',
         'Recipient',
         'Message type',
@@ -766,6 +774,7 @@ def burnerCache_messages(context):
         'Voicemail Duration (as stored)',
         'Source file name',
         'Location',
+        'Conversation Key',
     )
     data_list = []
     data_list_html = []
@@ -984,6 +993,7 @@ def burnerCache_messages(context):
                     thread, created, direction, read, sender, recipient, body, message_type, \
                     media_ref_id, media_url, message_id, burner_id, call_duration, voicemail_duration = get_conversation(message)
 
+                conversation_key = f"{burner_id or ''}:{thread or ''}"
                 media_url_html = generic_url(media_url, html_format=True)
 
                 # source file name
@@ -1000,9 +1010,9 @@ def burnerCache_messages(context):
                     created,
                     direction,
                     sender,
+                    thread,
                     body,
                     media_ref_id,
-                    thread,
                     read,
                     recipient,
                     message_type,
@@ -1013,15 +1023,16 @@ def burnerCache_messages(context):
                     voicemail_duration,
                     source_file_name_html,
                     esc(location),
+                    conversation_key,
                 ))
                 # lava row
                 data_list.append((
                     created,
                     direction,
                     sender,
+                    thread,
                     body,
                     media_ref_id,
-                    thread,
                     read,
                     recipient,
                     message_type,
@@ -1032,6 +1043,7 @@ def burnerCache_messages(context):
                     voicemail_duration,
                     source_file_name,
                     location,
+                    conversation_key,
                 ))
 
         # message
@@ -1045,6 +1057,7 @@ def burnerCache_messages(context):
                 thread, created, direction, read, sender, recipient, body, message_type, \
                 media_ref_id, media_url, message_id, burner_id, call_duration, voicemail_duration = get_conversation(json_data)
 
+            conversation_key = f"{burner_id or ''}:{thread or ''}"
             media_url_html = generic_url(media_url, html_format=True)
 
             # source file name
@@ -1061,9 +1074,9 @@ def burnerCache_messages(context):
                 created,
                 direction,
                 sender,
+                thread,
                 body,
                 media_ref_id,
-                thread,
                 read,
                 recipient,
                 message_type,
@@ -1074,15 +1087,16 @@ def burnerCache_messages(context):
                 voicemail_duration,
                 source_file_name_html,
                 esc(location),
+                conversation_key,
             ))
             # lava row
             data_list.append((
                 created,
                 direction,
                 sender,
+                thread,
                 body,
                 media_ref_id,
-                thread,
                 read,
                 recipient,
                 message_type,
@@ -1093,6 +1107,7 @@ def burnerCache_messages(context):
                 voicemail_duration,
                 source_file_name,
                 location,
+                conversation_key,
             ))
 
     return data_headers, (data_list, data_list_html), file_found

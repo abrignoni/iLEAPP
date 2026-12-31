@@ -4,7 +4,7 @@ __artifacts_v2__ = {
         "name": "Instagram Threads",
         "data_views": {
             "conversation": {
-                "conversationDiscriminatorColumn": "Thread ID",
+                "conversationDiscriminatorColumn": "Conversation Key",
                 "textColumn": "Message",
                 "senderColumn": "Sender Display Label",
                 "directionColumn": "Viewer ID equals Sender PK",
@@ -15,7 +15,7 @@ __artifacts_v2__ = {
         "description": "Message records in the Instagram app's DirectSQLiteDatabase, decoded from each row's archive. A message stored in the databases of two app containers gives one row for each. Only the first reaction of a message is reported.",
         "author": "@AlexisBrignoni, Codex",
         "creation_date": "2021-03-09",
-        "last_update_date": "2026-12-20",
+        "last_update_date": "2026-12-29",
         "requirements": "",
         "category": "Social Media",
         "notes": "App Container is the MCMMetadataIdentifier value (the app's bundle id) in the "
@@ -47,7 +47,17 @@ __artifacts_v2__ = {
                  "Media ID, URL and expiration date are read only for a permanent photo, the URL "
                  "and date from the first entry of its stored image versions. Other stored "
                  "versions and other media kinds are not reported. VOIP Title is the stored "
-                 "voipTitle of a thread activity message. Source lists every database read, "
+                 "voipTitle of a thread activity message. Account ID is the stored VIEWER_ID of "
+                 "the message's thread row, the same value the Viewer ID equals Sender PK column "
+                 "compares the sender against. Account ID was one value in every database read, "
+                 "both app containers on hickman_ios14 included, and the DirectSQLiteDatabase file "
+                 "is named with this same id. It is kept because it identifies that account and is "
+                 "part of the Conversation Key. Conversation Key is built by this module from "
+                 "the App Container, the Account ID and the Thread ID. LAVA groups the conversation "
+                 "view by it, so a thread copied into a second app container stays a separate "
+                 "conversation: on hickman_ios14 the com.burbn.instagram and com.burbn.threads "
+                 "containers hold the same thread ids, which the Thread ID alone did not separate. "
+                 "Source lists every database read, "
                  "including any that gave no rows.",
         "paths": (
             "*/mobile/Containers/Data/Application/*/Library/Application Support/DirectSQLiteDatabase/*.db*",
@@ -75,7 +85,7 @@ __artifacts_v2__ = {
         "description": "Thread activity messages in the Instagram app's DirectSQLiteDatabase that carry a VOIP title, with the title and video call id as stored. A row is one activity message, not one call.",
         "author": "@AlexisBrignoni",
         "creation_date": "2021-03-09",
-        "last_update_date": "2026-12-20",
+        "last_update_date": "2026-12-29",
         "requirements": "",
         "category": "Social Media",
         "notes": "One Video Chat ID can appear on several rows, so count distinct Video Chat ID "
@@ -94,7 +104,10 @@ __artifacts_v2__ = {
                  "thread metadata in the same database and holds the stored full name when there "
                  "is one, otherwise the stored top-level userName. It is blank when the sender is "
                  "not in those records, or when neither name is found. It is not a verified "
-                 "username.",
+                 "username. Account ID is the stored VIEWER_ID of the activity message's thread "
+                 "row. Account ID was one value in every database read, and the "
+                 "DirectSQLiteDatabase file is named with this same id. It is kept to identify "
+                 "that account.",
         "paths": (
             "*/mobile/Containers/Data/Application/*/Library/Application Support/DirectSQLiteDatabase/*.db*",
             "*/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist",
@@ -339,6 +352,8 @@ def instagram_threads(context):
                 )
 
             user = userdict.get(sender_pk, "")
+            account_id = "" if row[3] is None else str(row[3])
+            conversation_key = f"{app_container}/{account_id}/{thread_id}"
 
             data_list.append(
                 (
@@ -350,6 +365,7 @@ def instagram_threads(context):
                     message,
                     sender_pk,
                     thread_id,
+                    account_id,
                     video_chat_title,
                     video_chat_call_id,
                     dm_reaction,
@@ -357,6 +373,7 @@ def instagram_threads(context):
                     shared_media_id,
                     shared_media_url,
                     app_container,
+                    conversation_key,
                 )
             )
 
@@ -369,6 +386,7 @@ def instagram_threads(context):
         "Message",
         "Sender ID",
         "Thread ID",
+        "Account ID",
         "VOIP Title",
         "Video Chat ID",
         "DM Reaction",
@@ -376,6 +394,7 @@ def instagram_threads(context):
         "Shared Media ID",
         "Shared Media URL",
         "App Container",
+        "Conversation Key",
     )
 
     return data_headers, data_list, source_path
@@ -436,12 +455,14 @@ def instagram_calls(context):
                 audio_only = thread_activity.get("BOOLthreadHasAudioOnlyCall", "")
 
             user = userdict.get(sender_pk, "")
+            account_id = "" if row[3] is None else str(row[3])
 
             if video_chat_title:
                 data_list.append(
                     (
                         server_timestamp,
                         sender_pk,
+                        account_id,
                         user,
                         video_chat_title,
                         video_chat_call_id,
@@ -453,6 +474,7 @@ def instagram_calls(context):
     data_headers = (
         ("Timestamp", "datetime"),
         "Sender ID",
+        "Account ID",
         "Sender Display Label",
         "VOIP Title",
         "Video Chat ID",

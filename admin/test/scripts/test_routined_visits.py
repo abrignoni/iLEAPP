@@ -153,6 +153,12 @@ class RoutinedCloudTripsTest(RoutinedDatabaseTest):
         self.assertEqual({len(row) for row in rows} - {len(names)}, set())
         return [dict(zip(names, row)) for row in rows]
 
+    def test_both_coordinate_pairs_are_typed(self):
+        headers, _rows, _source = routinedCloudTrips.__wrapped__(_Context(self._database('Cloud-V2.sqlite', self.CLOUD)))
+        self.assertEqual([h for h in headers if h[1] in ('latitude', 'longitude')],
+                         [('Origin Latitude', 'latitude'), ('Origin Longitude', 'longitude'),
+                          ('Destination Latitude', 'latitude'), ('Destination Longitude', 'longitude')])
+
     def test_a_trip_gets_its_own_visits_and_device(self):
         full, bare = self._trips([(ENTRY, EXIT, 2, 1, 2), (ENTRY + 9000, EXIT + 9000, None, None, None)])
         self.assertEqual((full['Start DateTime'], full['End DateTime']), (_utc(ENTRY), _utc(EXIT)))

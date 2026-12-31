@@ -7,7 +7,7 @@ __artifacts_v2__ = {
                        " and the moment's located photos and videos captured inside that window.",
         "author": "Heather Charpentier, Claude",
         "creation_date": "2026-10-14",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-28",
         "requirements": "none",
         "category": "Photos & Media",
         "notes": ("photosgraph.kgdb is a store of nodes, edges (links between two nodes) and named "
@@ -47,7 +47,11 @@ __artifacts_v2__ = {
                  "copies: 6 did not match. All 6 were among the 25 whose ZHASADJUSTMENTS or "
                  "ZADJUSTMENTSSTATE value in Photos.sqlite is not 0. No source for those columns is cited."
                  " A HEIC still is attached as a JPEG copy made for the report (PNG when it has "
-                 "transparency); one that cannot be converted is attached as it is and may not display. "
+                 "transparency); of a damaged one the parts that can be read are shown, with grey "
+                 "stripes where parts are missing, and one that cannot be converted is attached "
+                 "as it is. The HTML report gives the number of parts read and a link to the "
+                 "original below the picture. Damage that the computer's decoder does not report "
+                 "is not marked, so a picture without a mark can still be wrong. "
                  "The Photos columns are empty when Photos.sqlite is not in the extraction. The photos may"
                  " not have been taken on this device; a row does not establish that the device was at the"
                  " place. Not covered: edges without a lat (scenes, people, dates and others), the "

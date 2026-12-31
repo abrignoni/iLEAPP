@@ -44,6 +44,10 @@ jobs:
         if: steps.changed-files-py.outputs.any_changed == 'true'
         run: python -m pip install pylint
 
+      - name: Restore the heicreader wheel
+        if: steps.changed-files-py.outputs.any_changed == 'true'
+        uses: ./.github/actions/heicreader-wheel
+
       - name: Install dependencies
         if: steps.changed-files-py.outputs.any_changed == 'true'
         run: python admin/scripts/install_requirements.py

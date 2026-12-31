@@ -315,27 +315,35 @@ __artifacts_v2__ = {
                        "creation time and the invite code the app cached for it.",
         "author": '@CyberMike81, Claude, OpenAI Codex',
         "creation_date": "2026-10-21",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-26",
         "requirements": "none",
         "category": "Locations & Maps",
-        "notes": ("Read from the com.life360.datakit.Circle.Type array in com.life360.safetymap.plist, "
-                 "joined on circle ID to CircleCode.Type (invite code, deeplink and expiration) and "
-                 "memberRoles (role). Created At, Invite Expiration and Last Retrieved are Cocoa seconds; "
-                 "Created At matched ZCHATCIRCLE.ZCREATEDAT in Messaging.sqlite on abe_ios16, felix_ios17,"
-                 " iphone11_ios17 and otto_ios17, and was 44 seconds later on hc_ios17_2. Last Retrieved "
-                 "is the circle object's time, or the invite code object's time on a row that has only a "
-                 "code. Where a circle also has a code, the code's own time is not reported, so Last "
-                 "Retrieved does not date that code (on otto_ios17 the code was retrieved about 100 days "
-                 "after the circle). A circle with only an invite code gets a row with blank name, type "
-                 "and Created At. A circle missing here may still exist in the account. Role is the number"
-                 " stored in memberRoles and its meaning is not established; it held 5 on abe_ios16, "
-                 "dexter_ios18, hc_ios17_2, hc_ios18_7 and hc_ios26. A role stored for a circle with no "
-                 "row here is not reported (one each on felix_ios17, fsfull002_ios17, iphone11_ios17 and "
-                 "otto_ios17). On abe_ios16, felix_ios17 and iphone11_ios17 (Life360 23.x and 24.x) the "
-                 "single circle row had no Type, Invite Code, Invite Deeplink or Invite Expiration value. "
-                 "Times render in UTC. Developed on Life360 26.34.0.5 (iOS 18.6). Results on other "
-                 "versions are in sample_data. Reads only the main app container (container identifier "
-                 "com.life360.safetymap); iTunes backups are not read."),
+        "notes": ("Read from the com.life360.datakit.Circle.Type array in com.life360.safetymap.plist, joined on "
+                 "circle ID to CircleCode.Type (invite code, deeplink and expiration) and memberRoles (role). "
+                 "Invite Expiration and Last Retrieved are Cocoa seconds. Created At is Cocoa seconds when it comes "
+                 "from the circle object. That Created At matched ZCHATCIRCLE.ZCREATEDAT in Messaging.sqlite on "
+                 "abe_ios16, felix_ios17, iphone11_ios17 and otto_ios17. On hc_ios17_2 it was 44 seconds later and "
+                 "within 1 millisecond of Last Retrieved, so it may not be the circle's creation time there. Last "
+                 "Retrieved is the circle object's time. On a row with no circle object it is the invite code "
+                 "object's time, or blank without a code, and it does not date the Circle Name or Created At. Where "
+                 "a circle object also has a code, the code's own time is not reported, so Last Retrieved does not "
+                 "date that code (on otto_ios17 the code was retrieved about 100 days after the circle). A circle "
+                 "with no Circle.Type object gets a row from its invite code, its member_count_by_circle entry (an "
+                 "array under kL360UserDefaultsStorebrazeCache), or both, with a blank Type. Circle Name and "
+                 "Created At then come from name and circle_created of that entry (circle_created is a plist date "
+                 "in UTC). On hc_ios18_7 and hc_ios26, which have no Circle.Type object, the one row takes both "
+                 "from that entry. With no such entry both are blank, as on one otto_ios17 row that has only a "
+                 "code. The hc_ios18_7 and hc_ios26 files hold the same circle as hc_ios17_2, where "
+                 "ZCHATCIRCLE.ZCREATEDAT has the same time as circle_created. The entry's member_count, is_admin "
+                 "and last_updated are not reported here. Life360 - Active Circle Members shows last_updated for "
+                 "the active circle. A circle missing here may still exist in the account. Role is the number "
+                 "stored in memberRoles and its meaning is not established; it held 5 on abe_ios16, dexter_ios18, "
+                 "hc_ios17_2, hc_ios18_7 and hc_ios26. A role stored for a circle with no row here is not reported "
+                 "(one each on felix_ios17, fsfull002_ios17, iphone11_ios17 and otto_ios17). On abe_ios16, "
+                 "felix_ios17, hc_ios17_2 and iphone11_ios17 (Life360 23.x and 24.x) the single circle row had no "
+                 "Type, Invite Code, Invite Deeplink or Invite Expiration value. Times render in UTC. Developed on "
+                 "Life360 26.34.0.5 (iOS 18.6). Results on other versions are in sample_data. Reads only the main "
+                 "app container (container identifier com.life360.safetymap); iTunes backups are not read."),
         "paths": ('*/Library/Preferences/com.life360.safetymap.plist',
                   '*/.com.apple.mobile_container_manager.metadata.plist',),
         "output_types": "standard",
@@ -857,6 +865,8 @@ def life360Circles(context):
         codes = {c.get('circleID'): c for c in _json_key(plist, 'com.life360.datakit.CircleCode.Type')
                  if isinstance(c, dict)}
         roles = _dict_key(plist, 'memberRoles')
+        counts = {c.get('circle_id'): c for c in _json_key(_dict_key(plist, 'kL360UserDefaultsStorebrazeCache'),
+                                                           'member_count_by_circle')}
         seen = set()
         for circle in _json_key(plist, 'com.life360.datakit.Circle.Type'):
             if not isinstance(circle, dict):
@@ -870,10 +880,12 @@ def life360Circles(context):
                 _as_stored(code.get('deeplink')), _cocoa(code.get('expiration')),
                 _cocoa(circle.get('lastRetrieved')), rel,
             ))
-        for circle_id, code in codes.items():
+        for circle_id in dict.fromkeys((*codes, *counts)):
             if circle_id in seen:
                 continue
-            data_list.append(('', _as_stored(circle_id), '', '', _as_stored(roles.get(circle_id)),
+            code, count = codes.get(circle_id, {}), counts.get(circle_id, {})
+            data_list.append((_as_stored(count.get('name')), _as_stored(circle_id), '',
+                              _plist_date(count.get('circle_created')), _as_stored(roles.get(circle_id)),
                               _as_stored(code.get('code')), _as_stored(code.get('deeplink')),
                               _cocoa(code.get('expiration')), _cocoa(code.get('lastRetrieved')), rel))
     data_headers, data_list = columns_first(data_headers, data_list, ('Created At', 'Invite Expiration',

@@ -2,16 +2,43 @@ __artifacts_v2__ = {
     "teamsMessages": {
         "name": "Teams Messages",
         "description": "Rows of ZSMESSAGE from one Teams database (the first one matched), with "
-                       "the first image a message references where the image cache holds it",
+                       "the message as readable text and as stored, and the first image a "
+                       "message references where the image cache holds it",
         "author": "@abrignoni",
         "creation_date": "2021-03-05",
-        "last_update_date": "2026-10-09",
+        "last_update_date": "2026-12-30",
         "requirements": "nska_deserialize",
         "category": "Messaging",
-        "notes": "",
+        "notes": "Message is readable text made from the stored HTML. Tags are taken out and "
+                 "character codes become characters. Runs of ordinary spaces and line breaks "
+                 "in the HTML are reduced to at most one space, except in a pre tag, and left "
+                 "out at the start and end of a message; a non-breaking space becomes a space "
+                 "and a br tag a line break. Square brackets hold what the text alone would "
+                 "not show: [picture: name], with the alt of the picture's tag or, when that "
+                 "is empty, its title, or [picture, no name]; [quoted: text] for a blockquote "
+                 "tag, or [quoted, no text]; [link: address] when the words of a link are not "
+                 "its address, leaving aside a mailto: prefix and a slash right after the host "
+                 "name; [comment: text] for an HTML comment or other markup that is not a tag, "
+                 "except a DOCTYPE, which is left out; and the name and text of any other tag "
+                 "that is not one of the usual layout and text tags, such as the tags of a "
+                 "threadactivity row. When a tag shown by name holds nothing, its attributes "
+                 "are given instead. [no text] is a message whose HTML holds no text and none "
+                 "of these; any words after it are the last parts of the itemtype values in "
+                 "that HTML. Text hidden by a style is kept. Someone can also type square "
+                 "brackets in a message. Raw Message holds the ZCONTENT value, blank when "
+                 "there is none. It also has the attributes that Message leaves out, such as a "
+                 "picture's address or the eventtime and initiator of a livesharingstopped "
+                 "tag. Message is the same as Raw Message, character codes included, when "
+                 "Message Content Type is text, when the stored value has no closed tag, line "
+                 "break tag or picture tag, or when its HTML could not be read. None of the 72 "
+                 "rows of type text with content on the tested images holds a tag, and all of "
+                 "their other rows do. Thread Name is the thread's topic, or its type and ID "
+                 "when it has no topic. Sender is ZFROM. On the threadactivity rows of the "
+                 "tested images it holds the thread's ID, not a person's.",
         "paths": ('*/mobile/Containers/Shared/AppGroup/*/SkypeSpacesDogfood/*/Skype*.sqlite*',
                  '*/mobile/Containers/Shared/AppGroup/*/SkypeSpacesDogfood/Downloads/*/Images/*'),
         "output_types": "standard",
+        "multiline_columns": ["Message"],
         "data_views": {
             "table": {},
             "conversation": {
@@ -138,6 +165,7 @@ import sqlite3
 import json
 import re
 import datetime
+from scripts.artifacts.messageHtml import readable_text
 from scripts.ilapfuncs import (
     artifact_processor,
     check_in_media,
@@ -165,24 +193,6 @@ def _get_first_image_source(content):
         flags=re.IGNORECASE | re.DOTALL
     )
     return match.group(1) if match else ''
-
-
-def _get_display_message(content):
-    if not content:
-        return ''
-
-    emoji_match = re.search(
-        r'<img\b(?=[^>]*\bitemtype\s*=\s*["\']http://schema\.skype\.com/Emoji["\'])'
-        r'(?=[^>]*\balt\s*=\s*["\']([^"\']+)["\'])[^>]*>',
-        content,
-        flags=re.IGNORECASE | re.DOTALL
-    )
-    if not emoji_match:
-        return content
-
-    content_without_emoji = content[:emoji_match.start()] + content[emoji_match.end():]
-    remaining_text = re.sub(r'<[^>]+>', '', content_without_emoji).strip()
-    return emoji_match.group(1) if not remaining_text else content
 
 
 def _find_cached_media_path(files_found, cached_path):
@@ -278,7 +288,9 @@ def teamsMessages(context):
         timestamp = _convert_teams_timestamp(row['timestamp'])
         media_ref = None
         raw_message = row['ZCONTENT'] or ''
-        display_message = _get_display_message(raw_message)
+        # No message of type text holds HTML on the tested images, so a tag in one is its text
+        is_text = row['ZTS_MESSAGECONTENTTYPE'] == 'text'
+        display_message = raw_message if is_text else readable_text(raw_message)
         
         # Process the first cached image associated with the message.
         image_url = _get_first_image_source(raw_message)

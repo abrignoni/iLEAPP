@@ -160,5 +160,19 @@ class CalendarAllTests(unittest.TestCase):
         self.assertNotIn('Account Email', calendars)
 
 
+class CalendarColorTests(unittest.TestCase):
+    """The calendar's color is part of a style in the HTML report."""
+
+    def test_a_color_is_used(self):
+        for color in ('#FF0000', '#1badf8ff', '#abc'):
+            self.assertEqual(module.get_calendar_name('A & B', color),
+                             f'<span style="color: {color};">&#9673; </span>A &amp; B')
+
+    def test_anything_else_is_not(self):
+        for color in ('red;background:url(https://example.invalid/x)', '#FF0000;x:y', '#FF0000\n',
+                      '"><script>', '#12345', None, ''):
+            self.assertEqual(module.get_calendar_name('A & B', color), '&#9711; A &amp; B')
+
+
 if __name__ == '__main__':
     unittest.main()

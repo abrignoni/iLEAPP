@@ -1,7 +1,7 @@
 """Third-party code the packaged program carries, and its licence texts.
 
 The program's own source is MIT. To show HEIC images it uses heicreader (MIT), whose helper
-program is built from a pure-Go HEVC decoder (MIT) and the Go runtime (BSD-3-Clause).
+program is built from purego (Apache-2.0) and the Go runtime (BSD-3-Clause).
 LICENSES/ holds those texts and THIRD-PARTY-NOTICES.md, and ships inside every build.
 
 Every build also carries LICENSES/bundled/, written while the spec runs: the licence files

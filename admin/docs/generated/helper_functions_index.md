@@ -20,42 +20,44 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
 | 597 | `artifact_processor` | `artifact_processor(func)` | (no docstring) |
-| 442 | `logfunc` | `logfunc(message='')` | (no docstring) |
-| 248 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
+| 443 | `logfunc` | `logfunc(message='')` | (no docstring) |
+| 250 | `get_sqlite_db_records` | `get_sqlite_db_records(path, query, attach_query=None)` | Run a query and return its rows as a SqliteRecords, or [] when it fails. |
 | 124 | `get_file_path` | `get_file_path(files_found, filename, skip=False)` | Returns the path of the searched filename if exists or returns None |
-| 111 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
-| 107 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
+| 114 | `does_table_exist_in_db` | `does_table_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
+| 109 | `convert_cocoa_core_data_ts_to_utc` | `convert_cocoa_core_data_ts_to_utc(cocoa_core_data_ts)` | (no docstring) |
 | 98 | `convert_unix_ts_to_utc` | `convert_unix_ts_to_utc(ts)` | (no docstring) |
-| 96 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
+| 98 | `null_absent_columns` | `null_absent_columns(path, query)` | Replace references to columns the database lacks with NULL. |
 | 92 | `check_in_media` | `check_in_media(file_path, name='', converted_file_path=False, force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in media. |
-| 90 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
+| 91 | `get_plist_file_content` | `get_plist_file_content(file_path)` | (no docstring) |
 | 86 | `open_sqlite_db_readonly` | `open_sqlite_db_readonly(path)` | Opens a sqlite db in read-only mode, so original db (and -wal/journal are intact) |
-| 48 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
+| 49 | `get_plist_content` | `get_plist_content(data)` | (no docstring) |
 | 46 | `does_column_exist_in_db` | `does_column_exist_in_db(path, table_name, col_name)` | Checks if a specific col exists |
 | 41 | `check_in_embedded_media` | `check_in_embedded_media(source_file, data, name='', force_type=None, force_extension=None, force_creation_date=None, force_modification_date=None)` | Check in embedded media. |
 | 41 | class `iOS` | | (no docstring) |
 | | `iOS.get_version` | `get_version()` | Return the value of the class property. |
 | | `iOS.set_version` | `set_version(os_version)` | Assign a value to the class property once. |
 | 32 | `device_info` | `device_info(category, label, value, source_file='')` | Stores device information in the identifiers dictionary |
-| 28 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
+| 29 | `convert_plist_date_to_utc` | `convert_plist_date_to_utc(plist_date)` | (no docstring) |
 | 27 | `get_sysdiagnose_files` | `get_sysdiagnose_files(files_found, target, text_mode=True, encoding='utf-8')` | Yields (file_object, source_path) for target (string or compiled regex) |
 | 21 | `is_sqlite_sidecar` | `is_sqlite_sidecar(path)` | True for the -wal, -shm or -journal file SQLite keeps beside a database. |
 | 18 | `webkit_timestampsconv` | `webkit_timestampsconv(webkittime)` | (no docstring) |
-| 15 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
+| 14 | `convert_ts_human_to_utc` | `convert_ts_human_to_utc(ts)` | (no docstring) |
+| 11 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
 | 10 | `attach_sqlite_db_readonly` | `attach_sqlite_db_readonly(path, db_name)` | Return the query to attach a sqlite db in read-only mode. |
-| 9 | `sqlite_databases` | `sqlite_databases(files_found)` | The found files that are not SQLite sidecars, as strings, in their original order. |
 | 6 | `get_sqlite_db_path` | `get_sqlite_db_path(path)` | (no docstring) |
+| 5 | `lava_get_full_media_info` | `lava_get_full_media_info(media_ref_id)` | Defined in `scripts.lavafuncs`. Retrieves complete media information for a given media reference ID from the LAVA database. |
 | 4 | `convert_human_ts_to_utc` | `convert_human_ts_to_utc(ts)` | (no docstring) |
 | 4 | `convert_time_obj_to_utc` | `convert_time_obj_to_utc(ts)` | (no docstring) |
 | 4 | `convert_ts_int_to_utc` | `convert_ts_int_to_utc(ts)` | (no docstring) |
-| 4 | `lava_get_full_media_info` | `lava_get_full_media_info(media_ref_id)` | Defined in `scripts.lavafuncs`. Retrieves complete media information for a given media reference ID from the LAVA database. |
 | 3 | `convert_bytes_to_unit` | `convert_bytes_to_unit(size)` | (no docstring) |
 | 3 | `get_birthdate` | `get_birthdate(date)` | (no docstring) |
 | 3 | `get_txt_file_content` | `get_txt_file_content(file_path)` | (no docstring) |
 | 2 | `does_view_exist_in_db` | `does_view_exist_in_db(path, table_name)` | Checks if a table with specified name exists in an sqlite db |
+| 2 | `sysdiagnose_copy_path` | `sysdiagnose_copy_path(folder, member_name, path=os.path)` | Where to write a copy of a sysdiagnose archive member under folder, or None. |
 | 1 | `get_birthdate_from_unix_ts` | `get_birthdate_from_unix_ts(date)` | (no docstring) |
 | 1 | `get_next_unused_name` | `get_next_unused_name(path)` | Checks if path exists, if it does, finds an unused name by appending -xx |
 | 1 | `get_resolution_for_model_id` | `get_resolution_for_model_id(model_id: str)` | (no docstring) |
+| 1 | `heic_state` | `heic_state(media_item)` | What is known of the conversion of a HEIC media item. |
 | 1 | `is_platform_windows` | `is_platform_windows()` | Returns True if running on Windows |
 | 1 | `is_sysdiagnose_archive` | `is_sysdiagnose_archive(path)` | True for the name of a finished sysdiagnose tar archive. |
 | 1 | `lava_insert_sqlite_data` | `lava_insert_sqlite_data(table_name, data, object_columns, headers, column_map, batch_size=10000, async_write=False, queue_size=5000, label=None)` | Defined in `scripts.lavafuncs`. Insert data into a SQLite database table with automatic column sanitization and type conversion. |
@@ -82,6 +84,7 @@ for the rest. `admin/docs/helper_functions.md` explains where the five cores' he
 | 0 | class `GuiWindow` | | This only exists to hold window handle if script is run from GUI |
 | | `GuiWindow.end_worker_run` | `end_worker_run()` | Called on the main thread once the worker is finished. |
 | | `GuiWindow.SetProgressBar` | `SetProgressBar(n, total)` | (no docstring) |
+| 0 | `heic_state_text` | `heic_state_text(state)` | The sentence for the report, or an empty text when the whole image was read. |
 | 0 | `html_media_tag` | `html_media_tag(media_path, mimetype, style, title='')` | (no docstring) |
 | 0 | `is_platform_linux` | `is_platform_linux()` | Returns True if running on Linux |
 | 0 | `is_platform_macos` | `is_platform_macos()` | Returns True if running on macOS |
@@ -223,17 +226,55 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
-| 5 | `cocoa_to_utc` | `cocoa_to_utc(value)` | Cocoa seconds or nanoseconds to a UTC datetime; '' for an empty or zero value. |
+| 6 | `cocoa_to_utc` | `cocoa_to_utc(value)` | Cocoa seconds or nanoseconds to a UTC datetime; '' for an empty or zero value. |
 | 5 | `message_columns` | `message_columns(db)` | The column names of the message table (empty when it is absent). |
 | 5 | `message_text` | `message_text(text, attributed_body)` | message.text, or the text decoded from attributedBody where text is empty. |
 | 5 | `time_first` | `time_first(headers, rows)` | (headers, rows) with the datetime columns moved to the front, in their own order, so the |
 | 2 | `messages_by_guid` | `messages_by_guid(db, guids)` | {guid: (rowid, date, is_from_me, sender_id, text)} for the given message guids. |
+| 2 | `summary_info` | `summary_info(blob)` | message_summary_info as a dict; {} when absent or unreadable. |
 | 2 | `table_exists` | `table_exists(db, name)` | True when the database has a table of that name. |
 | 2 | `typedstream_text` | `typedstream_text(buffer)` | The text of an NSAttributedString typedstream archive, or None when it cannot be read. |
 | 1 | `keyed_archive` | `keyed_archive(blob)` | An NSKeyedArchiver payload as plain Python objects; None when it cannot be read. |
 | 1 | `query_chunks` | `query_chunks(db, sql_template, keys, chunk=400)` | Run sql_template once per chunk of keys; the template holds one {marks} for the placeholders. |
 | 1 | `split_associated_guid` | `split_associated_guid(value)` | associated_message_guid to (part index or None, target message guid). |
-| 1 | `summary_info` | `summary_info(blob)` | message_summary_info as a dict; {} when absent or unreadable. |
+
+## `scripts.filetype`
+
+`scripts/filetype.py`
+
+Imported as a module by 1 artifact module(s), whose uses of its names are not counted below.
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 5 | `guess_mime` | `guess_mime(obj)` | Infers the file type of the given input |
+| 2 | `get_signature_bytes` | `get_signature_bytes(path)` | Reads file from disk and returns the first 8192 bytes |
+| 2 | `get_type` | `get_type(mime=None, ext=None)` | Returns the file type instance searching by |
+| 1 | `audio_match` | `audio_match(obj)` | Matches the given input against the available |
+| 1 | `guess` | `guess(obj)` | Infers the type of the given input. |
+| 1 | `guess_extension` | `guess_extension(obj)` | Infers the file type of the given input |
+| 0 | `application_match` | `application_match(obj)` | Matches the given input against the available |
+| 0 | `archive_match` | `archive_match(obj)` | Matches the given input against the available |
+| 0 | `document_match` | `document_match(obj)` | Matches the given input against the available |
+| 0 | `font_match` | `font_match(obj)` | Matches the given input against the available |
+| 0 | `get_bytes` | `get_bytes(obj)` | Infers the input type and reads the first 8192 bytes, |
+| 0 | `image_match` | `image_match(obj)` | Matches the given input against the available |
+| 0 | `match` | `match(obj, matchers)` | Matches the given input against the available |
+| 0 | `signature` | `signature(array)` | Returns the first 8192 bytes of the given bytearray |
+| 0 | `video_match` | `video_match(obj)` | Matches the given input against the available |
+
+## `scripts.life360_common`
+
+`scripts/life360_common.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 5 | `seconds_to_utc` | `seconds_to_utc(value, epoch_year)` | Known seconds must not be magnitude-scaled or truncated to whole seconds. |
+| 4 | `get_life360_files` | `get_life360_files(context, logger=None)` | Validate relevant container markers and log every excluded matching file. |
+| 3 | `columns_first` | `columns_first(headers, rows, first)` | Move the named columns to the front in the given order; the rest keep their order. |
+| 2 | `life360_logger` | `life360_logger(context, logger)` | Report each distinct structural diagnostic once per context/run, never across runs. |
+| 2 | `read_life360_rows` | `read_life360_rows(path, query, label)` | Keep a deferred SQLite read failure local to its source file; label is its extraction-relative path. |
+| 2 | `stored_dict` | `stored_dict(value, label)` | Keep an optional object; report a present value with the wrong shape. |
+| 2 | `stored_list` | `stored_list(value, label)` | Keep an optional array; report a present value with the wrong shape. |
 
 ## `scripts.sqlcipher_decrypt`
 
@@ -255,30 +296,6 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 2 | `unix_timestamp` | `unix_timestamp(value)` | Return UTC for positive, finite Unix seconds; retain sentinels separately. |
 | 0 | `web_data_store` | `web_data_store(path)` | (no docstring) |
 
-## `scripts.filetype`
-
-`scripts/filetype.py`
-
-Imported as a module by 1 artifact module(s), whose uses of its names are not counted below.
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 4 | `guess_mime` | `guess_mime(obj)` | Infers the file type of the given input |
-| 2 | `get_type` | `get_type(mime=None, ext=None)` | Returns the file type instance searching by |
-| 1 | `audio_match` | `audio_match(obj)` | Matches the given input against the available |
-| 1 | `get_signature_bytes` | `get_signature_bytes(path)` | Reads file from disk and returns the first 8192 bytes |
-| 1 | `guess` | `guess(obj)` | Infers the type of the given input. |
-| 1 | `guess_extension` | `guess_extension(obj)` | Infers the file type of the given input |
-| 0 | `application_match` | `application_match(obj)` | Matches the given input against the available |
-| 0 | `archive_match` | `archive_match(obj)` | Matches the given input against the available |
-| 0 | `document_match` | `document_match(obj)` | Matches the given input against the available |
-| 0 | `font_match` | `font_match(obj)` | Matches the given input against the available |
-| 0 | `get_bytes` | `get_bytes(obj)` | Infers the input type and reads the first 8192 bytes, |
-| 0 | `image_match` | `image_match(obj)` | Matches the given input against the available |
-| 0 | `match` | `match(obj, matchers)` | Matches the given input against the available |
-| 0 | `signature` | `signature(array)` | Returns the first 8192 bytes of the given bytearray |
-| 0 | `video_match` | `video_match(obj)` | Matches the given input against the available |
-
 ## `scripts.ktx.ios_ktx2png`
 
 `scripts/ktx/ios_ktx2png.py`
@@ -294,20 +311,6 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | | `KTX_reader.convert_to_png` | `convert_to_png(self, f, save_to_path)` | Exports KTX as a PNG file |
 | | `KTX_reader.save_uncompressed_texture` | `save_uncompressed_texture(self, f, save_to_path)` | (no docstring) |
 | 0 | `main` | `main()` | (no docstring) |
-
-## `scripts.life360_common`
-
-`scripts/life360_common.py`
-
-| Used by | Name | Signature | First docstring line |
-| ---: | --- | --- | --- |
-| 4 | `get_life360_files` | `get_life360_files(context, logger=None)` | Validate relevant container markers and log every excluded matching file. |
-| 4 | `seconds_to_utc` | `seconds_to_utc(value, epoch_year)` | Known seconds must not be magnitude-scaled or truncated to whole seconds. |
-| 3 | `columns_first` | `columns_first(headers, rows, first)` | Move the named columns to the front in the given order; the rest keep their order. |
-| 2 | `life360_logger` | `life360_logger(context, logger)` | Report each distinct structural diagnostic once per context/run, never across runs. |
-| 2 | `read_life360_rows` | `read_life360_rows(path, query, label)` | Keep a deferred SQLite read failure local to its source file; label is its extraction-relative path. |
-| 2 | `stored_dict` | `stored_dict(value, label)` | Keep an optional object; report a present value with the wrong shape. |
-| 2 | `stored_list` | `stored_list(value, label)` | Keep an optional array; report a present value with the wrong shape. |
 
 ## `scripts.mmkv_parser`
 
@@ -333,13 +336,14 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | | `ArtifactHtmlReport.write_artifact_data_table` | `write_artifact_data_table(self, data_headers, data_list, source_path, write_total=True, write_location=True, html_escape=True, cols_repeated_at_bottom=True, table_responsive=True, table_style='', table_id='dtBasicExample', html_no_escape=[], row_count=None, row_limit=None, full_data_locations=None, html_multiline=())` | Writes info about data, then writes the table to html file |
 | | `ArtifactHtmlReport.add_section_heading` | `add_section_heading(self, heading, size='h2')` | (no docstring) |
 | | `ArtifactHtmlReport.write_minor_header` | `write_minor_header(self, heading, heading_tag='')` | (no docstring) |
-| | `ArtifactHtmlReport.write_lead_text` | `write_lead_text(self, text)` | (no docstring) |
+| | `ArtifactHtmlReport.write_lead_text` | `write_lead_text(self, text)` | Writes a line of plain text above the table. It is escaped: it holds paths from the evidence. |
 | | `ArtifactHtmlReport.write_raw_html` | `write_raw_html(self, code)` | (no docstring) |
 | | `ArtifactHtmlReport.end_artifact_report` | `end_artifact_report(self)` | (no docstring) |
 | 0 | `cell_html` | `cell_html(value, header, html_no_escape, html_multiline)` | One cell's markup. Only the page changes: the stored value keeps its plain newlines. |
 | 0 | `notes_section` | `notes_section(notes)` | An artifact's notes as a collapsed section, or '' when it has none. |
 | 0 | `set_html_row_limit` | `set_html_row_limit(limit)` | Set the row limit for HTML tables; 0 turns it off. |
 | 0 | `table_held_back_notice` | `table_held_back_notice(num_entries, row_limit, full_data_locations=None)` | The notice written in place of a table that exceeds the row limit. |
+| 0 | `take_opened_pages` | `take_opened_pages(report_folder_base)` | The pages opened under this report folder that are still there, each once, sorted by |
 | 0 | `tsv_export_location` | `tsv_export_location(tsv_name)` | Describe an artifact's TSV export for the held-back table notice. |
 
 ## `scripts.bluetooth_le_wal`
@@ -373,6 +377,14 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | Used by | Name | Signature | First docstring line |
 | ---: | --- | --- | --- |
 | 2 | `template_bodies` | `template_bodies(chat_db)` | {ZWAMESSAGE.Z_PK: body} of the template messages of a ChatStorage.sqlite that have no ZTEXT. |
+
+## `scripts.artifacts.messageHtml`
+
+`scripts/artifacts/messageHtml.py`
+
+| Used by | Name | Signature | First docstring line |
+| ---: | --- | --- | --- |
+| 1 | `readable_text` | `readable_text(stored)` | The text of a message stored as HTML; anything else is returned as it is, and so is HTML |
 
 ## `scripts.chat_rendering`
 
@@ -443,8 +455,10 @@ Imported as a module by 1 artifact module(s), whose uses of its names are not co
 | 0 | `clbx_metadata_members` | `clbx_metadata_members(zip_file)` | {filesystem&lt;suffix&gt;/: metadata&lt;suffix&gt;/metadata.msgpack} for a CLBX zip, else None. |
 | 0 | class `FileInfo` | `FileInfo(source_path, creation_date, modification_date, kind='file', times=None)` | A class to store file metadata information. |
 | 0 | class `FileSeekerBase` | `FileSeekerBase()` | Abstract base class for file seeking operations. |
-| | `FileSeekerBase.search` | `search(self, filepattern, return_on_first_hit=False)` | Returns a list of paths for files/folders that matched |
+| | `FileSeekerBase.search` | `search(self, filepattern, return_on_first_hit=False)` | Returns a list of paths for files/folders that matched. A link with no file or folder of |
 | | `FileSeekerBase.peek` | `peek(self, filepattern, size=PEEK_SIZE)` | A PeekedFile for each file filepattern matches, holding its first size bytes, |
+| | `FileSeekerBase.lost_files` | property | How many files of the evidence could not be read or written. A file is counted once, |
+| | `FileSeekerBase.losses` | property | A sentence for each kind of loss: folders of the evidence that could not be listed, names |
 | | `FileSeekerBase.cleanup` | `cleanup(self)` | close any open handles |
 | 0 | class `FileSeekerDir` | `FileSeekerDir(directory, data_folder)` | This class extends FileSeekerBase to provide functionality for searching files |
 | | `FileSeekerDir.build_files_list` | `build_files_list(self, directory)` | Populates all paths in directory into _all_files |
