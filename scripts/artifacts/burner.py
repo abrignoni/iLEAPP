@@ -35,7 +35,7 @@ __artifacts_v2__ = {
         "description": "Text messages, pictures, calls and voicemails recorded in the Burner app's Phoenix.sqlite",
         "author": "Django Faiola (https://djangofaiola.blogspot.com https://www.linkedin.com/in/djangofaiola/), Claude",
         "creation_date": "2024-03-05",
-        "last_update_date": "2026-12-23",
+        "last_update_date": "2026-12-31",
         "requirements": "none",
         "category": "Messaging",
         "notes": ("The cited research reports testing on app versions 4.0.18, 4.3.3, 5.3.8 and 5.4.11, on "
@@ -60,7 +60,14 @@ __artifacts_v2__ = {
                  "Phoenix.sqlite as the media source; it holds only the path, not the file. The Burner "
                  "number in Sender or Recipient comes from ZBURNER and is blank when that table does not "
                  "hold it, as on 15 of 32 rows on iphone11_ios17; Burner ID is still shown. Thread is the "
-                 "contact's phone number and name. Following the cited research, a message with no stored "
+                 "matched contact's phone number, with the name where one is stored, and is blank when no "
+                 "contact matched. Conversation Key is the Burner ID and the Thread value joined by a "
+                 "colon, and the conversation view groups by it, so messages and calls with one contact "
+                 "under two Burner IDs are two conversations. Where Thread is blank, the key takes the "
+                 "first filled value of ZCONTACTID, ZCONTACTPHONENUMBER and ZCONVERSATIONID; a part with "
+                 "no value is left empty. iphone11_ios17 holds messages under two Burner IDs, each with a "
+                 "different contact number, and hickman_ios13, hickman_ios14 and hickman_ios15 each hold "
+                 "one Burner ID, so one contact under two Burner IDs was not seen. Following the cited research, a message with no stored "
                  "thread link is matched to a thread by Burner ID and conversation or contact number, but "
                  "only when ZMESSAGE has a ZCONVERSATIONID or ZCONTACTID column. Where no contact is "
                  "linked through a thread and ZMESSAGE has a ZCONTACTID column, the contact is matched by "
@@ -95,12 +102,14 @@ __artifacts_v2__ = {
         "data_views": {
             "conversation": {
                 "directionSentValue": "Outgoing",
-                "conversationDiscriminatorColumn": "Thread",
+                "conversationDiscriminatorColumn": "Conversation Key",
+                "conversationLabelColumn": "Thread",
                 "textColumn": "Message",
                 "directionColumn": "Direction",
                 "timeColumn": "Created",
                 "senderColumn": "Sender",
-                "mediaColumn": "Image"
+                "mediaColumn": "Image",
+                "extraColumns": ["Burner ID"]
             }
         }
     },
@@ -392,9 +401,9 @@ def get_burner_messages(context):
         ('Created', 'datetime'),
         'Direction',
         'Sender',
+        'Thread',
         'Message',
         ('Image', 'media'),
-        'Thread',
         'Read',
         'Recipient',
         'Message type',
@@ -404,6 +413,7 @@ def get_burner_messages(context):
         'Message ID',
         'Burner ID',
         'Thread ID',
+        'Conversation Key',
     )
     data_list = []
 
@@ -438,6 +448,11 @@ def get_burner_messages(context):
         extra_join_contact = ' OR (MT.ZCONTACT IS NULL AND coalesce(M.ZCONTACTID, M.ZCONTACTPHONENUMBER) = C.ZPHONENUMBER)'
     else:
         extra_join_contact = ''
+
+    # the other party as the message row stores it, for a message with no matched contact
+    stored = [f"NULLIF(M.{column}, '')" for column in ('ZCONTACTID', 'ZCONTACTPHONENUMBER', 'ZCONVERSATIONID')
+              if does_column_exist_in_db(source_path, 'ZMESSAGE', column)]
+    other_party = f"COALESCE({', '.join(stored)}, '')" if stored else "''"
 
     query = '''
     SELECT
@@ -479,12 +494,13 @@ def get_burner_messages(context):
         M.ZVOICEMAILURL AS "voiceUrl",
         M.ZMESSAGEID AS "messageId",
         M.ZBURNERID AS "burnerId",
-        MT.ZMESSAGETHREADID AS "threadId"
+        MT.ZMESSAGETHREADID AS "threadId",
+        {2} AS "otherParty"
     FROM ZMESSAGE AS "M"
     LEFT JOIN ZBURNER AS "B" ON (M.ZBURNERID = B.ZBURNERID)
     LEFT JOIN ZMESSAGETHREAD AS "MT" ON (M.ZMESSAGETHREAD = MT.Z_PK){0}
     LEFT JOIN ZCONTACT AS "C" ON (MT.ZCONTACT = C.Z_PK){1}
-    '''.format(extra_join_thread, extra_join_contact)
+    '''.format(extra_join_thread, extra_join_contact, other_party)
 
     for row in get_sqlite_db_records(source_path, query):
         image_ref = _checkin_asset(row[12], media_paths, source_path)
@@ -493,9 +509,9 @@ def get_burner_messages(context):
             _to_utc(row[5]),
             row[6],
             row[8],
+            row[4],
             row[10],
             image_ref,
-            row[4],
             row[7],
             row[9],
             row[11],
@@ -505,6 +521,7 @@ def get_burner_messages(context):
             row[16],
             row[17],
             row[18],
+            f"{row[17] or ''}:{row[4] or row[19]}",
         ))
 
     return data_headers, data_list, context.get_relative_path(source_path)

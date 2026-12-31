@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "thumbnail and video of a facemail where the store and the container hold them.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-09-04",
-        "last_update_date": "2026-12-24",
+        "last_update_date": "2026-12-31",
         "requirements": "none",
         "category": "Calls & Contacts",
         "notes": "Read from class_RealmNote in Documents/houseparty.rocky.realm with the vendored "
@@ -22,7 +22,10 @@ __artifacts_v2__ = {
                  "Recipient and Conversation show the username class_RealmPublicUser records for "
                  "that id, or its fullName where the username is empty, or the id where neither is "
                  "stored. Conversation names the other account in the exchange, or the sender "
-                 "where Direction is blank. A facemail row is one whose facemail link resolves to "
+                 "where Direction is blank. Conversation Account ID is the account id behind it, and the "
+                 "conversation view groups by it, so two accounts shown under the same name are two "
+                 "conversations. That case was not seen on hickman_ios13 or hickman_ios14, where all "
+                 "messages are with one account. A facemail row is one whose facemail link resolves to "
                  "class_RealmFacemail. Its thumbnail column holds a base64 PNG, shown in Facemail "
                  "Thumbnail, and its mediaID names the video, shown in Facemail Video when "
                  "Library/Application Support/Prefetched-Facemails/<mediaID>.mp4 exists in the "
@@ -68,7 +71,7 @@ __artifacts_v2__ = {
         },
         "data_views": {
             "conversation": {
-                "conversationDiscriminatorColumn": "Conversation",
+                "conversationDiscriminatorColumn": "Conversation Account ID",
                 "conversationLabelColumn": "Conversation",
                 "textColumn": "Message",
                 "directionColumn": "Direction",
@@ -523,6 +526,7 @@ def housepartyMessages(context):
         'Recipient',
         'Unread',
         'Note ID',
+        'Conversation Account ID',
     )
     data_list = []
     sources = []
@@ -570,6 +574,7 @@ def housepartyMessages(context):
                 _who(recipient_id, names),
                 _text(row.get('isUnread')),
                 _text(row.get('noteId')),
+                other,
             ))
             read_any = True
         if read_any:
