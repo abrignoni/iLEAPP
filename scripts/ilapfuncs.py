@@ -1064,10 +1064,15 @@ def artifact_processor(func):
                             label=artifact_name,
                         )
                     except Exception:
-                        actual_count = lava_table_row_count(table_name)
-                        if is_artifact_result:
-                            data_list.set_row_count(actual_count)
-                        lava_update_record_count(category, table_name, actual_count)
+                        try:
+                            actual_count = lava_table_row_count(table_name)
+                            if is_artifact_result:
+                                data_list.set_row_count(actual_count)
+                            lava_update_record_count(category, table_name, actual_count)
+                        except Exception as count_err:  # pylint: disable=broad-exception-caught
+                            logfunc(
+                                f"Failed to update LAVA record count for {artifact_name}: {count_err}"
+                            )
                         raise
                     if is_artifact_result:
                         data_list.set_row_count(inserted_count)
