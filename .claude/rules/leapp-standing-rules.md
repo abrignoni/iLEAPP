@@ -20,6 +20,10 @@ rules give the detail behind several of them; this file states the ones they do 
 - **Cover every store format the app uses**, not only SQLite. Inventory the app's files by
   extension and by magic bytes, then name each store in the notes and say whether it is parsed and
   why. `leapp-artifact-value.md` says what earns a place.
+- **When documentation and code disagree, do not silently pick one.** For how the code behaves now
+  (paths, names, signatures, commands), trust the code. For how new work should be done, follow the
+  documentation unless it is clearly outdated, for example because it names something that no longer
+  exists. List each inconsistency in your final reply.
 
 ## Keep evidence out of the repository
 
