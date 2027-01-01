@@ -259,30 +259,36 @@ def _journey_addresses(message, w, agg1):
     return directa if agg1 == '' else agg1 + ' <---> ' + directa
 
 
+def _extract_journey_addresses(message):
+    agg1 = ''
+    for x in message['1']:
+        if isinstance(x, dict):
+            check = x.get('2')
+            if check is not None and x['2'].get('1', '') != '':
+                for y in x['2']['1']['4']:
+                    z = y.get('8')
+                    if isinstance(z, dict):
+                        w = z.get('31')
+                        if w is not None:
+                            three = get_recursively(w, '3')
+                            if three[1] == b'create':
+                                agg1 = _journey_addresses(message, w, agg1)
+        else:
+            agg1 = _to_str(x['2']['8']['1']) + ' -> ' + _to_str(x['2']['8']['3'])
+    return agg1
+
+
 def _parse_journey_blob(blob):
     """Best-effort decode of ZROUTEREQUESTSTORAGE into a human-readable journey destination string."""
     if blob is None:
         return ''
-    agg1 = ''
-    try:
-        message, _ = blackboxprotobuf.decode_message(blob, _JOURNEY_TYPEDEF)
-        for x in message['1']:
-            if isinstance(x, dict):
-                check = x.get('2')
-                if check is not None and x['2'].get('1', '') != '':
-                    for y in x['2']['1']['4']:
-                        z = y.get('8')
-                        if isinstance(z, dict):
-                            w = z.get('31')
-                            if w is not None:
-                                three = get_recursively(w, '3')
-                                if three[1] == b'create':
-                                    agg1 = _journey_addresses(message, w, agg1)
-            else:
-                agg1 = _to_str(x['2']['8']['1']) + ' -> ' + _to_str(x['2']['8']['3'])
-    except _DECODE_ERRORS:
-        pass
-    return agg1
+    for typedef in (_JOURNEY_TYPEDEF, None):
+        try:
+            message, _ = blackboxprotobuf.decode_message(blob, typedef)
+            return _extract_journey_addresses(message)
+        except _DECODE_ERRORS:
+            continue
+    return ''
 
 
 def _parse_mapitem_blob(blob):
@@ -291,7 +297,7 @@ def _parse_mapitem_blob(blob):
         return ''
     mapitem = ''
     try:
-        message, _ = blackboxprotobuf.decode_message(blob, _JOURNEY_TYPEDEF)
+        message, _ = blackboxprotobuf.decode_message(blob)
         get101 = get_recursively(message, '101')
         if not isinstance(get101[0]['2'], bytes):
             for address in get101[0]['2']['11']:

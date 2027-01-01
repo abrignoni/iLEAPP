@@ -65,6 +65,23 @@ class AddressText(unittest.TestCase):
             ' 42 Example Rd',
         )
 
+    def test_journey_blob_falls_back_to_untyped_decode_when_field_2_is_plain_bytes(self):
+        action = field(3, b'init') + field(1, field(3, b'create'))
+        event = field(4, field(8, field(1, b'other'))) + field(4, field(8, field(31, action)))
+        blob = field(1, field(2, field(1, event))) + field(1, field(1, field(2, b'742 Evergreen Terrace')))
+        self.assertEqual(
+            module._parse_journey_blob(blob),  # pylint: disable=protected-access
+            ' 742 Evergreen Terrace',
+        )
+
+    def test_mapitem_blob_decodes_field_101_nested_under_journey_field_path(self):
+        lines = field(11, b'100 Nested Ave') + field(11, b'Suite 2')
+        blob = field(1, field(1, field(2, field(3, field(101, field(2, lines))))))
+        self.assertEqual(
+            module._parse_mapitem_blob(blob),  # pylint: disable=protected-access
+            ' 100 Nested Ave Suite 2',
+        )
+
 
 if __name__ == '__main__':
     unittest.main()
