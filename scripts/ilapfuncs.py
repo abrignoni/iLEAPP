@@ -71,7 +71,7 @@ from scripts.html_safe import esc, is_linked_media, safe_local_path
 from scripts.lavafuncs import lava_process_artifact, lava_insert_sqlite_data, lava_iter_artifact_rows, \
     lava_get_media_item, \
     lava_insert_sqlite_media_item, lava_insert_sqlite_media_references, lava_get_media_references, \
-    lava_get_full_media_info, lava_update_record_count, bind_dates_as_text, _python_text, \
+    lava_get_full_media_info, lava_table_row_count, lava_update_record_count, bind_dates_as_text, _python_text, \
     lava_blank_invalid_media_refs
 
 os.path.basename = lru_cache(maxsize=None)(os.path.basename)
@@ -1052,16 +1052,28 @@ def artifact_processor(func):
                                                                                    data_views=artifact_info.get("data_views"),
                                                                                    artifact_icon=icon,
                                                                                    source_path=source_path)
-                    inserted_count = lava_insert_sqlite_data(
-                        table_name,
-                        data_list,
-                        object_columns,
-                        data_headers,
-                        column_map,
-                        async_write=getattr(data_list, 'async_write', False),
-                        queue_size=getattr(data_list, 'queue_size', 5000),
-                        label=artifact_name,
-                    )
+                    try:
+                        inserted_count = lava_insert_sqlite_data(
+                            table_name,
+                            data_list,
+                            object_columns,
+                            data_headers,
+                            column_map,
+                            async_write=getattr(data_list, 'async_write', False),
+                            queue_size=getattr(data_list, 'queue_size', 5000),
+                            label=artifact_name,
+                        )
+                    except Exception:
+                        try:
+                            actual_count = lava_table_row_count(table_name)
+                            if is_artifact_result:
+                                data_list.set_row_count(actual_count)
+                            lava_update_record_count(category, table_name, actual_count)
+                        except Exception as count_err:  # pylint: disable=broad-exception-caught
+                            logfunc(
+                                f"Failed to update LAVA record count for {artifact_name}: {count_err}"
+                            )
+                        raise
                     if is_artifact_result:
                         data_list.set_row_count(inserted_count)
                         lava_update_record_count(category, table_name, inserted_count)
