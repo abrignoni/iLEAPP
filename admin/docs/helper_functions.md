@@ -91,7 +91,7 @@ your artifact before calling your function. These are the methods a module uses:
 
 | Method | Returns |
 | --- | --- |
-| `context.get_files_found()` | The staged paths that this artifact's `paths` globs matched. A link with no file or folder of the input behind it is left out, and the log names it. Raises `ValueError` if the list is empty. |
+| `context.get_files_found()` | The staged paths that this artifact's `paths` globs matched. For folder and tar input, the search skips and logs a link if its target cannot be resolved to a file or folder in the input. For ZIP input, the search returns the staged path of a matching symlink. Opening that path reads the target name stored in the ZIP entry. Raises `ValueError` if the list is empty. |
 | `context.get_source_file_path(partial_path)` | The path in this artifact's files found with the same file name as `partial_path`, or `None`. |
 | `context.get_relative_path(full_path)` | The path with the examiner's data and report folders removed. |
 | `context.get_report_folder()` | This artifact's report folder. |

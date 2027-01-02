@@ -849,9 +849,10 @@ class FileSeekerBase:
     in different storage contexts (e.g., filesystem, archives, databases).
     """
     def search(self, filepattern, return_on_first_hit=False):
-        '''Returns a list of paths for files/folders that matched. A link with no file or folder of
-        the input behind it (its target is missing or outside the input) is not in the list: the log
-        names it and its target.'''
+        '''Returns a list of paths for files/folders that matched.
+        For folder and tar input, the search skips and logs a link if its target cannot be
+        resolved to a file or folder in the input. For ZIP input, the search returns the staged
+        path of a matching symlink. Opening that path reads the target name stored in the ZIP entry.'''
         raise NotImplementedError
 
     def peek(self, filepattern, size=PEEK_SIZE):
