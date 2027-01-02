@@ -26,6 +26,7 @@ result, so a writer-style module behaves like one that returned a list.
 """
 
 import itertools
+import sqlite3
 
 _UNSET = object()
 _NO_ROWS = object()
@@ -162,17 +163,31 @@ class ArtifactResult:
 
         rows = self._write_batch
         self._write_batch = []
-        inserted_count = lava_insert_sqlite_data(
-            self._table_name,
-            rows,
-            self._object_columns,
-            self.headers,
-            self._column_map,
-            batch_size=self.batch_size,
-            async_write=self.async_write,
-            queue_size=self.queue_size,
-        )
+        try:
+            inserted_count = lava_insert_sqlite_data(
+                self._table_name,
+                rows,
+                self._object_columns,
+                self.headers,
+                self._column_map,
+                batch_size=self.batch_size,
+                async_write=self.async_write,
+                queue_size=self.queue_size,
+            )
+        except Exception:
+            self._recount_rows()
+            raise
         self.row_count += inserted_count
+
+    def _recount_rows(self):
+        """Take the row count from the table, which keeps the rows written before the refused one."""
+        from scripts.ilapfuncs import logfunc
+        from scripts.lavafuncs import lava_table_row_count
+
+        try:
+            self.row_count = lava_table_row_count(self._table_name)
+        except (RuntimeError, ValueError, sqlite3.Error) as count_err:
+            logfunc(f"Failed to count the LAVA rows of {self._table_name}: {count_err}")
 
     def add_row(self, row):
         """Add one row to the result and flush periodically to LAVA."""

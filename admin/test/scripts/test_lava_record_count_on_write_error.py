@@ -30,6 +30,12 @@ __artifacts_v2__ = {
         "description": "Synthetic second batch failure",
         "output_types": ["lava"],
     },
+    "streamed_partial": {
+        "name": "Streamed Partial",
+        "category": "Test",
+        "description": "Synthetic failure in the last batch of a streamed result",
+        "output_types": ["lava"],
+    },
     "recovery_error": {
         "name": "Recovery Error",
         "category": "Test",
@@ -112,6 +118,19 @@ class TestLavaRecordCountOnWriteError(unittest.TestCase):
 
         count = self._run_failing(later_batch_partial, "Later Batch Partial", 10005)
         self.assertEqual(count, 10002)
+
+    def test_streamed_last_batch_failure_updates_manifest_to_actual_rows(self):
+        @ilapfuncs.artifact_processor
+        def streamed_partial(context):
+            # Rows 0 to 3 are written while the module runs, 4 to 6 when the result is closed.
+            result = context.create_artifact_result(
+                headers=("ID", "Value"), source_path="synthetic.db", batch_size=4)
+            for i in range(7):
+                result.add_row((i, 1 << 63 if i == 5 else f"row-{i}"))
+            return result
+
+        count = self._run_failing(streamed_partial, "Streamed Partial", 7)
+        self.assertEqual(count, 5)
 
     def test_count_recovery_error_preserves_original_write_failure(self):
         @ilapfuncs.artifact_processor
