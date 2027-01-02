@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "stored placeRequest payloads.",
         "author": '@AlexisBrignoni, @nwish, Codex, Claude, @G33KF',
         "creation_date": "2026-06-23",
-        "last_update_date": "2026-12-29",
+        "last_update_date": "2027-01-01",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": "Journey/Map Item addresses are decoded from protobuf BLOBs. Query courtesy of "
@@ -87,7 +87,7 @@ __artifacts_v2__ = {
                        "decoded address and request query text where the row stores them.",
         "author": "@AlexisBrignoni, @nwish, Claude",
         "creation_date": "2026-11-13",
-        "last_update_date": "2026-12-29",
+        "last_update_date": "2027-01-01",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": (
@@ -135,7 +135,7 @@ __artifacts_v2__ = {
                        "note, coordinates and address where the row stores them.",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-13",
-        "last_update_date": "2026-12-29",
+        "last_update_date": "2027-01-01",
         "requirements": "none",
         "category": "Locations & Maps",
         "notes": (
@@ -198,6 +198,18 @@ _PLACE_REQUEST_TYPEDEF = {
             '7': {'type': 'message', 'name': '', 'message_typedef': {
                 '10000': {'type': 'bytes', 'name': ''}}}}}}}}
 
+# Waypoint field 1.2 holds a position (3), structured address (4), name (5) and
+# repeated address lines (6). Without types, blackboxprotobuf can misread an address
+# line as a message, fail on the next line, and hand the whole field 2 back as bytes.
+_JOURNEY_TYPEDEF = {
+    '1': {'type': 'message', 'name': '', 'message_typedef': {
+        '1': {'type': 'message', 'name': '', 'message_typedef': {
+            '2': {'type': 'message', 'name': '', 'message_typedef': {
+                '3': {'type': 'bytes', 'name': ''},
+                '4': {'type': 'bytes', 'name': ''},
+                '5': {'type': 'bytes', 'name': ''},
+                '6': {'type': 'bytes', 'name': ''}}}}}}}}
+
 
 def get_recursively(search_dict, field):
     """Search all nested dicts/lists in search_dict for the given key, returning every value found."""
@@ -229,8 +241,11 @@ def _journey_addresses(message, w, agg1):
     if msg2 is not None:
         if isinstance(msg2, bytes):
             return agg1 + ' ' + _to_str(msg2)
+        lines = msg2['6']
+        if isinstance(lines, bytes):
+            lines = [lines]
         directa = ''
-        for address in message['1'][-1]['1']['2']['6']:
+        for address in lines:
             directa += ' ' + _to_str(address)
     else:
         directa = ''
@@ -244,13 +259,9 @@ def _journey_addresses(message, w, agg1):
     return directa if agg1 == '' else agg1 + ' <---> ' + directa
 
 
-def _parse_journey_blob(blob):
-    """Best-effort decode of ZROUTEREQUESTSTORAGE into a human-readable journey destination string."""
-    if blob is None:
-        return ''
+def _extract_journey_addresses(message):
     agg1 = ''
     try:
-        message, _ = blackboxprotobuf.decode_message(blob)
         for x in message['1']:
             if isinstance(x, dict):
                 check = x.get('2')
@@ -266,8 +277,23 @@ def _parse_journey_blob(blob):
             else:
                 agg1 = _to_str(x['2']['8']['1']) + ' -> ' + _to_str(x['2']['8']['3'])
     except _DECODE_ERRORS:
-        pass
-    return agg1
+        return agg1, True
+    return agg1, False
+
+
+def _parse_journey_blob(blob):
+    """Best-effort decode of ZROUTEREQUESTSTORAGE into a human-readable journey destination string."""
+    if blob is None:
+        return ''
+    for typedef in (_JOURNEY_TYPEDEF, None):
+        try:
+            message, _ = blackboxprotobuf.decode_message(blob, typedef)
+        except _DECODE_ERRORS:
+            continue
+        agg1, failed = _extract_journey_addresses(message)
+        if agg1 or not failed:
+            return agg1
+    return ''
 
 
 def _parse_mapitem_blob(blob):
