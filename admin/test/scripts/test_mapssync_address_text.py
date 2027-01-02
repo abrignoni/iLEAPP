@@ -82,6 +82,39 @@ class AddressText(unittest.TestCase):
             ' 100 Nested Ave Suite 2',
         )
 
+    def test_journey_blob_keeps_recovered_destination_before_malformed_event(self):
+        bad_event = field(4, field(8, field(31, field(3, b'only-one'))))
+        event = (
+            field(4, field(8, field(1, b'other')))
+            + field(4, field(8, field(31, field(3, b'init') + field(1, field(3, b'create')))))
+            + bad_event
+        )
+        dest = (
+            field(3, b'\x09' + b'\x00' * 8 + b'\x11' + b'\x00' * 8)
+            + field(4, field(1, b'United States'))
+            + field(5, b'Akron')
+            + field(6, b'Akron, OH')
+            + field(6, b'United States')
+        )
+        blob = field(1, field(2, field(1, event))) + field(1, field(1, field(2, dest)))
+        self.assertEqual(
+            module._parse_journey_blob(blob),  # pylint: disable=protected-access
+            ' Akron, OH United States',
+        )
+
+    def test_journey_blob_keeps_plain_bytes_destination_before_malformed_event(self):
+        bad_event = field(4, field(8, field(31, field(3, b'only-one'))))
+        event = (
+            field(4, field(8, field(1, b'other')))
+            + field(4, field(8, field(31, field(3, b'init') + field(1, field(3, b'create')))))
+            + bad_event
+        )
+        blob = field(1, field(2, field(1, event))) + field(1, field(1, field(2, b'742 Evergreen Terrace')))
+        self.assertEqual(
+            module._parse_journey_blob(blob),  # pylint: disable=protected-access
+            ' 742 Evergreen Terrace',
+        )
+
 
 if __name__ == '__main__':
     unittest.main()

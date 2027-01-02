@@ -261,21 +261,24 @@ def _journey_addresses(message, w, agg1):
 
 def _extract_journey_addresses(message):
     agg1 = ''
-    for x in message['1']:
-        if isinstance(x, dict):
-            check = x.get('2')
-            if check is not None and x['2'].get('1', '') != '':
-                for y in x['2']['1']['4']:
-                    z = y.get('8')
-                    if isinstance(z, dict):
-                        w = z.get('31')
-                        if w is not None:
-                            three = get_recursively(w, '3')
-                            if three[1] == b'create':
-                                agg1 = _journey_addresses(message, w, agg1)
-        else:
-            agg1 = _to_str(x['2']['8']['1']) + ' -> ' + _to_str(x['2']['8']['3'])
-    return agg1
+    try:
+        for x in message['1']:
+            if isinstance(x, dict):
+                check = x.get('2')
+                if check is not None and x['2'].get('1', '') != '':
+                    for y in x['2']['1']['4']:
+                        z = y.get('8')
+                        if isinstance(z, dict):
+                            w = z.get('31')
+                            if w is not None:
+                                three = get_recursively(w, '3')
+                                if three[1] == b'create':
+                                    agg1 = _journey_addresses(message, w, agg1)
+            else:
+                agg1 = _to_str(x['2']['8']['1']) + ' -> ' + _to_str(x['2']['8']['3'])
+    except _DECODE_ERRORS:
+        return agg1, True
+    return agg1, False
 
 
 def _parse_journey_blob(blob):
@@ -285,9 +288,11 @@ def _parse_journey_blob(blob):
     for typedef in (_JOURNEY_TYPEDEF, None):
         try:
             message, _ = blackboxprotobuf.decode_message(blob, typedef)
-            return _extract_journey_addresses(message)
         except _DECODE_ERRORS:
             continue
+        agg1, failed = _extract_journey_addresses(message)
+        if agg1 or not failed:
+            return agg1
     return ''
 
 
